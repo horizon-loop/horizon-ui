@@ -1,7 +1,7 @@
 import { BRANCH_OPTIONS, SDK_OPTIONS } from "../demo";
 import { Checkbox, ColorSwatchPicker, Combobox, FileDrop, FormField, HorizonProvider, Icons, InlineEdit, NumberField, Radio, RadioGroup, SearchField, Select, ShortcutInput, Slider, Stack, Switch, TagInput, TextArea, TextField } from "@horizonloop/ui";
 import type { SelectOption, Validation } from "@horizonloop/ui";
-import { Specimen } from "../Section";
+import { SINGLE, Specimen } from "../Section";
 import type { SectionDef } from "./registry";
 
 const VALIDATIONS: Validation[] = ["none", "error", "warning", "success"];
@@ -124,11 +124,14 @@ const SDKS: SelectOption[] = [
 
 const noop = () => {};
 
+/* `open` specimens hold the menu open only in single-section mode (screenshots); elsewhere an open Select or Combobox is
+ * modal and would lock the page, so they render closed and open on click. */
 function Selects({ open }: { open?: boolean }) {
+  const held = open && SINGLE;
   return (
     <Stack gap={4}>
-      <div style={{ minHeight: open ? 230 : undefined }}>
-        <Select aria-label="SDK" open={open} onOpenChange={noop} options={SDKS} defaultValue="runtime-17" />
+      <div style={{ minHeight: held ? 230 : undefined }}>
+        <Select aria-label="SDK" open={held || undefined} onOpenChange={held ? noop : undefined} options={SDKS} defaultValue="runtime-17" />
       </div>
       {!open && (
         <>
@@ -144,10 +147,11 @@ function Selects({ open }: { open?: boolean }) {
 }
 
 function Comboboxes({ open }: { open?: boolean }) {
+  const held = open && SINGLE;
   return (
     <Stack gap={4}>
-      <div style={{ minHeight: open ? 270 : undefined }}>
-        <Combobox aria-label="Branch" open={open} onOpenChange={noop} options={BRANCH_OPTIONS} placeholder="Checkout branch…" defaultValue={open ? "feature/rate-table" : undefined} />
+      <div style={{ minHeight: held ? 270 : undefined }}>
+        <Combobox aria-label="Branch" open={held || undefined} onOpenChange={held ? noop : undefined} options={BRANCH_OPTIONS} placeholder="Checkout branch…" defaultValue={open ? "feature/rate-table" : undefined} />
       </div>
       {!open && <Combobox aria-label="Disabled branch" disabled />}
     </Stack>
@@ -251,12 +255,12 @@ export const inputsSections: SectionDef[] = [
     title: "Select, combobox, tags",
     render: () => (
       <>
-        <Specimen label="Select (open)"><Selects open /></Specimen>
-        <Specimen label="Combobox (open)"><Comboboxes open /></Specimen>
-        <Specimen label="Select, dark (open)">
+        <Specimen label={SINGLE ? "Select (open)" : "Select (click to open)"}><Selects open /></Specimen>
+        <Specimen label={SINGLE ? "Combobox (open)" : "Combobox (click to open)"}><Comboboxes open /></Specimen>
+        <Specimen label={SINGLE ? "Select, dark (open)" : "Select, dark"}>
           <HorizonProvider theme="dark" className="rounded-hz-card p-4"><Selects open /></HorizonProvider>
         </Specimen>
-        <Specimen label="Combobox, dark (open)">
+        <Specimen label={SINGLE ? "Combobox, dark (open)" : "Combobox, dark"}>
           <HorizonProvider theme="dark" className="rounded-hz-card p-4"><Comboboxes open /></HorizonProvider>
         </Specimen>
         <Specimen label="Select states"><Selects /></Specimen>

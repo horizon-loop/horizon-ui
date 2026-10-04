@@ -79,6 +79,9 @@ function PermissionPromptView(props: PermissionPromptProps & { action: Permissio
   const [note, setNote] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
+  // Focus moves into the note only when the user opens it (Deny), never on mount with defaultNoteOpen: a prompt that
+  // renders with the note open must not grab focus and scroll the page to itself.
+  const noteFocus = useRef(false);
   const decision = decided ?? local?.decision;
   const receiptNote = decided !== undefined ? decidedNote : local?.note;
   const pending = decision === undefined;
@@ -96,7 +99,7 @@ function PermissionPromptView(props: PermissionPromptProps & { action: Permissio
     onDecision?.(d, n);
   };
   const submitDeny = () => decide("deny", note.trim() || undefined);
-  const startDeny = () => setNoteOpen(true);
+  const startDeny = () => { noteFocus.current = true; setNoteOpen(true); };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!pending || isComposing(e)) return;
@@ -157,7 +160,7 @@ function PermissionPromptView(props: PermissionPromptProps & { action: Permissio
           {noteOpen && (
             <div className="hz-animate-fade-in flex items-center gap-2">
               <TextField
-                autoFocus
+                autoFocus={noteFocus.current}
                 size="sm"
                 aria-label={`Tell ${assistantName} what to do instead`}
                 placeholder={`Tell ${assistantName} what to do instead`}

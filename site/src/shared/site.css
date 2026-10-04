@@ -20,8 +20,9 @@ body { margin: 0; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 
 /* ---------- nav ---------- */
-.nav { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px) saturate(1.4);
-  background: color-mix(in oklch, var(--color-hz-canvas) 78%, transparent); box-shadow: inset 0 -1px 0 var(--color-hz-line); }
+/* Near-opaque instead of a backdrop blur: blurring a long, animated page under a sticky bar costs a full re-blur per scroll frame. */
+.nav { position: sticky; top: 0; z-index: 40;
+  background: color-mix(in oklch, var(--color-hz-canvas) 95%, transparent); box-shadow: inset 0 -1px 0 var(--color-hz-line); }
 .nav .wrap { display: flex; align-items: center; gap: 22px; height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; color: var(--color-hz-fg); }
 .brand small { font-family: var(--font-hz-mono); font-size: 11px; font-weight: 500; color: var(--color-hz-fg-subtle); letter-spacing: 0; }

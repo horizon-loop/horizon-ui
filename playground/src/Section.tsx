@@ -1,6 +1,11 @@
 import type React from "react";
 import type { SectionDef } from "./sections/registry";
 
+/** True in single-section mode (`?section=…`, the screenshot runs). Specimens that hold a modal open (dialogs, open
+ * selects and menus) open only here: in the gallery and on the website they start closed with a working trigger,
+ * because an open modal locks scrolling and turns off pointer events for the rest of the page. */
+export const SINGLE = typeof location === "undefined" || new URLSearchParams(location.search).has("section");
+
 /** Grid cell for one specimen; `wide` spans the full row. */
 export function Specimen({ label, children, wide }: { label: string; children?: React.ReactNode; wide?: boolean }) {
   return (

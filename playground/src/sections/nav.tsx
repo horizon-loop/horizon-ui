@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Avatar, Accordion, ActionBar, Breadcrumbs, Collapsible, HorizonProvider, Icons, Pagination, Sidebar, Stack, Stepper, TabPanel, Tabs } from "@horizonloop/ui";
 import { ACCORDION_ITEMS, SIDEBAR_SECTIONS, STEPS, TAB_ITEMS } from "../demo";
-import { Specimen } from "../Section";
+import { SINGLE, Specimen } from "../Section";
 import type { SectionDef } from "./registry";
 
 const both = (node: (theme: "light" | "dark") => ReactNode) => (
@@ -117,8 +117,8 @@ function MiscDemo({ theme }: { theme: "light" | "dark" }) {
       <Stack gap={3}>
         <Breadcrumbs />
         <Breadcrumbs maxItems={10} />
-        {/* Only one overflow menu may be open at a time, so the dark specimen's stays closed. */}
-        <div style={{ paddingBottom: 190 }}><Breadcrumbs maxItems={3} defaultOverflowOpen={theme === "light"} /></div>
+        {/* The overflow menu is modal, so it is held open only for screenshots, and then only in the light specimen (two would dismiss each other). */}
+        <div style={{ paddingBottom: SINGLE ? 190 : undefined }}><Breadcrumbs maxItems={3} defaultOverflowOpen={SINGLE && theme === "light"} /></div>
       </Stack>
       <Stack gap={3}>
         <Pagination />

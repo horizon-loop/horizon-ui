@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Badge, Icons, TextField } from "@horizonloop/ui";
 import { sections } from "../../../playground/src/sections/registry";
@@ -8,7 +8,6 @@ import { PageHasToaster } from "../../../playground/src/LocalToaster";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
 import { SiteChrome } from "../shared/Chrome";
 import { ScaledFrame } from "../shared/ScaledFrame";
-import { useSeen } from "../shared/useSeen";
 import { utilitySections } from "./Utilities";
 
 /* The playground's specimen sections, plus the two utilities it has no specimen for, in registry order. */
@@ -19,12 +18,29 @@ const BLURB: Record<string, string> = {
   Screens: "Whole screens composed only from HorizonUI parts, live and scaled to fit.",
 };
 
-/** Mounts its section once it nears the viewport (or when navigation forces it), then keeps it mounted. Rendering every
- * specimen up front would build thousands of components before the first paint. */
-function Lazy({ force, estimate, children }: { force: boolean; estimate: number; children: () => ReactNode }) {
+/** Renders its section only while it is near the viewport, and a placeholder of the last measured height otherwise.
+ * Keeping every visited section mounted built ~10k nodes and ~190 never-ending CSS animations (spinners, skeletons,
+ * shimmers), which made scrolling and the composed screens crawl.
+ * - Mounting runs as a transition, so React renders the section in slices and scroll frames keep coming.
+ * - Hysteresis: a section mounts within 1200px of the viewport but unmounts only past 3600px, so scrolling back and forth
+ *   does not remount it. Specimen state resets once it is far away; the remembered height keeps the page from jumping. */
+function Windowed({ estimate, children }: { estimate: number; children: () => ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const shown = useSeen(ref, "900px 0px") || force;
-  return <div ref={ref}>{shown ? children() : <div className="ks-placeholder" style={{ height: estimate }} />}</div>;
+  const [near, setNear] = useState(false);
+  const height = useRef(estimate);
+  const nearRef = useRef(near);
+  nearRef.current = near;
+  useEffect(() => {
+    const el = ref.current!;
+    const enter = new IntersectionObserver(([e]) => { if (e.isIntersecting) startTransition(() => setNear(true)); }, { rootMargin: "1200px 0px" });
+    const leave = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setNear(false); }, { rootMargin: "3600px 0px" });
+    const ro = new ResizeObserver(() => { if (nearRef.current) height.current = el.offsetHeight; });
+    enter.observe(el);
+    leave.observe(el);
+    ro.observe(el);
+    return () => { enter.disconnect(); leave.disconnect(); ro.disconnect(); };
+  }, []);
+  return <div ref={ref}>{near ? children() : <div className="ks-placeholder" style={{ height: height.current }} />}</div>;
 }
 
 /* The site chrome mounts the page's Toaster, so specimens must not add their own (each live Toaster renders every toast). */
@@ -44,7 +60,6 @@ function SectionBody({ def }: { def: SectionDef }) {
 
 function Sink() {
   const [query, setQuery] = useState("");
-  const [forceUpTo, setForceUpTo] = useState(-1);
   const [active, setActive] = useState(ALL[0].id);
 
   const q = query.trim().toLowerCase();
@@ -53,16 +68,29 @@ function Sink() {
     [q],
   );
 
-  /* Jump to a section or group: mount everything above it first so the target doesn't move as placeholders fill in. */
+  /* Jump to a section or group. Sections near the target mount (as transitions) once it is in view and replace their
+   * estimated height with the real one, which moves the target; so it is re-aligned every frame until it has held still
+   * for 400ms, giving up after 6s. A user scroll (wheel, touch, key) cancels the re-aligning. */
   const go = (id: string) => {
-    const target = id.startsWith("group-") ? ALL.find((s) => groupAnchor(s.group) === id)?.id : id;
-    const index = ALL.findIndex((s) => s.id === target);
-    if (index < 0) return;
-    setForceUpTo((n) => Math.max(n, index));
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ block: "start" });
-      history.replaceState(null, "", `#${id}`);
-    }));
+    const el = document.getElementById(id);
+    if (!el) return;
+    history.replaceState(null, "", `#${id}`);
+    const start = performance.now();
+    let stableSince = start;
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    const events = ["wheel", "touchstart", "keydown"] as const;
+    events.forEach((t) => window.addEventListener(t, cancel, { once: true, passive: true }));
+    const done = () => events.forEach((t) => window.removeEventListener(t, cancel));
+    const tick = (now: number) => {
+      if (cancelled) return done();
+      const off = el.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+      if (Math.abs(off) > 1) { el.scrollIntoView({ block: "start" }); stableSince = now; }
+      if (now - stableSince > 400 || now - start > 6000) return done();
+      requestAnimationFrame(tick);
+    };
+    el.scrollIntoView({ block: "start" });
+    requestAnimationFrame(tick);
   };
 
   useEffect(() => {
@@ -127,7 +155,7 @@ function Sink() {
               {items.map((s) => (
                 <div key={s.id} className="ks-section" id={s.id}>
                   <h3>{s.title}<a href={`#${s.id}`} onClick={link(s.id)} aria-label={`Link to ${s.title}`}>#</a></h3>
-                  <Lazy force={ALL.indexOf(s) <= forceUpTo} estimate={s.bare ? 560 : 420}>{() => <SectionBody def={s} />}</Lazy>
+                  <Windowed estimate={s.bare ? 640 : 900}>{() => <SectionBody def={s} />}</Windowed>
                 </div>
               ))}
             </section>

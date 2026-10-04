@@ -2,7 +2,7 @@ import { Button, CommandPalette, ContextMenu, Dialog, DropdownMenu, FormField, H
 import type { MenuItem } from "@horizonloop/ui";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Specimen } from "../Section";
+import { SINGLE, Specimen } from "../Section";
 import type { SectionDef } from "./registry";
 
 /** A box that contains position:fixed overlays (the transform makes it their containing block), so open dialogs stay inside their specimen. */
@@ -22,8 +22,7 @@ const themed = (label: string, theme: "light" | "dark", node: ReactNode, wide = 
   </Specimen>
 );
 
-/** Modal specimens are open only in single-section mode (screenshots). In the gallery they start closed with a working trigger, so a modal never traps the page. */
-const SINGLE = typeof location === "undefined" || new URLSearchParams(location.search).has("section");
+/** Modal specimens are open only in single-section mode (screenshots); see SINGLE. */
 
 function useModalSpecimen() {
   const [open, setOpen] = useState(SINGLE);

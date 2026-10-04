@@ -90,6 +90,16 @@ test("PermissionPrompt deny with note", async () => {
   expect(screen.getByRole("status").textContent).toMatch(/Denied/);
 });
 
+test("PermissionPrompt focuses the note when Deny opens it, not when it starts open", async () => {
+  const { unmount } = render(<PermissionPrompt defaultNoteOpen />);
+  expect(screen.getByRole("textbox")).toBeTruthy();
+  expect(document.activeElement).toBe(document.body);
+  unmount();
+  render(<PermissionPrompt />);
+  await userEvent.click(screen.getByRole("button", { name: /^Deny/ }));
+  expect(document.activeElement).toBe(screen.getByRole("textbox"));
+});
+
 test("PermissionPrompt keys work only inside the pending prompt and it owns Escape", async () => {
   const onDecision = vi.fn();
   render(<><button>outside</button><PermissionPrompt onDecision={onDecision} /></>);
