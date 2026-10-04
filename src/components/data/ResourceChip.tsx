@@ -1,0 +1,56 @@
+import type { HTMLAttributes, Ref } from "react";
+import { cn } from "../../lib/cn";
+import { DISABLED_ATTR } from "../../lib/disabled";
+import type { ControlState } from "../../lib/types";
+import { CAT_BG, CAT_TEXT, initials, type CatColor } from "./cat";
+import { isDemo } from "../../lib/demo";
+
+export interface ResourceChipProps extends Omit<HTMLAttributes<HTMLElement>, "onClick" | "className" | "color" | "children"> {
+  name?: string;
+  /** Defaults to the initials of `name`. */
+  monogram?: string;
+  color?: CatColor;
+  avatarUrl?: string;
+  /** Makes the chip a button. */
+  onClick?: () => void;
+  /** Renders a hover, pressed or focused look statically (mocks, docs). Clickable chips only. */
+  state?: ControlState;
+  /** Disables a clickable chip. */
+  disabled?: boolean;
+  className?: string;
+  ref?: Ref<HTMLElement>;
+}
+
+const BASE = "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-hz-surface pl-0.5 pr-2 text-hz-sm text-hz-fg shadow-hz-btn";
+
+/** Reference to a project, repo or service: a coloured monogram plus its name. */
+export function ResourceChip(props: ResourceChipProps) {
+  const demo = isDemo(props);
+  const { name = demo ? "payments-service" : "", monogram, color = "cat-2", avatarUrl, onClick, state, disabled, className, ref, ...rest } = props;
+  const mark = avatarUrl ? (
+    <img src={avatarUrl} alt="" className="size-5 shrink-0 rounded-hz-chip object-cover" />
+  ) : (
+    <span aria-hidden="true" className={cn("flex size-5 shrink-0 items-center justify-center rounded-hz-chip text-[9px] font-semibold leading-none", CAT_BG[color], CAT_TEXT[color])}>
+      {monogram ?? initials(name)}
+    </span>
+  );
+  if (onClick) {
+    return (
+      <button
+        {...rest}
+        ref={ref as Ref<HTMLButtonElement>} type="button" onClick={onClick} disabled={disabled}
+        data-hz-focused={state === "focused" ? "" : undefined}
+        className={cn(BASE, "hz-transition enabled:hover:bg-hz-raised hz-focus-ring", DISABLED_ATTR, state === "hover" && "bg-hz-raised", state === "pressed" && "bg-hz-pressed", className)}
+      >
+        {mark}
+        {name}
+      </button>
+    );
+  }
+  return (
+    <span {...rest} ref={ref} className={cn(BASE, className)}>
+      {mark}
+      {name}
+    </span>
+  );
+}

@@ -1,0 +1,66 @@
+
+/* ================= v4: tactile layer on top of v2 ================= */
+:root {
+  --key-top: oklch(100% 0 0); --key-bot: oklch(97.2% 0.002 264);
+  --key-ring: oklch(23% 0.01 264 / .09);
+  --key-shadow: 0 1px 1px oklch(23% 0.01 264 / .06), 0 2px 5px oklch(23% 0.01 264 / .07);
+  --key-hi: inset 0 1px 0 oklch(100% 0 0), inset 0 -1px 0 oklch(23% 0.01 264 / .05);
+  --key-down: oklch(93.4% 0.003 264);
+  --key-down-shadow: inset 0 1px 3px oklch(23% 0.01 264 / .16), inset 0 0 0 1px oklch(23% 0.01 264 / .08);
+  --tray-top: oklch(99.2% 0.001 264); --tray-bot: oklch(96.6% 0.002 264);
+  --tray-shadow: 0 0 0 1px oklch(23% 0.01 264 / .06), 0 10px 30px oklch(23% 0.01 264 / .08), inset 0 1px 0 oklch(100% 0 0);
+  --well: oklch(94% 0.003 264); --well-shadow: inset 0 1px 3px oklch(23% 0.01 264 / .12), inset 0 0 0 1px oklch(23% 0.01 264 / .05);
+  --groove: linear-gradient(90deg, oklch(23% 0.01 264 / .1) 50%, oklch(100% 0 0 / .9) 50%);
+  --live: oklch(75% 0.17 150);
+}
+[data-theme="dark"] {
+  --key-top: oklch(29% 0.004 264); --key-bot: oklch(24.5% 0.004 264);
+  --key-ring: oklch(0% 0 0 / .55);
+  --key-shadow: 0 1px 1px oklch(0% 0 0 / .35), 0 3px 6px oklch(0% 0 0 / .35);
+  --key-hi: inset 0 1px 0 oklch(100% 0 0 / .09), inset 0 -1px 0 oklch(0% 0 0 / .25);
+  --key-down: oklch(16.5% 0.003 264);
+  --key-down-shadow: inset 0 1px 4px oklch(0% 0 0 / .6), inset 0 0 0 1px oklch(0% 0 0 / .5);
+  --tray-top: oklch(21% 0.004 264); --tray-bot: oklch(16.5% 0.003 264);
+  --tray-shadow: 0 0 0 1px oklch(0% 0 0 / .7), 0 16px 40px oklch(0% 0 0 / .45), inset 0 1px 0 oklch(100% 0 0 / .07);
+  --well: oklch(14.5% 0.003 264); --well-shadow: inset 0 1px 4px oklch(0% 0 0 / .6), inset 0 0 0 1px oklch(0% 0 0 / .45), 0 1px 0 oklch(100% 0 0 / .05);
+  --groove: linear-gradient(90deg, oklch(0% 0 0 / .6) 50%, oklch(100% 0 0 / .07) 50%);
+}
+.key { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 0; color: var(--fg); padding: 0;
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), var(--key-shadow), var(--key-hi);
+  transition: transform .09s var(--ease), box-shadow .12s var(--ease), background .12s; cursor: pointer; }
+.key svg { width: 18px; height: 18px; stroke-width: 1.6; }
+.key:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--key-ring), 0 2px 2px oklch(0% 0 0 / .07), 0 6px 12px oklch(0% 0 0 / .09), var(--key-hi); }
+.key:active, .key.down { transform: translateY(1px); background: var(--key-down); box-shadow: var(--key-down-shadow); }
+.key.sm { width: 30px; height: 30px; border-radius: 9px; } .key.sm svg { width: 15px; height: 15px; }
+.key .live { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 2px color-mix(in oklch, var(--live) 25%, transparent), 0 0 8px color-mix(in oklch, var(--live) 60%, transparent); animation: pulse 2s ease-in-out infinite; }
+.key.ai-key { color: var(--ai2); }
+.key.ai-key.down { box-shadow: var(--key-down-shadow), 0 0 0 1px color-mix(in oklch, var(--ai2) 40%, transparent); }
+.tray { display: inline-flex; align-items: center; gap: 8px; padding: 7px; border-radius: 22px; background: linear-gradient(180deg, var(--tray-top), var(--tray-bot)); box-shadow: var(--tray-shadow); color: var(--fg); }
+.groove { width: 2px; height: 24px; border-radius: 2px; background: var(--groove); margin: 0 3px; flex: none; }
+.well { height: 40px; border-radius: 12px; background: var(--well); box-shadow: var(--well-shadow); display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; color: var(--fg-subtle); font-size: 14px; }
+.well svg { width: 16px; height: 16px; }
+.keycap { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 7px; border-radius: 7px; font: 500 11.5px var(--mono); color: var(--fg-muted);
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), 0 1px 2px oklch(0% 0 0 / .08), var(--key-hi); }
+.kbd span { background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), 0 1px 1px oklch(0% 0 0 / .07), var(--key-hi); color: var(--fg-muted); }
+.btn.secondary { background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), var(--key-shadow), var(--key-hi); }
+.btn.secondary:hover { background: linear-gradient(180deg, var(--key-top), var(--key-bot)); transform: translateY(-1px); }
+.btn.secondary:active { transform: translateY(1px); background: var(--key-down); box-shadow: var(--key-down-shadow); }
+.btn.primary { background: linear-gradient(180deg, color-mix(in oklch, var(--ink), white 14%), var(--ink)); box-shadow: 0 0 0 1px oklch(0% 0 0 / .5), inset 0 1px 0 oklch(100% 0 0 / .18), 0 2px 5px oklch(0% 0 0 / .18); }
+[data-theme="dark"] .btn.primary { background: linear-gradient(180deg, oklch(99% 0 0), oklch(88% 0.002 264)); box-shadow: 0 0 0 1px oklch(0% 0 0 / .5), inset 0 1px 0 white, 0 2px 5px oklch(0% 0 0 / .4); }
+.btn.accent { background: linear-gradient(180deg, color-mix(in oklch, var(--accent), white 12%), var(--accent)); box-shadow: 0 0 0 1px color-mix(in oklch, var(--accent), black 25%), inset 0 1px 0 oklch(100% 0 0 / .25), 0 2px 5px color-mix(in oklch, var(--accent) 30%, transparent); }
+.btn.iconbtn.selected { background: var(--key-down); box-shadow: var(--key-down-shadow); }
+.field { background: var(--well); box-shadow: var(--well-shadow); }
+.field:hover { background: var(--well); }
+.seg { background: var(--well); box-shadow: var(--well-shadow); }
+.seg .ind { background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), 0 1px 3px oklch(0% 0 0 / .1), var(--key-hi); }
+.switch { background: var(--well); box-shadow: var(--well-shadow); }
+.switch::after { background: linear-gradient(180deg, white, oklch(95% 0.002 264)); box-shadow: 0 0 0 .5px oklch(0% 0 0 / .15), 0 1px 3px oklch(0% 0 0 / .25); }
+.switch.on { background: linear-gradient(180deg, color-mix(in oklch, var(--accent), black 8%), var(--accent)); box-shadow: inset 0 1px 2px oklch(0% 0 0 / .2); }
+.check, .radio { background: var(--well); box-shadow: var(--well-shadow); }
+.check.on, .radio.on { background: linear-gradient(180deg, color-mix(in oklch, var(--ink), white 14%), var(--ink)); box-shadow: inset 0 1px 0 oklch(100% 0 0 / .18), 0 1px 2px oklch(0% 0 0 / .2); }
+.stripe .s svg { width: 16px; height: 16px; stroke-width: 1.6; }
+.stripe .s.on { background: var(--key-down); box-shadow: var(--key-down-shadow); color: var(--fg); }
+.tb .tray { padding: 4px; gap: 4px; border-radius: 14px; }
+.tb .key { width: 30px; height: 30px; border-radius: 9px; } .tb .key svg { width: 15px; height: 15px; }
+.mono-badge { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; font: 700 7px/1 var(--sans); letter-spacing: -.02em; color: white; flex: none; box-shadow: inset 0 1px 0 oklch(100% 0 0 / .25); }
+.hero-trays { display: flex; flex-direction: column; align-items: center; gap: 34px; padding: 44px 20px; border-radius: 20px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); }

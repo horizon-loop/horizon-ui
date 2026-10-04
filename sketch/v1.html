@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HorizonUI — direction sketch (throwaway)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ---------- tokens (from the plan, Task 2) ---------- */
+:root {
+  --canvas: oklch(96.8% 0.004 264); --panel: oklch(98.2% 0.003 264); --surface: oklch(100% 0 0);
+  --raised: oklch(100% 0 0); --overlay: oklch(100% 0 0); --inset: oklch(97.2% 0.003 264); --field: oklch(100% 0 0);
+  --fg: oklch(24% 0.012 264); --fg-muted: oklch(46% 0.014 264); --fg-subtle: oklch(60% 0.012 264); --fg-disabled: oklch(72% 0.008 264);
+  --line: oklch(91.5% 0.006 264); --line-strong: oklch(86% 0.008 264); --line-soft: oklch(94.5% 0.004 264);
+  --hover: oklch(24% 0.02 264 / 0.05); --pressed: oklch(24% 0.02 264 / 0.09);
+  --selected: oklch(62% 0.16 256 / 0.14); --selected-inactive: oklch(24% 0.02 264 / 0.07); --focus: oklch(62% 0.18 256);
+  --accent: oklch(58% 0.19 256); --accent-hover: oklch(53% 0.19 256); --accent-tint: oklch(95% 0.03 256); --accent-fg: oklch(45% 0.17 256);
+  --success: oklch(60% 0.15 152); --success-tint: oklch(95.5% 0.035 152); --success-fg: oklch(44% 0.12 152);
+  --warning: oklch(74% 0.16 70); --warning-tint: oklch(96% 0.045 80); --warning-fg: oklch(50% 0.13 60);
+  --danger: oklch(59% 0.2 25); --danger-tint: oklch(95.5% 0.03 25); --danger-fg: oklch(48% 0.18 25);
+  --cat1: oklch(60% 0.17 256); --cat2: oklch(58% 0.19 295); --cat3: oklch(64% 0.2 350); --cat4: oklch(68% 0.17 50);
+  --cat5: oklch(76% 0.15 85); --cat6: oklch(62% 0.15 150); --cat7: oklch(64% 0.11 195); --cat8: oklch(60% 0.03 264);
+  --kw: oklch(45% 0.2 265); --str: oklch(50% 0.14 150); --num: oklch(52% 0.18 255); --com: oklch(60% 0.01 264);
+  --fn: oklch(48% 0.16 230); --ty: oklch(50% 0.15 300); --fld: oklch(48% 0.16 310); --ann: oklch(58% 0.13 90);
+  --ai1: oklch(58% 0.21 275); --ai2: oklch(62% 0.24 305); --ai3: oklch(76% 0.16 60);
+  --vcs-add: oklch(62% 0.15 150); --vcs-mod: oklch(62% 0.15 250);
+  --caret-row: oklch(62% 0.1 256 / 0.07); --tooltip: oklch(26% 0.01 264);
+  --sh1: 0 0 0 1px var(--line), 0 1px 2px oklch(20% 0.02 264 / .06);
+  --sh2: 0 0 0 1px var(--line), 0 2px 4px oklch(20% 0.02 264 / .06), 0 4px 12px oklch(20% 0.02 264 / .06);
+  --sh3: 0 0 0 1px var(--line), 0 4px 8px oklch(20% 0.02 264 / .07), 0 12px 32px oklch(20% 0.02 264 / .12);
+  --sh4: 0 0 0 1px var(--line), 0 8px 16px oklch(20% 0.02 264 / .08), 0 24px 64px oklch(20% 0.02 264 / .18);
+  --shbtn: 0 0 0 1px var(--line-strong), 0 1px 1px oklch(20% 0.02 264 / .05);
+  --glow: 0 0 0 1px color-mix(in oklch, var(--ai2) 45%, transparent), 0 0 24px color-mix(in oklch, var(--ai2) 28%, transparent);
+  --ai: linear-gradient(110deg, var(--ai1), var(--ai2) 55%, var(--ai3));
+  --ease: cubic-bezier(0.23, 1, 0.32, 1); --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sans: Inter, ui-sans-serif, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: oklch(17.5% 0.006 264); --panel: oklch(20.5% 0.007 264); --surface: oklch(22.5% 0.008 264);
+  --raised: oklch(25.5% 0.009 264); --overlay: oklch(27% 0.01 264); --inset: oklch(19% 0.007 264); --field: oklch(19.5% 0.007 264);
+  --fg: oklch(94% 0.005 264); --fg-muted: oklch(76% 0.01 264); --fg-subtle: oklch(62% 0.012 264); --fg-disabled: oklch(47% 0.01 264);
+  --line: oklch(30% 0.01 264); --line-strong: oklch(36% 0.012 264); --line-soft: oklch(26.5% 0.009 264);
+  --hover: oklch(100% 0 0 / 0.055); --pressed: oklch(100% 0 0 / 0.09);
+  --selected: oklch(66% 0.16 256 / 0.24); --selected-inactive: oklch(100% 0 0 / 0.07); --focus: oklch(68% 0.16 256);
+  --accent: oklch(64% 0.17 256); --accent-hover: oklch(69% 0.16 256); --accent-tint: oklch(64% 0.17 256 / 0.16); --accent-fg: oklch(80% 0.11 256);
+  --success: oklch(70% 0.15 152); --success-tint: oklch(70% 0.15 152 / 0.15); --success-fg: oklch(82% 0.12 152);
+  --warning: oklch(80% 0.14 80); --warning-tint: oklch(80% 0.14 80 / 0.15); --warning-fg: oklch(86% 0.11 85);
+  --danger: oklch(68% 0.18 25); --danger-tint: oklch(68% 0.18 25 / 0.16); --danger-fg: oklch(82% 0.11 25);
+  --cat1: oklch(68% 0.15 256); --cat2: oklch(68% 0.17 295); --cat3: oklch(72% 0.17 350); --cat4: oklch(75% 0.15 50);
+  --cat5: oklch(82% 0.13 85); --cat6: oklch(72% 0.14 150); --cat7: oklch(74% 0.1 195); --cat8: oklch(68% 0.03 264);
+  --kw: oklch(74% 0.12 50); --str: oklch(74% 0.12 140); --num: oklch(75% 0.1 240); --com: oklch(58% 0.01 264);
+  --fn: oklch(78% 0.1 220); --ty: oklch(78% 0.1 290); --fld: oklch(74% 0.13 310); --ann: oklch(80% 0.12 95);
+  --ai1: oklch(68% 0.18 275); --ai2: oklch(70% 0.2 305); --ai3: oklch(82% 0.14 65);
+  --vcs-add: oklch(72% 0.14 150); --vcs-mod: oklch(70% 0.13 250);
+  --caret-row: oklch(100% 0 0 / 0.04); --tooltip: oklch(32% 0.012 264);
+  --sh1: 0 0 0 1px var(--line), inset 0 1px 0 oklch(100% 0 0 / .04), 0 1px 2px oklch(0% 0 0 / .3);
+  --sh2: 0 0 0 1px var(--line), inset 0 1px 0 oklch(100% 0 0 / .05), 0 2px 4px oklch(0% 0 0 / .3), 0 4px 12px oklch(0% 0 0 / .35);
+  --sh3: 0 0 0 1px var(--line-strong), inset 0 1px 0 oklch(100% 0 0 / .06), 0 4px 8px oklch(0% 0 0 / .35), 0 12px 32px oklch(0% 0 0 / .45);
+  --sh4: 0 0 0 1px var(--line-strong), inset 0 1px 0 oklch(100% 0 0 / .06), 0 8px 16px oklch(0% 0 0 / .4), 0 24px 64px oklch(0% 0 0 / .55);
+  --shbtn: 0 0 0 1px var(--line-strong), inset 0 1px 0 oklch(100% 0 0 / .05);
+  --glow: 0 0 0 1px color-mix(in oklch, var(--ai2) 55%, transparent), 0 0 28px color-mix(in oklch, var(--ai2) 32%, transparent);
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; }
+.hz { font: 13px/18px var(--sans); color: var(--fg); background: var(--canvas); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11" 1, "ss01" 1; }
+.page { max-width: 1320px; margin: 0 auto; padding: 32px 40px 64px; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--fg-muted); } .subtle { color: var(--fg-subtle); }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 10px; }
+.grid { display: grid; gap: 16px; }
+.eyebrow { font-size: 11px; line-height: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-subtle); font-weight: 500; }
+h1 { font-size: 24px; line-height: 30px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 16px; line-height: 22px; margin: 0 0 14px; font-weight: 600; }
+.section { margin-top: 40px; }
+.card { background: var(--surface); border-radius: 10px; box-shadow: var(--sh1); padding: 18px; }
+.cap { margin-bottom: 12px; }
+
+/* ---------- motion ---------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+@keyframes caret { 0%,45% { opacity: 1 } 50%,95% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--ai2) 50%, transparent) } 100% { box-shadow: 0 0 0 7px transparent } }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1) } 50% { opacity: .45; transform: scale(.8) } }
+@keyframes sweep { from { background-position: 150% 0 } to { background-position: -50% 0 } }
+@keyframes indet { from { transform: translateX(-100%) } to { transform: translateX(260%) } }
+@keyframes pop { from { opacity: 0; transform: scale(.96) } to { opacity: 1; transform: none } }
+.enter { animation: fade-up .5s var(--ease) both; }
+.ai-shimmer { color: transparent; background: linear-gradient(90deg, var(--fg-subtle) 0%, var(--ai1) 35%, var(--ai2) 50%, var(--ai3) 65%, var(--fg-subtle) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; animation: shimmer 2.4s linear infinite; }
+.shimmer-text { color: transparent; background: linear-gradient(90deg, var(--fg-subtle) 40%, var(--fg) 50%, var(--fg-subtle) 60%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; animation: shimmer 2.2s linear infinite; }
+.ai-text { color: transparent; background: var(--ai); -webkit-background-clip: text; background-clip: text; }
+.caret { display: inline-block; width: 2px; height: 15px; background: var(--ai2); vertical-align: -3px; margin-left: 1px; animation: caret 1.05s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; } }
+
+/* ---------- controls ---------- */
+.btn { height: 28px; padding: 0 12px; border-radius: 8px; border: 0; font: 500 13px/1 var(--sans); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background .12s var(--ease), box-shadow .12s var(--ease), filter .12s; position: relative; overflow: hidden; white-space: nowrap; }
+.btn svg { width: 16px; height: 16px; }
+.btn.sm { height: 24px; padding: 0 8px; font-size: 12px; } .btn.lg { height: 32px; padding: 0 16px; font-size: 14px; }
+.btn.primary { background: var(--accent); color: white; box-shadow: var(--sh1); } .btn.primary:hover { background: var(--accent-hover); }
+.btn.secondary { background: var(--surface); color: var(--fg); box-shadow: var(--shbtn); } .btn.secondary:hover { background: color-mix(in oklch, var(--surface), var(--fg) 5%); }
+.btn.ghost { background: transparent; color: var(--fg-muted); } .btn.ghost:hover { background: var(--hover); color: var(--fg); }
+.btn.danger { background: var(--danger); color: white; box-shadow: var(--sh1); }
+.btn.ai { background: var(--ai); color: white; box-shadow: var(--glow); } .btn.ai:hover { filter: brightness(1.1); }
+.btn.focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.btn.loading::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--fg) 10%, transparent), transparent); background-size: 200% 100%; animation: sweep 1.6s linear infinite; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.spin { width: 14px; height: 14px; animation: spin .8s linear infinite; }
+.iconbtn { width: 28px; height: 28px; padding: 0; justify-content: center; }
+.iconbtn.sm { width: 24px; height: 24px; }
+.iconbtn.selected { background: var(--selected); color: var(--accent-fg); }
+.kbd { display: inline-flex; gap: 2px; } .kbd span { min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; background: var(--inset); box-shadow: var(--shbtn); font: 500 11px/18px var(--mono); color: var(--fg-muted); text-align: center; }
+
+.field { height: 28px; border-radius: 8px; background: var(--field); box-shadow: var(--shbtn); display: flex; align-items: center; gap: 6px; padding: 0 8px; color: var(--fg); width: 260px; transition: box-shadow .12s var(--ease); }
+.field input { all: unset; flex: 1; font: 13px var(--sans); } .field input::placeholder { color: var(--fg-subtle); }
+.field.focus { box-shadow: var(--shbtn), 0 0 0 2px var(--focus); }
+.field.error { box-shadow: 0 0 0 2px var(--danger); }
+.field svg { width: 14px; height: 14px; color: var(--fg-subtle); flex: none; }
+.label { font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+.hint { font-size: 11px; color: var(--fg-subtle); margin-top: 4px; } .hint.err { color: var(--danger-fg); }
+
+.check { width: 16px; height: 16px; border-radius: 5px; background: var(--field); box-shadow: var(--shbtn); display: inline-grid; place-items: center; flex: none; }
+.check.on { background: var(--accent); box-shadow: none; color: white; }
+.radio { width: 16px; height: 16px; border-radius: 50%; background: var(--field); box-shadow: var(--shbtn); display: inline-grid; place-items: center; }
+.radio.on { background: var(--accent); box-shadow: none; } .radio.on::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: white; }
+.switch { width: 30px; height: 18px; border-radius: 999px; background: var(--line-strong); position: relative; flex: none; transition: background .18s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: white; box-shadow: 0 1px 2px oklch(0% 0 0 / .25); transition: transform .26s var(--spring); }
+.switch.on { background: var(--accent); } .switch.on::after { transform: translateX(12px); }
+.opt { display: flex; align-items: center; gap: 8px; }
+
+.seg { display: inline-flex; background: var(--inset); border-radius: 8px; padding: 2px; position: relative; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.seg button { all: unset; height: 24px; padding: 0 12px; font: 500 12px/24px var(--sans); color: var(--fg-muted); border-radius: 6px; cursor: pointer; position: relative; z-index: 1; }
+.seg button.on { color: var(--fg); }
+.seg .ind { position: absolute; top: 2px; height: 24px; border-radius: 6px; background: var(--surface); box-shadow: var(--shbtn); transition: left .18s var(--ease), width .18s var(--ease); }
+
+.badge { height: 20px; padding: 0 7px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; font: 500 11px/1 var(--sans); }
+.b-accent { background: var(--accent-tint); color: var(--accent-fg); } .b-success { background: var(--success-tint); color: var(--success-fg); }
+.b-warning { background: var(--warning-tint); color: var(--warning-fg); } .b-danger { background: var(--danger-tint); color: var(--danger-fg); }
+.b-neutral { background: var(--inset); color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--line); }
+.b-ai { background: var(--ai); color: white; } .b-solid { background: var(--success); color: white; }
+.tag { height: 20px; padding: 0 7px; border-radius: 6px; background: var(--inset); color: var(--fg-muted); display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+.status { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.status.running { background: var(--accent); animation: ringA 1.6s var(--ease) infinite; }
+@keyframes ringA { 0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 50%, transparent) } 100% { box-shadow: 0 0 0 6px transparent } }
+.chip { height: 24px; padding: 0 8px 0 2px; border-radius: 999px; background: var(--surface); box-shadow: var(--shbtn); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.mono-sq { width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; font: 600 9px/1 var(--sans); color: white; }
+.counter { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: color-mix(in oklch, var(--fg) 12%, transparent); font: 600 10px/16px var(--sans); text-align: center; color: var(--fg-muted); }
+
+.tabs { display: flex; gap: 2px; position: relative; box-shadow: inset 0 -1px 0 var(--line); }
+.tabs button { all: unset; height: 32px; padding: 0 10px; font-weight: 500; color: var(--fg-muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tabs button.on { color: var(--fg); }
+.tabs .ul { position: absolute; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); transition: left .18s var(--ease), width .18s var(--ease); }
+.progress { height: 4px; border-radius: 999px; background: var(--inset); overflow: hidden; position: relative; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.progress > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--accent); }
+.progress.indet > i { width: 40%; animation: indet 1.3s cubic-bezier(.77,0,.175,1) infinite; }
+.progress.ai > i { background: var(--ai); }
+.skel { height: 10px; border-radius: 5px; background: linear-gradient(90deg, color-mix(in oklch, var(--fg) 6%, var(--inset)), color-mix(in oklch, var(--fg) 13%, var(--inset)), color-mix(in oklch, var(--fg) 6%, var(--inset))); background-size: 200% 100%; animation: shimmer 1.8s ease-in-out infinite; }
+
+.tooltip { background: var(--tooltip); color: oklch(96% 0 0); font-size: 11px; padding: 4px 8px; border-radius: 6px; box-shadow: var(--sh3); display: inline-flex; gap: 8px; animation: pop .18s var(--ease) both; }
+.menu { width: 240px; background: var(--raised); border-radius: 10px; box-shadow: var(--sh3); padding: 4px; animation: pop .18s var(--ease) both; }
+.menu .it { height: 28px; padding: 0 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.menu .it.hl { background: var(--selected); }
+.menu .it .sc { margin-left: auto; font: 11px var(--mono); color: var(--fg-subtle); }
+.menu .it svg { width: 14px; height: 14px; color: var(--fg-muted); }
+.menu .sep { height: 1px; background: var(--line); margin: 4px -4px; }
+.menu .lbl { padding: 6px 8px 4px; }
+
+/* ---------- AI ---------- */
+.think { display: flex; flex-direction: column; gap: 8px; }
+.think-h { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.think-h svg { width: 16px; height: 16px; color: var(--ai2); }
+.step { display: flex; align-items: center; gap: 8px; padding-left: 4px; font-size: 12.5px; }
+.step .ic { width: 14px; height: 14px; display: grid; place-items: center; }
+.tool { background: var(--inset); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.tool-h { height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.tool-h svg { width: 14px; height: 14px; color: var(--fg-muted); }
+.tool-b { padding: 0 10px 10px; font: 11.5px/17px var(--mono); color: var(--fg-muted); }
+.tool-b .k { color: var(--fg-subtle); }
+.approval { background: var(--surface); border-radius: 10px; box-shadow: var(--sh2); position: relative; padding: 14px; }
+.approval::before { content: ""; position: absolute; inset: 0; border-radius: 10px; padding: 1px; background: var(--ai); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.cmd { background: var(--inset); border-radius: 8px; padding: 8px 10px; font: 12px var(--mono); margin: 10px 0 12px; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.composer { background: var(--surface); border-radius: 14px; padding: 10px 10px 8px; position: relative; box-shadow: var(--sh2), var(--glow); }
+.composer::before { content: ""; position: absolute; inset: 0; border-radius: 14px; padding: 1px; background: var(--ai); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.composer .txt { min-height: 38px; padding: 2px 4px; font-size: 13px; }
+.composer .bar { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.attach { height: 24px; padding: 0 8px; border-radius: 6px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; animation: pop .26s var(--spring) both; }
+.send { width: 28px; height: 28px; border-radius: 8px; background: var(--ai); color: white; display: grid; place-items: center; box-shadow: var(--glow); }
+.meter { display: inline-flex; align-items: center; gap: 6px; font: 11px var(--mono); color: var(--fg-subtle); }
+.ring-s { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(var(--ai2) 0 42%, var(--line-strong) 42% 100%); -webkit-mask: radial-gradient(circle 4px, transparent 98%, #000); mask: radial-gradient(circle 4px, transparent 98%, #000); }
+.msg-user { align-self: flex-end; background: var(--inset); border-radius: 10px 10px 4px 10px; padding: 8px 12px; max-width: 85%; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.avatar-ai { width: 22px; height: 22px; border-radius: 7px; background: var(--ai); display: grid; place-items: center; color: white; flex: none; }
+.avatar-ai svg { width: 13px; height: 13px; }
+.agent-live { box-shadow: var(--glow); animation: ring 1.6s var(--ease) infinite; }
+.stream p { margin: 0 0 8px; }
+.stream code { font: 12px var(--mono); background: var(--inset); padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.tail { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3.5em), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 3.5em), transparent); }
+.diff { border-radius: 10px; overflow: hidden; box-shadow: var(--sh1); background: var(--surface); }
+.diff-h { height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 8px; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); font-size: 12px; }
+.diff pre { margin: 0; font: 12px/19px var(--mono); padding: 6px 0; }
+.diff .l { padding: 0 12px; display: block; white-space: pre; }
+.diff .add { background: var(--success-tint); } .diff .add::before { content: "+ "; color: var(--success-fg); }
+.diff .rem { background: var(--danger-tint); text-decoration: line-through; text-decoration-color: color-mix(in oklch, var(--danger-fg) 50%, transparent); } .diff .rem::before { content: "− "; color: var(--danger-fg); }
+.diff .ctx::before { content: "  "; }
+
+/* ---------- ADE mock ---------- */
+.ade { border-radius: 14px; overflow: hidden; box-shadow: var(--sh4); background: var(--panel); display: grid; grid-template-rows: 40px 1fr 28px; height: 640px; }
+.tb { display: flex; align-items: center; gap: 6px; padding: 0 10px; box-shadow: inset 0 -1px 0 var(--line); background: var(--panel); }
+.lights { display: flex; gap: 7px; margin-right: 10px; } .lights i { width: 12px; height: 12px; border-radius: 50%; }
+.tb .chipbtn { height: 26px; padding: 0 8px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.tb .chipbtn:hover, .tb .chipbtn.h { background: var(--hover); }
+.proj-sq { width: 18px; height: 18px; border-radius: 5px; background: var(--cat2); color: white; font: 700 9px/18px var(--sans); text-align: center; }
+.run { height: 26px; padding: 0 8px 0 10px; border-radius: 7px; background: var(--success-tint); color: var(--success-fg); display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.main { display: grid; grid-template-columns: 40px 250px 1fr 360px; min-height: 0; }
+.stripe { background: var(--panel); box-shadow: inset -1px 0 0 var(--line); display: flex; flex-direction: column; align-items: center; padding: 6px 0; gap: 4px; }
+.stripe .s { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--fg-muted); }
+.stripe .s.on { background: var(--selected); color: var(--accent-fg); }
+.stripe svg { width: 16px; height: 16px; }
+.tw { background: var(--panel); box-shadow: inset -1px 0 0 var(--line); display: flex; flex-direction: column; min-height: 0; }
+.tw-h { height: 36px; padding: 0 8px 0 12px; display: flex; align-items: center; gap: 4px; box-shadow: inset 0 -1px 0 var(--line); font-weight: 600; font-size: 12px; }
+.tree { padding: 4px 0; font-size: 13px; }
+.tn { height: 24px; display: flex; align-items: center; gap: 6px; padding-right: 8px; position: relative; white-space: nowrap; }
+.tn.sel { background: var(--selected); }
+.tn svg { width: 14px; height: 14px; flex: none; }
+.tn .chev { width: 12px; height: 12px; color: var(--fg-subtle); }
+.editor { background: var(--surface); display: flex; flex-direction: column; min-width: 0; }
+.etabs { height: 36px; display: flex; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); }
+.et { padding: 0 12px; display: flex; align-items: center; gap: 6px; color: var(--fg-muted); position: relative; font-size: 12.5px; }
+.et.on { background: var(--surface); color: var(--fg); }
+.et.on::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); }
+.et svg { width: 14px; height: 14px; }
+.dirty { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-subtle); }
+.pathbar { height: 26px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--fg-muted); box-shadow: inset 0 -1px 0 var(--line-soft); }
+.code { font: 12.5px/20px var(--mono); padding: 8px 0; overflow: hidden; flex: 1; }
+.ln { display: grid; grid-template-columns: 14px 36px 3px 1fr; align-items: center; white-space: pre; }
+.ln .n { text-align: right; color: var(--fg-subtle); padding-right: 10px; font-size: 11.5px; }
+.ln .m { height: 20px; } .ln .m.mod { background: var(--vcs-mod); } .ln .m.add { background: var(--vcs-add); }
+.ln .t { padding-left: 12px; }
+.ln.caretrow { background: var(--caret-row); }
+.bp { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); justify-self: center; }
+.kw { color: var(--kw); } .str { color: var(--str); } .num { color: var(--num); } .com { color: var(--com); font-style: italic; } .fn { color: var(--fn); } .ty { color: var(--ty); } .fld { color: var(--fld); } .ann { color: var(--ann); }
+.ghost-text { color: var(--fg-subtle); font-style: italic; }
+.ghost-chip { display: inline-flex; margin-left: 10px; font: 500 10.5px/18px var(--sans); color: var(--fg-muted); background: var(--raised); box-shadow: var(--sh2); border-radius: 6px; padding: 0 6px; font-style: normal; animation: pop .26s var(--ease) both; }
+.aipanel { background: var(--panel); box-shadow: inset 1px 0 0 var(--line); display: flex; flex-direction: column; min-height: 0; }
+.aipanel .body { flex: 1; overflow: hidden; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.sb { display: flex; align-items: center; gap: 2px; padding: 0 8px; box-shadow: inset 0 1px 0 var(--line); background: var(--panel); font-size: 11.5px; color: var(--fg-muted); }
+.sb .si { height: 22px; padding: 0 7px; border-radius: 5px; display: inline-flex; align-items: center; gap: 5px; }
+.sb svg { width: 12px; height: 12px; }
+
+.swatch { height: 44px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.elev { height: 88px; border-radius: 10px; background: var(--surface); display: flex; align-items: flex-end; padding: 10px; font-size: 11px; color: var(--fg-muted); }
+.toolbar-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px 40px; background: color-mix(in oklch, var(--canvas) 85%, transparent); backdrop-filter: blur(8px); box-shadow: inset 0 -1px 0 var(--line); }
+</style>
+</head>
+<body>
+<div class="hz" id="root" data-theme="light">
+  <div class="toolbar-top">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:24px;height:24px;border-radius:7px;background:var(--ai);box-shadow:var(--glow)"></div>
+      <div style="font-weight:650;font-size:15px;letter-spacing:-.01em">HorizonUI</div>
+      <span class="badge b-neutral">direction sketch · throwaway</span>
+    </div>
+    <div style="flex:1"></div>
+    <div class="seg" id="themeSeg"><span class="ind"></span><button data-v="light" class="on">Light</button><button data-v="dark">Dark</button></div>
+  </div>
+
+  <div class="page">
+    <div class="enter">
+      <div class="eyebrow">Direction A · Instrument</div>
+      <h1 style="margin-top:6px">Tool-dense like an IDE. Elevated and alive like a polished product.</h1>
+      <p class="muted" style="max-width:720px;margin:8px 0 0">Cool graphite neutrals, one calm blue accent, hairline + soft-shadow elevation, 13px density. The horizon gradient
+        (<span class="ai-text" style="font-weight:600">indigo → violet → amber</span>) appears only where the AI is doing something.</p>
+    </div>
+
+    <!-- FOUNDATIONS -->
+    <div class="section grid" style="grid-template-columns: 1.3fr 1fr">
+      <div class="card enter" style="animation-delay:.05s">
+        <div class="eyebrow cap">Surfaces · text · accent · status · categorical</div>
+        <div class="grid" style="grid-template-columns: repeat(7, 1fr); gap:8px">
+          <div><div class="swatch" style="background:var(--canvas)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">canvas</div></div>
+          <div><div class="swatch" style="background:var(--panel)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">panel</div></div>
+          <div><div class="swatch" style="background:var(--surface)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">surface</div></div>
+          <div><div class="swatch" style="background:var(--raised)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">raised</div></div>
+          <div><div class="swatch" style="background:var(--inset)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">inset</div></div>
+          <div><div class="swatch" style="background:var(--fg)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">fg</div></div>
+          <div><div class="swatch" style="background:var(--fg-muted)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">fg-muted</div></div>
+          <div><div class="swatch" style="background:var(--accent)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">accent</div></div>
+          <div><div class="swatch" style="background:var(--success)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">success</div></div>
+          <div><div class="swatch" style="background:var(--warning)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">warning</div></div>
+          <div><div class="swatch" style="background:var(--danger)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">danger</div></div>
+          <div style="grid-column: span 3"><div class="swatch" style="background:var(--ai);box-shadow:var(--glow)"></div><div class="subtle mono" style="font-size:10px;margin-top:4px">ai-1 → ai-2 → ai-3 (AI only)</div></div>
+          <div style="grid-column: span 7; display:flex; gap:6px; margin-top:4px">
+            <div class="swatch" style="flex:1;height:18px;background:var(--cat1)"></div><div class="swatch" style="flex:1;height:18px;background:var(--cat2)"></div>
+            <div class="swatch" style="flex:1;height:18px;background:var(--cat3)"></div><div class="swatch" style="flex:1;height:18px;background:var(--cat4)"></div>
+            <div class="swatch" style="flex:1;height:18px;background:var(--cat5)"></div><div class="swatch" style="flex:1;height:18px;background:var(--cat6)"></div>
+            <div class="swatch" style="flex:1;height:18px;background:var(--cat7)"></div><div class="swatch" style="flex:1;height:18px;background:var(--cat8)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card enter" style="animation-delay:.1s;background:var(--canvas);box-shadow:inset 0 0 0 1px var(--line)">
+        <div class="eyebrow cap">Elevation · hairline ring + soft layered shadow</div>
+        <div class="grid" style="grid-template-columns: repeat(4,1fr); gap:14px; padding:6px 4px 10px">
+          <div class="elev" style="box-shadow:var(--sh1)">1 · card</div>
+          <div class="elev" style="box-shadow:var(--sh2);background:var(--raised)">2 · raised</div>
+          <div class="elev" style="box-shadow:var(--sh3);background:var(--raised)">3 · popover</div>
+          <div class="elev" style="box-shadow:var(--sh4);background:var(--overlay)">4 · dialog</div>
+        </div>
+        <div class="eyebrow cap" style="margin-top:14px">Type · Inter 13 / JetBrains Mono</div>
+        <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+          <span style="font-size:24px;font-weight:650">Aa 24</span><span style="font-size:20px;font-weight:600">Aa 20</span><span style="font-size:16px;font-weight:600">Aa 16</span>
+          <span style="font-size:14px">Aa 14</span><span>Aa 13 body</span><span style="font-size:12px" class="muted">Aa 12</span><span style="font-size:11px" class="subtle">Aa 11</span>
+          <span class="mono" style="font-size:12.5px">val rate = 1.07</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="section">
+      <h2>Controls</h2>
+      <div class="grid" style="grid-template-columns: 1.15fr 1fr 1fr">
+        <div class="card col enter" style="gap:14px">
+          <div class="eyebrow">Buttons</div>
+          <div class="row">
+            <button class="btn primary">Run tests</button>
+            <button class="btn secondary">Cancel</button>
+            <button class="btn ghost">Skip</button>
+            <button class="btn danger">Delete</button>
+          </div>
+          <div class="row">
+            <button class="btn ai"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5 9.3 6.2 13 7.5 9.3 8.8 8 12.5 6.7 8.8 3 7.5 6.7 6.2Z"/></svg>Ask Claude</button>
+            <button class="btn secondary loading"><svg class="spin" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity=".2" stroke-width="2"/><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Deploying</button>
+            <button class="btn secondary focus">Focused</button>
+            <button class="btn secondary" disabled>Disabled</button>
+          </div>
+          <div class="row">
+            <button class="btn sm secondary">Small</button><button class="btn secondary">Medium</button><button class="btn lg primary">Large</button>
+            <button class="btn secondary">Search <span class="kbd"><span>⌘</span><span>K</span></span></button>
+          </div>
+          <div class="row" style="gap:2px">
+            <button class="btn ghost iconbtn"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7-4.5z"/></svg></button>
+            <button class="btn ghost iconbtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><rect x="5" y="4" width="6" height="8.5" rx="3"/><path d="M3 7h2M11 7h2M3 10.5h2M11 10.5h2M6.5 4 5.5 2.5M9.5 4l1-1.5"/></svg></button>
+            <button class="btn ghost iconbtn"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="4.5" y="4.5" width="7" height="7" rx="1.5"/></svg></button>
+            <span style="width:1px;height:16px;background:var(--line);margin:0 6px"></span>
+            <button class="btn ghost iconbtn selected"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11L9.5 8.5v4l-3-1.5V8.5z"/></svg></button>
+            <button class="btn ghost iconbtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.5h-2.5"/></svg></button>
+            <span style="margin-left:8px" class="tooltip">Run 'InvoiceServiceTest' <span style="opacity:.6" class="mono">⌃R</span></span>
+          </div>
+        </div>
+
+        <div class="card col enter" style="gap:12px;animation-delay:.05s">
+          <div class="eyebrow">Inputs</div>
+          <div><div class="label">Project name</div><div class="field focus"><input value="kotlin-service" /></div></div>
+          <div><div class="field"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg><input placeholder="Search files" /><span class="kbd"><span>⌘</span><span>P</span></span></div></div>
+          <div><div class="field error"><input value="Invoice Service" /></div><div class="hint err">Name can't contain spaces</div></div>
+          <div class="seg" id="viewSeg"><span class="ind"></span><button>Code</button><button class="on">Split</button><button>Preview</button></div>
+        </div>
+
+        <div class="card col enter" style="gap:12px;animation-delay:.1s">
+          <div class="eyebrow">Selection</div>
+          <label class="opt"><span class="check on"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 5.2 2 2 4-4.4"/></svg></span>Reformat code on save</label>
+          <label class="opt"><span class="check"></span>Optimize imports</label>
+          <label class="opt"><span class="radio on"></span>Merge</label>
+          <label class="opt"><span class="radio"></span>Rebase</label>
+          <label class="opt" style="justify-content:space-between"><span>Auto-approve read-only tools</span><span class="switch on" onclick="this.classList.toggle('on')"></span></label>
+          <label class="opt" style="justify-content:space-between"><span>Extended thinking</span><span class="switch" onclick="this.classList.toggle('on')"></span></label>
+          <div class="row" style="margin-top:4px">
+            <span class="badge b-accent">New</span><span class="badge b-success">Passing</span><span class="badge b-warning">Flaky</span><span class="badge b-danger">Failed</span><span class="badge b-ai">AI</span>
+          </div>
+          <div class="row">
+            <span class="tag"><i class="dot" style="background:var(--cat1)"></i>frontend</span><span class="tag"><i class="dot" style="background:var(--cat4)"></i>infra</span>
+            <span class="chip"><span class="mono-sq" style="background:var(--cat2)">PS</span>payments-service</span>
+            <span class="row" style="gap:6px;font-size:12px"><i class="status running"></i>Indexing</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:16px">
+        <div class="card enter">
+          <div class="eyebrow cap">Tabs · sliding indicator</div>
+          <div class="tabs" id="tabs"><span class="ul"></span><button class="on">Overview</button><button>Changes <span class="counter">12</span></button><button>Checks</button><button>Files</button></div>
+          <div class="col" style="margin-top:14px;gap:10px">
+            <div class="row" style="justify-content:space-between"><span class="muted">Indexing…</span><span class="mono subtle" style="font-size:11px">62%</span></div>
+            <div class="progress"><i style="width:62%"></i></div>
+            <div class="progress indet"><i></i></div>
+            <div class="progress ai"><i style="width:42%"></i></div>
+            <div class="col" style="gap:6px;margin-top:4px"><div class="skel" style="width:90%"></div><div class="skel" style="width:75%"></div><div class="skel" style="width:55%"></div></div>
+          </div>
+        </div>
+        <div class="enter" style="display:flex;justify-content:center;align-items:flex-start;padding-top:4px">
+          <div class="menu">
+            <div class="eyebrow lbl">Editor</div>
+            <div class="it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 11V4a1 1 0 0 1 1-1h7"/></svg>Copy Path<span class="sc">⌥⌘C</span></div>
+            <div class="it hl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 12.5 12.5 3M9 3h3.5v3.5"/></svg>Reveal in Finder</div>
+            <div class="it"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 13h3l7-7-3-3-7 7z"/></svg>Refactor<span class="sc">›</span></div>
+            <div class="sep"></div>
+            <div class="it"><svg viewBox="0 0 16 16" fill="none" stroke="var(--ai2)" stroke-width="1.3" stroke-linejoin="round"><path d="M8 2.5 9.3 6.2 13 7.5 9.3 8.8 8 12.5 6.7 8.8 3 7.5 6.7 6.2Z"/></svg><span class="ai-text" style="font-weight:500">Explain with Claude</span><span class="sc">⌘J</span></div>
+            <div class="sep"></div>
+            <div class="it" style="color:var(--danger-fg)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3.5 4.5h9M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5l.5-8.5"/></svg>Delete</div>
+          </div>
+        </div>
+        <div class="card enter" style="padding:0;overflow:hidden">
+          <div style="padding:14px 16px 10px"><div class="eyebrow">Tokens today</div>
+            <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span style="font-size:24px;font-weight:650;font-variant-numeric:tabular-nums">184,203</span><span class="badge b-success">↑ 8.1%</span></div></div>
+          <svg viewBox="0 0 300 70" width="100%" height="70" preserveAspectRatio="none">
+            <defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="var(--ai1)"/><stop offset=".55" stop-color="var(--ai2)"/><stop offset="1" stop-color="var(--ai3)"/></linearGradient>
+              <linearGradient id="af" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--ai2)" stop-opacity=".22"/><stop offset="1" stop-color="var(--ai2)" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0 52 L25 48 L50 50 L75 40 L100 44 L125 34 L150 38 L175 28 L200 30 L225 20 L250 24 L275 14 L300 16 L300 70 L0 70Z" fill="url(#af)"/>
+            <path d="M0 52 L25 48 L50 50 L75 40 L100 44 L125 34 L150 38 L175 28 L200 30 L225 20 L250 24 L275 14 L300 16" fill="none" stroke="url(#ag)" stroke-width="2" style="stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1.2s var(--ease) .3s forwards"/>
+          </svg>
+          <style>@keyframes draw { to { stroke-dashoffset: 0 } }</style>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div class="section">
+      <h2>AI components</h2>
+      <div class="grid" style="grid-template-columns: 1fr 1fr 1fr">
+        <div class="card col enter" style="gap:14px">
+          <div class="think">
+            <div class="think-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" style="animation:spin 3s linear infinite"><path d="M8 2.5 9.3 6.2 13 7.5 9.3 8.8 8 12.5 6.7 8.8 3 7.5 6.7 6.2Z"/></svg><span class="ai-shimmer">Thinking…</span><span class="subtle mono" style="font-size:11px;margin-left:auto">0:07</span></div>
+            <div class="step"><span class="ic" style="color:var(--success)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.2 2.2 4.8-5"/></svg></span><span class="muted">Read InvoiceService.kt and RateTable.kt</span></div>
+            <div class="step"><span class="ic" style="color:var(--success)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.2 2.2 4.8-5"/></svg></span><span class="muted">Found 3 call sites of lookup()</span></div>
+            <div class="step"><span class="ic"><svg class="spin" style="width:12px;height:12px;color:var(--ai2)" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity=".2" stroke-width="2"/><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="shimmer-text">Planning the edit</span></div>
+            <div class="step"><span class="ic"><i class="status" style="width:6px;height:6px;background:var(--line-strong)"></i></span><span class="subtle">Run InvoiceServiceTest</span></div>
+          </div>
+          <div class="tool">
+            <div class="tool-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M6 8h4M6 10.5h4"/></svg><span>Read <b style="font-weight:500">RateTable.kt</b></span><span style="margin-left:auto;color:var(--success)"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m2.5 6.2 2.2 2.2 4.8-5"/></svg></span><span class="subtle mono" style="font-size:11px">120ms</span></div>
+            <div class="tool-b"><span class="k">path</span> src/main/kotlin/billing/RateTable.kt<br/><span class="k">lines</span> 1–64</div>
+          </div>
+          <div class="tool">
+            <div class="tool-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="m5 6.5 2 1.5-2 1.5M8.5 10h2.5"/></svg><span class="shimmer-text">Running ./gradlew test</span><span style="margin-left:auto"><svg class="spin" style="width:12px;height:12px;color:var(--ai2)" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity=".2" stroke-width="2"/><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="subtle mono" style="font-size:11px">4.2s</span></div>
+          </div>
+        </div>
+
+        <div class="col enter" style="gap:14px;animation-delay:.05s">
+          <div class="approval">
+            <div class="row" style="gap:8px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ai2)" stroke-width="1.3" stroke-linejoin="round"><path d="M8 2 13 4v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z"/></svg><b style="font-weight:600">Claude wants to run a command</b><span class="badge b-warning" style="margin-left:auto">Medium risk</span></div>
+            <div class="cmd">./gradlew test --tests InvoiceServiceTest</div>
+            <div class="row" style="justify-content:flex-end;gap:6px">
+              <button class="btn ghost sm">Deny <span class="subtle mono" style="font-size:10px">esc</span></button>
+              <button class="btn secondary sm">Allow once <span class="subtle mono" style="font-size:10px">⏎</span></button>
+              <button class="btn primary sm">Always allow</button>
+            </div>
+          </div>
+          <div class="card stream" style="font-size:13px">
+            <div class="row" style="gap:8px;margin-bottom:8px"><span class="avatar-ai agent-live"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="3" y="5" width="10" height="7.5" rx="2.5"/><path d="M8 5V2.8M6 8.5h0M10 8.5h0"/></svg></span><b style="font-weight:600">Claude</b><span class="ai-shimmer" style="font-size:12px">editing</span><span class="subtle mono" style="font-size:11px;margin-left:auto">opus-5.5</span></div>
+            <p>I moved the currency lookup into <code>RateTable</code> and made <code>post()</code> fail fast when a rate is missing.</p>
+            <p class="tail">The three call sites now share one code path, so the flaky rounding in <code>LedgerEntry</code> goes away<span class="caret"></span></p>
+          </div>
+        </div>
+
+        <div class="col enter" style="gap:14px;animation-delay:.1s">
+          <div class="diff">
+            <div class="diff-h"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 3h10L8 8l5 5H3z" fill="var(--cat2)"/></svg><b style="font-weight:500">InvoiceService.kt</b><span class="mono" style="font-size:11px;color:var(--success-fg)">+4</span><span class="mono" style="font-size:11px;color:var(--danger-fg)">−2</span>
+              <span style="margin-left:auto" class="row"><button class="btn ghost sm">Reject</button><button class="btn ai sm">Accept</button></span></div>
+            <pre><span class="l ctx"><span class="kw">fun</span> <span class="fn">post</span>(item: <span class="ty">LineItem</span>): <span class="ty">Receipt</span> {</span><span class="l rem">    <span class="kw">val</span> rate = rates[currency] ?: <span class="num">1.0</span></span><span class="l add">    <span class="kw">val</span> rate = rates.<span class="fn">lookup</span>(currency)</span><span class="l add">        ?: <span class="fn">error</span>(<span class="str">"no rate for $currency"</span>)</span><span class="l ctx">    <span class="kw">return</span> ledger.<span class="fn">record</span>(item.minor * rate)</span></pre>
+          </div>
+          <div class="composer">
+            <div class="row" style="gap:6px;margin-bottom:6px">
+              <span class="attach"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 3h10L8 8l5 5H3z" fill="var(--cat2)"/></svg>InvoiceService.kt<span class="subtle mono" style="font-size:10px">1.2k</span></span>
+              <span class="attach" style="animation-delay:.08s"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--fg-muted)" stroke-width="1.3"><rect x="2.5" y="3" width="11" height="10" rx="2"/></svg>Terminal output<span class="subtle mono" style="font-size:10px">340</span></span>
+            </div>
+            <div class="txt">Now add a test for the missing-rate case<span class="caret" style="background:var(--fg)"></span></div>
+            <div class="bar">
+              <button class="btn ghost iconbtn sm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M10.5 5.5 6 10a1.5 1.5 0 0 0 2.1 2.1l5-5a3 3 0 0 0-4.2-4.2l-5 5"/></svg></button>
+              <button class="btn ghost iconbtn sm" style="font-weight:600">@</button>
+              <button class="btn ghost sm">Opus 5.5 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m2.5 4 2.5 2.5L7.5 4"/></svg></button>
+              <span class="meter" style="margin-left:4px"><span class="ring-s"></span>42%</span>
+              <span style="flex:1"></span>
+              <span class="send"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADE -->
+    <div class="section">
+      <h2>ADE window</h2>
+      <div class="ade enter">
+        <div class="tb">
+          <div class="lights"><i style="background:oklch(68% 0.2 25)"></i><i style="background:oklch(80% 0.16 80)"></i><i style="background:oklch(72% 0.17 150)"></i></div>
+          <span class="chipbtn"><span class="proj-sq">KS</span>kotlin-service<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m3 3.5 2-2 2 2M3 6.5l2 2 2-2"/></svg></span>
+          <span class="chipbtn muted"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="4.5" cy="4" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="6" r="1.5"/><path d="M4.5 5.5v5M11.5 7.5c0 2-3 2-7 3"/></svg>feature/rate-table</span>
+          <span style="flex:1"></span>
+          <span class="run"><i class="status" style="background:var(--success);animation:pulse 1.4s infinite;width:6px;height:6px"></i>InvoiceServiceTest</span>
+          <button class="btn ghost iconbtn sm"><svg viewBox="0 0 16 16" fill="currentColor" style="color:var(--danger)"><rect x="4.5" y="4.5" width="7" height="7" rx="1.5"/></svg></button>
+          <span style="width:1px;height:16px;background:var(--line);margin:0 4px"></span>
+          <button class="btn ghost iconbtn sm" style="color:var(--ai2);box-shadow:var(--glow)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M8 2.5 9.3 6.2 13 7.5 9.3 8.8 8 12.5 6.7 8.8 3 7.5 6.7 6.2Z"/></svg></button>
+          <button class="btn ghost iconbtn sm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></svg></button>
+        </div>
+        <div class="main">
+          <div class="stripe">
+            <span class="s on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M6.5 3v10"/></svg></span>
+            <span class="s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="2.5"/><path d="M2 8h3.5M10.5 8H14"/></svg></span>
+            <span class="s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 4h10M5 8h8M7 12h6"/></svg></span>
+            <span style="flex:1"></span>
+            <span class="s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="m5 6.5 2 1.5-2 1.5M8.5 10h2.5"/></svg></span>
+            <span class="s"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><path d="M8 2.5 14 13H2z"/><path d="M8 6.5V9M8 11h0"/></svg></span>
+          </div>
+          <div class="tw">
+            <div class="tw-h">Project<span style="flex:1"></span><button class="btn ghost iconbtn sm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg></button><button class="btn ghost iconbtn sm"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="3.5" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="8" cy="12.5" r="1"/></svg></button></div>
+            <div class="tree" id="tree"></div>
+          </div>
+          <div class="editor">
+            <div class="etabs">
+              <div class="et on"><svg viewBox="0 0 16 16"><path d="M3 3h10L8 8l5 5H3z" fill="var(--cat2)"/></svg>InvoiceService.kt<span class="dirty"></span></div>
+              <div class="et"><svg viewBox="0 0 16 16"><path d="M3 3h10L8 8l5 5H3z" fill="var(--cat2)"/></svg>RateTable.kt</div>
+              <div class="et"><svg viewBox="0 0 16 16" fill="none" stroke="var(--cat5)" stroke-width="1.4"><path d="M6 3c-2 0-2 1-2 2.5S3 8 2.5 8C3 8 4 8.5 4 10.5S4 13 6 13M10 3c2 0 2 1 2 2.5S13 8 13.5 8c-.5 0-1.5.5-1.5 2.5S12 13 10 13"/></svg>rates.json</div>
+            </div>
+            <div class="pathbar">billing <span class="subtle">›</span> InvoiceService <span class="subtle">›</span> <span style="color:var(--fg)">post()</span></div>
+            <div class="code" id="code"></div>
+          </div>
+          <div class="aipanel">
+            <div class="tw-h" style="box-shadow:inset 0 -1px 0 var(--line);background:var(--panel)"><span class="avatar-ai agent-live" style="width:18px;height:18px;border-radius:6px"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="width:11px;height:11px"><rect x="3" y="5" width="10" height="7.5" rx="2.5"/><path d="M8 5V2.8"/></svg></span>&nbsp;Claude<span class="ai-shimmer" style="font-weight:500;margin-left:6px">running tests</span><span style="flex:1"></span><span class="subtle mono" style="font-weight:400;font-size:11px">0:42</span></div>
+            <div class="body">
+              <div class="msg-user">Refactor post() to use RateTable.lookup and fail fast on a missing rate.</div>
+              <div class="tool"><div class="tool-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 13h3l7-7-3-3-7 7z"/></svg>Edited <b style="font-weight:500">InvoiceService.kt</b><span class="mono" style="font-size:11px;color:var(--success-fg);margin-left:auto">+4 −2</span></div></div>
+              <div class="tool"><div class="tool-h"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="m5 6.5 2 1.5-2 1.5M8.5 10h2.5"/></svg><span class="shimmer-text">./gradlew test</span><span style="margin-left:auto"><svg class="spin" style="width:12px;height:12px;color:var(--ai2)" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity=".2" stroke-width="2"/><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></div>
+                <div style="padding:0 10px 10px"><div class="progress ai"><i style="width:58%"></i></div></div></div>
+              <div class="stream" style="font-size:13px"><p class="tail" style="margin:0">Moved the lookup into <code>RateTable</code>; waiting on the test run before I touch <code>LedgerEntry</code><span class="caret"></span></p></div>
+              <div style="flex:1"></div>
+              <div class="composer" style="box-shadow:var(--sh1)"><div class="txt subtle" style="min-height:22px">Ask Claude…</div>
+                <div class="bar"><button class="btn ghost iconbtn sm" style="font-weight:600">@</button><button class="btn ghost sm">Opus 5.5</button><span class="meter"><span class="ring-s"></span>42%</span><span style="flex:1"></span><span class="send" style="opacity:.45;box-shadow:none"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sb">
+          <span class="si">kotlin-service › billing › InvoiceService.kt</span><span style="flex:1"></span>
+          <span class="si"><span style="width:90px" class="progress indet"><i></i></span>Running tests</span>
+          <span class="si mono">42:18</span><span class="si">LF</span><span class="si">UTF-8</span><span class="si">4 spaces</span>
+          <span class="si"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="4.5" cy="4" r="1.5"/><circle cx="4.5" cy="12" r="1.5"/><path d="M4.5 5.5v5"/></svg>feature/rate-table</span>
+          <span class="si"><i class="status" style="width:6px;height:6px;background:var(--ai);animation:pulse 1.4s infinite"></i><span class="ai-shimmer">Claude · acting</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* tree + code data */
+const folder = '<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m3.5 4.5 2.5 2.5 2.5-2.5"/></svg>';
+const chevR = '<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m4.5 3.5 2.5 2.5-2.5 2.5"/></svg>';
+const fold = c => `<svg viewBox="0 0 16 16" fill="none" stroke="${c}" stroke-width="1.25" stroke-linejoin="round"><path d="M2.5 4.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>`;
+const kt = '<svg viewBox="0 0 16 16"><path d="M3 3h10L8 8l5 5H3z" fill="var(--cat2)"/></svg>';
+const java = '<svg viewBox="0 0 16 16" fill="none" stroke="var(--cat4)" stroke-width="1.3" stroke-linecap="round"><path d="M4 9.5h7v1.5a2.5 2.5 0 0 1-2.5 2.5h-2A2.5 2.5 0 0 1 4 11zM11 10h1a1.5 1.5 0 0 0 0-3h-1M7 2.5c1 1 -1 2 0 3.5"/></svg>';
+const json = '<svg viewBox="0 0 16 16" fill="none" stroke="var(--cat5)" stroke-width="1.4"><path d="M6 3c-2 0-2 1-2 2.5S3 8 2.5 8C3 8 4 8.5 4 10.5S4 13 6 13M10 3c2 0 2 1 2 2.5S13 8 13.5 8c-.5 0-1.5.5-1.5 2.5S12 13 10 13"/></svg>';
+const md = '<svg viewBox="0 0 16 16" fill="none" stroke="var(--cat8)" stroke-width="1.25"><rect x="2" y="4" width="12" height="8" rx="1.5"/><path d="M4.5 10V6l1.5 2 1.5-2v4M10.5 6v4M9 8.5l1.5 1.5L12 8.5"/></svg>';
+const gradle = '<svg viewBox="0 0 16 16" fill="none" stroke="var(--cat6)" stroke-width="1.3" stroke-linecap="round"><path d="M3 11c1-4 4-6 7-6 2 0 3 1 3 2.5M3 11h3M9 11h3"/></svg>';
+const mod = '<svg viewBox="0 0 16 16" fill="none" stroke="var(--cat1)" stroke-width="1.25" stroke-linejoin="round"><path d="M8 2 13.5 5v6L8 14 2.5 11V5z"/><path d="M2.5 5 8 8l5.5-3M8 8v6"/></svg>';
+const tree = [
+  [0, 'kotlin-service', mod, true, '', ''], [1, 'src', fold('var(--fg-subtle)'), true], [2, 'main/kotlin', fold('var(--cat1)'), true], [3, 'billing', fold('var(--fg-subtle)'), true],
+  [4, 'InvoiceService.kt', kt, false, 'mod', 'sel'], [4, 'LedgerEntry.kt', kt], [4, 'RateTable.kt', kt, false, 'add'], [4, 'LegacyAdapter.java', java],
+  [2, 'main/resources', fold('var(--cat5)'), true], [3, 'rates.json', json], [2, 'test/kotlin', fold('var(--cat6)'), false], [1, 'build.gradle.kts', gradle], [1, 'README.md', md],
+];
+document.getElementById('tree').innerHTML = tree.map(([d, label, icon, open, vcs, sel]) => {
+  const chev = open === true ? folder : open === false && icon.includes('stroke-linejoin="round"><path d="M2.5') ? chevR : '<span style="width:12px"></span>';
+  const color = vcs === 'mod' ? 'var(--vcs-mod)' : vcs === 'add' ? 'var(--vcs-add)' : 'var(--fg)';
+  return `<div class="tn ${sel || ''}" style="padding-left:${10 + d * 16}px">${chev}${icon}<span style="color:${color}">${label}</span></div>`;
+}).join('');
+
+const L = [
+  ['', '<span class="ann">@Service</span>'], ['', '<span class="kw">class</span> <span class="ty">InvoiceService</span>('],
+  ['', '    <span class="kw">private val</span> <span class="fld">rates</span>: <span class="ty">RateTable</span>,'],
+  ['', '    <span class="kw">private val</span> <span class="fld">ledger</span>: <span class="ty">Ledger</span>,'], ['', ') {'], ['', ''],
+  ['', '    <span class="com">/** Converts and posts a single line item. */</span>'],
+  ['mod', '    <span class="kw">fun</span> <span class="fn">post</span>(item: <span class="ty">LineItem</span>, currency: <span class="ty">String</span>): <span class="ty">Receipt</span> {', 'bp'],
+  ['mod', '        <span class="kw">val</span> rate = <span class="fld">rates</span>.<span class="fn">lookup</span>(currency)'],
+  ['add', '            ?: <span class="fn">error</span>(<span class="str">"no rate for $currency"</span>)'],
+  ['', '        <span class="kw">val</span> amount = item.minor * rate.factor', '', 'caret'],
+  ['', '', '', 'ghost'],
+  ['', '        <span class="kw">return</span> <span class="fld">ledger</span>.<span class="fn">record</span>(amount, currency)'], ['', '    }'], ['', ''],
+  ['', '    <span class="kw">companion object</span> {'], ['', '        <span class="com">// hard ceiling, see billing RFC-114</span>'],
+  ['', '        <span class="kw">const val</span> <span class="fld" style="font-style:italic">MAX_MINOR</span> = <span class="num">50_000_00</span>'], ['', '    }'], ['', '}'],
+];
+document.getElementById('code').innerHTML = L.map(([m, t, bp, kind], i) => {
+  if (kind === 'ghost') return `<div class="ln"><span></span><span class="n">${i + 1}</span><span class="m"></span><span class="t ghost-text">        require(amount &lt;= MAX_MINOR) { "over limit" }<span class="ghost-chip">Tab to accept · ⌥] 1/3</span></span></div>`;
+  return `<div class="ln ${kind === 'caret' ? 'caretrow' : ''}">${bp ? '<span class="bp"></span>' : '<span></span>'}<span class="n">${i + 1}</span><span class="m ${m}"></span><span class="t">${t}${kind === 'caret' ? '<span class="caret" style="background:var(--fg)"></span>' : ''}</span></div>`;
+}).join('');
+
+/* sliding indicators */
+function wireSeg(seg, onPick) {
+  const ind = seg.querySelector('.ind, .ul');
+  const place = (b, anim) => { if (!anim) ind.style.transition = 'none'; ind.style.left = b.offsetLeft + 'px'; ind.style.width = b.offsetWidth + 'px'; if (!anim) requestAnimationFrame(() => ind.style.transition = ''); };
+  const btns = [...seg.querySelectorAll('button')];
+  place(btns.find(b => b.classList.contains('on')), false);
+  btns.forEach(b => b.onclick = () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); place(b, true); onPick && onPick(b.dataset.v); });
+}
+document.fonts.ready.then(() => {
+  wireSeg(document.getElementById('viewSeg'));
+  wireSeg(document.getElementById('tabs'));
+  wireSeg(document.getElementById('themeSeg'), v => document.getElementById('root').dataset.theme = v);
+});
+const q = new URLSearchParams(location.search).get('theme');
+if (q) { document.getElementById('root').dataset.theme = q; document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === q)); }
+</script>
+</body>
+</html>

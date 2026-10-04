@@ -1,0 +1,50 @@
+
+/* ================= v5: tactile surfaces (palette, menus, status, action bars) ================= */
+.t-panel { background: linear-gradient(180deg, var(--tray-top), var(--tray-bot)); box-shadow: var(--tray-shadow); border-radius: 22px; padding: 8px; color: var(--fg); }
+.t-eyebrow { font: 500 11px/14px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-subtle); display: flex; justify-content: space-between; padding: 14px 12px 6px; }
+.t-row { position: relative; height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 12px; border-radius: 12px; font-size: 14.5px; color: var(--fg); cursor: default; transition: background .12s var(--ease), box-shadow .12s var(--ease); }
+.t-row svg { width: 16px; height: 16px; stroke-width: 1.6; color: var(--fg-muted); flex: none; }
+.t-row .meta { margin-left: auto; font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-subtle); }
+.t-row .sc { margin-left: auto; font: 500 12px var(--mono); color: var(--fg-subtle); letter-spacing: .02em; }
+.t-row.sel, .t-list:not(.static) .t-row:hover { background: var(--key-down); box-shadow: var(--key-down-shadow); }
+.t-row.sel .keycap { min-width: 26px; height: 24px; }
+.t-match { font-weight: 650; text-decoration: underline; text-decoration-color: var(--success); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.t-groove { height: 2px; margin: 8px 12px; border-radius: 2px; background: linear-gradient(180deg, oklch(23% 0.01 264 / .09) 50%, oklch(100% 0 0 / .9) 50%); }
+[data-theme="dark"] .t-groove { background: linear-gradient(180deg, oklch(0% 0 0 / .6) 50%, oklch(100% 0 0 / .06) 50%); }
+.t-search { height: 48px; border-radius: 14px; background: var(--well); box-shadow: var(--well-shadow); display: flex; align-items: center; gap: 12px; padding: 0 8px 0 16px; font-size: 16px; color: var(--fg); }
+.t-search svg { width: 17px; height: 17px; color: var(--fg-subtle); }
+.t-search .caret { background: var(--fg); height: 18px; }
+
+.status-pill { height: 34px; padding: 0 16px 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 9px; font: 500 12.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-muted);
+  background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), var(--key-shadow), var(--key-hi); }
+.status-pill svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.status-pill .ok { color: var(--success); } .status-pill .warn { color: var(--warning); } .status-pill .err { color: var(--danger); } .status-pill .ai { color: var(--ai2); }
+.spin-slow { animation: spin 2.4s linear infinite; }
+
+.action-bar { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; border-radius: 22px; background: linear-gradient(180deg, var(--tray-top), var(--tray-bot)); box-shadow: var(--tray-shadow); color: var(--fg); }
+.action-bar .title { font-weight: 600; font-size: 15px; }
+.action-bar .count { font: 500 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-subtle); }
+.key.round { border-radius: 999px; width: 34px; height: 34px; } .key.round svg { width: 15px; height: 15px; }
+.key.square { width: 42px; height: 42px; border-radius: 12px; }
+
+/* retrofit: existing menu + selection bar + composer + approval become tactile */
+.menu { background: linear-gradient(180deg, var(--tray-top), var(--tray-bot)); box-shadow: var(--tray-shadow); border-radius: 20px; padding: 8px; }
+.menu .it { height: 36px; border-radius: 11px; }
+.menu .sep { height: 2px; background: linear-gradient(180deg, oklch(23% 0.01 264 / .09) 50%, oklch(100% 0 0 / .9) 50%); margin: 7px 10px; border-radius: 2px; }
+[data-theme="dark"] .menu .sep { background: linear-gradient(180deg, oklch(0% 0 0 / .6) 50%, oklch(100% 0 0 / .06) 50%); }
+.menu .lbl { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.menu .it .sc { font-size: 12px; }
+.glide { background: var(--key-down); box-shadow: var(--key-down-shadow); border-radius: 11px; }
+.tree .glide { background: var(--key-down); box-shadow: var(--key-down-shadow); }
+.sel-bar { background: linear-gradient(180deg, var(--tray-top), var(--tray-bot)); box-shadow: var(--tray-shadow); height: 48px; padding: 0 6px 0 16px; gap: 6px; }
+.sel-bar .ph { border-right: 0; padding-right: 6px; }
+.sel-bar .btn.ghost { background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), var(--key-shadow), var(--key-hi); color: var(--fg); height: 34px; }
+.composer { background: linear-gradient(180deg, var(--tray-top), var(--tray-bot)); }
+.composer .txt { background: var(--well); box-shadow: var(--well-shadow); border-radius: 14px; padding: 10px 12px; min-height: 44px; }
+.approval { background: linear-gradient(180deg, var(--tray-top), var(--tray-bot)); }
+.approval .cmd { background: var(--well); box-shadow: var(--well-shadow); }
+.approval .btn.soft { background: linear-gradient(180deg, var(--key-top), var(--key-bot)); box-shadow: 0 0 0 1px var(--key-ring), var(--key-shadow), var(--key-hi); }
+.badge.b-neutral { font-family: var(--mono); letter-spacing: .06em; }
+.et.on { background: var(--key-down); box-shadow: var(--key-down-shadow); }
+.tool { background: linear-gradient(180deg, var(--key-top), var(--key-bot)) !important; box-shadow: 0 0 0 1px var(--key-ring), var(--key-shadow), var(--key-hi) !important; }
+.tool-b { color: var(--fg-muted); }

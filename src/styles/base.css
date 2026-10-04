@@ -1,0 +1,25 @@
+@layer base {
+  .hz-root {
+    font-family: var(--font-hz-sans);
+    font-size: var(--text-hz-base);
+    line-height: var(--text-hz-base--line-height);
+    color: var(--color-hz-fg);
+    background-color: var(--color-hz-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11" 1, "ss01" 1;
+  }
+  .hz-root *, .hz-root *::before, .hz-root *::after { box-sizing: border-box; border-color: var(--color-hz-line); }
+  .hz-root ::selection { background-color: var(--color-hz-selection-text); }
+  .hz-root code, .hz-root kbd, .hz-root pre, .hz-root samp { font-family: var(--font-hz-mono); }
+
+  .hz-scrollbar { scrollbar-width: thin; scrollbar-color: color-mix(in oklch, var(--color-hz-fg) 22%, transparent) transparent; }
+  .hz-scrollbar::-webkit-scrollbar { width: 10px; height: 10px; }
+  .hz-scrollbar::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklch, var(--color-hz-fg) 20%, transparent);
+    border: 3px solid transparent; background-clip: content-box; border-radius: 999px;
+  }
+  .hz-scrollbar::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklch, var(--color-hz-fg) 34%, transparent); }
+  .hz-scrollbar::-webkit-scrollbar-corner { background: transparent; }
+}

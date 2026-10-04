@@ -1,0 +1,25 @@
+import { cn } from "../../lib/cn";
+
+const PAD = { sm: "p-1.5", md: "p-2" } as const;
+const RADIUS = { key: "rounded-hz-card", tray: "rounded-hz-tray" } as const;
+
+export interface TrayProps extends React.HTMLAttributes<HTMLDivElement> {
+  padding?: keyof typeof PAD;
+  radius?: keyof typeof RADIUS;
+  ref?: React.Ref<HTMLDivElement>;
+}
+
+/** Raised tactile container for toolbars, action bars and palettes. */
+export function Tray({ padding = "md", radius = "tray", className, children, ref, ...rest }: TrayProps) {
+  return (
+    <div ref={ref} className={cn("hz-tray inline-flex items-center gap-2", PAD[padding], RADIUS[radius], className)} {...rest}>
+      {children ?? (
+        <>
+          <span className="hz-key rounded-hz-key size-hz-key" />
+          <span className="hz-key rounded-hz-key size-hz-key" />
+          <span className="hz-key rounded-hz-key size-hz-key" />
+        </>
+      )}
+    </div>
+  );
+}

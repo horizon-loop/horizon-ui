@@ -1,0 +1,74 @@
+import { Toolbar as RToolbar } from "radix-ui";
+import { cn } from "../../lib/cn";
+import * as Icons from "../../icons/index";
+import { Groove } from "../foundations/Groove";
+import { DISABLED_ATTR } from "../../lib/disabled";
+import { Kbd } from "../foundations/Kbd";
+import { Tray } from "../foundations/Tray";
+import { Key } from "./Key";
+import { ToolbarContext, useToolbar } from "./toolbarContext";
+import { isDemo } from "../../lib/demo";
+
+export interface ToolbarProps { children?: React.ReactNode; size?: "sm" | "md"; className?: string; "aria-label"?: string; ref?: React.Ref<HTMLDivElement> }
+
+/** Toolbar on a raised tray; arrow keys move between its keys. The default is the tactile demo toolbar. */
+export function Toolbar(props: ToolbarProps) {
+  const demo = isDemo(props);
+  const { children, size = "md", className, "aria-label": ariaLabel = "Tools", ref } = props;
+  return (
+    <ToolbarContext value={{ inToolbar: true, size }}>
+      <RToolbar.Root asChild aria-label={ariaLabel}>
+        <Tray ref={ref} padding={size === "sm" ? "sm" : "md"} className={cn("w-fit", className)}>
+          {children ?? (demo ? (
+            <>
+              <Key label="Select" icon={<Icons.Pointer />} />
+              <Key label="Text" icon={<Icons.Type />} />
+              <Key label="Note" icon={<Icons.StickyNote />} defaultPressed live />
+              <Key label="Image" icon={<Icons.Image />} />
+              <Key label="Link" icon={<Icons.Link />} />
+              <Key label="Draw" icon={<Icons.PenLine />} />
+              <ToolbarSeparator />
+              <Key label="Grid" icon={<Icons.Grid />} />
+              <Key label="Layout" icon={<Icons.Layout />} />
+              <ToolbarSeparator />
+              <ToolbarSearch />
+              <ToolbarSeparator />
+              <Key label="Zoom out" icon={<Icons.ZoomOut />} />
+              <Key label="Fit" icon={<Icons.Scan />} />
+              <Key label="Zoom in" icon={<Icons.ZoomIn />} />
+            </>
+          ) : null)}
+        </Tray>
+      </RToolbar.Root>
+    </ToolbarContext>
+  );
+}
+
+/** Engraved divider between key groups. */
+export function ToolbarSeparator({ className, ref }: { className?: string; ref?: React.Ref<HTMLSpanElement> }) {
+  return <Groove ref={ref} orientation="vertical" className={className} />;
+}
+
+export interface ToolbarSearchProps { placeholder?: string; shortcut?: string[]; width?: number; onOpen?: () => void; disabled?: boolean; className?: string; ref?: React.Ref<HTMLButtonElement> }
+
+/** Search well with a shortcut keycap; clicking opens search (command palette). */
+export function ToolbarSearch(props: ToolbarSearchProps) {
+  const demo = isDemo(props, ["width"]);
+  const { placeholder = "Search", shortcut = demo ? ["⌘", "K"] : [], width = 230, onOpen, disabled, className, ref } = props;
+  const { inToolbar, size } = useToolbar();
+  const button = (
+    <button
+      ref={ref}
+      type="button"
+      disabled={disabled}
+      onClick={onOpen}
+      style={{ width }}
+      className={cn("hz-well inline-flex shrink-0 items-center gap-2.5 rounded-hz-key pl-3.5 pr-1.5 text-hz-md text-hz-fg-subtle hz-focus-ring", size === "sm" ? "h-hz-key-sm" : "h-hz-key", DISABLED_ATTR, className)}
+    >
+      <Icons.Search aria-hidden="true" className="size-4 shrink-0" />
+      <span className="flex-1 text-left">{placeholder}</span>
+      <Kbd keys={shortcut} />
+    </button>
+  );
+  return inToolbar ? <RToolbar.Button asChild disabled={disabled}>{button}</RToolbar.Button> : button;
+}
