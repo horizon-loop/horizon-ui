@@ -88,7 +88,7 @@ function Hero() {
           </div>
         </div>
         <div className="aside">
-          <div className="sticky">
+          <div className="postit">
             Feels like hardware.<br />Thinks like an agent.
             <svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8C50 3 110 13 196 5M14 18C70 13 120 20 170 15" fill="none" stroke="#1c1a12" strokeWidth="4" strokeLinecap="round" /></svg>
           </div>
@@ -123,7 +123,7 @@ function LiveScreens({ siteTheme }: { siteTheme: Theme }) {
   const [themeOverride, setThemeOverride] = useState<Theme | null>(null);
   const theme = themeOverride ?? siteTheme;
   return (
-    <section className="block" id="live">
+    <section className="sect" id="live">
       <div className="wrap">
         <div className="head2">
           <div>
@@ -174,7 +174,7 @@ function Layer({ letter, color, title, rule, demo, children }: { letter: string;
 function Tactile() {
   const [wifi, setWifi] = useState(true);
   return (
-    <section className="block" id="tactile">
+    <section className="sect" id="tactile">
       <div className="wrap">
         <p className="eyebrow">the tactile layer</p>
         <h2 className="display h2">Four materials.<br />Every control is made of them.</h2>
@@ -251,7 +251,7 @@ function AiKit() {
   const [decision, setDecision] = useState<PermissionDecision | undefined>();
   const replay = () => { setAnswered(false); setRun((n) => n + 1); };
   return (
-    <section className="block" id="ai" ref={section}>
+    <section className="sect" id="ai" ref={section}>
       <div className="wrap">
         <div className="head2">
           <div>
@@ -338,7 +338,7 @@ function Specimen({ theme, density }: { theme: Theme; density: Density }) {
 function Themes() {
   const [density, setDensity] = useState<Density>("comfortable");
   return (
-    <section className="block" id="themes">
+    <section className="sect" id="themes">
       <div className="wrap">
         <div className="head2">
           <div>
@@ -365,7 +365,7 @@ function Themes() {
 
 function Catalog() {
   return (
-    <section className="block" id="components">
+    <section className="sect" id="components">
       <div className="wrap">
         <div className="head2">
           <div>
@@ -409,7 +409,7 @@ export function App() {
 function Install() {
   const [pm, setPm] = useState<keyof typeof PMS>("npm");
   return (
-    <section className="block" id="install">
+    <section className="sect" id="install">
       <div className="wrap">
         <p className="eyebrow">get it</p>
         <h2 className="display h2">Three steps. Then press keys.</h2>

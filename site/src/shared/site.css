@@ -88,16 +88,16 @@ body { margin: 0; }
 .ticks.green { color: var(--color-hz-success); }
 
 .aside { position: relative; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 10px 0 0; }
-.sticky { font-family: "Caveat", cursive; font-weight: 700; font-size: 34px; line-height: 1.05; color: #1c1a12;
+.postit { font-family: "Caveat", cursive; font-weight: 700; font-size: 34px; line-height: 1.05; color: #1c1a12;
   background: linear-gradient(170deg, #ffe873, #ffd84a); padding: 24px 28px 22px; width: 250px; transform: rotate(4deg);
   box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 22px 40px -14px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.18); border-radius: 3px 3px 18px 3px; align-self: flex-end; margin-right: 8px; }
-.sticky svg { display: block; width: 170px; height: 18px; margin-top: 8px; }
+.postit svg { display: block; width: 170px; height: 18px; margin-top: 8px; }
 .note { position: relative; font-family: "Caveat", cursive; font-weight: 700; font-size: 24px; line-height: 1.05; color: var(--color-hz-accent); transform: rotate(-4deg); }
 .note svg { position: absolute; width: 64px; height: 64px; color: var(--color-hz-accent); }
 .handtray { position: relative; align-self: center; }
 .handtray .note { position: absolute; left: -150px; top: 4px; }
 .handtray .note svg { right: -66px; top: 8px; transform: scaleX(-1) rotate(-20deg); }
-@media (max-width: 980px) { .handtray .note { display: none; } .sticky { align-self: flex-start; } }
+@media (max-width: 980px) { .handtray .note { display: none; } .postit { align-self: flex-start; } }
 
 /* ---------- stats ---------- */
 .stats { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 44px 0 0; }
@@ -110,9 +110,11 @@ body { margin: 0; }
 .stat span { font-size: 14px; color: var(--color-hz-fg-muted); }
 @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); row-gap: 22px; } .stat:nth-child(3)::before { display: none; } }
 
-/* ---------- sections ---------- */
-section.block { padding: 104px 0 0; }
-section.block:last-of-type { padding-bottom: 40px; }
+/* ---------- sections ----------
+ * Site class names must never reuse a HorizonUI class (Tailwind utilities such as `sticky` or `block` included): the
+ * components carry those classes too, and a site rule would restyle them. tests/site/css.test.ts enforces it. */
+section.sect { padding: 104px 0 0; }
+section.sect:last-of-type { padding-bottom: 40px; }
 .head2 { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 36px; }
 
 /* live screen in a window */
