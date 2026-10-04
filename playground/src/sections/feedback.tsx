@@ -1,4 +1,5 @@
 import { Banner, Button, ConfirmPopover, EmptyState, ErrorCard, HorizonProvider, Icons, InlineAlert, Inline, Loader, ProgressBar, ProgressRing, ProgressSteps, Skeleton, Stack, Toaster, toast } from "@horizonloop/ui";
+import { LocalToaster } from "../LocalToaster";
 import { useState } from "react";
 import type { Tone } from "@horizonloop/ui";
 import { Specimen } from "../Section";
@@ -23,7 +24,7 @@ function ToastDemo({ live }: { live?: boolean }) {
   return (
     <Stack gap={4}>
       <Toaster demo />
-      {live && <Toaster />}
+      {live && <LocalToaster />}
       <Inline gap={2} wrap>
         <Button onClick={() => toast.success("Pushed 3 commits", { description: "main to origin/main" })}>Success</Button>
         <Button onClick={() => toast.error("Push rejected", { description: "Remote has new commits.", action: { label: "Pull", onClick: () => {} } })}>Error</Button>

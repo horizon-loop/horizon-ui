@@ -68,8 +68,9 @@ const INSIGHTS: Insight[] = [
   { id: "success", title: "Agent success rate", value: "87%", delta: 5.2, tone: "success", series: [78, 80, 79, 82, 83, 85, 84, 86, 87] },
 ];
 
-/** The agent operations dashboard: runs, sessions, spend and the active workflow. Prop-driven demo data; nothing runs. */
-export function AgentDashboard() {
+/** The agent operations dashboard: runs, sessions, spend and the active workflow. Prop-driven demo data; nothing runs.
+ * Pass `toaster={false}` when the host page already mounts a Toaster: every live Toaster renders every toast. */
+export function AgentDashboard({ toaster = true }: { toaster?: boolean }) {
   const [palette, setPalette] = useState(false);
   const [query, setQuery] = useState("");
   // One AI toast on mount. It stays until dismissed so a screenshot always catches it; the id makes a remount replace it.
@@ -116,7 +117,7 @@ export function AgentDashboard() {
       </main>
       <CommandPalette open={palette} onOpenChange={setPalette} query={query} onQueryChange={setQuery} />
       {/* Bottom left: the toast must not cover the totals or the workflow on the right. */}
-      <Toaster position="bottom-left" />
+      {toaster && <Toaster position="bottom-left" />}
     </div>
   );
 }

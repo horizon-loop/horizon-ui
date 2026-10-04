@@ -70,6 +70,13 @@ Full licence texts are in the `licenses/` folder next to this file, one per pack
 - Copyright: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 - Licence text: https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt
 
+## Caveat (font, website only)
+
+- Used by: the website in `site/` (handwritten notes); not part of the npm package
+- Licence: SIL Open Font License 1.1
+- Copyright: Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+- Licence text: `site/public/fonts/Caveat-OFL.txt`, published next to the font file
+
 ## Runtime dependencies installed with the package (ruling R98)
 
 `radix-ui`, `lucide-react`, `clsx` and `tailwind-merge` are listed in `dependencies` and are external to `dist/index.js`: they are installed alongside HorizonUI, not copied into it. The packages below are what those dependencies pull in at runtime. Versions and licences are read from each package.json. Licence texts are in each package under node_modules and in its repository.

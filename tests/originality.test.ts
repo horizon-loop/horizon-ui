@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const ROOTS = ["src", "playground/src", ".design-sync"].filter(existsSync);
-const FILES = ["README.md"].filter(existsSync);
+const ROOTS = ["src", "playground/src", "site/src", ".design-sync"].filter(existsSync);
+const FILES = ["README.md", "site/index.html", "site/kitchensink/index.html"].filter(existsSync);
 const walk = (d: string): string[] =>
   readdirSync(d).flatMap((f) => {
     const p = join(d, f);

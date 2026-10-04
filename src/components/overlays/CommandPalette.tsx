@@ -9,6 +9,7 @@ import { ownsEscape } from "../../lib/ownsEscape";
 import { fuzzyMatch } from "../../lib/fuzzy";
 import { useControllable } from "../../lib/useControllable";
 import { useListNav } from "../../lib/useListNav";
+import { revealIn } from "../../lib/reveal";
 import { setRefs } from "../../lib/setRefs";
 import * as Icons from "../../icons/index";
 import { FileIcon } from "../../icons/fileTypes";
@@ -164,8 +165,9 @@ export function CommandPalette(props: CommandPaletteProps) {
 
   const listRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (nav.active < 0) return;
-    listRef.current?.querySelector<HTMLElement>(`[id="${nav.optionId(nav.active)}"]`)?.scrollIntoView?.({ block: "nearest" });
+    const list = listRef.current;
+    const row = nav.active < 0 ? null : list?.querySelector<HTMLElement>(`[id="${nav.optionId(nav.active)}"]`);
+    if (list && row) revealIn(list, row, "y");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nav.active]);
 

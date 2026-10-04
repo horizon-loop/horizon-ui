@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { setRefs } from "../../lib/setRefs";
+import { revealIn } from "../../lib/reveal";
 import { useControllable } from "../../lib/useControllable";
 import { useRoving } from "../../lib/useRoving";
 import * as Icons from "../../icons/index";
@@ -72,7 +73,8 @@ export function EditorTabs(props: EditorTabsProps) {
     return () => ro.disconnect();
   }, [signature]);
   useEffect(() => {
-    list.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+    const tab = list.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (tab && scroller.current) revealIn(scroller.current, tab, "x");
   }, [current]);
 
   /** Closes a tab and keeps keyboard focus in the strip: the next tab, or the previous one when the last tab closed. */

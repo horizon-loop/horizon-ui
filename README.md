@@ -2,6 +2,8 @@
 
 HorizonUI is a React 19 design system for desktop tooling and AI-assisted development apps. It is built on Tailwind v4 and Radix primitives, ships a light and a dark theme with two densities, and includes everything an IDE-style app needs: window chrome, dock panels, a code editor surface, data grids, settings screens and a full set of components for AI agents. The demo agent in the playground is called Apollo.
 
+Website: [horizon-loop.github.io/horizon-ui](https://horizon-loop.github.io/horizon-ui/), with a [kitchen sink](https://horizon-loop.github.io/horizon-ui/kitchensink/) of every component, live.
+
 ## Install
 
 HorizonUI is published on npm as `@horizonloop/ui`:
@@ -87,7 +89,7 @@ The AI colours are three tokens (`ai-1`, `ai-2`, `ai-3`) running from violet to 
 - Shell: AppFrame, TitleBar, RunControl, DockBar, DockPanel, StatusBar, EditorTabs, PathBar, CodeEditor, Minimap, Terminal, ProblemsList, SettingsLayout.
 - AI: ChatThread, ChatMessage, PromptComposer, StreamedAnswer, Markdown, ThoughtTrace, AgentStatus, ToolRun, PlanChecklist, PermissionPrompt, DiffReview, CodeBlock, ContextMeter, ContextTray, InlineSuggestion, SelectionToolbar, ModelPicker, SessionList, TokenUsage, WorkflowGraph, InsightCarousel, ParameterPanel, DecisionCard, AgentLiveView.
 
-The playground (`npm run dev`) shows every component in light and dark, and three composed screens: an IDE with an Apollo chat, an agent dashboard and a settings page.
+The playground (`npm run dev`) shows every component in light and dark, and three composed screens: an IDE with an Apollo chat, an agent dashboard and a settings page. The website (`site/`) reuses those specimens for its kitchen sink; `.github/workflows/site.yml` publishes it to GitHub Pages on every push to `main`.
 
 ## AI components are prop-driven
 
@@ -135,9 +137,11 @@ Icons come from Lucide (ISC, portions MIT) and are re-exported through the `Icon
 | `npm test` | Runs the test suite (Vitest, jsdom) |
 | `npm run dev` | Starts the playground with hot reload on port 5188 |
 | `npm run playground:build` | Builds the playground for screenshots |
+| `npm run site:dev` | Starts the website (home page and kitchen sink) with hot reload on port 5190 |
+| `npm run site:build` | Builds the library, then the website into `site/dist/` |
 | `npm run screenshots [ids]` | Captures every section (or the given ids) in light and dark into `screenshots/` |
 | `npm run check` | Renders every export and fails if a class has no matching CSS |
-| `npm run typecheck` | Type-checks the library, tests and playground |
+| `npm run typecheck` | Type-checks the library, tests, playground and website |
 
 ## Licence
 
