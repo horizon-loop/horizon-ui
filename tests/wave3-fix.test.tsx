@@ -251,7 +251,11 @@ test("ResourceChip (clickable) gains state and disabled", () => {
   const onClick = vi.fn();
   const { container, rerender } = render(<ResourceChip onClick={onClick} state="hover" />);
   const btn = container.querySelector("button")!;
-  expect(cls(btn)).toContain("bg-hz-raised");
+  // The clickable chip is a keycap: static hover and press go through hz-key's attribute hooks, like Button and Key.
+  expect(cls(btn)).toContain("hz-key");
+  expect(btn.hasAttribute("data-hz-hover")).toBe(true);
+  rerender(<ResourceChip onClick={onClick} state="pressed" />);
+  expect(container.querySelector("button")!.hasAttribute("data-pressed")).toBe(true);
   rerender(<ResourceChip onClick={onClick} state="focused" />);
   expect(container.querySelector("button")!.hasAttribute("data-hz-focused")).toBe(true);
   rerender(<ResourceChip onClick={onClick} disabled />);

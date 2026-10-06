@@ -21,7 +21,10 @@ export interface ResourceChipProps extends Omit<HTMLAttributes<HTMLElement>, "on
   ref?: Ref<HTMLElement>;
 }
 
-const BASE = "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-hz-surface pl-0.5 pr-2 text-hz-sm text-hz-fg shadow-hz-btn";
+/* Same keycap material as secondary buttons and Kbd, so a chip next to a button reads as one family. The clickable chip
+ * uses the hz-key recipe (hover tint, press) driven by attributes for static states; the static chip only takes its face. */
+const BASE = "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0.5 pr-2 text-hz-sm text-hz-fg";
+const FACE = "bg-hz-key shadow-hz-key";
 
 /** Reference to a project, repo or service: a coloured monogram plus its name. */
 export function ResourceChip(props: ResourceChipProps) {
@@ -40,7 +43,9 @@ export function ResourceChip(props: ResourceChipProps) {
         {...rest}
         ref={ref as Ref<HTMLButtonElement>} type="button" onClick={onClick} disabled={disabled}
         data-hz-focused={state === "focused" ? "" : undefined}
-        className={cn(BASE, "hz-transition enabled:hover:bg-hz-raised hz-focus-ring", DISABLED_ATTR, state === "hover" && "bg-hz-raised", state === "pressed" && "bg-hz-pressed", className)}
+        data-hz-hover={state === "hover" ? "" : undefined}
+        data-pressed={state === "pressed" ? "" : undefined}
+        className={cn(BASE, "hz-key hz-focus-ring", DISABLED_ATTR, className)}
       >
         {mark}
         {name}
@@ -48,7 +53,7 @@ export function ResourceChip(props: ResourceChipProps) {
     );
   }
   return (
-    <span {...rest} ref={ref} className={cn(BASE, className)}>
+    <span {...rest} ref={ref} className={cn(BASE, FACE, className)}>
       {mark}
       {name}
     </span>

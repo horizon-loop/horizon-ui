@@ -7,7 +7,7 @@ import { formatTokens } from "./format";
 /** One attachment: file icon, name, token count (or size). Internal; with `onRemove` it ends in a remove button. */
 export function AttachmentChip({ attachment: a, onRemove, disabled }: { attachment: Attachment; onRemove?: () => void; disabled?: boolean }) {
   return (
-    <li className={cn("hz-animate-pop-in inline-flex h-6 max-w-56 items-center gap-1.5 rounded-hz-key bg-hz-surface text-hz-sm text-hz-fg shadow-hz-btn", onRemove ? "pl-2 pr-1" : "px-2")}>
+    <li className={cn("hz-animate-pop-in inline-flex h-6 max-w-56 items-center gap-1.5 rounded-hz-key bg-hz-key text-hz-sm text-hz-fg shadow-hz-key", onRemove ? "pl-2 pr-1" : "px-2")}>
       <FileIcon kind={a.kind ?? fileKindFromName(a.name)} />
       <span className="truncate">{a.name}</span>
       {a.tokens != null ? <span className="shrink-0 text-hz-fg-subtle hz-tabular">{formatTokens(a.tokens)}</span>
