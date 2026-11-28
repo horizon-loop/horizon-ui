@@ -50,7 +50,7 @@ test("menu is a tray with grooves, a caps label and a mono shortcut", async () =
   for (const c of ["hz-tray", "rounded-hz-tray", "p-2", "min-w-[240px]", "hz-overlay-motion"]) expect(cls(menu)).toContain(c);
   expect(cls(screen.getByText("Actions"))).toEqual(expect.arrayContaining(["hz-caps", "text-hz-fg-subtle"]));
   const sep = screen.getByRole("separator");
-  expect(cls(sep)).toEqual(expect.arrayContaining(["h-[2px]", "bg-hz-groove-h", "rounded-full"]));
+  expect(cls(sep)).toEqual(expect.arrayContaining(["h-px", "my-[8.5px]", "bg-hz-groove"]));
   expect(cls(screen.getByText("⌘⇧C"))).toEqual(expect.arrayContaining(["font-hz-mono", "ml-auto", "text-hz-fg-subtle"]));
   expect(cls(screen.getByRole("menuitem", { name: /Copy link/ }))).toContain("rounded-hz-key");
 });

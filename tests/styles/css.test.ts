@@ -32,7 +32,7 @@ test("layout families ship", () => {
 test("hz custom utilities ship", () => {
   for (const c of ["shadow-hz-1", "shadow-hz-4", "shadow-hz-ai-glow", "bg-hz-ai", "text-hz-ai", "border-hz-ai", "hz-ai-shimmer", "hz-focus-ring", "hz-animate-pop-in", "hz-stream-tail", "rounded-hz-card", "text-hz-sm", "h-hz-control-md", "font-hz-mono",
     "bg-hz-key", "bg-hz-tray", "bg-hz-groove", "shadow-hz-key", "shadow-hz-key-down", "shadow-hz-tray", "shadow-hz-well", "hz-key", "hz-tray", "hz-well", "hz-field", "hz-live-dot-ai", "hz-caps", "hz-live-dot", "bg-hz-well", "bg-hz-ink", "text-hz-on-ink", "rounded-hz-tray", "h-hz-key",
-    "shadow-hz-focus", "shadow-hz-fill", "shadow-hz-thumb", "bg-hz-key-hover", "bg-hz-ink-fill", "bg-hz-accent-fill", "bg-hz-thumb", "hz-animate-wave", "hz-animate-draw"]) {
+    "shadow-hz-focus", "shadow-hz-fill", "shadow-hz-thumb", "shadow-hz-ai-fill", "hz-key-ghost", "bg-hz-key-hover", "bg-hz-ink-fill", "bg-hz-accent-fill", "bg-hz-thumb", "hz-animate-wave", "hz-animate-draw"]) {
     expect(has(c), c).toBe(true);
   }
 });
@@ -64,7 +64,7 @@ test("shadow utilities compose through Tailwind's ring chain", () => {
   expect(rule(".shadow-hz-well")).toContain("--tw-ring-shadow");
   expect(rule(".shadow-hz-well")).toContain("--tw-shadow: var(--hz-shadow-well)");
   expect(rule(".hz-key")).toContain("--tw-ring-shadow");
-  for (const n of ["1", "2", "3", "4", "btn", "inset", "hi", "key", "key-down", "tray", "well", "ai-glow", "focus", "fill", "thumb"]) {
+  for (const n of ["1", "2", "3", "4", "btn", "inset", "hi", "key", "key-down", "tray", "well", "ai-glow", "ai-fill", "focus", "fill", "thumb"]) {
     expect(rule(`.shadow-hz-${n}`), n).toContain("--tw-ring-shadow");
   }
   expect(rule(".hz-tray")).toContain("--tw-ring-shadow");

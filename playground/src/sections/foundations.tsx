@@ -239,7 +239,7 @@ function Layout() {
             <Kbd keys={["⌘", "K"]} size="md" />
           </Tray>
           <Inline gap={3} wrap>
-            <Tray padding="sm" radius="key"><span className="hz-key rounded-hz-key size-hz-key-sm" /><Groove /><span className="hz-key rounded-hz-key size-hz-key-sm" /></Tray>
+            <Tray padding="sm" radius="full"><span className="hz-key rounded-full size-hz-key-sm" /><Groove /><span className="hz-key rounded-full size-hz-key-sm" /></Tray>
             <Kbd />
             <Kbd keys={["⇧", "⌘", "P"]} />
             <Kbd keys={["Ctrl", "Alt", "L"]} size="md" />

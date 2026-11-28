@@ -183,7 +183,7 @@ export function Sidebar(props: SidebarProps) {
           return (
             <div key={s.id} role={s.title && !collapsed ? "group" : undefined} aria-labelledby={s.title && !collapsed ? `${uid}-${s.id}` : undefined} className="flex flex-col gap-0.5">
               {s.title && (collapsed
-                ? <div aria-hidden="true" className="mx-2 my-2 h-[2px] rounded-full bg-hz-groove-h" />
+                ? <div aria-hidden="true" className="mx-2 my-[8.5px] h-px bg-hz-groove" />
                 : <h3 id={`${uid}-${s.id}`} className="hz-caps px-2.5 pb-1 pt-3 text-hz-xs text-hz-fg-subtle">{s.title}</h3>)}
               <ul className="flex flex-col gap-0.5">{items.map((it) => row(it, 0))}</ul>
             </div>

@@ -43,7 +43,7 @@ function keysOf(shortcut: string): string[] {
 const DESCRIBE = "describe";
 
 /**
- * The floating actions over a text selection: a "Describe edits" prompt and keycap actions (AI actions carry the Sparkle),
+ * The floating actions over a text selection: a "Describe edits" prompt and ghost actions on the raised tray (AI actions carry the Sparkle),
  * one tab stop with arrow-key movement. Shown above (or below) the highlighted text.
  */
 export function SelectionToolbar(props: SelectionToolbarProps) {
@@ -71,6 +71,7 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
         <Button
           key={a.id}
           size="sm"
+          variant="ghost"
           {...item(a.id)}
           aria-keyshortcuts={a.shortcut ? toAriaKeyshortcuts(a.shortcut) : undefined}
           leading={a.ai ? <Icons.Sparkle aria-hidden="true" className="text-hz-ai-2" /> : a.icon}

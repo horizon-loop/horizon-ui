@@ -11,14 +11,15 @@ import { isDemo } from "../../lib/demo";
 
 export interface ToolbarProps { children?: React.ReactNode; size?: "sm" | "md"; className?: string; "aria-label"?: string; ref?: React.Ref<HTMLDivElement> }
 
-/** Toolbar on a raised tray; arrow keys move between its keys. The default is the tactile demo toolbar. */
+/** Toolbar on a raised pill tray; arrow keys move between its keys. Its keys default to round ghost keys (HorizonUI 1.1):
+ * only a toggled-on key is raised, so the tray spends its depth once. The default is the tactile demo toolbar. */
 export function Toolbar(props: ToolbarProps) {
   const demo = isDemo(props);
   const { children, size = "md", className, "aria-label": ariaLabel = "Tools", ref } = props;
   return (
-    <ToolbarContext value={{ inToolbar: true, size }}>
+    <ToolbarContext value={{ inToolbar: true, size, shape: "round", look: "ghost" }}>
       <RToolbar.Root asChild aria-label={ariaLabel}>
-        <Tray ref={ref} padding={size === "sm" ? "sm" : "md"} className={cn("w-fit", className)}>
+        <Tray ref={ref} padding={size === "sm" ? "sm" : "md"} radius="full" className={cn("w-fit gap-1", className)}>
           {children ?? (demo ? (
             <>
               <Key label="Select" icon={<Icons.Pointer />} />
@@ -44,14 +45,14 @@ export function Toolbar(props: ToolbarProps) {
   );
 }
 
-/** Engraved divider between key groups. */
+/** One-line divider between key groups, 4px clear on each side beyond the toolbar gap. */
 export function ToolbarSeparator({ className, ref }: { className?: string; ref?: React.Ref<HTMLSpanElement> }) {
-  return <Groove ref={ref} orientation="vertical" className={className} />;
+  return <Groove ref={ref} orientation="vertical" className={cn("mx-1", className)} />;
 }
 
 export interface ToolbarSearchProps { placeholder?: string; shortcut?: string[]; width?: number; onOpen?: () => void; disabled?: boolean; className?: string; ref?: React.Ref<HTMLButtonElement> }
 
-/** Search well with a shortcut keycap; clicking opens search (command palette). */
+/** Search well pill with a shortcut keycap; clicking opens search (command palette). */
 export function ToolbarSearch(props: ToolbarSearchProps) {
   const demo = isDemo(props, ["width"]);
   const { placeholder = "Search", shortcut = demo ? ["⌘", "K"] : [], width = 230, onOpen, disabled, className, ref } = props;
@@ -63,7 +64,7 @@ export function ToolbarSearch(props: ToolbarSearchProps) {
       disabled={disabled}
       onClick={onOpen}
       style={{ width }}
-      className={cn("hz-well inline-flex shrink-0 items-center gap-2.5 rounded-hz-key pl-3.5 pr-1.5 text-hz-md text-hz-fg-subtle hz-focus-ring", size === "sm" ? "h-hz-key-sm" : "h-hz-key", DISABLED_ATTR, className)}
+      className={cn("hz-well inline-flex shrink-0 items-center gap-2.5 rounded-full pl-3.5 pr-1.5 text-hz-md text-hz-fg-subtle hz-focus-ring", size === "sm" ? "h-hz-key-sm" : "h-hz-key", DISABLED_ATTR, className)}
     >
       <Icons.Search aria-hidden="true" className="size-4 shrink-0" />
       <span className="flex-1 text-left">{placeholder}</span>

@@ -42,13 +42,14 @@ export function ActionBar(props: ActionBarProps) {
         className,
       )}
     >
-      <Key size="sm" shape="round" icon={<Icons.Close />} label="Close" onClick={onClose} />
+      {/* 1.1 depth budget: the tray is the raised thing, its keys are ghosts (square: 8 = tray 16 − padding 8). */}
+      <Key size="sm" shape="round" look="ghost" icon={<Icons.Close />} label="Close" onClick={onClose} />
       <span className="min-w-0 truncate text-[15px] font-semibold">{title}</span>
       {count != null && <span className="hz-caps shrink-0 text-hz-sm text-hz-fg-subtle"><span aria-hidden="true">· </span>{count}</span>}
       <span className="flex-1" />
       {children}
       {actions.map((a) => (
-        <Key key={a.id} icon={a.icon} label={a.label} state={a.confirm ? "pressed" : undefined} className="h-[42px] w-[42px]" onClick={a.onSelect} />
+        <Key key={a.id} look="ghost" icon={a.icon} label={a.label} state={a.confirm ? "pressed" : undefined} className="h-[42px] w-[42px]" onClick={a.onSelect} />
       ))}
     </div>
   );

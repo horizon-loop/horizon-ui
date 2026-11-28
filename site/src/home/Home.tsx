@@ -208,17 +208,17 @@ function Tactile() {
             Fields, tracks and unchecked choices sink in. Focus lifts a field out with a soft glow.
           </Layer>
           <Layer letter="G" color="var(--color-hz-warning)" title={<><em>G</em>rooves</>} rule="Groove" demo={
-            <Tray padding="sm">
-              <Key size="sm" icon={<Icons.Undo />} label="Undo" />
-              <Key size="sm" icon={<Icons.Redo />} label="Redo" />
-              <Groove />
-              <Key size="sm" icon={<Icons.ZoomOut />} label="Zoom out" />
-              <Key size="sm" icon={<Icons.ZoomIn />} label="Zoom in" />
-              <Groove />
+            <Toolbar size="sm" aria-label="Edit">
+              <Key icon={<Icons.Undo />} label="Undo" />
+              <Key icon={<Icons.Redo />} label="Redo" />
+              <ToolbarSeparator />
+              <Key icon={<Icons.ZoomOut />} label="Zoom out" />
+              <Key icon={<Icons.ZoomIn />} label="Zoom in" />
+              <ToolbarSeparator />
               <Kbd keys={["⌘", "K"]} />
-            </Tray>
+            </Toolbar>
           }>
-            Separators are engraved: a shadow line and a highlight line, vertical in toolbars and horizontal in menus.
+            Separators are one soft line: vertical between key groups, horizontal in menus.
           </Layer>
         </div>
       </div>

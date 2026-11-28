@@ -11,7 +11,7 @@ test("keeps distinct hz token utilities", () => {
 test("bg-image hz utilities do not collide with bg colours", () => {
   expect(cn("bg-hz-key", "bg-hz-surface")).toBe("bg-hz-key bg-hz-surface");
   expect(cn("bg-hz-surface", "bg-hz-key")).toBe("bg-hz-surface bg-hz-key");
-  for (const g of ["key-hover", "tray", "groove", "groove-h", "ai", "ink-fill", "accent-fill", "thumb"]) {
+  for (const g of ["key-hover", "tray", "groove", "ai", "ink-fill", "accent-fill", "thumb"]) {
     expect(cn(`bg-hz-${g}`, "bg-hz-surface"), g).toBe(`bg-hz-${g} bg-hz-surface`);
   }
   expect(cn("bg-hz-key", "bg-hz-tray")).toBe("bg-hz-tray");

@@ -97,6 +97,30 @@ test("default Toolbar has keys and a search well", () => {
   expect(screen.getByRole("button", { name: /search/i })).toBeTruthy();
 });
 
+test("Toolbar is a pill of round ghost keys; a Key outside stays a raised square keycap (1.1)", () => {
+  render(wrap(<><Toolbar aria-label="Tools"><Key label="In" defaultPressed /><ToolbarSeparator /><ToolbarSearch /></Toolbar><Key label="Out" /></>));
+  const bar = screen.getByRole("toolbar", { name: "Tools" });
+  expect(bar.className).toContain("rounded-full");
+  expect(bar.className).toContain("gap-1");
+  const inside = screen.getByRole("button", { name: "In" });
+  expect(inside.className).toContain("hz-key-ghost");
+  expect(inside.className).toContain("rounded-full");
+  expect(inside.getAttribute("aria-pressed")).toBe("true");
+  const outside = screen.getByRole("button", { name: "Out" });
+  expect(outside.className.split(" ")).toContain("hz-key");
+  expect(outside.className).toContain("rounded-hz-key");
+  expect(screen.getByRole("separator").className).toEqual(expect.stringContaining("mx-1"));
+  expect(screen.getByRole("separator").className).toEqual(expect.stringContaining("w-px"));
+  expect(screen.getByRole("button", { name: /search/i }).className).toContain("rounded-full");
+});
+
+test("Key look prop overrides the toolbar default", () => {
+  render(wrap(<Toolbar><Key label="Cap" look="raised" shape="square" /></Toolbar>));
+  const k = screen.getByRole("button", { name: "Cap" });
+  expect(k.className.split(" ")).toContain("hz-key");
+  expect(k.className).toContain("rounded-hz-key");
+});
+
 test("external Link opens in new tab safely", () => {
   render(<Link href="https://example.com" external>Docs</Link>);
   const a = screen.getByRole("link", { name: /Docs/ });

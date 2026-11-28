@@ -42,7 +42,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   soft: "bg-hz-hover-2 text-hz-fg hz-transition active:scale-[0.97] hover:bg-hz-pressed",
   ghost: "bg-transparent text-hz-fg-muted hz-transition active:scale-[0.97] hover:bg-hz-hover hover:text-hz-fg active:bg-hz-pressed",
   danger: "bg-hz-danger-solid text-hz-fg-on-accent shadow-hz-fill hz-transition active:scale-[0.97] hover:brightness-95 active:brightness-90",
-  ai: "bg-hz-ai text-hz-fg-on-accent shadow-hz-ai-glow hz-transition active:scale-[0.97] hover:brightness-110 active:brightness-95",
+  ai: "bg-hz-ai text-hz-fg-on-accent shadow-hz-ai-fill hz-transition active:scale-[0.97] hover:brightness-110 active:brightness-95",
 };
 
 /* Static states for mocks: the look the pseudo-class produces. `secondary` uses attributes (see below). */

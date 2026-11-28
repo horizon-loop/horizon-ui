@@ -27,13 +27,13 @@ describe("filled accent and danger keep white text (decision 3)", () => {
   for (const theme of themes) {
     test(`${theme}: fg-on-accent on the accent fill gradient and the danger fill is >= 4.5:1`, () => {
       const t = c(theme);
-      const stops = [t["accent-solid"], mixWhite(t["accent-solid"], 8), t["danger-solid"]];
+      const stops = [t["accent-solid"], mixWhite(t["accent-solid"], 5), t["danger-solid"]];
       for (const s of stops) expect(ratio(solid(t["fg-on-accent"]), solid(s)), `${theme} ${s}`).toBeGreaterThanOrEqual(4.5);
     });
   }
-  test("the accent gradient is built from accent-solid with an 8% white top stop", () => {
+  test("the accent gradient is built from accent-solid with a 5% white top stop (1.1; 1.0 used 8%)", () => {
     for (const theme of themes) {
-      expect(tokens.gradient[theme].accent).toBe("linear-gradient(180deg, color-mix(in oklch, var(--color-hz-accent-solid), white 8%), var(--color-hz-accent-solid))");
+      expect(tokens.gradient[theme].accent).toBe("linear-gradient(180deg, color-mix(in oklch, var(--color-hz-accent-solid), white 5%), var(--color-hz-accent-solid))");
     }
   });
   test("Button accent and danger fill with the solid tokens and darken (not brighten) on hover", () => {

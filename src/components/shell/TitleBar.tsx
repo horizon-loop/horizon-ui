@@ -44,17 +44,17 @@ export function TitleBar(props: TitleBarProps) {
     <>
       {onStop && (
         <>
-          <Key size="sm" icon={<Icons.Stop />} label="Stop all" tone="danger" onClick={onStop} />
+          <Key size="sm" shape="round" look="ghost" icon={<Icons.Stop />} label="Stop all" tone="danger" onClick={onStop} />
           <Groove className="h-4" />
         </>
       )}
-      {/* The glow sits on a wrapper and the pulse on an overlay: the keycap and an animation each own a box-shadow of their own. */}
-      <span data-ai-glow={aiActive ? "" : undefined} className={cn("relative inline-flex rounded-hz-key text-hz-ai-2", aiActive && "shadow-hz-ai-glow")}>
-        <Key size="sm" icon={<Icons.Sparkles />} label={aiActive ? "Ask Apollo, working" : "Ask Apollo"} tone="ai" onClick={onAskApollo} state={aiActive ? "pressed" : undefined} live={aiActive ? "ai" : undefined} />
-        {aiActive && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-hz-key hz-animate-ring-pulse" />}
+      {/* The glow sits on a wrapper and the pulse on an overlay: the key and an animation each own a box-shadow of their own. */}
+      <span data-ai-glow={aiActive ? "" : undefined} className={cn("relative inline-flex rounded-full text-hz-ai-2", aiActive && "shadow-hz-ai-glow")}>
+        <Key size="sm" shape="round" look="ghost" icon={<Icons.Sparkles />} label={aiActive ? "Ask Apollo, working" : "Ask Apollo"} tone="ai" onClick={onAskApollo} state={aiActive ? "pressed" : undefined} live={aiActive ? "ai" : undefined} />
+        {aiActive && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full hz-animate-ring-pulse" />}
       </span>
-      <Key size="sm" icon={<Icons.Search />} label="Search" onClick={onSearch} />
-      <Key size="sm" icon={<Icons.Settings />} label="Settings" onClick={onSettings} />
+      <Key size="sm" shape="round" look="ghost" icon={<Icons.Search />} label="Search" onClick={onSearch} />
+      <Key size="sm" shape="round" look="ghost" icon={<Icons.Settings />} label="Settings" onClick={onSettings} />
     </>
   );
   return (
@@ -75,7 +75,8 @@ export function TitleBar(props: TitleBarProps) {
       </button>}
       <span className="flex-1" />
       {runWidget === undefined ? (demo ? <RunControl /> : null) : runWidget}
-      <Tray padding="sm" radius="key" className="gap-1">{keys}</Tray>
+      {/* 1.1: a pill tray of round ghost keys (the tray carries the depth; 30px keys in 6px padding are concentric with it). */}
+      <Tray padding="sm" radius="full" className="gap-1">{keys}</Tray>
       {platform !== "mac" && (
         <div className="ml-1 flex items-center">
           <IconButton size="sm" icon={<Icons.WindowMinimize />} label="Minimize window" />

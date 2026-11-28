@@ -30,8 +30,15 @@ test("required semantic and tactile tokens exist", () => {
     "tooltip", "tooltip-fg", "caret-row", "selection-text", "scrim",
   ];
   for (const k of required) expect(tokens.color.light).toHaveProperty(k);
-  for (const k of ["1", "2", "3", "4", "btn", "inset", "hi", "key", "key-down", "tray", "well", "ai-glow"]) expect(tokens.shadow.light).toHaveProperty(k);
-  for (const k of ["key", "tray", "groove", "groove-h"]) expect(tokens.gradient.light).toHaveProperty(k);
+  for (const k of ["1", "2", "3", "4", "btn", "inset", "hi", "key", "key-down", "tray", "well", "ai-glow", "ai-fill"]) expect(tokens.shadow.light).toHaveProperty(k);
+  for (const k of ["key", "tray", "groove"]) expect(tokens.gradient.light).toHaveProperty(k);
+  expect(tokens.gradient.light).not.toHaveProperty("groove-h");
+});
+
+test("HorizonUI 1.1 radius tiers and soft depth", () => {
+  expect(tokens.radius).toEqual({ chip: "6px", control: "8px", field: "8px", key: "8px", card: "12px", tray: "16px", window: "16px" });
+  expect(tokens.shadow.dark.tray).toContain("0 10px 28px oklch(0% 0 0 / 0.35)");
+  expect(tokens.shadow.dark["ai-fill"]).toBe("0 0 0 1px color-mix(in oklch, var(--color-hz-ai-2) 45%, transparent)");
 });
 
 test("dark syntax keyword is not an orange hue (HorizonUI palette, not a borrowed scheme)", () => {

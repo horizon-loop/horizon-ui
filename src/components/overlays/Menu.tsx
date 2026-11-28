@@ -27,7 +27,8 @@ const PRIMS = { dropdown: RDM, context: RCM as unknown as typeof RDM };
 
 const SLOT = "flex size-4 shrink-0 items-center justify-center";
 const SHORTCUT = "ml-auto pl-6 font-hz-mono text-hz-sm text-hz-fg-subtle";
-const SEPARATOR = "h-[2px] bg-hz-groove-h mx-2.5 my-2 rounded-full";
+/* One groove line centred in an 18px block. */
+const SEPARATOR = "h-px bg-hz-groove mx-2.5 my-[8.5px]";
 const SELECTOR = "[data-glide-row]";
 
 interface PanelCtx { reportSub: (el: HTMLElement | null, open: boolean) => void }
