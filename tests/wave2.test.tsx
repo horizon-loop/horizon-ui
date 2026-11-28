@@ -93,8 +93,9 @@ test("list constants follow the menu spec", () => {
   expect(TRAY).toBe("hz-tray rounded-hz-tray p-2");
   expect(OPTION).toContain("h-hz-list-row");
   expect(OPTION).toContain("rounded-hz-key");
-  expect(OPTION).toContain("data-[highlighted]:bg-hz-key-down");
-  expect(OPTION).toContain("data-[active]:shadow-hz-key-down");
+  expect(OPTION).toContain("data-[highlighted]:bg-hz-key");
+  expect(OPTION).toContain("data-[active]:shadow-hz-key");
+  expect(OPTION).not.toContain("key-down");
   expect(GROUP_LABEL).toContain("hz-caps");
 });
 

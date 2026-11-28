@@ -46,7 +46,7 @@ interface PanelProps {
   onCloseAutoFocus?: (e: Event) => void;
 }
 
-/** The tray: root or sub content with one sunken highlight that glides between rows. `ref` is the content element. */
+/** The tray: root or sub content with one raised highlight that glides between rows. `ref` is the content element. */
 export function MenuPanel({ kind, items, sub, className, ref, side, align, onCloseAutoFocus }: PanelProps) {
   const P = PRIMS[kind];
   const rootRef = useRef<HTMLDivElement>(null);
@@ -98,7 +98,7 @@ export function MenuPanel({ kind, items, sub, className, ref, side, align, onClo
       onFocus={(e) => inside(e) && handlers.onFocus(e)}
       onBlur={(e) => { if (inside(e) && !openTrigger.current) handlers.onBlur(e); }}
     >
-      <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key-down shadow-hz-key-down" />
+      <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key shadow-hz-key" />
       <PanelContext.Provider value={{ reportSub }}>
         {items.map((item) => <MenuNode key={item.id} kind={kind} item={item} lead={lead} />)}
       </PanelContext.Provider>
@@ -124,7 +124,7 @@ function SubMenu({ kind, item, lead }: { kind: MenuKind; item: Extract<MenuItem,
     const t = setTimeout(() => setOpen(true), 80);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Keep the sunken highlight on the sub-trigger while its portalled submenu is open.
+  // Keep the highlight on the sub-trigger while its portalled submenu is open.
   useEffect(() => { report.current(trigger.current, open); }, [open]);
   return (
     <P.Sub open={open} onOpenChange={setOpen}>

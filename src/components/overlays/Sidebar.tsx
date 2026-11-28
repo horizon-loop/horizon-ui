@@ -176,7 +176,7 @@ export function Sidebar(props: SidebarProps) {
         onKeyDown={(e) => { roving.onKeyDown(e); }}
         {...glide.handlers}
       >
-        <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key-down shadow-hz-key-down" />
+        <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key shadow-hz-key" />
         {sections.map((s) => {
           const items = visible(s.items);
           if (!items.length) return null;

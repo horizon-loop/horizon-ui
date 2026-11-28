@@ -50,7 +50,7 @@ const Present = createContext(false);
 /**
  * Tabbed navigation. Pair each item with a `TabPanel` of the same value. Inactive labels use the muted foreground.
  * The pill variant is a raised keycap in a well, for page content. The CommandPalette result tabs are a different,
- * intentional look: a sunken pill on a tray, used only inside trays.
+ * intentional look: a raised pill directly on a tray, used only inside trays.
  */
 export function Tabs(props: TabsProps) {
   const demo = isDemo(props);

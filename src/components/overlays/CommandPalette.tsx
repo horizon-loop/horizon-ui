@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import { Dialog as RDialog } from "radix-ui";
 import { cn } from "../../lib/cn";
+import { HIGHLIGHT } from "../actions/selected";
 import { isComposing } from "../../lib/ime";
 import { LAYER, ignoreToaster } from "../../lib/layers";
 import { toAriaKeyshortcuts } from "../../lib/keyshortcuts";
@@ -95,8 +96,8 @@ interface Section { group: string; rows: Row[] }
  * `hotkey` is on (not registered when `inline`); the ⌘K keycap shows only then. The query is kept when the palette closes.
  * Content renders through Portal. Keycap glyphs are aria-hidden; row shortcuts are exposed as `aria-keyshortcuts`.
  *
- * Look: the result-type tabs are a sunken pill on the palette tray (inside trays only). `Tabs` is the other look, a raised
- * keycap in a well, for page content. Both are intentional.
+ * Look: the result-type tabs are raised pills directly on the palette tray (inside trays only). `Tabs` is the other look,
+ * a raised keycap in a well, for page content. Both are intentional.
  */
 export function CommandPalette(props: CommandPaletteProps) {
   const demo = isDemo(props, ["query", "defaultQuery", "hotkey", "inline"]);
@@ -236,7 +237,7 @@ export function CommandPalette(props: CommandPaletteProps) {
               onClick={() => setTab(t)}
               className={cn(
                 "h-7 rounded-full px-3 text-hz-base outline-none hz-transition hz-focus-ring",
-                t === tab ? "bg-hz-key-down text-hz-fg shadow-hz-key-down" : "text-hz-fg-muted hover:text-hz-fg",
+                t === tab ? HIGHLIGHT : "text-hz-fg-muted hover:text-hz-fg",
               )}
             >
               {t}

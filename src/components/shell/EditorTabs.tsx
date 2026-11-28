@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
+import { HIGHLIGHT } from "../actions/selected";
 import { setRefs } from "../../lib/setRefs";
 import { revealIn } from "../../lib/reveal";
 import { useControllable } from "../../lib/useControllable";
@@ -38,7 +39,7 @@ export interface EditorTabsProps {
 }
 
 const TAB = "relative inline-flex h-[30px] shrink-0 select-none items-center gap-[7px] rounded-hz-control pl-3 pr-7 text-hz-base hz-focus-ring hz-transition [&_svg]:size-3.5";
-const TAB_ON = "bg-hz-key-down shadow-hz-key-down text-hz-fg";
+const TAB_ON = HIGHLIGHT;
 const TAB_OFF = "text-hz-fg-muted hover:bg-hz-hover-2 hover:text-hz-fg";
 const SLOT = "absolute right-1.5 top-1/2 grid size-4 -translate-y-1/2 place-items-center rounded-hz-chip";
 /** The fade is always on the scroller; its two widths are set through custom properties (0 when nothing is clipped). */

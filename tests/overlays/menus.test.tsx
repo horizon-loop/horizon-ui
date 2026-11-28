@@ -105,12 +105,13 @@ test("arrow keys and typeahead move focus", async () => {
   expect((document.activeElement as HTMLElement).textContent).toContain("Gamma");
 });
 
-test("sunken highlight glides to the focused row and stays on an open sub-trigger", async () => {
+test("raised highlight glides to the focused row and stays on an open sub-trigger", async () => {
   render(<DropdownMenu defaultOpen items={[{ id: "a", label: "Alpha" }, { type: "submenu", id: "e", label: "Edit", items: [{ id: "r", label: "Rename" }] }]} />);
   const menu = await screen.findByRole("menu");
   const hl = () => menu.querySelector<HTMLElement>("[data-glide-highlight]")!;
-  expect(cls(hl())).toEqual(expect.arrayContaining(["bg-hz-key-down", "shadow-hz-key-down", "rounded-hz-key"]));
-  expect(cls(screen.getByRole("menuitem", { name: "Alpha" }))).not.toContain("data-[highlighted]:bg-hz-key-down");
+  expect(cls(hl())).toEqual(expect.arrayContaining(["bg-hz-key", "shadow-hz-key", "rounded-hz-key"]));
+  expect(cls(hl())).not.toContain("bg-hz-key-down");
+  expect(cls(screen.getByRole("menuitem", { name: "Alpha" }))).not.toContain("data-[highlighted]:bg-hz-key");
   const trigger = screen.getByRole("menuitem", { name: "Edit" });
   act(() => trigger.focus());
   expect(hl().style.opacity).toBe("1");

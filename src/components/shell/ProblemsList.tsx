@@ -211,7 +211,7 @@ export function ProblemsList(props: ProblemsListProps) {
         className="relative min-h-0 flex-1 overflow-auto p-1.5"
         {...glide.handlers}
       >
-        <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-chip bg-hz-key-down shadow-hz-key-down" />
+        <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-chip bg-hz-key shadow-hz-key" />
         {groupByFile ? files.map(fileGroup) : problems.map((p) => problemRow(p, true))}
       </div>
     </div>

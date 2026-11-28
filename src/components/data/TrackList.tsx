@@ -25,7 +25,7 @@ export const DEFAULT_ITEMS: TrackItem[] = [
   { id: "infra", label: "infra", description: "~/work/infra" },
 ];
 
-/** Selectable list whose hover/focus highlight is one sunken well gliding between rows. Roving focus; Enter selects and activates. */
+/** Selectable list whose hover/focus highlight is one raised keycap gliding between rows. Roving focus; Enter selects and activates. */
 export function TrackList(props: TrackListProps) {
   const demo = isDemo(props, ["dense"]);
   const { items = demo ? DEFAULT_ITEMS : [], value, defaultValue, onValueChange, onActivate, className, "aria-label": ariaLabel = "List", dense, ref } = props;
@@ -57,7 +57,7 @@ export function TrackList(props: TrackListProps) {
       onKeyDown={onKeyDown}
       {...glide.handlers}
     >
-      <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key-down shadow-hz-key-down" />
+      <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key shadow-hz-key" />
       {items.map((it) => (
         <div
           key={it.id}

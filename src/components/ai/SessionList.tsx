@@ -30,7 +30,7 @@ const DOT: Record<AgentState, NonNullable<StatusDotProps["status"]>> = {
   idle: "idle", thinking: "ai", acting: "ai", waiting: "warning", error: "error", done: "success",
 };
 
-/** Sessions of an agent: a sunken highlight glides between rows (TrackList pattern); roving focus, Enter or click selects. */
+/** Sessions of an agent: a raised highlight glides between rows (TrackList pattern); roving focus, Enter or click selects. */
 export function SessionList(props: SessionListProps) {
   const demo = isDemo(props);
   const { sessions = demo ? DEMO_SESSIONS : [], value, defaultValue, onValueChange, onNew, className, ref } = props;
@@ -55,7 +55,7 @@ export function SessionList(props: SessionListProps) {
         <IconButton size="sm" variant="secondary" label="New session" icon={<Icons.Plus />} onClick={onNew} />
       </div>
       <div ref={setRefs(listRef)} role="listbox" aria-label="Sessions" className="relative flex flex-col" onKeyDown={onKeyDown} {...glide.handlers}>
-        <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key-down shadow-hz-key-down" />
+        <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-key bg-hz-key shadow-hz-key" />
         {sessions.map((s) => (
           <div
             key={s.id}

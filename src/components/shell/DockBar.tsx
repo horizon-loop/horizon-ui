@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
+import { HIGHLIGHT } from "../actions/selected";
 import { DISABLED_ATTR } from "../../lib/disabled";
 import { useControllable } from "../../lib/useControllable";
 import { useRoving } from "../../lib/useRoving";
@@ -27,7 +28,7 @@ export interface DockBarProps {
 }
 
 const BUTTON = "relative grid size-8 shrink-0 place-items-center rounded-hz-field text-hz-fg-muted hz-focus-ring hz-transition hover:bg-hz-hover hover:text-hz-fg [&_svg]:size-4";
-const ACTIVE = "bg-hz-key-down shadow-hz-key-down text-hz-fg hover:bg-hz-key-down";
+const ACTIVE = `${HIGHLIGHT} hover:bg-hz-key-hover`;
 const OPPOSITE = { left: "right", right: "left" } as const;
 
 /** Slim tool-window launcher on the canvas. One tab stop; arrow keys move between buttons. Clicking the open one closes it. Needs HorizonProvider. */

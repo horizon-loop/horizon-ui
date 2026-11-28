@@ -228,7 +228,7 @@ export function Tree(props: TreeProps) {
       onKeyDown={onKeyDown}
       {...glide.handlers}
     >
-      <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-chip bg-hz-key-down shadow-hz-key-down" />
+      <div aria-hidden="true" data-glide-highlight="" style={glide.style} className="z-0 rounded-hz-chip bg-hz-key shadow-hz-key" />
       {renderList(data, 0)}
     </div>
   );
