@@ -28,7 +28,12 @@ const DEFAULT_MENU: SplitMenuItem[] = [
 
 /** Keeps the pressed/hover look on the half that owns it. */
 const MAIN = "rounded-r-none";
-const CHEVRON = "w-6 rounded-l-none px-0";
+/** Icon-only, so square: the button's own height (padding rule P6). */
+const CHEVRON: Record<ControlSize, string> = {
+  sm: "w-hz-control-sm rounded-l-none px-0",
+  md: "w-hz-control-md rounded-l-none px-0",
+  lg: "w-hz-control-lg rounded-l-none px-0",
+};
 
 /** A main action plus a chevron that opens related actions. */
 export function SplitButton(props: SplitButtonProps) {
@@ -55,7 +60,7 @@ export function SplitButton(props: SplitButtonProps) {
         align="end"
         items={menu.map((m, i) => ({ id: `item-${i}`, label: m.label, shortcut: m.shortcut, onSelect: m.onSelect }))}
         trigger={
-          <Button variant={variant} size={size} disabled={disabled} aria-label="More options" className={CHEVRON}>
+          <Button variant={variant} size={size} disabled={disabled} aria-label="More options" className={CHEVRON[size]}>
             <Icons.ChevronDown />
           </Button>
         }

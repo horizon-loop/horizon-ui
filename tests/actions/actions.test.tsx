@@ -137,3 +137,21 @@ test("ButtonGroup attached renders a group", () => {
   render(<ButtonGroup attached />);
   expect(screen.getByRole("group")).toBeTruthy();
 });
+
+test("ButtonGroup attached centres labels: the overlap pixel moves from end to start padding", () => {
+  render(<ButtonGroup attached />);
+  const cls = screen.getByRole("group").className;
+  expect(cls).toContain("[&>.h-hz-control-md:not(:last-child):not(.px-0)]:ps-[13px]");
+  expect(cls).toContain("[&>.h-hz-control-md:not(:last-child):not(.px-0)]:pe-[15px]");
+});
+
+test("SplitButton chevron is square at every size", () => {
+  for (const size of ["sm", "md", "lg"] as const) {
+    const { unmount } = render(<HorizonProvider><SplitButton size={size}>Run</SplitButton></HorizonProvider>);
+    const c = screen.getByRole("button", { name: "More options" }).className;
+    expect(c).toContain(`w-hz-control-${size}`);
+    expect(c).toContain("px-0");
+    expect(c).not.toContain("w-6");
+    unmount();
+  }
+});
