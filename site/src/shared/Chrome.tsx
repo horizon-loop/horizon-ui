@@ -3,6 +3,8 @@ import { HorizonProvider, SegmentedControl, Toaster } from "@horizonloop/ui";
 import type { Theme } from "@horizonloop/ui";
 import { Mark } from "./Mark";
 import { useSiteTheme } from "./theme";
+// The published package version; Vite keeps only this field of package.json in the bundle.
+import { version as VERSION } from "../../../package.json";
 
 const REPO = "https://github.com/horizon-loop/horizon-ui";
 
@@ -16,10 +18,13 @@ export const SITE_LINKS = {
   runtimes: "#runtimes",
   github: REPO,
   changelog: `${REPO}/releases`,
+  release: `${REPO}/releases/tag/v${VERSION}`,
   gpui: "https://github.com/horizon-loop/horizon-gpui",
   mobile: "https://github.com/horizon-loop/horizon-mobile",
 } as const;
 export type SiteLink = keyof typeof SITE_LINKS;
+
+export { VERSION };
 export type Page = "home" | "kitchensink";
 
 const NAV: { label: string; to: SiteLink }[] = [
@@ -60,7 +65,7 @@ export function SiteChrome({ page, children }: { page: Page; children: (theme: T
           ))}
         </div>
         <div className="navend">
-          <span className="ver">v0.2</span>
+          <span className="ver">v{VERSION}</span>
           <SegmentedControl
             aria-label="Theme"
             value={theme}

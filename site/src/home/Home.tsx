@@ -8,7 +8,7 @@ import type { FlowEdge, FlowNode, Language, ToolRunData } from "@horizonloop/ui"
 import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
-import { SiteChrome, siteHref } from "../shared/Chrome";
+import { SiteChrome, VERSION, siteHref } from "../shared/Chrome";
 import { Starfield } from "./Starfield";
 
 const INSTALL = "npm i @horizonloop/ui";
@@ -64,11 +64,11 @@ function HeroStage() {
   const canvas = { transform: `scale(${fit.scale})`, left: fit.scale < 1 ? 0 : undefined, ["--edge" as string]: `${fit.edge}px` };
   return (
     <div ref={box} className="stage" style={{ height: 760 * fit.scale }}>
-      {/* The planet's edge: haze, the lit limb and a sunrise just behind it. Stars and motes are in the page's atmosphere. */}
+      {/* The planet's edge: haze, a sunrise behind it, and the disc with its lit limb on top. Stars and motes are in the page's atmosphere. */}
       <div className="horizon" aria-hidden="true">
         <div className="haze" />
-        <div className="planet" />
         <div className="sunrise" />
+        <div className="planet" />
       </div>
       <div className="stagecanvas" style={canvas}>
         {/* The shadow sits on a wrapper: a filter on .ide itself would be cut away by its fade mask. */}
@@ -90,8 +90,8 @@ function HeroStage() {
 function Hero() {
   return (
     <header className="hero">
-      <a className="release" href={siteHref("home", "changelog")}>
-        <b className="bg-hz-ai">NEW</b>Soft depth 1.1: keys, trays, wells, grooves<Icons.ArrowRight aria-hidden="true" />
+      <a className="release" href={siteHref("home", "release")}>
+        <b className="bg-hz-ai">NEW</b>v{VERSION}: keys, trays, wells, grooves<Icons.ArrowRight aria-hidden="true" />
       </a>
       <h1 className="display h1">Tactile UI for IDEs,<br /><span className="dim">agent consoles and dense tools.</span></h1>
       <p className="lede">

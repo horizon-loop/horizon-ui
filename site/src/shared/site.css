@@ -72,7 +72,8 @@ body { margin: 0; }
 .home { position: relative; }
 .atmo { position: absolute; inset: -64px 0 auto; height: 1320px; overflow: hidden; pointer-events: none;
   -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
-.sky { position: absolute; inset: 0; opacity: var(--glow); filter: blur(24px);
+/* Inset past the box by twice the blur, so the blurred edge falls outside the clip instead of fading in as a band. */
+.sky { position: absolute; inset: -48px; opacity: var(--glow); filter: blur(24px);
   background:
     radial-gradient(40% 32% at 22% 30%, color-mix(in oklch, var(--color-hz-ai-1) 30%, transparent), transparent 70%),
     radial-gradient(36% 30% at 78% 26%, color-mix(in oklch, var(--color-hz-ai-2) 24%, transparent), transparent 70%),
@@ -80,13 +81,14 @@ body { margin: 0; }
     radial-gradient(24% 16% at 70% 44%, color-mix(in oklch, var(--color-hz-ai-3) 14%, transparent), transparent 70%); }
 .stars { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The planet: a 4400px disc whose crest rides 18px above the window, wherever the hero's text leaves it. Its box keeps
- * the glow off the disc's far sides, which curve down past the window on wide screens. Layers, back to front: the haze
- * (the atmosphere's thickness, blurred), the disc with its lit limb, and a sunrise just behind the crest. */
-.horizon { position: absolute; z-index: 0; inset: -200px 0 auto; height: 600px; overflow: hidden; pointer-events: none;
-  -webkit-mask: linear-gradient(#000 75%, transparent); mask: linear-gradient(#000 75%, transparent);
+ * the glow off the disc's far sides, which curve down past the window on wide screens; the box reaches 440px above the
+ * stage and fades in from its top, so the limb's tallest glow is never cut by a hard edge. Layers, back to front: the
+ * haze (the atmosphere's thickness), the disc with its lit limb, and a sunrise just behind the crest. */
+.horizon { position: absolute; z-index: 0; inset: -440px 0 auto; height: 840px; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 30%, #000 80%, transparent); mask: linear-gradient(transparent, #000 30%, #000 80%, transparent);
   --limb: color-mix(in oklch, var(--color-hz-ai-1) 55%, white); --air: var(--color-hz-ai-1); --air-2: var(--color-hz-ai-2); }
 .planet, .haze { position: absolute; left: 50%; border-radius: 50%; }
-.planet { top: 182px; width: 4400px; height: 4400px; margin-left: -2200px;
+.planet { top: 422px; width: 4400px; height: 4400px; margin-left: -2200px;
   /* The surface darkens away from the limb; the limb itself glows where the air is seen edge-on. */
   background:
     radial-gradient(circle closest-side at 50% 50%, transparent 99.2%, color-mix(in oklch, var(--limb) 70%, transparent) 99.85%, var(--limb) 100%),
@@ -96,19 +98,18 @@ body { margin: 0; }
     0 -4px 12px color-mix(in oklch, var(--air) 70%, transparent),
     0 -24px 64px color-mix(in oklch, var(--air) 42%, transparent),
     0 -90px 200px color-mix(in oklch, var(--air-2) 26%, transparent); }
-/* Concentric with the planet (centre at 182 + 2200): 80px of air beyond its limb, soft by its gradient alone (a blur
+/* Concentric with the planet (centre at 422 + 2200): 80px of air beyond its limb, soft by its gradient alone (a blur
  * filter on a 4560px disc would rasterise all of it). */
-.haze { top: 102px; width: 4560px; height: 4560px; margin-left: -2280px; opacity: calc(var(--glow) * .9);
+.haze { top: 342px; width: 4560px; height: 4560px; margin-left: -2280px; opacity: calc(var(--glow) * .9);
   background: radial-gradient(circle closest-side at 50% 50%, transparent 96%, color-mix(in oklch, var(--air) 40%, transparent) 97.2%,
     color-mix(in oklch, var(--air-2) 18%, transparent) 98.6%, transparent 100%); }
-/* The sun just below the crest: a hot core, a thin streak along the limb, a magenta bloom and a wide limb wash. */
-.sunrise { position: absolute; left: 50%; top: 182px; width: 1600px; height: 260px; margin: -130px 0 0 -800px; filter: blur(10px);
+/* The sun just behind the crest, drawn under the planet so the disc hides its lower half: a hot core and two round
+ * blooms. No wide flat layers: on a 4400px disc anything straight parts from the curving limb and reads as a line. */
+.sunrise { position: absolute; left: 50%; top: 422px; width: 1600px; height: 260px; margin: -130px 0 0 -800px; filter: blur(10px);
   background:
     radial-gradient(7% 9% at 50% 50%, white, transparent 70%),
-    radial-gradient(44% 4% at 50% 50%, color-mix(in oklch, white 80%, var(--limb)), transparent 70%),
     radial-gradient(16% 16% at 50% 50%, color-mix(in oklch, white 70%, var(--color-hz-ai-3)), transparent 70%),
-    radial-gradient(40% 28% at 50% 50%, color-mix(in oklch, var(--air-2) 50%, transparent), transparent 75%),
-    radial-gradient(100% 16% at 50% 50%, color-mix(in oklch, var(--limb) 40%, transparent), transparent 80%); }
+    radial-gradient(30% 28% at 50% 50%, color-mix(in oklch, var(--air-2) 50%, transparent), transparent 75%); }
 .site[data-hz-theme="dark"] .sunrise { mix-blend-mode: screen; }
 .site[data-hz-theme="light"] .horizon { --limb: color-mix(in oklch, var(--color-hz-ai-1) 35%, white); }
 .site[data-hz-theme="light"] .sunrise { opacity: .7; }
