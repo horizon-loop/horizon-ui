@@ -103,6 +103,9 @@ body { margin: 0; }
 .stagecanvas { position: relative; z-index: 1; width: 1440px; height: 760px; left: calc(50% - 720px); transform-origin: 0 0; }
 .ide { position: absolute; left: 11px; top: 0; width: 1418px; height: 878px;
   -webkit-mask: linear-gradient(#000 62%, transparent 92%); mask: linear-gradient(#000 62%, transparent 92%); }
+/* drop-shadow follows the masked window's alpha, so the shadow fades out with the window. */
+.ideshadow { position: absolute; inset: 0; filter: drop-shadow(0 2px 4px oklch(0% 0 0 / 0.08)) drop-shadow(0 24px 56px oklch(0% 0 0 / 0.18)); }
+.site[data-hz-theme="dark"] .ideshadow { filter: drop-shadow(0 2px 4px oklch(0% 0 0 / 0.4)) drop-shadow(0 24px 56px oklch(0% 0 0 / 0.6)); }
 .idewin { height: 100%; border-radius: 16px; overflow: hidden; background: var(--color-hz-canvas); }
 /* The containing block of the window's sheet and scrim, inside the window's mask so the two fade as one; empty and
  * click-through until the sheet opens. */

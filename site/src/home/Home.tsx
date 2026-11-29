@@ -65,10 +65,13 @@ function HeroStage() {
     <div ref={box} className="stage" style={{ height: 760 * fit.scale }}>
       <div className="horizon" aria-hidden="true"><div className="arc" /></div>
       <div className="stagecanvas" style={canvas}>
-        <div className="ide">
-          <div className="idewin"><AdeScreen container={sheetHost} /></div>
-          {/* The window's Review changes sheet opens here: over the window, clipped and faded with it. */}
-          <div ref={setSheetHost} className="idelayer" />
+        {/* The shadow sits on a wrapper: a filter on .ide itself would be cut away by its fade mask. */}
+        <div className="ideshadow">
+          <div className="ide">
+            <div className="idewin"><AdeScreen container={sheetHost} /></div>
+            {/* The window's Review changes sheet opens here: over the window, clipped and faded with it. */}
+            <div ref={setSheetHost} className="idelayer" />
+          </div>
         </div>
         <OpenPicker className="lift f-picker" />
         <div className="lift f-perm"><PermissionPrompt /></div>
