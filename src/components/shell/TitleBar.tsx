@@ -5,7 +5,6 @@ import { initials } from "../data/cat";
 import { Key } from "../actions/Key";
 import { IconButton } from "../actions/IconButton";
 import { Groove } from "../foundations/Groove";
-import { Tray } from "../foundations/Tray";
 import { CHIP } from "./chip";
 import { RunControl } from "./RunControl";
 import { isDemo } from "../../lib/demo";
@@ -24,7 +23,7 @@ export interface TitleBarProps {
   onAskApollo?: () => void;
   /** The agent is working: the Apollo key glows, pulses and shows a live dot. */
   aiActive?: boolean;
-  /** Shows the danger Stop key at the start of the tray (stop everything). Without it the tray has no Stop key; the run widget has its own. */
+  /** Shows the danger Stop key at the start of the key row (stop everything). Without it the row has no Stop key; the run widget has its own. */
   onStop?: () => void;
   onProjectClick?: () => void;
   onBranchClick?: () => void;
@@ -34,7 +33,7 @@ export interface TitleBarProps {
 /* Platform chrome mock: the traffic-light hues are fixed on purpose (no theme token represents them). */
 const LIGHTS = ["bg-[oklch(68%_0.2_25)]", "bg-[oklch(80%_0.16_80)]", "bg-[oklch(72%_0.17_150)]"] as const;
 
-/** Window title bar on the canvas: platform controls, project and branch chips, run widget and a tray of keys. Needs HorizonProvider. */
+/** Window title bar on the canvas: platform controls, project and branch chips, run widget and a row of keys. Needs HorizonProvider. */
 export function TitleBar(props: TitleBarProps) {
   const demo = isDemo(props, ["platform", "aiActive"]);
   const {
@@ -75,8 +74,8 @@ export function TitleBar(props: TitleBarProps) {
       </button>}
       <span className="flex-1" />
       {runWidget === undefined ? (demo ? <RunControl /> : null) : runWidget}
-      {/* 1.1: a pill tray of round ghost keys (the tray carries the depth; 30px keys in 6px padding are concentric with it). */}
-      <Tray padding="sm" radius="full" className="gap-1">{keys}</Tray>
+      {/* 1.1: docked in chrome, so no tray: ghost keys sit on the title bar. Trays are for toolbars that float over content. */}
+      <div role="group" aria-label="Window actions" className="flex items-center gap-1">{keys}</div>
       {platform !== "mac" && (
         <div className="ml-1 flex items-center">
           <IconButton size="sm" icon={<Icons.WindowMinimize />} label="Minimize window" />
