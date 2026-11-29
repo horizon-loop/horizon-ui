@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  AgentStatus, Badge, Button, CodeBlock, ContextMeter, Groove, HorizonProvider, Icons, Inline, Kbd, Key, PermissionPrompt, PromptComposer,
-  SegmentedControl, Stack, StatusPill, StreamedAnswer, Switch, TextField, ThoughtTrace, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, TrackList, Tray, toast,
+  AgentStatus, Badge, Button, CodeBlock, ContextMeter, HorizonProvider, Icons, Inline, Kbd, Key, PermissionPrompt, PromptComposer,
+  SegmentedControl, Stack, StatusPill, StreamedAnswer, Switch, TextField, ThoughtTrace, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, TrackList, toast,
 } from "@horizonloop/ui";
 import type { Density, PermissionDecision, Theme, ToolRunData } from "@horizonloop/ui";
 import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
@@ -49,15 +49,15 @@ function HeroTray() {
     <div className="handtray">
       <span className="note">press one<Arrow /></span>
       <Stack gap={3} align="center">
-        <Tray>
+        <Toolbar aria-label="Canvas tools">
           <Key icon={<Icons.Pointer />} label="Select" />
           <Key icon={<Icons.Type />} label="Text" />
           <Key icon={<Icons.StickyNote />} label="Note" defaultPressed live />
           <Key icon={<Icons.Image />} label="Image" />
-          <Groove />
-          <Key icon={<Icons.Sparkles />} label="Ask Apollo" tone="ai" live="ai" defaultPressed />
+          <ToolbarSeparator />
+          <Key icon={<Icons.Sparkles />} label="Ask Apollo" tone="ai" live="ai" />
           <Key icon={<Icons.Play />} label="Run" />
-        </Tray>
+        </Toolbar>
         <StatusPill status="ai" label="Apollo is thinking" detail="3 files" />
       </Stack>
     </div>
@@ -73,7 +73,7 @@ function Hero() {
             <Ticks className="tl" />
             <Ticks className="tr" />
             <div className="row"><Mark size={52} /><span className="word">HorizonUI</span></div>
-            <div className="tags"><b>React 19</b> · Tailwind 4 · Radix · <b>Light + dark</b></div>
+            <div className="tags"><b>Soft depth</b> · React 19 · Tailwind 4 · Radix · <b>Web, desktop, phone</b></div>
           </div>
           <h1 className="display h1">A design system for tools that <span className="brush">think</span>.</h1>
           <p className="lede">
@@ -177,17 +177,17 @@ function Tactile() {
     <section className="sect" id="tactile">
       <div className="wrap">
         <p className="eyebrow">the tactile layer</p>
-        <h2 className="display h2">Four materials.<br />Every control is made of them.</h2>
-        <p className="sub">Flat UIs make you hunt for what is clickable. HorizonUI gives controls a physical language: things you press stick up, things you type into sink in.</p>
+        <h2 className="display h2">Four materials.<br />Depth spent once.</h2>
+        <p className="sub">Flat UIs make you hunt for what is clickable; all-raised UIs shout. HorizonUI gives each bar one raised tray, at most one raised and one sunken thing inside it, and lets everything else rest flat until you touch it.</p>
         <div className="layers" style={{ marginTop: 36 }}>
-          <Layer letter="K" color="var(--color-hz-accent)" title={<><em>K</em>eycaps</>} rule="hz-key" demo={
-            <Tray padding="sm">
+          <Layer letter="K" color="var(--color-hz-accent)" title={<><em>K</em>eys</>} rule="hz-key · hz-key-ghost" demo={
+            <Toolbar size="sm" aria-label="Draw tools">
               <Key icon={<Icons.Type />} label="Text" />
               <Key icon={<Icons.PenLine />} label="Draw" defaultPressed />
               <Key icon={<Icons.Link />} label="Link" />
-            </Tray>
+            </Toolbar>
           }>
-            Raised, with a lit top edge. Hover tints the face, press sinks one pixel, toggled keys stay down.
+            In a toolbar, keys rest flat and tint under your finger; the selected one rises like a keycap. On their own, keys are keycaps that sink one pixel when pressed.
           </Layer>
           <Layer letter="T" color="var(--color-hz-ai-2)" title={<><em>T</em>rays</>} rule="hz-tray" demo={
             <Toolbar size="sm">
@@ -197,7 +197,7 @@ function Tactile() {
               <Key size="sm" icon={<Icons.Stop />} label="Stop" tone="danger" />
             </Toolbar>
           }>
-            Toolbars, palettes, menus and the composer sit in trays: a soft gradient, an outer shadow, an inner highlight.
+            Toolbars, palettes, menus and the composer sit in trays: a soft gradient, a lit top edge, one soft shadow. The tray is the raised thing; what's inside stays quiet.
           </Layer>
           <Layer letter="W" color="var(--color-hz-success)" title={<><em>W</em>ells</>} rule="hz-well · hz-field" demo={
             <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
@@ -220,6 +220,68 @@ function Tactile() {
           }>
             Separators are one soft line: vertical between key groups, horizontal in menus.
           </Layer>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- platforms */
+
+const PLATFORMS = [
+  {
+    name: "Web",
+    runtime: "React 19",
+    blurb: `@horizonloop/ui: ${COMPONENT_COUNT} components on Tailwind 4 tokens and Radix behaviour. The reference every port is measured against.`,
+    chips: ["React 19", "Tailwind 4", "Radix", "Light + dark"],
+  },
+  {
+    name: "Desktop",
+    runtime: "GPUI · Rust",
+    blurb: "The same components painted natively by GPUI: no DOM, a 120 Hz frame budget, padding audits and pixel comparisons against the web in the test suite.",
+    chips: ["Rust", "GPUI", "120 Hz", "≤ 5% from web"],
+  },
+  {
+    name: "Phone",
+    runtime: "Compose · SwiftUI",
+    blurb: "Horizon Mobile: 44pt targets, a floating tab bar as the one raised tray, sheets for decisions, Geist type. One token file generates the Kotlin and the Swift.",
+    chips: ["Jetpack Compose", "SwiftUI", "Geist", "One token file"],
+  },
+] as const;
+
+const PHONES = [
+  { src: "mobile/agents-dark.webp", alt: "Horizon Mobile Agents screen in dark: a card asking to approve npm publish, running agents with progress, a floating tab bar.", caption: "Agents" },
+  { src: "mobile/approve-dark.webp", alt: "Horizon Mobile approval sheet in dark: Run npm publish?, the command in a sunken well, Run once and Deny.", caption: "Approve a command" },
+  { src: "mobile/runs-light.webp", alt: "Horizon Mobile Runs screen in light: filter chips, a run row swiped to Retry and Logs, an undo toast above the tab bar.", caption: "Runs" },
+] as const;
+
+function Platforms() {
+  return (
+    <section className="sect" id="platforms">
+      <div className="wrap">
+        <p className="eyebrow">same material, three runtimes</p>
+        <h2 className="display h2">Web, desktop, phone.<br />One token set.</h2>
+        <p className="sub">The React library is the source. Its tokens and depth recipes drive a native GPUI port for desktop apps, and Horizon Mobile: the system rebuilt for the thumb in Jetpack Compose and SwiftUI.</p>
+        <div className="catalog" style={{ marginTop: 36 }}>
+          {PLATFORMS.map((p) => (
+            <div key={p.name} className="cat">
+              <div className="top">
+                <span className="h3">{p.name}</span>
+                <Badge variant="soft" tone={p.name === "Phone" ? "ai" : "neutral"}>{p.runtime}</Badge>
+              </div>
+              <p>{p.blurb}</p>
+              <div className="chips">{p.chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="phones">
+          <span className="note">Same keys.<br />Thumb-sized.<Arrow /></span>
+          {PHONES.map((p) => (
+            <figure key={p.src} className="phone">
+              <img src={p.src} alt={p.alt} width={390} height={844} loading="lazy" />
+              <figcaption>{p.caption}</figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>
@@ -447,6 +509,7 @@ export function Home() {
           <Hero />
           <LiveScreens siteTheme={theme} />
           <Tactile />
+          <Platforms />
           <AiKit />
           <Themes />
           <Catalog />

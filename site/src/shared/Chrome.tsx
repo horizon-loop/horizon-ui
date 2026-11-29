@@ -20,6 +20,7 @@ export function SiteChrome({ page, children }: { page: "home" | "kitchensink"; c
           <a className="brand" href={root}><Mark size={30} />HorizonUI <small>v0.1</small></a>
           <div className="links">
             <a className="navlink opt" href={`${home}#tactile`}>Tactile</a>
+            <a className="navlink opt" href={`${home}#platforms`}>Platforms</a>
             <a className="navlink opt" href={`${home}#ai`}>AI kit</a>
             <a className="navlink opt" href={`${home}#install`}>Install</a>
             <a className="navlink" href={`${root}kitchensink/`} aria-current={page === "kitchensink" ? "page" : undefined}>Kitchen sink</a>
