@@ -57,8 +57,9 @@ function ModelsPage() {
   );
 }
 
-/** The Apollo › Models settings page in a dialog over the IDE. `defaultOpen` starts with the dialog showing (default: only when the screen is shown alone). */
-export function SettingsScreen({ defaultOpen = SINGLE }: { defaultOpen?: boolean }) {
+/** The Apollo › Models settings page in a dialog over the IDE. `defaultOpen` starts with the dialog showing (default: only
+ * when the screen is shown alone). `container` keeps the dialog inside a mock and leaves the page around it usable. */
+export function SettingsScreen({ defaultOpen = SINGLE, container }: { defaultOpen?: boolean; container?: HTMLElement | null }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <>
@@ -69,6 +70,7 @@ export function SettingsScreen({ defaultOpen = SINGLE }: { defaultOpen?: boolean
       </AppFrame>
       <Dialog
         open={open} onOpenChange={setOpen} trigger={null} size="xl" title="Settings" description={null} footer={null}
+        container={container} modal={container == null}
       >
         <div style={{ height: 660 }}>
           <SettingsLayout tree={TREE} defaultSelected="apollo-models" modified className="h-full">

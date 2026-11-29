@@ -34,6 +34,9 @@ export interface DialogProps {
   ref?: Ref<HTMLDivElement>;
   /** Portal target. Defaults to the document body; a transformed element keeps the dialog inside it (docs, mocks). */
   container?: HTMLElement | null;
+  /** Default true: traps focus, locks page scroll and hides the rest of the page from assistive tech. `false` leaves the
+   * page usable, for a dialog shown inside a mock through `container`: clicks outside that container then never close it. */
+  modal?: boolean;
 }
 
 const FIELD_SELECTOR = "input, textarea, select, [contenteditable=true], [role=combobox], [role=checkbox], [role=switch], [role=radio]";
@@ -54,7 +57,7 @@ export interface DialogShellProps extends Omit<DialogProps, "size"> {
 
 export function DialogShell({
   open, defaultOpen, onOpenChange, trigger, title, description, children, footer, dismissible = true,
-  className, ref, container, contentClass, contentStyle, footerClass, side,
+  className, ref, container, modal = true, contentClass, contentStyle, footerClass, side,
 }: DialogShellProps) {
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
   const innerRef = useRef<HTMLDivElement | null>(null);
@@ -78,12 +81,17 @@ export function DialogShell({
   };
   const hasTitle = title !== undefined && title !== null && title !== false;
   const onEscape = (e: KeyboardEvent) => { if (!dismissible || ownsEscape(e)) e.preventDefault(); };
-  const onOutside = (e: { target: EventTarget | null; preventDefault: () => void }) => { ignoreToaster(e); if (!dismissible) e.preventDefault(); };
+  const onOutside = (e: { target: EventTarget | null; preventDefault: () => void }) => {
+    ignoreToaster(e);
+    const beyondMock = !modal && container != null && e.target instanceof Node && !container.contains(e.target);
+    if (!dismissible || beyondMock) e.preventDefault();
+  };
   return (
-    <RDialog.Root open={isOpen} onOpenChange={setOpen}>
+    <RDialog.Root open={isOpen} onOpenChange={setOpen} modal={modal}>
       {trigger !== null && <RDialog.Trigger asChild>{trigger ?? <Button>Open dialog</Button>}</RDialog.Trigger>}
       <Portal container={container}>
-        <RDialog.Overlay data-hz-scrim="" className={SCRIM} />
+        {/* Radix renders no Overlay for a non-modal dialog; the scrim is still part of the look. */}
+        {modal ? <RDialog.Overlay data-hz-scrim="" className={SCRIM} /> : isOpen && <div data-hz-scrim="" aria-hidden="true" className={SCRIM} />}
         <RDialog.Content
           ref={setRef}
           onOpenAutoFocus={focusFirst}
@@ -122,7 +130,7 @@ export function DialogShell({
 
 /** Modal dialog with a scrim, header, body and footer bar. Content renders through Portal; `ref` is the dialog panel. */
 export function Dialog(props: DialogProps) {
-  const demo = isDemo(props, ["dismissible", "container", "trigger"]);
+  const demo = isDemo(props, ["dismissible", "container", "modal", "trigger"]);
   const {
     size = "md",
     title = demo ? "Rename file" : undefined,

@@ -111,15 +111,17 @@ function Hero() {
 
 /* ---------------------------------------------------------------- live screens */
 
+/** `stage` is the screen's canvas inside the scaled frame: dialogs portal there, so they stay in the mock. */
 const SCREENS = {
   ade: { label: "IDE with an agent", render: () => <AdeScreen /> },
   dashboard: { label: "Agent dashboard", render: () => <AgentDashboard toaster={false} /> },
-  settings: { label: "Settings", render: () => <SettingsScreen /> },
+  settings: { label: "Settings", render: (stage: HTMLElement | null) => stage && <SettingsScreen defaultOpen container={stage} /> },
 } as const;
 type ScreenId = keyof typeof SCREENS;
 
 function LiveScreens({ siteTheme }: { siteTheme: Theme }) {
   const [screen, setScreen] = useState<ScreenId>("ade");
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [themeOverride, setThemeOverride] = useState<Theme | null>(null);
   const theme = themeOverride ?? siteTheme;
   return (
@@ -148,7 +150,8 @@ function LiveScreens({ siteTheme }: { siteTheme: Theme }) {
           <span className="note">It's live.<br />Click around.<Arrow /></span>
           <HorizonProvider theme={theme} className="frame">
             <ScaledFrame width={1440} height={900}>
-              <div className="bg-hz-canvas p-3" style={{ height: 900 }}>{SCREENS[screen].render()}</div>
+              {/* translateZ makes the stage the containing block of the dialog's fixed scrim and panel (zoom does not). */}
+              <div ref={setStage} className="relative bg-hz-canvas p-3" style={{ height: 900, transform: "translateZ(0)" }}>{SCREENS[screen].render(stage)}</div>
             </ScaledFrame>
           </HorizonProvider>
         </div>

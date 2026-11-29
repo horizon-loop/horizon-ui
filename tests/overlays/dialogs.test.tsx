@@ -15,6 +15,22 @@ test("Dialog opens from trigger, is labelled, closes on Escape", async () => {
   expect(onOpenChange).toHaveBeenLastCalledWith(false);
 });
 
+test("Non-modal Dialog in a container keeps the page usable and ignores clicks outside the container", async () => {
+  const host = document.createElement("div");
+  const outside = document.createElement("button");
+  outside.textContent = "page";
+  document.body.append(host, outside);
+  const onOpenChange = vi.fn();
+  render(<Dialog defaultOpen modal={false} container={host} trigger={null} title="Settings" onOpenChange={onOpenChange} />);
+  expect(host.querySelector('[role="dialog"]')).toBeTruthy();
+  expect(host.querySelector("[data-hz-scrim]")).toBeTruthy();
+  expect(document.body.style.pointerEvents).not.toBe("none");
+  await userEvent.click(outside);
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+  host.remove(); outside.remove();
+});
+
 test("Sheet renders side panel when open", () => {
   render(<Sheet open title="Settings" />);
   expect(screen.getByRole("dialog", { name: "Settings" }).getAttribute("data-side")).toBe("right");
