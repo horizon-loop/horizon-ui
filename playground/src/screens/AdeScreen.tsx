@@ -131,8 +131,9 @@ const TABS = [
 type Tool = "console" | "issues";
 
 /** The IDE with an Apollo chat docked on the right. Everything is prop-driven; nothing is fetched or simulated.
- * `container` keeps the Review changes sheet inside a mock (a transformed element) and leaves the page around it usable. */
-export function AdeScreen({ container }: { container?: HTMLElement | null } = {}) {
+ * `container` keeps the Review changes sheet inside a mock (a transformed element) and leaves the page around it usable;
+ * `onSettings` is the title bar's Settings key. */
+export function AdeScreen({ container, onSettings }: { container?: HTMLElement | null; onSettings?: () => void } = {}) {
   const [tool, setTool] = useState<Tool>("console");
   const [tab, setTab] = useState("invoice");
   const [text, setText] = useState("");
@@ -183,7 +184,7 @@ export function AdeScreen({ container }: { container?: HTMLElement | null } = {}
   return (
     <AppFrame
       height="100%" leftWidth={220} rightWidth={460}
-      titleBar={<TitleBar aiActive onStop={() => {}} />}
+      titleBar={<TitleBar aiActive onStop={() => {}} onSettings={onSettings} />}
       left={<DockPanel title="Files"><Tree /></DockPanel>}
       right={right} rightOpen={rightOpen} onRightOpenChange={setRightOpen}
       bottom={bottom} bottomOpen={bottomOpen} onBottomOpenChange={setBottomOpen}

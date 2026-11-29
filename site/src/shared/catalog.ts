@@ -32,3 +32,6 @@ export const COMPONENT_COUNT = CATALOG.reduce((n, g) => n + g.components.length,
 
 /** Anchor id of a group on the kitchen sink page. */
 export const groupAnchor = (group: string) => `group-${group.toLowerCase()}`;
+
+/** A group's path segment in the docs app (docs/#/components/data). */
+export const familySlug = (group: string) => group.toLowerCase();

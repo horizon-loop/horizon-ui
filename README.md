@@ -2,7 +2,7 @@
 
 HorizonUI is a React 19 design system for desktop tooling and AI-assisted development apps. It is built on Tailwind v4 and Radix primitives, ships a light and a dark theme with two densities, and includes everything an IDE-style app needs: window chrome, dock panels, a code editor surface, data grids, settings screens and a full set of components for AI agents. The demo agent in the playground is called Apollo.
 
-Website: [horizon-loop.github.io/horizon-ui](https://horizon-loop.github.io/horizon-ui/), with a [kitchen sink](https://horizon-loop.github.io/horizon-ui/kitchensink/) of every component, live.
+Website: [horizon-loop.github.io/horizon-ui](https://horizon-loop.github.io/horizon-ui/), with [docs](https://horizon-loop.github.io/horizon-ui/docs/) (a page per component: live preview, examples, props, keyboard, runtimes), a [kitchen sink](https://horizon-loop.github.io/horizon-ui/kitchensink/) of every component, live, and an [llms.txt](https://horizon-loop.github.io/horizon-ui/llms.txt).
 
 ## Install
 
@@ -91,6 +91,8 @@ The AI colours are three tokens (`ai-1`, `ai-2`, `ai-3`) running from violet to 
 
 The playground (`npm run dev`) shows every component in light and dark, and three composed screens: an IDE with an Apollo chat, an agent dashboard and a settings page. The website (`site/`) reuses those specimens for its kitchen sink; `.github/workflows/site.yml` publishes it to GitHub Pages on every push to `main`.
 
+The docs app (`site/docs/`) is generated from the code on every site build, never written per component. `scripts/docs-data.ts` reads each component's JSDoc, props (type, default, description) and documented keys from the TypeScript source, and its examples from the stories in `.design-sync/previews/`; the same data writes `llms.txt`. Which components also exist in horizon-gpui and Horizon Mobile comes from `site/src/docs/runtimes.json`, written by `npm run docs:runtimes` with both repositories checked out next to this one; CI has neither, so commit the JSON after re-running it.
+
 ## AI components are prop-driven
 
 None of the AI components fetch anything or call a model. They render the state you give them. Your app owns the network, the agent loop and the session store; the components show messages, tool runs, permission requests and streaming text.
@@ -137,8 +139,9 @@ Icons come from Lucide (ISC, portions MIT) and are re-exported through the `Icon
 | `npm test` | Runs the test suite (Vitest, jsdom) |
 | `npm run dev` | Starts the playground with hot reload on port 5188 |
 | `npm run playground:build` | Builds the playground for screenshots |
-| `npm run site:dev` | Starts the website (home page and kitchen sink) with hot reload on port 5190 |
-| `npm run site:build` | Builds the library, then the website into `site/dist/` |
+| `npm run site:dev` | Starts the website (home page, docs and kitchen sink) with hot reload on port 5190 |
+| `npm run site:build` | Builds the library, then the website (docs data and `llms.txt` included) into `site/dist/` |
+| `npm run docs:runtimes` | Rescans `../horizon-gpui` and `../horizon-mobile` and rewrites `site/src/docs/runtimes.json` |
 | `npm run screenshots [ids]` | Captures every section (or the given ids) in light and dark into `screenshots/` |
 | `npm run check` | Renders every export and fails if a class has no matching CSS |
 | `npm run typecheck` | Type-checks the library, tests, playground and website |

@@ -57,8 +57,27 @@ function ModelsPage() {
   );
 }
 
-/** The Apollo › Models settings page in a dialog over the IDE. `defaultOpen` starts with the dialog showing (default: only
- * when the screen is shown alone). `container` keeps the dialog inside a mock and leaves the page around it usable. */
+/** The Apollo › Models settings page in a dialog. `container` keeps it inside a mock (non-modal, the page stays usable);
+ * `height` is the settings layout's height (the dialog adds its header). */
+export function SettingsDialog({ open, onOpenChange, container, height = 660 }: {
+  open: boolean; onOpenChange: (open: boolean) => void; container?: HTMLElement | null; height?: number;
+}) {
+  return (
+    <Dialog
+      open={open} onOpenChange={onOpenChange} trigger={null} size="xl" title="Settings" description={null} footer={null}
+      container={container} modal={container == null}
+    >
+      <div style={{ height }}>
+        <SettingsLayout tree={TREE} defaultSelected="apollo-models" modified className="h-full">
+          <ModelsPage />
+        </SettingsLayout>
+      </div>
+    </Dialog>
+  );
+}
+
+/** The IDE with the settings dialog over it. `defaultOpen` starts with the dialog showing (default: only when the screen
+ * is shown alone). `container` keeps the dialog inside a mock and leaves the page around it usable. */
 export function SettingsScreen({ defaultOpen = SINGLE, container }: { defaultOpen?: boolean; container?: HTMLElement | null }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
@@ -68,16 +87,7 @@ export function SettingsScreen({ defaultOpen = SINGLE, container }: { defaultOpe
         <PathBar />
         <CodeEditor className="min-h-0 flex-1" />
       </AppFrame>
-      <Dialog
-        open={open} onOpenChange={setOpen} trigger={null} size="xl" title="Settings" description={null} footer={null}
-        container={container} modal={container == null}
-      >
-        <div style={{ height: 660 }}>
-          <SettingsLayout tree={TREE} defaultSelected="apollo-models" modified className="h-full">
-            <ModelsPage />
-          </SettingsLayout>
-        </div>
-      </Dialog>
+      <SettingsDialog open={open} onOpenChange={setOpen} container={container} />
     </>
   );
 }

@@ -9,10 +9,10 @@ import { version as VERSION } from "../../../package.json";
 const REPO = "https://github.com/horizon-loop/horizon-ui";
 
 /** Every place the site links to, in one table. Paths are relative to the site root, `#…` are anchors on the home page,
- * the rest are absolute. Docs and Components point at the kitchen sink until the docs app takes them over: repoint them here. */
+ * the rest are absolute. The docs app routes with hashes (docs/#/components/toolbar), so its deep links work on any static host. */
 export const SITE_LINKS = {
-  docs: "kitchensink/",
-  components: "kitchensink/",
+  docs: "docs/",
+  components: "docs/#/components",
   kitchensink: "kitchensink/",
   showcase: "#showcase",
   runtimes: "#runtimes",
@@ -25,25 +25,26 @@ export const SITE_LINKS = {
 export type SiteLink = keyof typeof SITE_LINKS;
 
 export { VERSION };
-export type Page = "home" | "kitchensink";
+export type Page = "home" | "kitchensink" | "docs";
 
 const NAV: { label: string; to: SiteLink }[] = [
   { label: "Docs", to: "docs" },
   { label: "Components", to: "components" },
   { label: "Showcase", to: "showcase" },
-  { label: "Runtimes", to: "runtimes" },
+  { label: "Platforms", to: "runtimes" },
   { label: "GitHub", to: "github" },
 ];
 const FOOTER: { label: string; to: SiteLink }[] = [
   { label: "Docs", to: "docs" },
+  { label: "Kitchen sink", to: "kitchensink" },
   { label: "Changelog", to: "changelog" },
   { label: "horizon-gpui", to: "gpui" },
   { label: "Horizon Mobile", to: "mobile" },
   { label: "GitHub", to: "github" },
 ];
 
-/** Resolves a SITE_LINKS entry (plus an optional anchor) for a page. Links stay relative, so the site works from / and
- * /kitchensink/ on any host or sub-path (GitHub Pages). */
+/** Resolves a SITE_LINKS entry (plus an optional anchor) for a page. Links stay relative, so the site works from /,
+ * /kitchensink/ and /docs/ on any host or sub-path (GitHub Pages). */
 export function siteHref(page: Page, to: SiteLink, hash = ""): string {
   const target = SITE_LINKS[to] + hash;
   if (/^https?:/.test(target)) return target;
@@ -52,22 +53,26 @@ export function siteHref(page: Page, to: SiteLink, hash = ""): string {
   return root + target;
 }
 
-/** Page frame shared by both pages: the provider (theme follows the switch), nav, footer and one Toaster. */
-export function SiteChrome({ page, children }: { page: Page; children: (theme: Theme) => ReactNode }) {
+/** Page frame shared by every page: the provider (theme follows the switch), nav, footer and one Toaster. The docs nav
+ * carries a search key (`search`) after the brand and drops its own Docs link. */
+export function SiteChrome({ page, search, children }: { page: Page; search?: ReactNode; children: (theme: Theme) => ReactNode }) {
   const [theme, setTheme] = useSiteTheme();
+  const docs = page === "docs";
   return (
     <HorizonProvider theme={theme} className={`site pg-${page}`}>
       <nav className="nav">
-        <a className="brand" href={page === "home" ? "./" : "../"}><Mark size={28} />HorizonUI</a>
+        <a className="brand" href={page === "home" ? "./" : "../"}><Mark size={docs ? 26 : 28} />HorizonUI{docs && <em>Docs</em>}</a>
+        {search}
         <div className="navlinks">
-          {NAV.map((l) => (
-            <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={page === "kitchensink" && l.to === "components" ? "page" : undefined}>{l.label}</a>
+          {NAV.filter((l) => !(docs && l.to === "docs")).map((l) => (
+            <a key={l.label} className="navlink" href={siteHref(page, l.to)}>{l.label}</a>
           ))}
         </div>
         <div className="navend">
           <span className="ver">v{VERSION}</span>
           <SegmentedControl
             aria-label="Theme"
+            size={docs ? "sm" : "md"}
             value={theme}
             onValueChange={(v) => setTheme(v as Theme)}
             options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}

@@ -1,14 +1,16 @@
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
   SYNTAX_CLASS, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
 } from "@horizonloop/ui";
-import type { FlowEdge, FlowNode, Language, ToolRunData } from "@horizonloop/ui";
+import type { FlowEdge, FlowNode, ToolRunData } from "@horizonloop/ui";
 import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
+import { SettingsDialog } from "../../../playground/src/screens/SettingsScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
 import { SiteChrome, VERSION, siteHref } from "../shared/Chrome";
+import { SNIPPETS } from "../shared/snippets";
 import { Starfield } from "./Starfield";
 
 const INSTALL = "npm i @horizonloop/ui";
@@ -62,6 +64,7 @@ function HeroStage() {
     return () => ro.disconnect();
   }, []);
   const canvas = { transform: `scale(${fit.scale})`, left: fit.scale < 1 ? 0 : undefined, ["--edge" as string]: `${fit.edge}px` };
+  const [settingsOpen, setSettingsOpen] = useState(false);
   return (
     <div ref={box} className="stage" style={{ height: 760 * fit.scale }}>
       {/* The planet's edge: haze, a sunrise behind it, and the disc with its lit limb on top. Stars and motes are in the page's atmosphere. */}
@@ -74,9 +77,11 @@ function HeroStage() {
         {/* The shadow sits on a wrapper: a filter on .ide itself would be cut away by its fade mask. */}
         <div className="ideshadow">
           <div className="ide">
-            <div className="idewin"><AdeScreen container={sheetHost} /></div>
-            {/* The window's Review changes sheet opens here: over the window, clipped and faded with it. */}
+            <div className="idewin"><AdeScreen container={sheetHost} onSettings={() => setSettingsOpen(true)} /></div>
+            {/* The window's Review changes sheet and Settings dialog open here: over the window, clipped and faded with it. */}
             <div ref={setSheetHost} className="idelayer" />
+            {/* The window is short and fades out at the bottom, so the settings layout is shorter than the screen's own. */}
+            <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} container={sheetHost} height={520} />
           </div>
         </div>
         <OpenPicker className="lift f-picker" />
@@ -95,13 +100,16 @@ function Hero() {
       </a>
       <h1 className="display h1">Tactile UI for IDEs,<br /><span className="dim">agent consoles and dense tools.</span></h1>
       <p className="lede">
-        {COMPONENT_COUNT} React components on one token set, light and dark, two densities. The same tokens drive GPUI, Compose and SwiftUI.
+        {COMPONENT_COUNT} components on one token set, light and dark, two densities: React for the web, and the same look native on desktop, Android and iOS.
       </p>
       <div className="ctas">
         <InstallCommand />
         <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href={siteHref("home", "docs")}>Read the docs<Icons.ArrowRight aria-hidden="true" /></a>
         <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("home", "components")}>Browse components</a>
       </div>
+      <a className="hero-platforms" href={siteHref("home", "runtimes")} aria-label="Platforms: web, desktop, Android and iOS">
+        {PLATFORMS.map((p) => <span key={p.id}>{p.icon}{p.name}</span>)}
+      </a>
       <HeroStage />
     </header>
   );
@@ -152,25 +160,51 @@ function KeysDemo() {
   );
 }
 
-function Cell({ area, title, children, blurb, center }: { area: string; title: string; blurb: string; center?: boolean; children: ReactNode }) {
+interface CellProps { area: string; title: string; blurb: string; center?: boolean; max: string | null; onMax: (area: string | null) => void; children: ReactNode }
+
+/** A bento card. Its key expands it to the full content width with the component uncropped, hiding the other cards,
+ * so the component inside can be tried at full size; the same key (or Escape) puts it back. */
+function Cell({ area, title, children, blurb, center, max, onMax }: CellProps) {
+  const open = max === area;
   return (
-    <div className={center ? "cell centered" : "cell"} style={{ gridArea: area }}>
+    <div className={["cell", center && "centered", open && "max"].filter(Boolean).join(" ")} style={open ? undefined : { gridArea: area }}>
       <h3>{title}</h3>
       <p>{blurb}</p>
+      <IconButton
+        className="maxkey" variant="ghost" size="sm" label={open ? `Collapse ${title}` : `Expand ${title}`} aria-pressed={open}
+        icon={open ? <Icons.Minimize /> : <Icons.Maximize />} onClick={() => onMax(open ? null : area)}
+      />
       {children}
     </div>
   );
 }
 
 function Bento() {
+  const [max, setMaxState] = useState<string | null>(null);
+  const section = useRef<HTMLElement>(null);
+  const setMax = (area: string | null) => {
+    setMaxState(area);
+    // Expanding or collapsing changes the section's height under the reader: bring its top back into view if it left.
+    requestAnimationFrame(() => {
+      const el = section.current;
+      if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+    });
+  };
+  useEffect(() => {
+    if (!max) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) setMax(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [max]);
+  const cell = { max, onMax: setMax };
   return (
-    <section className="sect wrap" id="showcase">
+    <section ref={section} className="sect wrap" id="showcase">
       <div className="head2">
         <div><p className="eyebrow">Components</p><h2 className="display h2">Every part, <span className="dim">at full size.</span></h2></div>
-        <p className="sub">No mockups here: each card is a live HorizonUI component at 1:1, cropped by the card, in the theme you are reading.</p>
+        <p className="sub">No mockups here: each card is a live HorizonUI component at 1:1, cropped by the card, in the theme you are reading. Expand one to try it uncropped.</p>
       </div>
-      <div className="bento">
-        <Cell area="a" title="Dashboards that stay calm" blurb="Insight cards, Sparkline and a sortable DataGrid.">
+      <div className={max ? "bento has-max" : "bento"}>
+        <Cell {...cell} area="a" title="Dashboards that stay calm" blurb="Insight cards, Sparkline and a sortable DataGrid.">
           <div className="crop" style={{ left: 24, top: 96, width: 1140 }}>
             <InsightCarousel insights={INSIGHTS} />
             <Card title="Runs" description="Last 24 hours" padding="sm">
@@ -178,26 +212,26 @@ function Bento() {
             </Card>
           </div>
         </Cell>
-        <Cell area="c" title="Settings, as a form" blurb="SettingsLayout, Select, Slider, NumberField, Switch.">
+        <Cell {...cell} area="c" title="Settings, as a form" blurb="SettingsLayout, Select, Slider, NumberField, Switch.">
           {/* The demo layout (its Apollo › Models form); the 240px tree runs off the left edge, so the pane starts 8px in. */}
           <div className="crop" style={{ left: -232, top: 96, width: 820, height: 660 }}>
             <SettingsLayout modified className="h-full" />
           </div>
         </Cell>
-        <Cell area="b" title="Pick the model" blurb="ModelPicker shows speed and depth at a glance.">
-          <OpenPicker className="crop pickhost" />
+        <Cell {...cell} area="b" title="Pick the model" blurb="ModelPicker shows speed and depth at a glance.">
+          <OpenPicker className="crop fit pickhost" />
         </Cell>
-        <Cell area="d" title="Tool runs with real diffs" blurb="ToolRun opens to its result.">
+        <Cell {...cell} area="d" title="Tool runs with real diffs" blurb="ToolRun opens to its result.">
           <div className="crop" style={{ left: 24, top: 80, width: 600 }}><ToolRun call={EDIT} defaultOpen /></div>
         </Cell>
-        <Cell area="f" title="Keys you can feel" blurb="Ghost keys; the toggled one rises. Try it." center>
+        <Cell {...cell} area="f" title="Keys you can feel" blurb="Ghost keys; the toggled one rises. Try it." center>
           <KeysDemo />
         </Cell>
-        <Cell area="e" title="Agents you can watch" blurb="WorkflowGraph with live node state.">
+        <Cell {...cell} area="e" title="Agents you can watch" blurb="WorkflowGraph with live node state.">
           <div className="crop" style={{ left: -24, top: 84, width: 900 }}><WorkflowGraph direction="horizontal" nodes={FLOW_NODES} edges={FLOW_EDGES} /></div>
         </Cell>
-        <Cell area="g" title="Every call, grouped" blurb="ToolRunGroup and StatusPill.">
-          <div className="crop" style={{ right: 16, top: 88 }}><StatusPill status="ai" label="Apollo" detail="acting" /></div>
+        <Cell {...cell} area="g" title="Every call, grouped" blurb="ToolRunGroup and StatusPill.">
+          <div className="crop fit" style={{ right: 16, top: 88 }}><StatusPill status="ai" label="Apollo" detail="acting" /></div>
           <div className="crop" style={{ left: 24, top: 136, width: 600 }}><ToolRunGroup calls={CALLS} /></div>
         </Cell>
       </div>
@@ -207,66 +241,50 @@ function Bento() {
 
 /* ---------------------------------------------------------------- runtimes */
 
-/* Swift has no tokenizer of its own; its call-and-closure syntax reads correctly through the Kotlin one. */
-const RUNTIMES: { id: string; label: string; file: string; language: Language; code: string }[] = [
-  {
-    id: "react", label: "React", file: "Tools.tsx", language: "tsx",
-    code: `import { Icons, Key, Toolbar, ToolbarSeparator } from "@horizonloop/ui";
+const RUNTIMES = SNIPPETS.Toolbar.runtimes;
 
-<Toolbar aria-label="Canvas tools">
-  <Key icon={<Icons.Pointer />} label="Select" />
-  <Key icon={<Icons.StickyNote />} label="Note" defaultPressed live />
-  <ToolbarSeparator />
-  <Key icon={<Icons.Sparkles />} label="Ask Apollo" tone="ai" />
-</Toolbar>`,
-  },
-  {
-    id: "gpui", label: "GPUI · Rust", file: "tools.rs", language: "rust",
-    code: `use horizon::prelude::*;
-
-Toolbar::new("canvas")
-    .aria_label("Canvas tools")
-    .child(Key::new("select", IconName::Pointer).label("Select"))
-    .child(Key::new("note", IconName::StickyNote).default_pressed(true))
-    .child(ToolbarSeparator::new())
-    .child(Key::new("ask", IconName::Sparkles).tone(KeyTone::Ai))`,
-  },
-  {
-    id: "compose", label: "Compose", file: "Tools.kt", language: "kotlin",
-    code: `// Mobile has no Toolbar: round HzIconButtons, the on one raised.
-Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-    HzIconButton(HzIcons.Search, "Search", { tool = 0 }, on = tool == 0)
-    HzIconButton(HzIcons.Terminal, "Terminal", { tool = 1 }, on = tool == 1)
-    HzIconButton(HzIcons.Sparkle, "Ask Apollo", { tool = 2 }, on = tool == 2)
-}`,
-  },
-  {
-    id: "swift", label: "SwiftUI", file: "Tools.swift", language: "kotlin",
-    code: `// Mobile has no Toolbar: HzIconButton(isOn:) in an HStack.
-HStack(spacing: 4) {
-    HzIconButton(.search, label: "Search", isOn: tool == 0) { tool = 0 }
-    HzIconButton(.terminal, label: "Terminal", isOn: tool == 1) { tool = 1 }
-    HzIconButton(.spark, label: "Ask Apollo", isOn: tool == 2) { tool = 2 }
-}`,
-  },
+/** The four platforms, each with its runtime tab. Mobile and desktop status is honest: preview, from their own repos. */
+const PLATFORMS: { id: RuntimeId; name: string; stack: string; targets: string; status: string; icon: ReactNode }[] = [
+  { id: "react", name: "Web", stack: "React 19 · Tailwind 4", targets: "Every evergreen browser", status: `v${VERSION} on npm`, icon: <Icons.Globe /> },
+  { id: "gpui", name: "Desktop", stack: "Rust · GPUI", targets: "macOS, Linux, Windows (tested on macOS)", status: "Preview", icon: <Icons.Monitor /> },
+  { id: "compose", name: "Android", stack: "Kotlin · Jetpack Compose", targets: "Android 8.0+ (API 26)", status: "Preview", icon: <PhoneGlyph /> },
+  { id: "swift", name: "iOS", stack: "Swift · SwiftUI", targets: "iOS 17+", status: "Preview", icon: <PhoneGlyph notch /> },
 ];
+type RuntimeId = (typeof RUNTIMES)[number]["id"];
+
+/** A phone outline, for the two mobile platforms (no platform logos). */
+function PhoneGlyph({ notch }: { notch?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="6" y="2.5" width="12" height="19" rx="3" />
+      {notch ? <path d="M10.5 5h3" /> : <circle cx="12" cy="5.2" r=".6" fill="currentColor" />}
+      <path d="M10 18.5h4" />
+    </svg>
+  );
+}
 
 function Runtimes() {
-  const [id, setId] = useState(RUNTIMES[0].id);
+  const [id, setId] = useState<RuntimeId>(RUNTIMES[0].id);
   const rt = RUNTIMES.find((r) => r.id === id) ?? RUNTIMES[0];
   return (
     <section className="sect wrap runtimes" id="runtimes">
       <div>
-        <p className="eyebrow">Runtimes</p>
-        <h2 className="display h2">One look, <span className="dim">four runtimes.</span></h2>
-        <p className="sub">The tokens compile to Tailwind for React, to native Rust on GPUI (the engine under Zed), and to Compose and SwiftUI for Horizon Mobile.</p>
-        <ul className="rtchips">
-          <li>React 19 + Tailwind 4</li><li>Rust on GPUI</li><li>Jetpack Compose</li><li>SwiftUI</li>
-        </ul>
+        <p className="eyebrow">Platforms</p>
+        <h2 className="display h2">Web, desktop, Android, iOS. <span className="dim">One look.</span></h2>
+        <p className="sub">One token file compiles to Tailwind for React, to native Rust on GPUI (the engine under Zed), and to Jetpack Compose and SwiftUI. Pick a platform to see the same toolbar in its code.</p>
+        <div className="platforms" role="group" aria-label="Platforms">
+          {PLATFORMS.map((p) => (
+            <button key={p.id} type="button" className="platform hz-focus-ring" aria-pressed={p.id === id} onClick={() => setId(p.id)}>
+              <span className="pf-head">{p.icon}<b>{p.name}</b><span className="pf-status">{p.status}</span></span>
+              <span className="pf-stack">{p.stack}</span>
+              <span className="pf-targets">{p.targets}</span>
+            </button>
+          ))}
+        </div>
       </div>
       <div className="codecard">
         <div className="codehead hz-hairline-b">
-          <SegmentedControl aria-label="Runtime" value={id} onValueChange={setId} options={RUNTIMES.map((r) => ({ value: r.id, label: r.label }))} />
+          <SegmentedControl aria-label="Runtime" value={id} onValueChange={(v) => setId(v as RuntimeId)} options={RUNTIMES.map((r) => ({ value: r.id, label: r.label }))} />
           <span className="mono">{rt.file}</span>
         </div>
         <pre aria-label={`${rt.label} example`}>
@@ -307,15 +325,35 @@ function Install() {
   return (
     <section className="wrap" id="install">
       <div className="install">
-        <h2 className="display">Start in <span className="dim">one line.</span></h2>
+        {/* A second, smaller planet rising under the steps; the page ends where the hero began. */}
+        <div className="install-sky" aria-hidden="true"><div className="install-sun" /><div className="install-planet" /></div>
+        <p className="eyebrow">Install</p>
+        <h2 className="display h2">Start in <span className="dim">one line.</span></h2>
+        <p className="sub">Add the package, import the styles once, wrap the app. Every component renders a working demo with no props.</p>
         <div className="ctas">
           <InstallCommand />
-          <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href={siteHref("home", "docs")}>Get started</a>
+          <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href={siteHref("home", "docs")}>Get started<Icons.ArrowRight aria-hidden="true" /></a>
+          <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("home", "github")}>GitHub</a>
         </div>
+        <ol className="steps">
+          {STEPS.map((s, i) => (
+            <li key={s.title}>
+              <span className="n">{String(i + 1).padStart(2, "0")}</span>
+              <b>{s.title}</b>
+              <code>{s.code}</code>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
 }
+
+const STEPS = [
+  { title: "Install", code: "npm i @horizonloop/ui" },
+  { title: "Import the styles", code: 'import "@horizonloop/ui/styles.css";' },
+  { title: "Wrap the app", code: '<HorizonProvider theme="dark">' },
+];
 
 /* ---------------------------------------------------------------- page */
 

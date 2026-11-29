@@ -1,0 +1,41 @@
+import { buildDocsData, llmsTxt } from "../../scripts/docs-data";
+import { CATALOG, familySlug } from "../../site/src/shared/catalog";
+import { SNIPPETS } from "../../site/src/shared/snippets";
+import runtimes from "../../site/src/docs/runtimes.json";
+
+/* The docs app renders one page per catalog component from scripts/docs-data.ts. A component the generator cannot read
+ * (no JSDoc, no props type, no stories) would ship an empty page, so the build data must cover the whole catalog. */
+const data = buildDocsData();
+const names = CATALOG.flatMap((g) => g.components);
+
+test("every catalog component has a docs entry with a description, props and stories", () => {
+  expect(data.components.map((c) => c.name)).toEqual(names);
+  for (const c of data.components) {
+    expect(c.description.length, `${c.name}: JSDoc description`).toBeGreaterThan(0);
+    expect(c.props.length, `${c.name}: props`).toBeGreaterThan(0);
+    expect(c.stories.length, `${c.name}: stories in .design-sync/previews`).toBeGreaterThan(0);
+    for (const p of c.props) expect(p.type, `${c.name}.${p.name}: type`).not.toBe("");
+  }
+});
+
+test("component and family slugs are unique and never collide", () => {
+  const slugs = data.components.map((c) => c.slug);
+  expect(new Set(slugs).size).toBe(slugs.length);
+  for (const g of CATALOG) expect(slugs, g.group).not.toContain(familySlug(g.group));
+});
+
+test("keyboard rows only come from documented keys", () => {
+  for (const c of data.components) for (const k of c.keyboard) expect(k.keys.length, `${c.name}: ${k.action}`).toBeGreaterThan(0);
+  expect(data.components.find((c) => c.name === "Toolbar")!.keyboard.map((k) => k.action)).toEqual(["Arrow keys move between its keys."]);
+  expect(data.components.find((c) => c.name === "Badge")!.keyboard).toEqual([]);
+});
+
+test("runtime map and snippets only name catalog components", () => {
+  for (const name of Object.keys(runtimes.components)) expect(names, name).toContain(name);
+  for (const name of Object.keys(SNIPPETS)) expect(names, name).toContain(name);
+});
+
+test("llms.txt links every component", () => {
+  const txt = llmsTxt(data, "https://example.test/");
+  for (const c of data.components) expect(txt).toContain(`[${c.name}](https://example.test/docs/#/components/${c.slug})`);
+});
