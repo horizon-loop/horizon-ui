@@ -17,7 +17,7 @@ export function SiteChrome({ page, children }: { page: "home" | "kitchensink"; c
     <HorizonProvider theme={theme} className="site">
       <nav className="nav">
         <div className="wrap">
-          <a className="brand" href={root}><Mark size={30} />HorizonUI <small>v0.1</small></a>
+          <a className="brand" href={root}><Mark size={30} />HorizonUI <small>v0.2</small></a>
           <div className="links">
             <a className="navlink opt" href={`${home}#tactile`}>Tactile</a>
             <a className="navlink opt" href={`${home}#platforms`}>Platforms</a>
