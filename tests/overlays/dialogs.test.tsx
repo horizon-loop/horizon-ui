@@ -42,6 +42,74 @@ test("Popover opens", async () => {
   expect(await screen.findByText("Filters here")).toBeTruthy();
 });
 
+test("Popover open on its first render keeps focus where it is; opened by the trigger, focus moves in", async () => {
+  const outside = document.body.appendChild(document.createElement("button"));
+  outside.focus();
+  const { unmount } = render(<Popover defaultOpen trigger={<button>Open</button>}><input aria-label="Field" /></Popover>);
+  await screen.findByRole("dialog");
+  expect(document.activeElement).toBe(outside);
+  unmount();
+  outside.remove();
+
+  render(<Popover trigger={<button>Open</button>}><input aria-label="Field" /></Popover>);
+  await userEvent.click(screen.getByRole("button", { name: "Open" }));
+  const content = await screen.findByRole("dialog");
+  await waitFor(() => expect(content.contains(document.activeElement)).toBe(true));
+});
+
+test("Popover avoidCollisions={false} keeps the declared side where the viewport would flip it", async () => {
+  // An 800 × 600 viewport with the trigger at its bottom edge: no room below, so a colliding popover flips to the top.
+  const html = document.documentElement;
+  Object.defineProperty(html, "clientWidth", { configurable: true, value: 800 });
+  Object.defineProperty(html, "clientHeight", { configurable: true, value: 600 });
+  const sideFor = async (avoidCollisions: boolean) => {
+    const { unmount } = render(<Popover avoidCollisions={avoidCollisions} trigger={<button>Open</button>}>Body</Popover>);
+    const trigger = screen.getByRole("button", { name: "Open" });
+    trigger.getBoundingClientRect = () => new DOMRect(20, 570, 80, 28);
+    await userEvent.click(trigger);
+    const content = await screen.findByRole("dialog");
+    await waitFor(() => expect(content.closest("[data-radix-popper-content-wrapper]")?.getAttribute("style")).toMatch(/translate/));
+    const side = content.getAttribute("data-side");
+    unmount();
+    return side;
+  };
+  try {
+    expect(await sideFor(true)).toBe("top");
+    expect(await sideFor(false)).toBe("bottom");
+  } finally {
+    Reflect.deleteProperty(html, "clientWidth");
+    Reflect.deleteProperty(html, "clientHeight");
+  }
+});
+
+test("Popover collides with its container's edges, not only the viewport's", async () => {
+  // A tall 800 × 2000 viewport, but a 600px-tall container with the trigger at its bottom edge.
+  const html = document.documentElement;
+  Object.defineProperty(html, "clientWidth", { configurable: true, value: 800 });
+  Object.defineProperty(html, "clientHeight", { configurable: true, value: 2000 });
+  const host = document.body.appendChild(document.createElement("div"));
+  host.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
+  const sideFor = async (container?: HTMLElement) => {
+    const { unmount } = render(<Popover container={container} trigger={<button>Open</button>}>Body</Popover>);
+    const trigger = screen.getByRole("button", { name: "Open" });
+    trigger.getBoundingClientRect = () => new DOMRect(20, 570, 80, 28);
+    await userEvent.click(trigger);
+    const content = await screen.findByRole("dialog");
+    await waitFor(() => expect(content.closest("[data-radix-popper-content-wrapper]")?.getAttribute("style")).toMatch(/translate/));
+    const side = content.getAttribute("data-side");
+    unmount();
+    return side;
+  };
+  try {
+    expect(await sideFor()).toBe("bottom");
+    expect(await sideFor(host)).toBe("top");
+  } finally {
+    host.remove();
+    Reflect.deleteProperty(html, "clientWidth");
+    Reflect.deleteProperty(html, "clientHeight");
+  }
+});
+
 test("HoverCard renders its trigger", () => {
   render(<HoverCard />);
   expect(screen.getByText("payments-service")).toBeTruthy();

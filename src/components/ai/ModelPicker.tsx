@@ -25,6 +25,11 @@ export interface ModelPickerProps {
   className?: string;
   /** The trigger button. */
   ref?: Ref<HTMLButtonElement>;
+  /** Portal target of the list. Defaults to the document body; a transformed element keeps the list inside it (docs, mocks)
+   * and is its collision boundary. */
+  container?: HTMLElement | null;
+  /** Default true: the list flips and shifts to stay in view. `false` keeps its side (below, above when compact), for a picker pinned open in a mock. */
+  avoidCollisions?: boolean;
 }
 
 /** The three Apollo tiers. Internal default for ModelPicker and PromptComposer. */
@@ -104,9 +109,9 @@ function ModelList({ models, current, onChoose }: { models: ModelOption[]; curre
 
 /** Chooses the model tier: a trigger that opens a listbox of tiers with context size and speed/depth meters. */
 export function ModelPicker(props: ModelPickerProps) {
-  const demo = isDemo(props, ["compact"]);
+  const demo = isDemo(props, ["compact", "container", "avoidCollisions"]);
   const {
-    models = demo ? DEFAULT_MODELS : [], value, defaultValue = demo ? DEFAULT_MODEL_ID : "", onValueChange, open, defaultOpen = false, onOpenChange, compact, disabled, className, ref,
+    models = demo ? DEFAULT_MODELS : [], value, defaultValue = demo ? DEFAULT_MODEL_ID : "", onValueChange, open, defaultOpen = false, onOpenChange, compact, disabled, className, ref, container, avoidCollisions,
   } = props;
   const [current, setCurrent] = useControllable<string>({ value, defaultValue, onChange: onValueChange });
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen, onChange: onOpenChange });
@@ -134,6 +139,8 @@ export function ModelPicker(props: ModelPickerProps) {
       width={300}
       aria-label="Model"
       className="p-1.5"
+      container={container}
+      avoidCollisions={avoidCollisions}
     >
       <ModelList models={models} current={selected?.id ?? ""} onChoose={(id) => { setCurrent(id); setOpen(false); }} />
     </Popover>

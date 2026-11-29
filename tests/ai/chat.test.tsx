@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { ChatMessage, ChatThread, HorizonProvider, ModelPicker, PromptComposer } from "../../src";
@@ -65,9 +65,19 @@ test("ModelPicker defaults to apollo-deep and marks it selected", async () => {
 test("ModelPicker arrow keys and Enter choose an option", async () => {
   const onValueChange = vi.fn();
   view(<ModelPicker onValueChange={onValueChange} defaultOpen />);
-  await screen.findByRole("listbox");
+  // Open on first render, the list does not take focus by itself (a page load must not move focus): focus it first.
+  const list = await screen.findByRole("listbox");
+  act(() => list.focus());
   await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(onValueChange).toHaveBeenCalledWith("apollo-balanced");
+});
+
+test("ModelPicker renders its open list inside the given container", async () => {
+  const host = document.body.appendChild(document.createElement("div"));
+  view(<ModelPicker defaultOpen container={host} />);
+  const list = await screen.findByRole("listbox");
+  expect(host.contains(list)).toBe(true);
+  host.remove();
 });
 
 test("ChatMessage: user bubble, system pill and copy action", async () => {

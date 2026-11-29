@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { ReactElement, ReactNode, Ref } from "react";
 import { Popover as RPopover } from "radix-ui";
 import { cn } from "../../lib/cn";
@@ -32,15 +33,19 @@ export interface PopoverProps {
   className?: string;
   /** The content element. */
   ref?: Ref<HTMLDivElement>;
-  /** Portal target. Defaults to the document body. */
+  /** Portal target. Defaults to the document body; a transformed element keeps the popover inside it (docs, mocks). The
+   * container is also the collision boundary: inside a mock the popover avoids the mock's edges (and the viewport's). */
   container?: HTMLElement | null;
+  /** Default true: flips and shifts to stay inside the collision boundary and the viewport. `false` keeps the declared side
+   * and alignment, for a popover pinned open in a mock. */
+  avoidCollisions?: boolean;
 }
 
 const SURFACE = "bg-hz-overlay text-hz-fg rounded-hz-card shadow-hz-3 hz-overlay-motion";
 
 /** Anchored panel opened from a trigger. Content renders through Portal; `ref` is the content element. */
 export function Popover(props: PopoverProps) {
-  const demo = isDemo(props, ["arrow", "width", "container"]);
+  const demo = isDemo(props, ["arrow", "width", "container", "avoidCollisions"]);
   const {
     open, defaultOpen, onOpenChange,
     trigger = demo ? <IconButton variant="secondary" icon={<Icons.Filter />} label="Filter" /> : undefined,
@@ -56,15 +61,19 @@ export function Popover(props: PopoverProps) {
         </div>
       </div>
     ) : undefined,
-    side = "bottom", align = "start", arrow = false, width = 280, className, ref, container, "aria-label": ariaLabel = "Options",
+    side = "bottom", align = "start", arrow = false, width = 280, className, ref, container, avoidCollisions = true, "aria-label": ariaLabel = "Options",
   } = props;
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
+  // Open on its first render (docs, mocks, a page load): focus stays where it is, so it neither jumps the page nor closes
+  // another open popover. Opened by the user, it moves focus into the content as usual.
+  const startedOpen = useRef(isOpen);
+  const onOpenAutoFocus = (e: Event) => { if (startedOpen.current) e.preventDefault(); startedOpen.current = false; };
   if (!trigger) return null; // nothing to anchor to
   return (
     <RPopover.Root open={isOpen} onOpenChange={setOpen}>
       <RPopover.Trigger asChild>{trigger}</RPopover.Trigger>
       <Portal container={container}>
-        <RPopover.Content ref={ref} aria-label={ariaLabel} side={side} align={align} sideOffset={arrow ? 8 : 6} collisionPadding={8} onEscapeKeyDown={(e) => { if (ownsEscape(e)) e.preventDefault(); }} onPointerDownOutside={ignoreToaster} onInteractOutside={ignoreToaster} style={{ width }} className={cn(LAYER.overlay, "p-3 text-hz-md", SURFACE, className)}>
+        <RPopover.Content ref={ref} aria-label={ariaLabel} side={side} align={align} sideOffset={arrow ? 8 : 6} collisionPadding={8} collisionBoundary={container ?? undefined} avoidCollisions={avoidCollisions} onOpenAutoFocus={onOpenAutoFocus} onEscapeKeyDown={(e) => { if (ownsEscape(e)) e.preventDefault(); }} onPointerDownOutside={ignoreToaster} onInteractOutside={ignoreToaster} style={{ width }} className={cn(LAYER.overlay, "p-3 text-hz-md", SURFACE, className)}>
           {children}
           {arrow && <RPopover.Arrow data-hz-arrow="" width={14} height={7} className="fill-hz-overlay" />}
         </RPopover.Content>

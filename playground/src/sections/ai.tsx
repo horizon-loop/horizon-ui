@@ -119,15 +119,12 @@ const ATTACHED = [
   { id: "3", name: "ledger-export.png", size: "48 KB" },
 ];
 
-// Two non-modal popovers open at once dismiss each other on focus, so only the specimen matching the page theme opens its picker.
-const pageTheme = typeof window === "undefined" ? "light" : new URLSearchParams(window.location.search).get("theme") === "dark" ? "dark" : "light";
-
-function ComposerDemo({ theme }: { theme: "light" | "dark" }) {
+function ComposerDemo() {
   return (
     <div className="flex max-w-xl flex-col gap-4">
       <Caption>model picker (open) and compact trigger</Caption>
       <div style={{ minHeight: 260 }} className="flex items-start gap-4">
-        <ModelPicker defaultOpen={theme === pageTheme} />
+        <ModelPicker defaultOpen />
         <ModelPicker compact />
       </div>
       <Caption>focused, with attachments, slash menu open</Caption>
@@ -435,7 +432,7 @@ export const aiSections: SectionDef[] = [
   { id: "ai-diff", group: "AI", title: "Diff review", render: () => both(() => <DiffDemo />) },
   { id: "ai-context", group: "AI", title: "Context tray, meter and token usage", render: () => both(() => <ContextDemo />) },
   { id: "ai-inline", group: "AI", title: "Inline suggestion and selection toolbar", render: () => both(() => <InlineDemo />) },
-  { id: "ai-composer", group: "AI", title: "Prompt composer and model picker", render: () => both((theme) => <ComposerDemo theme={theme} />) },
+  { id: "ai-composer", group: "AI", title: "Prompt composer and model picker", render: () => both(() => <ComposerDemo />) },
   { id: "ai-flow", group: "AI", title: "Workflow graph", render: () => still(() => <FlowDemo />) },
   { id: "ai-insights", group: "AI", title: "Insights, parameters and decisions", render: () => still(() => <InsightsDemo />) },
   { id: "ai-agent-screen", group: "AI", title: "Agent live view", render: () => still(() => <AgentScreenDemo />) },
