@@ -1,50 +1,81 @@
 import type { ReactNode } from "react";
-import { HorizonProvider, Icons, IconButton, Toaster } from "@horizonloop/ui";
+import { HorizonProvider, SegmentedControl, Toaster } from "@horizonloop/ui";
 import type { Theme } from "@horizonloop/ui";
-import { GitHubGlyph, Mark } from "./Mark";
+import { Mark } from "./Mark";
 import { useSiteTheme } from "./theme";
 
-export const REPO = "https://github.com/horizon-loop/horizon-ui";
-export const NPM = "https://www.npmjs.com/package/@horizonloop/ui";
+const REPO = "https://github.com/horizon-loop/horizon-ui";
 
-/** Page frame shared by both pages: the provider (theme follows the toggle), sticky nav, footer and one Toaster.
- * Links are relative so the site works from / and /kitchensink/ on any host or sub-path (GitHub Pages). */
-export function SiteChrome({ page, children }: { page: "home" | "kitchensink"; children: (theme: Theme) => ReactNode }) {
-  const [theme, setTheme] = useSiteTheme();
+/** Every place the site links to, in one table. Paths are relative to the site root, `#…` are anchors on the home page,
+ * the rest are absolute. Docs and Components point at the kitchen sink until the docs app takes them over: repoint them here. */
+export const SITE_LINKS = {
+  docs: "kitchensink/",
+  components: "kitchensink/",
+  kitchensink: "kitchensink/",
+  showcase: "#showcase",
+  runtimes: "#runtimes",
+  github: REPO,
+  changelog: `${REPO}/releases`,
+  gpui: "https://github.com/horizon-loop/horizon-gpui",
+  mobile: "https://github.com/horizon-loop/horizon-mobile",
+} as const;
+export type SiteLink = keyof typeof SITE_LINKS;
+export type Page = "home" | "kitchensink";
+
+const NAV: { label: string; to: SiteLink }[] = [
+  { label: "Docs", to: "docs" },
+  { label: "Components", to: "components" },
+  { label: "Showcase", to: "showcase" },
+  { label: "Runtimes", to: "runtimes" },
+  { label: "GitHub", to: "github" },
+];
+const FOOTER: { label: string; to: SiteLink }[] = [
+  { label: "Docs", to: "docs" },
+  { label: "Changelog", to: "changelog" },
+  { label: "horizon-gpui", to: "gpui" },
+  { label: "Horizon Mobile", to: "mobile" },
+  { label: "GitHub", to: "github" },
+];
+
+/** Resolves a SITE_LINKS entry (plus an optional anchor) for a page. Links stay relative, so the site works from / and
+ * /kitchensink/ on any host or sub-path (GitHub Pages). */
+export function siteHref(page: Page, to: SiteLink, hash = ""): string {
+  const target = SITE_LINKS[to] + hash;
+  if (/^https?:/.test(target)) return target;
   const root = page === "home" ? "./" : "../";
-  const home = page === "home" ? "" : root;
+  if (target.startsWith("#")) return page === "home" ? target : root + target;
+  return root + target;
+}
+
+/** Page frame shared by both pages: the provider (theme follows the switch), nav, footer and one Toaster. */
+export function SiteChrome({ page, children }: { page: Page; children: (theme: Theme) => ReactNode }) {
+  const [theme, setTheme] = useSiteTheme();
   return (
-    <HorizonProvider theme={theme} className="site">
+    <HorizonProvider theme={theme} className={`site pg-${page}`}>
       <nav className="nav">
-        <div className="wrap">
-          <a className="brand" href={root}><Mark size={30} />HorizonUI <small>v0.2</small></a>
-          <div className="links">
-            <a className="navlink opt" href={`${home}#tactile`}>Tactile</a>
-            <a className="navlink opt" href={`${home}#platforms`}>Platforms</a>
-            <a className="navlink opt" href={`${home}#ai`}>AI kit</a>
-            <a className="navlink opt" href={`${home}#install`}>Install</a>
-            <a className="navlink" href={`${root}kitchensink/`} aria-current={page === "kitchensink" ? "page" : undefined}>Kitchen sink</a>
-            <IconButton
-              variant="ghost"
-              label={theme === "dark" ? "Switch to light" : "Switch to dark"}
-              icon={theme === "dark" ? <Icons.Sun /> : <Icons.Moon />}
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            />
-            <a className="hz-key keylink" href={REPO} aria-label="GitHub"><GitHubGlyph size={15} /><span className="label">GitHub</span></a>
-          </div>
+        <a className="brand" href={page === "home" ? "./" : "../"}><Mark size={28} />HorizonUI</a>
+        <div className="navlinks">
+          {NAV.map((l) => (
+            <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={page === "kitchensink" && l.to === "components" ? "page" : undefined}>{l.label}</a>
+          ))}
+        </div>
+        <div className="navend">
+          <span className="ver">v0.2</span>
+          <SegmentedControl
+            aria-label="Theme"
+            value={theme}
+            onValueChange={(v) => setTheme(v as Theme)}
+            options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
+          />
         </div>
       </nav>
       {children(theme)}
       <footer className="foot">
-        <div className="wrap">
-          <span>HorizonUI · Apache-2.0 · © 2026 HorizonLoop SRL</span>
-          <span className="links">
-            <a href={REPO}>GitHub</a>
-            <a href={NPM}>npm</a>
-            <a href={`${root}kitchensink/`}>Kitchen sink</a>
-            <a href={`${REPO}#readme`}>Docs</a>
-          </span>
-        </div>
+        <b>HorizonUI</b>
+        <span>Apache-2.0 · Horizon Loop · React 19, Tailwind 4, Radix</span>
+        <span className="footlinks">
+          {FOOTER.map((l) => <a key={l.label} href={siteHref(page, l.to)}>{l.label}</a>)}
+        </span>
       </footer>
       <Toaster />
     </HorizonProvider>

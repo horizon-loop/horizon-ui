@@ -130,8 +130,9 @@ const TABS = [
 
 type Tool = "console" | "issues";
 
-/** The IDE with an Apollo chat docked on the right. Everything is prop-driven; nothing is fetched or simulated. */
-export function AdeScreen() {
+/** The IDE with an Apollo chat docked on the right. Everything is prop-driven; nothing is fetched or simulated.
+ * `container` keeps the Review changes sheet inside a mock (a transformed element) and leaves the page around it usable. */
+export function AdeScreen({ container }: { container?: HTMLElement | null } = {}) {
   const [tool, setTool] = useState<Tool>("console");
   const [tab, setTab] = useState("invoice");
   const [text, setText] = useState("");
@@ -155,6 +156,7 @@ export function AdeScreen() {
   const review = (
     <Sheet
       side="right" width={640} title="Review changes" description="2 files changed by Apollo"
+      container={container} modal={container == null}
       trigger={<Button variant="secondary" size="sm" leading={<Icons.Diff />}>Review changes (2)</Button>}
     >
       <DiffReview files={DIFF} />

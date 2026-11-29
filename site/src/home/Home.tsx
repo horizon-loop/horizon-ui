@@ -1,65 +1,79 @@
-import { useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  AgentStatus, Badge, Button, CodeBlock, ContextMeter, HorizonProvider, Icons, Inline, Kbd, Key, PermissionPrompt, PromptComposer,
-  SegmentedControl, Stack, StatusPill, StreamedAnswer, Switch, TextField, ThoughtTrace, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, TrackList, toast,
+  Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
+  SYNTAX_CLASS, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
 } from "@horizonloop/ui";
-import type { Density, PermissionDecision, Theme, ToolRunData } from "@horizonloop/ui";
+import type { FlowEdge, FlowNode, Language, ToolRunData } from "@horizonloop/ui";
 import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
-import { AgentDashboard } from "../../../playground/src/screens/AgentDashboard";
-import { SettingsScreen } from "../../../playground/src/screens/SettingsScreen";
-import { DEMO_COMMANDS, DEMO_MENTIONS, DEMO_THOUGHT_STEPS, MODELS, TRACKS } from "../../../playground/src/demo";
+import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
-import { REPO, SiteChrome } from "../shared/Chrome";
-import { GitHubGlyph, Mark } from "../shared/Mark";
-import { ScaledFrame } from "../shared/ScaledFrame";
-import { useSeen } from "../shared/useSeen";
+import { SiteChrome, siteHref } from "../shared/Chrome";
 
-const ICON_COUNT = Object.keys(Icons).length;
+const INSTALL = "npm i @horizonloop/ui";
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const FAMILIES = NUMBER_WORDS[CATALOG.length] ?? String(CATALOG.length);
 
-/* Hand-drawn bits, in the spirit of a whiteboard sketch. */
-const Ticks = ({ className }: { className: string }) => (
-  <svg className={`ticks ${className}`} viewBox="0 0 54 54" aria-hidden="true">
-    <path d="M14 10l7 13M27 6v15M40 10l-7 13" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-  </svg>
-);
-const Arrow = () => (
-  <svg viewBox="0 0 90 90" aria-hidden="true">
-    <path d="M80 8C40 6 18 30 14 74M14 74l-8-14M14 74l14-8" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+function copyInstall() {
+  navigator.clipboard?.writeText(INSTALL).then(
+    () => toast.success("Copied to the clipboard", { description: INSTALL, duration: 2500 }),
+    () => {},
+  );
+}
 
-const PMS = {
-  npm: "npm install @horizonloop/ui",
-  pnpm: "pnpm add @horizonloop/ui",
-  bun: "bun add @horizonloop/ui",
-  yarn: "yarn add @horizonloop/ui",
-} as const;
+/** The install command in a sunken well with a ghost copy key. */
+function InstallCommand() {
+  return (
+    <div className="cmd hz-well">
+      <span><b>$</b> {INSTALL}</span>
+      <IconButton variant="ghost" label="Copy the install command" icon={<Icons.Copy />} onClick={copyInstall} />
+    </div>
+  );
+}
 
-function copy(text: string) {
-  const write = navigator.clipboard?.writeText(text);
-  if (!write) return;
-  write.then(() => toast.success("Copied to the clipboard", { description: text, duration: 2500 }), () => {});
+/** A ModelPicker pinned open below its trigger, its list portalled into this wrapper rather than <body>. The wrapper's CSS
+ * makes it a containing block (a filter or transform), so the fixed-position list stays inside it and scrolls with the page;
+ * `avoidCollisions={false}` keeps the list below even where the viewport would flip it (at the fold on load). */
+function OpenPicker({ className }: { className: string }) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  return <div ref={setHost} className={className}>{host && <ModelPicker defaultOpen container={host} avoidCollisions={false} />}</div>;
 }
 
 /* ---------------------------------------------------------------- hero */
 
-function HeroTray() {
+/** The mockup's hero stage: a 1440 × 760 canvas holding the live IDE and three floating parts. From 1024px up it renders
+ * at 1:1, centred, so the IDE is wider than the column and runs off narrower screens; `--edge` pulls the side floats back
+ * into view there. Below 1024px the whole canvas scales down to the viewport width. A transform rather than CSS zoom, so
+ * the popover positioning inside it stays exact. */
+function HeroStage() {
+  const box = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ scale: 1, edge: 0 });
+  const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const measure = () => {
+      const w = el.clientWidth;
+      setFit(w >= 1024 ? { scale: 1, edge: Math.max(0, (1440 - w) / 2) } : { scale: w / 1440, edge: 0 });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const canvas = { transform: `scale(${fit.scale})`, left: fit.scale < 1 ? 0 : undefined, ["--edge" as string]: `${fit.edge}px` };
   return (
-    <div className="handtray">
-      <span className="note">press one<Arrow /></span>
-      <Stack gap={3} align="center">
-        <Toolbar aria-label="Canvas tools">
-          <Key icon={<Icons.Pointer />} label="Select" />
-          <Key icon={<Icons.Type />} label="Text" />
-          <Key icon={<Icons.StickyNote />} label="Note" defaultPressed live />
-          <Key icon={<Icons.Image />} label="Image" />
-          <ToolbarSeparator />
-          <Key icon={<Icons.Sparkles />} label="Ask Apollo" tone="ai" live="ai" />
-          <Key icon={<Icons.Play />} label="Run" />
-        </Toolbar>
-        <StatusPill status="ai" label="Apollo is thinking" detail="3 files" />
-      </Stack>
+    <div ref={box} className="stage" style={{ height: 760 * fit.scale }}>
+      <div className="horizon" aria-hidden="true"><div className="arc" /></div>
+      <div className="stagecanvas" style={canvas}>
+        <div className="ide">
+          <div className="idewin"><AdeScreen container={sheetHost} /></div>
+          {/* The window's Review changes sheet opens here: over the window, clipped and faded with it. */}
+          <div ref={setSheetHost} className="idelayer" />
+        </div>
+        <OpenPicker className="lift f-picker" />
+        <div className="lift f-perm"><PermissionPrompt /></div>
+        <div className="lift f-tools"><Toolbar /></div>
+      </div>
     </div>
   );
 }
@@ -67,435 +81,227 @@ function HeroTray() {
 function Hero() {
   return (
     <header className="hero">
-      <div className="wrap">
-        <div>
-          <div className="lockup">
-            <Ticks className="tl" />
-            <Ticks className="tr" />
-            <div className="row"><Mark size={52} /><span className="word">HorizonUI</span></div>
-            <div className="tags"><b>Soft depth</b> · React 19 · Tailwind 4 · Radix · <b>Web, desktop, phone</b></div>
-          </div>
-          <h1 className="display h1">A design system for tools that <span className="brush">think</span>.</h1>
-          <p className="lede">
-            Window chrome, dock panels, code surfaces, data grids and a full AI kit, with keys you can feel. Built for IDEs, agent
-            consoles and anything dense.
-          </p>
-          <div className="ctas">
-            <a className="cta ink" href="kitchensink/">See all {COMPONENT_COUNT} components <Icons.ArrowRight /></a>
-            <Button variant="secondary" size="lg" className="font-hz-mono" trailing={<Icons.Copy />} onClick={() => copy(PMS.npm)}>
-              npm i @horizonloop/ui
-            </Button>
-          </div>
-        </div>
-        <div className="aside">
-          <div className="postit">
-            Feels like hardware.<br />Thinks like an agent.
-            <svg viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8C50 3 110 13 196 5M14 18C70 13 120 20 170 15" fill="none" stroke="#1c1a12" strokeWidth="4" strokeLinecap="round" /></svg>
-          </div>
-          <HeroTray />
-        </div>
+      <a className="release" href={siteHref("home", "changelog")}>
+        <b className="bg-hz-ai">NEW</b>Soft depth 1.1: keys, trays, wells, grooves<Icons.ArrowRight aria-hidden="true" />
+      </a>
+      <h1 className="display h1">Tactile UI for IDEs,<br /><span className="dim">agent consoles and dense tools.</span></h1>
+      <p className="lede">
+        {COMPONENT_COUNT} React components on one token set, light and dark, two densities. The same tokens drive GPUI, Compose and SwiftUI.
+      </p>
+      <div className="ctas">
+        <InstallCommand />
+        <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href={siteHref("home", "docs")}>Read the docs<Icons.ArrowRight aria-hidden="true" /></a>
+        <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("home", "components")}>Browse components</a>
       </div>
-      <div className="wrap">
-        <div className="stats">
-          <Ticks className="tl green" />
-          <Ticks className="tr green" />
-          <div className="stat"><b className="acc">{COMPONENT_COUNT}</b><span>components</span></div>
-          <div className="stat"><b className="ok">{ICON_COUNT}</b><span>icons, one namespace</span></div>
-          <div className="stat"><b>2 × 2</b><span>themes × densities</span></div>
-          <div className="stat"><b className="ai">1</b><span>provider to theme it all</span></div>
-        </div>
-      </div>
+      <HeroStage />
     </header>
   );
 }
 
-/* ---------------------------------------------------------------- live screens */
+/* ---------------------------------------------------------------- bento */
 
-/** `stage` is the screen's canvas inside the scaled frame: dialogs portal there, so they stay in the mock. */
-const SCREENS = {
-  ade: { label: "IDE with an agent", render: () => <AdeScreen /> },
-  dashboard: { label: "Agent dashboard", render: () => <AgentDashboard toaster={false} /> },
-  settings: { label: "Settings", render: (stage: HTMLElement | null) => stage && <SettingsScreen defaultOpen container={stage} /> },
-} as const;
-type ScreenId = keyof typeof SCREENS;
+/* Insight cards without body text, as on the agent dashboard: one row of stat, delta and sparkline. */
+const INSIGHTS = DEMO_INSIGHTS.slice(0, 3).map((i) => ({ ...i, body: undefined }));
 
-function LiveScreens({ siteTheme }: { siteTheme: Theme }) {
-  const [screen, setScreen] = useState<ScreenId>("ade");
-  const [stage, setStage] = useState<HTMLDivElement | null>(null);
-  const [themeOverride, setThemeOverride] = useState<Theme | null>(null);
-  const theme = themeOverride ?? siteTheme;
+const EDIT: ToolRunData = {
+  id: "edit", tool: "edit_file", title: "Edit InvoiceService.kt", status: "success", durationMs: 340, resultKind: "diff",
+  result: "@@ InvoiceService.kt\n-    val rate = rates[invoice.currency] ?: defaultRate\n+    val rate = rateTable.lookup(invoice.currency)\n+        ?: throw MissingRateException(invoice.currency)",
+};
+const CALLS: ToolRunData[] = [
+  { id: "web", tool: "web", title: "Fetch the rate table notes", status: "running" },
+  { id: "read", tool: "read_file", title: "Read RateTable.kt", status: "success", durationMs: 90 },
+  { id: "test", tool: "bash", title: "./build test --only InvoiceServiceTest", status: "error", durationMs: 5100 },
+];
+
+/* The agent dashboard's nightly triage flow: it branches early, so all four nodes fit one card. */
+const FLOW_NODES: FlowNode[] = [
+  { id: "t", label: "Nightly schedule", kind: "trigger", status: "done", detail: "02:00 UTC" },
+  { id: "c", label: "Any failures?", kind: "condition", status: "done", detail: "14 failing tests" },
+  { id: "a", label: "Triage agent", kind: "agent", status: "running", detail: "Grouping failures" },
+  { id: "o", label: "Post summary", kind: "output", detail: "All green" },
+];
+const FLOW_EDGES: FlowEdge[] = [{ from: "t", to: "c" }, { from: "c", to: "a", label: "yes" }, { from: "c", to: "o", label: "no" }];
+
+const TOOLS = [
+  { id: "select", label: "Select", icon: <Icons.Pointer /> },
+  { id: "text", label: "Text", icon: <Icons.Type /> },
+  { id: "note", label: "Note", icon: <Icons.StickyNote /> },
+  { id: "draw", label: "Draw", icon: <Icons.PenLine /> },
+];
+
+function KeysDemo() {
+  const [tool, setTool] = useState("note");
+  const key = (id: string, label: string, icon: ReactNode, tone?: "ai") => (
+    <Key key={id} label={label} icon={icon} tone={tone} pressed={tool === id} live={tool === id} onPressedChange={(on) => on && setTool(id)} />
+  );
   return (
-    <section className="sect" id="live">
-      <div className="wrap">
-        <div className="head2">
-          <div>
-            <p className="eyebrow">not a screenshot</p>
-            <h2 className="display h2">A whole IDE, built<br />from the parts.</h2>
-            <p className="sub">Title bar, dock panels, editor, terminal, problems, a chat with an agent that edits, runs tests and asks before it acts. Every pixel below is a HorizonUI component.</p>
-          </div>
-          <Inline gap={3} wrap>
-            <SegmentedControl
-              value={screen}
-              onValueChange={(v) => setScreen(v as ScreenId)}
-              options={(Object.keys(SCREENS) as ScreenId[]).map((id) => ({ value: id, label: SCREENS[id].label }))}
-            />
-            <SegmentedControl
-              value={theme}
-              onValueChange={(v) => setThemeOverride(v as Theme)}
-              options={[{ value: "light", label: "Light", icon: <Icons.Sun /> }, { value: "dark", label: "Dark", icon: <Icons.Moon /> }]}
-            />
-          </Inline>
-        </div>
-        <div className="window">
-          <span className="note">It's live.<br />Click around.<Arrow /></span>
-          <HorizonProvider theme={theme} className="frame">
-            <ScaledFrame width={1440} height={900}>
-              {/* translateZ makes the stage the containing block of the dialog's fixed scrim and panel (zoom does not). */}
-              <div ref={setStage} className="relative bg-hz-canvas p-3" style={{ height: 900, transform: "translateZ(0)" }}>{SCREENS[screen].render(stage)}</div>
-            </ScaledFrame>
-          </HorizonProvider>
-        </div>
-      </div>
-    </section>
+    <Toolbar aria-label="Canvas tools">
+      {TOOLS.map((t) => key(t.id, t.label, t.icon))}
+      <ToolbarSeparator />
+      {key("ask", "Ask Apollo", <Icons.Sparkles />, "ai")}
+    </Toolbar>
   );
 }
 
-/* ---------------------------------------------------------------- tactile */
-
-function Layer({ letter, color, title, rule, demo, children }: { letter: string; color: string; title: ReactNode; rule: string; demo: ReactNode; children: ReactNode }) {
+function Cell({ area, title, children, blurb, center }: { area: string; title: string; blurb: string; center?: boolean; children: ReactNode }) {
   return (
-    <div className="layer" style={{ ["--c" as string]: color }}>
-      <span className="big" aria-hidden="true">{letter}</span>
-      <div className="demo">{demo}</div>
-      <h3 className="h3">{title}</h3>
-      <p>{children}</p>
-      <span className="rule">{rule}</span>
+    <div className={center ? "cell centered" : "cell"} style={{ gridArea: area }}>
+      <h3>{title}</h3>
+      <p>{blurb}</p>
+      {children}
     </div>
   );
 }
 
-function Tactile() {
-  const [wifi, setWifi] = useState(true);
+function Bento() {
   return (
-    <section className="sect" id="tactile">
-      <div className="wrap">
-        <p className="eyebrow">the tactile layer</p>
-        <h2 className="display h2">Four materials.<br />Depth spent once.</h2>
-        <p className="sub">Flat UIs make you hunt for what is clickable; all-raised UIs shout. HorizonUI gives each bar one raised tray, at most one raised and one sunken thing inside it, and lets everything else rest flat until you touch it.</p>
-        <div className="layers" style={{ marginTop: 36 }}>
-          <Layer letter="K" color="var(--color-hz-accent)" title={<><em>K</em>eys</>} rule="hz-key · hz-key-ghost" demo={
-            <Toolbar size="sm" aria-label="Draw tools">
-              <Key icon={<Icons.Type />} label="Text" />
-              <Key icon={<Icons.PenLine />} label="Draw" defaultPressed />
-              <Key icon={<Icons.Link />} label="Link" />
-            </Toolbar>
-          }>
-            In a toolbar, keys rest flat and tint under your finger; the selected one rises like a keycap. On their own, keys are keycaps that sink one pixel when pressed.
-          </Layer>
-          <Layer letter="T" color="var(--color-hz-ai-2)" title={<><em>T</em>rays</>} rule="hz-tray" demo={
-            <Toolbar size="sm">
-              <Key size="sm" icon={<Icons.Play />} label="Run" />
-              <Key size="sm" icon={<Icons.Debug />} label="Debug" />
-              <ToolbarSeparator />
-              <Key size="sm" icon={<Icons.Stop />} label="Stop" tone="danger" />
-            </Toolbar>
-          }>
-            Toolbars, palettes, menus and the composer sit in trays: a soft gradient, a lit top edge, one soft shadow. The tray is the raised thing; what's inside stays quiet.
-          </Layer>
-          <Layer letter="W" color="var(--color-hz-success)" title={<><em>W</em>ells</>} rule="hz-well · hz-field" demo={
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
-              <TextField placeholder="Search files" leading={<Icons.Search />} aria-label="Search files" />
-              <Switch checked={wifi} onCheckedChange={setWifi}>Sync {wifi ? "on" : "off"}</Switch>
-            </div>
-          }>
-            Fields, tracks and unchecked choices sink in. Focus lifts a field out with a soft glow.
-          </Layer>
-          <Layer letter="G" color="var(--color-hz-warning)" title={<><em>G</em>rooves</>} rule="Groove" demo={
-            <Toolbar size="sm" aria-label="Edit">
-              <Key icon={<Icons.Undo />} label="Undo" />
-              <Key icon={<Icons.Redo />} label="Redo" />
-              <ToolbarSeparator />
-              <Key icon={<Icons.ZoomOut />} label="Zoom out" />
-              <Key icon={<Icons.ZoomIn />} label="Zoom in" />
-              <ToolbarSeparator />
-              <Kbd keys={["⌘", "K"]} />
-            </Toolbar>
-          }>
-            Separators are one soft line: vertical between key groups, horizontal in menus.
-          </Layer>
-        </div>
+    <section className="sect wrap" id="showcase">
+      <div className="head2">
+        <div><p className="eyebrow">Components</p><h2 className="display h2">Every part, <span className="dim">at full size.</span></h2></div>
+        <p className="sub">No mockups here: each card is a live HorizonUI component at 1:1, cropped by the card, in the theme you are reading.</p>
+      </div>
+      <div className="bento">
+        <Cell area="a" title="Dashboards that stay calm" blurb="Insight cards, Sparkline and a sortable DataGrid.">
+          <div className="crop" style={{ left: 24, top: 96, width: 1140 }}>
+            <InsightCarousel insights={INSIGHTS} />
+            <Card title="Runs" description="Last 24 hours" padding="sm">
+              <DataGrid aria-label="Test runs" columns={RUN_COLUMNS} rows={RUNS} density="compact" defaultSort={{ key: "ms", dir: "desc" }} />
+            </Card>
+          </div>
+        </Cell>
+        <Cell area="c" title="Settings, as a form" blurb="SettingsLayout, Select, Slider, NumberField, Switch.">
+          {/* The demo layout (its Apollo › Models form); the 240px tree runs off the left edge, so the pane starts 8px in. */}
+          <div className="crop" style={{ left: -232, top: 96, width: 820, height: 660 }}>
+            <SettingsLayout modified className="h-full" />
+          </div>
+        </Cell>
+        <Cell area="b" title="Pick the model" blurb="ModelPicker shows speed and depth at a glance.">
+          <OpenPicker className="crop pickhost" />
+        </Cell>
+        <Cell area="d" title="Tool runs with real diffs" blurb="ToolRun opens to its result.">
+          <div className="crop" style={{ left: 24, top: 80, width: 600 }}><ToolRun call={EDIT} defaultOpen /></div>
+        </Cell>
+        <Cell area="f" title="Keys you can feel" blurb="Ghost keys; the toggled one rises. Try it." center>
+          <KeysDemo />
+        </Cell>
+        <Cell area="e" title="Agents you can watch" blurb="WorkflowGraph with live node state.">
+          <div className="crop" style={{ left: -24, top: 84, width: 900 }}><WorkflowGraph direction="horizontal" nodes={FLOW_NODES} edges={FLOW_EDGES} /></div>
+        </Cell>
+        <Cell area="g" title="Every call, grouped" blurb="ToolRunGroup and StatusPill.">
+          <div className="crop" style={{ right: 16, top: 88 }}><StatusPill status="ai" label="Apollo" detail="acting" /></div>
+          <div className="crop" style={{ left: 24, top: 136, width: 600 }}><ToolRunGroup calls={CALLS} /></div>
+        </Cell>
       </div>
     </section>
   );
 }
 
-/* ---------------------------------------------------------------- platforms */
+/* ---------------------------------------------------------------- runtimes */
 
-const PLATFORMS = [
+/* Swift has no tokenizer of its own; its call-and-closure syntax reads correctly through the Kotlin one. */
+const RUNTIMES: { id: string; label: string; file: string; language: Language; code: string }[] = [
   {
-    name: "Web",
-    runtime: "React 19",
-    blurb: `@horizonloop/ui: ${COMPONENT_COUNT} components on Tailwind 4 tokens and Radix behaviour. The reference every port is measured against.`,
-    chips: ["React 19", "Tailwind 4", "Radix", "Light + dark"],
+    id: "react", label: "React", file: "Tools.tsx", language: "tsx",
+    code: `import { Icons, Key, Toolbar, ToolbarSeparator } from "@horizonloop/ui";
+
+<Toolbar aria-label="Canvas tools">
+  <Key icon={<Icons.Pointer />} label="Select" />
+  <Key icon={<Icons.StickyNote />} label="Note" defaultPressed live />
+  <ToolbarSeparator />
+  <Key icon={<Icons.Sparkles />} label="Ask Apollo" tone="ai" />
+</Toolbar>`,
   },
   {
-    name: "Desktop",
-    runtime: "GPUI · Rust",
-    blurb: "The same components painted natively by GPUI: no DOM, a 120 Hz frame budget, padding audits and pixel comparisons against the web in the test suite.",
-    chips: ["Rust", "GPUI", "120 Hz", "≤ 5% from web"],
+    id: "gpui", label: "GPUI · Rust", file: "tools.rs", language: "rust",
+    code: `use horizon::prelude::*;
+
+Toolbar::new("canvas")
+    .aria_label("Canvas tools")
+    .child(Key::new("select", IconName::Pointer).label("Select"))
+    .child(Key::new("note", IconName::StickyNote).default_pressed(true))
+    .child(ToolbarSeparator::new())
+    .child(Key::new("ask", IconName::Sparkles).tone(KeyTone::Ai))`,
   },
   {
-    name: "Phone",
-    runtime: "Compose · SwiftUI",
-    blurb: "Horizon Mobile: 44pt targets, a floating tab bar as the one raised tray, sheets for decisions, Geist type. One token file generates the Kotlin and the Swift.",
-    chips: ["Jetpack Compose", "SwiftUI", "Geist", "One token file"],
+    id: "compose", label: "Compose", file: "Tools.kt", language: "kotlin",
+    code: `// Mobile has no Toolbar: round HzIconButtons, the on one raised.
+Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    HzIconButton(HzIcons.Search, "Search", { tool = 0 }, on = tool == 0)
+    HzIconButton(HzIcons.Terminal, "Terminal", { tool = 1 }, on = tool == 1)
+    HzIconButton(HzIcons.Sparkle, "Ask Apollo", { tool = 2 }, on = tool == 2)
+}`,
   },
-] as const;
-
-const PHONES = [
-  { src: "mobile/agents-dark.webp", alt: "Horizon Mobile Agents screen in dark: a card asking to approve npm publish, running agents with progress, a floating tab bar.", caption: "Agents" },
-  { src: "mobile/approve-dark.webp", alt: "Horizon Mobile approval sheet in dark: Run npm publish?, the command in a sunken well, Run once and Deny.", caption: "Approve a command" },
-  { src: "mobile/runs-light.webp", alt: "Horizon Mobile Runs screen in light: filter chips, a run row swiped to Retry and Logs, an undo toast above the tab bar.", caption: "Runs" },
-] as const;
-
-function Platforms() {
-  return (
-    <section className="sect" id="platforms">
-      <div className="wrap">
-        <p className="eyebrow">same material, three runtimes</p>
-        <h2 className="display h2">Web, desktop, phone.<br />One token set.</h2>
-        <p className="sub">The React library is the source. Its tokens and depth recipes drive a native GPUI port for desktop apps, and Horizon Mobile: the system rebuilt for the thumb in Jetpack Compose and SwiftUI.</p>
-        <div className="catalog" style={{ marginTop: 36 }}>
-          {PLATFORMS.map((p) => (
-            <div key={p.name} className="cat">
-              <div className="top">
-                <span className="h3">{p.name}</span>
-                <Badge variant="soft" tone={p.name === "Phone" ? "ai" : "neutral"}>{p.runtime}</Badge>
-              </div>
-              <p>{p.blurb}</p>
-              <div className="chips">{p.chips.map((c) => <span key={c} className="chip">{c}</span>)}</div>
-            </div>
-          ))}
-        </div>
-        <div className="phones">
-          <span className="note">Same keys.<br />Thumb-sized.<Arrow /></span>
-          {PHONES.map((p) => (
-            <figure key={p.src} className="phone">
-              <img src={p.src} alt={p.alt} width={390} height={844} loading="lazy" />
-              <figcaption>{p.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- AI kit */
-
-const ANSWER = `The flaky test comes from **rounding twice**. \`post()\` converts with the raw rate, then \`LedgerEntry\` rounds again.
-
-- Move the lookup into \`RateTable.lookup(currency)\`
-- Make a missing rate throw \`MissingRateException\`
-- Round once, at the ledger boundary
-
-I can apply the edit and rerun \`InvoiceServiceTest\`.`;
-
-const CALLS: ToolRunData[] = [
-  { id: "r", tool: "read_file", title: "Read InvoiceService.kt", status: "success", durationMs: 120 },
-  { id: "s", tool: "search", title: "Search for lookup(", status: "success", durationMs: 340, result: "3 call sites" },
-  { id: "e", tool: "edit_file", title: "Edit InvoiceService.kt", status: "success", durationMs: 610 },
+  {
+    id: "swift", label: "SwiftUI", file: "Tools.swift", language: "kotlin",
+    code: `// Mobile has no Toolbar: HzIconButton(isOn:) in an HStack.
+HStack(spacing: 4) {
+    HzIconButton(.search, label: "Search", isOn: tool == 0) { tool = 0 }
+    HzIconButton(.terminal, label: "Terminal", isOn: tool == 1) { tool = 1 }
+    HzIconButton(.spark, label: "Ask Apollo", isOn: tool == 2) { tool = 2 }
+}`,
+  },
 ];
-const RUNNING: ToolRunData = { id: "t", tool: "bash", title: "./build test --only InvoiceServiceTest", status: "running", args: { command: "./build test --only InvoiceServiceTest" } };
 
-function AiKit() {
-  const section = useRef<HTMLElement>(null);
-  const seen = useSeen(section);
-  const [run, setRun] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [decision, setDecision] = useState<PermissionDecision | undefined>();
-  const replay = () => { setAnswered(false); setRun((n) => n + 1); };
+function Runtimes() {
+  const [id, setId] = useState(RUNTIMES[0].id);
+  const rt = RUNTIMES.find((r) => r.id === id) ?? RUNTIMES[0];
   return (
-    <section className="sect" id="ai" ref={section}>
-      <div className="wrap">
-        <div className="head2">
-          <div>
-            <p className="eyebrow">built for agents</p>
-            <h2 className="display h2">The AI kit is <span className="grad">the point</span>,<br />not an add-on.</h2>
-            <p className="sub">Thinking, streaming, tool calls, permissions, diffs and context, all as plain props. Your agent loop drives them; HorizonUI draws them.</p>
-          </div>
-          <Button variant="ai" leading={<Icons.Refresh />} onClick={replay}>Replay the agent</Button>
+    <section className="sect wrap runtimes" id="runtimes">
+      <div>
+        <p className="eyebrow">Runtimes</p>
+        <h2 className="display h2">One look, <span className="dim">four runtimes.</span></h2>
+        <p className="sub">The tokens compile to Tailwind for React, to native Rust on GPUI (the engine under Zed), and to Compose and SwiftUI for Horizon Mobile.</p>
+        <ul className="rtchips">
+          <li>React 19 + Tailwind 4</li><li>Rust on GPUI</li><li>Jetpack Compose</li><li>SwiftUI</li>
+        </ul>
+      </div>
+      <div className="codecard">
+        <div className="codehead hz-hairline-b">
+          <SegmentedControl aria-label="Runtime" value={id} onValueChange={setId} options={RUNTIMES.map((r) => ({ value: r.id, label: r.label }))} />
+          <span className="mono">{rt.file}</span>
         </div>
-        <div className="aikit">
-          <div className="panel span-7">
-            <div className="cap"><span>StreamedAnswer · AgentStatus</span><AgentStatus compact name="Apollo" state={answered ? "done" : "acting"} detail={answered ? "Answer ready" : "Writing"} /></div>
-            {seen && (
-              <StreamedAnswer
-                key={run}
-                simulate
-                speed={2}
-                content={ANSWER}
-                onDone={() => setAnswered(true)}
-                sources={[{ id: "1", title: "InvoiceService.kt" }, { id: "2", title: "LedgerEntry.kt" }]}
-                followUps={["Apply the edit", "Show the diff first"]}
-                onFollowUp={(q) => toast.ai(q, { description: "Follow-ups are just callbacks." })}
-              />
-            )}
-          </div>
-          <div className="panel span-5">
-            <div className="cap"><span>ThoughtTrace</span><Badge tone="ai" variant="soft" size="sm">simulate</Badge></div>
-            {seen && <ThoughtTrace key={run} simulate steps={DEMO_THOUGHT_STEPS} />}
-          </div>
-          <div className="panel span-6">
-            <div className="cap"><span>ToolRunGroup · ToolRun</span></div>
-            <ToolRunGroup calls={CALLS} defaultOpen />
-            <ToolRun call={RUNNING} />
-          </div>
-          <div className="panel span-6">
-            <div className="cap"><span>PermissionPrompt</span>{decision && <Button size="sm" variant="ghost" onClick={() => setDecision(undefined)}>Ask again</Button>}</div>
-            <PermissionPrompt
-              assistantName="Apollo"
-              title="Apollo wants to run the billing tests"
-              action={{ tool: "bash", summary: "Run one test class", command: "./build test --only InvoiceServiceTest", risk: "low" }}
-              decided={decision}
-              onDecision={(d) => { setDecision(d); toast({ title: d === "deny" ? "Denied" : "Allowed", description: `onDecision("${d}")`, tone: d === "deny" ? "danger" : "success" }); }}
-            />
-          </div>
-          <div className="panel span-12">
-            <div className="cap"><span>PromptComposer · ContextMeter</span><span className="mono">type / or @</span></div>
-            <PromptComposer
-              assistantName="Apollo"
-              placeholder="Ask Apollo to fix the flaky test…"
-              commands={DEMO_COMMANDS}
-              mentions={DEMO_MENTIONS}
-              models={MODELS}
-              model="apollo-balanced"
-              contextMeter={<ContextMeter compact used={84_200} limit={200_000} breakdown={[
-                { label: "System", tokens: 6_000, tone: "cat-1" }, { label: "Files", tokens: 52_000, tone: "cat-2" },
-                { label: "Chat", tokens: 22_000, tone: "cat-3" }, { label: "Tools", tokens: 4_200, tone: "cat-4" },
-              ]} />}
-              onSubmit={({ text }) => toast.ai("Sent to Apollo", { description: text || "(empty prompt)" })}
-            />
-          </div>
-        </div>
+        <pre aria-label={`${rt.label} example`}>
+          {highlight(rt.code, rt.language).map((line, i) => (
+            <Fragment key={i}>
+              {i > 0 && "\n"}
+              {line.tokens.map((t, j) => <span key={j} className={SYNTAX_CLASS[t.kind ?? "plain"]}>{t.text}</span>)}
+            </Fragment>
+          ))}
+        </pre>
       </div>
     </section>
   );
 }
 
-/* ---------------------------------------------------------------- themes and density */
-
-function Specimen({ theme, density }: { theme: Theme; density: Density }) {
-  return (
-    <HorizonProvider theme={theme} density={density} className="twin">
-      <div className="twincap">{theme} · {density}</div>
-      <Inline gap={2} wrap>
-        <Button>Run tests</Button>
-        <Button variant="secondary">Cancel</Button>
-        <Button variant="ai" leading={<Icons.Sparkles />}>Ask Apollo</Button>
-      </Inline>
-      <TextField placeholder="Filter runs" leading={<Icons.Filter />} aria-label="Filter runs" />
-      <TrackList items={TRACKS.slice(0, 4)} defaultValue={TRACKS[1]?.id} aria-label="Runs" />
-    </HorizonProvider>
-  );
-}
-
-function Themes() {
-  const [density, setDensity] = useState<Density>("comfortable");
-  return (
-    <section className="sect" id="themes">
-      <div className="wrap">
-        <div className="head2">
-          <div>
-            <p className="eyebrow">one token set</p>
-            <h2 className="display h2">Light, dark, roomy, dense.</h2>
-            <p className="sub">One <code className="mono">HorizonProvider</code> sets the theme and the density for everything inside it. Providers nest, so a dark panel can live in a light app.</p>
-          </div>
-          <SegmentedControl
-            value={density}
-            onValueChange={(v) => setDensity(v as Density)}
-            options={[{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }]}
-          />
-        </div>
-        <div className="split">
-          <Specimen theme="light" density={density} />
-          <Specimen theme="dark" density={density} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- catalog */
+/* ---------------------------------------------------------------- catalog, install */
 
 function Catalog() {
   return (
-    <section className="sect" id="components">
-      <div className="wrap">
-        <div className="head2">
-          <div>
-            <p className="eyebrow">everything included</p>
-            <h2 className="display h2">{COMPONENT_COUNT} components,<br />nine families.</h2>
-          </div>
-          <a className="cta ink" href="kitchensink/">Open the kitchen sink <Icons.ArrowRight /></a>
-        </div>
-        <div className="catalog">
-          {CATALOG.map((g) => (
-            <div key={g.group} className="cat">
-              <div className="top">
-                <a className="h3" href={`kitchensink/#${groupAnchor(g.group)}`}>{g.group}</a>
-                <Badge variant="soft" tone={g.group === "AI" ? "ai" : "neutral"}>{g.components.length}</Badge>
-              </div>
-              <p>{g.blurb}</p>
-              <div className="chips">
-                {g.components.map((c) => <a key={c} className="chip" href={`kitchensink/#${groupAnchor(g.group)}`}>{c}</a>)}
-              </div>
-            </div>
-          ))}
-        </div>
+    <section className="sect wrap" id="families">
+      <div className="head2">
+        <div><p className="eyebrow">Catalog</p><h2 className="display h2">{COMPONENT_COUNT} components, <span className="dim">{FAMILIES} families.</span></h2></div>
+        <a className="more" href={siteHref("home", "kitchensink")}>Open the kitchen sink<Icons.ArrowRight aria-hidden="true" /></a>
+      </div>
+      <div className="catalog">
+        {CATALOG.map((g) => (
+          <a key={g.group} className="cat" href={siteHref("home", "kitchensink", `#${groupAnchor(g.group)}`)}>
+            <span className="top"><b>{g.group}</b><span className="mono">{g.components.length}</span></span>
+            <p>{g.blurb}</p>
+          </a>
+        ))}
       </div>
     </section>
   );
 }
 
-/* ---------------------------------------------------------------- install */
-
-const USAGE = `import "@horizonloop/ui/styles.css";
-import { HorizonProvider, Button, Icons } from "@horizonloop/ui";
-
-export function App() {
-  return (
-    <HorizonProvider theme="dark" density="compact">
-      <Button variant="ai" leading={<Icons.Sparkles />}>Ask Apollo</Button>
-    </HorizonProvider>
-  );
-}`;
-
 function Install() {
-  const [pm, setPm] = useState<keyof typeof PMS>("npm");
   return (
-    <section className="sect" id="install">
-      <div className="wrap">
-        <p className="eyebrow">get it</p>
-        <h2 className="display h2">Three steps. Then press keys.</h2>
-        <p className="sub">React 19 and React DOM are peer dependencies. Radix, Lucide, clsx and tailwind-merge install with it. No Tailwind setup needed in your app: the stylesheet ships compiled.</p>
-        <div className="steps">
-          <div className="stepcol">
-            <div className="step">
-              <div className="n"><i>01</i><b>Install the package</b></div>
-              <SegmentedControl size="sm" value={pm} onValueChange={(v) => setPm(v as keyof typeof PMS)} options={(Object.keys(PMS) as (keyof typeof PMS)[]).map((k) => ({ value: k, label: k }))} />
-              <CodeBlock code={PMS[pm]} language="bash" showLineNumbers={false} />
-            </div>
-            <div className="step">
-              <div className="n"><i>02</i><b>Import the stylesheet once</b></div>
-              <CodeBlock code={`import "@horizonloop/ui/styles.css";`} language="tsx" showLineNumbers={false} />
-              <p className="text-hz-sm text-hz-fg-muted" style={{ margin: 0, lineHeight: 1.55 }}>Tokens are utilities with the <code className="mono">hz</code> prefix, so your own markup follows the theme: <code className="mono">bg-hz-surface</code>, <code className="mono">text-hz-fg-muted</code>, <code className="mono">shadow-hz-2</code>.</p>
-            </div>
-          </div>
-          <div className="step">
-            <div className="n"><i>03</i><b>Wrap your app and build</b></div>
-            <CodeBlock code={USAGE} language="tsx" filename="App.tsx" />
-          </div>
+    <section className="wrap" id="install">
+      <div className="install">
+        <h2 className="display">Start in <span className="dim">one line.</span></h2>
+        <div className="ctas">
+          <InstallCommand />
+          <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href={siteHref("home", "docs")}>Get started</a>
         </div>
       </div>
     </section>
@@ -504,23 +310,25 @@ function Install() {
 
 /* ---------------------------------------------------------------- page */
 
+/** The grain over the aurora: fractal noise as an inline SVG, tiled. */
+const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>',
+)}")`;
+
 export function Home() {
   return (
     <SiteChrome page="home">
-      {(theme) => (
-        <main>
+      {() => (
+        <main className="home">
+          <div className="atmo" aria-hidden="true">
+            <div className="sky" />
+            <div className="grain" style={{ backgroundImage: GRAIN }} />
+          </div>
           <Hero />
-          <LiveScreens siteTheme={theme} />
-          <Tactile />
-          <Platforms />
-          <AiKit />
-          <Themes />
+          <Bento />
+          <Runtimes />
           <Catalog />
           <Install />
-          <div className="wrap endcta">
-            <a className="ghpill" href={REPO}><GitHubGlyph size={22} />github.com/horizon-loop/horizon-ui<Icons.ArrowRight /></a>
-            <span className="note hand">Open source.<br />Go press some keys.</span>
-          </div>
         </main>
       )}
     </SiteChrome>
