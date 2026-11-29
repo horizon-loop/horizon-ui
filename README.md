@@ -141,7 +141,7 @@ Icons come from Lucide (ISC, portions MIT) and are re-exported through the `Icon
 | `npm run playground:build` | Builds the playground for screenshots |
 | `npm run site:dev` | Starts the website (home page, docs and kitchen sink) with hot reload on port 5190 |
 | `npm run site:build` | Builds the library, then the website (docs data and `llms.txt` included) into `site/dist/` |
-| `npm run docs:runtimes` | Rescans `../horizon-gpui` and `../horizon-mobile` and rewrites `site/src/docs/runtimes.json` |
+| `npm run docs:runtimes` | Rescans `../horizon-gpui` and `../horizon-native` and rewrites `site/src/docs/runtimes.json` |
 | `npm run screenshots [ids]` | Captures every section (or the given ids) in light and dark into `screenshots/` |
 | `npm run check` | Renders every export and fails if a class has no matching CSS |
 | `npm run typecheck` | Type-checks the library, tests, playground and website |

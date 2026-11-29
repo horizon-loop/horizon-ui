@@ -20,7 +20,7 @@ export const SITE_LINKS = {
   changelog: `${REPO}/releases`,
   release: `${REPO}/releases/tag/v${VERSION}`,
   gpui: "https://github.com/horizon-loop/horizon-gpui",
-  mobile: "https://github.com/horizon-loop/horizon-mobile",
+  mobile: "https://github.com/horizon-loop/horizon-native",
 } as const;
 export type SiteLink = keyof typeof SITE_LINKS;
 
@@ -39,7 +39,7 @@ const FOOTER: { label: string; to: SiteLink }[] = [
   { label: "Kitchen sink", to: "kitchensink" },
   { label: "Changelog", to: "changelog" },
   { label: "horizon-gpui", to: "gpui" },
-  { label: "Horizon Mobile", to: "mobile" },
+  { label: "horizon-native", to: "mobile" },
   { label: "GitHub", to: "github" },
 ];
 

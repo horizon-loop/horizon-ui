@@ -30,7 +30,7 @@ export function nativesOf(name: string): Natives {
 export const REPOS = {
   react: "https://github.com/horizon-loop/horizon-ui/blob/HEAD/",
   gpui: "https://github.com/horizon-loop/horizon-gpui/blob/HEAD/",
-  mobile: "https://github.com/horizon-loop/horizon-mobile/blob/HEAD/",
+  mobile: "https://github.com/horizon-loop/horizon-native/blob/HEAD/",
 } as const;
 
 /** The Getting started page's sections, in order (also the sidebar's first group and the ⌘K palette's Docs results). */

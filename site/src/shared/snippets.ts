@@ -2,7 +2,7 @@ import type { Language } from "@horizonloop/ui";
 
 /** One component in each runtime: the React code and its GPUI, Compose and SwiftUI counterparts, checked against those
  * libraries' APIs. The home page's runtime tabs and the docs page's Usage tabs show the same snippets; add a component
- * here only with snippets verified in ../horizon-gpui and ../horizon-mobile. */
+ * here only with snippets verified in ../horizon-gpui and ../horizon-native. */
 export interface RuntimeSnippet {
   id: "react" | "gpui" | "compose" | "swift";
   label: string;

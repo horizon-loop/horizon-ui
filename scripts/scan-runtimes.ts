@@ -2,8 +2,8 @@
  *
  *   GPUI     ../horizon-gpui/crates/<crate>/src/**.rs: a `pub struct <Name>` that is an element (implements Render or
  *            RenderOnce, or derives IntoElement); same name as the React component; the kitchensink crate is skipped.
- *   Compose  ../horizon-mobile/android/horizon/src: a `@Composable fun Hz<Name>(`.
- *   SwiftUI  ../horizon-mobile/ios/Sources/HorizonMobile: a `struct Hz<Name>…: View`.
+ *   Compose  ../horizon-native/android/horizon/src: a `@Composable fun Hz<Name>(`.
+ *   SwiftUI  ../horizon-native/ios/Sources/HorizonMobile: a `struct Hz<Name>…: View`.
  *
  * Mobile names are `Hz` + the React name, except the few in MOBILE_NAMES where the phone component has a shorter name for
  * the same thing. CI has neither sibling repo, so the JSON is committed: re-run this after a runtime gains or loses a
@@ -16,7 +16,7 @@ import { CATALOG } from "../site/src/shared/catalog";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GPUI = resolve(ROOT, "../horizon-gpui");
-const MOBILE = resolve(ROOT, "../horizon-mobile");
+const MOBILE = resolve(ROOT, "../horizon-native");
 const OUT = join(ROOT, "site/src/docs/runtimes.json");
 
 /** React name → mobile name (without the Hz prefix) where the phone library names the same component differently. */
@@ -63,6 +63,6 @@ for (const name of CATALOG.flatMap((g) => g.components)) {
   if (Object.keys(entry).length) components[name] = entry;
 }
 
-const json = { scanned: { "horizon-gpui": head(GPUI), "horizon-mobile": head(MOBILE) }, components };
+const json = { scanned: { "horizon-gpui": head(GPUI), "horizon-native": head(MOBILE) }, components };
 writeFileSync(OUT, `${JSON.stringify(json, null, 2)}\n`);
 console.log(`scan-runtimes: ${Object.keys(components).length} components with a native counterpart → ${relative(ROOT, OUT)}`);
