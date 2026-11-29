@@ -179,9 +179,29 @@ body { margin: 0; }
 .cell.max > p { max-width: none; }
 .cell.max .crop { position: relative; inset: auto !important; width: auto !important; margin-top: 24px; }
 .cell.max .crop.fit { align-self: flex-start; }
+/* The expand morph: each card's box glides to its new place and size while its snapshot stays at 1:1, cropped by the
+ * moving box (no stretched text); the rest of the page holds still instead of cross-fading. */
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); overflow: hidden; border-radius: 20px; }
+::view-transition-old(*), ::view-transition-new(*) { height: auto; width: auto; object-fit: none; object-position: 0 0; }
+::view-transition-old(root) { animation: none; opacity: 0; }
+::view-transition-new(root) { animation: none; }
+::view-transition-group(root) { overflow: visible; border-radius: 0; }
+/* Cards that only leave or only arrive (the others when one expands) fade fast, so they don't ghost over the section below. */
+::view-transition-old(*):only-child { animation-duration: .14s; }
+::view-transition-new(*):only-child { animation-duration: .24s; animation-delay: .18s; animation-fill-mode: both; }
 @media (max-width: 900px) {
   .bento { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "a" "c" "c" "b" "d" "f" "e" "g"; }
 }
+
+/* phones: Horizon Mobile's own screenshots in a tray bezel */
+.phones { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 40px; }
+.phone { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.phone img { display: block; width: 260px; height: auto; border-radius: 40px; padding: 8px;
+  background: linear-gradient(180deg, var(--color-hz-tray-top), var(--color-hz-tray-bot)); box-shadow: var(--hz-shadow-tray); }
+.phone figcaption { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; line-height: 20px; }
+.phone figcaption b { font-weight: 600; }
+.phone figcaption span { font: 11px/16px var(--font-hz-mono); letter-spacing: .04em; color: var(--color-hz-fg-subtle); }
+@media (max-width: 620px) { .phone img { width: min(260px, 80vw); } }
 
 /* runtimes */
 .runtimes { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 720px); justify-content: space-between; gap: 40px; align-items: center; }

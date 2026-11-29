@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
 import {
   Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
   SYNTAX_CLASS, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
 } from "@horizonloop/ui";
-import type { FlowEdge, FlowNode, ToolRunData } from "@horizonloop/ui";
+import type { FlowEdge, FlowNode, Theme, ToolRunData } from "@horizonloop/ui";
 import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
 import { SettingsDialog } from "../../../playground/src/screens/SettingsScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
@@ -163,11 +164,12 @@ function KeysDemo() {
 interface CellProps { area: string; title: string; blurb: string; center?: boolean; max: string | null; onMax: (area: string | null) => void; children: ReactNode }
 
 /** A bento card. Its key expands it to the full content width with the component uncropped, hiding the other cards,
- * so the component inside can be tried at full size; the same key (or Escape) puts it back. */
+ * so the component inside can be tried at full size; the same key (or Escape) puts it back. Each card carries its own
+ * view-transition name, so the change morphs (see Bento). */
 function Cell({ area, title, children, blurb, center, max, onMax }: CellProps) {
   const open = max === area;
   return (
-    <div className={["cell", center && "centered", open && "max"].filter(Boolean).join(" ")} style={open ? undefined : { gridArea: area }}>
+    <div className={["cell", center && "centered", open && "max"].filter(Boolean).join(" ")} style={{ gridArea: open ? undefined : area, viewTransitionName: `bento-${area}` }}>
       <h3>{title}</h3>
       <p>{blurb}</p>
       <IconButton
@@ -183,12 +185,16 @@ function Bento() {
   const [max, setMaxState] = useState<string | null>(null);
   const section = useRef<HTMLElement>(null);
   const setMax = (area: string | null) => {
-    setMaxState(area);
-    // Expanding or collapsing changes the section's height under the reader: bring its top back into view if it left.
-    requestAnimationFrame(() => {
+    const apply = () => {
+      flushSync(() => setMaxState(area));
+      // Expanding or collapsing changes the section's height under the reader: bring its top back into view if it left.
       const el = section.current;
       if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
-    });
+    };
+    // The browser snapshots the grid before and after and morphs each card between them; without View Transitions, or
+    // under reduced motion, the layout just switches.
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
+    else document.startViewTransition(apply);
   };
   useEffect(() => {
     if (!max) return;
@@ -300,6 +306,37 @@ function Runtimes() {
   );
 }
 
+/* ---------------------------------------------------------------- phones */
+
+/** Horizon Mobile screens as its own screenshot tests render them (android/ and ios/ build/hz-shots, 2x, resized):
+ * real Compose and SwiftUI output, not the design references. Each swaps with the site theme. */
+const PHONES = [
+  { platform: "android", screen: "agents", caption: "Agents", by: "Android · Jetpack Compose" },
+  { platform: "ios", screen: "session", caption: "A session with Apollo", by: "iOS · SwiftUI" },
+  { platform: "ios", screen: "approve", caption: "Approve a command", by: "iOS · SwiftUI" },
+  { platform: "android", screen: "runs", caption: "Runs, swiped to Retry", by: "Android · Jetpack Compose" },
+] as const;
+
+function Phones({ theme }: { theme: Theme }) {
+  return (
+    <section className="sect wrap" id="mobile">
+      <div className="head2">
+        <div><p className="eyebrow">Horizon Mobile</p><h2 className="display h2">On the phone, <span className="dim">natively.</span></h2></div>
+        <p className="sub">Rendered by the Compose and SwiftUI libraries themselves, from their screenshot tests: 44pt targets, one raised tray per screen, sheets for decisions.</p>
+      </div>
+      <div className="phones">
+        {PHONES.map((p) => (
+          <figure key={p.screen} className="phone">
+            <img src={`mobile/${p.platform}-${p.screen}-${theme}.webp`} width={260} height={563} loading="lazy"
+              alt={`Horizon Mobile ${p.caption} screen on ${p.by}, ${theme} theme`} />
+            <figcaption><b>{p.caption}</b><span>{p.by}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------------- catalog, install */
 
 function Catalog() {
@@ -375,6 +412,7 @@ export function Home() {
           <Hero />
           <Bento />
           <Runtimes />
+          <Phones theme={theme} />
           <Catalog />
           <Install />
         </main>
