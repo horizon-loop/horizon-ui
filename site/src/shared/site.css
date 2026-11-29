@@ -68,23 +68,50 @@ body { margin: 0; }
 .more { display: inline-flex; align-items: center; gap: 4px; flex: none; font-weight: 500; }
 .more svg { width: 16px; height: 16px; }
 
-/* ---------- atmosphere: aurora in the AI hues, the horizon arc, grain ---------- */
+/* ---------- atmosphere: aurora in the AI hues, stars and motes, the planet's edge, grain ---------- */
 .home { position: relative; }
 .atmo { position: absolute; inset: -64px 0 auto; height: 1320px; overflow: hidden; pointer-events: none;
   -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
-.sky { position: absolute; inset: 0; opacity: var(--glow);
+.sky { position: absolute; inset: 0; opacity: var(--glow); filter: blur(24px);
   background:
     radial-gradient(40% 32% at 22% 30%, color-mix(in oklch, var(--color-hz-ai-1) 30%, transparent), transparent 70%),
     radial-gradient(36% 30% at 78% 26%, color-mix(in oklch, var(--color-hz-ai-2) 24%, transparent), transparent 70%),
     radial-gradient(30% 22% at 55% 40%, color-mix(in oklch, var(--color-hz-accent) 20%, transparent), transparent 70%),
     radial-gradient(24% 16% at 70% 44%, color-mix(in oklch, var(--color-hz-ai-3) 14%, transparent), transparent 70%); }
-/* The horizon rides 18px above the window, wherever the hero's text leaves it. Its box keeps the glow off the arc's
- * far sides, which curve down past the window on wide screens. */
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The planet: a 4400px disc whose crest rides 18px above the window, wherever the hero's text leaves it. Its box keeps
+ * the glow off the disc's far sides, which curve down past the window on wide screens. Layers, back to front: the haze
+ * (the atmosphere's thickness, blurred), the disc with its lit limb, and a sunrise just behind the crest. */
 .horizon { position: absolute; z-index: 0; inset: -200px 0 auto; height: 600px; overflow: hidden; pointer-events: none;
-  -webkit-mask: linear-gradient(#000 75%, transparent); mask: linear-gradient(#000 75%, transparent); }
-.arc { position: absolute; left: 50%; top: 182px; width: 2600px; height: 1400px; margin-left: -1300px; border-radius: 50%; background: var(--color-hz-canvas);
-  box-shadow: 0 -1px 0 color-mix(in oklch, var(--color-hz-ai-1) 70%, white), 0 -12px 40px color-mix(in oklch, var(--color-hz-ai-1) 45%, transparent),
-    0 -60px 160px color-mix(in oklch, var(--color-hz-ai-2) 30%, transparent); }
+  -webkit-mask: linear-gradient(#000 75%, transparent); mask: linear-gradient(#000 75%, transparent);
+  --limb: color-mix(in oklch, var(--color-hz-ai-1) 55%, white); --air: var(--color-hz-ai-1); --air-2: var(--color-hz-ai-2); }
+.planet, .haze { position: absolute; left: 50%; border-radius: 50%; }
+.planet { top: 182px; width: 4400px; height: 4400px; margin-left: -2200px;
+  /* The surface darkens away from the limb; the limb itself glows where the air is seen edge-on. */
+  background:
+    radial-gradient(circle closest-side at 50% 50%, transparent 99.2%, color-mix(in oklch, var(--limb) 70%, transparent) 99.85%, var(--limb) 100%),
+    radial-gradient(circle at 50% 0%, color-mix(in oklch, var(--air) 16%, var(--color-hz-canvas)) 0%, var(--color-hz-canvas) 12%);
+  box-shadow:
+    0 -1px 0 color-mix(in oklch, var(--limb) 90%, white),
+    0 -4px 12px color-mix(in oklch, var(--air) 70%, transparent),
+    0 -24px 64px color-mix(in oklch, var(--air) 42%, transparent),
+    0 -90px 200px color-mix(in oklch, var(--air-2) 26%, transparent); }
+/* Concentric with the planet (centre at 182 + 2200): 80px of air beyond its limb, soft by its gradient alone (a blur
+ * filter on a 4560px disc would rasterise all of it). */
+.haze { top: 102px; width: 4560px; height: 4560px; margin-left: -2280px; opacity: calc(var(--glow) * .9);
+  background: radial-gradient(circle closest-side at 50% 50%, transparent 96%, color-mix(in oklch, var(--air) 40%, transparent) 97.2%,
+    color-mix(in oklch, var(--air-2) 18%, transparent) 98.6%, transparent 100%); }
+/* The sun just below the crest: a hot core, a thin streak along the limb, a magenta bloom and a wide limb wash. */
+.sunrise { position: absolute; left: 50%; top: 182px; width: 1600px; height: 260px; margin: -130px 0 0 -800px; filter: blur(10px);
+  background:
+    radial-gradient(7% 9% at 50% 50%, white, transparent 70%),
+    radial-gradient(44% 4% at 50% 50%, color-mix(in oklch, white 80%, var(--limb)), transparent 70%),
+    radial-gradient(16% 16% at 50% 50%, color-mix(in oklch, white 70%, var(--color-hz-ai-3)), transparent 70%),
+    radial-gradient(40% 28% at 50% 50%, color-mix(in oklch, var(--air-2) 50%, transparent), transparent 75%),
+    radial-gradient(100% 16% at 50% 50%, color-mix(in oklch, var(--limb) 40%, transparent), transparent 80%); }
+.site[data-hz-theme="dark"] .sunrise { mix-blend-mode: screen; }
+.site[data-hz-theme="light"] .horizon { --limb: color-mix(in oklch, var(--color-hz-ai-1) 35%, white); }
+.site[data-hz-theme="light"] .sunrise { opacity: .7; }
 .grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay; }
 
 /* ---------- hero ---------- */

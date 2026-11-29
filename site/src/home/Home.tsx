@@ -9,6 +9,7 @@ import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
 import { SiteChrome, siteHref } from "../shared/Chrome";
+import { Starfield } from "./Starfield";
 
 const INSTALL = "npm i @horizonloop/ui";
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -63,7 +64,12 @@ function HeroStage() {
   const canvas = { transform: `scale(${fit.scale})`, left: fit.scale < 1 ? 0 : undefined, ["--edge" as string]: `${fit.edge}px` };
   return (
     <div ref={box} className="stage" style={{ height: 760 * fit.scale }}>
-      <div className="horizon" aria-hidden="true"><div className="arc" /></div>
+      {/* The planet's edge: haze, the lit limb and a sunrise just behind it. Stars and motes are in the page's atmosphere. */}
+      <div className="horizon" aria-hidden="true">
+        <div className="haze" />
+        <div className="planet" />
+        <div className="sunrise" />
+      </div>
       <div className="stagecanvas" style={canvas}>
         {/* The shadow sits on a wrapper: a filter on .ide itself would be cut away by its fade mask. */}
         <div className="ideshadow">
@@ -321,10 +327,11 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
 export function Home() {
   return (
     <SiteChrome page="home">
-      {() => (
+      {(theme) => (
         <main className="home">
           <div className="atmo" aria-hidden="true">
             <div className="sky" />
+            <Starfield theme={theme} horizon=".planet" />
             <div className="grain" style={{ backgroundImage: GRAIN }} />
           </div>
           <Hero />
