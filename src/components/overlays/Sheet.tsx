@@ -20,7 +20,7 @@ const SIDE_CLASS: Record<NonNullable<SheetProps["side"]>, string> = {
 
 /** Modal panel that slides in from an edge. Content renders through Portal; `ref` is the panel. */
 export function Sheet(props: SheetProps) {
-  const demo = isDemo(props, ["width", "container", "dismissible", "trigger", "side"]);
+  const demo = isDemo(props, ["width", "container", "dismissible", "trigger", "side", "modal"]);
   const {
     side = "right",
     width = 420,

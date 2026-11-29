@@ -79,6 +79,14 @@ export function DialogShell({
     }
     panel?.focus({ preventScroll: true });
   };
+  // A non-modal dialog open on its first render (docs, mocks, a page load) keeps focus where it is, like Popover
+  // (decision 10): moving it in would jump the page. A modal dialog always takes focus; one the user opens focuses as above.
+  const startedOpen = useRef(isOpen && !modal);
+  const onOpenAutoFocus = (e: Event) => {
+    if (!startedOpen.current) return focusFirst(e);
+    startedOpen.current = false;
+    e.preventDefault();
+  };
   const hasTitle = title !== undefined && title !== null && title !== false;
   const onEscape = (e: KeyboardEvent) => { if (!dismissible || ownsEscape(e)) e.preventDefault(); };
   const onOutside = (e: { target: EventTarget | null; preventDefault: () => void }) => {
@@ -94,7 +102,7 @@ export function DialogShell({
         {modal ? <RDialog.Overlay data-hz-scrim="" className={SCRIM} /> : isOpen && <div data-hz-scrim="" aria-hidden="true" className={SCRIM} />}
         <RDialog.Content
           ref={setRef}
-          onOpenAutoFocus={focusFirst}
+          onOpenAutoFocus={onOpenAutoFocus}
           data-side={side}
           {...(description ? {} : { "aria-describedby": undefined })}
           onEscapeKeyDown={onEscape}

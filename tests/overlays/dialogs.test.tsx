@@ -57,6 +57,25 @@ test("Popover open on its first render keeps focus where it is; opened by the tr
   await waitFor(() => expect(content.contains(document.activeElement)).toBe(true));
 });
 
+test("Dialog: non-modal and open on its first render keeps focus where it is; modal or opened by the user, focus moves in", async () => {
+  const outside = document.body.appendChild(document.createElement("button"));
+  outside.focus();
+  const first = render(<Dialog defaultOpen modal={false} trigger={null} title="Settings"><input aria-label="Field" /></Dialog>);
+  await screen.findByRole("dialog");
+  expect(document.activeElement).toBe(outside);
+  first.unmount();
+
+  outside.focus();
+  const modal = render(<Dialog defaultOpen trigger={null} title="Settings"><input aria-label="Field" /></Dialog>);
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Field" })));
+  modal.unmount();
+  outside.remove();
+
+  render(<Dialog modal={false} trigger={<button>Open</button>} title="Settings"><input aria-label="Field" /></Dialog>);
+  await userEvent.click(screen.getByRole("button", { name: "Open" }));
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Field" })));
+});
+
 test("Popover avoidCollisions={false} keeps the declared side where the viewport would flip it", async () => {
   // An 800 × 600 viewport with the trigger at its bottom edge: no room below, so a colliding popover flips to the top.
   const html = document.documentElement;
