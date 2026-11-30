@@ -2,7 +2,7 @@
 
 HorizonUI is a React 19 design system for desktop tooling and AI-assisted development apps. It is built on Tailwind v4 and Radix primitives, ships a light and a dark theme with two densities, and includes everything an IDE-style app needs: window chrome, dock panels, a code editor surface, data grids, settings screens and a full set of components for AI agents. The demo agent in the playground is called Apollo.
 
-Website: [horizon-loop.github.io/horizon-ui](https://horizon-loop.github.io/horizon-ui/), with [docs](https://horizon-loop.github.io/horizon-ui/docs/) (a page per component: live preview, examples, props, keyboard, runtimes), a [kitchen sink](https://horizon-loop.github.io/horizon-ui/kitchensink/) of every component, live, and an [llms.txt](https://horizon-loop.github.io/horizon-ui/llms.txt).
+Website: [horizonui.dev](https://horizonui.dev/), with [docs](https://horizonui.dev/docs/) (a page per component: live preview, examples, props, keyboard, runtimes), a [kitchen sink](https://horizonui.dev/kitchensink/) of every component, live, and an [llms.txt](https://horizonui.dev/llms.txt).
 
 ## Install
 

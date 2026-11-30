@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { buildDocsData, llmsTxt } from "../scripts/docs-data";
 import type { DocsData } from "../scripts/docs-data";
 
-const SITE_URL = "https://horizon-loop.github.io/horizon-ui/";
+const SITE_URL = "https://horizonui.dev/";
 const DOCS_ID = "virtual:hz-docs";
 
 /** The docs app's data (scripts/docs-data.ts), rebuilt from src/ and the stories on every build and dev start, served as
