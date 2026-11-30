@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
-  Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
+  Button, Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
   SYNTAX_CLASS, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
 } from "@horizonloop/ui";
 import type { FlowEdge, FlowNode, Theme, ToolRunData } from "@horizonloop/ui";
@@ -15,7 +15,6 @@ import { INSTALL_GUIDES, NATIVE_VERSION, SNIPPETS } from "../shared/snippets";
 import type { InstallGuide } from "../shared/snippets";
 import { Starfield } from "./Starfield";
 
-const INSTALL = "npm i @horizonloop/ui";
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const FAMILIES = NUMBER_WORDS[CATALOG.length] ?? String(CATALOG.length);
 
@@ -23,16 +22,6 @@ function copyText(text: string) {
   navigator.clipboard?.writeText(text).then(
     () => toast.success("Copied to the clipboard", { description: text, duration: 2500 }),
     () => {},
-  );
-}
-
-/** The install command in a sunken well with a ghost copy key. */
-function InstallCommand() {
-  return (
-    <div className="cmd hz-well">
-      <span><b>$</b> {INSTALL}</span>
-      <IconButton variant="ghost" label="Copy the install command" icon={<Icons.Copy />} onClick={() => copyText(INSTALL)} />
-    </div>
   );
 }
 
@@ -105,16 +94,53 @@ function Hero() {
       <p className="lede">
         {COMPONENT_COUNT} components on one token set, light and dark, two densities: React for the web, and the same look native on desktop, Android and iOS.
       </p>
-      <div className="ctas">
-        <InstallCommand />
-        <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href={siteHref("home", "docs")}>Read the docs<Icons.ArrowRight aria-hidden="true" /></a>
-        <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("home", "components")}>Browse components</a>
-      </div>
-      <a className="hero-platforms" href={siteHref("home", "runtimes")} aria-label="Platforms: web, desktop, Android and iOS">
-        {PLATFORMS.map((p) => <span key={p.id}>{p.icon}{p.name}</span>)}
-      </a>
+      <HeroInstall />
       <HeroStage />
     </header>
+  );
+}
+
+/** The hero's install card, after bluedoc.ai's: one row of platform tabs, the line(s) that add the library, Copy.
+ * The full steps per platform are in the Install section further down. */
+function HeroInstall() {
+  const [index, setIndex] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const guide = INSTALL_GUIDES[index];
+  const go = (i: number) => {
+    const next = (i + INSTALL_GUIDES.length) % INSTALL_GUIDES.length;
+    setIndex(next);
+    tabs.current[next]?.focus();
+  };
+  return (
+    <div className="hero-install">
+      <div className="hero-install-tabs" role="tablist" aria-label="Install for">
+        {INSTALL_GUIDES.map((g, i) => (
+          <button key={g.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`hi-tab-${g.id}`}
+            aria-selected={i === index} aria-controls="hi-panel" tabIndex={i === index ? 0 : -1} className="hz-focus-ring"
+            onClick={() => setIndex(i)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") { e.preventDefault(); go(i + 1); }
+              else if (e.key === "ArrowLeft") { e.preventDefault(); go(i - 1); }
+              else if (e.key === "Home") { e.preventDefault(); go(0); }
+              else if (e.key === "End") { e.preventDefault(); go(INSTALL_GUIDES.length - 1); }
+            }}>
+            {g.label}
+          </button>
+        ))}
+      </div>
+      <div className="hero-install-body" role="tabpanel" id="hi-panel" aria-labelledby={`hi-tab-${guide.id}`}>
+        <pre>
+          {highlight(guide.quick.code, guide.quick.language).map((line, j) => (
+            <Fragment key={j}>
+              {j > 0 && "\n"}
+              {guide.quick.language === "bash" && <b>$ </b>}
+              {line.tokens.map((t, k) => <span key={k} className={SYNTAX_CLASS[t.kind ?? "plain"]}>{t.text}</span>)}
+            </Fragment>
+          ))}
+        </pre>
+        <Button size="sm" leading={<Icons.Copy />} onClick={() => copyText(guide.quick.code)}>Copy</Button>
+      </div>
+    </div>
   );
 }
 

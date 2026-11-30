@@ -22,6 +22,8 @@ export interface InstallGuide {
   label: string;
   /** The runtime under the tab: shown beside the steps. */
   stack: string;
+  /** The hero's install card: the line(s) that add the library. */
+  quick: { language: Language; code: string };
   steps: InstallStep[];
 }
 
@@ -33,6 +35,7 @@ const SWIFT_PACKAGE = `.package(url: "https://github.com/horizon-loop/horizon-na
 export const INSTALL_GUIDES: InstallGuide[] = [
   {
     id: "web", label: "Web", stack: "React 19 · Tailwind 4",
+    quick: { language: "bash", code: "npm i @horizonloop/ui" },
     steps: [
       { title: "Install the package", file: "Terminal", language: "bash", code: "npm i @horizonloop/ui" },
       { title: "Import the styles once", file: "main.tsx", language: "tsx", code: `import "@horizonloop/ui/styles.css";` },
@@ -44,6 +47,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
   },
   {
     id: "android", label: "Android", stack: "Kotlin · Jetpack Compose",
+    quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
     steps: [
       {
         title: "Add the dependency (Maven Central)", file: "build.gradle.kts", language: "kotlin",
@@ -61,6 +65,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
   },
   {
     id: "desktop", label: "Desktop", stack: "Compose Desktop · macOS, Windows, Linux",
+    quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\nimplementation(compose.desktop.currentOs)` },
     steps: [
       {
         title: "Add the dependency (Maven Central)", file: "build.gradle.kts", language: "kotlin",
@@ -78,6 +83,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
   },
   {
     id: "ios", label: "iOS", stack: "Swift · SwiftUI",
+    quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonMobile` },
     steps: [
       {
         title: "Add the package, product HorizonMobile", file: "Package.swift", language: "kotlin",
@@ -95,6 +101,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
   },
   {
     id: "macos", label: "macOS", stack: "Swift · SwiftUI",
+    quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonDesktop` },
     steps: [
       {
         title: "Add the package, product HorizonDesktop", file: "Package.swift", language: "kotlin",
