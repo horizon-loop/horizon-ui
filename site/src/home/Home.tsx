@@ -35,12 +35,13 @@ function InstallCommand() {
   );
 }
 
-/** A ModelPicker pinned open below its trigger, its list portalled into this wrapper rather than <body>. The wrapper's CSS
+/** A ModelPicker held open below its trigger, its list portalled into this wrapper rather than <body>. The wrapper's CSS
  * makes it a containing block (a filter or transform), so the fixed-position list stays inside it and scrolls with the page;
- * `avoidCollisions={false}` keeps the list below even where the viewport would flip it (at the fold on load). */
+ * `avoidCollisions={false}` keeps the list below even where the viewport would flip it (at the fold on load). It is a
+ * showcase, so it stays open: clicks outside, on the trigger or on an option (which still picks it) never close it. */
 function OpenPicker({ className }: { className: string }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  return <div ref={setHost} className={className}>{host && <ModelPicker defaultOpen container={host} avoidCollisions={false} />}</div>;
+  return <div ref={setHost} className={className}>{host && <ModelPicker open onOpenChange={() => {}} container={host} avoidCollisions={false} />}</div>;
 }
 
 /* ---------------------------------------------------------------- hero */
