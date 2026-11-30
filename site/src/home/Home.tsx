@@ -11,7 +11,8 @@ import { SettingsDialog } from "../../../playground/src/screens/SettingsScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
 import { SiteChrome, VERSION, siteHref } from "../shared/Chrome";
-import { NATIVE_VERSION, SNIPPETS } from "../shared/snippets";
+import { INSTALL_GUIDES, NATIVE_VERSION, SNIPPETS } from "../shared/snippets";
+import type { InstallGuide } from "../shared/snippets";
 import { Starfield } from "./Starfield";
 
 const INSTALL = "npm i @horizonloop/ui";
@@ -364,51 +365,60 @@ function Install() {
   return (
     <section className="wrap" id="install">
       <div className="install">
-        {/* A second, smaller planet rising under the steps; the page ends where the hero began. */}
+        {/* A second, smaller planet rising under the guide; the page ends where the hero began. */}
         <div className="install-sky" aria-hidden="true"><div className="install-sun" /><div className="install-planet" /></div>
         <p className="eyebrow">Install</p>
         <h2 className="display h2">Start in <span className="dim">one line.</span></h2>
-        <p className="sub">Add the package, import the styles once, wrap the app. Every component renders a working demo with no props.</p>
+        <p className="sub">Pick a platform: add the package, set up the theme, use the components. Every component renders a working demo with no props.</p>
         <div className="ctas">
-          <InstallCommand />
           <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href={siteHref("home", "docs")}>Get started<Icons.ArrowRight aria-hidden="true" /></a>
           <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("home", "github")}>GitHub</a>
         </div>
-        <ol className="steps">
-          {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span className="n">{String(i + 1).padStart(2, "0")}</span>
-              <b>{s.title}</b>
-              <code>{s.code}</code>
-            </li>
-          ))}
-        </ol>
-        <ul className="steps natives" aria-label="Native libraries">
-          {NATIVES.map((s) => (
-            <li key={s.title}>
-              <span className="n">{s.label}</span>
-              <b>{s.title}</b>
-              <code>{s.code}</code>
-              <IconButton variant="ghost" size="sm" label={`Copy the ${s.label} line`} icon={<Icons.Copy />} onClick={() => copyText(s.code)} />
-            </li>
-          ))}
-        </ul>
+        <InstallGuides />
       </div>
     </section>
   );
 }
 
-const STEPS = [
-  { title: "Install", code: "npm i @horizonloop/ui" },
-  { title: "Import the styles", code: 'import "@horizonloop/ui/styles.css";' },
-  { title: "Wrap the app", code: '<HorizonProvider theme="dark">' },
-];
-
-/** The same look natively: one Gradle coordinate (Android AAR or Compose Desktop jar), one Swift package. */
-const NATIVES = [
-  { label: "GRADLE", title: "Android and Compose Desktop", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
-  { label: "SWIFTPM", title: "iOS and macOS (SwiftUI)", code: `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}")` },
-];
+/** The install steps for each platform under one row of tabs: React on the web, Compose on Android and desktop,
+ * SwiftUI on iOS and macOS. Each step names its file and copies its code. */
+function InstallGuides() {
+  const [id, setId] = useState<InstallGuide["id"]>("web");
+  const guide = INSTALL_GUIDES.find((g) => g.id === id) ?? INSTALL_GUIDES[0];
+  return (
+    <div className="guide">
+      <div className="guide-head hz-hairline-b">
+        <div className="guide-tabs">
+          <SegmentedControl aria-label="Platform" value={id} onValueChange={(v) => setId(v as InstallGuide["id"])}
+            options={INSTALL_GUIDES.map((g) => ({ value: g.id, label: g.label }))} />
+        </div>
+        <span className="mono">{guide.stack}</span>
+      </div>
+      <ol className="guide-steps" aria-label={`${guide.label} install steps`}>
+        {guide.steps.map((s, i) => (
+          <li key={`${guide.id}-${i}`}>
+            <div className="guide-step">
+              <span className="n">{String(i + 1).padStart(2, "0")}</span>
+              <b>{s.title}</b>
+              <span className="mono">{s.file}</span>
+            </div>
+            <div className="guide-code hz-well">
+              <pre aria-label={`${s.file}`}>
+                {highlight(s.code, s.language).map((line, j) => (
+                  <Fragment key={j}>
+                    {j > 0 && "\n"}
+                    {line.tokens.map((t, k) => <span key={k} className={SYNTAX_CLASS[t.kind ?? "plain"]}>{t.text}</span>)}
+                  </Fragment>
+                ))}
+              </pre>
+              <IconButton variant="ghost" size="sm" label={`Copy ${s.file}`} icon={<Icons.Copy />} onClick={() => copyText(s.code)} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 /* ---------------------------------------------------------------- page */
 
