@@ -266,7 +266,11 @@ body { margin: 0; }
 .steps .n { font: 500 11px/16px var(--font-hz-mono); letter-spacing: .08em; color: var(--color-hz-fg-subtle); }
 .steps b { font-size: 14px; font-weight: 600; }
 .steps code { font: 12px/20px var(--font-hz-mono); color: var(--color-hz-fg-muted); overflow-wrap: anywhere; }
-@media (max-width: 760px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+/* The native lines: two tiles under the steps, each with a copy key in its corner. */
+.steps.natives { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.natives li { position: relative; padding-right: 52px; }
+.natives li > button { position: absolute; top: 12px; right: 12px; }
+@media (max-width: 760px) { .steps, .steps.natives { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .install { padding: 48px 24px 24px; } }
 
 /* ---------- kitchen sink ---------- */

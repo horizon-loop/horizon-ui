@@ -18,9 +18,9 @@ const INSTALL = "npm i @horizonloop/ui";
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const FAMILIES = NUMBER_WORDS[CATALOG.length] ?? String(CATALOG.length);
 
-function copyInstall() {
-  navigator.clipboard?.writeText(INSTALL).then(
-    () => toast.success("Copied to the clipboard", { description: INSTALL, duration: 2500 }),
+function copyText(text: string) {
+  navigator.clipboard?.writeText(text).then(
+    () => toast.success("Copied to the clipboard", { description: text, duration: 2500 }),
     () => {},
   );
 }
@@ -30,7 +30,7 @@ function InstallCommand() {
   return (
     <div className="cmd hz-well">
       <span><b>$</b> {INSTALL}</span>
-      <IconButton variant="ghost" label="Copy the install command" icon={<Icons.Copy />} onClick={copyInstall} />
+      <IconButton variant="ghost" label="Copy the install command" icon={<Icons.Copy />} onClick={() => copyText(INSTALL)} />
     </div>
   );
 }
@@ -383,6 +383,16 @@ function Install() {
             </li>
           ))}
         </ol>
+        <ul className="steps natives" aria-label="Native libraries">
+          {NATIVES.map((s) => (
+            <li key={s.title}>
+              <span className="n">{s.label}</span>
+              <b>{s.title}</b>
+              <code>{s.code}</code>
+              <IconButton variant="ghost" size="sm" label={`Copy the ${s.label} line`} icon={<Icons.Copy />} onClick={() => copyText(s.code)} />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -392,6 +402,12 @@ const STEPS = [
   { title: "Install", code: "npm i @horizonloop/ui" },
   { title: "Import the styles", code: 'import "@horizonloop/ui/styles.css";' },
   { title: "Wrap the app", code: '<HorizonProvider theme="dark">' },
+];
+
+/** The same look natively: one Gradle coordinate (Android AAR or Compose Desktop jar), one Swift package. */
+const NATIVES = [
+  { label: "GRADLE", title: "Android and Compose Desktop", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
+  { label: "SWIFTPM", title: "iOS and macOS (SwiftUI)", code: `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}")` },
 ];
 
 /* ---------------------------------------------------------------- page */
