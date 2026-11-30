@@ -5,7 +5,7 @@
   {
    "rev": "1",
    "date": "2026-11-30",
-   "built": "2026-11-30T11:29:55+00:00",
+   "built": "2026-11-30T11:42:21+00:00",
    "head": {
     "id": "horizonui-dev",
     "title": "Move the HorizonUI site to horizonui.dev",
@@ -75,7 +75,7 @@
      "title": "Verification",
      "lead": "Done when the new address serves everything and the old one redirects to it.",
      "blocks": [
-      "b1815c27a2918002"
+      "4d896aa46f1a86db"
      ]
     }
    ]
@@ -333,46 +333,6 @@
     ]
    ]
   },
-  "b1815c27a2918002": {
-   "type": "checklist",
-   "id": "checks",
-   "title": "Checks",
-   "owner": "agent",
-   "waitsFor": [
-    "owner"
-   ],
-   "items": [
-    {
-     "id": "home",
-     "text": "Load the home page over HTTPS",
-     "code": "curl -sI https://horizonui.dev/",
-     "verify": "HTTP 200"
-    },
-    {
-     "id": "www",
-     "text": "Check www redirects to the apex",
-     "code": "curl -sI https://www.horizonui.dev/",
-     "verify": "301 to https://horizonui.dev/"
-    },
-    {
-     "id": "old",
-     "text": "Check the old address redirects",
-     "code": "curl -sI https://horizon-loop.github.io/horizon-ui/docs/",
-     "verify": "301 to https://horizonui.dev/docs/"
-    },
-    {
-     "id": "llms",
-     "text": "Fetch llms.txt and check its links",
-     "code": "curl -s https://horizonui.dev/llms.txt | head",
-     "verify": "links start with https://horizonui.dev/"
-    },
-    {
-     "id": "browser",
-     "text": "Open home, a docs page and the kitchen sink in a browser",
-     "verify": "pages render, deep docs links work, no console errors"
-    }
-   ]
-  },
   "8708bd5270fed43c": {
    "type": "checklist",
    "id": "owner",
@@ -400,6 +360,51 @@
      "id": "tell",
      "text": "Tell the agent the records are added",
      "sub": "The agent checks they resolve; DNS can take minutes to a few hours to spread."
+    }
+   ]
+  },
+  "4d896aa46f1a86db": {
+   "type": "checklist",
+   "id": "checks",
+   "title": "Checks",
+   "owner": "agent",
+   "waitsFor": [
+    "owner"
+   ],
+   "items": [
+    {
+     "id": "home",
+     "text": "Load the home page over HTTPS",
+     "code": "curl -sI https://horizonui.dev/",
+     "verify": "HTTP 200",
+     "done": true
+    },
+    {
+     "id": "www",
+     "text": "Check www redirects to the apex",
+     "code": "curl -sI https://www.horizonui.dev/",
+     "verify": "301 to https://horizonui.dev/",
+     "done": true
+    },
+    {
+     "id": "old",
+     "text": "Check the old address redirects",
+     "code": "curl -sI https://horizon-loop.github.io/horizon-ui/docs/",
+     "verify": "301 to https://horizonui.dev/docs/",
+     "done": true
+    },
+    {
+     "id": "llms",
+     "text": "Fetch llms.txt and check its links",
+     "code": "curl -s https://horizonui.dev/llms.txt | head",
+     "verify": "links start with https://horizonui.dev/",
+     "done": true
+    },
+    {
+     "id": "browser",
+     "text": "Open home, a docs page and the kitchen sink in a browser",
+     "verify": "pages render, deep docs links work, no console errors",
+     "done": true
     }
    ]
   }
