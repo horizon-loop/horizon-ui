@@ -5,7 +5,7 @@
   {
    "rev": "1",
    "date": "2026-11-30",
-   "built": "2026-11-30T11:42:21+00:00",
+   "built": "2026-11-30T11:42:33+00:00",
    "head": {
     "id": "horizonui-dev",
     "title": "Move the HorizonUI site to horizonui.dev",
@@ -26,7 +26,7 @@
      "title": "Context",
      "lead": "The site deploys to GitHub Pages from Actions and has no custom domain yet.",
      "blocks": [
-      "1de24ac3db3415dd",
+      "99f4a749a38d99d0",
       "9069501906e7599f"
      ]
     },
@@ -43,7 +43,7 @@
      "title": "Your steps",
      "lead": "About fifteen minutes plus DNS propagation.",
      "blocks": [
-      "8708bd5270fed43c"
+      "14fd8295a54e1ed6"
      ]
     },
     {
@@ -51,7 +51,7 @@
      "title": "Steps",
      "lead": "Six agent steps once the records resolve.",
      "blocks": [
-      "18f5696a750fbee6"
+      "9a341e8b487a72fd"
      ]
     },
     {
@@ -82,35 +82,6 @@
   }
  ],
  "blocks": {
-  "1de24ac3db3415dd": {
-   "type": "table",
-   "columns": [
-    "Part",
-    "Today"
-   ],
-   "rows": [
-    [
-     "Address",
-     "https://horizon-loop.github.io/horizon-ui/ (home, /docs/, /kitchensink/, /llms.txt)"
-    ],
-    [
-     "Deploy",
-     ".github/workflows/site.yml on every push to main, Pages build type workflow, HTTPS enforced"
-    ],
-    [
-     "Custom domain",
-     "None (the Pages API reports cname null)"
-    ],
-    [
-     "Hard-coded address",
-     "SITE_URL in site/vite.config.ts, og:url in three pages, README, a workflow comment"
-    ],
-    [
-     "npm and repo metadata",
-     "package.json has no homepage or repository; the GitHub repo's Website field is empty"
-    ]
-   ]
-  },
   "9069501906e7599f": {
    "type": "text",
    "md": "All the site's internal links are relative (base `./`, hash routes in the docs), so moving to a root domain needs no code changes beyond the address itself."
@@ -174,73 +145,6 @@
        "md": "A separate subdomain needs a second Pages site or a proxy and its own DNS record; more moving parts for a cosmetic gain."
       }
      ]
-    }
-   ]
-  },
-  "18f5696a750fbee6": {
-   "type": "steps",
-   "id": "plan",
-   "title": "Order",
-   "items": [
-    {
-     "id": "cname",
-     "title": "Set horizonui.dev as the Pages custom domain",
-     "effort": "S",
-     "status": "todo",
-     "md": "`gh api -X PUT repos/horizon-loop/horizon-ui/pages -f cname=horizonui.dev`. With an Actions-deployed site the domain lives in the Pages settings, so no CNAME file is needed.",
-     "files": []
-    },
-    {
-     "id": "https",
-     "title": "Wait for the certificate, then enforce HTTPS",
-     "effort": "S",
-     "status": "todo",
-     "md": "GitHub issues the Let's Encrypt certificate once DNS resolves (minutes, up to an hour). Until then a .dev domain can't load at all, because browsers require HTTPS for .dev. Then `https_enforced=true`.",
-     "files": []
-    },
-    {
-     "id": "links",
-     "title": "Move every site address to horizonui.dev",
-     "effort": "S",
-     "status": "todo",
-     "md": "`SITE_URL` (it also writes the absolute links in `llms.txt`), the three pages' `og:url`, the README's website and docs links, and the deploy workflow's comment.",
-     "files": [
-      "site/vite.config.ts",
-      "site/index.html",
-      "site/docs/index.html",
-      "site/kitchensink/index.html",
-      "README.md",
-      ".github/workflows/site.yml"
-     ]
-    },
-    {
-     "id": "npm",
-     "title": "Add homepage, repository and bugs to package.json",
-     "effort": "S",
-     "status": "todo",
-     "md": "npm shows them on the package page from the next published version; see the open question on when that is.",
-     "files": [
-      "package.json"
-     ]
-    },
-    {
-     "id": "repo",
-     "title": "Point the repo website and the sibling READMEs at horizonui.dev",
-     "effort": "S",
-     "status": "todo",
-     "md": "The GitHub repo's Website field (`gh repo edit --homepage`), plus a site link in the horizon-native and horizon-gpui READMEs.",
-     "files": [
-      "../horizon-native/README.md",
-      "../horizon-gpui/README.md"
-     ]
-    },
-    {
-     "id": "check",
-     "title": "Verify the new address, the redirect and the deep links",
-     "effort": "S",
-     "status": "todo",
-     "md": "See Verification. Then commit, push, and let the Pages deploy run.",
-     "files": []
     }
    ]
   },
@@ -333,36 +237,6 @@
     ]
    ]
   },
-  "8708bd5270fed43c": {
-   "type": "checklist",
-   "id": "owner",
-   "title": "Domain setup",
-   "owner": "you",
-   "items": [
-    {
-     "id": "buy",
-     "text": "Buy horizonui.dev",
-     "sub": "Any registrar; .dev is a Google registry TLD and is always HTTPS-only."
-    },
-    {
-     "id": "verify",
-     "text": "Verify horizonui.dev for the horizon-loop org on GitHub",
-     "sub": "Org → Settings → Pages → Add a domain; add the TXT record it shows.",
-     "md": "Verification stops anyone else's GitHub Pages site from claiming the domain if its DNS ever points at GitHub without a site behind it."
-    },
-    {
-     "id": "dns",
-     "text": "Add the GitHub Pages DNS records at the registrar",
-     "sub": "Four A records, optionally four AAAA, and a www CNAME.",
-     "md": "| Type | Name | Value |\n|---|---|---|\n| A | `@` | `185.199.108.153` |\n| A | `@` | `185.199.109.153` |\n| A | `@` | `185.199.110.153` |\n| A | `@` | `185.199.111.153` |\n| AAAA | `@` | `2606:50c0:8000::153` … `2606:50c0:8003::153` (optional) |\n| CNAME | `www` | `horizon-loop.github.io.` |"
-    },
-    {
-     "id": "tell",
-     "text": "Tell the agent the records are added",
-     "sub": "The agent checks they resolve; DNS can take minutes to a few hours to spread."
-    }
-   ]
-  },
   "4d896aa46f1a86db": {
    "type": "checklist",
    "id": "checks",
@@ -406,6 +280,136 @@
      "verify": "pages render, deep docs links work, no console errors",
      "done": true
     }
+   ]
+  },
+  "14fd8295a54e1ed6": {
+   "type": "checklist",
+   "id": "owner",
+   "title": "Domain setup",
+   "owner": "you",
+   "items": [
+    {
+     "id": "buy",
+     "text": "Buy horizonui.dev",
+     "sub": "Any registrar; .dev is a Google registry TLD and is always HTTPS-only.",
+     "done": true
+    },
+    {
+     "id": "verify",
+     "text": "Verify horizonui.dev for the horizon-loop org on GitHub",
+     "sub": "Org → Settings → Pages → Add a domain; add the TXT record it shows.",
+     "md": "Verification stops anyone else's GitHub Pages site from claiming the domain if its DNS ever points at GitHub without a site behind it.",
+     "done": true
+    },
+    {
+     "id": "dns",
+     "text": "Add the GitHub Pages DNS records at the registrar",
+     "sub": "Four A records, optionally four AAAA, and a www CNAME.",
+     "md": "| Type | Name | Value |\n|---|---|---|\n| A | `@` | `185.199.108.153` |\n| A | `@` | `185.199.109.153` |\n| A | `@` | `185.199.110.153` |\n| A | `@` | `185.199.111.153` |\n| AAAA | `@` | `2606:50c0:8000::153` … `2606:50c0:8003::153` (optional) |\n| CNAME | `www` | `horizon-loop.github.io.` |",
+     "done": true
+    },
+    {
+     "id": "tell",
+     "text": "Tell the agent the records are added",
+     "sub": "The agent checks they resolve; DNS can take minutes to a few hours to spread.",
+     "done": true
+    }
+   ]
+  },
+  "9a341e8b487a72fd": {
+   "type": "steps",
+   "id": "plan",
+   "title": "Order",
+   "items": [
+    {
+     "id": "cname",
+     "title": "Set horizonui.dev as the Pages custom domain",
+     "effort": "S",
+     "status": "done",
+     "md": "`gh api -X PUT repos/horizon-loop/horizon-ui/pages -f cname=horizonui.dev`. With an Actions-deployed site the domain lives in the Pages settings, so no CNAME file is needed.",
+     "files": []
+    },
+    {
+     "id": "https",
+     "title": "Wait for the certificate, then enforce HTTPS",
+     "effort": "S",
+     "status": "done",
+     "md": "GitHub issues the Let's Encrypt certificate once DNS resolves (minutes, up to an hour). Until then a .dev domain can't load at all, because browsers require HTTPS for .dev. Then `https_enforced=true`.",
+     "files": []
+    },
+    {
+     "id": "links",
+     "title": "Move every site address to horizonui.dev",
+     "effort": "S",
+     "status": "done",
+     "md": "`SITE_URL` (it also writes the absolute links in `llms.txt`), the three pages' `og:url`, the README's website and docs links, and the deploy workflow's comment.",
+     "files": [
+      "site/vite.config.ts",
+      "site/index.html",
+      "site/docs/index.html",
+      "site/kitchensink/index.html",
+      "README.md",
+      ".github/workflows/site.yml"
+     ]
+    },
+    {
+     "id": "npm",
+     "title": "Add homepage, repository and bugs to package.json",
+     "effort": "S",
+     "status": "done",
+     "md": "npm shows them on the package page from the next published version; see the open question on when that is.",
+     "files": [
+      "package.json"
+     ]
+    },
+    {
+     "id": "repo",
+     "title": "Point the repo website and the sibling READMEs at horizonui.dev",
+     "effort": "S",
+     "status": "done",
+     "md": "The GitHub repo's Website field (`gh repo edit --homepage`), plus a site link in the horizon-native and horizon-gpui READMEs.",
+     "files": [
+      "../horizon-native/README.md",
+      "../horizon-gpui/README.md"
+     ]
+    },
+    {
+     "id": "check",
+     "title": "Verify the new address, the redirect and the deep links",
+     "effort": "S",
+     "status": "done",
+     "md": "See Verification. Then commit, push, and let the Pages deploy run.",
+     "files": []
+    }
+   ]
+  },
+  "99f4a749a38d99d0": {
+   "type": "table",
+   "columns": [
+    "Part",
+    "Today"
+   ],
+   "rows": [
+    [
+     "Address",
+     "https://horizon-loop.github.io/horizon-ui/ (home, /docs/, /kitchensink/, /llms.txt)"
+    ],
+    [
+     "Deploy",
+     ".github/workflows/site.yml on every push to main, Pages build type workflow, HTTPS enforced"
+    ],
+    [
+     "Custom domain",
+     "horizonui.dev since 2026-11-30; certificate approved, HTTPS enforced"
+    ],
+    [
+     "Hard-coded address",
+     "SITE_URL in site/vite.config.ts, og:url in three pages, README, a workflow comment"
+    ],
+    [
+     "npm and repo metadata",
+     "package.json has no homepage or repository; the GitHub repo's Website field is empty"
+    ]
    ]
   }
  }
