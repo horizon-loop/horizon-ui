@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
-  Button, Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
+  Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
   SYNTAX_CLASS, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
 } from "@horizonloop/ui";
 import type { FlowEdge, FlowNode, Theme, ToolRunData } from "@horizonloop/ui";
@@ -100,36 +100,22 @@ function Hero() {
   );
 }
 
-/** The hero's install card, after bluedoc.ai's: one row of platform tabs, the line(s) that add the library, Copy.
- * The full steps per platform are in the Install section further down. */
+/** The hero's install card: the Install section's platform tabs (a segmented control on a frosted panel) over the
+ * line(s) that add the library, with a copy key. The full steps per platform are in the Install section. */
 function HeroInstall() {
-  const [index, setIndex] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const guide = INSTALL_GUIDES[index];
-  const go = (i: number) => {
-    const next = (i + INSTALL_GUIDES.length) % INSTALL_GUIDES.length;
-    setIndex(next);
-    tabs.current[next]?.focus();
-  };
+  const [id, setId] = useState<InstallGuide["id"]>("web");
+  const guide = INSTALL_GUIDES.find((g) => g.id === id) ?? INSTALL_GUIDES[0];
   return (
     <div className="hero-install">
-      <div className="hero-install-tabs" role="tablist" aria-label="Install for">
-        {INSTALL_GUIDES.map((g, i) => (
-          <button key={g.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`hi-tab-${g.id}`}
-            aria-selected={i === index} aria-controls="hi-panel" tabIndex={i === index ? 0 : -1} className="hz-focus-ring"
-            onClick={() => setIndex(i)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") { e.preventDefault(); go(i + 1); }
-              else if (e.key === "ArrowLeft") { e.preventDefault(); go(i - 1); }
-              else if (e.key === "Home") { e.preventDefault(); go(0); }
-              else if (e.key === "End") { e.preventDefault(); go(INSTALL_GUIDES.length - 1); }
-            }}>
-            {g.label}
-          </button>
-        ))}
+      <div className="guide-head hz-hairline-b">
+        <div className="guide-tabs">
+          <SegmentedControl aria-label="Install for" value={id} onValueChange={(v) => setId(v as InstallGuide["id"])}
+            options={INSTALL_GUIDES.map((g) => ({ value: g.id, label: g.label }))} />
+        </div>
+        <span className="mono">{guide.stack}</span>
       </div>
-      <div className="hero-install-body" role="tabpanel" id="hi-panel" aria-labelledby={`hi-tab-${guide.id}`}>
-        <pre>
+      <div className="hero-install-body">
+        <pre aria-label={`${guide.label} install`}>
           {highlight(guide.quick.code, guide.quick.language).map((line, j) => (
             <Fragment key={j}>
               {j > 0 && "\n"}
@@ -138,7 +124,7 @@ function HeroInstall() {
             </Fragment>
           ))}
         </pre>
-        <Button size="sm" leading={<Icons.Copy />} onClick={() => copyText(guide.quick.code)}>Copy</Button>
+        <IconButton variant="ghost" size="sm" label={`Copy the ${guide.label} install`} icon={<Icons.Copy />} onClick={() => copyText(guide.quick.code)} />
       </div>
     </div>
   );
