@@ -5,7 +5,7 @@
   {
    "rev": "1",
    "date": "2026-11-30",
-   "built": "2026-11-30T11:02:21+00:00",
+   "built": "2026-11-30T11:29:55+00:00",
    "head": {
     "id": "horizonui-dev",
     "title": "Move the HorizonUI site to horizonui.dev",
@@ -43,7 +43,7 @@
      "title": "Your steps",
      "lead": "About fifteen minutes plus DNS propagation.",
      "blocks": [
-      "38bc1893e60e3e8e"
+      "8708bd5270fed43c"
      ]
     },
     {
@@ -174,37 +174,6 @@
        "md": "A separate subdomain needs a second Pages site or a proxy and its own DNS record; more moving parts for a cosmetic gain."
       }
      ]
-    }
-   ]
-  },
-  "38bc1893e60e3e8e": {
-   "type": "checklist",
-   "id": "owner",
-   "title": "Domain setup",
-   "owner": "you",
-   "items": [
-    {
-     "id": "buy",
-     "text": "Buy horizonui.dev",
-     "sub": "Any registrar; .dev is a Google registry TLD and is always HTTPS-only."
-    },
-    {
-     "id": "verify",
-     "text": "Verify horizonui.dev for the horizon-loop org on GitHub",
-     "sub": "Org → Settings → Pages → Add a domain; add the TXT record it shows.",
-     "md": "Verification stops anyone else's GitHub Pages site from claiming the domain if its DNS ever points at GitHub without a site behind it."
-    },
-    {
-     "id": "dns",
-     "text": "Add the GitHub Pages DNS records at the registrar",
-     "sub": "Four A records, optionally four AAAA, and a www CNAME.",
-     "md": "| Type | Name | Value |\n|---|---|---|\n| A | `@` | `185.199.108.153` |\n| A | `@` | `185.199.109.153` |\n| A | `@` | `185.199.110.153` |\n| A | `@` | `185.199.111.153` |\n| AAAA | `@` | `2606:50c0:8000::153` … `2606:50c0:8003::153` (optional) |\n| CNAME | `www` | `horizon-loop.github.io.` |",
-     "code": "dig +short horizonui.dev && dig +short www.horizonui.dev"
-    },
-    {
-     "id": "tell",
-     "text": "Tell the agent the records resolve",
-     "sub": "`dig` shows the four GitHub addresses; that starts the steps below."
     }
    ]
   },
@@ -401,6 +370,36 @@
      "id": "browser",
      "text": "Open home, a docs page and the kitchen sink in a browser",
      "verify": "pages render, deep docs links work, no console errors"
+    }
+   ]
+  },
+  "8708bd5270fed43c": {
+   "type": "checklist",
+   "id": "owner",
+   "title": "Domain setup",
+   "owner": "you",
+   "items": [
+    {
+     "id": "buy",
+     "text": "Buy horizonui.dev",
+     "sub": "Any registrar; .dev is a Google registry TLD and is always HTTPS-only."
+    },
+    {
+     "id": "verify",
+     "text": "Verify horizonui.dev for the horizon-loop org on GitHub",
+     "sub": "Org → Settings → Pages → Add a domain; add the TXT record it shows.",
+     "md": "Verification stops anyone else's GitHub Pages site from claiming the domain if its DNS ever points at GitHub without a site behind it."
+    },
+    {
+     "id": "dns",
+     "text": "Add the GitHub Pages DNS records at the registrar",
+     "sub": "Four A records, optionally four AAAA, and a www CNAME.",
+     "md": "| Type | Name | Value |\n|---|---|---|\n| A | `@` | `185.199.108.153` |\n| A | `@` | `185.199.109.153` |\n| A | `@` | `185.199.110.153` |\n| A | `@` | `185.199.111.153` |\n| AAAA | `@` | `2606:50c0:8000::153` … `2606:50c0:8003::153` (optional) |\n| CNAME | `www` | `horizon-loop.github.io.` |"
+    },
+    {
+     "id": "tell",
+     "text": "Tell the agent the records are added",
+     "sub": "The agent checks they resolve; DNS can take minutes to a few hours to spread."
     }
    ]
   }
