@@ -100,31 +100,64 @@ function Hero() {
   );
 }
 
+/** Which install guide is showing: the platform tab, and on platforms with two ways (iOS: SwiftUI or Compose
+ * Multiplatform) whether the second one is picked. `view` holds the picked way's stack, quick line and steps. */
+interface InstallGuideState {
+  id: InstallGuide["id"];
+  setId: (id: InstallGuide["id"]) => void;
+  alt: boolean;
+  setAlt: (alt: boolean) => void;
+  guide: InstallGuide;
+  view: Pick<InstallGuide, "stack" | "quick" | "steps">;
+}
+
+function useInstallGuide(): InstallGuideState {
+  const [id, setId] = useState<InstallGuide["id"]>("web");
+  const [alt, setAlt] = useState(false);
+  const guide = INSTALL_GUIDES.find((g) => g.id === id) ?? INSTALL_GUIDES[0];
+  const view = alt && guide.alt ? guide.alt : guide;
+  return { id, setId, alt, setAlt, guide, view };
+}
+
+/** The guide's header row: platform tabs, the SwiftUI / Compose switch where there is one, and the runtime. */
+function GuideHead({ state, label }: { state: InstallGuideState; label: string }) {
+  const { id, setId, alt, setAlt, guide, view } = state;
+  return (
+    <div className="guide-head hz-hairline-b">
+      <div className="guide-tabs">
+        <SegmentedControl aria-label={label} value={id} onValueChange={(v) => setId(v as InstallGuide["id"])}
+          options={INSTALL_GUIDES.map((g) => ({ value: g.id, label: g.label }))} />
+      </div>
+      <span className="guide-meta">
+        {guide.alt && (
+          <SegmentedControl size="sm" aria-label={`${guide.label} with`} value={alt ? "alt" : "main"} onValueChange={(v) => setAlt(v === "alt")}
+            options={[{ value: "main", label: guide.alt.label }, { value: "alt", label: guide.alt.altLabel }]} />
+        )}
+        <span className="mono">{view.stack}</span>
+      </span>
+    </div>
+  );
+}
+
 /** The hero's install card: the Install section's platform tabs (a segmented control on a frosted panel) over the
  * line(s) that add the library, with a copy key. The full steps per platform are in the Install section. */
 function HeroInstall() {
-  const [id, setId] = useState<InstallGuide["id"]>("web");
-  const guide = INSTALL_GUIDES.find((g) => g.id === id) ?? INSTALL_GUIDES[0];
+  const state = useInstallGuide();
+  const { guide, view } = state;
   return (
     <div className="hero-install">
-      <div className="guide-head hz-hairline-b">
-        <div className="guide-tabs">
-          <SegmentedControl aria-label="Install for" value={id} onValueChange={(v) => setId(v as InstallGuide["id"])}
-            options={INSTALL_GUIDES.map((g) => ({ value: g.id, label: g.label }))} />
-        </div>
-        <span className="mono">{guide.stack}</span>
-      </div>
+      <GuideHead state={state} label="Install for" />
       <div className="hero-install-body">
         <pre aria-label={`${guide.label} install`}>
-          {highlight(guide.quick.code, guide.quick.language).map((line, j) => (
+          {highlight(view.quick.code, view.quick.language).map((line, j) => (
             <Fragment key={j}>
               {j > 0 && "\n"}
-              {guide.quick.language === "bash" && <b>$ </b>}
+              {view.quick.language === "bash" && <b>$ </b>}
               {line.tokens.map((t, k) => <span key={k} className={SYNTAX_CLASS[t.kind ?? "plain"]}>{t.text}</span>)}
             </Fragment>
           ))}
         </pre>
-        <IconButton variant="ghost" size="sm" label={`Copy the ${guide.label} install`} icon={<Icons.Copy />} onClick={() => copyText(guide.quick.code)} />
+        <IconButton variant="ghost" size="sm" label={`Copy the ${guide.label} install`} icon={<Icons.Copy />} onClick={() => copyText(view.quick.code)} />
       </div>
     </div>
   );
@@ -393,22 +426,17 @@ function Install() {
 }
 
 /** The install steps for each platform under one row of tabs: React on the web, Compose on Android and desktop,
- * SwiftUI on iOS and macOS. Each step names its file and copies its code. */
+ * SwiftUI on iOS and macOS (iOS also with Compose Multiplatform), Rust on GPUI. Each step names its file and copies
+ * its code. */
 function InstallGuides() {
-  const [id, setId] = useState<InstallGuide["id"]>("web");
-  const guide = INSTALL_GUIDES.find((g) => g.id === id) ?? INSTALL_GUIDES[0];
+  const state = useInstallGuide();
+  const { guide, view, alt } = state;
   return (
     <div className="guide">
-      <div className="guide-head hz-hairline-b">
-        <div className="guide-tabs">
-          <SegmentedControl aria-label="Platform" value={id} onValueChange={(v) => setId(v as InstallGuide["id"])}
-            options={INSTALL_GUIDES.map((g) => ({ value: g.id, label: g.label }))} />
-        </div>
-        <span className="mono">{guide.stack}</span>
-      </div>
+      <GuideHead state={state} label="Platform" />
       <ol className="guide-steps" aria-label={`${guide.label} install steps`}>
-        {guide.steps.map((s, i) => (
-          <li key={`${guide.id}-${i}`}>
+        {view.steps.map((s, i) => (
+          <li key={`${guide.id}-${alt}-${i}`}>
             <div className="guide-step">
               <span className="n">{String(i + 1).padStart(2, "0")}</span>
               <b>{s.title}</b>

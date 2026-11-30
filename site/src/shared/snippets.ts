@@ -30,6 +30,9 @@ export interface InstallGuide {
   /** The hero's install card: the line(s) that add the library. */
   quick: { language: Language; code: string };
   steps: InstallStep[];
+  /** A second way to use the platform (iOS: Compose Multiplatform next to SwiftUI): `label` names this guide's own
+   * way, and the tab shows a switch between the two. */
+  alt?: { label: string; altLabel: string; stack: string; quick: { language: Language; code: string }; steps: InstallStep[] };
 }
 
 const SWIFT_PACKAGE = `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}")`;
@@ -103,6 +106,24 @@ export const INSTALL_GUIDES: InstallGuide[] = [
         code: `HzButton("Start a session") { start() }\nHzButton("Browse runs", variant: .secondary) { browse() }`,
       },
     ],
+    alt: {
+      label: "SwiftUI", altLabel: "Compose", stack: "Kotlin · Compose Multiplatform",
+      quick: { language: "kotlin", code: `// commonMain, Kotlin Multiplatform (Android + iOS)\nimplementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
+      steps: [
+        {
+          title: "Add the dependency to commonMain", file: "build.gradle.kts", language: "kotlin",
+          code: `kotlin {\n    iosArm64()\n    iosSimulatorArm64()\n    sourceSets.commonMain.dependencies {\n        implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n    }\n}`,
+        },
+        {
+          title: "Host the shared UI in a view controller", file: "MainViewController.kt", language: "kotlin",
+          code: `// iosMain; the Swift app shows it with UIViewControllerRepresentable\nfun MainViewController(): UIViewController = ComposeUIViewController {\n    HzTheme {\n        AgentsScreen()\n    }\n}`,
+        },
+        {
+          title: "Use the components, shared with Android", file: "AgentsScreen.kt", language: "kotlin",
+          code: `HzLargeTitle("Agents", subtitle = "3 running, 1 waiting for you")\nHzTag("Running", tone = HzTone.Ok, dot = true)\nHzButton("Start a session", onClick = { start() })`,
+        },
+      ],
+    },
   },
   {
     id: "macos", label: "macOS", stack: "Swift · SwiftUI",
