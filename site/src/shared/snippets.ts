@@ -4,10 +4,15 @@ import type { Language } from "@horizonloop/ui";
  * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
 export const NATIVE_VERSION = "0.2.0";
 
+/** horizon-gpui's release tag: Rust apps depend on it by git (it isn't on crates.io). Bump it when horizon-gpui tags. */
+export const GPUI_VERSION = "0.2.0";
+const GPUI_DEPENDENCY = `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v${GPUI_VERSION}" }`;
+
 /** The native install lines, shown in the docs' Installation section. */
 export const NATIVE_INSTALL = {
   gradle: `dependencies {\n    // Android (the AAR) or Compose Desktop (the JVM jar): Gradle picks the variant\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n}`,
   swift: `dependencies: [\n    .package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}"),\n],\ntargets: [\n    // HorizonMobile for iOS, HorizonDesktop for macOS\n    .target(name: "App", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),\n]`,
+  cargo: `[dependencies]\n# The only dependency: horizon re-exports its GPUI as horizon::gpui\n${GPUI_DEPENDENCY}`,
 };
 
 /** One step of an install guide: what to do, the file it goes in, and the code. */
@@ -18,7 +23,7 @@ export interface InstallStep {
   code: string;
 }
 export interface InstallGuide {
-  id: "web" | "android" | "desktop" | "ios" | "macos";
+  id: "web" | "android" | "desktop" | "ios" | "macos" | "rust";
   label: string;
   /** The runtime under the tab: shown beside the steps. */
   stack: string;
@@ -114,6 +119,24 @@ export const INSTALL_GUIDES: InstallGuide[] = [
       {
         title: "Use the components", file: "ContentView.swift", language: "kotlin",
         code: `HzTitleBar(project: "billing-service", branch: "main", lights: .native) {\n    EmptyView()\n}\nHzButton("Start", variant: .primary) { start() }\nHzBadge("Beta", tone: .ai)`,
+      },
+    ],
+  },
+  {
+    id: "rust", label: "Rust", stack: "Rust 1.98 · GPUI · macOS",
+    quick: { language: "plain", code: GPUI_DEPENDENCY },
+    steps: [
+      {
+        title: "Add the dependency (git tag)", file: "Cargo.toml", language: "plain",
+        code: `[dependencies]\n${GPUI_DEPENDENCY}`,
+      },
+      {
+        title: "Register the assets, init, open a window", file: "main.rs", language: "rust",
+        code: `use horizon::gpui::{App, WindowOptions, prelude::*};\nuse horizon::prelude::*;\n\nfn main() {\n    horizon::gpui_platform::application()\n        .with_assets(horizon::Assets)\n        .run(|cx: &mut App| {\n            horizon::init(ThemeOptions::new(ThemeName::Dark), cx);\n            cx.open_window(WindowOptions::default(), |window, cx| {\n                let hello = cx.new(|cx| Hello::new(window, cx));\n                horizon::infra::window_root(hello.into(), window, cx)\n            })\n            .expect("open window");\n        });\n}`,
+      },
+      {
+        title: "Use the components", file: "app.rs", language: "rust",
+        code: `Card::new("project")\n    .title("New project")\n    .actions(Badge::new("Rust"))\n    .child(FormField::new().label("Name").child(self.name.clone()))\n    .footer(Button::new("create", "Create").variant(ButtonVariant::Primary))`,
       },
     ],
   },
