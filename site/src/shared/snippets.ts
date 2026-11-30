@@ -1,5 +1,15 @@
 import type { Language } from "@horizonloop/ui";
 
+/** horizon-native's released version (VERSION_NAME in its android/gradle.properties): the Maven Central artifact
+ * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
+export const NATIVE_VERSION = "0.2.0";
+
+/** The native install lines, shown in the docs' Installation section. */
+export const NATIVE_INSTALL = {
+  gradle: `dependencies {\n    // Android (the AAR) or Compose Desktop (the JVM jar): Gradle picks the variant\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n}`,
+  swift: `dependencies: [\n    .package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}"),\n],\ntargets: [\n    // HorizonMobile for iOS, HorizonDesktop for macOS\n    .target(name: "App", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),\n]`,
+};
+
 /** One component in each runtime: the React code and its GPUI, Compose and SwiftUI counterparts, checked against those
  * libraries' APIs. The home page's runtime tabs and the docs page's Usage tabs show the same snippets; add a component
  * here only with snippets verified in ../horizon-gpui and ../horizon-native. */

@@ -5,6 +5,7 @@ import { COMPONENT_COUNT } from "../shared/catalog";
 import { siteHref } from "../shared/Chrome";
 import { BY_NAME, FAMILIES, START_SECTIONS } from "./data";
 import { CodeCard, PropsTable, Section } from "./Parts";
+import { NATIVE_INSTALL, NATIVE_VERSION } from "../shared/snippets";
 import { Rail, RailGroup } from "./Rail";
 import { href } from "./route";
 
@@ -109,6 +110,11 @@ export function StartPage({ theme }: { theme: Theme }) {
           <p className="doc-p">Import the stylesheet once, and the components from the package:</p>
           <CodeCard tabs={[{ tab: "tsx", file: "main.tsx", language: "tsx", code: `import "@horizonloop/ui/styles.css";\nimport { HorizonProvider, Button } from "@horizonloop/ui";` }]} />
           <p className="doc-p">The stylesheet is a compiled Tailwind 4 build with Tailwind's preflight reset, which applies to the whole page. It merges with a host Tailwind 4 setup: the layer order is the same and every HorizonUI token is prefixed (<code className="doc-ic">--color-hz-*</code>, <code className="doc-ic">--radius-hz-*</code>).</p>
+          <p className="doc-p">The native libraries, v{NATIVE_VERSION}, come from <a className="doc-link" href={siteHref("docs", "mobile")}>horizon-native</a>: Jetpack Compose for Android and Compose Desktop (macOS, Windows, Linux) on Maven Central, and SwiftUI for iOS and macOS as a Swift package. The Rust GPUI port is a preview, used from its repo.</p>
+          <CodeCard tabs={[
+            { tab: "kts", file: "build.gradle.kts", language: "kotlin", code: NATIVE_INSTALL.gradle },
+            { tab: "swift", file: "Package.swift", language: "kotlin", code: NATIVE_INSTALL.swift },
+          ]} />
         </Section>
 
         <Section id="provider" title="Provider">

@@ -417,6 +417,8 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
     "",
     "Every component renders realistic demo content when given no props; passing any data prop switches the demo off. Wrap the app in HorizonProvider.",
     "",
+    "Native libraries from https://github.com/horizon-loop/horizon-native: Jetpack Compose for Android and Compose Desktop as the Maven Central artifact com.horizonloop:horizon-compose, and SwiftUI for iOS (product HorizonMobile) and macOS (product HorizonDesktop) as a Swift package from that repo URL.",
+    "",
     "## Docs",
     "",
     `- [Getting started](${siteUrl}docs/#/): install, HorizonProvider, theming and density, the demo rule, the four materials`,

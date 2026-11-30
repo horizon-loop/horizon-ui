@@ -11,7 +11,7 @@ import { SettingsDialog } from "../../../playground/src/screens/SettingsScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
 import { SiteChrome, VERSION, siteHref } from "../shared/Chrome";
-import { SNIPPETS } from "../shared/snippets";
+import { NATIVE_VERSION, SNIPPETS } from "../shared/snippets";
 import { Starfield } from "./Starfield";
 
 const INSTALL = "npm i @horizonloop/ui";
@@ -250,12 +250,13 @@ function Bento() {
 
 const RUNTIMES = SNIPPETS.Toolbar.runtimes;
 
-/** The four platforms, each with its runtime tab. Mobile and desktop status is honest: preview, from their own repos. */
+/** The four platforms, each with its runtime tab. Compose and SwiftUI ship from horizon-native (Maven Central, SwiftPM);
+ * GPUI is still a preview from its repo. */
 const PLATFORMS: { id: RuntimeId; name: string; stack: string; targets: string; status: string; icon: ReactNode }[] = [
   { id: "react", name: "Web", stack: "React 19 · Tailwind 4", targets: "Every evergreen browser", status: `v${VERSION} on npm`, icon: <Icons.Globe /> },
-  { id: "gpui", name: "Desktop", stack: "Rust · GPUI", targets: "macOS, Linux, Windows (tested on macOS)", status: "Preview", icon: <Icons.Monitor /> },
-  { id: "compose", name: "Android", stack: "Kotlin · Jetpack Compose", targets: "Android 8.0+ (API 26)", status: "Preview", icon: <PhoneGlyph /> },
-  { id: "swift", name: "iOS", stack: "Swift · SwiftUI", targets: "iOS 17+", status: "Preview", icon: <PhoneGlyph notch /> },
+  { id: "gpui", name: "Desktop", stack: "Compose Desktop · SwiftUI · Rust GPUI", targets: "macOS, Windows, Linux", status: `v${NATIVE_VERSION}`, icon: <Icons.Monitor /> },
+  { id: "compose", name: "Android", stack: "Kotlin · Jetpack Compose", targets: "Android 8.0+ (API 26)", status: `v${NATIVE_VERSION}`, icon: <PhoneGlyph /> },
+  { id: "swift", name: "iOS", stack: "Swift · SwiftUI", targets: "iOS 17+", status: `v${NATIVE_VERSION}`, icon: <PhoneGlyph notch /> },
 ];
 type RuntimeId = (typeof RUNTIMES)[number]["id"];
 
@@ -278,7 +279,7 @@ function Runtimes() {
       <div>
         <p className="eyebrow">Platforms</p>
         <h2 className="display h2">Web, desktop, Android, iOS. <span className="dim">One look.</span></h2>
-        <p className="sub">One token file compiles to Tailwind for React, to native Rust on GPUI (the engine under Zed), and to Jetpack Compose and SwiftUI. Pick a platform to see the same toolbar in its code.</p>
+        <p className="sub">One token file compiles to Tailwind for React, to Jetpack Compose for Android and desktop, to SwiftUI for iOS and macOS, and to native Rust on GPUI (the engine under Zed). Pick a platform to see the same toolbar in its code.</p>
         <div className="platforms" role="group" aria-label="Platforms">
           {PLATFORMS.map((p) => (
             <button key={p.id} type="button" className="platform hz-focus-ring" aria-pressed={p.id === id} onClick={() => setId(p.id)}>
