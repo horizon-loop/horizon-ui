@@ -90,7 +90,7 @@ function Hero() {
       <a className="release" href={siteHref("home", "release")}>
         <b className="bg-hz-ai">NEW</b>v{VERSION}: keys, trays, wells, grooves<Icons.ArrowRight aria-hidden="true" />
       </a>
-      <h1 className="display h1">Tactile UI for Agentic Tools,<br /><span className="dim">IDEs and dense tools.</span></h1>
+      <h1 className="display h1">Tactile UI for AI Agents,<br /><span className="dim">IDEs and dense tools.</span></h1>
       <p className="lede">
         {COMPONENT_COUNT} components on one token set, light and dark, two densities: React for the web, and the same look native on desktop, Android and iOS.
       </p>
