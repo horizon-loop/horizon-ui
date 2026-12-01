@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/horizonui-card.png" alt="HorizonUI: one design system for IDEs, agents and devtools. A HorizonLoop project." width="100%"></p>
+
 # HorizonUI
 
 HorizonUI is a React 19 design system for desktop tooling and AI-assisted development apps. It is built on Tailwind v4 and Radix primitives, ships a light and a dark theme with two densities, and includes everything an IDE-style app needs: window chrome, dock panels, a code editor surface, data grids, settings screens and a full set of components for AI agents. The demo agent in the playground is called Apollo.
