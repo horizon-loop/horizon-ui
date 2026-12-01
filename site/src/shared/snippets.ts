@@ -1,6 +1,6 @@
 import type { Language } from "@horizonloop/ui";
 
-/** horizon-native's released version (VERSION_NAME in its android/gradle.properties): the Maven Central artifact
+/** horizon-native's released version (its VERSION_NAME): the Maven Central artifact
  * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
 export const NATIVE_VERSION = "0.2.1";
 
@@ -10,7 +10,7 @@ const GPUI_DEPENDENCY = `horizon = { git = "https://github.com/horizon-loop/hori
 
 /** The native install lines, shown in the docs' Installation section. */
 export const NATIVE_INSTALL = {
-  gradle: `dependencies {\n    // Android (the AAR) or Compose Desktop (the JVM jar): Gradle picks the variant\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n}`,
+  kotlin: `dependencies {\n    // Android (the AAR) or Compose Desktop (the JVM jar): Gradle picks the variant\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n}`,
   swift: `dependencies: [\n    .package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}"),\n],\ntargets: [\n    // HorizonMobile for iOS, HorizonDesktop for macOS\n    .target(name: "App", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")]),\n]`,
   cargo: `[dependencies]\n# The only dependency: horizon re-exports its GPUI as horizon::gpui\n${GPUI_DEPENDENCY}`,
 };

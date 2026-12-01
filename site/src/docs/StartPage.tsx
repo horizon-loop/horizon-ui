@@ -112,7 +112,7 @@ export function StartPage({ theme }: { theme: Theme }) {
           <p className="doc-p">The stylesheet is a compiled Tailwind 4 build with Tailwind's preflight reset, which applies to the whole page. It merges with a host Tailwind 4 setup: the layer order is the same and every HorizonUI token is prefixed (<code className="doc-ic">--color-hz-*</code>, <code className="doc-ic">--radius-hz-*</code>).</p>
           <p className="doc-p">The native libraries, v{NATIVE_VERSION}, come from <a className="doc-link" href={siteHref("docs", "mobile")}>horizon-native</a>: Jetpack Compose for Android and Compose Desktop (macOS, Windows, Linux) on Maven Central, and SwiftUI for iOS and macOS as a Swift package. The Rust port on GPUI, v{GPUI_VERSION}, comes from <a className="doc-link" href="https://github.com/horizon-loop/horizon-gpui">horizon-gpui</a> by git tag (macOS).</p>
           <CodeCard tabs={[
-            { tab: "kts", file: "build.gradle.kts", language: "kotlin", code: NATIVE_INSTALL.gradle },
+            { tab: "kts", file: "build.gradle.kts", language: "kotlin", code: NATIVE_INSTALL.kotlin },
             { tab: "swift", file: "Package.swift", language: "kotlin", code: NATIVE_INSTALL.swift },
             { tab: "toml", file: "Cargo.toml", language: "plain", code: NATIVE_INSTALL.cargo },
           ]} />

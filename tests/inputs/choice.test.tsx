@@ -26,6 +26,23 @@ test("Switch toggles", async () => {
   expect(s.getAttribute("aria-checked")).toBe("true");
 });
 
+test("Switch is the E2 grip key: pill knob with grip ridges, raised accent fill when on", () => {
+  render(<><Switch aria-label="md" defaultChecked /><Switch aria-label="sm" size="sm" /></>);
+  const md = screen.getByRole("switch", { name: "md" });
+  expect(md.className).toContain("bg-hz-accent-fill");
+  expect(md.className).toContain("shadow-hz-fill");
+  const mdKnob = md.firstElementChild!.className;
+  expect(mdKnob).toContain("w-5");
+  expect(mdKnob).toContain("h-4");
+  expect(mdKnob).toContain("data-[state=checked]:translate-x-3");
+  expect(mdKnob).toContain("before:left-[calc(50%-2px)]");
+  expect(mdKnob).toContain("after:left-[calc(50%+1px)]");
+  const smKnob = screen.getByRole("switch", { name: "sm" }).firstElementChild!.className;
+  expect(smKnob).toContain("w-4");
+  expect(smKnob).toContain("h-3");
+  expect(smKnob).toContain("data-[state=checked]:translate-x-2");
+});
+
 test("Select shows the default value", () => {
   render(<Select aria-label="SDK" />);
   expect(screen.getByRole("combobox", { name: "SDK" }).textContent).toContain("Runtime 21");

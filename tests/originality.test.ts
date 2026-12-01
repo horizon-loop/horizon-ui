@@ -16,12 +16,14 @@ const BANNED = [/intellij/i, /darcula/i, /\bexpui\b/i, /beautiful\s*ui/i, /beaut
   /temurin|corretto|graalvm|kotlin\/native|with coverage|ktlint|run inspections|indexing paused|copy reference|extract method|⇧F6|inline variable|extract function/i];
 const JETBRAINS_OK = /JetBrains Mono/; // the font's proper name is allowed
 const SYNC_TOOL_NAME = /Claude Design/g; // a sync tool's product name; stripped before the `claude` check
+/* The site's install guides name the native build file and Gradle on purpose; demo content still may not. */
+const INSTALL_OK = /build\.gradle\.kts|Gradle picks the variant/g;
 
 test("no references to other design systems, vendors or their names", () => {
   const offenders: string[] = [];
   for (const f of [...ROOTS.flatMap(walk), ...FILES]) {
     if (f.endsWith("fonts.css")) continue;
-    const text = readFileSync(f, "utf8").replace(SYNC_TOOL_NAME, "");
+    const text = readFileSync(f, "utf8").replace(SYNC_TOOL_NAME, "").replace(INSTALL_OK, "");
     for (const rx of BANNED) if (rx.test(text)) offenders.push(`${f}: ${rx}`);
     for (const line of text.split("\n")) if (/jetbrains/i.test(line) && !JETBRAINS_OK.test(line)) offenders.push(`${f}: ${line.trim().slice(0, 80)}`);
   }
