@@ -32,6 +32,13 @@ import "@horizonloop/ui/styles.css";
 import { HorizonProvider, Button } from "@horizonloop/ui";
 ```
 
+## Other platforms
+
+The same tokens and looks ship natively from two sibling repositories:
+
+- [horizon-native](https://github.com/horizon-loop/horizon-native): Compose Multiplatform for Android, iOS and desktop (macOS, Windows, Linux) with `implementation("com.horizonloop:horizon-compose:0.2.1")`, and SwiftUI for iOS 17 and macOS 14 as a Swift package (`https://github.com/horizon-loop/horizon-native`, from `0.2.1`, products `HorizonMobile` and `HorizonDesktop`).
+- [horizon-gpui](https://github.com/horizon-loop/horizon-gpui): Rust on GPUI, macOS, from a git tag: `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.2.0" }`.
+
 ## Provider, theme and density
 
 Every component needs a `HorizonProvider` above it. It sets the theme tokens, the density and the reduced-motion switch for everything inside.
