@@ -2,7 +2,7 @@ import type { Language } from "@horizonloop/ui";
 
 /** horizon-native's released version (VERSION_NAME in its android/gradle.properties): the Maven Central artifact
  * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
-export const NATIVE_VERSION = "0.2.0";
+export const NATIVE_VERSION = "0.2.1";
 
 /** horizon-gpui's release tag: Rust apps depend on it by git (it isn't on crates.io). Bump it when horizon-gpui tags. */
 export const GPUI_VERSION = "0.2.0";
