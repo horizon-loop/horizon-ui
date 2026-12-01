@@ -2,10 +2,10 @@ import type { Language } from "@horizonloop/ui";
 
 /** horizon-native's released version (its VERSION_NAME): the Maven Central artifact
  * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
-export const NATIVE_VERSION = "0.2.1";
+export const NATIVE_VERSION = "0.2.2";
 
 /** horizon-gpui's release tag: Rust apps depend on it by git (it isn't on crates.io). Bump it when horizon-gpui tags. */
-export const GPUI_VERSION = "0.2.0";
+export const GPUI_VERSION = "0.2.1";
 const GPUI_DEPENDENCY = `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v${GPUI_VERSION}" }`;
 
 /** The native install lines, shown in the docs' Installation section. */
