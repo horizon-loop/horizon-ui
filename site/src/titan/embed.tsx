@@ -16,6 +16,9 @@ const PARTS = {
   pair: <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 16, alignItems: "start" }}><TitanGpu /><TitanMemory /></div>,
 };
 
+// The frame stays see-through only when this page and its host agree on the colour scheme; otherwise the browser paints
+// the frame white, which shows as a light rim around the rounded cards.
+document.documentElement.style.colorScheme = theme;
 const root = document.getElementById("root")!;
 createRoot(root).render(
   <HorizonProvider theme={theme} style={{ background: "transparent", padding: 1 }}>{PARTS[part as keyof typeof PARTS] ?? PARTS.gpu}</HorizonProvider>,
