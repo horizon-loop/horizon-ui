@@ -364,7 +364,7 @@ export const DEMO_BLUEPRINT: { title: string; nodes: BlueprintNode[]; groups: Bl
     { id: "processor", label: "Processor", detail: "messages", kind: "function", group: "renderer" },
     { id: "registry", label: "Registry", detail: "by type", kind: "service", group: "renderer" },
     { id: "data", label: "Data model", detail: "bindings", kind: "store", group: "client" },
-    { id: "views", label: "HorizonUI", detail: "58 views", kind: "library", group: "client" },
+    { id: "views", label: "HorizonUI", detail: "67 views", kind: "library", group: "client" },
   ],
   edges: [
     { from: "model", to: "sdk", label: "emit()" },

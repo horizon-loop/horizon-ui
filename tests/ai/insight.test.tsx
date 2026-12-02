@@ -406,9 +406,9 @@ test("DecisionCard: radio name and description carry the badge, effort, pros and
   expect(d).toContain("Recommended");
   expect(d).toContain("Medium effort");
   expect(d).toContain("The test waits on the real clock");
-  expect(d).toContain("Pros:");
+  expect(d).toContain("Gains");
   expect(d).toContain("Fixes the cause, not the symptom");
-  expect(d).toContain("Cons:");
+  expect(d).toContain("Costs");
   expect(d).toContain("Touches InvoiceService's constructor");
   expect(d.indexOf("Recommended")).toBeLessThan(d.indexOf("The test waits"));
   expect(rec.closest("[data-option-id]")!.querySelector("ul[aria-label]")).toBeNull();

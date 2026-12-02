@@ -101,6 +101,49 @@ function Pick({ value, multiple, on, disabled, labelledBy, describedBy, onToggle
   );
 }
 
+/**
+ * One answer row, shared by Question and DecisionCard (a single-answer row needs a Radix RadioGroup root around it): the
+ * pick control over the row, the mark, label, star and description, a chevron when the option has details, and its
+ * trade-offs while open. The row list wrapping it needs an `@container` ancestor for the narrow layout.
+ */
+export function OptionRow({ option: o, id, on, multiple, disabled, open, onPick, onOpenChange }: {
+  option: QuestionOption; id: string; on: boolean; multiple: boolean; disabled?: boolean; open: boolean; onPick: () => void; onOpenChange: (open: boolean) => void;
+}) {
+  const details = hasDetails(o);
+  return (
+    <div data-option-id={o.id} data-picked={on ? "" : undefined} className={cn("first:rounded-t-hz-card last:rounded-b-hz-card [&+&]:hz-hairline-t", on && "bg-hz-accent/7")}>
+      <div className="relative flex min-h-10 items-center gap-2.5 rounded-[inherit] px-3 @max-[32rem]:min-h-12">
+        <Pick
+          value={o.id} multiple={multiple} on={on} disabled={disabled} labelledBy={`${id}-label`} onToggle={onPick}
+          describedBy={[o.recommended && `${id}-rec`, open ? `${id}-more` : o.description && `${id}-desc`].filter(Boolean).join(" ") || undefined}
+        />
+        <Mark on={on} multiple={multiple} />
+        <span id={`${id}-label`} className="pointer-events-none relative whitespace-nowrap text-hz-base font-medium text-hz-fg">{o.label}</span>
+        {o.recommended && (
+          <span id={`${id}-rec`} className="pointer-events-none relative whitespace-nowrap text-hz-sm font-medium text-hz-ai">
+            <span aria-hidden="true">★</span><span className="@max-[32rem]:sr-only"> Recommended</span>
+          </span>
+        )}
+        <span className="pointer-events-none relative min-w-0 flex-1">
+          {o.description && !open && <span id={`${id}-desc`} className={cn("block truncate text-hz-sm text-hz-fg-muted", NARROW_HIDE)}>{o.description}</span>}
+        </span>
+        {on && open && !multiple && <span className={cn("relative text-hz-xs text-hz-fg-subtle", NARROW_HIDE)}>Your pick</span>}
+        {details && (
+          <button
+            type="button" aria-expanded={open} aria-controls={open ? `${id}-more` : undefined}
+            aria-label={`${open ? "Hide" : "Show"} trade-offs: ${o.label}`}
+            onClick={() => onOpenChange(!open)}
+            className="relative -mr-1 grid size-6 shrink-0 place-items-center rounded-full text-hz-fg-subtle hz-transition hover:bg-hz-hover hover:text-hz-fg hz-focus-ring"
+          >
+            {open ? <Icons.ChevronUp aria-hidden="true" className="size-3.5" /> : <Icons.ChevronDown aria-hidden="true" className="size-3.5" />}
+          </button>
+        )}
+      </div>
+      {open && <TradeOffs option={o} id={`${id}-more`} />}
+    </div>
+  );
+}
+
 function TradeOffs({ option, id }: { option: QuestionOption; id: string }) {
   const notes = !!(option.pros?.length || option.cons?.length);
   const foot = [option.effort && EFFORT[option.effort], option.detail].filter(Boolean) as string[];
@@ -223,41 +266,12 @@ export function Question(props: QuestionProps) {
   const rows = (
     <div className="flex flex-col rounded-hz-card ring-1 ring-hz-line">
       {options.map((o, i) => {
-        const on = picked(o.id);
-        const details = hasDetails(o);
-        const isOpen = details && expanded === o.id;
-        const pid = `${uid}-${i}`;
+        const isOpen = hasDetails(o) && expanded === o.id;
         return (
-          <div
-            key={o.id} data-option-id={o.id} data-picked={on ? "" : undefined}
-            className={cn("first:rounded-t-hz-card last:rounded-b-hz-card [&+&]:hz-hairline-t", on && "bg-hz-accent/7")}
-          >
-            <div className="relative flex min-h-10 items-center gap-2.5 rounded-[inherit] px-3 @max-[32rem]:min-h-12">
-              <Pick value={o.id} multiple={multiple} on={on} disabled={locked} labelledBy={`${pid}-label`} describedBy={isOpen ? `${pid}-more` : o.description ? `${pid}-desc` : undefined} onToggle={() => pick(o.id)} />
-              <Mark on={on} multiple={multiple} />
-              <span id={`${pid}-label`} className="pointer-events-none relative whitespace-nowrap text-hz-base font-medium text-hz-fg">{o.label}</span>
-              {o.recommended && (
-                <span className="pointer-events-none relative whitespace-nowrap text-hz-sm font-medium text-hz-ai">
-                  ★<span className={NARROW_HIDE}> Recommended</span>
-                </span>
-              )}
-              <span className="pointer-events-none relative min-w-0 flex-1">
-                {o.description && !isOpen && <span id={`${pid}-desc`} className={cn("block truncate text-hz-sm text-hz-fg-muted", NARROW_HIDE)}>{o.description}</span>}
-              </span>
-              {on && isOpen && !multiple && <span className={cn("relative text-hz-xs text-hz-fg-subtle", NARROW_HIDE)}>Your pick</span>}
-              {details && (
-                <button
-                  type="button" aria-expanded={isOpen} aria-controls={isOpen ? `${pid}-more` : undefined}
-                  aria-label={`${isOpen ? "Hide" : "Show"} trade-offs: ${o.label}`}
-                  onClick={() => setExpanded(isOpen ? undefined : o.id)}
-                  className="relative -mr-1 grid size-6 shrink-0 place-items-center rounded-full text-hz-fg-subtle hz-transition hover:bg-hz-hover hover:text-hz-fg hz-focus-ring"
-                >
-                  {isOpen ? <Icons.ChevronUp aria-hidden="true" className="size-3.5" /> : <Icons.ChevronDown aria-hidden="true" className="size-3.5" />}
-                </button>
-              )}
-            </div>
-            {isOpen && <TradeOffs option={o} id={`${pid}-more`} />}
-          </div>
+          <OptionRow
+            key={o.id} option={o} id={`${uid}-${i}`} on={picked(o.id)} multiple={multiple} disabled={locked} open={isOpen}
+            onPick={() => pick(o.id)} onOpenChange={(next) => setExpanded(next ? o.id : undefined)}
+          />
         );
       })}
       {allowOther && (
@@ -291,10 +305,9 @@ export function Question(props: QuestionProps) {
   );
 
   return (
-    <div
-      ref={ref} role="group" aria-labelledby={titleId} data-status={status} onKeyDown={onKeyDown}
-      className={cn("@container flex flex-col gap-3 rounded-hz-card bg-hz-surface p-4 font-hz-sans shadow-hz-1 ring-1 ring-hz-line-soft @max-[32rem]:p-3.5", className)}
-    >
+    // The outer box is the query container; the card inside follows its width (a container cannot query itself).
+    <div ref={ref} role="group" aria-labelledby={titleId} data-status={status} onKeyDown={onKeyDown} className={cn("@container min-w-0", className)}>
+    <div className="flex flex-col gap-3 rounded-hz-card bg-hz-surface p-4 font-hz-sans shadow-hz-1 ring-1 ring-hz-line-soft @max-[32rem]:p-3.5">
       <div className={cn("flex gap-2.5", answered ? "items-center" : "items-start")}>
         {answered ? (
           <span aria-hidden="true" className="grid size-[18px] shrink-0 place-items-center rounded-full bg-hz-success text-hz-on-fill"><Icons.Check className="size-3" /></span>
@@ -349,6 +362,7 @@ export function Question(props: QuestionProps) {
           )}
         </div>
       )}
+    </div>
     </div>
   );
 }

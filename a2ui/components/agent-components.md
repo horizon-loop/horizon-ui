@@ -47,6 +47,26 @@ Layout (desktop / narrow):
 
 Keys: arrows move between answers (single); Cmd/Ctrl+Enter sends from anywhere in the card.
 
+## DecisionCard (Question's single-answer case)
+
+DecisionCard keeps its API and catalog entry and draws its options with Question's rows (web: the shared `OptionRow` in
+`Question.tsx`), so build it from the same row piece.
+
+Props: `title`, `options[] { id, title, description, pros?, cons?, recommended?, effort? }`, `value` (two-way; without
+it the recommended option, else the first, starts picked). Event: `onConfirm` (the choice is in `value`).
+
+- Card: HorizonUI Card (`surface`, radius `card`, `shadow-1`, its padding), gap 12. Header: 16 sparkle `ai-2` + title
+  14/600 (a heading).
+- Options: exactly Question's single-answer list above: one list with a 1 px `line` ring and radius `card`, radio rows
+  (min 40 / 48 narrow), "★ Recommended", description beside the label while closed, trade-offs (description, Gains /
+  Costs box, "Low effort" footnote) on the open row, picked row `accent` 7%, "Your pick" on the open picked row. No Other,
+  no Tell me more, no thread.
+- The picked row starts open; picking a row opens it (and closes the other); the chevron opens and closes a row alone.
+- Footer: right-aligned primary "Confirm", 26 high, 12 px (narrow 36 high, 13 px), disabled with nothing picked. Confirm
+  does not collapse the card.
+- Keys: arrows move between the answers and pick them (radio group).
+
+
 ## ReviewFinding
 
 Props: `findings[] { id, severity: blocker|major|minor|nit, title, file, line, endLine?, reviewer?, category?, code?,
