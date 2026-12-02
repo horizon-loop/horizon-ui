@@ -10,7 +10,7 @@ import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
 import { SettingsDialog } from "../../../playground/src/screens/SettingsScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
-import { SiteChrome, VERSION, siteHref } from "../shared/Chrome";
+import { RELEASE_LINE, SiteChrome, VERSION, siteHref } from "../shared/Chrome";
 import { INSTALL_GUIDES, NATIVE_VERSION, SNIPPETS } from "../shared/snippets";
 import type { InstallGuide } from "../shared/snippets";
 import { Starfield } from "./Starfield";
@@ -88,8 +88,7 @@ function Hero() {
   return (
     <header className="hero">
       <a className="release" href={siteHref("home", "release")}>
-        {/* The minor line, not the patch: web and native release their patches separately. */}
-        <b className="bg-hz-ai">NEW</b>v{VERSION.split(".").slice(0, 2).join(".")}.x: the grip-key switch<Icons.ArrowRight aria-hidden="true" />
+        <b className="bg-hz-ai">NEW</b>{RELEASE_LINE}: the grip-key switch<Icons.ArrowRight aria-hidden="true" />
       </a>
       <h1 className="display h1">Tactile UI for AI Agents,<br /><span className="dim">IDEs and dense tools.</span></h1>
       <p className="lede">

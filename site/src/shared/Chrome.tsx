@@ -25,6 +25,8 @@ export const SITE_LINKS = {
 export type SiteLink = keyof typeof SITE_LINKS;
 
 export { VERSION };
+/** The release line shown in the header and the hero, e.g. "v0.2": web and native ship their patches separately. */
+export const RELEASE_LINE = `v${VERSION.split(".").slice(0, 2).join(".")}`;
 export type Page = "home" | "kitchensink" | "docs";
 
 const NAV: { label: string; to: SiteLink }[] = [
@@ -69,7 +71,7 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
           ))}
         </div>
         <div className="navend">
-          <span className="ver">v{VERSION}</span>
+          <span className="ver">{RELEASE_LINE}</span>
           <SegmentedControl
             aria-label="Theme"
             size={docs ? "sm" : "md"}
