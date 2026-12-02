@@ -8,7 +8,7 @@ import { isDemo } from "../../lib/demo";
 
 export interface DeltaPillProps {
   value?: React.ReactNode;
-  /** Percentage change. Colour follows the sign unless `tone` is set; zero is neutral with no arrow. */
+  /** Change in percent, not a fraction: 12.4 shows +12.4%. Colour follows the sign unless `tone` is set; zero is neutral with no arrow. */
   delta?: number;
   tone?: Tone;
   className?: string;

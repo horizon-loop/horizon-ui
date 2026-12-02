@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { AgentLiveView, AgentStatus, ChatMessage, ChatThread, CodeBlock, ContextMeter, ContextTray, DecisionCard, DiffReview, HorizonProvider, InlineSuggestion, InsightCarousel, Markdown, ModelPicker, ParameterPanel, PermissionPrompt, PlanChecklist, PromptComposer, SelectionToolbar, SessionList, StreamedAnswer, ThoughtTrace, TokenUsage, ToolRun, ToolRunGroup, WorkflowGraph } from "@horizonloop/ui";
-import type { ChatMessageData, DiffFile, FlowEdge, FlowNode, PlanItem, ToolRunData } from "@horizonloop/ui";
+import { AgentLiveView, AgentStatus, Blueprint, ChatMessage, ChatThread, CodeBlock, ContextMeter, ContextTray, DecisionCard, DiffReview, HorizonProvider, InlineSuggestion, InsightCarousel, Markdown, ModelPicker, ParameterPanel, PermissionPrompt, PlanChecklist, PromptComposer, Question, ReviewFinding, SelectionToolbar, SessionList, StreamedAnswer, ThoughtTrace, TokenUsage, ToolRun, ToolRunGroup, WorkflowGraph } from "@horizonloop/ui";
+import type { ChatMessageData, DiffFile, Finding, FlowEdge, FlowNode, PlanItem, ToolRunData } from "@horizonloop/ui";
 import { DEMO_COMMANDS, DEMO_DECISIONS, DEMO_INSIGHTS, DEMO_LIVE_LOG, DEMO_MENTIONS, DEMO_REASONING, DEMO_SESSIONS, DEMO_SOURCES, DEMO_SUGGESTIONS, DEMO_THOUGHT_CODE, DEMO_THOUGHT_STEPS, DEMO_TOKEN_HISTORY, MODELS, MockBrowser } from "../demo";
 import { Specimen } from "../Section";
 import type { SectionDef } from "./registry";
@@ -419,6 +419,63 @@ function AgentScreenDemo() {
   );
 }
 
+const PLATFORMS = [
+  { id: "web", label: "Web", recommended: true },
+  { id: "android", label: "Android", recommended: true },
+  { id: "ios", label: "iOS" },
+  { id: "desktop", label: "Desktop" },
+];
+const FLAG = [
+  { id: "flag", label: "Behind a flag", description: "Roll out to 5 % first." },
+  { id: "ship", label: "No flag, ship it", description: "One change, no cleanup later." },
+];
+const SETTLED_FINDINGS: Finding[] = [
+  { id: "a", severity: "major", title: "Backoff ignores the gateway's Retry-After header", file: "src/payments/retry.ts", line: 52, status: "dismissed" },
+  { id: "b", severity: "minor", title: "catch swallows errors that are not Error objects", file: "src/payments/retry.ts", line: 46, status: "resolved", resolution: "Fixed in 3f2c1a9" },
+];
+
+function BlueprintDemo() {
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <Caption>wide: groups as wells, the flow on step 3 of 5</Caption>
+      <Blueprint onNodeClick={() => {}} />
+      <Caption>a group opened: breadcrumb, ports for the edges that leave it</Caption>
+      <Blueprint defaultLevel="client" />
+      <Caption>narrow column: one level at a time, top to bottom, Back and Next</Caption>
+      <div style={{ width: 358 }}><Blueprint defaultLevel="client" /></div>
+    </div>
+  );
+}
+
+function QuestionDemo() {
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <Caption>one answer: the open row shows its gains and costs; Other and Tell me more</Caption>
+      <Question />
+      <Caption>several answers</Caption>
+      <Question multiple title="Which platforms get the fix first?" description="Recommend web and Android: 80 % of checkouts. Pick any." options={PLATFORMS} defaultValue={["web", "android"]} onSubmit={() => {}} />
+      <Caption>sending, then answered (collapsed to its answer)</Caption>
+      <Question title="Ship the fix behind a feature flag?" options={FLAG} value={["flag"]} status="sending" />
+      <Question title="Ship the fix behind a feature flag?" options={FLAG} value={["ship"]} status="answered" thread={[{ author: "You", text: "Ship it." }]} />
+      <Caption>narrow column</Caption>
+      <div style={{ width: 358 }}><Question /></div>
+    </div>
+  );
+}
+
+function FindingDemo() {
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <Caption>a blocker with its excerpt, reasoning, fix and replies; the other findings below</Caption>
+      <ReviewFinding onApplyFix={() => {}} onReply={() => {}} onDismiss={() => {}} onReopen={() => {}} />
+      <Caption>dismissed and resolved findings collapse, struck through, with Reopen</Caption>
+      <ReviewFinding findings={SETTLED_FINDINGS} />
+      <Caption>narrow column</Caption>
+      <div style={{ width: 358 }}><ReviewFinding /></div>
+    </div>
+  );
+}
+
 export const aiSections: SectionDef[] = [
   { id: "ai-thinking", group: "AI", title: "Thought trace", render: () => both(() => <ThinkingDemo />) },
   { id: "ai-streaming", group: "AI", title: "Streamed answer and Markdown", render: () => both(() => <StreamingDemo />) },
@@ -436,4 +493,7 @@ export const aiSections: SectionDef[] = [
   { id: "ai-flow", group: "AI", title: "Workflow graph", render: () => still(() => <FlowDemo />) },
   { id: "ai-insights", group: "AI", title: "Insights, parameters and decisions", render: () => still(() => <InsightsDemo />) },
   { id: "ai-agent-screen", group: "AI", title: "Agent live view", render: () => still(() => <AgentScreenDemo />) },
+  { id: "ai-blueprint", group: "AI", title: "Blueprint", render: () => still(() => <BlueprintDemo />) },
+  { id: "ai-question", group: "AI", title: "Question", render: () => still(() => <QuestionDemo />) },
+  { id: "ai-review-finding", group: "AI", title: "Review finding", render: () => still(() => <FindingDemo />) },
 ];

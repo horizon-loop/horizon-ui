@@ -96,7 +96,7 @@ The AI colours are three tokens (`ai-1`, `ai-2`, `ai-3`) running from violet to 
 - Feedback: Toaster and `toast`, Banner, InlineAlert, ProgressBar, ProgressRing, Skeleton, EmptyState, Loader, ErrorCard, ConfirmPopover.
 - Overlays and navigation: Dialog, Sheet, Popover, HoverCard, Tooltip, DropdownMenu, ContextMenu, CommandPalette, Tabs, Accordion, Breadcrumbs, Pagination, Sidebar, Stepper, ActionBar.
 - Shell: AppFrame, TitleBar, RunControl, DockBar, DockPanel, StatusBar, EditorTabs, PathBar, CodeEditor, Minimap, Terminal, ProblemsList, SettingsLayout.
-- AI: ChatThread, ChatMessage, PromptComposer, StreamedAnswer, Markdown, ThoughtTrace, AgentStatus, ToolRun, PlanChecklist, PermissionPrompt, DiffReview, CodeBlock, ContextMeter, ContextTray, InlineSuggestion, SelectionToolbar, ModelPicker, SessionList, TokenUsage, WorkflowGraph, InsightCarousel, ParameterPanel, DecisionCard, AgentLiveView.
+- AI: ChatThread, ChatMessage, PromptComposer, StreamedAnswer, Markdown, ThoughtTrace, AgentStatus, ToolRun, PlanChecklist, PermissionPrompt, DiffReview, CodeBlock, ContextMeter, ContextTray, InlineSuggestion, SelectionToolbar, ModelPicker, SessionList, TokenUsage, WorkflowGraph, InsightCarousel, ParameterPanel, DecisionCard, AgentLiveView, Blueprint, Question, ReviewFinding.
 
 The playground (`npm run dev`) shows every component in light and dark, and three composed screens: an IDE with an Apollo chat, an agent dashboard and a settings page. The website (`site/`) reuses those specimens for its kitchen sink; `.github/workflows/site.yml` publishes it to GitHub Pages on every push to `main`.
 

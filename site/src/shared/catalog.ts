@@ -24,8 +24,8 @@ export const CATALOG: CatalogGroup[] = [
     components: ["Tabs", "TabPanel", "Accordion", "Collapsible", "Breadcrumbs", "Pagination", "Sidebar", "Stepper", "ActionBar"] },
   { group: "Shell", blurb: "Window chrome, dock panels, editor, terminal, status bar.",
     components: ["TitleBar", "RunControl", "DockBar", "DockPanel", "StatusBar", "StatusBarItem", "EditorTabs", "CodeEditor", "Minimap", "Terminal", "ProblemsList", "PathBar", "AppFrame", "SettingsLayout"] },
-  { group: "AI", blurb: "Chat, streaming, thinking, tool runs, permissions, diffs and agents.",
-    components: ["Markdown", "ThoughtTrace", "StreamedAnswer", "AgentStatus", "ChatMessage", "ChatThread", "PromptComposer", "ModelPicker", "ToolRun", "ToolRunGroup", "PlanChecklist", "PermissionPrompt", "SessionList", "CodeBlock", "DiffReview", "ContextTray", "ContextMeter", "InlineSuggestion", "SelectionToolbar", "TokenUsage", "WorkflowGraph", "InsightCarousel", "ParameterPanel", "DecisionCard", "AgentLiveView"] },
+  { group: "AI", blurb: "Chat, streaming, thinking, tool runs, permissions, diffs, questions, reviews, blueprints and agents.",
+    components: ["Markdown", "ThoughtTrace", "StreamedAnswer", "AgentStatus", "ChatMessage", "ChatThread", "PromptComposer", "ModelPicker", "ToolRun", "ToolRunGroup", "PlanChecklist", "PermissionPrompt", "SessionList", "CodeBlock", "DiffReview", "ContextTray", "ContextMeter", "InlineSuggestion", "SelectionToolbar", "TokenUsage", "WorkflowGraph", "InsightCarousel", "ParameterPanel", "DecisionCard", "AgentLiveView", "Blueprint", "Question", "ReviewFinding"] },
 ];
 
 export const COMPONENT_COUNT = CATALOG.reduce((n, g) => n + g.components.length, 0);

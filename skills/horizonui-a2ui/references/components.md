@@ -110,6 +110,9 @@ Generated from the catalog; the full JSON Schema of each prop is in the catalog 
 | TokenUsage | Spend and token totals for a period. Use for spend and token totals over a period. | `input`, `output`, `cached`, `cost`, `currency`, `budget`, `period`, `history` |
 | WorkflowGraph | A flow diagram. Use for a pipeline or agent workflow as boxes and arrows. | `nodes`*, `edges`*, `direction`, `onNodeClick` |
 | InsightCarousel | Metric cards a page at a time, with previous and next buttons, one dot per page and a "Page N of M" status. Use for several metric findings the user pages through. | `insights`*, `pageSize` |
+| Blueprint | An architecture canvas. Use to explain how a system fits together: its parts in groups, the calls and data between them, and flows the user steps through. For the live status of a pipeline use WorkflowGraph. | `title`*, `nodes`*, `groups`, `edges`*, `flows`, `flow` ⇄, `step` ⇄, `level` ⇄, `onNodeClick`, `height` |
+| Question | A question for the user. Use to ask the user one question with 2-6 answers (or several, with `multiple`), each with its gains, costs and your recommendation; the thread carries the follow-up. Prefer it to DecisionCard. | `title`*, `description`, `options`*, `multiple`, `allowOther`, `allowMore`, `value` ⇄, `otherText` ⇄, `status` ⇄, `thread` ⇄, `onSubmit`, `onReply`, `disabled` |
+| ReviewFinding | One code review finding, ready to act on. Use to present code review findings: each with its severity, the flagged lines, your reasoning and a suggested fix the user can apply, reply to or dismiss. | `findings`* ⇄, `active` ⇄, `applyHint`, `disabled`, `onApplyFix`, `onReply`, `onDismiss`, `onReopen` |
 
 ## Item actions
 
@@ -124,3 +127,9 @@ the action declares:
 | PlanChecklist | `onToggle` | `itemId` |
 | DiffReview | `onHunkDecision` | `fileIndex`, `hunkId`, `decision` |
 | WorkflowGraph | `onNodeClick` | `nodeId` |
+| Blueprint | `onNodeClick` | `nodeId` |
+| Question | `onReply` | `text` |
+| ReviewFinding | `onApplyFix` | `findingId` |
+| ReviewFinding | `onReply` | `findingId`, `text` |
+| ReviewFinding | `onDismiss` | `findingId` |
+| ReviewFinding | `onReopen` | `findingId` |

@@ -4,14 +4,14 @@
  * HorizonUI's demo content never shows. */
 import { useMemo, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import {
-  Accordion, AgentStatus, Avatar, AvatarStack, Badge, Banner, Button, ButtonGroup, Card, Checkbox, CodeBlock, DataGrid, DecisionCard,
+  Accordion, AgentStatus, Avatar, AvatarStack, Badge, Banner, Blueprint, Button, ButtonGroup, Card, Checkbox, CodeBlock, DataGrid, DecisionCard,
   DeltaPill, Dialog, DiffReview, Divider, EmptyState, ErrorCard, FileDrop, FormField, IconButton, Inline, InlineAlert, InsightCarousel,
-  Link, Markdown, NumberField, PermissionPrompt, PlanChecklist, ProgressBar, ProgressSteps, PropertyGrid, RadioGroup, ResourceChip,
-  ResourceTable, SearchField, SegmentedControl, Select, Slider, Sparkline, Stack, Stat, StatusPill, Stepper, Switch, TabPanel, Tabs, Tag,
+  Link, Markdown, NumberField, PermissionPrompt, PlanChecklist, ProgressBar, ProgressSteps, PropertyGrid, Question, RadioGroup, ResourceChip,
+  ResourceTable, ReviewFinding, SearchField, SegmentedControl, Select, Slider, Sparkline, Stack, Stat, StatusPill, Stepper, Switch, TabPanel, Tabs, Tag,
   Tray,
   TagInput, TextArea, TextField, Timeline, ToggleButton, TokenUsage, ToolRun, Tree, WorkflowGraph, fileKindFromName, highlight,
 } from "@horizonloop/ui";
-import type { CodeLine, DiffFile, Language, PermissionDecision, TreeNode as HzTreeNode } from "@horizonloop/ui";
+import type { CodeLine, DiffFile, Language, PermissionDecision, QuestionStatus, TreeNode as HzTreeNode } from "@horizonloop/ui";
 import type { CatalogProps, CheckState, ChildRef, ComponentName, TreeNode } from "./catalog.gen";
 import { icon } from "./icons";
 
@@ -134,6 +134,63 @@ function DiffReviewView({ p }: ViewProps<CatalogProps["DiffReview"]>) {
       }}
       onAcceptAll={p.onAcceptAll ? () => { decideAll("accepted"); p.onAcceptAll?.(); } : undefined}
       onRejectAll={p.onRejectAll ? () => { decideAll("rejected"); p.onRejectAll?.(); } : undefined}
+    />
+  );
+}
+
+/** A two-way prop as a view shows it: the user's change at once, until the bound value changes. A literal (unbound) value
+ * never changes, so the user's change stays; a bound one takes the value the renderer wrote back. */
+function useTwoWay<T>(value: T, set: ((v: T) => void) | undefined): [T, (v: T) => void] {
+  const [local, setLocal] = useState<{ base: string; value: T }>();
+  const base = JSON.stringify(value) ?? "";
+  return [local && local.base === base ? local.value : value, (v) => { setLocal({ base, value: v }); set?.(v); }];
+}
+
+const NONE: never[] = [];
+
+function BlueprintView({ p }: ViewProps<CatalogProps["Blueprint"]>) {
+  const [flow, setFlow] = useTwoWay(p.flow ?? "", p.setFlow);
+  const [step, setStep] = useTwoWay(p.step ?? 0, p.setStep);
+  const [level, setLevel] = useTwoWay(p.level ?? "", p.setLevel);
+  return (
+    <Blueprint
+      title={p.title} nodes={p.nodes ?? NONE} groups={p.groups ?? NONE} edges={p.edges ?? NONE} flows={p.flows ?? NONE} height={p.height}
+      flow={flow || (p.flows?.[0]?.id ?? "")} onFlowChange={setFlow} step={step} onStepChange={setStep} level={level} onLevelChange={setLevel}
+      onNodeClick={p.onNodeClick ? (nodeId) => p.onNodeClick?.({ nodeId }) : undefined}
+    />
+  );
+}
+
+const QUESTION_STATUS: readonly string[] = ["open", "sending", "answered"] satisfies QuestionStatus[];
+
+function QuestionView({ p }: ViewProps<CatalogProps["Question"]>) {
+  const [value, setValue] = useTwoWay(p.value ?? NONE, p.setValue);
+  const [otherText, setOtherText] = useTwoWay(p.otherText ?? "", p.setOtherText);
+  const [status, setStatus] = useTwoWay(QUESTION_STATUS.includes(p.status ?? "") ? (p.status as QuestionStatus) : "open", p.setStatus);
+  const thread = p.thread ?? NONE;
+  return (
+    <Question
+      title={p.title} description={p.description} options={p.options ?? NONE} multiple={p.multiple} allowOther={p.allowOther} allowMore={p.allowMore}
+      value={value} onValueChange={setValue} otherText={otherText} onOtherTextChange={setOtherText} status={status}
+      thread={thread} disabled={p.disabled}
+      onSubmit={() => { setStatus("answered"); p.onSubmit?.(); }}
+      onReply={p.onReply ? (text) => { p.setThread?.([...thread, { author: "You", text }]); p.onReply?.({ text }); } : undefined}
+    />
+  );
+}
+
+function ReviewFindingView({ p }: ViewProps<CatalogProps["ReviewFinding"]>) {
+  const findings = p.findings ?? NONE;
+  const [active, setActive] = useTwoWay(p.active ?? "", p.setActive);
+  type Item = (typeof findings)[number];
+  const write = (id: string, change: (f: Item) => Item) => p.setFindings?.(findings.map((f) => (f.id === id ? change(f) : f)));
+  return (
+    <ReviewFinding
+      findings={findings} active={active || undefined} onActiveChange={setActive} applyHint={p.applyHint} disabled={p.disabled}
+      onApplyFix={(findingId) => { write(findingId, (f) => ({ ...f, status: "applying" })); p.onApplyFix?.({ findingId }); }}
+      onDismiss={(findingId) => { write(findingId, (f) => ({ ...f, status: "dismissed" })); p.onDismiss?.({ findingId }); }}
+      onReopen={(findingId) => { write(findingId, (f) => ({ ...f, status: "open" })); p.onReopen?.({ findingId }); }}
+      onReply={(findingId, text) => { write(findingId, (f) => ({ ...f, replies: [...(f.replies ?? []), { author: "You", text }] })); p.onReply?.({ findingId, text }); }}
     />
   );
 }
@@ -430,4 +487,7 @@ export const views: Views = {
     <WorkflowGraph nodes={p.nodes ?? []} edges={p.edges ?? []} direction={p.direction} onNodeClick={p.onNodeClick ? (nodeId) => p.onNodeClick?.({ nodeId }) : undefined} />
   ),
   InsightCarousel: ({ p }) => <InsightCarousel insights={p.insights ?? []} pageSize={p.pageSize} />,
+  Blueprint: BlueprintView,
+  Question: QuestionView,
+  ReviewFinding: ReviewFindingView,
 };

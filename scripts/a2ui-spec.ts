@@ -93,7 +93,7 @@ export const FAMILIES: { family: string; components: string[] }[] = [
   { family: "Data", components: ["Badge", "Tag", "ResourceChip", "Avatar", "AvatarStack", "StatusPill", "DeltaPill", "Stat", "Sparkline", "PropertyGrid", "Timeline", "Tree", "ResourceTable", "DataGrid"] },
   { family: "Feedback", components: ["Banner", "InlineAlert", "ProgressBar", "ProgressSteps", "EmptyState", "ErrorCard"] },
   { family: "Navigation", components: ["Tabs", "Accordion", "Stepper"] },
-  { family: "AI", components: ["Markdown", "CodeBlock", "ToolRun", "PlanChecklist", "PermissionPrompt", "DiffReview", "DecisionCard", "AgentStatus", "TokenUsage", "WorkflowGraph", "InsightCarousel"] },
+  { family: "AI", components: ["Markdown", "CodeBlock", "ToolRun", "PlanChecklist", "PermissionPrompt", "DiffReview", "DecisionCard", "AgentStatus", "TokenUsage", "WorkflowGraph", "InsightCarousel", "Blueprint", "Question", "ReviewFinding"] },
 ];
 
 const icon = (description = "Icon name from the HorizonUI icon set, e.g. \"GitBranch\", \"Sparkles\", \"Check\"."): PropSpec => ({ kind: "icon", description });
@@ -277,13 +277,13 @@ export const SPEC: Record<string, ComponentSpec> = {
   },
   DeltaPill: {
     use: "Use for a metric value with its change since the previous period.",
-    props: { value: { kind: "string", required: true, description: "The value, formatted (\"1.2k\", \"$40\")." }, delta: { required: true, description: "Change in percent: 12.4 is +12.4%." }, tone: true },
+    props: { value: { kind: "string", required: true, description: "The value, formatted (\"1.2k\", \"$40\")." }, delta: { required: true, description: "Change in percent, not a fraction: 12.4 means +12.4%, 0.9 means +0.9%." }, tone: true },
   },
   Stat: {
     use: "Use for a headline number: a KPI with its label, change and trend.",
     props: {
       label: { required: true }, value: { kind: "string", required: true, description: "The value, formatted." },
-      delta: { kind: "number", description: "Change in percent: 12.4 is +12.4%." }, unit: true, spark: { bindable: true }, tone: true, icon: icon(),
+      delta: { kind: "number", description: "Change in percent, not a fraction: 12.4 means +12.4%, 0.9 means +0.9%." }, unit: true, spark: { bindable: true }, tone: true, icon: icon(),
     },
   },
   Sparkline: {
@@ -462,6 +462,45 @@ export const SPEC: Record<string, ComponentSpec> = {
   InsightCarousel: {
     use: "Use for several metric findings the user pages through.",
     props: { insights: { required: true, bindable: true }, pageSize: true, page: false },
+  },
+  Blueprint: {
+    use: "Use to explain how a system fits together: its parts in groups, the calls and data between them, and flows the user steps through. For the live status of a pipeline use WorkflowGraph.",
+    props: {
+      title: { required: true }, nodes: { required: true, bindable: true }, groups: { bindable: true }, edges: { required: true, bindable: true }, flows: { bindable: true },
+      flow: { bind: true, description: "Id of the flow shown; bind it to follow the user's pick." },
+      step: { bind: true, description: "Index of the current step of the flow, from 0; bind it to follow the user." },
+      level: { bind: true, description: "Id of the open group, \"\" for the whole diagram; bind it to follow the user." },
+      onNodeClick: action("Fires when a node is clicked. The renderer attaches the node's id as `nodeId`.", ["nodeId"]),
+      height: true,
+    },
+  },
+  Question: {
+    use: "Use to ask the user one question with 2-6 answers (or several, with `multiple`), each with its gains, costs and your recommendation; the thread carries the follow-up. Prefer it to DecisionCard.",
+    props: {
+      title: { required: true }, description: true, options: { required: true, bindable: true }, multiple: true, allowOther: true, allowMore: true,
+      value: { kind: "stringList", bind: true, description: "Ids of the picked options, plus \"other\" for the Other row or \"more\" for Tell me more; bind it to read the answer." },
+      otherText: { bind: true, description: "The Other row's text; bind it to read it." },
+      status: { kind: "string", bind: true, description: "\"open\", \"sending\" or \"answered\". The renderer writes \"answered\" when the user sends; write \"sending\" while you act on the answer." },
+      thread: { bindable: true, bind: true, description: "The conversation about the question, oldest first. The renderer appends the user's replies (author \"You\"); append yours with `agent: true`." },
+      onSubmit: action("Fires when the user sends the answer; `value` and `otherText` hold it."),
+      onReply: action("Shows the reply field; fires with each reply. The renderer appends it to `thread` and attaches its text as `text`.", ["text"]),
+      disabled: true, open: false,
+    },
+  },
+  ReviewFinding: {
+    use: "Use to present code review findings: each with its severity, the flagged lines, your reasoning and a suggested fix the user can apply, reply to or dismiss.",
+    props: {
+      findings: {
+        required: true, bindable: true, bind: true,
+        description: "Every finding of the review; the open one shows as a card and the rest as a list under it. The renderer writes each finding's `status` and appends the user's replies.",
+      },
+      active: { kind: "string", bind: true, description: "Id of the open finding; bind it to follow the user." },
+      applyHint: true, disabled: true,
+      onApplyFix: action("Fires when the user applies a finding's fix. The renderer sets its `status` to \"applying\" and attaches its id as `findingId`; set \"resolved\" when the fix is in.", ["findingId"]),
+      onReply: action("Fires with each reply. The renderer appends it to the finding's `replies` and attaches `findingId` and `text`.", ["findingId", "text"]),
+      onDismiss: action("Fires when the user dismisses a finding. The renderer sets its `status` to \"dismissed\" and attaches `findingId`.", ["findingId"]),
+      onReopen: action("Fires when the user reopens a resolved or dismissed finding. The renderer sets its `status` to \"open\" and attaches `findingId`.", ["findingId"]),
+    },
   },
 };
 

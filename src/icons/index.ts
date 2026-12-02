@@ -163,6 +163,9 @@ import {
   Ungroup as LUngroup,
   TextCursorInput as LTextCursorInput,
   ListChecks as LListChecks,
+  Radio as LRadio,
+  Reply as LReply,
+  CornerDownRight as LCornerDownRight,
 } from "lucide-react";
 import { wrapIcon } from "./Icon";
 
@@ -336,3 +339,6 @@ export const Group = wrapIcon("Group", LGroup);
 export const Ungroup = wrapIcon("Ungroup", LUngroup);
 export const TextCursor = wrapIcon("TextCursor", LTextCursorInput);
 export const ListChecks = wrapIcon("ListChecks", LListChecks);
+export const Broadcast = wrapIcon("Broadcast", LRadio);
+export const Reply = wrapIcon("Reply", LReply);
+export const CornerDownRight = wrapIcon("CornerDownRight", LCornerDownRight);

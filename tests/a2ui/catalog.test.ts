@@ -36,10 +36,11 @@ test("the catalog is the HorizonUI catalog, with every basic component and the a
   const names = Object.keys(catalog.components);
   for (const name of Object.keys(basic.components)) expect(names).toContain(name);
   const agentFacing = FAMILIES.flatMap((f) => f.components);
-  expect(agentFacing).toHaveLength(55);
-  // Nine of the 55 are A2UI basic components drawn and extended by HorizonUI (Stack is Column, Inline is Row, ...).
+  expect(agentFacing).toHaveLength(58);
+  // Nine of the 58 are A2UI basic components drawn and extended by HorizonUI (Stack is Column, Inline is Row, ...).
   const horizon = agentFacing.map(catalogName);
   for (const name of horizon) expect(names).toContain(name);
+  expect(names).toHaveLength(67);
   expect(names).toHaveLength(new Set([...Object.keys(basic.components), ...horizon]).size);
   expect(Object.keys(catalog.functions)).toEqual(Object.keys(basic.functions));
 });

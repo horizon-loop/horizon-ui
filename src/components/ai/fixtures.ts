@@ -13,6 +13,10 @@ import type { ParameterField } from "./ParameterPanel";
 import type { FlowEdge, FlowNode } from "./WorkflowGraph";
 import type { ThoughtSource, ThoughtStep } from "./ThoughtTrace";
 import type { PlanItem, SessionItem, ToolRunData } from "./types";
+import type { BlueprintEdge, BlueprintFlow, BlueprintGroup, BlueprintNode } from "./Blueprint";
+import type { QuestionOption } from "./Question";
+import type { Finding } from "./ReviewFinding";
+import type { ThreadReply } from "./thread";
 
 /** Steps Apollo walks through before editing. */
 export const DEMO_THOUGHT_STEPS: ThoughtStep[] = [
@@ -341,4 +345,126 @@ export const DEMO_LIVE_LOG: NonNullable<AgentLiveViewProps["log"]> = [
   { time: "10:42:19", text: "Selected the Pro plan row" },
   { time: "10:42:26", text: "Changed the seat limit to 25" },
   { time: "10:42:31", text: "Saving the draft" },
+];
+
+/* One story across the agent components: the agent explains how an A2UI reply reaches the screen (Blueprint), asks how
+ * the payment client should retry (Question), and reviews the retry change (ReviewFinding). */
+export const DEMO_BLUEPRINT: { title: string; nodes: BlueprintNode[]; groups: BlueprintGroup[]; edges: BlueprintEdge[]; flows: BlueprintFlow[] } = {
+  title: "How a reply reaches the screen",
+  groups: [
+    { id: "host", label: "Agent host" },
+    { id: "client", label: "Client app" },
+    { id: "renderer", label: "Renderer", parent: "client" },
+  ],
+  nodes: [
+    { id: "model", label: "Model", detail: "tool use", kind: "agent", group: "host" },
+    { id: "sdk", label: "A2UI SDK", detail: "catalog", kind: "service", group: "host" },
+    { id: "tools", label: "Tool server", detail: "MCP", kind: "external" },
+    { id: "stream", label: "SSE stream", detail: "JSONL", kind: "stream" },
+    { id: "processor", label: "Processor", detail: "messages", kind: "function", group: "renderer" },
+    { id: "registry", label: "Registry", detail: "by type", kind: "service", group: "renderer" },
+    { id: "data", label: "Data model", detail: "bindings", kind: "store", group: "client" },
+    { id: "views", label: "HorizonUI", detail: "58 views", kind: "library", group: "client" },
+  ],
+  edges: [
+    { from: "model", to: "sdk", label: "emit()" },
+    { from: "sdk", to: "stream", label: "JSONL" },
+    { from: "model", to: "tools", label: "call", kind: "async" },
+    { from: "stream", to: "processor", label: "createSurface" },
+    { from: "processor", to: "registry", label: "type" },
+    { from: "registry", to: "views", label: "Question", kind: "dependency" },
+    { from: "processor", to: "data", label: "update" },
+    { from: "data", to: "stream", label: "userAction", kind: "async" },
+  ],
+  flows: [
+    {
+      id: "render", label: "Render a reply",
+      steps: [
+        { from: "model", to: "sdk", text: "The model answers with a tool call; the SDK turns it into A2UI messages." },
+        { from: "sdk", to: "stream", text: "The SDK writes the messages to the stream, one JSON line each." },
+        { from: "stream", to: "processor", text: "The processor takes the stream's message and opens a surface." },
+        { from: "processor", to: "registry", text: "The registry finds each component's view by its type." },
+        { from: "registry", to: "views", text: "HorizonUI draws the Question with its own view." },
+      ],
+    },
+    {
+      id: "answer", label: "Send an answer",
+      steps: [
+        { from: "processor", to: "data", text: "The user's pick is written to the bound path in the data model." },
+        { from: "data", to: "stream", text: "The action goes back up the stream with the answer in its context." },
+      ],
+    },
+  ],
+};
+
+export const DEMO_QUESTION: { title: string; description: string; options: QuestionOption[]; value: string[]; thread: ThreadReply[] } = {
+  title: "Which retry policy should the payment client use?",
+  description: "Recommend exponential backoff: the gateway rate-limits bursts of retries.",
+  options: [
+    {
+      id: "backoff", label: "Exponential backoff, 3 tries", recommended: true, effort: "low", detail: "12 lines in `retry.ts`",
+      description: "Waits 0.5 s, 1 s, then 2 s; a failed checkout shows its error after at most 3.5 s.",
+      pros: ["Stays under the gateway's 10-per-second limit", "Recovers from the usual 1–2 s blips"],
+      cons: ["Slowest failure: 3.5 s of spinner", "Needs jitter to avoid synced retries"],
+    },
+    { id: "fixed", label: "Fixed 1 s, 5 tries", effort: "low", description: "Simple and predictable; up to 5 s before the error shows, and bursts hit the rate limit." },
+    { id: "none", label: "Fail fast, no retry", effort: "low", description: "The error shows at once; on flaky networks about 2 % of checkouts fail." },
+  ],
+  value: ["backoff"],
+  thread: [
+    { id: "q1", author: "You", meta: "rev 1", text: "Does backoff keep the checkout spinner up longer?" },
+    { id: "q2", author: "Agent", meta: "rev 2", agent: true, text: "Only when a try fails: the spinner reads “Retrying…” after the first timeout, and the error shows by 3.5 s." },
+  ],
+};
+
+const RETRY_CODE = `export async function charge(req: ChargeRequest) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await gateway.post("/charges", req.body, {
+        timeout: 4_000,
+      });
+    } catch (err) {
+      if (!isTimeout(err) || attempt === 3) throw err;
+    }`;
+
+export const DEMO_FINDINGS: Finding[] = [
+  {
+    id: "double-charge", severity: "blocker", title: "A retry can charge the card twice", file: "src/payments/retry.ts", line: 43, endLine: 45,
+    reviewer: "Reviewer", category: "correctness", code: RETRY_CODE, codeStart: 40,
+    reasoning: "The loop retries `gateway.post` after a timeout without an idempotency key. If the gateway took the first charge but its reply timed out, attempt 2 charges the card again. Make one key per charge, outside the loop, and send it on every attempt.",
+    fix: [
+      " export async function charge(req: ChargeRequest) {",
+      "+  const key = req.idempotencyKey ?? randomUUID();",
+      "   for (let attempt = 1; attempt <= 3; attempt++) {",
+      "     try {",
+      "       return await gateway.post(\"/charges\", req.body, {",
+      "-        timeout: 4_000,",
+      "+        timeout: 4_000, headers: { \"Idempotency-Key\": key },",
+      "       });",
+    ],
+    replies: [
+      { id: "r1", author: "Dana", meta: "author", text: "Do refunds need the key too?" },
+      { id: "r2", author: "Reviewer", agent: true, text: "Yes: refunds call the same `post`, so this fix covers them." },
+    ],
+  },
+  {
+    id: "retry-after", severity: "major", title: "Backoff ignores the gateway's Retry-After header", file: "src/payments/retry.ts", line: 52,
+    reviewer: "Reviewer", category: "correctness", codeStart: 50,
+    code: "function delay(attempt: number) {\n  return 500 * 2 ** (attempt - 1);\n}",
+    reasoning: "A 429 from the gateway says how long to wait in `Retry-After`. The fixed schedule retries sooner and gets throttled again.",
+  },
+  {
+    id: "max-attempts", severity: "minor", title: "Max attempts 3 is written twice, on lines 41 and 47", file: "src/payments/retry.ts", line: 41,
+    reviewer: "Reviewer", category: "maintainability", code: RETRY_CODE, codeStart: 40,
+    reasoning: "Name it once, `MAX_ATTEMPTS`, so the loop and the last-attempt check cannot drift apart.",
+  },
+  {
+    id: "timeout", severity: "nit", title: "Timeout literal duplicates GATEWAY_TIMEOUT_MS", file: "src/payments/retry.ts", line: 44,
+    reviewer: "Reviewer", category: "style", code: RETRY_CODE, codeStart: 40,
+    reasoning: "`4_000` is `GATEWAY_TIMEOUT_MS` from `config.ts`; use the constant.",
+  },
+  {
+    id: "catch", severity: "minor", title: "catch swallows errors that are not Error objects", file: "src/payments/retry.ts", line: 46,
+    reviewer: "Reviewer", category: "correctness", status: "resolved", resolution: "Fixed in 3f2c1a9",
+  },
 ];

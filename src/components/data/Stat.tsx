@@ -8,7 +8,7 @@ import { isDemo } from "../../lib/demo";
 export interface StatProps {
   label?: string;
   value?: ReactNode;
-  /** Percentage change shown as a DeltaPill. `null` hides the pill. */
+  /** Change in percent, not a fraction (12.4 shows +12.4%), drawn as a DeltaPill. `null` hides the pill. */
   delta?: number | null;
   unit?: string;
   spark?: number[];

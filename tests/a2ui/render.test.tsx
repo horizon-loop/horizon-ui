@@ -121,6 +121,62 @@ test("diff review: a hunk decision updates the files and carries the hunk as met
   });
 });
 
+test("blueprint: stepping, opening a group and clicking a node write the view and send the node as metadata", async () => {
+  const { actions, surface } = await show("blueprint.json");
+  expect(screen.getByText("Step 3 of 5")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+  await settle();
+  expect(surface.dataModel.get("/view/step")).toBe(3);
+  expect(screen.getByText("Step 4 of 5")).toBeTruthy();
+  fireEvent.click(screen.getByText("Registry").closest("button")!);
+  await settle();
+  expect(actions.at(-1)).toMatchObject({ name: "diagram.nodeOpened", metadata: { extensions: { horizonui: { nodeId: "registry" } } } });
+  fireEvent.click(screen.getByRole("button", { name: /^Open Client app/ }));
+  await settle();
+  expect(surface.dataModel.get("/view/level")).toBe("client");
+  expect(screen.getByText("from SSE stream")).toBeTruthy();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("question: the pick, the sent status and replies go to the data model and the actions", async () => {
+  const { actions, surface } = await show("question.json");
+  fireEvent.click(screen.getByRole("radio", { name: "Fixed 1 s, 5 tries" }));
+  await settle();
+  expect(surface.dataModel.get("/answer/value")).toEqual(["fixed"]);
+  const reply = screen.getByRole("textbox", { name: "Reply to the agent" });
+  fireEvent.change(reply, { target: { value: "What about jitter?" } });
+  fireEvent.keyDown(reply, { key: "Enter" });
+  await settle();
+  expect(surface.dataModel.get("/question/thread/2")).toMatchObject({ author: "You", text: "What about jitter?" });
+  expect(actions.at(-1)).toMatchObject({ name: "retry.replied", metadata: { extensions: { horizonui: { text: "What about jitter?" } } } });
+  fireEvent.click(screen.getByRole("button", { name: "Send answer" }));
+  await settle();
+  expect(surface.dataModel.get("/answer/status")).toBe("answered");
+  expect(actions.at(-1)).toMatchObject({ name: "retry.answered", context: { questionId: "q-retry", value: ["fixed"], other: "" } });
+  expect(screen.getByText("Answered · 3 replies")).toBeTruthy();
+});
+
+test("review finding: apply, reply and opening another finding write the findings and carry the finding as metadata", async () => {
+  const { actions, surface } = await show("review-finding.json");
+  const reply = screen.getByRole("button", { name: "Reply" });
+  fireEvent.click(reply);
+  const field = screen.getByRole("textbox", { name: /^Reply to:/ });
+  fireEvent.change(field, { target: { value: "Ship it with the key." } });
+  fireEvent.keyDown(field, { key: "Enter" });
+  await settle();
+  expect(surface.dataModel.get("/review/findings/0/replies/2")).toMatchObject({ author: "You", text: "Ship it with the key." });
+  expect(actions.at(-1)).toMatchObject({ name: "review.replied", context: { pullRequest: 212 }, metadata: { extensions: { horizonui: { findingId: "double-charge", text: "Ship it with the key." } } } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply fix" }));
+  await settle();
+  expect(surface.dataModel.get("/review/findings/0/status")).toBe("applying");
+  expect(actions.at(-1)).toMatchObject({ name: "review.applyFix", metadata: { extensions: { horizonui: { findingId: "double-charge" } } } });
+  fireEvent.click(screen.getByRole("button", { name: /^Major: Backoff ignores/ }));
+  await settle();
+  expect(surface.dataModel.get("/review/active")).toBe("retry-after");
+  expect(screen.getByRole("heading", { name: "Backoff ignores the gateway's Retry-After header" })).toBeTruthy();
+  expect(consoleErrors).toEqual([]);
+});
+
 test("OpenUI Lang renders with the HorizonUI library", async () => {
   const program = [
     'root = Column([title, stat, btn])',

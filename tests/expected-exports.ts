@@ -22,4 +22,5 @@ export const expected: string[] = [
   "ToolRun", "ToolRunGroup", "PlanChecklist", "PermissionPrompt", "SessionList",
   "CodeBlock", "DiffReview", "ContextTray", "ContextMeter", "InlineSuggestion", "SelectionToolbar", "TokenUsage",
   "WorkflowGraph", "InsightCarousel", "ParameterPanel", "DecisionCard", "AgentLiveView",
+  "Blueprint", "Question", "ReviewFinding",
 ];
