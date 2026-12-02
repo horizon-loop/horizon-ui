@@ -131,14 +131,14 @@ The tables below, the automatic flags and the renderers' substitute and gap list
 
 <!-- a2ui-parity:generated:begin (scripts/a2ui-parity.py rewrites this part) -->
 
-Generated 2026-12-02T14:52 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
+Generated 2026-12-02T16:28 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
 
 ## Runs
 
 | Runtime | Status | Shots | Run at | Log |
 |---|---|---|---|---|
 | Web (React) | ok | 16/16 | 2026-12-02T14:49 | `logs/web.log` |
-| GPUI (Rust, macOS) | ok | 16/16 | 2026-12-02T14:50 | `logs/gpui.log` |
+| GPUI (Rust, macOS) | ok | 16/16 | 2026-12-02T16:28 | `logs/gpui.log` |
 | SwiftUI macOS | ok | 16/16 | 2026-12-02T14:51 | `logs/macos.log` |
 | SwiftUI iOS | ok | 16/16 | 2026-12-02T14:52 | `logs/ios.log` |
 | Compose Android | ok | 16/16 | 2026-12-02T14:52 | `logs/android.log` |
@@ -166,8 +166,8 @@ Components: `Button`, `Card`, `CheckBox`, `ChoicePicker`, `Column`, `DateTimeInp
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 6.1% | drift | 899 → 827 | [sheet](sheets/basic-catalog-all-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 5.0% | drift | 898 → 826 | [sheet](sheets/basic-catalog-all-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 6.2% | drift | 899 → 831 | [sheet](sheets/basic-catalog-all-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 5.0% | drift | 898 → 830 | [sheet](sheets/basic-catalog-all-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 4.5% | close | 899 → 891 | [sheet](sheets/basic-catalog-all-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 4.2% | close | 898 → 891 | [sheet](sheets/basic-catalog-all-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 5.2% | drift | 1107 → 1101 | [sheet](sheets/basic-catalog-all-light.ios-vs-android.png) |
@@ -181,8 +181,8 @@ Components: `Blueprint`, `Column`, `Text`
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 6.0% | drift | 605 → 603 | [sheet](sheets/blueprint-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 8.0% | drift | 605 → 603 | [sheet](sheets/blueprint-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 2.3% | close | 605 → 605 | [sheet](sheets/blueprint-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 2.6% | close | 605 → 605 | [sheet](sheets/blueprint-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 2.1% | close | 605 → 604 | [sheet](sheets/blueprint-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 2.7% | close | 605 → 604 | [sheet](sheets/blueprint-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 2.8% | close | 681 → 680 | [sheet](sheets/blueprint-light.ios-vs-android.png) |
@@ -211,8 +211,8 @@ Components: `Column`, `Question`, `Text`
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 6.2% | drift | 715 → 713 | [sheet](sheets/question-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 8.2% | drift | 715 → 713 | [sheet](sheets/question-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 3.2% | close | 715 → 715 | [sheet](sheets/question-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 3.1% | close | 715 → 715 | [sheet](sheets/question-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 3.0% | close | 715 → 714 | [sheet](sheets/question-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 3.2% | close | 715 → 714 | [sheet](sheets/question-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 5.9% | drift | 897 → 897 | [sheet](sheets/question-light.ios-vs-android.png) |
@@ -226,8 +226,8 @@ Components: `Column`, `ReviewFinding`, `Text`
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 5.8% | drift | 1019 → 1018 | [sheet](sheets/review-finding-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 7.3% | drift | 1019 → 1018 | [sheet](sheets/review-finding-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 3.3% | close | 1019 → 1020 | [sheet](sheets/review-finding-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 3.3% | close | 1019 → 1020 | [sheet](sheets/review-finding-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 2.5% | close | 1019 → 1019 | [sheet](sheets/review-finding-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 2.8% | close | 1019 → 1019 | [sheet](sheets/review-finding-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 9.5% | drift | 1093 → 1102 | [sheet](sheets/review-finding-light.ios-vs-android.png) |

@@ -39,7 +39,7 @@ export function AgentAnswer() {
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.2.2"),
+.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.3.0"),
 .product(name: "HorizonA2UI", package: "horizon-native")
 ```
 
@@ -60,7 +60,7 @@ its build-tool plugin asks for consent once in Xcode, and command-line `xcodebui
 
 ```kotlin
 dependencies {
-    implementation("com.horizonloop:horizon-compose-a2ui:0.2.2")
+    implementation("com.horizonloop:horizon-compose-a2ui:0.3.0")
 }
 ```
 
@@ -80,7 +80,7 @@ Android only (minSdk 26); the androidx renderer speaks A2UI v0.9.1 and `A2uiV10`
 
 ```toml
 [dependencies]
-horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", branch = "main" }
+horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.3.0" }
 ```
 
 ```rust

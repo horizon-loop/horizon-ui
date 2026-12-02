@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.3.0 — 2026-12-02
+
+`@horizonloop/ui` 0.3.0 and the first release of `@horizonloop/a2ui` (0.3.0, same number). The native libraries
+release together: horizon-native 0.3.0 and horizon-gpui v0.3.0.
+
+### Added
+
+- `@horizonloop/a2ui`: HorizonUI as an A2UI 1.0 catalog (67 components, `@horizonloop/a2ui/catalog.json`) rendered
+  with `@a2ui/react`, and the OpenUI adapter (`@horizonloop/a2ui/openui`).
+- Blueprint, Question and ReviewFinding.
+- Icons Broadcast, Reply and CornerDownRight.
+- The site's `/a2ui/` page: playground, fixtures and install guides for web, SwiftUI, Compose and GPUI.
+
+### Changed
+
+- DecisionCard is drawn as Question's rows. `className` now lands on an outer box rather than the card itself.
+- Dependencies: `@a2ui/react` / `@a2ui/web_core` 0.17, `@a2ui/agent` 0.3.
+- Install lines and snippets point at horizon-native 0.3.0 and horizon-gpui v0.3.0.
+
+### Fixed
+
+- Cross-platform parity fixes against the native libraries.

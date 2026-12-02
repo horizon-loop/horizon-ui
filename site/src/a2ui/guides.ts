@@ -1,5 +1,5 @@
 import type { Language } from "@horizonloop/ui";
-import { NATIVE_VERSION } from "../shared/snippets";
+import { GPUI_VERSION, NATIVE_VERSION } from "../shared/snippets";
 
 /** The catalog's id and published address. */
 export const CATALOG_URL = "https://horizonui.dev/a2ui/v1/catalog.json";
@@ -76,8 +76,7 @@ HzTheme {
     install: {
       file: "Cargo.toml", language: "plain",
       code: `[dependencies]
-# From the repository's main branch until the next tag
-horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", branch = "main" }`,
+horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v${GPUI_VERSION}" }`,
     },
     use: {
       file: "answer.rs", language: "rust",
