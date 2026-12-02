@@ -21,7 +21,7 @@ light surfaces costs few pixels (the broken GPUI diff-review heading of the firs
 have scored 4.9% had only the cards moved). The dark scores are the stricter ones, and the script now also flags any
 shot more than 25% taller or 20% shorter than its reference.
 
-## Fixed after the first round
+## Fixed after the first review
 
 | Finding | Fix | Effect |
 |---|---|---|
@@ -32,6 +32,7 @@ shot more than 25% taller or 20% shorter than its reference.
 | Android settings-form: "Add reviewer" wrapped under the chips (8.3–8.6%) | Our view, not the kit: a single-line `BasicTextField` in the `FlowRow` took the line's whole width. `HorizonInputs.kt` TagInput field: `widthIn(min = 120.dp).width(IntrinsicSize.Max)`, as wide as its placeholder or draft like the iOS field | 5.7% / 4.6% |
 | macOS: HzTokenUsage had no "Budget $2.00 · 32%" row | `HzTokenUsage` draws the web ProgressBar's row (label sm muted, percent sm subtle tabular, 6 above the bar); `budgetCaption(cost:budget:currency:)` tested in `DesktopDashboardTests` | run-summary macOS 5.3/5.4% → 4.8/4.9% |
 | iOS: Markdown emphasis not slanted | Not fixed, by decision: HorizonMobile bundles Geist Regular/Medium/SemiBold/Bold and Geist Mono, with no italic face, and the phone kit does not synthesise one. Gap: iOS draws `*emphasis*` upright; Android's text stack slants it synthetically | — |
+| diff-review iOS vs Android, 26.5% / 27.6%: text set wider on iOS | Measured, not the tokens: plain Geist body text is the same on both (cap height 22px at 2x; "Totals move out of" 266px against 265px), and `tokens/generate.py --check` passes, so HorizonMobile and Horizon Mobile Compose share one type scale. The difference was our iOS A2UI layer. `AttributedString(markdown:)` left `**strong**` to SwiftUI's bold, which picks Geist Bold (700, about 4% wider: "invoice" 109px against 104px), and set `` `code` `` in mono at the body size (16). Compose (`A2uiMarkdown.kt`) and the web use SemiBold (600) and the code size (13). New `A2UIMarkdownBlock.inline(_:style:)` (`MobileBasicViews.swift`, used by every phone Text, Markdown, alert, table and caption) sets strong runs to the style's family at 600 or heavier and code runs to `HzTokens.Typography.code`; tested in `HorizonA2UITests`. The footer still stacked because the iOS button bar wanted 12pt spare either side of the widest label while the Compose `ButtonBar` only needs the label, padding included, to fit its column. iOS `MobileEqualBar` now uses the Compose rule (`MobileHorizonLayout.swift`) | 26.5/27.6% → 9.4/8.6%; heading on one line, summary four lines, footer side by side, as on Android |
 
 ## Rerun
 
@@ -49,11 +50,10 @@ the record.
 
 ## The five worst differences now
 
-1. **diff-review, iOS vs Android, 26.5% / 27.6%.** Text sets wider on iOS than under Robolectric on Android: the
-   heading takes two lines on iOS and one on Android, the summary five lines against four, and the footer Row (Discard
-   change, Apply accepted) no longer fits on iOS, so the Row-of-buttons rule stacks it as a full-width primary over a
-   ghost button. Everything below the first extra line is offset. [INFERENCE: the width difference is the text
-   engines (CoreText against Robolectric's native Skia), the same Geist files on both.]
+1. **diff-review, iOS vs Android, 9.4% / 8.6%.** The structure now matches line for line and the whole surface is
+   within 9px (4.5pt, 2365px against 2356px at 2x). What is left is mostly in the two code hunks: the Geist Mono rows
+   drift a few pixels apart over 24 rows, the long lines truncate one glyph apart, and the glyphs rasterise
+   differently. [INFERENCE: CoreText against Robolectric's Skia for the same font and the same 13/20 code token.]
 2. **run-summary, iOS vs Android, 9.0% / 8.6%.** The TokenUsage header differs: iOS sets the sparkline above the
    cost line and the block comes out about 13pt taller, which offsets the bar, the totals and the footer; the
    PlanChecklist marks are a thin check-circle glyph on iOS against a solid 2dp ring on Android, and the subtitle wraps
@@ -131,17 +131,17 @@ The tables below, the automatic flags and the renderers' substitute and gap list
 
 <!-- a2ui-parity:generated:begin (scripts/a2ui-parity.py rewrites this part) -->
 
-Generated 2026-12-02T10:26 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
+Generated 2026-12-02T10:35 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
 
 ## Runs
 
 | Runtime | Status | Shots | Run at | Log |
 |---|---|---|---|---|
-| Web (React) | ok | 10/10 | 2026-12-02T10:24 | `logs/web.log` |
-| GPUI (Rust, macOS) | ok | 10/10 | 2026-12-02T10:24 | `logs/gpui.log` |
-| SwiftUI macOS | ok | 10/10 | 2026-12-02T10:24 | `logs/macos.log` |
-| SwiftUI iOS | ok | 10/10 | 2026-12-02T10:25 | `logs/ios.log` |
-| Compose Android | ok | 10/10 | 2026-12-02T10:25 | `logs/android.log` |
+| Web (React) | ok | 10/10 | 2026-12-02T10:33 | `logs/web.log` |
+| GPUI (Rust, macOS) | ok | 10/10 | 2026-12-02T10:34 | `logs/gpui.log` |
+| SwiftUI macOS | ok | 10/10 | 2026-12-02T10:35 | `logs/macos.log` |
+| SwiftUI iOS | ok | 10/10 | 2026-12-02T10:35 | `logs/ios.log` |
+| Compose Android | ok | 10/10 | 2026-12-02T10:35 | `logs/android.log` |
 
 Score: share of pixels whose largest channel differs by more than 24/255 after trimming both shots to their content and padding to the taller one (see the script's header). close <= 5% (anti-aliasing, text metrics), drift <= 12%, differs > 12%. Heights are CSS px of content incl. the 24px bottom padding.
 
@@ -170,8 +170,8 @@ Components: `Button`, `Card`, `CheckBox`, `ChoicePicker`, `Column`, `DateTimeInp
 | GPUI (Rust, macOS) | Web (React) | dark | 5.0% | drift | 898 → 826 | [sheet](sheets/basic-catalog-all-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 4.5% | close | 899 → 891 | [sheet](sheets/basic-catalog-all-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 4.2% | close | 898 → 891 | [sheet](sheets/basic-catalog-all-dark.web-vs-macos.png) |
-| Compose Android | SwiftUI iOS | light | 5.3% | drift | 1107 → 1101 | [sheet](sheets/basic-catalog-all-light.ios-vs-android.png) |
-| Compose Android | SwiftUI iOS | dark | 5.1% | drift | 1107 → 1101 | [sheet](sheets/basic-catalog-all-dark.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | light | 5.2% | drift | 1107 → 1101 | [sheet](sheets/basic-catalog-all-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 4.9% | close | 1107 → 1101 | [sheet](sheets/basic-catalog-all-dark.ios-vs-android.png) |
 
 Phone against the web (not scored): [light](sheets/basic-catalog-all-light.phone-vs-web.png), [dark](sheets/basic-catalog-all-dark.phone-vs-web.png).
 
@@ -185,8 +185,8 @@ Components: `Badge`, `Button`, `Column`, `DiffReview`, `Markdown`, `Row`, `Text`
 | GPUI (Rust, macOS) | Web (React) | dark | 4.0% | close | 622 → 622 | [sheet](sheets/diff-review-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 3.1% | close | 624 → 622 | [sheet](sheets/diff-review-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 3.3% | close | 622 → 622 | [sheet](sheets/diff-review-dark.web-vs-macos.png) |
-| Compose Android | SwiftUI iOS | light | 26.5% | differs | 1277 → 1178 | [sheet](sheets/diff-review-light.ios-vs-android.png) |
-| Compose Android | SwiftUI iOS | dark | 27.6% | differs | 1277 → 1178 | [sheet](sheets/diff-review-dark.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | light | 9.4% | drift | 1182 → 1178 | [sheet](sheets/diff-review-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 8.6% | drift | 1182 → 1178 | [sheet](sheets/diff-review-dark.ios-vs-android.png) |
 
 Phone against the web (not scored): [light](sheets/diff-review-light.phone-vs-web.png), [dark](sheets/diff-review-dark.phone-vs-web.png).
 
