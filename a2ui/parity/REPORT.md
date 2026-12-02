@@ -131,17 +131,17 @@ The tables below, the automatic flags and the renderers' substitute and gap list
 
 <!-- a2ui-parity:generated:begin (scripts/a2ui-parity.py rewrites this part) -->
 
-Generated 2026-12-02T10:35 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
+Generated 2026-12-02T14:52 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
 
 ## Runs
 
 | Runtime | Status | Shots | Run at | Log |
 |---|---|---|---|---|
-| Web (React) | ok | 10/10 | 2026-12-02T10:33 | `logs/web.log` |
-| GPUI (Rust, macOS) | ok | 10/10 | 2026-12-02T10:34 | `logs/gpui.log` |
-| SwiftUI macOS | ok | 10/10 | 2026-12-02T10:35 | `logs/macos.log` |
-| SwiftUI iOS | ok | 10/10 | 2026-12-02T10:35 | `logs/ios.log` |
-| Compose Android | ok | 10/10 | 2026-12-02T10:35 | `logs/android.log` |
+| Web (React) | ok | 16/16 | 2026-12-02T14:49 | `logs/web.log` |
+| GPUI (Rust, macOS) | ok | 16/16 | 2026-12-02T14:50 | `logs/gpui.log` |
+| SwiftUI macOS | ok | 16/16 | 2026-12-02T14:51 | `logs/macos.log` |
+| SwiftUI iOS | ok | 16/16 | 2026-12-02T14:52 | `logs/ios.log` |
+| Compose Android | ok | 16/16 | 2026-12-02T14:52 | `logs/android.log` |
 
 Score: share of pixels whose largest channel differs by more than 24/255 after trimming both shots to their content and padding to the taller one (see the script's header). close <= 5% (anti-aliasing, text metrics), drift <= 12%, differs > 12%. Heights are CSS px of content incl. the 24px bottom padding.
 
@@ -175,6 +175,21 @@ Components: `Button`, `Card`, `CheckBox`, `ChoicePicker`, `Column`, `DateTimeInp
 
 Phone against the web (not scored): [light](sheets/basic-catalog-all-light.phone-vs-web.png), [dark](sheets/basic-catalog-all-dark.phone-vs-web.png).
 
+## blueprint
+
+Components: `Blueprint`, `Column`, `Text`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 6.0% | drift | 605 → 603 | [sheet](sheets/blueprint-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 8.0% | drift | 605 → 603 | [sheet](sheets/blueprint-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 2.1% | close | 605 → 604 | [sheet](sheets/blueprint-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 2.7% | close | 605 → 604 | [sheet](sheets/blueprint-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 2.8% | close | 681 → 680 | [sheet](sheets/blueprint-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 4.5% | close | 681 → 680 | [sheet](sheets/blueprint-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/blueprint-light.phone-vs-web.png), [dark](sheets/blueprint-dark.phone-vs-web.png).
+
 ## diff-review
 
 Components: `Badge`, `Button`, `Column`, `DiffReview`, `Markdown`, `Row`, `Text`
@@ -189,6 +204,36 @@ Components: `Badge`, `Button`, `Column`, `DiffReview`, `Markdown`, `Row`, `Text`
 | Compose Android | SwiftUI iOS | dark | 8.6% | drift | 1182 → 1178 | [sheet](sheets/diff-review-dark.ios-vs-android.png) |
 
 Phone against the web (not scored): [light](sheets/diff-review-light.phone-vs-web.png), [dark](sheets/diff-review-dark.phone-vs-web.png).
+
+## question
+
+Components: `Column`, `Question`, `Text`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 6.2% | drift | 715 → 713 | [sheet](sheets/question-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 8.2% | drift | 715 → 713 | [sheet](sheets/question-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 3.0% | close | 715 → 714 | [sheet](sheets/question-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 3.2% | close | 715 → 714 | [sheet](sheets/question-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 5.9% | drift | 897 → 897 | [sheet](sheets/question-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 6.9% | drift | 897 → 897 | [sheet](sheets/question-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/question-light.phone-vs-web.png), [dark](sheets/question-dark.phone-vs-web.png).
+
+## review-finding
+
+Components: `Column`, `ReviewFinding`, `Text`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 5.8% | drift | 1019 → 1018 | [sheet](sheets/review-finding-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 7.3% | drift | 1019 → 1018 | [sheet](sheets/review-finding-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 2.5% | close | 1019 → 1019 | [sheet](sheets/review-finding-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 2.8% | close | 1019 → 1019 | [sheet](sheets/review-finding-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 9.5% | drift | 1093 → 1102 | [sheet](sheets/review-finding-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 10.2% | drift | 1093 → 1102 | [sheet](sheets/review-finding-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/review-finding-light.phone-vs-web.png), [dark](sheets/review-finding-dark.phone-vs-web.png).
 
 ## run-summary
 
@@ -245,7 +290,6 @@ From the renderers' own lists (`DesktopViews`/`MobileViews` `basicSubstitutes` +
 | `Column` |  | the shared Column layout on the gap scale (web steps of 4pt) | the shared Column layout on the gap scale (steps of 4dp) |
 | `DataGrid` |  | HzListGroup of HzRows (first column as title, the rest as the subtitle, a right-aligned column trailing), sort chips, check boxes for selection (no columns on a phone) | HzListGroup of HzRows (first column as title, the rest as the subtitle, a right-aligned column trailing), sort chips, check boxes for selection (no columns on a phone) |
 | `DateTimeInput` | a SwiftUI DatePicker (field style) in HzFormField (no HorizonDesktop date picker) | a raised value pill in a Horizon row opening an hzSheet with the graphical DatePicker | a raised value pill in a row opening a Horizon sheet with the platform DatePicker / TimePicker |
-| `DecisionCard` | HzCard with radio option cards, HzBadges and an HzButton Confirm | HzListGroup rows with a check on the choice, Recommended / effort tags, Confirm full-width primary | HzListGroup rows with a check on the choice, Recommended / effort tags, Confirm full-width primary |
 | `DeltaPill` |  | the value in mono and the change as a tinted HzTag | the value in mono and the change as a tinted HzTag |
 | `DiffReview` |  | the review screen's file cards: file header row, HzDiffHunk + numbered HzDiffLines, Accept / Reject bars; unified view only | the review screen's file cards: file header row, HzDiffHunk + numbered HzDiffLines, Accept / Reject bars; unified view only |
 | `EmptyState` | a centred icon tile, title, description and actions | the large lead tile, title and description centred, actions below | the large lead tile, title and description centred, actions below |
