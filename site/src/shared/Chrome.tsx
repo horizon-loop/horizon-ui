@@ -3,8 +3,11 @@ import { HorizonProvider, SegmentedControl, Toaster } from "@horizonloop/ui";
 import type { Theme } from "@horizonloop/ui";
 import { Mark } from "./Mark";
 import { useSiteTheme } from "./theme";
+import { startTelemetry } from "./telemetry";
 // The published package version; Vite keeps only this field of package.json in the bundle.
 import { version as VERSION } from "../../../package.json";
+
+startTelemetry();   // once per page load: every page renders SiteChrome
 
 const REPO = "https://github.com/horizon-loop/horizon-ui";
 /** HorizonLoop builds HorizonUI; the header and footer point at its page for it. */

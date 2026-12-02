@@ -32,6 +32,8 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       - run: npm run site:build
+        env:
+          VITE_POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}   # unset: the site ships without analytics
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist
