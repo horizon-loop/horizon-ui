@@ -1,0 +1,51 @@
+/* Renders every A2UI fixture (a2ui/fixtures/*.json) with @horizonloop/a2ui in Chromium, light and dark, from a production
+ * build, and saves screenshots/a2ui/<fixture>-<theme>.png. Fails on any console error or warning, or a page error. Needs
+ * dist/horizon-ui.css (npm run css). Usage: npm run a2ui:fixtures [-- <fixture> ...] */
+import { chromium } from "playwright";
+import { build, preview } from "vite";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+if (!existsSync("dist/horizon-ui.css")) {
+  console.error("✗ dist/horizon-ui.css is missing: run npm run css first");
+  process.exit(1);
+}
+const only = process.argv.slice(2);
+const configFile = "packages/a2ui/preview/vite.config.ts";
+const outDir = mkdtempSync(join(tmpdir(), "hz-a2ui-preview-"));
+await build({ configFile, logLevel: "error", build: { outDir, emptyOutDir: true } });
+const server = await preview({ configFile, logLevel: "error", build: { outDir }, preview: { port: 4189, strictPort: true } });
+let browser;
+const problems = [];
+try {
+  const base = server.resolvedUrls.local[0];
+  browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 808, height: 900 }, deviceScaleFactor: 2 });
+  page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && problems.push(`console ${m.type()}: ${m.text()}`));
+  page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
+  await page.goto(base);
+  const all = JSON.parse(await page.locator("#fixture-ids").textContent());
+  const unknown = only.filter((f) => !all.includes(f));
+  if (unknown.length) throw new Error(`unknown fixture(s): ${unknown.join(", ")} (known: ${all.join(", ")})`);
+  mkdirSync("screenshots/a2ui", { recursive: true });
+  for (const name of only.length ? only : all) {
+    for (const theme of ["light", "dark"]) {
+      const before = problems.length;
+      await page.goto(`${base}?fixture=${name}&theme=${theme}`);
+      await page.waitForSelector('#root[data-ready="true"]');
+      await page.waitForTimeout(700); // entry animations
+      const path = `screenshots/a2ui/${name}-${theme}.png`;
+      await page.screenshot({ path, fullPage: true });
+      console.log(`${problems.length > before ? "✗" : "✓"} ${path}`);
+    }
+  }
+  if (problems.length) throw new Error(`${problems.length} problem(s):\n${problems.join("\n")}`);
+} catch (e) {
+  console.error(`✗ ${e.message}`);
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  await server.close();
+  rmSync(outDir, { recursive: true, force: true });
+}

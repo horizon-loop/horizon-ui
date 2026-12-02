@@ -1,0 +1,62 @@
+{
+  "name": "@horizonloop/a2ui",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "HorizonUI for generative UI: the HorizonUI A2UI 1.0 catalog rendered with @a2ui/react, and an OpenUI component library.",
+  "homepage": "https://horizonui.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/horizon-loop/horizon-ui.git",
+    "directory": "packages/a2ui"
+  },
+  "bugs": "https://github.com/horizon-loop/horizon-ui/issues",
+  "license": "Apache-2.0",
+  "author": "HorizonLoop SRL",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./openui": {
+      "types": "./dist/types/openui.d.ts",
+      "import": "./dist/openui.js"
+    },
+    "./catalog.json": "./dist/catalog.json"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "@horizonloop/ui": "^0.2.1",
+    "@openuidev/react-lang": "^1.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@openuidev/react-lang": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@a2ui/react": "^0.17.0",
+    "@a2ui/web_core": "^0.17.0",
+    "lucide-react": "^1.49.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@a2ui/agent": "0.3.0",
+    "@horizonloop/ui": "file:../..",
+    "@openuidev/react-lang": "1.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
+}

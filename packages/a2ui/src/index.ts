@@ -1,0 +1,8 @@
+export {
+  HORIZON_CATALOG_ID, HorizonA2UISurface, createHorizonProcessor, horizonBasicCatalog, horizonCatalog, useA2uiSurfaces,
+} from "./a2ui";
+export type { HorizonA2UISurfaceProps } from "./a2ui";
+export { views } from "./views";
+export type { View, ViewProps, Views } from "./views";
+export { COMPONENT_META, FAMILIES, catalogDocument } from "./catalog.gen";
+export type * from "./catalog.gen";

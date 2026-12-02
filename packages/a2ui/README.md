@@ -1,0 +1,52 @@
+# @horizonloop/a2ui
+
+HorizonUI for generative UI. An agent that speaks [A2UI](https://a2ui.org) 1.0 draws its answer with HorizonUI components: the HorizonUI catalog (`https://horizonui.dev/a2ui/v1/catalog.json`) and the A2UI basic catalog, both rendered with HorizonUI through the official `@a2ui/react` renderer. The same components are also an [OpenUI](https://www.openui.com) library.
+
+## Install
+
+```sh
+npm install @horizonloop/a2ui @horizonloop/ui
+```
+
+React and React DOM 19 are peer dependencies. For OpenUI, also install `@openuidev/react-lang`.
+
+## A2UI
+
+```tsx
+import "@horizonloop/ui/styles.css";
+import { HorizonA2UISurface, createHorizonProcessor, useA2uiSurfaces } from "@horizonloop/a2ui";
+
+// Once per conversation: the processor holds the surfaces the agent creates. User actions come back to you for the agent.
+const processor = createHorizonProcessor((action) => sendToAgent(action));
+
+// For every A2UI message (or batch) the agent sends:
+processor.processMessages(messages);
+
+export function AgentAnswer() {
+  const surfaces = useA2uiSurfaces(processor);
+  return surfaces.map((surface) => <HorizonA2UISurface key={surface.id} surface={surface} theme="dark" density="compact" />);
+}
+```
+
+Data binding, actions, functions and validation checks are the A2UI renderer's. Inputs write the user's value to their bound data path; actions on list items (a diff hunk, a tree node, a grid row) carry the item in `metadata.extensions.horizonui`.
+
+Give the agent the catalog: it ships as `@horizonloop/a2ui/catalog.json`, and `horizonCatalog` is the same catalog as an `@a2ui/web_core` `Catalog`.
+
+## OpenUI
+
+```tsx
+import { Renderer } from "@openuidev/react-lang";
+import { horizonOpenUILibrary } from "@horizonloop/a2ui/openui";
+
+const systemPrompt = horizonOpenUILibrary.prompt();
+
+export function AgentAnswer({ response, streaming }: { response: string; streaming: boolean }) {
+  return <Renderer response={response} library={horizonOpenUILibrary} isStreaming={streaming} onAction={(e) => sendToAgent(e)} />;
+}
+```
+
+Programs start with `root = Column([...])`. Two-way props are reactive, so a `$variable` bound to an input follows what the user types.
+
+## Licence
+
+Apache-2.0, HorizonLoop SRL.

@@ -110,3 +110,19 @@ Full licence texts are in the `licenses/` folder next to this file, one per pack
 `react`, `react-dom`, `react/jsx-runtime` are external peer dependencies. `lucide-react`, `clsx` and `tailwind-merge` are external dependencies listed above in their own sections.
 
 This list reflects the Radix packages in use as of Task 6. When a later task uses more Radix primitives, add the packages it pulls in (for example react-remove-scroll, aria-hidden, tslib) from `npm ls --all radix-ui`.
+
+## A2UI specification (vendored schemas)
+
+- Files: `a2ui/spec/v1_0/catalog_definition.json`, `common_types.json`, `agent_to_renderer.json`, `basic_catalog.json` (the A2UI 1.0 catalog meta-schema, common types, agent-to-renderer message schema and basic catalog, copied verbatim from `@a2ui/web_core` 0.16.1 and unchanged in 0.17.0, identical to https://a2ui.org/specification/v1_0/). `a2ui/catalog.json` includes the basic catalog's component and function definitions.
+- Licence: Apache-2.0
+- Copyright: Copyright 2024 Google LLC
+- Licence text: `a2ui/spec/LICENSE`, from https://github.com/a2ui-project/a2ui
+
+## @horizonloop/a2ui (packages/a2ui)
+
+Runtime dependencies, installed with the package and not bundled into its `dist`:
+
+- `@a2ui/react`, `@a2ui/web_core` 0.17.0 (Apache-2.0, Copyright 2024 Google LLC)
+- `zod` 3.25.76 (MIT, Copyright (c) 2025 Colin McDonnell)
+- `lucide-react` (see Lucide above)
+- `@openuidev/react-lang` 1.2.0 (MIT, Copyright (c) 2011-2024 Thesys Inc.), an optional peer dependency used by `@horizonloop/a2ui/openui`
