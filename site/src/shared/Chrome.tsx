@@ -7,6 +7,8 @@ import { useSiteTheme } from "./theme";
 import { version as VERSION } from "../../../package.json";
 
 const REPO = "https://github.com/horizon-loop/horizon-ui";
+/** HorizonLoop builds HorizonUI; the header and footer point at its page for it. */
+const HORIZONLOOP = "https://horizonloop.com/products/horizonui/";
 
 /** Every place the site links to, in one table. Paths are relative to the site root, `#…` are anchors on the home page,
  * the rest are absolute. The docs app routes with hashes (docs/#/components/toolbar), so its deep links work on any static host. */
@@ -63,6 +65,8 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
   return (
     <HorizonProvider theme={theme} className={`site pg-${page}`}>
       <nav className="nav">
+        <a className="hl-crumb" href={HORIZONLOOP} aria-label="Built by HorizonLoop"><span className="hl-logo" /></a>
+        <span className="hl-crumb-sep" aria-hidden="true">/</span>
         <a className="brand" href={page === "home" ? "./" : "../"}><Mark size={docs ? 26 : 28} />HorizonUI{docs && <em>Docs</em>}</a>
         {search}
         <div className="navlinks">
@@ -84,7 +88,8 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
       {children(theme)}
       <footer className="foot">
         <b>HorizonUI</b>
-        <span>Apache-2.0 · Horizon Loop · React 19, Tailwind 4, Radix</span>
+        <a className="endorse" href={HORIZONLOOP}>a <span className="hl-logo" role="img" aria-label="HorizonLoop" /> project</a>
+        <span>Apache-2.0 · React 19, Tailwind 4, Radix</span>
         <span className="footlinks">
           {FOOTER.map((l) => <a key={l.label} href={siteHref(page, l.to)}>{l.label}</a>)}
         </span>
