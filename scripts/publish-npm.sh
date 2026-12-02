@@ -42,6 +42,9 @@ fi
 say "Installing exactly the locked dependencies"
 npm ci --ignore-scripts
 
+say "Checking known vulnerabilities"
+node scripts/audit.mjs
+
 say "@horizonloop/ui $version"
 if published @horizonloop/ui; then
   echo "already on npm, skipped"
