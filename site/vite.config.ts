@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildDocsData, llmsTxt } from "../scripts/docs-data";
 import type { DocsData } from "../scripts/docs-data";
@@ -38,13 +39,32 @@ function docsData(): Plugin {
   };
 }
 
-/** The public website: a home page, the docs app and a kitchen sink of every component. Static, relative URLs, so it works
- * from any sub-path (GitHub Pages serves it under /horizon-ui/). Components come from src/ through the same alias the
- * playground uses. */
+const CATALOG = resolve(__dirname, "../a2ui/catalog.json");
+const CATALOG_PATH = "a2ui/v1/catalog.json";
+
+/** The HorizonUI A2UI catalog (a2ui/catalog.json), published at its id, https://horizonui.dev/a2ui/v1/catalog.json. */
+function a2uiCatalog(): Plugin {
+  return {
+    name: "hz-a2ui-catalog",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: CATALOG_PATH, source: readFileSync(CATALOG, "utf8") });
+    },
+    configureServer(server) {
+      server.middlewares.use(`/${CATALOG_PATH}`, (_req, res) => {
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.end(readFileSync(CATALOG, "utf8"));
+      });
+    },
+  };
+}
+
+/** The public website: a home page, the docs app, a kitchen sink of every component and the A2UI page. Static, relative
+ * URLs, so it works from any sub-path (GitHub Pages serves it under /horizon-ui/). Components come from src/ through the
+ * same alias the playground uses. */
 export default defineConfig({
   root: resolve(__dirname),
   base: "./",
-  plugins: [react(), docsData()],
+  plugins: [react(), docsData(), a2uiCatalog()],
   resolve: { alias: { "@horizonloop/ui": resolve(__dirname, "../src/index.ts") } },
   server: { port: 5190, fs: { allow: [resolve(__dirname, "..")] } },
   preview: { port: 4190 },
@@ -58,6 +78,7 @@ export default defineConfig({
         docs: resolve(__dirname, "docs/index.html"),
         docsframe: resolve(__dirname, "docs/frame.html"),
         kitchensink: resolve(__dirname, "kitchensink/index.html"),
+        a2ui: resolve(__dirname, "a2ui/index.html"),
       },
     },
   },

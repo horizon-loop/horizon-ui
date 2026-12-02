@@ -16,6 +16,8 @@ export const SITE_LINKS = {
   docs: "docs/",
   components: "docs/#/components",
   kitchensink: "kitchensink/",
+  a2ui: "a2ui/",
+  catalog: "a2ui/v1/catalog.json",
   showcase: "#showcase",
   runtimes: "#runtimes",
   github: REPO,
@@ -29,11 +31,12 @@ export type SiteLink = keyof typeof SITE_LINKS;
 export { VERSION };
 /** The release line shown in the header and the hero, e.g. "v0.2": web and native ship their patches separately. */
 export const RELEASE_LINE = `v${VERSION.split(".").slice(0, 2).join(".")}`;
-export type Page = "home" | "kitchensink" | "docs";
+export type Page = "home" | "kitchensink" | "docs" | "a2ui";
 
 const NAV: { label: string; to: SiteLink }[] = [
   { label: "Docs", to: "docs" },
   { label: "Components", to: "components" },
+  { label: "A2UI", to: "a2ui" },
   { label: "Showcase", to: "showcase" },
   { label: "Platforms", to: "runtimes" },
   { label: "GitHub", to: "github" },
@@ -41,6 +44,7 @@ const NAV: { label: string; to: SiteLink }[] = [
 const FOOTER: { label: string; to: SiteLink }[] = [
   { label: "Docs", to: "docs" },
   { label: "Kitchen sink", to: "kitchensink" },
+  { label: "A2UI", to: "a2ui" },
   { label: "Changelog", to: "changelog" },
   { label: "horizon-gpui", to: "gpui" },
   { label: "horizon-native", to: "mobile" },
@@ -48,7 +52,7 @@ const FOOTER: { label: string; to: SiteLink }[] = [
 ];
 
 /** Resolves a SITE_LINKS entry (plus an optional anchor) for a page. Links stay relative, so the site works from /,
- * /kitchensink/ and /docs/ on any host or sub-path (GitHub Pages). */
+ * /kitchensink/, /docs/ and /a2ui/ on any host or sub-path (GitHub Pages). */
 export function siteHref(page: Page, to: SiteLink, hash = ""): string {
   const target = SITE_LINKS[to] + hash;
   if (/^https?:/.test(target)) return target;
@@ -71,7 +75,7 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
         {search}
         <div className="navlinks">
           {NAV.filter((l) => !(docs && l.to === "docs")).map((l) => (
-            <a key={l.label} className="navlink" href={siteHref(page, l.to)}>{l.label}</a>
+            <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={page === l.to ? "page" : undefined}>{l.label}</a>
           ))}
         </div>
         <div className="navend">
