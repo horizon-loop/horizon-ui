@@ -6,7 +6,7 @@ import { CCDS, GPU_LIMIT, MEM_CELLS, MEM_CRASH, MEM_FIRMWARE, VRAM_CELLS, VRAM_R
 
 /* titan's three big panels (a GPU, the CPU threads, the memory map), rebuilt from its overview on HorizonUI: Card,
  * Badge, StatusDot and Sparkline, plus titan's own Dial, CoreGrid and MemoryMap, styled with HorizonUI tokens.
- * They run on a simulated machine (./sim) that steps every 500 ms. */
+ * They run on a simulated machine (./sim) that steps every second. */
 
 const ARC = 2 * Math.PI * 47.5 * 0.75; // a 270° dial
 
@@ -130,7 +130,7 @@ export function TitanCpu() {
         </div>
         <div className="host-trend">
           <Sparkline data={c.hist} width="100%" height={44} tone="info" animate={false} aria-hidden />
-          <span className="host-trend-label">all threads · last 30 s</span>
+          <span className="host-trend-label">all threads · last minute</span>
         </div>
       </div>
     </Card>

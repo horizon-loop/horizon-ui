@@ -393,7 +393,7 @@ function BuiltWith() {
     <section className="sect wrap" id="built">
       <div className="head2">
         <div><p className="eyebrow">Case study</p><h2 className="display h2">titan: <span className="dim">a home AI server, watched live.</span></h2></div>
-        <p className="sub">titan is a home server with two RTX 3090s serving a local model. Its console is built on HorizonUI, and these are three of its panels running for real: GPU, memory and CPU, fed by a simulated machine that changes every half second.</p>
+        <p className="sub">titan is a home server with two RTX 3090s serving a local model. Its console is built on HorizonUI, and these are three of its panels running for real: GPU, memory and CPU, fed by a simulated machine that changes every second.</p>
       </div>
       <div className="tlive">
         <TitanGpu />

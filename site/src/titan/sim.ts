@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-/* A believable titan, simulated: two RTX 3090s serving a model and a 16-core Ryzen host, stepped every 500 ms by
+/* A believable titan, simulated: two RTX 3090s serving a model and a 16-core Ryzen host, stepped every second by
  * bounded random walks. Numbers drift, never jump, so the gauges and bars move like a busy machine does. */
 
-const HISTORY = 60; // 30 s of 500 ms samples
+const HISTORY = 60; // a minute of one-second samples
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const walk = (v: number, step: number, lo: number, hi: number, pull?: number) =>
   clamp(v + (Math.random() - 0.5) * 2 * step + (pull === undefined ? 0 : (pull - v) * 0.08), lo, hi);
@@ -58,7 +58,7 @@ function step(s: TitanState): TitanState {
 }
 
 /** The simulated machine, one step every `everyMs`. Each component that calls it runs its own copy. */
-export function useTitan(everyMs = 500): TitanState {
+export function useTitan(everyMs = 1000): TitanState {
   // Start with a full history: run the machine for HISTORY steps before the first paint.
   const [s, set] = useState(() => Array.from({ length: HISTORY }).reduce<TitanState>((acc) => step(acc), initial()));
   useEffect(() => {
