@@ -88,7 +88,8 @@ function Hero() {
   return (
     <header className="hero">
       <a className="release" href={siteHref("home", "release")}>
-        <b className="bg-hz-ai">NEW</b>v{VERSION}: the grip-key switch<Icons.ArrowRight aria-hidden="true" />
+        {/* The minor line, not the patch: web and native release their patches separately. */}
+        <b className="bg-hz-ai">NEW</b>v{VERSION.split(".").slice(0, 2).join(".")}.x: the grip-key switch<Icons.ArrowRight aria-hidden="true" />
       </a>
       <h1 className="display h1">Tactile UI for AI Agents,<br /><span className="dim">IDEs and dense tools.</span></h1>
       <p className="lede">
