@@ -79,6 +79,7 @@ export default defineConfig({
         docsframe: resolve(__dirname, "docs/frame.html"),
         kitchensink: resolve(__dirname, "kitchensink/index.html"),
         privacy: resolve(__dirname, "privacy/index.html"),
+        titanembed: resolve(__dirname, "embed/titan/index.html"),
         a2ui: resolve(__dirname, "a2ui/index.html"),
       },
     },

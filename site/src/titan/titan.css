@@ -1,0 +1,77 @@
+/* titan's own pieces (Dial, MemoryMap, CoreGrid), as titan styles them, on HorizonUI tokens. */
+.titan-card { gap: 16px; }
+.titan-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.titan-card-title { font-size: var(--text-hz-md); font-weight: 600; color: var(--color-hz-fg); }
+.titan-card-sub { font-size: var(--text-hz-sm); color: var(--color-hz-fg-muted); }
+.titan-actions { display: flex; align-items: center; gap: 8px; font-size: var(--text-hz-sm); color: var(--color-hz-fg-muted); }
+.titan-rule { height: 1px; margin: 6px 0 4px; background: var(--color-hz-line); }
+
+.gpu-dials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 4px; }
+.dial { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.dial-face { position: relative; width: 100%; max-width: 104px; aspect-ratio: 1; }
+.dial-face svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dial-track { fill: none; stroke: var(--color-hz-well); stroke-linecap: round; }
+.dial-arc { fill: none; stroke: var(--dial-c); stroke-linecap: round; filter: drop-shadow(0 0 5px color-mix(in oklch, var(--dial-c) 40%, transparent));
+  transition: stroke-dasharray .45s var(--hz-ease-out), stroke .3s; }
+.dial-readout { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dial-value { font-size: 28px; font-weight: 650; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.dial-unit { margin-top: 4px; font-size: var(--text-hz-xs); color: var(--color-hz-fg-subtle); }
+.dial-label { margin-top: -14px; font-size: var(--text-hz-xs); color: var(--color-hz-fg-muted); }
+.dial-detail { margin-top: 4px; font-size: var(--text-hz-xs); color: var(--color-hz-fg-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dial-trend { width: 100%; margin-top: 8px; }
+
+.mm { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mm-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-hz-xs); color: var(--color-hz-fg-muted); }
+.mm-label svg { width: 14px; height: 14px; }
+.mm-total { padding: 2px 8px; border-radius: var(--radius-hz-chip); background: var(--color-hz-well); font-size: var(--text-hz-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mm-figure { display: flex; align-items: baseline; gap: 6px; margin-top: -4px; }
+.mm-value { font-size: 28px; font-weight: 650; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.mm-unit { font-size: var(--text-hz-sm); color: var(--color-hz-fg-muted); }
+.mm-pct { margin-left: auto; font: 500 var(--text-hz-sm) / 1 var(--font-hz-mono); color: var(--color-hz-fg-muted); }
+.mm-grid { display: grid; gap: 3px; }
+.mm-cell { aspect-ratio: 1; border-radius: 3px; background: var(--mm-c); box-shadow: inset 0 1px oklch(100% 0 0 / .22), inset 0 -1px oklch(0% 0 0 / .14);
+  transition: background-color .5s var(--hz-ease-out); }
+.mm-cell[data-look="free"] { background: var(--color-hz-well); box-shadow: inset 0 1px 1.5px oklch(0% 0 0 / .1); }
+.mm-cell[data-look="reserved"] { background: repeating-linear-gradient(135deg, var(--color-hz-line-strong) 0 1.5px, transparent 1.5px 4px), var(--color-hz-well);
+  box-shadow: inset 0 0 0 1px var(--color-hz-line-strong); }
+.mm-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 18px; margin: 2px 0 0; padding: 0; list-style: none; }
+.mm-key { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: var(--text-hz-sm); }
+.mm-swatch { flex: none; width: 11px; height: 11px; aspect-ratio: auto; }
+.mm-key-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-hz-fg-muted); }
+.mm-key-value { margin-left: auto; font: 500 var(--text-hz-xs) / 1 var(--font-hz-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mm-note { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-hz-xs); color: var(--color-hz-fg-subtle); }
+
+.host-cpu { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.host-cpu-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.host-figure { display: flex; flex-direction: column; gap: 6px; }
+.host-figure-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-hz-xs); color: var(--color-hz-fg-muted); }
+.host-figure-label svg { width: 14px; height: 14px; }
+.host-figure-value { font-size: 40px; font-weight: 650; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.host-figure-value small { margin-left: 2px; font-size: 18px; font-weight: 500; color: var(--color-hz-fg-muted); }
+.host-facts { display: flex; gap: 22px; margin: 0; }
+.host-facts div { display: flex; flex-direction: column; gap: 5px; }
+.host-facts dt { font-size: var(--text-hz-xs); color: var(--color-hz-fg-subtle); }
+.host-facts dd { margin: 0; font: 500 var(--text-hz-sm) / 1.2 var(--font-hz-mono); font-variant-numeric: tabular-nums; }
+.host-trend { display: flex; flex-direction: column; gap: 4px; }
+.host-trend-label { font-size: var(--text-hz-xs); color: var(--color-hz-fg-subtle); }
+
+.cg { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.cg-ccd { display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 8px; border-radius: var(--radius-hz-card); background: var(--color-hz-inset);
+  box-shadow: inset 0 0 0 1px var(--color-hz-line-soft); }
+.cg-head { display: flex; justify-content: space-between; padding: 0 2px; font-size: var(--text-hz-xs); color: var(--color-hz-fg-muted); }
+.cg-head-meta { font-family: var(--font-hz-mono); font-variant-numeric: tabular-nums; }
+.cg-cores { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
+.cg-core { display: flex; justify-content: center; gap: 3px; padding: 4px 2px 3px; border-radius: 6px; }
+.cg-thread { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.cg-bar { position: relative; overflow: hidden; width: 100%; max-width: 13px; height: 150px; border-radius: 4px;
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--color-hz-line-soft) calc(25% - 1px) 25%), var(--color-hz-well);
+  box-shadow: inset 0 1px 2px oklch(0% 0 0 / .12); }
+.cg-bar i { --bar-c: var(--color-hz-accent); position: absolute; inset: auto 0 0; min-height: 2px; border-radius: 3px;
+  background: linear-gradient(to top, var(--bar-c), color-mix(in oklch, var(--bar-c) 65%, white)); box-shadow: 0 0 8px color-mix(in oklch, var(--bar-c) 45%, transparent);
+  transition: height .45s var(--hz-ease-out); }
+.cg-bar i[data-level="warm"] { --bar-c: var(--color-hz-warning); }
+.cg-bar i[data-level="hot"] { --bar-c: var(--color-hz-danger); }
+.cg-id { font: 500 10px / 1 var(--font-hz-mono); color: var(--color-hz-fg-subtle); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 520px) { .gpu-dials { gap: 6px; } .dial-value { font-size: 22px; } .dial-detail { white-space: normal; text-align: center; } .cg-bar { height: 110px; } }
