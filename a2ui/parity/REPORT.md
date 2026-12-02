@@ -1,0 +1,331 @@
+# A2UI parity: one set of fixtures, five renderers
+
+The four shared fixtures (`a2ui/fixtures`) and `basic-catalog-all` (every Basic Catalog component on one surface;
+horizon-native's fixture, copied to `fixtures/` here) drawn by every HorizonUI A2UI renderer, light and dark, at 2x:
+
+| Runtime | Renderer | Kit | Frame |
+|---|---|---|---|
+| Web (reference) | `@horizonloop/a2ui` on `@a2ui/react` 0.17 | `@horizonloop/ui` | 760px column, 24px padding (`npm run a2ui:fixtures`) |
+| GPUI | `horizon-a2ui` (own A2UI 1.0 implementation) | horizon-gpui | the same, `kitchensink shot A2UI/<Fixture>` |
+| SwiftUI macOS | `HorizonA2UI` on the A2UI SwiftUI renderer | HorizonDesktop | the same, `HorizonA2UITests` |
+| SwiftUI iOS | `HorizonA2UI` | HorizonMobile | 390pt phone, `HorizonA2UITests` on a simulator |
+| Compose Android | `horizon-compose-a2ui` on `androidx.a2ui` (v0.9.1 protocol) | Horizon Mobile | 390dp phone, `HorizonA2uiTest` (Robolectric) |
+
+Desktop runtimes are scored against the web at the same width; iOS against Android (the phone kit differs from the web
+by design, so the phones are compared with the web by eye below). Every runtime drew every fixture with no renderer
+errors (the web, SwiftUI and Compose runs fail on one; the GPUI shot log has no stream error), and no fixture lost a
+component.
+
+A caveat on the measure: in light themes a white card on the light canvas differs by less than 24/255, so a shift of
+light surfaces costs few pixels (the broken GPUI diff-review heading of the first round scored 22.8% light but would
+have scored 4.9% had only the cards moved). The dark scores are the stricter ones, and the script now also flags any
+shot more than 25% taller or 20% shorter than its reference.
+
+## Fixed after the first round
+
+| Finding | Fix | Effect |
+|---|---|---|
+| Web: the primary Button's "Book table" label was invisible (ink on ink) | `views.tsx` `Text` no longer sets `text-hz-fg`: plain text inherits its colour (the surface root sets the ink colour), Markdown text gets `text-inherit`; test in `tests/a2ui/render.test.tsx` | Label drawn in both themes |
+| GPUI diff-review: the heading beside the badges wrapped to three lines (22.4–22.8%) | `horizon-a2ui` `basic.rs`: in a start/spaceBetween Row with exactly one Text/Markdown child, the text cell grows (`flex_1`, `min_w_0`) and the other children keep their content width (`flex_none`). The nested badges Row is `w_full` and was taking the line | 4.0% / 4.0% |
+| GPUI: no placeholder in an empty `longText` TextField | `basic.rs` passes `placeholder` to `TextArea` and `TextField` (it was read and dropped) | "Allergies, occasion…" shows |
+| iOS shots: black bands (7–8px in run-summary, 1px in basic-catalog-all) | `HorizonA2UITests` iOS snapshot: `.fixedSize(horizontal: false, vertical: true)` so both ImageRenderer passes lay out at the ideal height, and the canvas fill bleeds 2pt past the frame for fractional heights | No bands; run-summary iOS vs Android 10.7/9.3% → 9.0/8.6% |
+| Android settings-form: "Add reviewer" wrapped under the chips (8.3–8.6%) | Our view, not the kit: a single-line `BasicTextField` in the `FlowRow` took the line's whole width. `HorizonInputs.kt` TagInput field: `widthIn(min = 120.dp).width(IntrinsicSize.Max)`, as wide as its placeholder or draft like the iOS field | 5.7% / 4.6% |
+| macOS: HzTokenUsage had no "Budget $2.00 · 32%" row | `HzTokenUsage` draws the web ProgressBar's row (label sm muted, percent sm subtle tabular, 6 above the bar); `budgetCaption(cost:budget:currency:)` tested in `DesktopDashboardTests` | run-summary macOS 5.3/5.4% → 4.8/4.9% |
+| iOS: Markdown emphasis not slanted | Not fixed, by decision: HorizonMobile bundles Geist Regular/Medium/SemiBold/Bold and Geist Mono, with no italic face, and the phone kit does not synthesise one. Gap: iOS draws `*emphasis*` upright; Android's text stack slants it synthetically | — |
+
+## Rerun
+
+```
+npm run a2ui:parity                          # all five runtimes, then scores, sheets and this report's tables
+npm run a2ui:parity -- --runtimes web,gpui   # a subset; the other runtimes' last shots are scored again
+npm run a2ui:parity -- --no-render           # score the shots already in shots/
+```
+
+Expects `horizon-native` and `horizon-gpui` next to this repo. Options: `--swift-scratch DIR` / `--derived-data DIR`
+(build outside the checkout), `--simulator NAME`; `CARGO_TARGET_DIR` is honoured. A fresh SwiftPM or Xcode build
+directory clones the A2UI Swift package with its test submodules: with a global `url.git@github.com:.insteadOf`
+rewrite and no SSH key, run it with `GIT_CONFIG_GLOBAL=/dev/null`. Shots, sheets and logs are gitignored; this file is
+the record.
+
+## The five worst differences now
+
+1. **diff-review, iOS vs Android, 26.5% / 27.6%.** Text sets wider on iOS than under Robolectric on Android: the
+   heading takes two lines on iOS and one on Android, the summary five lines against four, and the footer Row (Discard
+   change, Apply accepted) no longer fits on iOS, so the Row-of-buttons rule stacks it as a full-width primary over a
+   ghost button. Everything below the first extra line is offset. [INFERENCE: the width difference is the text
+   engines (CoreText against Robolectric's native Skia), the same Geist files on both.]
+2. **run-summary, iOS vs Android, 9.0% / 8.6%.** The TokenUsage header differs: iOS sets the sparkline above the
+   cost line and the block comes out about 13pt taller, which offsets the bar, the totals and the footer; the
+   PlanChecklist marks are a thin check-circle glyph on iOS against a solid 2dp ring on Android, and the subtitle wraps
+   one word earlier on iOS.
+3. **approval-card, GPUI vs web, 5.7% / 6.9%.** The PermissionPrompt's rows sit 4–8px tighter than the web's (title
+   to tool line, command well to file chip), so the buttons and the card's bottom edge move up.
+4. **settings-form, macOS vs web, 6.6% / 5.9%.** HzSelect and the TagInput well are 3–4pt shorter than the web
+   fields and the label-to-field gaps are smaller; the shortfall reaches 18px by the footer.
+5. **basic-catalog-all, GPUI vs web, 6.1% / 5.0%.** GPUI's Basic Catalog Column and List keep an 8px gap where the web
+   Column defaults to 12px (`gap ?? 3`), so the surface is about 50px shorter by the footer; dates are ISO
+   (`2026-12-24`) where the web shows the locale's `24.12.2026`; the Seating chips are filled pills where the web
+   draws a ghost row with the selected one raised.
+
+run-summary GPUI (3.4–3.5%), settings-form GPUI (0.9%), diff-review GPUI (4.0%) and diff-review macOS (3.1–3.3%) are
+at the anti-aliasing floor.
+
+## What the scores don't say (read from the sheets)
+
+- **SwiftUI macOS:** Tabs are drawn as underlined text tabs (the web: a segmented pill); the selected ChoicePicker
+  chip is ink-filled (the web: a light raised chip); Slider shows `2` (the web `2.0`); dates read `Dec 24, 2026`.
+- **SwiftUI iOS:** Markdown emphasis is upright (see the table above).
+
+## Phone kits against the web (by design; not scored)
+
+Both phones agree with each other on structure everywhere; against the web they differ the same way:
+
+- Rows that hold buttons become the phone button bar: full-width primary, ghost secondary (PermissionPrompt: Allow
+  once over Deny; run-summary: Open pull request over Run again). The web keeps compact right-aligned buttons.
+- PermissionPrompt is the approve sheet as a card: risk tile, large title plus "Apollo asks before actions it cannot
+  undo.", the risk as a tag beside the tool, the command wrapped in a code well, the file chip middle-truncated, and
+  "Always allow" as a switch row instead of a third button.
+- Form hints move under the input; NumberField is a −/+ stepper; Select is a sunken field with an up/down glyph;
+  TagInput shows its suggestions as chips; Switch and CheckBox are 56pt rows with the control trailing (Switch) or
+  leading (CheckBox); DateTimeInput is a row with a value pill; multi-select ChoicePicker is a list group with checks.
+- Stats stack their label over two lines (Files / changed); PlanChecklist and ToolRun are 44pt+ list rows with
+  status tags; TokenUsage puts the sparkline beside the cost.
+- AgentStatus shows the state as a tag and the elapsed time as `1m 24s` under the name (web: `01:24` at the right).
+- DiffReview is unified only, with per-hunk Reject / Accept bars under each hunk and the bulk actions as a button bar
+  below the files (web: toolbar with Unified/Split and bulk actions above).
+
+## Eval: does a model pick and fill the components? (A2UI eval framework, Inspect AI)
+
+`eval/horizonui_v1_0.yaml` is a dataset for the A2UI project's evaluation framework (`a2ui-project/a2ui`, `eval/`,
+built on Inspect AI): 13 samples, each a conversation (several with tool calls and results) that should end in a
+HorizonUI surface: an approval (PermissionPrompt), a run summary (ToolRun, Stat, PlanChecklist), a settings form with
+named bindings, a diff review, a DecisionCard, a deployments table, an ErrorCard, a WorkflowGraph, a Stat overview, a
+Markdown + CodeBlock answer, an EmptyState, a booking form with both catalogs offered, and a stateful update of an
+existing approval surface. Each has a judge rubric (`target`) and short deterministic `assertions` (components that
+must or must not appear, bindings, action names, message types). `eval/install.sh` copies the catalog (with the
+`common_types.json` its `$ref`s name) to `catalogs/horizonui/v1/` of an a2ui checkout, the fixtures beside it as
+few-shot examples, and the dataset to `eval/datasets/horizonui_v1_0.yaml`.
+
+Run it (needs a model key; the Stage 3 judge needs `GEMINI_API_KEY`, or pass `--no-judge`):
+
+```
+git clone https://github.com/a2ui-project/a2ui ../a2ui-project    # from this repo; any path outside it
+a2ui/parity/eval/install.sh ../a2ui-project
+cd ../a2ui-project/eval && uv sync --extra frontier
+# Without the project's Transcrypt password its own datasets/*.yaml are ciphertext and fail to load; move them out:
+mkdir -p ../encrypted && find datasets -name '*.yaml' ! -name horizonui_v1_0.yaml -exec mv {} ../encrypted/ \;
+uv run main.py --dataset horizonui_v1_0 --strategies direct,express --model anthropic/claude-sonnet-4-5 --profile cloud
+uv run main.py --dataset horizonui_v1_0 --model google/gemini-3.6-flash --tier smoke         # the 4 smoke samples
+uv run python bin/report_evals.py logs/<run>.eval                                           # pass = Stage 1+2 and judge C
+```
+
+Checked here without a model key: the dataset loads and validates against the framework's `dataset_schema.json`
+(13 samples); the HorizonUI catalog loads and is put in the prompt (about 24.5k input tokens per sample with the
+direct strategy, 16.5k with express, for the full 64-component catalog); and the four shared fixtures, given as the
+answer to their matching samples through Inspect's `mockllm`, pass Stage 1 (strict validation against the catalog)
+and Stage 2 (the assertions). Not run: any real model, the judge, Pass@K retries.
+
+## Results
+
+The tables below, the automatic flags and the renderers' substitute and gap lists are rewritten by every run.
+
+<!-- a2ui-parity:generated:begin (scripts/a2ui-parity.py rewrites this part) -->
+
+Generated 2026-12-02T10:26 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
+
+## Runs
+
+| Runtime | Status | Shots | Run at | Log |
+|---|---|---|---|---|
+| Web (React) | ok | 10/10 | 2026-12-02T10:24 | `logs/web.log` |
+| GPUI (Rust, macOS) | ok | 10/10 | 2026-12-02T10:24 | `logs/gpui.log` |
+| SwiftUI macOS | ok | 10/10 | 2026-12-02T10:24 | `logs/macos.log` |
+| SwiftUI iOS | ok | 10/10 | 2026-12-02T10:25 | `logs/ios.log` |
+| Compose Android | ok | 10/10 | 2026-12-02T10:25 | `logs/android.log` |
+
+Score: share of pixels whose largest channel differs by more than 24/255 after trimming both shots to their content and padding to the taller one (see the script's header). close <= 5% (anti-aliasing, text metrics), drift <= 12%, differs > 12%. Heights are CSS px of content incl. the 24px bottom padding.
+
+## approval-card
+
+Components: `AgentStatus`, `Column`, `InlineAlert`, `PermissionPrompt`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 5.7% | drift | 403 → 392 | [sheet](sheets/approval-card-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 6.9% | drift | 393 → 381 | [sheet](sheets/approval-card-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 3.8% | close | 403 → 392 | [sheet](sheets/approval-card-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 4.1% | close | 393 → 392 | [sheet](sheets/approval-card-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 5.6% | drift | 783 → 782 | [sheet](sheets/approval-card-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 5.1% | drift | 783 → 782 | [sheet](sheets/approval-card-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/approval-card-light.phone-vs-web.png), [dark](sheets/approval-card-dark.phone-vs-web.png).
+
+## basic-catalog-all
+
+Components: `Button`, `Card`, `CheckBox`, `ChoicePicker`, `Column`, `DateTimeInput`, `Divider`, `Icon`, `List`, `Modal`, `Row`, `Slider`, `Tabs`, `Text`, `TextField`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 6.1% | drift | 899 → 827 | [sheet](sheets/basic-catalog-all-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 5.0% | drift | 898 → 826 | [sheet](sheets/basic-catalog-all-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 4.5% | close | 899 → 891 | [sheet](sheets/basic-catalog-all-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 4.2% | close | 898 → 891 | [sheet](sheets/basic-catalog-all-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 5.3% | drift | 1107 → 1101 | [sheet](sheets/basic-catalog-all-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 5.1% | drift | 1107 → 1101 | [sheet](sheets/basic-catalog-all-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/basic-catalog-all-light.phone-vs-web.png), [dark](sheets/basic-catalog-all-dark.phone-vs-web.png).
+
+## diff-review
+
+Components: `Badge`, `Button`, `Column`, `DiffReview`, `Markdown`, `Row`, `Text`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 4.0% | close | 624 → 624 | [sheet](sheets/diff-review-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 4.0% | close | 622 → 622 | [sheet](sheets/diff-review-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 3.1% | close | 624 → 622 | [sheet](sheets/diff-review-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 3.3% | close | 622 → 622 | [sheet](sheets/diff-review-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 26.5% | differs | 1277 → 1178 | [sheet](sheets/diff-review-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 27.6% | differs | 1277 → 1178 | [sheet](sheets/diff-review-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/diff-review-light.phone-vs-web.png), [dark](sheets/diff-review-dark.phone-vs-web.png).
+
+## run-summary
+
+Components: `Button`, `Card`, `Column`, `Divider`, `PlanChecklist`, `Row`, `Stat`, `StatusPill`, `TokenUsage`, `ToolRun`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 3.4% | close | 911 → 904 | [sheet](sheets/run-summary-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 3.5% | close | 911 → 904 | [sheet](sheets/run-summary-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 4.8% | close | 911 → 892 | [sheet](sheets/run-summary-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 4.9% | close | 911 → 892 | [sheet](sheets/run-summary-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 9.0% | drift | 1098 → 1076 | [sheet](sheets/run-summary-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 8.6% | drift | 1098 → 1076 | [sheet](sheets/run-summary-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/run-summary-light.phone-vs-web.png), [dark](sheets/run-summary-dark.phone-vs-web.png).
+
+## settings-form
+
+Components: `Button`, `Card`, `CheckBox`, `Column`, `FormField`, `NumberField`, `Row`, `Select`, `Slider`, `Switch`, `TagInput`, `TextField`
+
+| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
+|---|---|---|---|---|---|---|
+| GPUI (Rust, macOS) | Web (React) | light | 0.9% | close | 637 → 637 | [sheet](sheets/settings-form-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 0.9% | close | 637 → 637 | [sheet](sheets/settings-form-dark.web-vs-gpui.png) |
+| SwiftUI macOS | Web (React) | light | 6.6% | drift | 637 → 610 | [sheet](sheets/settings-form-light.web-vs-macos.png) |
+| SwiftUI macOS | Web (React) | dark | 5.9% | drift | 637 → 610 | [sheet](sheets/settings-form-dark.web-vs-macos.png) |
+| Compose Android | SwiftUI iOS | light | 5.7% | drift | 889 → 886 | [sheet](sheets/settings-form-light.ios-vs-android.png) |
+| Compose Android | SwiftUI iOS | dark | 4.6% | close | 889 → 886 | [sheet](sheets/settings-form-dark.ios-vs-android.png) |
+
+Phone against the web (not scored): [light](sheets/settings-form-light.phone-vs-web.png), [dark](sheets/settings-form-dark.phone-vs-web.png).
+
+## Flags (automatic)
+
+- None: every runtime drew every fixture, no shot clipped, every content height within 80–125% of its reference.
+
+## Substitutes and gaps each renderer lists
+
+From the renderers' own lists (`DesktopViews`/`MobileViews` `basicSubstitutes` + `horizonSubstitutes` in HorizonA2UI, `HorizonA2ui.substitutes` in horizon-compose-a2ui, horizon-a2ui's render comments), so this section follows the code.
+
+| Component | SwiftUI macOS | SwiftUI iOS | Compose Android |
+|---|---|---|---|
+| `Accordion` | disclosure rows (plain hairlines or HzCard-like surfaces) composed from tokens | HzRows with chevrons in a flat card group opening their content | HzRows with chevrons in a flat card group opening their content |
+| `AgentStatus` |  | the session screen's agent header: AI tile, name, state tag, detail, mono model · elapsed | the session screen's agent header: AI tile, name, state tag, detail, mono model · elapsed |
+| `AudioPlayer` | the A2UI SwiftUI renderer's AudioPlayer in a Horizon card frame | the A2UI SwiftUI renderer's AudioPlayer in a Horizon card frame | a flat Horizon card row with a play / pause key driving the platform MediaPlayer |
+| `Avatar` | HzAvatar; `src` loads into an AsyncImage over the initials | a circle with initials on the AI gradient (the settings screen's avatar), bot glyph, status dot | a circle with initials on the AI gradient, bot glyph, status dot (src not loaded: no image loader) |
+| `AvatarStack` | overlapping HzAvatars with a +N counter | overlapping avatar circles ringed in the background colour and a +N chip | overlapping avatar circles ringed in the background colour and a +N chip |
+| `Badge` |  | HzTag metrics (24pt tinted pill) with solid and outline variants and an optional icon | HzTag metrics (24dp tinted pill) with solid and outline variants and an optional icon |
+| `Banner` | a tone-tinted strip with an HzIconButton dismiss | a tinted r16 strip with the tone icon, the action and a 44pt close key | a tinted r16 strip with the tone icon, the action and a 44dp close key |
+| `ButtonGroup` |  | buttons in a row; attached: inside the HzSegmented sunken pill well | buttons in a row; attached: inside the HzSegmented sunken pill well |
+| `Card` |  | HzCard (flat: elevation is not drawn, the phone keeps one raised tray per screen) with the HorizonUI header and footer | HzCard (flat: elevation is not drawn) with the HorizonUI header and footer |
+| `CheckBox` |  | a 56pt row with a 22pt sunken box that turns ink with a check (HorizonMobile has no checkbox) | a 56dp row with a 22dp sunken box that turns ink with a check (Horizon Mobile has no checkbox) |
+| `ChoicePicker` | HzSelect (one of many), HzCheckbox list (many) or small HzButtons (chips); no RadioGroup yet | HzChip (chips) or a HzListGroup of rows with a check mark (checkbox style) | HzChip (chips) or an HzListGroup of HzRows with a check mark (checkbox style) |
+| `CodeBlock` |  | HzCodeBlock (diff variant: HzDiffLine) with small Copy / Insert / Apply buttons below | HzCodeBlock (diff variant: HzDiffLine) with small Copy / Insert / Apply buttons below |
+| `Column` |  | the shared Column layout on the gap scale (web steps of 4pt) | the shared Column layout on the gap scale (steps of 4dp) |
+| `DataGrid` |  | HzListGroup of HzRows (first column as title, the rest as the subtitle, a right-aligned column trailing), sort chips, check boxes for selection (no columns on a phone) | HzListGroup of HzRows (first column as title, the rest as the subtitle, a right-aligned column trailing), sort chips, check boxes for selection (no columns on a phone) |
+| `DateTimeInput` | a SwiftUI DatePicker (field style) in HzFormField (no HorizonDesktop date picker) | a raised value pill in a Horizon row opening an hzSheet with the graphical DatePicker | a raised value pill in a row opening a Horizon sheet with the platform DatePicker / TimePicker |
+| `DecisionCard` | HzCard with radio option cards, HzBadges and an HzButton Confirm | HzListGroup rows with a check on the choice, Recommended / effort tags, Confirm full-width primary | HzListGroup rows with a check on the choice, Recommended / effort tags, Confirm full-width primary |
+| `DeltaPill` |  | the value in mono and the change as a tinted HzTag | the value in mono and the change as a tinted HzTag |
+| `DiffReview` |  | the review screen's file cards: file header row, HzDiffHunk + numbered HzDiffLines, Accept / Reject bars; unified view only | the review screen's file cards: file header row, HzDiffHunk + numbered HzDiffLines, Accept / Reject bars; unified view only |
+| `EmptyState` | a centred icon tile, title, description and actions | the large lead tile, title and description centred, actions below | the large lead tile, title and description centred, actions below |
+| `ErrorCard` | HzCard with a danger title, a collapsible stack trace well and HzButtons | HzCard with a risk lead tile, a disclosure for the stack in a sunken well, small Retry / Report / Copy buttons | HzCard with a risk lead tile, a disclosure for the stack in a sunken well, small Retry / Report / Copy buttons |
+| `FileDrop` | a dashed drop zone with an NSOpenPanel browse and an accent progress line | a dashed r16 zone with a large lead tile and a Choose files button opening the document picker (no drag and drop on the phone) | a dashed r16 zone with a large lead tile and a Choose files button opening the system document picker (no drag and drop on the phone) |
+| `FormField` |  | the field frame of the basic inputs: footnote label, the input, a caption hint or tinted validation line | the field frame of the basic inputs: footnote label, the input, a caption hint or tinted validation line |
+| `IconButton` |  | HzIconButton's 44pt circle drawn with a HorizonUI icon name (HzIconButton takes the kit's own icon set) | HzIconButton's 44dp circle drawn with a HorizonUI icon name (HzIconButton takes an ImageVector) |
+| `Image` | AsyncImage in a Horizon card frame (no HorizonDesktop image view) | AsyncImage in a Horizon card frame (no HorizonMobile image view) | a minimal loader (http(s), data: and file: URLs, no image library) in the variant's frame, the sunken fill while it loads |
+| `InlineAlert` | a tone-tinted, ringed callout composed from tokens | a tinted r14 callout with the tone icon | a tinted r14 callout with the tone icon |
+| `InsightCarousel` |  | flat metric cards a page at a time with 44pt previous / next keys and page dots | flat metric cards a page at a time with 44dp previous / next keys and page dots |
+| `Link` | accent text with an HzIconView external-link glyph (no HorizonDesktop link view) | accent underlined text with a 44pt target (no HorizonMobile link) | accent underlined text with a 44dp target (no Horizon Mobile link) |
+| `Markdown` |  | the basic Text's Markdown blocks plus HzCodeBlock fences and tables as row groups | the basic Text's Markdown blocks plus HzCodeBlock fences and tables as row groups |
+| `Modal` | an HzDialogPanel in a window sheet | hzSheet (Horizon bottom sheet) | a Horizon bottom sheet (HzSheet in a full-screen dialog) |
+| `NumberField` | HzTextField with the unit and stepper chevrons as its trailing content | a sunken HzField well with the number between 44pt − / + keys (the phone stepper, no stacked chevrons) | a sunken HzField well with the number between 44dp − / + keys (the phone stepper, no stacked chevrons) |
+| `PermissionPrompt` |  | the approve sheet as a flat card: large risk tile, title, command in a dark code well, Always allow switch row, Allow once (primary) over Deny (ghost) | the approve sheet as a flat card: large risk tile, title, command in a dark code well, Always allow switch row, Allow once (primary) over Deny (ghost) |
+| `PlanChecklist` | status marks, an HzProgressBar header and capsule variant composed from tokens | HzListGroup rows with status marks (check circle, busy arc, ring, cross); capsules: HzTags | HzListGroup rows with status marks (check circle, busy arc, ring, cross); capsules: HzTags |
+| `ProgressBar` | HzProgressBar with the web label / percent row above it | a sunken capsule track with the tone fill | a sunken capsule track with the tone fill |
+| `ProgressSteps` | numbered nodes and success-filled connectors composed from tokens (HzSpinner for active) | status marks joined by connectors (a rail when vertical) | status marks joined by connectors (a rail when vertical) |
+| `PropertyGrid` | key/value rows with caps group headers (collapsible) on HorizonDesktop row metrics | HzListGroup rows of muted key and trailing value, grouped under HzSectionLabels | HzListGroup rows of muted key and trailing value, grouped under HzSectionLabels |
+| `RadioGroup` | radio rows composed like HzCheckbox (ink-filled dot) (no HorizonDesktop radio) | an HzListGroup-style group of HzRows with a check on the choice (vertical), HzChips (horizontal) | an HzListGroup-style group of HzRows with a check on the choice (vertical), HzChips (horizontal) |
+| `ResourceChip` | a keycap (hzKeycap) chip with a categorical monogram | a 36pt hover chip with a categorical monogram tile | a 36dp hover chip with a categorical monogram tile (avatarUrl not loaded: no image loader) |
+| `ResourceTable` | HzDataGrid (compact) with an HzStatusDot status column | HzListGroup of HzRows: status-tinted lead tile, name, mono type · updated · size, status tag | HzListGroup of HzRows: status-tinted lead tile, name, mono type · updated · size, status tag |
+| `Row` |  | the shared Row layout on the gap scale; a row of buttons becomes the phone's shared button bar, a row that does not fit stacks, `wrap` flows | the shared Row layout on the gap scale; a row of buttons becomes the button bar, a row that does not fit stacks, `wrap` flows |
+| `Select` |  | a sunken field that opens an hzSheet with the options as HzRows (no HorizonMobile picker) | a sunken field that opens an HzSheet with the options as HzRows (no Horizon Mobile picker) |
+| `Slider` |  | the phone slider drawn from the kit's depths: sunken track, accent fill, raised knob (no HorizonMobile slider) | the phone slider drawn from the kit's depths: sunken track, accent fill, raised knob (no Horizon Mobile slider) |
+| `Sparkline` |  | a 1.75pt line (and fading area) in the tone colour | a 1.75dp line (and fading area) in the tone colour |
+| `Stat` |  | the components card's metric layout (footnote label, title value, caption delta) with a sparkline, flat | the components card's metric layout (footnote label, title value, caption delta) with a sparkline, flat |
+| `StatusPill` | a keycap pill with an HzIconView status glyph and caps label | HzTag with the status dot (the busy arc while syncing), label and mono detail | HzTag with the status dot (the busy arc while syncing), label and mono detail |
+| `Stepper` | ProgressSteps-style nodes, a hover-2 step panel and HzButtons Back / Next / Finish | numbered dots on a connector, the step title and child, Back / Next full-width buttons | numbered dots on a connector, the step title and child, Back / Next full-width buttons |
+| `Switch` |  |  | a 56dp row with HzSwitch; the whole row toggles it |
+| `Tabs` |  | HzSegmented over the selected tab's content (the phone's in-content tabs); underline: text tabs over a hairline | HzSegmented over the selected tab's content; underline: text tabs over a hairline |
+| `Tag` | a hover-2 capsule with a categorical dot and HzIconView glyphs | HzTag with a categorical dot (tone colours stand in for cat-1…8); removable: a 36pt chip with a remove key | HzTag with a categorical dot (tone colours stand in for cat-1…8); removable: a 36dp chip with a remove key |
+| `TagInput` | removable tag chips and a bare text field in an HzFieldWell look; suggestions as small HzButtons | removable 36pt chips and a field in a sunken well, suggestions as HzChips | removable 36dp chips and a field in a sunken well, suggestions as HzChips |
+| `TextArea` |  | the HzField sunken r14 well with a multi-line field | the HzField sunken r14 well with a multi-line field |
+| `TextField` | HzTextField / HzTextArea; `obscured` is a SecureField in HzFieldWell |  | the HzField well; multi-line, secure, number, leading icon and clear key drawn in the same well |
+| `Timeline` | status nodes on a 1px rail, composed from tokens | status marks on a 1pt hairline rail with title, mono time and description | status marks on a 1dp hairline rail with title, mono time and description |
+| `TokenUsage` |  | cost in title type, a budget bar, mono token totals and a sparkline | cost in title type, a budget bar, mono token totals and a sparkline |
+| `ToolRun` |  | the session screen's tool row: lead tile, title over the mono call, status tag and duration, chevron disclosure | the session screen's tool row: lead tile, title over the mono call, status tag and duration, chevron disclosure |
+| `Tray` |  | the kit's raised tray recipe (theme.depths.tray) around the children (HorizonMobile's trays are the tab bar, composer and action bar) | the kit's raised tray recipe (HzTheme.depths.tray) around the children (Horizon Mobile's trays are the tab bar, composer and action bar) |
+| `Tree` |  | 44pt indented rows with folder chevrons and file icons in a flat card | 44dp indented rows with folder chevrons and file icons in a flat card |
+| `Video` | the A2UI SwiftUI renderer's Video in a Horizon card frame | the A2UI SwiftUI renderer's Video in a Horizon card frame | the platform VideoView with its MediaController in a flat Horizon card (16:9), the poster and a raised play key until it plays |
+| `WorkflowGraph` |  | the nodes as HzRows in flow order joined by connectors with edge labels (no canvas on a phone) | the nodes as HzRows in flow order joined by connectors with edge labels (no canvas on a phone) |
+
+### GPUI (horizon-a2ui)
+
+- GPUI has no media player, so Video and AudioPlayer draw a media row that opens the URL in the platform player. (`crates/horizon-a2ui/src/render/basic.rs:1`)
+- `required`: Select has no required mark of its own; a FormField around it shows one (`FormField.required`). (`crates/horizon-a2ui/src/render/horizon/controls.rs:391`)
+- `suggestions`, `placeholder` and `max` are read when the widget is created (TagInput has no setters for them); `required` has no mark of its own: a FormField around it shows one. (`crates/horizon-a2ui/src/render/horizon/controls.rs:428`)
+- indentGuides is applied when the tree is created (Tree has no setter for it). (`crates/horizon-a2ui/src/render/horizon/data.rs:449`)
+- `sort` is the initial sort, `selectable`, `resizableColumns`, `density` and `maxHeight` are applied when the grid is created (DataGrid has no setters for them). (`crates/horizon-a2ui/src/render/horizon/data.rs:564`)
+- `stickyHeader`: the GPUI grid's header always stays put above its scrolling body. (`crates/horizon-a2ui/src/render/horizon/data.rs:564`)
+- Icon names: HorizonUI names (`GitBranch`, `Check`) map to themselves; the Basic Catalog's Material-style names (`accountCircle`, `arrowBack`) map to the closest HorizonUI glyph. (`crates/horizon-a2ui/src/render/icons.rs:1`)
+
+### Compose: the androidx.a2ui 0.9.1 renderer (android/horizon-a2ui/README.md)
+
+**A2UI 1.0 on a v0.9.1 renderer**
+
+The androidx.a2ui renderer speaks A2UI v0.9 / v0.9.1. `A2uiV10` (one file, `A2uiV10.kt`) translates, so moving to a
+1.0 renderer means deleting it:
+
+- In (`A2uiV10.toRenderer` / `A2uiV10.process`): the version becomes `v0.9.1`; `@path` / `@call` / `@accessibility`
+  / `@checks` take their v0.9.1 names (`path`, `call`, `accessibility`, `checks`); `@catalogId` / `@metadata` on
+  components and `FunctionCall.catalogId` are dropped; `createSurface` with inline `components` / `dataModel` is
+  split into `createSurface`, `updateComponents` and `updateDataModel` (a missing `catalogId` is the HorizonUI
+  catalog); `updateDataModel` with `"value": null` deletes. `callRendererFunction` and `agentFunctionResponse` throw
+  `A2uiV10.UnsupportedMessage` (no agent-side functions before 1.0); the `@index` system function fails in the
+  renderer.
+- Out (`A2uiV10.toAgent`): actions and errors as 1.0 (`"version": "1.0"`, ISO timestamps). Item actions (a tree
+  node, a table row, a plan item, a diff hunk) carry their item data (`nodeId`, `rowId`, `itemId`, `hunkId`,
+  `decision`, `files`, ...) in `metadata.extensions.horizonui`: v0.9.1 actions have no metadata, so the views put it
+  in the event context under `@horizonui.<key>` (`A2uiV10.withItemData`) and `toAgent` moves it back.
+- The 1.0 Basic Catalog props the v0.9 contract lacks (`TextField.placeholder`, `Slider.steps`,
+  `Video.posterUrl`) and the HorizonUI props on the basic components (`Row.gap`, `Button.label`, `Card.title`, ...)
+  are added to the catalogs and read by the views.
+
+**Gaps**
+
+- No Compose Desktop renderer exists (androidx.a2ui ships Android AARs only), so Horizon Desktop has no A2UI
+  renderer on Compose; the SwiftUI package covers macOS.
+- `Image` has no image library: a minimal loader (`http(s)`, `data:`, `file:` URLs, a small memory cache) in the
+  variant's frame. Apps that load remote images need the `INTERNET` permission.
+
+<!-- a2ui-parity:generated:end -->

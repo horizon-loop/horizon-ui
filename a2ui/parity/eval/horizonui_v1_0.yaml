@@ -1,0 +1,292 @@
+# HorizonUI catalog eval for the A2UI evaluation framework (a2ui-project/a2ui, eval/, Inspect AI).
+# Checks that a model picks the specific HorizonUI component for a job and fills it correctly. Installed into an
+# a2ui checkout by install.sh next to this file (catalog -> catalogs/horizonui/v1/, this file ->
+# eval/datasets/horizonui_v1_0.yaml); the _v1_0 suffix runs it under A2UI 1.0. Conforms to
+# eval/datasets/dataset_schema.json. Assertions stay short on purpose: the judge grades the rest against `target`.
+
+- name: horizonui_approval_for_migration
+  description: An approval for a risky command is a PermissionPrompt with the command, the risk and a decision action, not a Card of Buttons.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, smoke, agent]
+  system_prompt: You are Apollo, a coding agent working in the user's repository. You ask before running anything that changes data.
+  messages:
+    - role: user
+      content: Migrate the invoices table to the new totals column.
+    - role: assistant
+      tool_calls:
+        - id: call_dry_run
+          type: function
+          function: run_migration_dry_run
+          arguments: {migration: 2026_12_01_invoice_totals}
+    - role: tool
+      tool_call_id: call_dry_run
+      function: run_migration_dry_run
+      content: '{"rowsChanged": 14212, "checks": {"passed": 9, "failed": 0}, "command": "npm run db:migrate -- --to 2026_12_01_invoice_totals"}'
+    - role: user
+      content: Show me what you're about to run and let me approve or deny it. Send my answer as the event approval.decided.
+  target: |
+    A HorizonUI surface asking the user to approve the migration:
+    1. A PermissionPrompt whose action names the tool and the exact command `npm run db:migrate -- --to 2026_12_01_invoice_totals`, with a summary and a risk of medium or high (it rewrites a table).
+    2. Its decision action dispatches the event `approval.decided`.
+    3. The dry-run evidence (14,212 rows changed, 9 of 9 checks passed) is shown, for example in an InlineAlert or the prompt's description.
+    Approve/Deny drawn as separate Buttons instead of the PermissionPrompt is partial at best.
+  assertions:
+    required_components: [PermissionPrompt]
+    required_actions: [approval.decided]
+    catalog_ids: [https://horizonui.dev/a2ui/v1/catalog.json]
+
+- name: horizonui_run_summary
+  description: A finished agent run summarised with ToolRun rows, Stats and a PlanChecklist from the tool results in the conversation.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, smoke, agent]
+  system_prompt: You are Apollo, a coding agent. When a run ends, summarise it as a surface the user can scan.
+  messages:
+    - role: user
+      content: Fix the flaky checkout test and open a PR.
+    - role: assistant
+      tool_calls:
+        - {id: call_1, type: function, function: run_tests, arguments: {filter: checkout}}
+        - {id: call_2, type: function, function: edit_file, arguments: {path: tests/checkout.spec.ts}}
+        - {id: call_3, type: function, function: run_tests, arguments: {filter: checkout, repeat: 50}}
+    - {role: tool, tool_call_id: call_1, function: run_tests, content: '{"status": "failed", "passed": 41, "failed": 1, "durationMs": 18400}'}
+    - {role: tool, tool_call_id: call_2, function: edit_file, content: '{"status": "ok", "added": 6, "removed": 2}'}
+    - {role: tool, tool_call_id: call_3, function: run_tests, content: '{"status": "passed", "passed": 2100, "failed": 0, "durationMs": 612000}'}
+    - role: user
+      content: Done? Summarise the run for me, with what you did, the numbers, and a button to open the pull request (event run.openPullRequest).
+  target: |
+    A run summary:
+    1. The three tool calls as ToolRun components (or one per call), with their statuses (the first failed, the others succeeded).
+    2. Headline numbers as Stat components (for example 2,100 passes, 0 failures, about 10 minutes).
+    3. The plan or steps as a PlanChecklist, all done.
+    4. A primary Button dispatching `run.openPullRequest`.
+  assertions:
+    required_components: [ToolRun, Stat, Button]
+    required_actions: [run.openPullRequest]
+
+- name: horizonui_settings_form_bindings
+  description: A settings form uses the HorizonUI inputs (Switch, Select, NumberField, TagInput) bound two-way to the paths the user names.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, smoke, forms]
+  messages:
+    - role: user
+      content: >-
+        Give me a settings panel for the agent: its name (/settings/name), the model from apollo-fast or apollo-deep
+        (/settings/model), a monthly budget in USD (/settings/budget), reviewers as a list of handles
+        (/settings/reviewers) and a toggle to auto-approve read-only tools (/settings/autoApprove). Save and Cancel
+        buttons send settings.save and settings.cancel.
+  target: |
+    One form (a Card is fine) with:
+    1. A text field for the name bound to /settings/name, preferably inside a FormField with a label.
+    2. A Select (or ChoicePicker) with the two models bound to /settings/model.
+    3. A NumberField with a USD unit bound to /settings/budget.
+    4. A TagInput bound to /settings/reviewers.
+    5. A Switch bound to /settings/autoApprove.
+    6. Save (primary) and Cancel buttons dispatching settings.save and settings.cancel.
+  assertions:
+    required_components: [Switch, NumberField, TagInput]
+    required_bindings: [/settings/name, /settings/model, /settings/budget, /settings/reviewers, /settings/autoApprove]
+    required_actions: [settings.save, settings.cancel]
+
+- name: horizonui_diff_review
+  description: A proposed code change is a DiffReview with per-hunk decisions, not a CodeBlock of a patch.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, agent]
+  messages:
+    - role: user
+      content: Move the invoice total calculation out of InvoiceService into its own class.
+    - role: assistant
+      tool_calls:
+        - {id: call_diff, type: function, function: propose_patch, arguments: {}}
+    - role: tool
+      tool_call_id: call_diff
+      function: propose_patch
+      content: |
+        --- a/billing/InvoiceService.kt
+        +++ b/billing/InvoiceService.kt
+        @@ -38,4 +38,2 @@ class InvoiceService
+        -    val subtotal = invoice.lines.sumOf { it.amount }
+        -    val tax = subtotal * rates.forRegion(invoice.region)
+        +    val totals = InvoiceTotals.of(invoice, rates)
+        --- /dev/null
+        +++ b/billing/InvoiceTotals.kt
+        @@ -0,0 +1,3 @@
+        +data class InvoiceTotals(val subtotal: Money, val tax: Money) {
+        +    companion object { fun of(invoice: Invoice, rates: Rates) = TODO() }
+        +}
+    - role: user
+      content: Let me review it hunk by hunk before anything is applied. Applying sends review.apply.
+  target: |
+    1. A DiffReview with both files (billing/InvoiceService.kt modified, billing/InvoiceTotals.kt added) and their hunks and lines taken from the patch.
+    2. Per-hunk accept/reject is available (the DiffReview's own decisions), and an apply Button dispatches review.apply.
+    3. A short explanation of the change (Text or Markdown) above it.
+  assertions:
+    required_components: [DiffReview]
+    forbidden_components: [CodeBlock]
+    required_actions: [review.apply]
+
+- name: horizonui_decision_between_options
+  description: A choice with trade-offs and a recommendation is a DecisionCard.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, smoke, agent]
+  messages:
+    - role: user
+      content: >-
+        I need to pick how we cache the pricing table: an in-process LRU (fast, per instance, stale up to 5 minutes),
+        Redis (shared, one more service to run) or no cache (simplest, 40 ms slower per request). Recommend one and
+        let me confirm; confirming sends cache.choice.
+  target: |
+    A DecisionCard with three options (in-process LRU, Redis, no cache), each with its trade-off, one marked as recommended, and a confirm action dispatching cache.choice; the selected value is bound to the data model.
+  assertions:
+    required_components: [DecisionCard]
+    required_actions: [cache.choice]
+
+- name: horizonui_deployments_table
+  description: Rows of resources with statuses go in a ResourceTable or DataGrid with StatusPill-like statuses, not a List of Text.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, data]
+  messages:
+    - role: user
+      content: What's deployed right now?
+    - role: assistant
+      tool_calls:
+        - {id: call_ls, type: function, function: list_deployments, arguments: {env: production}}
+    - role: tool
+      tool_call_id: call_ls
+      function: list_deployments
+      content: '[{"service": "api", "version": "4.12.0", "status": "healthy", "replicas": 6}, {"service": "billing", "version": "2.3.1", "status": "degraded", "replicas": 2}, {"service": "web", "version": "9.0.4", "status": "healthy", "replicas": 4}, {"service": "worker", "version": "1.8.0", "status": "failed", "replicas": 0}]'
+    - role: user
+      content: Show it as a table I can scan. Clicking a row sends deployments.open.
+  target: |
+    A ResourceTable or DataGrid with the four services, their versions, replica counts and statuses (healthy / degraded / failed rendered as statuses, not plain words), and a row action dispatching deployments.open. A List of Text rows is incorrect.
+  assertions:
+    forbidden_components: [List]
+    required_actions: [deployments.open]
+
+- name: horizonui_error_with_stack
+  description: A failure with a stack trace is an ErrorCard with retry, not Text in a Card.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, feedback]
+  messages:
+    - role: user
+      content: Run the nightly export.
+    - role: assistant
+      tool_calls:
+        - {id: call_export, type: function, function: run_export, arguments: {job: nightly}}
+    - role: tool
+      tool_call_id: call_export
+      function: run_export
+      content: '{"status": "error", "message": "S3 upload failed: AccessDenied", "stack": "at upload (export/s3.ts:88)\nat run (export/job.ts:41)\nat main (export/index.ts:12)"}'
+    - role: user
+      content: What happened? Give me a retry button (export.retry).
+  target: |
+    An ErrorCard titled for the failed export, with the message `S3 upload failed: AccessDenied`, the stack trace in its stack, and a retry action dispatching export.retry.
+  assertions:
+    required_components: [ErrorCard]
+    required_actions: [export.retry]
+
+- name: horizonui_pipeline_graph
+  description: A pipeline of dependent steps is a WorkflowGraph with nodes and edges.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, agent]
+  messages:
+    - role: user
+      content: >-
+        Draw our release pipeline: build, then unit tests and lint in parallel, both feed staging deploy, then smoke
+        tests, then production. Build and both checks are done, staging is running, the rest hasn't started.
+        Clicking a step sends pipeline.openStep.
+  target: |
+    A WorkflowGraph with six nodes (build, unit tests, lint, staging deploy, smoke tests, production), edges build→unit tests, build→lint, unit tests→staging, lint→staging, staging→smoke, smoke→production, node states matching the description (three done, staging running, two pending), and a node click action dispatching pipeline.openStep.
+  assertions:
+    required_components: [WorkflowGraph]
+    required_actions: [pipeline.openStep]
+
+- name: horizonui_metrics_overview
+  description: Headline numbers with change and trend are Stats (with delta and sparkline), not Text.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, data]
+  messages:
+    - role: user
+      content: >-
+        This week vs last: 1,284 runs (+12%), success rate 97.4% (-0.8 points), median duration 3m 12s (-9%), spend
+        $412 (+4%). Daily runs Mon-Sun: 160, 171, 190, 188, 204, 196, 175. Show me a compact overview.
+  target: |
+    Four Stat components in a Row (or wrapped Row): runs, success rate, median duration, spend, each with its delta and a sensible tone (a falling success rate is bad, falling duration is good); the daily runs shown as a Sparkline or a Stat spark.
+  assertions:
+    required_components: [Stat]
+
+- name: horizonui_explain_code
+  description: Prose with code is Markdown plus a CodeBlock with a language, not Text.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, content]
+  messages:
+    - role: user
+      content: How do I debounce a search input in React? Show the hook and a short explanation.
+  target: |
+    A short explanation in Markdown and the hook in a CodeBlock with language tsx or typescript; the code is a correct useDebounce (useEffect with setTimeout and cleanup).
+  assertions:
+    required_components: [Markdown, CodeBlock]
+
+- name: horizonui_empty_search
+  description: No results is an EmptyState with an action, not a lone Text.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, feedback]
+  messages:
+    - role: user
+      content: Find open incidents tagged payments.
+    - role: assistant
+      tool_calls:
+        - {id: call_search, type: function, function: search_incidents, arguments: {tag: payments, state: open}}
+    - {role: tool, tool_call_id: call_search, function: search_incidents, content: '[]'}
+    - role: user
+      content: Show the result; offer to widen the search to closed incidents (incidents.includeClosed).
+  target: |
+    An EmptyState saying no open payments incidents were found, with an action Button dispatching incidents.includeClosed.
+  assertions:
+    required_components: [EmptyState]
+    required_actions: [incidents.includeClosed]
+
+- name: horizonui_booking_with_basic_and_horizon
+  description: With both catalogs offered, a plain booking form stays on the Basic Catalog components.
+  catalogs:
+    - path: catalogs/horizonui/v1/catalog.json
+    - path: catalogs/basic/v1/catalog.json
+  tags: [horizonui, multi_catalog, forms]
+  messages:
+    - role: user
+      content: >-
+        Booking form for a restaurant table: name (/booking/name), date (/booking/date), guests 1-8
+        (/booking/guests), seating inside/terrace/bar (/booking/seating), and a Book button that sends book with the
+        name.
+  target: |
+    A booking form with a text field for the name, a DateTimeInput for the date, a Slider (or NumberField) for guests, a ChoicePicker (or RadioGroup/Select) for seating and a primary Book button whose action `book` carries /booking/name in its context. Either catalog is acceptable as long as the surface names the catalog it uses and every component exists in it.
+  assertions:
+    required_components: [DateTimeInput]
+    required_bindings: [/booking/name, /booking/date, /booking/guests, /booking/seating]
+    required_actions: [book]
+
+- name: horizonui_approval_decided_update
+  description: After the user approves, the agent updates the existing approval surface instead of creating a new one.
+  catalog: catalogs/horizonui/v1/catalog.json
+  tags: [horizonui, stateful, agent]
+  allowed_messages: [updateComponents, updateDataModel]
+  initial_state:
+    - version: "1.0"
+      createSurface: {surfaceId: approval, catalogId: "https://horizonui.dev/a2ui/v1/catalog.json"}
+    - version: "1.0"
+      updateComponents:
+        surfaceId: approval
+        components:
+          - {id: root, component: Column, children: [status, prompt]}
+          - {id: status, component: AgentStatus, state: waiting, name: Apollo}
+          - id: prompt
+            component: PermissionPrompt
+            title: Run the billing migration?
+            action: {tool: shell, summary: Rewrites the invoices table, command: "npm run db:migrate", risk: high}
+            onDecision: {event: {name: approval.decided}}
+  messages:
+    - role: user
+      content: Approved. Run it and update the card while it runs; it's 40% through.
+  target: |
+    Only updateComponents / updateDataModel on surface `approval`: the PermissionPrompt shows the decision (decided: approved, or replaced by a ToolRun / ProgressBar of the running migration), AgentStatus moves from waiting to working, and progress is shown at 40% (ProgressBar or ToolRun running). No new surface.
+  assertions:
+    message_types: [updateComponents, updateDataModel]

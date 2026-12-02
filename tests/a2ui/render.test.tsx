@@ -13,11 +13,10 @@ const FIXTURES = readdirSync("a2ui/fixtures").filter((f) => f.endsWith(".json"))
 const fixture = (name: string) => JSON.parse(readFileSync(`a2ui/fixtures/${name}`, "utf8"));
 const settle = () => act(() => sleep(30));
 
-/** Renders a fixture's surface; returns the actions the user's interactions send to the agent. */
-async function show(name: string) {
+/** Renders a fixture's surface (or the given messages); returns the actions the user's interactions send to the agent. */
+async function show(name: string, messages = fixture(name)) {
   const actions: ActionPayload[] = [];
   const processor = createHorizonProcessor((a) => { actions.push(a); });
-  const messages = fixture(name);
   processor.processMessages(messages);
   const surface = processor.model.surfacesMap.get(messages[0].createSurface.surfaceId)!;
   const view = render(<HorizonA2UISurface surface={surface} />);
@@ -61,6 +60,26 @@ test("approval card: the decision is written to the data model and sent with the
   expect(surface.dataModel.get("/approval/decision")).toBe("allow-once");
   expect(actions).toHaveLength(1);
   expect(actions[0]).toMatchObject({ name: "approval.decided", context: { requestId: "req-7f3a", decision: "allow-once" } });
+});
+
+test("a Text labelling a Button takes the button's colour, plain and as Markdown", async () => {
+  const { container } = await show("inline", [
+    { version: "1.0", createSurface: { surfaceId: "s", catalogId: horizonCatalog.id } },
+    { version: "1.0", updateComponents: { surfaceId: "s", components: [
+      { id: "root", component: "Row", children: ["book", "rich"] },
+      { id: "book", component: "Button", variant: "primary", child: "bookLabel", action: { event: { name: "book" } } },
+      { id: "bookLabel", component: "Text", text: "Book table" },
+      { id: "rich", component: "Button", variant: "primary", child: "richLabel", action: { event: { name: "rich" } } },
+      { id: "richLabel", component: "Text", text: "**Book** now" },
+    ] } },
+  ]);
+  const [plain, rich] = [...container.querySelectorAll("button")];
+  expect(plain.textContent).toBe("Book table");
+  expect([...plain.querySelectorAll("[class]")].flatMap((el) => [...el.classList])).not.toContain("text-hz-fg");
+  const markdown = rich.querySelector(".text-inherit")!;
+  expect(markdown.textContent).toBe("Book now");
+  expect(markdown.classList).not.toContain("text-hz-fg");
+  expect(consoleErrors).toEqual([]);
 });
 
 test("run summary: data model updates after the components reach the view", async () => {

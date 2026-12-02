@@ -140,10 +140,12 @@ function DiffReviewView({ p }: ViewProps<CatalogProps["DiffReview"]>) {
 
 export const views: Views = {
   /* ------------------------------------------------ A2UI basic components */
+  // Body text takes its colour from where it sits (the surface's hz-root sets text-hz-fg), so a Text that labels a
+  // Button or sits in a tinted container draws in that colour instead of ink on the primary button's ink fill.
   Text: ({ p }) =>
     p.variant === "caption" ? <span className="text-hz-sm text-hz-fg-muted">{p.text}</span>
-      : MARKDOWN_HINT.test(p.text ?? "") ? <Markdown source={p.text ?? ""} />
-      : <span className="text-hz-md text-hz-fg">{p.text}</span>,
+      : MARKDOWN_HINT.test(p.text ?? "") ? <Markdown source={p.text ?? ""} className="text-inherit" />
+      : <span className="text-hz-md">{p.text}</span>,
   Image: ({ p }) => {
     const fit = p.fit === "scaleDown" ? "scale-down" : p.fit ?? "fill";
     const src = safeUrl(p.url);

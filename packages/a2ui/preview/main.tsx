@@ -4,7 +4,11 @@ import { createRoot } from "react-dom/client";
 import "../../../dist/horizon-ui.css";
 import { HorizonA2UISurface, createHorizonProcessor } from "../src/index";
 
-const FIXTURES = import.meta.glob<{ default: { createSurface?: { surfaceId: string } }[] }>("../../../a2ui/fixtures/*.json", { eager: true });
+// a2ui/parity/fixtures: fixtures only the cross-runtime comparison draws (scripts/a2ui-parity.py keeps them in step).
+const FIXTURES = import.meta.glob<{ default: { createSurface?: { surfaceId: string } }[] }>(
+  ["../../../a2ui/fixtures/*.json", "../../../a2ui/parity/fixtures/*.json"],
+  { eager: true },
+);
 const byName = Object.fromEntries(Object.entries(FIXTURES).map(([path, mod]) => [path.slice(path.lastIndexOf("/") + 1, -5), mod.default]));
 
 function Fixture({ name, theme }: { name: string; theme: "light" | "dark" }) {
