@@ -78,6 +78,7 @@ export default defineConfig({
         docs: resolve(__dirname, "docs/index.html"),
         docsframe: resolve(__dirname, "docs/frame.html"),
         kitchensink: resolve(__dirname, "kitchensink/index.html"),
+        privacy: resolve(__dirname, "privacy/index.html"),
         a2ui: resolve(__dirname, "a2ui/index.html"),
       },
     },

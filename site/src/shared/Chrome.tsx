@@ -19,6 +19,7 @@ export const SITE_LINKS = {
   docs: "docs/",
   components: "docs/#/components",
   kitchensink: "kitchensink/",
+  privacy: "privacy/",
   a2ui: "a2ui/",
   catalog: "a2ui/v1/catalog.json",
   showcase: "#showcase",
@@ -34,7 +35,7 @@ export type SiteLink = keyof typeof SITE_LINKS;
 export { VERSION };
 /** The release line shown in the header and the hero, e.g. "v0.2": web and native ship their patches separately. */
 export const RELEASE_LINE = `v${VERSION.split(".").slice(0, 2).join(".")}`;
-export type Page = "home" | "kitchensink" | "docs" | "a2ui";
+export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy";
 
 const NAV: { label: string; to: SiteLink }[] = [
   { label: "Docs", to: "docs" },
@@ -52,6 +53,7 @@ const FOOTER: { label: string; to: SiteLink }[] = [
   { label: "horizon-gpui", to: "gpui" },
   { label: "horizon-native", to: "mobile" },
   { label: "GitHub", to: "github" },
+  { label: "Privacy", to: "privacy" },
 ];
 
 /** Resolves a SITE_LINKS entry (plus an optional anchor) for a page. Links stay relative, so the site works from /,
