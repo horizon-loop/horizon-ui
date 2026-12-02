@@ -385,19 +385,46 @@ function Phones({ theme }: { theme: Theme }) {
   );
 }
 
-/** A real app built on HorizonUI: titan, a home GPU server's console. Screenshots render the app with frozen data
- * (site/public/built/titan-{dark,light}.webp), one per theme. */
+/** titan's overview parts, cut out as the app renders them with frozen data (site/public/built/titan-<part>-<theme>.webp). */
+const TITAN_VITALS = [
+  { part: "vital-health", alt: "Health card: all normal, 17 of 17 checks, with a check ring" },
+  { part: "vital-model", alt: "Model card: qwen3.8-27b serving on GPUStack" },
+  { part: "vital-power", alt: "GPU power card: 480 of 700 W with a sparkline" },
+  { part: "vital-uptime", alt: "Uptime card: 7 h 15 min with CPU and RAM use" },
+];
+
+function TitanPart({ part, theme, w, h, alt }: { part: string; theme: Theme; w: number; h: number; alt: string }) {
+  return <figure className="tp"><img src={`built/titan-${part}-${theme}.webp`} width={w} height={h} loading="lazy" alt={alt} /></figure>;
+}
+
+/** A real app built on HorizonUI: titan, a home GPU server's console, shown as its parts in the reader's theme. */
 function BuiltWith({ theme }: { theme: Theme }) {
   return (
     <section className="sect wrap" id="built">
       <div className="head2">
         <div><p className="eyebrow">Built with HorizonUI</p><h2 className="display h2">titan, <span className="dim">a home AI server's console.</span></h2></div>
-        <p className="sub">Two RTX 3090s serving a local model: GPU load, power and heat, VRAM cell by cell, every CPU thread and the health checks, live every two seconds. Stat cards, gauges, sparklines and tabs, all HorizonUI.</p>
+        <p className="sub">Two RTX 3090s serving a local model, watched live every two seconds. Each piece is a part of titan's overview, cut out as it renders.</p>
       </div>
-      <figure className="built">
-        <img src={`built/titan-${theme}.webp`} width={1600} height={1800} loading="lazy"
-          alt={`titan's overview in the ${theme} theme: health, model, GPU power and uptime cards; two RTX 3090 cards with load, power and temperature gauges and VRAM grids; the host's CPU threads and memory`} />
-      </figure>
+      <div className="tparts">
+        <div className="tvitals">
+          {TITAN_VITALS.map((v) => <TitanPart key={v.part} {...v} theme={theme} w={572} h={212} />)}
+          <p className="tcap">Stat cards: a number, its context and a sparkline or a status ring.</p>
+        </div>
+        <div className="tcol">
+          <TitanPart part="gpu" theme={theme} w={1168} h={1082} alt="GPU card: load, power and core temperature gauges with sparklines, and a VRAM map cell by cell" />
+          <p className="tcap">A GPU card: three gauges, their last five minutes, and VRAM as a map of 256 MB cells, by process.</p>
+          <div className="tnote">
+            <p className="eyebrow">What titan takes from HorizonUI</p>
+            <ul><li>Cards, tabs, badges and status pills</li><li>Gauges, sparklines and cell maps drawn in its tokens</li><li>Light and dark from one theme switch: try the toggle above</li></ul>
+          </div>
+        </div>
+        <div className="tcol">
+          <TitanPart part="cpu" theme={theme} w={1304} h={894} alt="CPU panel: load, clock and temperature, a bar per thread on each CCD, and five minutes of history" />
+          <p className="tcap">Every CPU thread, grouped by chiplet, hot ones in red.</p>
+          <TitanPart part="mem" theme={theme} w={1102} h={894} alt="Memory map: 26.9 of 128 GB in use, one cell per GB, coloured by apps, shared, cache, crash kernel, free and firmware" />
+          <p className="tcap">128 GB of memory, one cell per gigabyte.</p>
+        </div>
+      </div>
     </section>
   );
 }
