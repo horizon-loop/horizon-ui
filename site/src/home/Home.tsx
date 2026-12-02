@@ -385,6 +385,23 @@ function Phones({ theme }: { theme: Theme }) {
   );
 }
 
+/** A real app built on HorizonUI: titan, a home GPU server's console. Screenshots render the app with frozen data
+ * (site/public/built/titan-{dark,light}.webp), one per theme. */
+function BuiltWith({ theme }: { theme: Theme }) {
+  return (
+    <section className="sect wrap" id="built">
+      <div className="head2">
+        <div><p className="eyebrow">Built with HorizonUI</p><h2 className="display h2">titan, <span className="dim">a home AI server's console.</span></h2></div>
+        <p className="sub">Two RTX 3090s serving a local model: GPU load, power and heat, VRAM cell by cell, every CPU thread and the health checks, live every two seconds. Stat cards, gauges, sparklines and tabs, all HorizonUI.</p>
+      </div>
+      <figure className="built">
+        <img src={`built/titan-${theme}.webp`} width={1600} height={1800} loading="lazy"
+          alt={`titan's overview in the ${theme} theme: health, model, GPU power and uptime cards; two RTX 3090 cards with load, power and temperature gauges and VRAM grids; the host's CPU threads and memory`} />
+      </figure>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------------- catalog, install */
 
 function Catalog() {
@@ -481,6 +498,7 @@ export function Home() {
           <Bento />
           <Runtimes />
           <Phones theme={theme} />
+          <BuiltWith theme={theme} />
           <Catalog />
           <Install />
         </main>
