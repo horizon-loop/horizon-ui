@@ -33,11 +33,15 @@ body { margin: 0; }
 .navend { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .ver { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font: 500 12px/1 var(--font-hz-mono);
   color: var(--color-hz-fg-muted); background: var(--color-hz-hover-2); }
+.navmenu { display: none; }
+/* Narrow: the links fold into the menu button at the end of the bar. */
 @media (max-width: 860px) {
   .nav { gap: 16px; }
-  .navlink:nth-child(n+3) { display: none; }
+  .navlinks { display: none; }
+  .navmenu { display: inline-flex; }
+  .navend { gap: 8px; }
 }
-@media (max-width: 480px) { .ver, .navlinks { display: none; } }
+@media (max-width: 480px) { .ver { display: none; } }
 
 .foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; min-height: 64px; margin: 40px max(24px, calc(50% - 600px)) 0;
   font-size: 13px; color: var(--color-hz-fg-subtle); box-shadow: inset 0 1px 0 var(--line); }
@@ -56,6 +60,7 @@ body { margin: 0; }
 .hl-crumb .hl-logo { height: 13px; }
 .hl-crumb-sep { flex: none; margin: 0 -28px; color: var(--color-hz-fg-subtle); font-size: 20px; font-weight: 300; }
 .pg-docs .hl-crumb-sep { margin: 0 -16px; }
+@media (max-width: 860px) { .site:not(.pg-docs) .hl-crumb-sep { margin: 0 -8px; } }   /* the nav's gap drops to 16px */
 .endorse { display: inline-flex; align-items: center; gap: 8px; color: var(--color-hz-fg-muted); font: 500 12px/1 var(--font-hz-mono); letter-spacing: .04em; white-space: nowrap; }
 .endorse:hover { color: var(--color-hz-fg); }
 .endorse .hl-logo { height: 12px; }
@@ -76,6 +81,8 @@ body { margin: 0; }
 .pill svg { width: 16px; height: 16px; }
 .pill-key { color: var(--color-hz-fg); }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+/* Phones: buttons share each row they land on, so a wrapped one spans the column instead of hanging alone. */
+@media (max-width: 480px) { .ctas > .pill { flex: 1 1 auto; justify-content: center; } }
 .more { display: inline-flex; align-items: center; gap: 4px; flex: none; font-weight: 500; }
 .more svg { width: 16px; height: 16px; }
 
@@ -173,6 +180,9 @@ body { margin: 0; }
  * so on Safari the filter alone put the list ~330px off. */
 .f-picker { left: calc(56px + var(--edge)); top: 318px; transform: translateZ(0); }
 .f-tools { left: 50%; top: 672px; transform: translateX(-50%); }
+/* Phones: the stage crops to Apollo's panel (HeroStage), so the window is cut at both sides and the floats stay off. */
+.stage[data-phone] { overflow-x: clip; }
+.stage[data-phone] .lift { display: none; }
 /* The bento picker: trigger at the card's 24/108 inset; the transform makes it its list's containing block. */
 .pickhost { left: 24px; top: 108px; transform: translateZ(0); }
 
@@ -297,13 +307,18 @@ body { margin: 0; }
 .guide-code > button { position: absolute; top: 8px; right: 8px; }
 @media (max-width: 760px) {
   .guide-head { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .guide-tabs { max-width: 100%; }
+  .guide-tabs { width: 100%; max-width: 100%; }
   .guide-meta { flex-wrap: wrap; gap: 8px 12px; padding: 0 4px; }
   .guide-meta > .mono { white-space: normal; }
   .guide-steps li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .guide-step { padding-top: 0; }
 }
 @media (max-width: 560px) { .install { padding: 48px 24px 24px; } }
+/* Phones: the six platform tabs fill the card's width with tighter padding, so all of them show; none scroll away. */
+@media (max-width: 560px) {
+  .guide-tabs [role="radiogroup"] { display: flex; width: 100%; box-sizing: border-box; }
+  .guide-tabs [role="radio"] { flex: 1 1 auto; padding-inline: 6px; }
+}
 
 /* ---------- a2ui (a2ui/index.html): the generative UI page. A live hero (an agent streaming A2UI beside its wire), agents
  * at work, the samples gallery, the playground (messages on the left, the live surface on the right), what the catalog
@@ -449,11 +464,6 @@ body { margin: 0; }
 
 /* Samples: filter chips over a masonry of finished surfaces. */
 .a2l-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 32px; }
-/* Phones: one row that scrolls sideways instead of a wall of chips. */
-@media (max-width: 620px) {
-  .a2l-filters { flex-wrap: nowrap; overflow-x: auto; margin-right: -24px; padding-right: 24px; scrollbar-width: none; }
-  .a2l-filter { flex: none; }
-}
 .a2l-filter { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 14px; border: 0; border-radius: 999px; cursor: pointer;
   font: 500 13px/1 var(--font-hz-sans); color: var(--color-hz-fg-muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line); transition: color .15s, background-color .15s; }
 .a2l-filter:hover { color: var(--color-hz-fg); background: var(--color-hz-hover); }
@@ -701,6 +711,7 @@ body { margin: 0; }
   .doc-side { display: none; }
   .doc-main { padding: 24px 16px 0; }
   .doc-search { width: auto; padding: 0 10px; }
+  .pg-docs .navend { margin-left: auto; }   /* the links are in the menu now */
   .doc-search > span, .doc-search > kbd { display: none; }
   .doc-pair, .doc-materials { grid-template-columns: minmax(0, 1fr); }
   .doc-stage { padding: 20px 12px; }
@@ -720,6 +731,7 @@ body { margin: 0; }
 .legal ul { list-style: disc; margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; }
 .legal b { color: var(--color-hz-fg); font-weight: 600; }
 .legal a { color: var(--color-hz-fg); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) { .pg-docs .nav { gap: 8px; padding: 0 16px; } }
 @media (max-width: 640px) { .legal { padding-top: 56px; } .legal .display { font-size: 36px; } }
 
 /* Built with HorizonUI: titan's live panels, GPU and memory side by side, the CPU across. */

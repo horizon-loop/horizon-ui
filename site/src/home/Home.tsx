@@ -40,30 +40,34 @@ function OpenPicker({ className }: { className: string }) {
 
 /** The mockup's hero stage: a 1440 × 760 canvas holding the live IDE and three floating parts. From 1024px up it renders
  * at 1:1, centred, so the IDE is wider than the column and runs off narrower screens; `--edge` pulls the side floats back
- * into view there. Below 1024px the whole canvas scales down to the viewport width. A transform rather than CSS zoom, so
- * the popover positioning inside it stays exact. */
+ * into view there. Below 1024px the whole canvas scales down to the viewport width. On phones the whole window would be
+ * unreadable, so the stage shows only Apollo's panel (canvas x 905–1381), where the generated UI streams in, and drops
+ * the floats. A transform rather than CSS zoom, so the popover positioning inside it stays exact. */
+const AGENT_PANEL = { x: 905, width: 476 };
 function HeroStage() {
   const box = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ scale: 1, edge: 0 });
+  const [fit, setFit] = useState({ scale: 1, edge: 0, x: 0, phone: false });
   const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const el = box.current!;
     const measure = () => {
       const w = el.clientWidth;
-      setFit(w >= 1024 ? { scale: 1, edge: Math.max(0, (1440 - w) / 2) } : { scale: w / 1440, edge: 0 });
+      if (w >= 1024) setFit({ scale: 1, edge: Math.max(0, (1440 - w) / 2), x: 0, phone: false });
+      else if (w >= 640) setFit({ scale: w / 1440, edge: 0, x: 0, phone: false });
+      else { const scale = w / AGENT_PANEL.width; setFit({ scale, edge: 0, x: -AGENT_PANEL.x * scale, phone: true }); }
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const canvas = { transform: `scale(${fit.scale})`, left: fit.scale < 1 ? 0 : undefined, ["--edge" as string]: `${fit.edge}px` };
+  const canvas = { transform: `translateX(${fit.x}px) scale(${fit.scale})`, left: fit.scale < 1 ? 0 : undefined, ["--edge" as string]: `${fit.edge}px` };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useEffect(() => setHost(box.current), []);
   const live = useHeroAgent(host);
   return (
-    <div ref={box} className="stage" style={{ height: 760 * fit.scale }}>
+    <div ref={box} className="stage" data-phone={fit.phone || undefined} style={{ height: 760 * fit.scale }}>
       {/* The planet's edge: haze, a sunrise behind it, and the disc with its lit limb on top. Stars and motes are in the page's atmosphere. */}
       <div className="horizon" aria-hidden="true">
         <div className="haze" />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { HorizonProvider, SegmentedControl, Toaster } from "@horizonloop/ui";
+import { DropdownMenu, HorizonProvider, IconButton, Icons, SegmentedControl, Toaster } from "@horizonloop/ui";
 import type { Theme } from "@horizonloop/ui";
 import { Mark } from "./Mark";
 import { useSiteTheme } from "./theme";
@@ -71,6 +71,7 @@ export function siteHref(page: Page, to: SiteLink, hash = ""): string {
 export function SiteChrome({ page, search, children }: { page: Page; search?: ReactNode; children: (theme: Theme) => ReactNode }) {
   const [theme, setTheme] = useSiteTheme();
   const docs = page === "docs";
+  const links = NAV.filter((l) => !(docs && l.to === "docs"));
   return (
     <HorizonProvider theme={theme} className={`site pg-${page}`}>
       <nav className="nav">
@@ -79,7 +80,7 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
         <a className="brand" href={page === "home" ? "./" : "../"}><Mark size={docs ? 26 : 28} />HorizonUI{docs && <em>Docs</em>}</a>
         {search}
         <div className="navlinks">
-          {NAV.filter((l) => !(docs && l.to === "docs")).map((l) => (
+          {links.map((l) => (
             <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={page === l.to ? "page" : undefined}>{l.label}</a>
           ))}
         </div>
@@ -92,6 +93,19 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
             onValueChange={(v) => setTheme(v as Theme)}
             options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
           />
+          {/* Narrow screens: the links fold into this menu. */}
+          <span className="navmenu">
+            <DropdownMenu
+              align="end"
+              trigger={<IconButton variant="ghost" size={docs ? "sm" : "md"} icon={<Icons.Menu />} label="Menu" tooltip={false} />}
+              items={links.map((l) => ({
+                id: l.to,
+                label: l.label,
+                icon: page === l.to ? <Icons.Check /> : undefined,
+                onSelect: () => { window.location.href = siteHref(page, l.to); },
+              }))}
+            />
+          </span>
         </div>
       </nav>
       {children(theme)}
