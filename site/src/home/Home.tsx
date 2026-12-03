@@ -11,9 +11,12 @@ import { SettingsDialog } from "../../../playground/src/screens/SettingsScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
 import { CATALOG, COMPONENT_COUNT, groupAnchor } from "../shared/catalog";
 import { RELEASE_LINE, SiteChrome, VERSION, siteHref } from "../shared/Chrome";
-import { INSTALL_GUIDES, NATIVE_VERSION, SNIPPETS } from "../shared/snippets";
-import type { InstallGuide } from "../shared/snippets";
-import { Starfield } from "./Starfield";
+import { INSTALL_GUIDES, NATIVE_VERSION, PROMPT_GUIDE, SNIPPETS } from "../shared/snippets";
+
+/** The install tabs: the platforms, then a prompt for a coding agent to do it. */
+const INSTALL_TABS = [...INSTALL_GUIDES, PROMPT_GUIDE];
+import { GuideHead, PlatformIcons, usePlatformGuide } from "../shared/PlatformGuide";
+import { Atmosphere, Horizon } from "../shared/Atmosphere";
 import { useHeroAgent } from "./HeroAgent";
 import { TitanCpu, TitanGpu, TitanMemory } from "../titan/Titan";
 
@@ -69,11 +72,7 @@ function HeroStage() {
   return (
     <div ref={box} className="stage" data-phone={fit.phone || undefined} style={{ height: 760 * fit.scale }}>
       {/* The planet's edge: haze, a sunrise behind it, and the disc with its lit limb on top. Stars and motes are in the page's atmosphere. */}
-      <div className="horizon" aria-hidden="true">
-        <div className="haze" />
-        <div className="sunrise" />
-        <div className="planet" />
-      </div>
+      <Horizon />
       <div className="stagecanvas" style={canvas}>
         {/* The shadow sits on a wrapper: a filter on .ide itself would be cut away by its fade mask. */}
         <div className="ideshadow">
@@ -108,73 +107,55 @@ function Hero() {
   );
 }
 
-/** Which install guide is showing: the platform tab, and on platforms with two ways (iOS: SwiftUI or Compose
- * Multiplatform) whether the second one is picked. `view` holds the picked way's stack, quick line and steps. */
-interface InstallGuideState {
-  id: InstallGuide["id"];
-  setId: (id: InstallGuide["id"]) => void;
-  alt: boolean;
-  setAlt: (alt: boolean) => void;
-  guide: InstallGuide;
-  view: Pick<InstallGuide, "stack" | "quick" | "steps" | "a2ui">;
-}
-
-function useInstallGuide(): InstallGuideState {
-  const [id, setId] = useState<InstallGuide["id"]>("web");
-  const [alt, setAlt] = useState(false);
-  const guide = INSTALL_GUIDES.find((g) => g.id === id) ?? INSTALL_GUIDES[0];
-  const view = alt && guide.alt ? guide.alt : guide;
-  return { id, setId, alt, setAlt, guide, view };
-}
-
-/** The guide's header row: platform tabs, the SwiftUI / Compose switch where there is one, and the runtime. */
-function GuideHead({ state, label }: { state: InstallGuideState; label: string }) {
-  const { id, setId, alt, setAlt, guide, view } = state;
-  return (
-    <div className="guide-head hz-hairline-b">
-      <div className="guide-tabs">
-        <SegmentedControl aria-label={label} value={id} onValueChange={(v) => setId(v as InstallGuide["id"])}
-          options={INSTALL_GUIDES.map((g) => ({ value: g.id, label: g.label }))} />
-      </div>
-      <span className="guide-meta">
-        {guide.alt && (
-          <SegmentedControl size="sm" aria-label={`${guide.label} with`} value={alt ? "alt" : "main"} onValueChange={(v) => setAlt(v === "alt")}
-            options={[{ value: "main", label: guide.alt.label }, { value: "alt", label: guide.alt.altLabel }]} />
-        )}
-        <span className="mono">{view.stack}</span>
-      </span>
-    </div>
-  );
-}
-
-/** The hero's install card: the Install section's platform tabs (a segmented control on a frosted panel) over the
- * line(s) that add the library, with a copy key. The full steps per platform are in the Install section. */
+/** The hero's install card: the Install section's tabs (a segmented control on a frosted panel) over one section per
+ * framework on that platform: its name, stack and A2UI renderer, and the line(s) that add the library with a copy key.
+ * The full steps are in the Install section. */
 function HeroInstall() {
-  const state = useInstallGuide();
-  const { guide, view, alt } = state;
+  const state = usePlatformGuide(INSTALL_TABS);
+  const guide = state.tab;
+  // The A2UI line names the frameworks that draw agents' A2UI surfaces.
+  const list = (labels: string[]) => labels.length < 2 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
+  const renders = guide.variants.filter((v) => v.a2ui).map((v) => v.label);
+  const only = guide.variants.length === 1 ? guide.variants[0] : undefined;
   return (
     <div className="hero-install">
-      <GuideHead state={state} label="Install for" />
-      <div className="hero-install-body">
-        <pre aria-label={`${guide.label} install`}>
-          {highlight(view.quick.code, view.quick.language).map((line, j) => (
-            <Fragment key={j}>
-              {j > 0 && "\n"}
-              {view.quick.language === "bash" && <b>$ </b>}
-              {line.tokens.map((t, k) => <span key={k} className={SYNTAX_CLASS[t.kind ?? "plain"]}>{t.text}</span>)}
-            </Fragment>
-          ))}
-        </pre>
-        <IconButton variant="ghost" size="sm" label={`Copy the ${guide.label} install`} icon={<Icons.Copy />} onClick={() => copyText(view.quick.code)} />
+      <GuideHead tabs={INSTALL_TABS} state={state} label="Install for" />
+      <div className="hero-variants">
+        {guide.variants.map((v) => (
+          <section key={v.id} className="hv" aria-label={`${v.label}, ${v.stack}`}>
+            <div className="hv-name">
+              <b><PlatformIcons platforms={v.platforms} />{v.label}{v.a2ui && <span className="hv-a2ui" title={`A2UI renderer: ${v.a2ui}`}><Icons.Sparkles aria-hidden="true" />A2UI</span>}</b>
+              <span className="mono">{v.stack}</span>
+            </div>
+            <pre aria-label={`${v.label} install`} data-wrap={v.wrap || undefined}>
+              {/* Shell lines read plain: the bash tokenizer colours parts of URLs and versions. */}
+              {highlight(v.quick.code, v.quick.language === "bash" ? "plain" : v.quick.language).map((line, j) => (
+                <Fragment key={j}>
+                  {j > 0 && "\n"}
+                  {v.quick.language === "bash" && <b>$ </b>}
+                  {line.tokens.map((t, k) => <span key={k} className={SYNTAX_CLASS[t.kind ?? "plain"]}>{t.text}</span>)}
+                </Fragment>
+              ))}
+            </pre>
+            <IconButton variant="ghost" size="sm" label={`Copy the ${v.label} install`} icon={<Icons.Copy />} onClick={() => copyText(v.quick.code)} />
+          </section>
+        ))}
       </div>
-      {/* Every platform's A2UI renderer, named under its install line; Compose Desktop has none yet. */}
-      <a className="hero-install-a2ui hz-hairline-t" href={siteHref("home", "a2ui")}>
-        <span className="hero-install-a2ui-tag"><Icons.Sparkles aria-hidden="true" />A2UI</span>
-        {view.a2ui
-          ? <span>Renders agents&apos; A2UI surfaces with <code>{view.a2ui}</code></span>
-          : <span>{alt ? "No A2UI renderer for Compose on iOS yet; the SwiftUI way has one" : "No A2UI renderer for Compose Desktop yet; on macOS, use SwiftUI or GPUI"}</span>}
-        <Icons.ArrowRight aria-hidden="true" />
-      </a>
+      {guide.id === "prompt" ? (
+        <a className="hero-install-a2ui hz-hairline-t" href={siteHref("home", "install")}>
+          <span className="hero-install-a2ui-tag"><Icons.Bot aria-hidden="true" />Guide</span>
+          <span>The agent follows <code>install.md</code>: every framework&apos;s steps and versions, and where the docs are</span>
+          <Icons.ArrowRight aria-hidden="true" />
+        </a>
+      ) : (
+        <a className="hero-install-a2ui hz-hairline-t" href={siteHref("home", "a2ui")}>
+          <span className="hero-install-a2ui-tag"><Icons.Sparkles aria-hidden="true" />A2UI</span>
+          {only?.a2ui
+            ? <span>Renders agents&apos; A2UI surfaces with <code>{only.a2ui}</code></span>
+            : <span>Renders agents&apos; A2UI surfaces in {list(renders)}</span>}
+          <Icons.ArrowRight aria-hidden="true" />
+        </a>
+      )}
     </div>
   );
 }
@@ -459,25 +440,25 @@ function Install() {
   );
 }
 
-/** The install steps for each platform under one row of tabs: React on the web, Compose on Android and desktop,
- * SwiftUI on iOS and macOS (iOS also with Compose Multiplatform), Rust on GPUI. Each step names its file and copies
- * its code. */
+/** The install steps under one row of tabs (Web, Mobile, Desktop) and a switch between each tab's frameworks: React;
+ * Compose, SwiftUI and Compose Multiplatform on mobile; Compose, SwiftUI, GPUI and zgx on desktop. Each step names its
+ * file and copies its code. */
 function InstallGuides() {
-  const state = useInstallGuide();
-  const { guide, view, alt } = state;
+  const state = usePlatformGuide(INSTALL_TABS);
+  const { tab: guide, variant } = state;
   return (
     <div className="guide">
-      <GuideHead state={state} label="Platform" />
-      <ol className="guide-steps" aria-label={`${guide.label} install steps`}>
-        {view.steps.map((s, i) => (
-          <li key={`${guide.id}-${alt}-${i}`}>
+      <GuideHead tabs={INSTALL_TABS} state={state} label="Platform" pick />
+      <ol className="guide-steps" aria-label={`${variant.label} (${guide.label}) install steps`}>
+        {variant.steps.map((s, i) => (
+          <li key={`${guide.id}-${variant.id}-${i}`}>
             <div className="guide-step">
               <span className="n">{String(i + 1).padStart(2, "0")}</span>
               <b>{s.title}</b>
               <span className="mono">{s.file}</span>
             </div>
             <div className="guide-code hz-well">
-              <pre aria-label={`${s.file}`}>
+              <pre aria-label={`${s.file}`} data-wrap={variant.wrap || undefined}>
                 {highlight(s.code, s.language).map((line, j) => (
                   <Fragment key={j}>
                     {j > 0 && "\n"}
@@ -496,21 +477,12 @@ function InstallGuides() {
 
 /* ---------------------------------------------------------------- page */
 
-/** The grain over the aurora: fractal noise as an inline SVG, tiled. */
-const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>',
-)}")`;
-
 export function Home() {
   return (
     <SiteChrome page="home">
       {(theme) => (
         <main className="home">
-          <div className="atmo" aria-hidden="true">
-            <div className="sky" />
-            <Starfield theme={theme} horizon=".planet" />
-            <div className="grain" style={{ backgroundImage: GRAIN }} />
-          </div>
+          <Atmosphere theme={theme} horizon=".planet" />
           <Hero />
           <Bento />
           <Runtimes />

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildDocsData, llmsTxt } from "../scripts/docs-data";
 import type { DocsData } from "../scripts/docs-data";
+import { installMd } from "./src/shared/agent-install";
 
 const SITE_URL = "https://horizonui.dev/";
 const DOCS_ID = "virtual:hz-docs";
@@ -23,11 +24,16 @@ function docsData(): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "llms.txt", source: llmsTxt(get(), SITE_URL) });
+      this.emitFile({ type: "asset", fileName: "install.md", source: installMd(SITE_URL) });
     },
     configureServer(server) {
       server.middlewares.use("/llms.txt", (_req, res) => {
         res.setHeader("Content-Type", "text/plain; charset=utf-8");
         res.end(llmsTxt(get(), SITE_URL));
+      });
+      server.middlewares.use("/install.md", (_req, res) => {
+        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+        res.end(installMd(SITE_URL));
       });
     },
     handleHotUpdate({ file, server }) {

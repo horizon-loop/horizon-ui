@@ -1,11 +1,12 @@
 import type { Language } from "@horizonloop/ui";
+import type { Platform } from "./PlatformIcon";
 
 /** horizon-native's released version (its VERSION_NAME): the Maven Central artifact
  * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
 export const NATIVE_VERSION = "0.3.0";
 
 /** horizon-gpui's release tag: Rust apps depend on it by git (it isn't on crates.io). Bump it when horizon-gpui tags. */
-export const GPUI_VERSION = "0.3.0";
+export const GPUI_VERSION = "0.3.1";
 const GPUI_DEPENDENCY = `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v${GPUI_VERSION}" }`;
 
 /** The native install lines, shown in the docs' Installation section. */
@@ -22,144 +23,204 @@ export interface InstallStep {
   language: Language;
   code: string;
 }
-export interface InstallGuide {
-  id: "web" | "android" | "desktop" | "ios" | "macos" | "rust";
+/** One way to use HorizonUI on a platform: a framework with its install line, its steps and its A2UI renderer. */
+export interface InstallVariant {
+  id: string;
+  /** The framework: "React", "Compose", "SwiftUI", "GPUI", "zgx". */
   label: string;
-  /** The runtime under the tab: shown beside the steps. */
+  /** Language and targets, shown beside the label. */
   stack: string;
+  /** Where it runs, drawn as platform marks beside the label. */
+  platforms: Platform[];
   /** The hero's install card: the line(s) that add the library. */
   quick: { language: Language; code: string };
   steps: InstallStep[];
-  /** The package that renders agents' A2UI surfaces with HorizonUI on this platform; absent where there is none yet. */
+  /** Prose rather than code (the Prompt tab): its lines wrap instead of scrolling. */
+  wrap?: boolean;
+  /** The package that renders agents' A2UI surfaces with HorizonUI here; absent where there is none yet. */
   a2ui?: string;
-  /** A second way to use the platform (iOS: Compose Multiplatform next to SwiftUI): `label` names this guide's own
-   * way, and the tab shows a switch between the two. */
-  alt?: { label: string; altLabel: string; stack: string; quick: { language: Language; code: string }; steps: InstallStep[]; a2ui?: string };
+}
+/** One install tab: Web, Mobile or Desktop, with every framework HorizonUI ships for it. */
+export interface InstallGuide {
+  id: "web" | "mobile" | "desktop" | "prompt";
+  label: string;
+  variants: InstallVariant[];
 }
 
 const SWIFT_PACKAGE = `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}")`;
+/** horizon-zgx is vendored into the app's script folder, from its release tag. */
+export const ZGX_VERSION = "0.4.0";
+const ZGX_CLONE = `git clone -b v${ZGX_VERSION} https://github.com/horizon-loop/horizon-zgx`;
 
-/** The home page's install tabs: three steps per platform, from the package to a first component. The native code is
- * the samples' (horizon-native/samples) with the names checked against the libraries. Swift reads through the Kotlin
- * tokenizer, as in SNIPPETS. */
+/** The Prompt tab: one prompt for a coding agent, pointing it at install.md (site/src/shared/agent-install.ts), the
+ * pattern of "paste this into your agent" setups: the agent reads a published guide rather than its memory, detects the
+ * project's framework, asks when it can't tell, installs, checks with one component and reports. */
+export const AGENT_PROMPT =
+  "Add HorizonUI to this project. First read https://horizonui.dev/install.md, the setup guide for coding agents, and use its versions, not ones you remember. Scan the project to find its platform and UI framework. If there is no project yet, or it could go more than one way, ask me which platform and framework to use before installing anything. Then follow the guide's steps for that framework, render one HorizonUI component to check it works, and tell me what you changed.";
+export const PROMPT_GUIDE: InstallGuide = {
+  id: "prompt", label: "Prompt",
+  variants: [{
+    id: "agent", label: "Prompt", stack: "Any coding agent", platforms: ["agent"], wrap: true,
+    quick: { language: "plain", code: AGENT_PROMPT },
+    steps: [
+      { title: "Paste this into your coding agent, in your project", file: "Your coding agent", language: "plain", code: AGENT_PROMPT },
+      { title: "The guide it reads: every platform's steps, and where the docs are", file: "install.md", language: "plain", code: "https://horizonui.dev/install.md" },
+    ],
+  }],
+};
+
+/** The home page's install tabs: three steps per framework, from the package to a first component. The native code is
+ * the samples' (horizon-native/samples, horizon-zgx's README) with the names checked against the libraries. Swift reads
+ * through the Kotlin tokenizer, as in SNIPPETS; Luau has no tokenizer and shows plain. */
 export const INSTALL_GUIDES: InstallGuide[] = [
   {
-    id: "web", label: "Web", stack: "React 19 · Tailwind 4", a2ui: "@horizonloop/a2ui",
-    quick: { language: "bash", code: "npm i @horizonloop/ui" },
-    steps: [
-      { title: "Install the package", file: "Terminal", language: "bash", code: "npm i @horizonloop/ui" },
-      { title: "Import the styles once", file: "main.tsx", language: "tsx", code: `import "@horizonloop/ui/styles.css";` },
-      {
-        title: "Wrap the app and use the components", file: "App.tsx", language: "tsx",
-        code: `import { Button, HorizonProvider } from "@horizonloop/ui";\n\n<HorizonProvider theme="dark">\n  <Button variant="primary">Start a session</Button>\n</HorizonProvider>`,
-      },
-    ],
-  },
-  {
-    id: "android", label: "Android", stack: "Kotlin · Jetpack Compose", a2ui: "horizon-compose-a2ui",
-    quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
-    steps: [
-      {
-        title: "Add the dependency (Maven Central)", file: "build.gradle.kts", language: "kotlin",
-        code: `dependencies {\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n}`,
-      },
-      {
-        title: "Wrap the content in HzTheme", file: "MainActivity.kt", language: "kotlin",
-        code: `setContent {\n    HzTheme {\n        AgentsScreen()\n    }\n}`,
-      },
-      {
-        title: "Use the components", file: "AgentsScreen.kt", language: "kotlin",
-        code: `HzLargeTitle("Agents", subtitle = "3 running, 1 waiting for you")\nHzTag("Running", tone = HzTone.Ok, dot = true)\nHzButton("Start a session", onClick = { start() })`,
-      },
-    ],
-  },
-  {
-    id: "desktop", label: "Desktop", stack: "Compose Desktop · macOS, Windows, Linux",
-    quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\nimplementation(compose.desktop.currentOs)` },
-    steps: [
-      {
-        title: "Add the dependency (Maven Central)", file: "build.gradle.kts", language: "kotlin",
-        code: `dependencies {\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n    implementation(compose.desktop.currentOs)\n}`,
-      },
-      {
-        title: "Open an HzWindow, wrap it in HzTheme", file: "Main.kt", language: "kotlin",
-        code: `fun main() = application {\n    HzWindow(onCloseRequest = ::exitApplication, title = "Apollo") {\n        HzTheme(dark = isSystemInDarkTheme()) {\n            App()\n        }\n    }\n}`,
-      },
-      {
-        title: "Use the components", file: "App.kt", language: "kotlin",
-        code: `HzTitleBar(project = "billing-service", branch = "main")\nHzButton("Start", onClick = { start() }, variant = HzButtonVariant.Primary)\nHzBadge("Beta", tone = HzTone.Ai)`,
-      },
-    ],
-  },
-  {
-    id: "ios", label: "iOS", stack: "Swift · SwiftUI", a2ui: "HorizonA2UI",
-    quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonMobile` },
-    steps: [
-      {
-        title: "Add the package, product HorizonMobile", file: "Package.swift", language: "kotlin",
-        code: `dependencies: [\n    ${SWIFT_PACKAGE},\n],\n// Xcode: File › Add Package Dependencies…, the same URL`,
-      },
-      {
-        title: "Follow the system theme", file: "AgentsApp.swift", language: "kotlin",
-        code: `import HorizonMobile\n\n@main\nstruct AgentsApp: App {\n    var body: some Scene {\n        WindowGroup { AgentsView().hzAutomaticTheme() }\n    }\n}`,
-      },
-      {
-        title: "Use the components", file: "AgentsView.swift", language: "kotlin",
-        code: `HzButton("Start a session") { start() }\nHzButton("Browse runs", variant: .secondary) { browse() }`,
-      },
-    ],
-    alt: {
-      label: "SwiftUI", altLabel: "Compose", stack: "Kotlin · Compose Multiplatform",
-      quick: { language: "kotlin", code: `// commonMain, Kotlin Multiplatform (Android + iOS)\nimplementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
+    id: "web", label: "Web",
+    variants: [{
+      id: "react", label: "React", stack: "React 19 · Tailwind 4", platforms: ["web"], a2ui: "@horizonloop/a2ui",
+      quick: { language: "bash", code: "npm i @horizonloop/ui" },
       steps: [
+        { title: "Install the package", file: "Terminal", language: "bash", code: "npm i @horizonloop/ui" },
+        { title: "Import the styles once", file: "main.tsx", language: "tsx", code: `import "@horizonloop/ui/styles.css";` },
         {
-          title: "Add the dependency to commonMain", file: "build.gradle.kts", language: "kotlin",
-          code: `kotlin {\n    iosArm64()\n    iosSimulatorArm64()\n    sourceSets.commonMain.dependencies {\n        implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n    }\n}`,
-        },
-        {
-          title: "Host the shared UI in a view controller", file: "MainViewController.kt", language: "kotlin",
-          code: `// iosMain; the Swift app shows it with UIViewControllerRepresentable\nfun MainViewController(): UIViewController = ComposeUIViewController {\n    HzTheme {\n        AgentsScreen()\n    }\n}`,
-        },
-        {
-          title: "Use the components, shared with Android", file: "AgentsScreen.kt", language: "kotlin",
-          code: `HzLargeTitle("Agents", subtitle = "3 running, 1 waiting for you")\nHzTag("Running", tone = HzTone.Ok, dot = true)\nHzButton("Start a session", onClick = { start() })`,
+          title: "Wrap the app and use the components", file: "App.tsx", language: "tsx",
+          code: `import { Button, HorizonProvider } from "@horizonloop/ui";\n\n<HorizonProvider theme="dark">\n  <Button variant="primary">Start a session</Button>\n</HorizonProvider>`,
         },
       ],
-    },
+    }],
   },
   {
-    id: "macos", label: "macOS", stack: "Swift · SwiftUI", a2ui: "HorizonA2UI",
-    quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonDesktop` },
-    steps: [
+    id: "mobile", label: "Mobile",
+    variants: [
       {
-        title: "Add the package, product HorizonDesktop", file: "Package.swift", language: "kotlin",
-        code: `dependencies: [\n    ${SWIFT_PACKAGE},\n],\n// Xcode: File › Add Package Dependencies…, the same URL`,
+        id: "android", label: "Compose", stack: "Kotlin · Android", platforms: ["android"], a2ui: "horizon-compose-a2ui",
+        quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
+        steps: [
+          {
+            title: "Add the dependency (Maven Central)", file: "build.gradle.kts", language: "kotlin",
+            code: `dependencies {\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n}`,
+          },
+          {
+            title: "Wrap the content in HzTheme", file: "MainActivity.kt", language: "kotlin",
+            code: `setContent {\n    HzTheme {\n        AgentsScreen()\n    }\n}`,
+          },
+          {
+            title: "Use the components", file: "AgentsScreen.kt", language: "kotlin",
+            code: `HzLargeTitle("Agents", subtitle = "3 running, 1 waiting for you")\nHzTag("Running", tone = HzTone.Ok, dot = true)\nHzButton("Start a session", onClick = { start() })`,
+          },
+        ],
       },
       {
-        title: "Theme the window, move the traffic lights in", file: "ApolloApp.swift", language: "kotlin",
-        code: `import HorizonDesktop\n\n@main\nstruct ApolloApp: App {\n    var body: some Scene {\n        WindowGroup {\n            ContentView().hzDesktopAutomaticTheme().hzWindowChrome()\n        }\n        .windowStyle(.hiddenTitleBar)\n    }\n}`,
+        id: "ios", label: "SwiftUI", stack: "Swift · iOS", platforms: ["apple"], a2ui: "HorizonA2UI",
+        quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonMobile` },
+        steps: [
+          {
+            title: "Add the package, product HorizonMobile", file: "Package.swift", language: "kotlin",
+            code: `dependencies: [\n    ${SWIFT_PACKAGE},\n],\n// Xcode: File › Add Package Dependencies…, the same URL`,
+          },
+          {
+            title: "Follow the system theme", file: "AgentsApp.swift", language: "kotlin",
+            code: `import HorizonMobile\n\n@main\nstruct AgentsApp: App {\n    var body: some Scene {\n        WindowGroup { AgentsView().hzAutomaticTheme() }\n    }\n}`,
+          },
+          {
+            title: "Use the components", file: "AgentsView.swift", language: "kotlin",
+            code: `HzButton("Start a session") { start() }\nHzButton("Browse runs", variant: .secondary) { browse() }`,
+          },
+        ],
       },
       {
-        title: "Use the components", file: "ContentView.swift", language: "kotlin",
-        code: `HzTitleBar(project: "billing-service", branch: "main", lights: .native) {\n    EmptyView()\n}\nHzButton("Start", variant: .primary) { start() }\nHzBadge("Beta", tone: .ai)`,
+        id: "kmp", label: "Multiplatform", stack: "Kotlin · Android + iOS", platforms: ["android", "apple"],
+        quick: { language: "kotlin", code: `// commonMain, Kotlin Multiplatform (Android + iOS)\nimplementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
+        steps: [
+          {
+            title: "Add the dependency to commonMain", file: "build.gradle.kts", language: "kotlin",
+            code: `kotlin {\n    iosArm64()\n    iosSimulatorArm64()\n    sourceSets.commonMain.dependencies {\n        implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n    }\n}`,
+          },
+          {
+            title: "Host the shared UI in a view controller", file: "MainViewController.kt", language: "kotlin",
+            code: `// iosMain; the Swift app shows it with UIViewControllerRepresentable\nfun MainViewController(): UIViewController = ComposeUIViewController {\n    HzTheme {\n        AgentsScreen()\n    }\n}`,
+          },
+          {
+            title: "Use the components, shared with Android", file: "AgentsScreen.kt", language: "kotlin",
+            code: `HzLargeTitle("Agents", subtitle = "3 running, 1 waiting for you")\nHzTag("Running", tone = HzTone.Ok, dot = true)\nHzButton("Start a session", onClick = { start() })`,
+          },
+        ],
       },
     ],
   },
   {
-    id: "rust", label: "Rust", stack: "Rust 1.98 · GPUI · macOS", a2ui: "horizon-a2ui",
-    quick: { language: "plain", code: GPUI_DEPENDENCY },
-    steps: [
+    id: "desktop", label: "Desktop",
+    variants: [
       {
-        title: "Add the dependency (git tag)", file: "Cargo.toml", language: "plain",
-        code: `[dependencies]\n${GPUI_DEPENDENCY}`,
+        id: "compose", label: "Compose", stack: "Kotlin · macOS, Windows, Linux", platforms: ["apple", "windows", "linux"],
+        quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\nimplementation(compose.desktop.currentOs)` },
+        steps: [
+          {
+            title: "Add the dependency (Maven Central)", file: "build.gradle.kts", language: "kotlin",
+            code: `dependencies {\n    implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\n    implementation(compose.desktop.currentOs)\n}`,
+          },
+          {
+            title: "Open an HzWindow, wrap it in HzTheme", file: "Main.kt", language: "kotlin",
+            code: `fun main() = application {\n    HzWindow(onCloseRequest = ::exitApplication, title = "Apollo") {\n        HzTheme(dark = isSystemInDarkTheme()) {\n            App()\n        }\n    }\n}`,
+          },
+          {
+            title: "Use the components", file: "App.kt", language: "kotlin",
+            code: `HzTitleBar(project = "billing-service", branch = "main")\nHzButton("Start", onClick = { start() }, variant = HzButtonVariant.Primary)\nHzBadge("Beta", tone = HzTone.Ai)`,
+          },
+        ],
       },
       {
-        title: "Register the assets, init, open a window", file: "main.rs", language: "rust",
-        code: `use horizon::gpui::{App, WindowOptions, prelude::*};\nuse horizon::prelude::*;\n\nfn main() {\n    horizon::gpui_platform::application()\n        .with_assets(horizon::Assets)\n        .run(|cx: &mut App| {\n            horizon::init(ThemeOptions::new(ThemeName::Dark), cx);\n            cx.open_window(WindowOptions::default(), |window, cx| {\n                let hello = cx.new(|cx| Hello::new(window, cx));\n                horizon::infra::window_root(hello.into(), window, cx)\n            })\n            .expect("open window");\n        });\n}`,
+        id: "macos", label: "SwiftUI", stack: "Swift · macOS", platforms: ["apple"], a2ui: "HorizonA2UI",
+        quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonDesktop` },
+        steps: [
+          {
+            title: "Add the package, product HorizonDesktop", file: "Package.swift", language: "kotlin",
+            code: `dependencies: [\n    ${SWIFT_PACKAGE},\n],\n// Xcode: File › Add Package Dependencies…, the same URL`,
+          },
+          {
+            title: "Theme the window, move the traffic lights in", file: "ApolloApp.swift", language: "kotlin",
+            code: `import HorizonDesktop\n\n@main\nstruct ApolloApp: App {\n    var body: some Scene {\n        WindowGroup {\n            ContentView().hzDesktopAutomaticTheme().hzWindowChrome()\n        }\n        .windowStyle(.hiddenTitleBar)\n    }\n}`,
+          },
+          {
+            title: "Use the components", file: "ContentView.swift", language: "kotlin",
+            code: `HzTitleBar(project: "billing-service", branch: "main", lights: .native) {\n    EmptyView()\n}\nHzButton("Start", variant: .primary) { start() }\nHzBadge("Beta", tone: .ai)`,
+          },
+        ],
       },
       {
-        title: "Use the components", file: "app.rs", language: "rust",
-        code: `Card::new("project")\n    .title("New project")\n    .actions(Badge::new("Rust"))\n    .child(FormField::new().label("Name").child(self.name.clone()))\n    .footer(Button::new("create", "Create").variant(ButtonVariant::Primary))`,
+        id: "gpui", label: "GPUI", stack: "Rust 1.98 · macOS", platforms: ["apple"], a2ui: "horizon-a2ui",
+        quick: { language: "plain", code: GPUI_DEPENDENCY },
+        steps: [
+          {
+            title: "Add the dependency (git tag)", file: "Cargo.toml", language: "plain",
+            code: `[dependencies]\n${GPUI_DEPENDENCY}`,
+          },
+          {
+            title: "Register the assets, init, open a window", file: "main.rs", language: "rust",
+            code: `use horizon::gpui::{App, WindowOptions, prelude::*};\nuse horizon::prelude::*;\n\nfn main() {\n    horizon::gpui_platform::application()\n        .with_assets(horizon::Assets)\n        .run(|cx: &mut App| {\n            horizon::init(ThemeOptions::new(ThemeName::Dark), cx);\n            cx.open_window(WindowOptions::default(), |window, cx| {\n                let hello = cx.new(|cx| Hello::new(window, cx));\n                horizon::infra::window_root(hello.into(), window, cx)\n            })\n            .expect("open window");\n        });\n}`,
+          },
+          {
+            title: "Use the components", file: "app.rs", language: "rust",
+            code: `Card::new("project")\n    .title("New project")\n    .actions(Badge::new("Rust"))\n    .child(FormField::new().label("Name").child(self.name.clone()))\n    .footer(Button::new("create", "Create").variant(ButtonVariant::Primary))`,
+          },
+        ],
+      },
+      {
+        id: "zgx", label: "zgx", stack: "Luau · macOS, Linux", platforms: ["apple", "linux"], a2ui: "horizon.a2ui",
+        quick: { language: "bash", code: `${ZGX_CLONE}\ncp -R horizon-zgx/horizon ui/horizon` },
+        steps: [
+          {
+            title: "Vendor the library into the app's scripts", file: "Terminal", language: "plain",
+            code: `${ZGX_CLONE}\ncp -R horizon-zgx/horizon ui/horizon`,
+          },
+          {
+            title: "Alias it in the app's .luaurc", file: "ui/.luaurc", language: "json",
+            code: `{\n  "aliases": {\n    "horizon": "./horizon"\n  }\n}`,
+          },
+          {
+            title: "Set up the theme, use the components", file: "app.luau", language: "plain",
+            code: `local horizon = require("@horizon")\nhorizon.HzTheme.setup()\n\nlocal notify = ui.state("notify", true)\n\nreturn horizon.HzCard {\n\ttitle = "Notifications",\n\thorizon.HzSwitch { is_on = notify, title = "Email me when a build fails" },\n\tactions = { horizon.HzButton { title = "Save", variant = "primary" } },\n}`,
+          },
+        ],
       },
     ],
   },

@@ -8,6 +8,7 @@ import type { AgentPhase, AgentState, AgentTiming } from "./agent";
 import type { Scenario } from "./scenario";
 import { agentTiming, currentLog, useAgentCounts, useDelayed, useOnScreen, usePageVisible, useReducedMotion, useWire } from "./hooks";
 import { SurfaceBoundary } from "../Playground";
+import { Horizon } from "../../shared/Atmosphere";
 
 /* The /a2ui/ page's live agents: the hero's stage (one agent, its wire and its counters) and the agents-at-work windows.
  * Each one pauses while it is off screen or the tab is hidden. */
@@ -102,6 +103,7 @@ export function HeroStage({ scenarios, theme }: { scenarios: Scenario[]; theme: 
 
   return (
     <div ref={host} className="a2l-stagewrap" data-phase={agent.phase} data-paused={paused || undefined}>
+      <Horizon />
       <div className="a2l-glow" aria-hidden="true" />
       <div className="a2l-stage">
         <div className="a2l-stagebar">

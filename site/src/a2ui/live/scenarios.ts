@@ -565,7 +565,7 @@ export const SCENARIOS: Scenario[] = [
         { call: { id: "t1", tool: "grep", title: "Clock.now in tests", status: "success", durationMs: 210, result: "7 matches in 3 files", resultKind: "text" } },
         { call: { id: "t2", tool: "edit_file", title: "OrderSyncTest.kt", status: "success", durationMs: 640, resultKind: "diff",
           result: "-  every { clock.now() } returns t0\n+  val clock = FixedClock(t0)" } },
-        { call: { id: "t3", tool: "bash", title: "gradle test --tests OrderSyncTest ×50", status: "running" } },
+        { call: { id: "t3", tool: "bash", title: "./build test --only OrderSyncTest ×50", status: "running" } },
       ],
     },
     components: [
@@ -862,7 +862,7 @@ export const SCENARIOS: Scenario[] = [
       { id: "root", component: "Column", gap: 3, children: ["repo", "wizard"] },
       { id: "repo", component: "Row", gap: 2, align: "center", children: ["chip", "found"] },
       { id: "chip", component: "ResourceChip", name: "acme/mobile", color: "cat-6" },
-      { id: "found", component: "Badge", tone: "success", variant: "soft", icon: "Check", label: "Gradle + Xcode found" },
+      { id: "found", component: "Badge", tone: "success", variant: "soft", icon: "Check", label: "Android + iOS projects found" },
       {
         id: "wizard", component: "Stepper", current: at("/wizard/current"), onFinish: ev("setup.finish", { setup: at("/wizard") }),
         steps: [
@@ -922,7 +922,7 @@ export const SCENARIOS: Scenario[] = [
       { id: "toolbar", component: "Tray", padding: "sm", radius: "tray", children: ["view", "spacer", "collapse", "copy"] },
       { id: "view", component: "SegmentedControl", size: "sm", value: at("/view"), options: [{ value: "tree", label: "Tree", icon: "FolderTree" }, { value: "list", label: "List", icon: "List" }] },
       { id: "spacer", component: "Text", weight: 1, text: " " },
-      { id: "collapse", component: "IconButton", icon: "Collapse", label: "Collapse all", variant: "ghost", size: "sm", onClick: ev("files.collapse") },
+      { id: "collapse", component: "IconButton", icon: "Collapse", label: "Collapse folders", variant: "ghost", size: "sm", onClick: ev("files.collapse") },
       { id: "copy", component: "IconButton", icon: "Copy", label: "Copy paths", variant: "ghost", size: "sm", onClick: ev("files.copy") },
       {
         id: "tree", component: "Tree", nodes: at("/tree"), selected: at("/selected"), indentGuides: true,

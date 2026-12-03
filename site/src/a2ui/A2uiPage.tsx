@@ -3,9 +3,11 @@ import { IconButton, Icons, SYNTAX_CLASS, SegmentedControl, highlight, toast } f
 import type { Language, Theme } from "@horizonloop/ui";
 // @horizonloop/a2ui from this checkout's source, as the playground and the tests use it.
 import { FAMILIES, catalogDocument } from "../../../packages/a2ui/src/index";
+import { Atmosphere } from "../shared/Atmosphere";
+import { COMPONENT_COUNT } from "../shared/catalog";
 import { SiteChrome, siteHref } from "../shared/Chrome";
 import { AGENT_LINKS, CATALOG_URL, PROTOCOL, RENDERERS } from "./guides";
-import type { RendererGuide } from "./guides";
+import { GuideHead, usePlatformGuide } from "../shared/PlatformGuide";
 import { Playground } from "./Playground";
 import type { PlaygroundLoad } from "./Playground";
 import { Samples } from "./Samples";
@@ -40,7 +42,6 @@ function Code({ code, language, label }: { code: string; language: Language; lab
 function Hero({ theme }: { theme: Theme }) {
   return (
     <header className="a2l-hero">
-      <div className="a2l-sky" aria-hidden="true" />
       <div className="wrap a2l-herohead">
         <p className="eyebrow">Generative UI · A2UI 1.0</p>
         <h1 className="display h1">Agents answer <span className="dim">in HorizonUI.</span></h1>
@@ -101,6 +102,15 @@ function Supported() {
             </ul>
           </div>
         ))}
+        {/* The grid's last cell: the rest of the library, and a way to ask for the next catalog component. */}
+        <div className="cat cat-more">
+          <span className="top"><b>More on the way</b><Icons.Plus aria-hidden="true" /></span>
+          <p>HorizonUI has {COMPONENT_COUNT} components; {COMPONENTS} are in the catalog so far. Need one your agent can&apos;t send yet? Ask for it.</p>
+          <span className="cat-more-actions">
+            <a className="pill pill-key hz-key hz-focus-ring" href={`${siteHref("a2ui", "github")}/issues/new?title=${encodeURIComponent("A2UI catalog: add ")}`}>Request a component<Icons.ArrowUpRight aria-hidden="true" /></a>
+            <a className="more" href={siteHref("a2ui", "components")}>Browse all {COMPONENT_COUNT}<Icons.ArrowRight aria-hidden="true" /></a>
+          </span>
+        </div>
       </div>
       <div className="a2-protocol">
         {PROTOCOL.map((p) => (
@@ -111,25 +121,22 @@ function Supported() {
   );
 }
 
+/** The renderers under the home page's install tabs (Web, Mobile, Desktop) and its framework switch. */
 function Renderers() {
-  const [id, setId] = useState<RendererGuide["id"]>("web");
-  const guide = RENDERERS.find((r) => r.id === id) ?? RENDERERS[0];
+  const state = usePlatformGuide(RENDERERS);
+  const guide = state.variant;
   return (
     <section className="sect wrap a2-renderers" id="renderers">
       <div>
         <p className="eyebrow">Renderers</p>
-        <h2 className="display h2">One surface, <span className="dim">four platforms.</span></h2>
-        <p className="sub">Each renderer is the platform&apos;s official A2UI renderer with HorizonUI drawing the components, so data binding, functions, checks and actions behave the same everywhere. The same fixtures check all four.</p>
+        <h2 className="display h2">One surface, <span className="dim">every platform.</span></h2>
+        <p className="sub">Five renderers draw the catalog with each platform&apos;s HorizonUI: React, Compose, SwiftUI, GPUI and zgx. Data binding, functions, checks and actions behave the same everywhere, and the same fixtures check all five.</p>
       </div>
       <div className="codecard">
-        <div className="codehead hz-hairline-b">
-          <SegmentedControl aria-label="Platform" value={id} onValueChange={(v) => setId(v as RendererGuide["id"])}
-            options={RENDERERS.map((r) => ({ value: r.id, label: r.label }))} />
-          <span className="mono">{guide.stack}</span>
-        </div>
+        <GuideHead tabs={RENDERERS} state={state} label="Platform" pick />
         <div className="a2-steps">
           {[guide.install, guide.use].map((step, i) => (
-            <div key={`${guide.id}-${i}`} className="a2-step">
+            <div key={`${state.tab.id}-${guide.id}-${i}`} className="a2-step">
               <span className="a2-file">{String(i + 1).padStart(2, "0")} · {step.file}</span>
               <div className="guide-code hz-well">
                 <Code code={step.code} language={step.language} label={`${guide.label}: ${step.file}`} />
@@ -173,6 +180,7 @@ export function A2uiPage() {
     <SiteChrome page="a2ui">
       {(theme) => (
         <main className="a2-page">
+          <Atmosphere theme={theme} horizon=".planet" />
           <Hero theme={theme} />
           <AgentsAtWork theme={theme} />
           <section className="sect wrap" id="samples">

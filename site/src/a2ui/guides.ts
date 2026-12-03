@@ -1,29 +1,52 @@
 import type { Language } from "@horizonloop/ui";
-import { GPUI_VERSION, NATIVE_VERSION } from "../shared/snippets";
+import { GPUI_VERSION, NATIVE_VERSION, ZGX_VERSION } from "../shared/snippets";
+import type { Platform } from "../shared/PlatformIcon";
 
 /** The catalog's id and published address. */
 export const CATALOG_URL = "https://horizonui.dev/a2ui/v1/catalog.json";
 const REPO = "https://github.com/horizon-loop/horizon-ui";
 
-/** One platform's renderer: the line that adds it and the code that draws an agent's surfaces. */
-export interface RendererGuide {
-  id: "web" | "swiftui" | "compose" | "rust";
+/** One framework's renderer: the line that adds it and the code that draws an agent's surfaces. */
+export interface RendererVariant {
+  id: string;
   label: string;
-  /** The renderer it builds on, shown beside the tabs. */
+  /** The renderer and what it builds on, shown beside the switch. */
   stack: string;
+  platforms: Platform[];
   install: { file: string; language: Language; code: string };
   use: { file: string; language: Language; code: string };
 }
+/** One tab of renderers, as the home page's install tabs: Web, Mobile, Desktop. */
+export interface RendererTab {
+  id: "web" | "mobile" | "desktop";
+  label: string;
+  variants: RendererVariant[];
+}
 
-/** The renderers per platform. Native code follows each library's README (horizon-native, horizon-gpui). Swift reads
- * through the Kotlin tokenizer, as on the home page; TOML is plain. */
-export const RENDERERS: RendererGuide[] = [
+const SWIFT_A2UI = (ui: string) => `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}"),
+// HorizonA2UI draws with ${ui}
+.product(name: "HorizonA2UI", package: "horizon-native")`;
+const SWIFT_USE = (theme: string) => `import HorizonA2UI
+
+let catalogs = HorizonA2UI.catalogs()
+let processor = MessageProcessor(catalogs: catalogs)
+
+// For each surface the agent creates:
+Surface(viewModel: surface, catalogs: catalogs)
+    .${theme}()`;
+
+/** The renderers per tab. Native code follows each library's README (horizon-native, horizon-gpui, horizon-zgx's
+ * docs/A2UI.md). Swift reads through the Kotlin tokenizer, as on the home page; TOML and Luau are plain. Compose
+ * Desktop has no renderer yet, so Desktop starts with SwiftUI. */
+export const RENDERERS: RendererTab[] = [
   {
-    id: "web", label: "Web", stack: "@horizonloop/a2ui · @a2ui/react",
-    install: { file: "Terminal", language: "bash", code: "npm i @horizonloop/a2ui @horizonloop/ui" },
-    use: {
-      file: "AgentAnswer.tsx", language: "tsx",
-      code: `import "@horizonloop/ui/styles.css";
+    id: "web", label: "Web",
+    variants: [{
+      id: "react", label: "React", stack: "@horizonloop/a2ui · @a2ui/react", platforms: ["web"],
+      install: { file: "Terminal", language: "bash", code: "npm i @horizonloop/a2ui @horizonloop/ui" },
+      use: {
+        file: "AgentAnswer.tsx", language: "tsx",
+        code: `import "@horizonloop/ui/styles.css";
 import { HorizonA2UISurface, createHorizonProcessor, useA2uiSurfaces } from "@horizonloop/a2ui";
 
 // One per conversation; the user's actions come back for the agent.
@@ -34,34 +57,18 @@ export function AgentAnswer() {
   const surfaces = useA2uiSurfaces(processor);
   return surfaces.map((s) => <HorizonA2UISurface key={s.id} surface={s} theme="dark" />);
 }`,
-    },
+      },
+    }],
   },
   {
-    id: "swiftui", label: "SwiftUI", stack: "HorizonA2UI · A2UI SwiftUI renderer",
-    install: {
-      file: "Package.swift", language: "kotlin",
-      code: `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}"),
-// iOS draws with HorizonMobile, macOS with HorizonDesktop
-.product(name: "HorizonA2UI", package: "horizon-native")`,
-    },
-    use: {
-      file: "AgentAnswer.swift", language: "kotlin",
-      code: `import HorizonA2UI
-
-let catalogs = HorizonA2UI.catalogs()
-let processor = MessageProcessor(catalogs: catalogs)
-
-// For each surface the agent creates:
-Surface(viewModel: surface, catalogs: catalogs)
-    .hzAutomaticTheme()   // .hzDesktopAutomaticTheme() on macOS`,
-    },
-  },
-  {
-    id: "compose", label: "Compose", stack: "horizon-compose-a2ui · androidx.a2ui · Android",
-    install: { file: "build.gradle.kts", language: "kotlin", code: `implementation("com.horizonloop:horizon-compose-a2ui:${NATIVE_VERSION}")` },
-    use: {
-      file: "AgentAnswer.kt", language: "kotlin",
-      code: `val processor = remember { HorizonA2ui.messageProcessor(context) }
+    id: "mobile", label: "Mobile",
+    variants: [
+      {
+        id: "compose", label: "Compose", stack: "horizon-compose-a2ui · androidx.a2ui", platforms: ["android"],
+        install: { file: "build.gradle.kts", language: "kotlin", code: `implementation("com.horizonloop:horizon-compose-a2ui:${NATIVE_VERSION}")` },
+        use: {
+          file: "AgentAnswer.kt", language: "kotlin",
+          code: `val processor = remember { HorizonA2ui.messageProcessor(context) }
 LaunchedEffect(processor) { processor.collectMessages() }
 LaunchedEffect(agent) { agent.messages.collect { json -> A2uiV10.process(processor, json) } }
 
@@ -69,21 +76,59 @@ val surfaces by processor.activeSurfaces.collectAsState()
 HzTheme {
     Column { surfaces.forEach { HorizonA2uiSurface(it) } }
 }`,
-    },
+        },
+      },
+      {
+        id: "swiftui", label: "SwiftUI", stack: "HorizonA2UI · A2UI SwiftUI renderer · iOS", platforms: ["apple"],
+        install: { file: "Package.swift", language: "kotlin", code: SWIFT_A2UI("HorizonMobile") },
+        use: { file: "AgentAnswer.swift", language: "kotlin", code: SWIFT_USE("hzAutomaticTheme") },
+      },
+    ],
   },
   {
-    id: "rust", label: "Rust", stack: "horizon-a2ui · GPUI · macOS",
-    install: {
-      file: "Cargo.toml", language: "plain",
-      code: `[dependencies]
+    id: "desktop", label: "Desktop",
+    variants: [
+      {
+        id: "swiftui", label: "SwiftUI", stack: "HorizonA2UI · A2UI SwiftUI renderer · macOS", platforms: ["apple"],
+        install: { file: "Package.swift", language: "kotlin", code: SWIFT_A2UI("HorizonDesktop") },
+        use: { file: "AgentAnswer.swift", language: "kotlin", code: SWIFT_USE("hzDesktopAutomaticTheme") },
+      },
+      {
+        id: "gpui", label: "GPUI", stack: "horizon-a2ui · Rust · macOS", platforms: ["apple"],
+        install: {
+          file: "Cargo.toml", language: "plain",
+          code: `[dependencies]
 horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v${GPUI_VERSION}" }`,
-    },
-    use: {
-      file: "answer.rs", language: "rust",
-      code: `let session = cx.new(|_| A2uiSession::new(MessageProcessor::default(), Rc::new(Agent)));
+        },
+        use: {
+          file: "answer.rs", language: "rust",
+          code: `let session = cx.new(|_| A2uiSession::new(MessageProcessor::default(), Rc::new(Agent)));
 session.update(cx, |session, cx| session.process_str(jsonl, cx));
 let view = cx.new(|cx| A2uiSurface::new(session.clone(), "main", cx));`,
-    },
+        },
+      },
+      {
+        id: "zgx", label: "zgx", stack: "horizon.a2ui · Luau · macOS, Linux", platforms: ["apple", "linux"],
+        install: {
+          file: "Terminal", language: "plain",
+          code: `# the renderer ships in the library, as horizon.a2ui
+git clone -b v${ZGX_VERSION} https://github.com/horizon-loop/horizon-zgx
+cp -R horizon-zgx/horizon ui/horizon`,
+        },
+        use: {
+          file: "answer.luau", language: "plain",
+          code: `local a2ui = require("@horizon").a2ui
+
+-- One per conversation; the user's actions go back to the agent.
+local session = a2ui.session {
+\ton_send = function(message, text) send_to_agent(text) end,
+}
+session:process(jsonl)   -- each message, batch or JSON Lines from the agent
+
+return a2ui.HzA2uiSurface { session = session, surface = "main", w_full = true }`,
+        },
+      },
+    ],
   },
 ];
 
