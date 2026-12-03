@@ -1,0 +1,160 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "errorRateAlert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "alert": {
+          "threshold": 5,
+          "minutes": 10
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "New alert: error rate",
+          "description": "Page you when the error rate stays above the threshold for the set time.",
+          "padding": "md",
+          "child": "formCol"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "thresholdField",
+            "durationField",
+            "summary",
+            "actions"
+          ]
+        },
+        {
+          "id": "thresholdField",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "hint": "Share of requests that fail, in percent.",
+          "required": true,
+          "child": "thresholdInput"
+        },
+        {
+          "id": "thresholdInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/threshold"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 0.5,
+          "unit": "%",
+          "size": "md",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0,
+                  "max": 100
+                }
+              },
+              "message": "Enter a threshold between 0 and 100."
+            }
+          ]
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "label": "Stays above threshold for",
+          "hint": "The alert fires only after the error rate has been above the threshold this long.",
+          "required": true,
+          "child": "durationInput"
+        },
+        {
+          "id": "durationInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/minutes"
+          },
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "unit": "min",
+          "size": "md",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/minutes"
+                  },
+                  "min": 1,
+                  "max": 1440
+                }
+              },
+              "message": "Enter between 1 and 1440 minutes."
+            }
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Text",
+          "variant": "caption",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "You will be paged when the error rate is above ${/alert/threshold}% for ${/alert/minutes} minutes."
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "cancelButton",
+            "createButton"
+          ]
+        },
+        {
+          "id": "cancelButton",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_alert"
+            }
+          }
+        },
+        {
+          "id": "createButton",
+          "component": "Button",
+          "label": "Create alert",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "create_error_rate_alert",
+              "context": {
+                "thresholdPercent": {
+                  "@path": "/alert/threshold"
+                },
+                "forMinutes": {
+                  "@path": "/alert/minutes"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

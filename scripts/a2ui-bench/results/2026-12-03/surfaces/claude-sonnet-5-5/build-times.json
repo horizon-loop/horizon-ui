@@ -1,0 +1,200 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "trend": [
+          11.2,
+          11.4,
+          11.1,
+          11.8,
+          12,
+          12.3,
+          12.1,
+          13,
+          13.4,
+          13.9,
+          14.2,
+          14.1,
+          14.8,
+          15.3,
+          15.9,
+          16.2,
+          16,
+          16.8,
+          17.1,
+          17.5
+        ],
+        "jobs": [
+          {
+            "id": "j1",
+            "job": "e2e-tests",
+            "p50": "14m 20s",
+            "prev": "9m 05s",
+            "change": "+58%",
+            "runs": 412
+          },
+          {
+            "id": "j2",
+            "job": "docker-build",
+            "p50": "8m 45s",
+            "prev": "6m 10s",
+            "change": "+42%",
+            "runs": 530
+          },
+          {
+            "id": "j3",
+            "job": "integration-tests",
+            "p50": "7m 30s",
+            "prev": "6m 55s",
+            "change": "+8%",
+            "runs": 498
+          },
+          {
+            "id": "j4",
+            "job": "lint-and-typecheck",
+            "p50": "4m 10s",
+            "prev": "3m 50s",
+            "change": "+9%",
+            "runs": 655
+          },
+          {
+            "id": "j5",
+            "job": "unit-tests",
+            "p50": "3m 40s",
+            "prev": "3m 35s",
+            "change": "+2%",
+            "runs": 655
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "banner",
+            "stats",
+            "trendCard",
+            "jobsCard"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Yes, build times are up about 56% over 30 days",
+          "text": "Median pipeline duration rose from 11.2m to 17.5m. Most of the increase comes from e2e-tests and docker-build."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        },
+        {
+          "id": "s1",
+          "component": "Stat",
+          "label": "Median build time",
+          "value": "17.5",
+          "unit": "min",
+          "delta": 56.3,
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "s2",
+          "component": "Stat",
+          "label": "p95 build time",
+          "value": "27.4",
+          "unit": "min",
+          "delta": 41.2,
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "s3",
+          "component": "Stat",
+          "label": "Builds this month",
+          "value": "655",
+          "delta": 4.1,
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "Median build time",
+          "description": "Last 20 days, minutes",
+          "child": "spark"
+        },
+        {
+          "id": "spark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend"
+          },
+          "height": 80,
+          "tone": "danger"
+        },
+        {
+          "id": "jobsCard",
+          "component": "Card",
+          "title": "Slowest jobs",
+          "description": "Median duration vs. previous month",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "mono": true
+            },
+            {
+              "key": "p50",
+              "header": "Median now",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "prev",
+              "header": "Previous",
+              "align": "right"
+            },
+            {
+              "key": "change",
+              "header": "Change",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/jobs"
+          }
+        }
+      ]
+    }
+  }
+]

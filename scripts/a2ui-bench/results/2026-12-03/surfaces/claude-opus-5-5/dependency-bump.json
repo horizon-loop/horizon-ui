@@ -1,0 +1,423 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "depbump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "findings": [
+          {
+            "id": "f1",
+            "severity": "major",
+            "category": "correctness",
+            "title": "Router future-flag warnings fail the strict console guard",
+            "file": "apps/web/src/app/AppRouter.tsx",
+            "line": 12,
+            "endLine": 16,
+            "reviewer": "Found by test run",
+            "code": "export const router = createBrowserRouter(routes, {\n  basename: import.meta.env.BASE_URL,\n});\n\nexport function AppRouter() {\n  return <RouterProvider router={router} />;",
+            "codeStart": 12,
+            "reasoning": "`react-router-dom` 6.26 logs `v7_startTransition` and `v7_relativeSplatPath` deprecation warnings with `console.warn`. `src/test/setup.ts` turns any `console.warn` into a failure, so 2 tests fail: `AppRouter.test.tsx > renders dashboard` and `AppRouter.test.tsx > redirects unauthenticated users`. Opting in to the future flags removes the warnings and matches the v7 behaviour.",
+            "fix": [
+              "export const router = createBrowserRouter(routes, {",
+              "   basename: import.meta.env.BASE_URL,",
+              "+  future: { v7_relativeSplatPath: true },",
+              " });",
+              " ",
+              " export function AppRouter() {",
+              "-  return <RouterProvider router={router} />;",
+              "+  return <RouterProvider router={router} future={{ v7_startTransition: true }} />;"
+            ],
+            "fixStart": 12,
+            "status": "open"
+          },
+          {
+            "id": "f2",
+            "severity": "minor",
+            "category": "correctness",
+            "title": "Signup form snapshot: zod changed the email error message",
+            "file": "apps/web/src/features/auth/SignupForm.tsx",
+            "line": 8,
+            "reviewer": "Found by test run",
+            "code": "const schema = z.object({\n  email: z.string().email(),\n  password: z.string().min(12),\n});",
+            "codeStart": 7,
+            "reasoning": "`zod` 3.23 rewrote the default message for `.email()`. The snapshot in `SignupForm.test.tsx > shows a validation error for a bad email` still expects the old text. Setting an explicit message keeps the UI copy stable across future zod upgrades, which is better than just updating the snapshot.",
+            "fix": [
+              " const schema = z.object({",
+              "-  email: z.string().email(),",
+              "+  email: z.string().email({ message: 'Enter a valid email address' }),",
+              "   password: z.string().min(12),",
+              " });"
+            ],
+            "fixStart": 7,
+            "status": "open"
+          }
+        ],
+        "active": "f1"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "depbump",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "status",
+            "stats",
+            "runs",
+            "depsCard",
+            "brokeCard",
+            "actions"
+          ]
+        },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "state": "done",
+          "name": "Dependency bump",
+          "detail": "Bumped 11 minor versions in apps/web. 415 of 418 tests pass; 3 fail, with 2 root causes.",
+          "elapsedMs": 148200
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statBumped",
+            "statPassed",
+            "statFailed",
+            "statBuild"
+          ]
+        },
+        {
+          "id": "statBumped",
+          "component": "Stat",
+          "label": "Packages bumped",
+          "value": "11",
+          "icon": "Package",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Tests passed",
+          "value": "415",
+          "unit": "/ 418",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Tests failed",
+          "value": "3",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statBuild",
+          "component": "Stat",
+          "label": "Type check + build",
+          "value": "OK",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "runs",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "run1",
+            "run2",
+            "run3"
+          ]
+        },
+        {
+          "id": "run1",
+          "component": "ToolRun",
+          "call": {
+            "id": "r1",
+            "tool": "bash",
+            "title": "Bump minor versions",
+            "args": {
+              "cwd": "apps/web",
+              "command": "npx npm-check-updates --target minor -u && pnpm install"
+            },
+            "status": "success",
+            "durationMs": 41200,
+            "resultKind": "text",
+            "result": "Upgraded 11 dependencies in package.json\nLockfile updated, 0 peer conflicts"
+          }
+        },
+        {
+          "id": "run2",
+          "component": "ToolRun",
+          "call": {
+            "id": "r2",
+            "tool": "bash",
+            "title": "Type check and build",
+            "args": {
+              "cwd": "apps/web",
+              "command": "pnpm tsc --noEmit && pnpm build"
+            },
+            "status": "success",
+            "durationMs": 38900,
+            "resultKind": "text",
+            "result": "0 type errors\n✓ built in 21.4s (dist/ 1.82 MB, gzip 512 kB)"
+          }
+        },
+        {
+          "id": "run3",
+          "component": "ToolRun",
+          "call": {
+            "id": "r3",
+            "tool": "bash",
+            "title": "Run the test suite",
+            "args": {
+              "cwd": "apps/web",
+              "command": "pnpm vitest run"
+            },
+            "status": "error",
+            "durationMs": 68100,
+            "error": "3 failed | 415 passed (418)",
+            "resultKind": "text",
+            "result": "FAIL src/app/AppRouter.test.tsx > renders dashboard\n  Error: Unexpected console.warn: React Router Future Flag Warning: v7_startTransition\nFAIL src/app/AppRouter.test.tsx > redirects unauthenticated users\n  Error: Unexpected console.warn: React Router Future Flag Warning: v7_relativeSplatPath\nFAIL src/features/auth/SignupForm.test.tsx > shows a validation error for a bad email\n  Snapshot mismatch: - \"Invalid email\" + \"Invalid email address\"\n\nTest Files  2 failed | 61 passed (63)\n     Tests  3 failed | 415 passed (418)"
+          }
+        },
+        {
+          "id": "depsCard",
+          "component": "Card",
+          "title": "Bumped dependencies",
+          "description": "apps/web/package.json, minor versions only",
+          "child": "depsGrid"
+        },
+        {
+          "id": "depsGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "sort": {
+            "key": "result",
+            "dir": "asc"
+          },
+          "columns": [
+            {
+              "key": "name",
+              "header": "Package",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "mono": true,
+              "align": "right"
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "mono": true,
+              "align": "right"
+            },
+            {
+              "key": "result",
+              "header": "Result",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "d1",
+              "name": "react-router-dom",
+              "from": "6.22.3",
+              "to": "6.26.2",
+              "result": "Breaks 2 tests"
+            },
+            {
+              "id": "d2",
+              "name": "zod",
+              "from": "3.22.4",
+              "to": "3.23.8",
+              "result": "Breaks 1 test"
+            },
+            {
+              "id": "d3",
+              "name": "@tanstack/react-query",
+              "from": "5.28.4",
+              "to": "5.59.0",
+              "result": "OK"
+            },
+            {
+              "id": "d4",
+              "name": "axios",
+              "from": "1.6.8",
+              "to": "1.7.7",
+              "result": "OK"
+            },
+            {
+              "id": "d5",
+              "name": "date-fns",
+              "from": "3.3.1",
+              "to": "3.6.0",
+              "result": "OK"
+            },
+            {
+              "id": "d6",
+              "name": "vite",
+              "from": "5.1.6",
+              "to": "5.4.8",
+              "result": "OK"
+            },
+            {
+              "id": "d7",
+              "name": "vitest",
+              "from": "1.4.0",
+              "to": "1.6.0",
+              "result": "OK"
+            },
+            {
+              "id": "d8",
+              "name": "msw",
+              "from": "2.2.13",
+              "to": "2.4.9",
+              "result": "OK"
+            },
+            {
+              "id": "d9",
+              "name": "@testing-library/react",
+              "from": "14.2.1",
+              "to": "14.3.1",
+              "result": "OK"
+            },
+            {
+              "id": "d10",
+              "name": "clsx",
+              "from": "2.0.0",
+              "to": "2.1.1",
+              "result": "OK"
+            },
+            {
+              "id": "d11",
+              "name": "typescript",
+              "from": "5.4.3",
+              "to": "5.6.2",
+              "result": "OK"
+            }
+          ]
+        },
+        {
+          "id": "brokeCard",
+          "component": "Card",
+          "title": "What broke",
+          "description": "2 root causes behind the 3 failing tests, each with a suggested fix",
+          "child": "brokeCol"
+        },
+        {
+          "id": "brokeCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "brokeNote",
+            "findings"
+          ]
+        },
+        {
+          "id": "brokeNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "No runtime regressions found",
+          "text": "Both failures are test-harness issues: a deprecation warning and changed error text. The build and type check pass. Applying both fixes should make the suite green."
+        },
+        {
+          "id": "findings",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/findings"
+          },
+          "active": {
+            "@path": "/active"
+          },
+          "applyHint": "Writes the fix to the working tree and re-runs the affected test file.",
+          "onApplyFix": {
+            "event": {
+              "name": "applyFix"
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismissFinding"
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "replyFinding"
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopenFinding"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "children": [
+            "actionsRow"
+          ]
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "revertBtn",
+            "commitBtn"
+          ]
+        },
+        {
+          "id": "revertBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Revert the 2 breaking bumps",
+          "leading": "Undo",
+          "action": {
+            "event": {
+              "name": "revertBreaking",
+              "context": {
+                "packages": [
+                  "react-router-dom",
+                  "zod"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "commitBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Apply all fixes and re-run tests",
+          "leading": "Play",
+          "action": {
+            "event": {
+              "name": "applyAllAndTest",
+              "context": {
+                "findings": [
+                  "f1",
+                  "f2"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

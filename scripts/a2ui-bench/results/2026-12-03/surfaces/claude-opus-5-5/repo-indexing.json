@@ -1,0 +1,436 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "idx",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "idx",
+      "path": "/",
+      "value": {
+        "progress": {
+          "value": 2184,
+          "max": 3212
+        },
+        "state": "acting"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "idx",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "bar",
+            "stats",
+            "mainRow",
+            "currentTool",
+            "actions"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "agent",
+            "repoChip"
+          ]
+        },
+        {
+          "id": "agent",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/state"
+          },
+          "name": "Indexer",
+          "detail": "Embedding packages/billing — parsing TypeScript symbols",
+          "model": "apollo-deep",
+          "elapsedMs": 184000,
+          "weight": 1
+        },
+        {
+          "id": "repoChip",
+          "component": "ResourceChip",
+          "name": "acme/platform",
+          "monogram": "AP",
+          "color": "cat-3"
+        },
+        {
+          "id": "bar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/progress/value"
+          },
+          "max": {
+            "@path": "/progress/max"
+          },
+          "label": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/progress/value} of ${/progress/max} files indexed"
+            }
+          },
+          "tone": "ai",
+          "size": "md"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statFiles",
+            "statPkgs",
+            "statSymbols",
+            "statChunks"
+          ]
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "label": "Files indexed",
+          "value": "2,184",
+          "unit": "/ 3,212",
+          "icon": "File",
+          "tone": "ai",
+          "spark": [
+            120,
+            410,
+            780,
+            1150,
+            1530,
+            1890,
+            2184
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statPkgs",
+          "component": "Stat",
+          "label": "Packages covered",
+          "value": "9",
+          "unit": "/ 14",
+          "icon": "Folder",
+          "tone": "accent",
+          "weight": 1
+        },
+        {
+          "id": "statSymbols",
+          "component": "Stat",
+          "label": "Symbols extracted",
+          "value": "18.6k",
+          "icon": "Code",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "statChunks",
+          "component": "Stat",
+          "label": "Embedded chunks",
+          "value": "7,942",
+          "icon": "Sparkles",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "mainRow",
+          "component": "Row",
+          "gap": 4,
+          "align": "start",
+          "children": [
+            "planCard",
+            "coverageCard"
+          ]
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Indexing plan",
+          "weight": 1,
+          "child": "plan"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": [
+            {
+              "id": "p1",
+              "label": "Scan workspace & read pnpm-workspace.yaml",
+              "status": "done",
+              "detail": "14 packages, 3,212 source files after .gitignore"
+            },
+            {
+              "id": "p2",
+              "label": "Build dependency graph",
+              "status": "done",
+              "detail": "41 internal edges, 0 cycles"
+            },
+            {
+              "id": "p3",
+              "label": "Parse & extract symbols",
+              "status": "active",
+              "detail": "9 of 14 packages done",
+              "children": [
+                {
+                  "id": "p3a",
+                  "label": "apps/*",
+                  "status": "done"
+                },
+                {
+                  "id": "p3b",
+                  "label": "packages/core, ui, auth, db",
+                  "status": "done"
+                },
+                {
+                  "id": "p3c",
+                  "label": "packages/billing",
+                  "status": "active"
+                },
+                {
+                  "id": "p3d",
+                  "label": "packages/search, notifications, analytics, infra",
+                  "status": "pending"
+                }
+              ]
+            },
+            {
+              "id": "p4",
+              "label": "Embed chunks into vector store",
+              "status": "active",
+              "detail": "Running alongside parsing"
+            },
+            {
+              "id": "p5",
+              "label": "Index docs, ADRs & READMEs",
+              "status": "pending"
+            },
+            {
+              "id": "p6",
+              "label": "Skip generated & vendored code",
+              "status": "skipped",
+              "detail": "dist/, node_modules/, *.gen.ts excluded"
+            }
+          ]
+        },
+        {
+          "id": "coverageCard",
+          "component": "Card",
+          "title": "Coverage",
+          "description": "What's searchable so far",
+          "weight": 1,
+          "child": "coverageTree"
+        },
+        {
+          "id": "coverageTree",
+          "component": "Tree",
+          "expanded": [
+            "apps",
+            "packages"
+          ],
+          "nodes": [
+            {
+              "id": "apps",
+              "label": "apps",
+              "kind": "folder",
+              "children": [
+                {
+                  "id": "web",
+                  "label": "web",
+                  "kind": "module",
+                  "meta": "612 files",
+                  "badge": "Indexed"
+                },
+                {
+                  "id": "api",
+                  "label": "api",
+                  "kind": "module",
+                  "meta": "438 files",
+                  "badge": "Indexed"
+                },
+                {
+                  "id": "admin",
+                  "label": "admin",
+                  "kind": "module",
+                  "meta": "201 files",
+                  "badge": "Indexed"
+                },
+                {
+                  "id": "worker",
+                  "label": "worker",
+                  "kind": "module",
+                  "meta": "97 files",
+                  "badge": "Indexed"
+                }
+              ]
+            },
+            {
+              "id": "packages",
+              "label": "packages",
+              "kind": "folder",
+              "children": [
+                {
+                  "id": "core",
+                  "label": "core",
+                  "kind": "module",
+                  "meta": "214 files",
+                  "badge": "Indexed"
+                },
+                {
+                  "id": "ui",
+                  "label": "ui",
+                  "kind": "module",
+                  "meta": "356 files",
+                  "badge": "Indexed"
+                },
+                {
+                  "id": "auth",
+                  "label": "auth",
+                  "kind": "module",
+                  "meta": "88 files",
+                  "badge": "Indexed"
+                },
+                {
+                  "id": "db",
+                  "label": "db",
+                  "kind": "module",
+                  "meta": "122 files",
+                  "badge": "Indexed"
+                },
+                {
+                  "id": "billing",
+                  "label": "billing",
+                  "kind": "module",
+                  "meta": "56 / 143 files",
+                  "badge": "Indexing",
+                  "status": "modified"
+                },
+                {
+                  "id": "search",
+                  "label": "search",
+                  "kind": "module",
+                  "meta": "176 files",
+                  "badge": "Queued",
+                  "disabled": true
+                },
+                {
+                  "id": "notifications",
+                  "label": "notifications",
+                  "kind": "module",
+                  "meta": "94 files",
+                  "badge": "Queued",
+                  "disabled": true
+                },
+                {
+                  "id": "analytics",
+                  "label": "analytics",
+                  "kind": "module",
+                  "meta": "203 files",
+                  "badge": "Queued",
+                  "disabled": true
+                },
+                {
+                  "id": "infra",
+                  "label": "infra",
+                  "kind": "module",
+                  "meta": "312 files",
+                  "badge": "Queued",
+                  "disabled": true
+                }
+              ]
+            },
+            {
+              "id": "docs",
+              "label": "docs",
+              "kind": "folder",
+              "meta": "58 files",
+              "badge": "Queued",
+              "disabled": true
+            }
+          ]
+        },
+        {
+          "id": "currentTool",
+          "component": "ToolRun",
+          "call": {
+            "id": "t42",
+            "tool": "index.embed",
+            "title": "Embedding packages/billing/src/invoices",
+            "status": "running",
+            "args": {
+              "path": "packages/billing/src/invoices",
+              "chunkSize": 800,
+              "overlap": 120
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ]
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "hint",
+            "btns"
+          ]
+        },
+        {
+          "id": "hint",
+          "component": "Text",
+          "variant": "caption",
+          "text": "You can already ask about the 9 indexed packages; answers will widen as indexing finishes (~1 min left)."
+        },
+        {
+          "id": "btns",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "pauseBtn",
+            "askBtn"
+          ]
+        },
+        {
+          "id": "pauseBtn",
+          "component": "Button",
+          "label": "Pause",
+          "leading": "Pause",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "pause_indexing"
+            }
+          }
+        },
+        {
+          "id": "askBtn",
+          "component": "Button",
+          "label": "Ask a question",
+          "leading": "Sparkles",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "ask_question"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

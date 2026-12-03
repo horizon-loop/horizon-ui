@@ -1,0 +1,190 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flag_rollout_audit",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "flags": [
+          {
+            "id": "legacy_csv_export",
+            "flag": "legacy_csv_export",
+            "name": "Legacy CSV export",
+            "rolledOut": "2025-08-30",
+            "days": 183,
+            "owner": "Priya Nair"
+          },
+          {
+            "id": "email_digest_weekly",
+            "flag": "email_digest_weekly",
+            "name": "Weekly email digest",
+            "rolledOut": "2025-09-22",
+            "days": 160,
+            "owner": "Tom Okafor"
+          },
+          {
+            "id": "new_nav_shell",
+            "flag": "new_nav_shell",
+            "name": "New navigation shell",
+            "rolledOut": "2025-10-14",
+            "days": 138,
+            "owner": "Marco Ruiz"
+          },
+          {
+            "id": "checkout_v2_pricing",
+            "flag": "checkout_v2_pricing",
+            "name": "Checkout v2 pricing",
+            "rolledOut": "2025-11-03",
+            "days": 119,
+            "owner": "Dana Whitfield"
+          },
+          {
+            "id": "dark_mode_tokens",
+            "flag": "dark_mode_tokens",
+            "name": "Dark mode tokens",
+            "rolledOut": "2025-11-20",
+            "days": 101,
+            "owner": "Sam Lee"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flag_rollout_audit",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "heading",
+            "summary",
+            "grid"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "variant": "body",
+          "text": "**Feature flags fully rolled out for more than 90 days**"
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "countStat",
+            "noteText"
+          ],
+          "align": "center"
+        },
+        {
+          "id": "countStat",
+          "component": "Stat",
+          "label": "Flags over 90 days",
+          "value": "5",
+          "icon": "Flag",
+          "tone": "warning"
+        },
+        {
+          "id": "noteText",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Sample data as of 1 March 2026. Days counted from the full rollout date. Flags at exactly 90 days or fewer are excluded."
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "flag",
+              "header": "Flag",
+              "mono": true,
+              "sortable": true,
+              "minWidth": 200
+            },
+            {
+              "key": "name",
+              "header": "Name",
+              "sortable": true,
+              "minWidth": 180
+            },
+            {
+              "key": "rolledOut",
+              "header": "Fully rolled out",
+              "sortable": true,
+              "mono": true,
+              "width": 150
+            },
+            {
+              "key": "days",
+              "header": "Days",
+              "align": "right",
+              "sortable": true,
+              "mono": true,
+              "width": 90
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "sortable": true,
+              "minWidth": 140
+            }
+          ],
+          "rows": [
+            {
+              "id": "legacy_csv_export",
+              "flag": "legacy_csv_export",
+              "name": "Legacy CSV export",
+              "rolledOut": "2025-08-30",
+              "days": 183,
+              "owner": "Priya Nair"
+            },
+            {
+              "id": "email_digest_weekly",
+              "flag": "email_digest_weekly",
+              "name": "Weekly email digest",
+              "rolledOut": "2025-09-22",
+              "days": 160,
+              "owner": "Tom Okafor"
+            },
+            {
+              "id": "new_nav_shell",
+              "flag": "new_nav_shell",
+              "name": "New navigation shell",
+              "rolledOut": "2025-10-14",
+              "days": 138,
+              "owner": "Marco Ruiz"
+            },
+            {
+              "id": "checkout_v2_pricing",
+              "flag": "checkout_v2_pricing",
+              "name": "Checkout v2 pricing",
+              "rolledOut": "2025-11-03",
+              "days": 119,
+              "owner": "Dana Whitfield"
+            },
+            {
+              "id": "dark_mode_tokens",
+              "flag": "dark_mode_tokens",
+              "name": "Dark mode tokens",
+              "rolledOut": "2025-11-20",
+              "days": 101,
+              "owner": "Sam Lee"
+            }
+          ],
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 420
+        }
+      ]
+    }
+  }
+]

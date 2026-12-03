@@ -1,0 +1,162 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "refundIncident",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "choice": [],
+        "status": "open"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "refundIncident",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "banner",
+            "stats",
+            "question"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Refunds failing on payments v3.2",
+          "text": "Sample data: refund endpoint returning HTTP 500 since the 14:05 deploy. Charges and captures look unaffected."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "errStat",
+            "affStat",
+            "budgetStat"
+          ]
+        },
+        {
+          "id": "errStat",
+          "component": "Stat",
+          "label": "Refund 5xx rate",
+          "value": "38",
+          "unit": "%",
+          "delta": 38,
+          "tone": "danger",
+          "icon": "Warning",
+          "spark": [
+            0,
+            0,
+            1,
+            2,
+            12,
+            31,
+            38,
+            38
+          ]
+        },
+        {
+          "id": "affStat",
+          "component": "Stat",
+          "label": "Failed refunds (last hour)",
+          "value": "214",
+          "tone": "warning",
+          "spark": [
+            0,
+            4,
+            18,
+            60,
+            120,
+            172,
+            214
+          ]
+        },
+        {
+          "id": "budgetStat",
+          "component": "Stat",
+          "label": "Error budget burned",
+          "value": "72",
+          "unit": "%",
+          "tone": "warning",
+          "spark": [
+            10,
+            12,
+            15,
+            30,
+            55,
+            72
+          ]
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "Roll back to v3.1.4 or ship a hotfix?",
+          "description": "I recommend rolling back now to stop customer impact, then shipping the fix through normal review. Estimates below are sample values.",
+          "options": [
+            {
+              "id": "rollback",
+              "label": "Roll back to v3.1.4",
+              "recommended": true,
+              "description": "Revert the deploy; restores the last known good build.",
+              "effort": "low",
+              "detail": "~10 min via the deploy pipeline, no code change",
+              "pros": [
+                "Fastest path to stop the 500s",
+                "Known-good build, already proven in production",
+                "No new code under pressure"
+              ],
+              "cons": [
+                "Loses other v3.2 changes (new ledger export, retry tuning)",
+                "Needs a DB migration check: v3.2 added a nullable column",
+                "Bug still has to be fixed later"
+              ]
+            },
+            {
+              "id": "hotfix",
+              "label": "Ship a hotfix on v3.2",
+              "description": "Patch the refund handler (null refund_reason in the new schema path) and deploy forward.",
+              "effort": "medium",
+              "detail": "~1.5-3 h: fix, tests, review, canary, rollout",
+              "pros": [
+                "Keeps all v3.2 features live",
+                "Fixes the root cause directly",
+                "No migration rollback concerns"
+              ],
+              "cons": [
+                "Refunds keep failing until it ships",
+                "Higher risk: untested code rushed to production",
+                "Root cause might not be fully understood yet",
+                "Could introduce a second regression"
+              ]
+            }
+          ],
+          "allowMore": true,
+          "allowOther": true,
+          "value": {
+            "@path": "/choice"
+          },
+          "status": {
+            "@path": "/status"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "choose_remediation",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

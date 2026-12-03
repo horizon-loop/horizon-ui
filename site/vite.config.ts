@@ -106,6 +106,7 @@ export default defineConfig({
         titanembed: resolve(__dirname, "embed/titan/index.html"),
         a2ui: resolve(__dirname, "a2ui/index.html"),
         agents: resolve(__dirname, "agents/index.html"),
+        bench: resolve(__dirname, "a2ui/bench/index.html"),
       },
     },
   },

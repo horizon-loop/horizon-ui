@@ -1,0 +1,221 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "delorders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "delorders",
+      "path": "/",
+      "value": {
+        "callers": [
+          {
+            "id": "c1",
+            "caller": "checkout-web",
+            "kind": "Frontend",
+            "calls": "18,420",
+            "lastSeen": "2 min ago",
+            "owner": "@payments-ui"
+          },
+          {
+            "id": "c2",
+            "caller": "mobile-ios v4.12",
+            "kind": "Mobile app",
+            "calls": "6,931",
+            "lastSeen": "5 min ago",
+            "owner": "@mobile"
+          },
+          {
+            "id": "c3",
+            "caller": "fulfillment-worker",
+            "kind": "Internal service",
+            "calls": "2,204",
+            "lastSeen": "11 min ago",
+            "owner": "@logistics"
+          },
+          {
+            "id": "c4",
+            "caller": "partner: ShipFast",
+            "kind": "External API key",
+            "calls": "388",
+            "lastSeen": "1 h ago",
+            "owner": "@partnerships"
+          },
+          {
+            "id": "c5",
+            "caller": "reports-cron",
+            "kind": "Scheduled job",
+            "calls": "24",
+            "lastSeen": "6 h ago",
+            "owner": "@data"
+          }
+        ],
+        "approval": {
+          "action": {
+            "tool": "api.removeRoute",
+            "summary": "Delete the GET/POST /v1/orders endpoint and its handler from orders-api",
+            "command": "git rm src/routes/v1/orders.ts && kubectl rollout restart deploy/orders-api",
+            "files": [
+              "src/routes/v1/orders.ts",
+              "src/routes/index.ts",
+              "openapi/v1.yaml"
+            ],
+            "risk": "high"
+          },
+          "decided": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "delorders",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "alert",
+            "statsRow",
+            "callersCard",
+            "prompt"
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "/v1/orders is still in use",
+          "text": "5 callers made 27,967 requests in the last 24 hours. Deleting the endpoint now will break them with 404s."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statReq",
+            "statCallers",
+            "statV2"
+          ]
+        },
+        {
+          "id": "statReq",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Requests (24h)",
+          "value": "27,967",
+          "delta": -8.2,
+          "tone": "warning",
+          "spark": [
+            34100,
+            33200,
+            32800,
+            31900,
+            30500,
+            29700,
+            27967
+          ]
+        },
+        {
+          "id": "statCallers",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Active callers",
+          "value": "5",
+          "tone": "danger"
+        },
+        {
+          "id": "statV2",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Traffic already on /v2/orders",
+          "value": "71%",
+          "delta": 4.5,
+          "tone": "success"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "Still calling /v1/orders",
+          "description": "From gateway access logs, last 24 hours",
+          "child": "callersGrid"
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "rows": {
+            "@path": "/callers"
+          },
+          "sort": {
+            "key": "calls",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "caller",
+              "header": "Caller",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "kind",
+              "header": "Type",
+              "sortable": true
+            },
+            {
+              "key": "calls",
+              "header": "Calls (24h)",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last seen"
+            },
+            {
+              "key": "owner",
+              "header": "Owner"
+            }
+          ]
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "title": "Delete /v1/orders?",
+          "description": "I won't do anything until you decide. I'd suggest migrating the callers above to /v2/orders first.",
+          "action": {
+            "@path": "/approval/action"
+          },
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "delete_endpoint_decision",
+              "context": {
+                "endpoint": "/v1/orders",
+                "decision": {
+                  "@path": "/approval/decided"
+                },
+                "note": {
+                  "@path": "/approval/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

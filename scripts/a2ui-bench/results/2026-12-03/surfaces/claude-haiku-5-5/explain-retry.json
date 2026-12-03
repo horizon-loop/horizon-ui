@@ -1,0 +1,24 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff_explainer",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "answer"
+          ]
+        },
+        {
+          "id": "answer",
+          "component": "Markdown",
+          "source": "## Exponential backoff with jitter\n\n**Exponential backoff** means that after each failed attempt, a client waits longer before retrying. The wait typically doubles:\n\n`delay = min(cap, base × 2^attempt)`\n\nFor example, with a base of 100 ms and a cap of 30 s, the waits are 100 ms, 200 ms, 400 ms, 800 ms, and so on, up to the cap. This gives a struggling service room to recover instead of hammering it.\n\n**Jitter** adds randomness to that wait. Without it, every client that failed at the same moment retries at the same moments, producing synchronized spikes (a thundering herd). Common variants:\n\n- **Full jitter:** `sleep = random(0, min(cap, base × 2^attempt))`. Spreads retries the most and is a good default.\n- **Equal jitter:** half the delay is fixed and half is random. Keeps a minimum wait.\n- **Decorrelated jitter:** each delay is random between `base` and three times the previous delay.\n\n## When to use it\n\n- **Transient failures:** timeouts, connection resets, HTTP 429, 503, and 504 responses.\n- **Many clients calling one shared service:** jitter keeps their retries from arriving together.\n- **Idempotent operations,** or non-idempotent ones protected by an idempotency key, so a retry cannot apply the change twice.\n- **Background work** such as queue consumers, webhooks, and batch jobs, where a few seconds of delay costs little.\n\n## When not to use it\n\n- **Permanent errors:** 400, 401, 403, and 404 will not succeed on retry. Fail fast.\n- **Latency-sensitive user requests:** a long backoff can exceed the user's patience. Use a short budget or fail with a clear message.\n- **Sustained outages:** after repeated failures, a circuit breaker that stops calls for a while is usually better than more retries.\n- **Non-idempotent writes without a key:** retrying can duplicate a payment or an order.\n\n## Practical rules\n\n1. Set a **maximum number of attempts** and a **total deadline**.\n2. Cap each individual delay.\n3. If the server sends **Retry-After**, use that value instead of your own schedule.\n4. Retry only errors you know are transient.\n5. Log each retry with its attempt number and delay so you can see when a dependency is degrading."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,205 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "form": {
+          "url": "",
+          "events": [
+            "deploy.succeeded"
+          ],
+          "secret": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhook",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Add webhook",
+          "description": "We'll send a signed POST request to your endpoint when selected events occur.",
+          "child": "form",
+          "footer": "actions"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "urlField",
+            "eventsField",
+            "secretField"
+          ]
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Payload URL",
+          "required": true,
+          "hint": "Must be a public HTTPS endpoint.",
+          "child": "urlInput"
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/form/url"
+          },
+          "placeholder": "https://example.com/hooks/horizon",
+          "leading": "Link",
+          "mono": true,
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/form/url"
+                  },
+                  "pattern": "^https://.+"
+                }
+              },
+              "message": "Enter a valid HTTPS URL."
+            }
+          ]
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events",
+          "required": true,
+          "hint": "Choose which events trigger this webhook.",
+          "child": "eventsInput"
+        },
+        {
+          "id": "eventsInput",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/form/events"
+          },
+          "options": [
+            {
+              "label": "Deploy succeeded",
+              "value": "deploy.succeeded"
+            },
+            {
+              "label": "Deploy failed",
+              "value": "deploy.failed"
+            },
+            {
+              "label": "Build started",
+              "value": "build.started"
+            },
+            {
+              "label": "Pull request opened",
+              "value": "pr.opened"
+            },
+            {
+              "label": "Review requested",
+              "value": "review.requested"
+            },
+            {
+              "label": "Alert triggered",
+              "value": "alert.triggered"
+            }
+          ]
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "required": true,
+          "hint": "Used to compute the HMAC-SHA256 signature in the X-Signature header. At least 16 characters.",
+          "child": "secretInput"
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "variant": "obscured",
+          "value": {
+            "@path": "/form/secret"
+          },
+          "placeholder": "whsec_…",
+          "leading": "Lock",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/form/secret"
+                  },
+                  "min": 16
+                }
+              },
+              "message": "Secret must be at least 16 characters."
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "cancelBtn",
+            "createBtn"
+          ]
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_webhook"
+            }
+          }
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "label": "Create webhook",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "create_webhook",
+              "context": {
+                "url": {
+                  "@path": "/form/url"
+                },
+                "events": {
+                  "@path": "/form/events"
+                },
+                "secret": {
+                  "@path": "/form/secret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

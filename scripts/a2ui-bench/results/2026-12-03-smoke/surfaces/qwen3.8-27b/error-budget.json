@@ -1,0 +1,362 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "error_budget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "service": "search-service",
+        "month": "2026-06",
+        "sloTarget": 99.95,
+        "actualUptime": 99.962,
+        "budgetTotal": 21600,
+        "budgetUsed": 7380,
+        "budgetRemaining": 14220,
+        "burnRate": 34.2,
+        "projectedExhaustion": "2026-06-24",
+        "daysElapsed": 10,
+        "daysRemaining": 21,
+        "trend": [
+          1.2,
+          1.8,
+          1.4,
+          2.2,
+          2.6,
+          3.1,
+          2.8,
+          3.4,
+          3.9,
+          4.2
+        ],
+        "recentIncidents": [
+          {
+            "id": "inc-01",
+            "title": "Index rebuild failure",
+            "time": "Jun 8",
+            "severity": "P2",
+            "durationMin": 42
+          },
+          {
+            "id": "inc-02",
+            "title": "Cache miss storm",
+            "time": "Jun 5",
+            "severity": "P3",
+            "durationMin": 18
+          },
+          {
+            "id": "inc-03",
+            "title": "Latency spike on hot keys",
+            "time": "Jun 2",
+            "severity": "P3",
+            "durationMin": 9
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "error_budget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "budgetCard",
+            "trendCard",
+            "incidentsCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 6
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerTitle",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 0,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Error budget · search-service · 2026-06",
+          "variant": "body",
+          "weight": 0
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy",
+          "detail": "34.2% of budget consumed",
+          "weight": 0
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "child": "budgetRow",
+          "weight": 0,
+          "title": "Remaining budget",
+          "description": "SLA 99.95% · month-to-date",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "budgetRow",
+          "component": "Row",
+          "children": [
+            "statRemaining",
+            "statUsed",
+            "statTarget",
+            "statExhaustion"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 0,
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "statRemaining",
+          "component": "Stat",
+          "label": "Left",
+          "value": "14,220s",
+          "delta": 6.1,
+          "unit": "of 21,600s",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "statUsed",
+          "component": "Stat",
+          "label": "Consumed",
+          "value": "7,380s",
+          "delta": 34.2,
+          "unit": "10 of 31 days",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "statTarget",
+          "component": "Stat",
+          "label": "Actual uptime",
+          "value": "99.962%",
+          "delta": 0.012,
+          "unit": "SLO 99.95%",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "statExhaustion",
+          "component": "Stat",
+          "label": "Projected exhaustion",
+          "value": "Jun 24",
+          "unit": "13 days out",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "child": "trendRow",
+          "weight": 0,
+          "title": "Daily burn",
+          "description": "Seconds of SLO missed per day",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "trendRow",
+          "component": "Row",
+          "children": [
+            "trendLine",
+            "trendNote"
+          ],
+          "justify": "start",
+          "align": "center",
+          "weight": 0,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "trendLine",
+          "component": "Sparkline",
+          "data": [
+            1.2,
+            1.8,
+            1.4,
+            2.2,
+            2.6,
+            3.1,
+            2.8,
+            3.4,
+            3.9,
+            4.2
+          ],
+          "height": 56,
+          "tone": "warning",
+          "area": true,
+          "animate": true,
+          "weight": 2
+        },
+        {
+          "id": "trendNote",
+          "component": "Text",
+          "text": "Burn is trending upward: 34% used in 32% of the month. At this rate the budget is gone by Jun 24.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "child": "incidentList",
+          "weight": 0,
+          "title": "Incidents this month",
+          "description": "Events that consumed budget",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "incidentList",
+          "component": "List",
+          "children": [
+            "inc1",
+            "inc2",
+            "inc3"
+          ],
+          "direction": "vertical",
+          "align": "stretch",
+          "weight": 0
+        },
+        {
+          "id": "inc1",
+          "component": "Row",
+          "children": [
+            "inc1dot",
+            "inc1title",
+            "inc1meta"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 0,
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "inc1dot",
+          "component": "Badge",
+          "label": "P2",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm",
+          "weight": 0
+        },
+        {
+          "id": "inc1title",
+          "component": "Text",
+          "text": "Index rebuild failure — 42 min",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "inc1meta",
+          "component": "Text",
+          "text": "Jun 8",
+          "variant": "caption",
+          "weight": 0
+        },
+        {
+          "id": "inc2",
+          "component": "Row",
+          "children": [
+            "inc2dot",
+            "inc2title",
+            "inc2meta"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 0,
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "inc2dot",
+          "component": "Badge",
+          "label": "P3",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "weight": 0
+        },
+        {
+          "id": "inc2title",
+          "component": "Text",
+          "text": "Cache miss storm — 18 min",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "inc2meta",
+          "component": "Text",
+          "text": "Jun 5",
+          "variant": "caption",
+          "weight": 0
+        },
+        {
+          "id": "inc3",
+          "component": "Row",
+          "children": [
+            "inc3dot",
+            "inc3title",
+            "inc3meta"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 0,
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "inc3dot",
+          "component": "Badge",
+          "label": "P3",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "weight": 0
+        },
+        {
+          "id": "inc3title",
+          "component": "Text",
+          "text": "Latency spike on hot keys — 9 min",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "inc3meta",
+          "component": "Text",
+          "text": "Jun 2",
+          "variant": "caption",
+          "weight": 0
+        }
+      ]
+    }
+  }
+]

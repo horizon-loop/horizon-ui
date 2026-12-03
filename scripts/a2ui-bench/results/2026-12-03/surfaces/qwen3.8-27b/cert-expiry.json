@@ -1,0 +1,201 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls_expiring",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": false,
+      "dataModel": {
+        "certs": [
+          {
+            "id": "api.prod",
+            "name": "*.api.acme.dev",
+            "domain": "api.acme.dev",
+            "issuer": "Let's Encrypt",
+            "issued": "2024-11-04",
+            "expires": "2025-01-08",
+            "days": 8,
+            "status": "critical"
+          },
+          {
+            "id": "shop.prod",
+            "name": "shop.acme.dev",
+            "domain": "shop.acme.dev",
+            "issuer": "Sectigo",
+            "issued": "2024-12-01",
+            "expires": "2025-01-15",
+            "days": 15,
+            "status": "warning"
+          },
+          {
+            "id": "cdn.prod",
+            "name": "cdn.acme.dev",
+            "domain": "cdn.acme.dev",
+            "issuer": "Amazon Trust Services",
+            "issued": "2024-12-14",
+            "expires": "2025-01-25",
+            "days": 25,
+            "status": "ok"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "gridCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "3 certificates expire in the next 30 days",
+          "text": "1 critical (within 14 days). Rotate before expiry to avoid outages.",
+          "action": "renewAllBtn"
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "child": "grid",
+          "title": "Expiring TLS certificates",
+          "description": "Sorted by days remaining.",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Certificate",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "width": 180,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "issued",
+              "header": "Issued",
+              "width": 110,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "width": 110,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "days",
+              "header": "Days left",
+              "width": 90,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "api.prod",
+              "name": "*.api.acme.dev",
+              "domain": "api.acme.dev",
+              "issuer": "Let's Encrypt",
+              "issued": "2024-11-04",
+              "expires": "2025-01-08",
+              "days": 8,
+              "status": "critical"
+            },
+            {
+              "id": "shop.prod",
+              "name": "shop.acme.dev",
+              "domain": "shop.acme.dev",
+              "issuer": "Sectigo",
+              "issued": "2024-12-01",
+              "expires": "2025-01-15",
+              "days": 15,
+              "status": "warning"
+            },
+            {
+              "id": "cdn.prod",
+              "name": "cdn.acme.dev",
+              "domain": "cdn.acme.dev",
+              "issuer": "Amazon Trust Services",
+              "issued": "2024-12-14",
+              "expires": "2025-01-25",
+              "days": 25,
+              "status": "ok"
+            }
+          ],
+          "sort": {
+            "key": "days",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": [],
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "renew_cert",
+              "context": {
+                "id": {
+                  "@path": "{row.id}"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "renewAllBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "renew_all_certs",
+              "context": {}
+            }
+          },
+          "label": "Rotate now",
+          "size": "sm",
+          "loading": false,
+          "leading": "refresh"
+        }
+      ]
+    }
+  }
+]

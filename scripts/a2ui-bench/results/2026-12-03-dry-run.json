@@ -1,15 +1,22 @@
 {
   "date": "2026-12-03",
-  "generatedAt": "2026-12-03T18:09:39.668Z",
+  "generatedAt": "2026-12-03T19:45:44.177Z",
   "dryRun": true,
   "method": {
     "summary": "Dry run: the 24 scripted scenarios, each sent as one answer (createSurface, the data model, every component), scored like a model's answer. No model was called.",
+    "anthropic": "Messages API (anthropic-version 2026-10-21) with the kit's send_surface tool, tool_choice auto, effort as listed per model, adaptive thinking on (the default), the system prompt and tool cached. The tool schema is not enforced: Anthropic's structured outputs allow 24 optional and 16 union-typed parameters and no recursive schemas, far below this catalog, and the 5.5 models reject forced tool choice. A text reply instead of a tool call is parsed and scored. The repair turn answers the tool call with an error tool_result. Cost is computed from the API's usage at the listed prices.",
+    "openaiCompatible": "Chat completions on titan (GPUStack over vLLM 0.33, one GPU box, concurrency 2) with response_format json_schema strictSchema({ descriptions: false }), which vLLM enforces with constrained decoding; thinking off (chat_template_kwargs.enable_thinking false); answers decoded with fromStrict(). Self-hosted: no per-token cost.",
+    "context": "## Context\nYou are the assistant in a developer console demo. When a request needs data, files or results you do not have, make up realistic sample values and build the surface with them, as if your tools had returned them. Answer with a surface only.",
     "firstTry": "valid on the first answer",
     "valid": "valid after at most one repair turn",
+    "latency": "of the first answer",
     "coverage": "distinct catalog components in the model's valid answers",
     "expectHit": "share of the prompt's expected components the answer used",
     "modelsChecked": "2026-12-03",
-    "maxTokens": 24000
+    "maxTokens": {
+      "anthropic": 32000,
+      "openai-compatible": 16000
+    }
   },
   "versions": {
     "kit": "0.4.0",
@@ -17,8 +24,9 @@
     "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
     "protocol": "1.0",
     "node": "v26.7.0",
-    "systemPromptTokens": 8472,
-    "strictSchemaBytes": 70655
+    "systemPromptTokens": 8489,
+    "toolSchemaBytes": 90397,
+    "strictSchemaBytes": 70763
   },
   "kinds": [
     "Decision",
@@ -373,12 +381,14 @@
     {
       "id": "dry-run/scripted-scenarios",
       "label": "Scripted scenarios (dry run)",
-      "provider": "HorizonUI",
+      "endpoint": "none",
+      "provider": null,
       "tier": "dry-run",
       "openWeight": false,
       "weights": null,
+      "effort": null,
       "price": null,
-      "mode": "loose",
+      "mode": "replay",
       "schemaFallback": false,
       "fallbackReason": null,
       "runs": 24,
@@ -388,10 +398,12 @@
       "valid": 24,
       "validRate": 1,
       "repaired": 0,
+      "answeredWithText": 0,
+      "meanLatencyMs": 2,
       "medianLatencyMs": 1,
       "avgInputTokens": 0,
       "avgOutputTokens": 0,
-      "costUsd": 0,
+      "costUsd": null,
       "coverage": {
         "used": 65,
         "of": 67,
@@ -467,17 +479,20 @@
       "expectHit": 1
     }
   ],
+  "totalCostUsd": 0,
   "rows": [
     {
       "model": "dry-run/scripted-scenarios",
       "prompt": "prod-deploy-approval",
       "kind": "Decision",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 26,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -499,17 +514,19 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "api-health",
       "kind": "Ops",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
-        "latencyMs": 3,
-        "usage": null
+        "latencyMs": 2,
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 3,
+      "latencyMs": 2,
       "usage": null,
       "components": [
         "Card",
@@ -528,12 +545,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "react-upgrade-plan",
       "kind": "Agent run",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -555,12 +574,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "rename-diff",
       "kind": "Code",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 2,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -584,12 +605,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "checkout-incident",
       "kind": "Ops",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -615,12 +638,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "preview-env-form",
       "kind": "Form",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 3,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -652,12 +677,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "release-pipeline",
       "kind": "Agent run",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -681,12 +708,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "audit-log-question",
       "kind": "Decision",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -706,12 +735,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "spend-report",
       "kind": "Ops",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 2,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -737,12 +768,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "slow-queries",
       "kind": "Data",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -766,17 +799,19 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "failover-status",
       "kind": "Ops",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
-        "latencyMs": 2,
-        "usage": null
+        "latencyMs": 1,
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 2,
+      "latencyMs": 1,
       "usage": null,
       "components": [
         "Banner",
@@ -795,12 +830,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "pr-review",
       "kind": "Code",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -822,12 +859,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "flaky-test-run",
       "kind": "Agent run",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -849,12 +888,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "signin-blueprint",
       "kind": "Explain",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -876,12 +917,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "billing-owners",
       "kind": "Data",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 2,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -909,12 +952,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "fetch-retry-code",
       "kind": "Code",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -936,12 +981,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "queue-runbook",
       "kind": "Explain",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -965,12 +1012,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "flaky-tests-empty",
       "kind": "Explain",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -993,12 +1042,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "customer-import",
       "kind": "Form",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -1022,12 +1073,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "maintenance-window",
       "kind": "Form",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 2,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -1055,12 +1108,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "mobile-setup-wizard",
       "kind": "Form",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
@@ -1084,17 +1139,19 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "auth-refactor-files",
       "kind": "Data",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
-        "latencyMs": 2,
-        "usage": null
+        "latencyMs": 4,
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 2,
+      "latencyMs": 4,
       "usage": null,
       "components": [
         "Badge",
@@ -1114,17 +1171,19 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "release-social-card",
       "kind": "Explain",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
-        "latencyMs": 3,
-        "usage": null
+        "latencyMs": 1,
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 3,
+      "latencyMs": 1,
       "usage": null,
       "components": [
         "Badge",
@@ -1143,12 +1202,14 @@
       "model": "dry-run/scripted-scenarios",
       "prompt": "cache-decision",
       "kind": "Decision",
-      "mode": "loose",
+      "mode": "replay",
       "firstTry": {
         "valid": true,
         "errors": [],
         "latencyMs": 1,
-        "usage": null
+        "usage": null,
+        "answeredWith": "tool",
+        "stopReason": null
       },
       "repair": null,
       "valid": true,

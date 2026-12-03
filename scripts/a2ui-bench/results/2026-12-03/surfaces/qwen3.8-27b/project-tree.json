@@ -1,0 +1,328 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "paytree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "nodes": [
+          {
+            "id": "root",
+            "label": "services/payments",
+            "kind": "module",
+            "children": [
+              {
+                "id": "src",
+                "label": "src",
+                "kind": "source-folder",
+                "status": "modified",
+                "children": [
+                  {
+                    "id": "src_auth",
+                    "label": "auth",
+                    "kind": "folder",
+                    "status": "modified",
+                    "children": [
+                      {
+                        "id": "auth_middleware",
+                        "label": "auth.middleware.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "+2 −14"
+                      },
+                      {
+                        "id": "auth_jwt",
+                        "label": "jwt.ts",
+                        "kind": "ts"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_payments",
+                    "label": "payments",
+                    "kind": "folder",
+                    "status": "modified",
+                    "children": [
+                      {
+                        "id": "pay_service",
+                        "label": "payment.service.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "+31 −8"
+                      },
+                      {
+                        "id": "pay_controller",
+                        "label": "payment.controller.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "+6 −12"
+                      },
+                      {
+                        "id": "pay_retry",
+                        "label": "retry.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "badge": "+48"
+                      },
+                      {
+                        "id": "pay_scheduler",
+                        "label": "idempotency-scheduler.ts",
+                        "kind": "ts"
+                      },
+                      {
+                        "id": "pay_types",
+                        "label": "types.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "+9"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_wallets",
+                    "label": "wallets",
+                    "kind": "folder",
+                    "status": "modified",
+                    "children": [
+                      {
+                        "id": "wallet_repo",
+                        "label": "wallet.repository.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "+12 −3"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_gateway",
+                    "label": "gateway",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "gw_stripe",
+                        "label": "stripe-gateway.ts",
+                        "kind": "ts"
+                      },
+                      {
+                        "id": "gw_adapter",
+                        "label": "provider-adapter.ts",
+                        "kind": "ts"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_db",
+                    "label": "db",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "db_migrations",
+                        "label": "migrations",
+                        "kind": "folder",
+                        "children": [
+                          {
+                            "id": "mig021",
+                            "label": "2026_02_11_retry_queue.ts",
+                            "kind": "ts",
+                            "status": "added"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "db_config",
+                        "label": "pool.ts",
+                        "kind": "ts"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_utils",
+                    "label": "utils",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "util_format",
+                        "label": "amount.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "+4 −4"
+                      },
+                      {
+                        "id": "util_log",
+                        "label": "logger.ts",
+                        "kind": "ts"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_app",
+                    "label": "app.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "badge": "+3"
+                  },
+                  {
+                    "id": "src_config",
+                    "label": "config.ts",
+                    "kind": "ts"
+                  }
+                ]
+              },
+              {
+                "id": "tests",
+                "label": "tests",
+                "kind": "test-folder",
+                "status": "modified",
+                "children": [
+                  {
+                    "id": "t_pay",
+                    "label": "payment.service.spec.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "badge": "+22 −5"
+                  },
+                  {
+                    "id": "t_retry",
+                    "label": "retry.spec.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "+37"
+                  },
+                  {
+                    "id": "t_wallet",
+                    "label": "wallet.repository.spec.ts",
+                    "kind": "ts"
+                  }
+                ]
+              },
+              {
+                "id": "infra",
+                "label": "infra",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "infra_docker",
+                    "label": "Dockerfile",
+                    "kind": "docker"
+                  },
+                  {
+                    "id": "infra_k8s",
+                    "label": "deploy.yaml",
+                    "kind": "yaml",
+                    "status": "modified",
+                    "badge": "+5"
+                  }
+                ]
+              },
+              {
+                "id": "pkg",
+                "label": "package.json",
+                "kind": "json",
+                "status": "modified",
+                "badge": "+2 −1"
+              },
+              {
+                "id": "pkglock",
+                "label": "package-lock.json",
+                "kind": "lock",
+                "status": "modified"
+              },
+              {
+                "id": "tsconfig",
+                "label": "tsconfig.json",
+                "kind": "json"
+              },
+              {
+                "id": "gitignore",
+                "label": ".gitignore",
+                "kind": "git"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "paytree",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "treeCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "child": "tree",
+          "weight": 1,
+          "title": "services/payments",
+          "description": "7 files changed on your branch",
+          "actions": "legend",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "selected": "pay_retry",
+          "expanded": [
+            "root",
+            "src",
+            "src_payments",
+            "src_auth",
+            "src_wallets",
+            "tests"
+          ],
+          "indentGuides": true,
+          "weight": 1
+        },
+        {
+          "id": "legend",
+          "component": "Row",
+          "children": [
+            "badgeModified",
+            "badgeAdded"
+          ],
+          "justify": "end",
+          "align": "center",
+          "weight": 0,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "badgeModified",
+          "component": "Badge",
+          "label": "modified",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "weight": 0
+        },
+        {
+          "id": "badgeAdded",
+          "component": "Badge",
+          "label": "added",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm",
+          "weight": 0
+        }
+      ]
+    }
+  }
+]

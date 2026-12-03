@@ -1,0 +1,129 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage_usage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage_usage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "usage",
+            "statsRow",
+            "alert"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "justify": "spaceBetween",
+          "children": [
+            "agentStatus",
+            "budgetBadge"
+          ]
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "name": "Triage agent",
+          "state": "idle",
+          "detail": "Last run 4 min ago · 312 issues triaged today",
+          "model": "apollo-deep",
+          "compact": true
+        },
+        {
+          "id": "budgetBadge",
+          "component": "Badge",
+          "label": "Within budget · 68% used",
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "usage",
+          "component": "TokenUsage",
+          "period": "Today",
+          "input": 3842000,
+          "output": 612500,
+          "cached": 1270000,
+          "cost": 34.12,
+          "currency": "USD",
+          "budget": 50,
+          "history": [
+            21.4,
+            28.9,
+            31.7,
+            26.2,
+            38.5,
+            29.8,
+            34.12
+          ]
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "totalStat",
+            "perIssueStat",
+            "remainingStat"
+          ]
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Total tokens today",
+          "value": "4.45M",
+          "delta": 8.6,
+          "tone": "neutral",
+          "icon": "Sparkles",
+          "spark": [
+            3.1,
+            3.6,
+            3.9,
+            3.4,
+            4.6,
+            4.1,
+            4.45
+          ]
+        },
+        {
+          "id": "perIssueStat",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Avg tokens per issue",
+          "value": "14.3k",
+          "delta": -3.2,
+          "tone": "success"
+        },
+        {
+          "id": "remainingStat",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Budget remaining",
+          "value": "$15.88",
+          "unit": "of $50",
+          "tone": "success"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "On track",
+          "text": "At the current rate (~$2.10/hr) the agent will finish the day around $42, about 84% of the daily budget. The bar turns to warning at 80%, so expect a warning by evening, but no overrun."
+        }
+      ]
+    }
+  }
+]

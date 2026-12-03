@@ -1,0 +1,114 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "license_choice",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "alert",
+            "q"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 3
+        },
+        {
+          "id": "alert",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "License conflict detected",
+          "text": "The proposed dependency `@acme/pipeline` is AGPL-3.0 licensed, which may conflict with your MIT-licensed product and create copyleft obligations for downstream users.",
+          "weight": 1
+        },
+        {
+          "id": "q",
+          "component": "Question",
+          "title": "How should we handle the AGPL dependency?",
+          "description": "Recommended: vendor an older MIT version. It keeps current functionality (feature parity 98%) with zero licensing risk. Keeping AGPL may require legal sign-off and open-sourcing your core.",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep @acme/pipeline (AGPL-3.0)",
+              "description": "Adopt the latest release (v2.4.1) as-is.",
+              "pros": [
+                "Latest features (2.4k stars, actively maintained)",
+                "No code changes needed"
+              ],
+              "cons": [
+                "AGPL-3.0 copyleft may require open-sourcing your codebase",
+                "Requires legal review",
+                "May deter enterprise customers"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "label": "Replace with a permissive alternative",
+              "description": "Use `libflow` (MIT, v3.0.2) instead.",
+              "pros": [
+                "Clean MIT license",
+                "Widely adopted in the ecosystem",
+                "No legal risk"
+              ],
+              "cons": [
+                "API differences — ~2 days of refactor",
+                "Slightly lower throughput (~8%)"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor older MIT version (v1.8.2)",
+              "description": "Vendor the last MIT-licensed release of `@acme/pipeline` (v1.8.2, 14 months old).",
+              "pros": [
+                "No license risk",
+                "Familiar API — minimal refactor",
+                "Keeps you on the same package"
+              ],
+              "cons": [
+                "Missing 6 months of bug fixes",
+                "No future updates unless they relicense"
+              ],
+              "recommended": true,
+              "effort": "low"
+            }
+          ],
+          "multiple": false,
+          "allowOther": true,
+          "allowMore": true,
+          "value": [],
+          "status": "open",
+          "onSubmit": {
+            "event": {
+              "name": "license_decision",
+              "userMessage": "I want to ${value}.",
+              "context": {
+                "choice": "${/choice}",
+                "otherText": "${/otherText}"
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "license_reply",
+              "userMessage": "",
+              "context": {
+                "reply": "${/reply}"
+              }
+            }
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

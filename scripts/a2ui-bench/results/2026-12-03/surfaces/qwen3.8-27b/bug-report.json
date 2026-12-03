@@ -1,0 +1,421 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bugForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "bug": {
+          "title": "",
+          "severity": "",
+          "steps": "",
+          "screenshot": "",
+          "environment": ""
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "formCard",
+            "previewCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "formCard",
+          "component": "Card",
+          "child": "formBody",
+          "weight": 1,
+          "title": "File a bug",
+          "description": "Describe the defect and attach a screenshot, then submit it to the tracker.",
+          "actions": "formActions",
+          "footer": "formFooter",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "formBody",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField",
+            "envField"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 3
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "child": "titleInput",
+          "hint": "One line summarising the defect.",
+          "validation": "none",
+          "required": true,
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Login button unresponsive on mobile Safari",
+          "variant": "shortText",
+          "weight": 1,
+          "size": "md"
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "severitySelect",
+          "hint": "How badly this affects users.",
+          "validation": "none",
+          "required": true,
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "severitySelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "blocker",
+              "label": "Blocker",
+              "description": "System down, no workaround."
+            },
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "Major feature broken."
+            },
+            {
+              "value": "major",
+              "label": "Major",
+              "description": "Significant impact, workaround exists."
+            },
+            {
+              "value": "minor",
+              "label": "Minor",
+              "description": "Small inconvenience."
+            },
+            {
+              "value": "nit",
+              "label": "Nit",
+              "description": "Cosmetic or wording issue."
+            }
+          ],
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "placeholder": "Pick a severity",
+          "size": "md",
+          "weight": 1
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "child": "stepsInput",
+          "hint": "List the steps, one per line, that reliably reproduce the issue.",
+          "validation": "none",
+          "required": true,
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Open the dashboard\n2. Click Settings\n3. Toggle 'Dark mode'\n4. Observe the white flash",
+          "autoGrow": true,
+          "minRows": 3,
+          "maxRows": 8,
+          "weight": 1
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "screenshotDrop",
+          "hint": "Attach an image showing the defect.",
+          "validation": "none",
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "screenshotDrop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here or click to browse",
+          "hint": "PNG, JPG or WebP · up to 10 MB",
+          "accept": "image/png,image/jpeg,image/webp",
+          "multiple": false,
+          "status": "idle",
+          "onFiles": {
+            "event": {
+              "name": "file_bug_screenshot",
+              "userMessage": "User attached the screenshot; save it to the bug report.",
+              "context": {
+                "action": "attach_screenshot"
+              }
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "envField",
+          "component": "FormField",
+          "label": "Environment (optional)",
+          "child": "envInput",
+          "hint": "Browser, OS, version…",
+          "validation": "none",
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "envInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/environment"
+          },
+          "placeholder": "Safari 18.2 · macOS 15.2 · v3.4.1",
+          "variant": "shortText",
+          "weight": 1,
+          "size": "sm"
+        },
+        {
+          "id": "formActions",
+          "component": "ButtonGroup",
+          "children": [
+            "resetBtn"
+          ],
+          "attached": false,
+          "weight": 1
+        },
+        {
+          "id": "resetBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "reset_bug_form",
+              "userMessage": "Clear the bug form.",
+              "context": {
+                "action": "reset_form"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Clear",
+          "size": "sm",
+          "leading": "close"
+        },
+        {
+          "id": "formFooter",
+          "component": "Row",
+          "children": [
+            "submitHint",
+            "submitBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "submitHint",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Filed to: horizon/qa · tracker/bugs"
+            }
+          },
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "submit_bug",
+              "userMessage": "Submit the bug report with its title, severity, steps and screenshot.",
+              "context": {
+                "action": "submit",
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                },
+                "environment": {
+                  "@path": "/bug/environment"
+                }
+              }
+            }
+          },
+          "weight": 1,
+          "label": "File the bug",
+          "size": "md",
+          "leading": "send",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Give the bug a title."
+            },
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Add the steps to reproduce."
+            }
+          ]
+        },
+        {
+          "id": "previewCard",
+          "component": "Card",
+          "child": "previewBody",
+          "weight": 1,
+          "title": "Report preview",
+          "description": "How the ticket will appear in the tracker.",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "previewBody",
+          "component": "Column",
+          "children": [
+            "previewTitle",
+            "previewMeta",
+            "previewSteps",
+            "previewShot"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "previewTitle",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/bug/title}"
+            }
+          },
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "previewMeta",
+          "component": "Row",
+          "children": [
+            "previewSeverity",
+            "previewId"
+          ],
+          "justify": "start",
+          "align": "center",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "previewSeverity",
+          "component": "Badge",
+          "label": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/bug/severity}"
+            }
+          },
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "previewId",
+          "component": "Badge",
+          "label": "HRZ-1043",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm",
+          "weight": 1
+        },
+        {
+          "id": "previewSteps",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/bug/steps}"
+            }
+          },
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "previewShot",
+          "component": "Text",
+          "text": "Screenshot attached.",
+          "variant": "caption",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bugForm",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "",
+          "steps": "",
+          "screenshot": "",
+          "environment": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "deleteSurface": {
+      "surfaceId": "bugForm"
+    }
+  }
+]

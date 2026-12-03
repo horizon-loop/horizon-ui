@@ -1,0 +1,115 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "licq",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "answer": [],
+        "other": "",
+        "status": "open"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "licq",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "alert",
+            "q"
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL-3.0 dependency detected",
+          "text": "A newly added dependency is AGPL licensed. Its network-copyleft terms may require you to publish your source if you serve it to users."
+        },
+        {
+          "id": "q",
+          "component": "Question",
+          "title": "How should we handle the AGPL dependency?",
+          "description": "I recommend replacing it: it avoids copyleft risk without freezing you on an old, unpatched version.",
+          "status": {
+            "@path": "/status"
+          },
+          "value": {
+            "@path": "/answer"
+          },
+          "otherText": {
+            "@path": "/other"
+          },
+          "allowOther": true,
+          "allowMore": true,
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep it",
+              "description": "Accept AGPL and comply with its terms.",
+              "pros": [
+                "No code changes",
+                "Latest features and fixes"
+              ],
+              "cons": [
+                "Network copyleft may require releasing your source",
+                "Needs legal sign-off",
+                "Can block enterprise customers"
+              ],
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "label": "Replace it",
+              "description": "Swap for a permissively licensed alternative.",
+              "recommended": true,
+              "pros": [
+                "Clean license position",
+                "Keeps receiving upstream security fixes"
+              ],
+              "cons": [
+                "Migration and testing work",
+                "Possible behavior differences"
+              ],
+              "effort": "medium"
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor an older MIT version",
+              "description": "Copy the last MIT-licensed release into the repo.",
+              "pros": [
+                "Legal risk removed quickly",
+                "Familiar API"
+              ],
+              "cons": [
+                "No upstream security patches",
+                "You maintain the fork",
+                "Falls behind over time"
+              ],
+              "effort": "medium"
+            }
+          ],
+          "onSubmit": {
+            "event": {
+              "name": "license_decision",
+              "context": {
+                "choice": {
+                  "@path": "/answer"
+                },
+                "otherText": {
+                  "@path": "/other"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

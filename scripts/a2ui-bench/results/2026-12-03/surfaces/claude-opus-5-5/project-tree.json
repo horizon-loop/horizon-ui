@@ -1,0 +1,286 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "paytree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "paytree",
+      "path": "/",
+      "value": {
+        "selected": "",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "kind": "source-folder",
+            "children": [
+              {
+                "id": "src_api",
+                "label": "api",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "src_api_charges",
+                    "label": "charges.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "+24 −8"
+                  },
+                  {
+                    "id": "src_api_refunds",
+                    "label": "refunds.ts",
+                    "kind": "ts"
+                  },
+                  {
+                    "id": "src_api_webhooks",
+                    "label": "webhooks.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "+11 −3"
+                  }
+                ]
+              },
+              {
+                "id": "src_payments",
+                "label": "payments",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "src_payments_retry",
+                    "label": "retry.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "+86"
+                  },
+                  {
+                    "id": "src_payments_processor",
+                    "label": "processor.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "+17 −42"
+                  },
+                  {
+                    "id": "src_payments_ledger",
+                    "label": "ledger.ts",
+                    "kind": "ts"
+                  },
+                  {
+                    "id": "src_payments_legacy",
+                    "label": "legacyGateway.ts",
+                    "kind": "ts",
+                    "status": "deleted",
+                    "meta": "−118"
+                  }
+                ]
+              },
+              {
+                "id": "src_providers",
+                "label": "providers",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "src_providers_stripe",
+                    "label": "stripe.ts",
+                    "kind": "ts"
+                  },
+                  {
+                    "id": "src_providers_adyen",
+                    "label": "adyen.ts",
+                    "kind": "ts"
+                  }
+                ]
+              },
+              {
+                "id": "src_config",
+                "label": "config.ts",
+                "kind": "ts"
+              },
+              {
+                "id": "src_index",
+                "label": "index.ts",
+                "kind": "ts"
+              }
+            ]
+          },
+          {
+            "id": "test",
+            "label": "test",
+            "kind": "test-folder",
+            "children": [
+              {
+                "id": "test_retry",
+                "label": "retry.test.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "+64"
+              },
+              {
+                "id": "test_processor",
+                "label": "processor.test.ts",
+                "kind": "ts",
+                "status": "modified",
+                "meta": "+9 −2"
+              },
+              {
+                "id": "test_ledger",
+                "label": "ledger.test.ts",
+                "kind": "ts"
+              }
+            ]
+          },
+          {
+            "id": "migrations",
+            "label": "migrations",
+            "kind": "folder",
+            "children": [
+              {
+                "id": "mig_1",
+                "label": "0012_add_retry_attempts.sql",
+                "kind": "sql",
+                "status": "added",
+                "meta": "+14"
+              },
+              {
+                "id": "mig_0",
+                "label": "0011_ledger_index.sql",
+                "kind": "sql"
+              }
+            ]
+          },
+          {
+            "id": "dockerfile",
+            "label": "Dockerfile",
+            "kind": "docker"
+          },
+          {
+            "id": "env",
+            "label": ".env.example",
+            "kind": "env",
+            "status": "modified",
+            "meta": "+2"
+          },
+          {
+            "id": "pkg",
+            "label": "package.json",
+            "kind": "json"
+          },
+          {
+            "id": "lock",
+            "label": "pnpm-lock.yaml",
+            "kind": "lock"
+          },
+          {
+            "id": "readme",
+            "label": "README.md",
+            "kind": "md"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "paytree",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "payments-service",
+          "description": "Branch feat/payment-retries · 9 files changed vs main",
+          "actions": "badges",
+          "child": "body"
+        },
+        {
+          "id": "badges",
+          "component": "Row",
+          "gap": 1,
+          "align": "center",
+          "children": [
+            "bMod",
+            "bAdd",
+            "bDel"
+          ]
+        },
+        {
+          "id": "bMod",
+          "component": "Badge",
+          "label": "5 modified",
+          "tone": "warning",
+          "size": "sm"
+        },
+        {
+          "id": "bAdd",
+          "component": "Badge",
+          "label": "3 added",
+          "tone": "success",
+          "size": "sm"
+        },
+        {
+          "id": "bDel",
+          "component": "Badge",
+          "label": "1 deleted",
+          "tone": "danger",
+          "size": "sm"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "tree",
+            "legend"
+          ]
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "selected": {
+            "@path": "/selected"
+          },
+          "expanded": [
+            "src",
+            "src_api",
+            "src_payments",
+            "src_providers",
+            "test",
+            "migrations"
+          ],
+          "indentGuides": true,
+          "onActivate": {
+            "event": {
+              "name": "openFile",
+              "context": {
+                "selected": {
+                  "@path": "/selected"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "legend",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Changed files show their status and line counts. Double-click a file to open it."
+        }
+      ]
+    }
+  }
+]

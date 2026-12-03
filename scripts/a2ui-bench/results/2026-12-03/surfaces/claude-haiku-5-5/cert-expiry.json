@@ -1,0 +1,141 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls_expiry",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "certs": [
+          {
+            "id": "cert-01",
+            "domain": "api.example.com",
+            "issuer": "Let's Encrypt (R11)",
+            "expires": "2025-06-14",
+            "daysLeft": 4
+          },
+          {
+            "id": "cert-02",
+            "domain": "staging.example.com",
+            "issuer": "Let's Encrypt (R10)",
+            "expires": "2025-06-19",
+            "daysLeft": 9
+          },
+          {
+            "id": "cert-03",
+            "domain": "mail.example.com",
+            "issuer": "DigiCert TLS RSA SHA256 2020 CA1",
+            "expires": "2025-06-27",
+            "daysLeft": 17
+          },
+          {
+            "id": "cert-04",
+            "domain": "admin.internal.example.com",
+            "issuer": "Corp Internal CA G2",
+            "expires": "2025-07-08",
+            "daysLeft": 28
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls_expiry",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "summary",
+            "stats",
+            "certGrid"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Text",
+          "variant": "body",
+          "text": "**4 TLS certificates** expire in the next 30 days. Two of them expire within 7 days."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statExpiring",
+            "statWeek",
+            "statExpired"
+          ]
+        },
+        {
+          "id": "statExpiring",
+          "component": "Stat",
+          "label": "Expiring in 30 days",
+          "value": "4",
+          "icon": "Warning",
+          "tone": "warning"
+        },
+        {
+          "id": "statWeek",
+          "component": "Stat",
+          "label": "Within 7 days",
+          "value": "2",
+          "icon": "Warning",
+          "tone": "danger"
+        },
+        {
+          "id": "statExpired",
+          "component": "Stat",
+          "label": "Already expired",
+          "value": "0",
+          "icon": "Check",
+          "tone": "success"
+        },
+        {
+          "id": "certGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "stickyHeader": true,
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "columns": [
+            {
+              "key": "domain",
+              "header": "Domain",
+              "sortable": true,
+              "minWidth": 220
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "sortable": true,
+              "minWidth": 200
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "sortable": true,
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days left",
+              "sortable": true,
+              "align": "right",
+              "mono": true,
+              "width": 110
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          }
+        }
+      ]
+    }
+  }
+]

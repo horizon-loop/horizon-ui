@@ -1,0 +1,248 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite_people",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "invites": [
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "viewer"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Invite people to the workspace",
+          "description": "Enter an email and choose a role for each person.",
+          "child": "stack"
+        },
+        {
+          "id": "stack",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "row1",
+            "row2",
+            "row3",
+            "footer"
+          ]
+        },
+        {
+          "id": "row1",
+          "component": "Row",
+          "gap": 3,
+          "align": "end",
+          "children": [
+            "email1",
+            "role1"
+          ]
+        },
+        {
+          "id": "email1",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email1Input",
+          "weight": 2
+        },
+        {
+          "id": "email1Input",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText"
+        },
+        {
+          "id": "role1",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role1Input",
+          "weight": 1
+        },
+        {
+          "id": "role1Input",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manages members, billing and settings"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Creates and edits projects"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "row2",
+          "component": "Row",
+          "gap": 3,
+          "align": "end",
+          "children": [
+            "email2",
+            "role2"
+          ]
+        },
+        {
+          "id": "email2",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email2Input",
+          "weight": 2
+        },
+        {
+          "id": "email2Input",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText"
+        },
+        {
+          "id": "role2",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role2Input",
+          "weight": 1
+        },
+        {
+          "id": "role2Input",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manages members, billing and settings"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Creates and edits projects"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "row3",
+          "component": "Row",
+          "gap": 3,
+          "align": "end",
+          "children": [
+            "email3",
+            "role3"
+          ]
+        },
+        {
+          "id": "email3",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email3Input",
+          "weight": 2
+        },
+        {
+          "id": "email3Input",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText"
+        },
+        {
+          "id": "role3",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role3Input",
+          "weight": 1
+        },
+        {
+          "id": "role3Input",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manages members, billing and settings"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Creates and edits projects"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "justify": "end",
+          "children": [
+            "sendBtn"
+          ]
+        },
+        {
+          "id": "sendBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Send invites",
+          "action": {
+            "event": {
+              "name": "send_invites",
+              "context": {
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

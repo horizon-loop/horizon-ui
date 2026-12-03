@@ -1,0 +1,414 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ssr_vs_ssg",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "title": "SSR vs SSG for the marketing site",
+        "verdict": {
+          "value": "SSG",
+          "reason": "Marketing pages change rarely and are read-mostly, so pre-rendered static output with on-demand revalidation is the best fit."
+        },
+        "intro": "A marketing site is read-heavy, content changes infrequently, and personalization needs are light. That shape favors static generation, with a narrow SSR escape hatch where you truly need fresh data at request time.",
+        "decisionTitle": "Which rendering model fits the marketing site?",
+        "options": [
+          {
+            "id": "ssg",
+            "title": "Static generation (recommended)",
+            "description": "Build pages at build time (or on content change) and serve immutable HTML + assets from the edge/CDN.",
+            "pros": [
+              "Fastest first load: pre-rendered HTML + cached assets",
+              "Cheapest at scale: no compute per request",
+              "Trivially global: any edge PoP serves the same bytes",
+              "No runtime origin for a marketing tier to DDoS"
+            ],
+            "cons": [
+              "Content updates wait for a rebuild/revalidation unless paired with ISR",
+              "Cannot vary output per request (geo, A/B, auth) without a second tier",
+              "Cold rebuilds for very large sites need incremental regeneration"
+            ],
+            "recommended": true,
+            "effort": "low"
+          },
+          {
+            "id": "ssr",
+            "title": "Server-side rendering",
+            "description": "Render each request on a Node/edge runtime, reading live data before sending HTML.",
+            "pros": [
+              "Always-current content with no rebuild step",
+              "Can branch on request context: locale, geo, personalization",
+              "Easy to add auth-gated or member-specific marketing pages later"
+            ],
+            "cons": [
+              "More expensive per request and per region",
+              "Coupling UI to origin: an outage or latency spike hits visitors",
+              "Longer TTFB under load; needs edge caching to recover"
+            ],
+            "recommended": false,
+            "effort": "medium"
+          }
+        ],
+        "criteriaTitle": "How it maps to the marketing site",
+        "rows": [
+          {
+            "id": "c1",
+            "label": "Content freshness",
+            "ssg": "On change, via rebuild/ISR",
+            "ssr": "Live, per request",
+            "best": "ssg",
+            "note": "Newsroom + product pages change a few times a week; a 5-min ISR is plenty. Use SSR only for the newsroom listing."
+          },
+          {
+            "id": "c2",
+            "label": "Traffic shape",
+            "ssg": "Cheap: static bytes from CDN",
+            "ssr": "Linear compute per request",
+            "best": "ssg",
+            "note": "Marketing spikes (launch, PR) hit the CDN, not a Node fleet."
+          },
+          {
+            "id": "c3",
+            "label": "SEO",
+            "ssg": "Full HTML, zero JS needed to render",
+            "ssr": "Full HTML, but slower TTFB at peak",
+            "best": "ssg",
+            "note": "Both are crawlable; static wins on Core Web Vitals stability."
+          },
+          {
+            "id": "c4",
+            "label": "Per-request personalization",
+            "ssg": "None, without a second tier",
+            "ssr": "Native (locale, geo, auth, A/B)",
+            "best": "ssr",
+            "note": "If you add member-gated or region-specific offers later, carve those routes to SSR."
+          },
+          {
+            "id": "c5",
+            "label": "Ops & cost",
+            "ssg": "Low: no serving runtime to scale",
+            "ssr": "Higher: capacity per region, 24x7",
+            "best": "ssg",
+            "note": "Static lets you drop an origin tier for most marketing routes entirely."
+          }
+        ],
+        "nextTitle": "Suggested rollout",
+        "steps": [
+          {
+            "id": "s1",
+            "label": "Audit routes",
+            "description": "Tag every marketing route as static, static+ISR (newsroom), or SSR (member-gated)."
+          },
+          {
+            "id": "s2",
+            "label": "Baseline metrics",
+            "description": "Record TTFB, LCP and cost per 1k pageviews on the current setup."
+          },
+          {
+            "id": "s3",
+            "label": "Migrate marketing to SSG + ISR",
+            "description": "Rebuild on CMS webhooks, 60s stale-while-revalidate on the edge."
+          },
+          {
+            "id": "s4",
+            "label": "Keep a thin SSR escape hatch",
+            "description": "Only for routes that read live data or branch on auth."
+          },
+          {
+            "id": "s5",
+            "label": "Re-measure",
+            "description": "Compare TTFB, Core Web Vitals and cost per 1k pageviews vs baseline."
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "verdictCard",
+            "intro",
+            "tabs"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 100,
+          "gap": 3
+        },
+        {
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Decision support",
+          "text": "Two candidate rendering models compared on the criteria that matter for a marketing site.",
+          "icon": "GitBranch",
+          "weight": 100
+        },
+        {
+          "id": "verdictCard",
+          "component": "DecisionCard",
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static generation (recommended)",
+              "description": "Build pages at build time (or on content change) and serve immutable HTML + assets from the edge/CDN.",
+              "pros": [
+                "Fastest first load: pre-rendered HTML + cached assets",
+                "Cheapest at scale: no compute per request",
+                "Trivially global: any edge PoP serves the same bytes",
+                "No runtime origin for a marketing tier to DDoS"
+              ],
+              "cons": [
+                "Content updates wait for a rebuild/revalidation unless paired with ISR",
+                "Cannot vary output per request (geo, A/B, auth) without a second tier",
+                "Cold rebuilds for very large sites need incremental regeneration"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "ssr",
+              "title": "Server-side rendering",
+              "description": "Render each request on a Node/edge runtime, reading live data before sending HTML.",
+              "pros": [
+                "Always-current content with no rebuild step",
+                "Can branch on request context: locale, geo, personalization",
+                "Easy to add auth-gated or member-specific marketing pages later"
+              ],
+              "cons": [
+                "More expensive per request and per region",
+                "Coupling UI to origin: an outage or latency spike hits visitors",
+                "Longer TTFB under load; needs edge caching to recover"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "title": "Which rendering model fits the marketing site?",
+          "value": "ssg",
+          "onConfirm": {
+            "event": {
+              "name": "rendering-decision",
+              "userMessage": "I want to use ${/decision/value}",
+              "context": {
+                "choice": "ssg"
+              }
+            }
+          },
+          "weight": 100
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "A marketing site is **read-heavy**, content changes **infrequently**, and personalization needs are **light**. That shape favors **static generation**, with a narrow SSR escape hatch where you truly need fresh data at request time.",
+          "streaming": false,
+          "weight": 100
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Criteria",
+              "child": "criteriaTab"
+            },
+            {
+              "title": "Rollout",
+              "child": "rolloutTab"
+            }
+          ],
+          "weight": 100,
+          "variant": "underline",
+          "size": "md"
+        },
+        {
+          "id": "criteriaTab",
+          "component": "Column",
+          "children": [
+            "criteriaGrid",
+            "criteriaNote"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 100,
+          "gap": 2
+        },
+        {
+          "id": "criteriaGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "label",
+              "header": "Criterion",
+              "width": 180,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "ssg",
+              "header": "Static generation",
+              "width": 220,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "ssr",
+              "header": "Server-side rendering",
+              "width": 220,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "best",
+              "header": "Fits marketing",
+              "width": 140,
+              "minWidth": 120,
+              "align": "center",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "c1",
+              "label": "Content freshness",
+              "ssg": "On change, via rebuild/ISR",
+              "ssr": "Live, per request",
+              "best": "ssg",
+              "note": "Newsroom + product pages change a few times a week; a 5-min ISR is plenty. Use SSR only for the newsroom listing."
+            },
+            {
+              "id": "c2",
+              "label": "Traffic shape",
+              "ssg": "Cheap: static bytes from CDN",
+              "ssr": "Linear compute per request",
+              "best": "ssg",
+              "note": "Marketing spikes (launch, PR) hit the CDN, not a Node fleet."
+            },
+            {
+              "id": "c3",
+              "label": "SEO",
+              "ssg": "Full HTML, zero JS needed to render",
+              "ssr": "Full HTML, but slower TTFB at peak",
+              "best": "ssg",
+              "note": "Both are crawlable; static wins on Core Web Vitals stability."
+            },
+            {
+              "id": "c4",
+              "label": "Per-request personalization",
+              "ssg": "None, without a second tier",
+              "ssr": "Native (locale, geo, auth, A/B)",
+              "best": "ssr",
+              "note": "If you add member-gated or region-specific offers later, carve those routes to SSR."
+            },
+            {
+              "id": "c5",
+              "label": "Ops & cost",
+              "ssg": "Low: no serving runtime to scale",
+              "ssr": "Higher: capacity per region, 24x7",
+              "best": "ssg",
+              "note": "Static lets you drop an origin tier for most marketing routes entirely."
+            }
+          ],
+          "sort": {
+            "key": "label",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "selected": [],
+          "resizableColumns": false,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 420,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "open-criterion",
+              "userMessage": "Tell me more about ${/row/label}.",
+              "context": {
+                "criterion": "${/row/label}"
+              }
+            }
+          },
+          "weight": 100
+        },
+        {
+          "id": "criteriaNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Reading the table",
+          "text": "Best fit column assumes the typical marketing profile: low churn, high read traffic, minimal per-request branching.",
+          "icon": "Info",
+          "weight": 100
+        },
+        {
+          "id": "rolloutTab",
+          "component": "Column",
+          "children": [
+            "rolloutSteps",
+            "rolloutNote"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 100,
+          "gap": 2
+        },
+        {
+          "id": "rolloutSteps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Audit routes",
+              "description": "Tag every marketing route as static, static+ISR (newsroom), or SSR (member-gated).",
+              "status": "done"
+            },
+            {
+              "id": "s2",
+              "label": "Baseline metrics",
+              "description": "Record TTFB, LCP and cost per 1k pageviews on the current setup.",
+              "status": "done"
+            },
+            {
+              "id": "s3",
+              "label": "Migrate marketing to SSG + ISR",
+              "description": "Rebuild on CMS webhooks, 60s stale-while-revalidate on the edge.",
+              "status": "active"
+            },
+            {
+              "id": "s4",
+              "label": "Keep a thin SSR escape hatch",
+              "description": "Only for routes that read live data or branch on auth.",
+              "status": "pending"
+            },
+            {
+              "id": "s5",
+              "label": "Re-measure",
+              "description": "Compare TTFB, Core Web Vitals and cost per 1k pageviews vs baseline.",
+              "status": "pending"
+            }
+          ],
+          "orientation": "vertical",
+          "weight": 100
+        },
+        {
+          "id": "rolloutNote",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Rollout tip",
+          "text": "Keep one or two SSR routes as a fallback so a content pipeline hiccup never takes a marketing page offline.",
+          "icon": "Check",
+          "weight": 100
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,292 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "outage",
+      "path": "/",
+      "value": {
+        "timeline": [
+          {
+            "id": "t1",
+            "time": "23:38",
+            "title": "Disk usage on orders-db-primary crosses 90%",
+            "description": "WAL directory growing ~2 GB/min. Warning-level metric only; no page sent.",
+            "status": "done",
+            "icon": "Warning"
+          },
+          {
+            "id": "t2",
+            "time": "23:42",
+            "title": "First alert: PagerDuty P1 — checkout API 5xx rate 18%",
+            "description": "Alert fired from api-gateway SLO monitor. On-call (Priya N.) acknowledged at 23:44.",
+            "status": "error",
+            "icon": "Bell"
+          },
+          {
+            "id": "t3",
+            "time": "23:47",
+            "title": "orders-db-primary goes read-only — disk full",
+            "description": "Postgres: 'could not write to file pg_wal: No space left on device'. All writes to orders, payments and inventory failing.",
+            "status": "error",
+            "icon": "Database"
+          },
+          {
+            "id": "t4",
+            "time": "23:55",
+            "title": "Incident declared SEV-1, war room opened",
+            "description": "Incident commander: Marco D. Status page set to 'Major outage — checkout'.",
+            "status": "done",
+            "icon": "Users"
+          },
+          {
+            "id": "t5",
+            "time": "00:09",
+            "title": "Root cause found: stale logical replication slot",
+            "description": "Slot 'analytics_cdc' inactive since 21:15 after the CDC connector crashed; Postgres kept all WAL for it (412 GB).",
+            "status": "done",
+            "icon": "Search"
+          },
+          {
+            "id": "t6",
+            "time": "00:18",
+            "title": "Failover to replica attempted — aborted",
+            "description": "orders-db-replica-1 was 6 min behind; failing over would have lost committed payments. Rolled back.",
+            "status": "error",
+            "icon": "GitBranch"
+          },
+          {
+            "id": "t7",
+            "time": "00:31",
+            "title": "Replication slot dropped, emergency disk extended",
+            "description": "pg_drop_replication_slot('analytics_cdc'); volume grown 1 TB → 1.5 TB. 380 GB of WAL recycled by 00:40.",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "t8",
+            "time": "00:44",
+            "title": "Database writable again, write traffic ramped 10% → 100%",
+            "description": "Feature flag checkout_writes re-enabled gradually; connection pool reset on 14 API pods.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "t9",
+            "time": "01:12",
+            "title": "Backlog drained, error rate back under 0.1%",
+            "description": "3,940 queued orders replayed from the outbox; 27 duplicates detected and voided.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "t10",
+            "time": "01:29",
+            "title": "Incident resolved, status page cleared",
+            "description": "Monitoring period ended with no regressions. Postmortem scheduled for Thursday 10:00.",
+            "status": "done",
+            "icon": "Check"
+          }
+        ],
+        "followups": [
+          {
+            "id": "f1",
+            "label": "Page on disk > 85% for all primary databases",
+            "status": "pending"
+          },
+          {
+            "id": "f2",
+            "label": "Set max_slot_wal_keep_size = 50GB on orders-db",
+            "status": "pending"
+          },
+          {
+            "id": "f3",
+            "label": "Alert when a replication slot is inactive > 15 min",
+            "status": "pending"
+          },
+          {
+            "id": "f4",
+            "label": "Restart policy + health check for the analytics CDC connector",
+            "status": "pending"
+          },
+          {
+            "id": "f5",
+            "label": "Refund review for the 27 voided duplicate orders",
+            "status": "active",
+            "detail": "Payments team, due Friday"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "banner",
+            "stats",
+            "timelineCard",
+            "causeCard",
+            "followCard",
+            "actions"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "success",
+          "title": "SEV-1 resolved: orders-db outage",
+          "text": "Checkout writes were down from 23:47 to 00:44; full recovery at 01:29. Root cause: a stale replication slot filled the primary's disk with WAL."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "wrap": true,
+          "children": [
+            "sDur",
+            "sDetect",
+            "sDown",
+            "sReq"
+          ]
+        },
+        {
+          "id": "sDur",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Total duration",
+          "value": "1h 47m",
+          "icon": "Clock",
+          "tone": "neutral"
+        },
+        {
+          "id": "sDetect",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Time to detect",
+          "value": "4 min",
+          "icon": "Bell",
+          "tone": "warning"
+        },
+        {
+          "id": "sDown",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Write downtime",
+          "value": "57 min",
+          "icon": "Database",
+          "tone": "danger"
+        },
+        {
+          "id": "sReq",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Failed requests",
+          "value": "212k",
+          "icon": "Warning",
+          "tone": "danger",
+          "spark": [
+            0.1,
+            0.1,
+            18,
+            64,
+            71,
+            69,
+            70,
+            42,
+            8,
+            0.4,
+            0.1
+          ]
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Timeline",
+          "description": "Night of the incident, all times UTC",
+          "child": "timeline"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "causeCard",
+          "component": "Card",
+          "title": "Root cause and impact",
+          "child": "cause"
+        },
+        {
+          "id": "cause",
+          "component": "Markdown",
+          "source": "**What happened:** The `analytics_cdc` Debezium connector crashed at 21:15 and left its logical replication slot inactive. Postgres kept every WAL segment for that slot, and `orders-db-primary` filled its 1 TB volume at 23:47.\n\n**Why it took so long:** The disk warning at 23:38 was not set to page anyone. The first page came from the downstream 5xx SLO alert. Failing over wasn't safe because the replica was 6 minutes behind.\n\n**Impact:**\n- Checkout, payments and inventory writes failed for 57 minutes\n- ~212k API requests returned 5xx (peak 71% error rate)\n- 3,940 orders were delayed and later replayed; 27 duplicates were voided\n- No data was lost"
+        },
+        {
+          "id": "followCard",
+          "component": "Card",
+          "title": "Follow-up actions",
+          "child": "followups"
+        },
+        {
+          "id": "followups",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/followups"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "copyBtn",
+            "shareBtn"
+          ]
+        },
+        {
+          "id": "copyBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Copy as Markdown",
+          "leading": "Copy",
+          "action": {
+            "event": {
+              "name": "copy_postmortem"
+            }
+          }
+        },
+        {
+          "id": "shareBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Share postmortem draft",
+          "leading": "Send",
+          "action": {
+            "event": {
+              "name": "share_postmortem",
+              "context": {
+                "incident": "orders-db-sev1"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

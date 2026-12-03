@@ -1,0 +1,1054 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "oncall_handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": false,
+      "dataModel": {
+        "incidents": [
+          {
+            "id": "INC-4821",
+            "name": "Elevated 5xx on checkout-api",
+            "severity": "sev2",
+            "status": "open",
+            "owner": "priya@acme.dev",
+            "started": "2024-05-14T09:42:00Z",
+            "region": "eu-west-1",
+            "metric": "2.4% errors (3.1M req/h)",
+            "mttr": 15,
+            "notes": "Traffic shifted to EU after US-14 incident; suspect upstream authz latency, not the API itself. PagerDuty #PD-99120 is the canonical thread.",
+            "links": "status=investigating"
+          },
+          {
+            "id": "INC-4819",
+            "name": "DB replica lag on payments-db",
+            "severity": "sev3",
+            "status": "open",
+            "owner": "m.okafor@acme.dev",
+            "started": "2024-05-14T07:15:00Z",
+            "region": "us-east-2",
+            "metric": "Replica lag ~210s (50s SLO)",
+            "mttr": 35,
+            "notes": "Write volume 1.7x baseline after the retry storm. Read-heavy dashboards are affected, primary is healthy.",
+            "links": "status=mitigating"
+          },
+          {
+            "id": "INC-4814",
+            "name": "S3 403 spikes in ingest-pipeline",
+            "severity": "sev3",
+            "status": "open",
+            "owner": "j.tanaka@acme.dev",
+            "started": "2024-05-14T04:58:00Z",
+            "region": "global",
+            "metric": "~4,000 403s in 10 min, up from 12",
+            "mttr": 60,
+            "notes": "New IAM role for the ingest job was applied without cross-account trust update. Rollback ready if not fixed by 12:00 UTC.",
+            "links": "status=monitoring"
+          }
+        ],
+        "alerts": [
+          {
+            "id": "AL-102",
+            "title": "high_cpu_usage",
+            "target": "api-gateway",
+            "severity": "P3",
+            "state": "alerting",
+            "since": "2024-05-14T06:20:00Z",
+            "snooze": "1h (3rd repeat)",
+            "count": 214
+          },
+          {
+            "id": "AL-98",
+            "title": "disk_pressure",
+            "target": "logshipper-7",
+            "severity": "P2",
+            "state": "flapping",
+            "since": "2024-05-14T05:12:00Z",
+            "snooze": "none",
+            "count": 98
+          },
+          {
+            "id": "AL-87",
+            "title": "cert_expiry_soon",
+            "target": "payments-db",
+            "severity": "P2",
+            "state": "alerting",
+            "since": "2024-05-14T02:00:00Z",
+            "snooze": "none",
+            "count": 6
+          },
+          {
+            "id": "AL-44",
+            "title": "slo_error_budget",
+            "target": "checkout-api",
+            "severity": "P2",
+            "state": "alerting",
+            "since": "2024-05-13T21:30:00Z",
+            "snooze": "6h (INC-4821)",
+            "count": 12
+          },
+          {
+            "id": "AL-21",
+            "title": "memory_pressure",
+            "target": "kafka-broker-2",
+            "severity": "P3",
+            "state": "alerting",
+            "since": "2024-05-14T03:44:00Z",
+            "snooze": "1h",
+            "count": 67
+          }
+        ],
+        "watch": [
+          {
+            "id": "w1",
+            "kind": "deploy",
+            "title": "deploy: billing-service v2.14.3 → v2.15.0",
+            "when": "12:30 UTC (in 35 min)",
+            "risk": "medium",
+            "note": "Canary to 5% first; watch invoice webhook 5xx and DB p99. Rollback plan: re-attach v2.14.3. Owner: j.tanaka"
+          },
+          {
+            "id": "w2",
+            "kind": "slo",
+            "title": "error budget: checkout-api 95% consumed",
+            "when": "rolling 30d",
+            "risk": "high",
+            "note": "One more degraded day burns the month's budget. Pairs with AL-44."
+          },
+          {
+            "id": "w3",
+            "kind": "dependency",
+            "title": "authz-service 99th p99 trending +8ms/h",
+            "when": "rolling 6h",
+            "risk": "medium",
+            "note": "If it crosses 12ms, checkout-api error rate will likely break SLO. No owner yet — page platform if it does."
+          },
+          {
+            "id": "w4",
+            "kind": "cert",
+            "title": "TLS cert for payments-db expires in 5 days",
+            "when": "2024-05-19",
+            "risk": "medium",
+            "note": "Rotation PR #4471 is in review; needs 2 sign-offs before Friday's deploy freeze."
+          },
+          {
+            "id": "w5",
+            "kind": "traffic",
+            "title": "Traffic anomaly: +18% on /api/ingest since 04:00 UTC",
+            "when": "rolling 8h",
+            "risk": "low",
+            "note": "Matches the S3 403 spike (INC-4814). Likely a crawler, not a customer — confirm before 15:00 UTC."
+          }
+        ],
+        "summary": {
+          "open": 3,
+          "alerts": 5,
+          "watch": 5,
+          "shiftEnd": "18:00 UTC",
+          "nextShift": "s.adeyemi@acme.dev"
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "shiftHeader",
+            "statsRow",
+            "incidentsCard",
+            "alertsCard",
+            "watchCard",
+            "handoffNote"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 6
+        },
+        {
+          "id": "shiftHeader",
+          "component": "Card",
+          "child": "shiftHeaderCol",
+          "weight": 1,
+          "title": "On-call handoff",
+          "description": "Shift ends 18:00 UTC · next: s.adeyemi@acme.dev",
+          "actions": "shiftHeaderActions",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false
+        },
+        {
+          "id": "shiftHeaderCol",
+          "component": "Row",
+          "children": [
+            "handoffStatus",
+            "handoffModel"
+          ],
+          "justify": "start",
+          "align": "center",
+          "weight": 1,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "handoffStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Ops relay",
+          "detail": "Compiled 3 open incidents, 5 noisy alerts, 5 watch items from the last 24h.",
+          "model": "apollo-deep",
+          "elapsedMs": 4210,
+          "compact": true,
+          "weight": 1
+        },
+        {
+          "id": "handoffModel",
+          "component": "Badge",
+          "label": "Ready to send",
+          "tone": "success",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Check",
+          "weight": 0
+        },
+        {
+          "id": "shiftHeaderActions",
+          "component": "ButtonGroup",
+          "children": [
+            "copyHandoffBtn",
+            "editHandoffBtn"
+          ],
+          "attached": false,
+          "weight": 0
+        },
+        {
+          "id": "copyHandoffBtn",
+          "component": "IconButton",
+          "icon": "send",
+          "label": "Copy handoff to thread",
+          "onClick": {
+            "event": {
+              "name": "copy_handoff",
+              "userMessage": "Copy the handoff summary to the ops thread.",
+              "context": {}
+            }
+          },
+          "variant": "secondary",
+          "size": "md",
+          "selected": false,
+          "tooltip": true,
+          "loading": false,
+          "disabled": false,
+          "weight": 0
+        },
+        {
+          "id": "editHandoffBtn",
+          "component": "IconButton",
+          "icon": "edit",
+          "label": "Edit before sending",
+          "onClick": {
+            "event": {
+              "name": "edit_handoff",
+              "userMessage": "Open the handoff for editing.",
+              "context": {}
+            }
+          },
+          "variant": "ghost",
+          "size": "md",
+          "selected": false,
+          "tooltip": true,
+          "loading": false,
+          "disabled": false,
+          "weight": 0
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statOpen",
+            "statAlerts",
+            "statWatch",
+            "statSlo"
+          ],
+          "justify": "spaceBetween",
+          "align": "start",
+          "weight": 1,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "statOpen",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "3",
+          "delta": 0.9,
+          "unit": "active",
+          "spark": [
+            2,
+            2,
+            3,
+            3
+          ],
+          "tone": "warning",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statAlerts",
+          "component": "Stat",
+          "label": "Noisy alerts",
+          "value": "5",
+          "delta": 12.4,
+          "unit": "firing",
+          "spark": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "tone": "warning",
+          "icon": "notifications",
+          "weight": 1
+        },
+        {
+          "id": "statWatch",
+          "component": "Stat",
+          "label": "Watch items",
+          "value": "5",
+          "unit": "tracked",
+          "spark": [
+            3,
+            4,
+            4,
+            5
+          ],
+          "tone": "info",
+          "icon": "visibility",
+          "weight": 1
+        },
+        {
+          "id": "statSlo",
+          "component": "Stat",
+          "label": "Checkout SLO budget",
+          "value": "5%",
+          "delta": -42,
+          "unit": "remaining",
+          "spark": [
+            30,
+            22,
+            12,
+            5
+          ],
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "child": "incidentsGrid",
+          "weight": 1,
+          "title": "Open incidents",
+          "description": "3 active · 1 sev2",
+          "actions": "incidentsActions",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false
+        },
+        {
+          "id": "incidentsActions",
+          "component": "ButtonGroup",
+          "children": [
+            "openIncidentsBtn"
+          ],
+          "attached": false,
+          "weight": 0
+        },
+        {
+          "id": "openIncidentsBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "open_incidents",
+              "userMessage": "Open the incident board.",
+              "context": {}
+            }
+          },
+          "weight": 0,
+          "label": "Open board",
+          "size": "sm",
+          "loading": false,
+          "leading": "GitBranch",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "incidentsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "id",
+              "header": "Incident",
+              "width": 110,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Name",
+              "width": 260,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "severity",
+              "header": "Sev",
+              "width": 60,
+              "minWidth": 50,
+              "align": "center",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "metric",
+              "header": "Current",
+              "width": 200,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 160,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 110,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "INC-4821",
+              "name": "Elevated 5xx on checkout-api",
+              "severity": "sev2",
+              "status": "open",
+              "owner": "priya@acme.dev",
+              "started": "2024-05-14T09:42:00Z",
+              "region": "eu-west-1",
+              "metric": "2.4% errors (3.1M req/h)",
+              "mttr": 15,
+              "notes": "Traffic shifted to EU after US-14 incident; suspect upstream authz latency, not the API itself. PagerDuty #PD-99120 is the canonical thread.",
+              "links": "status=investigating"
+            },
+            {
+              "id": "INC-4819",
+              "name": "DB replica lag on payments-db",
+              "severity": "sev3",
+              "status": "open",
+              "owner": "m.okafor@acme.dev",
+              "started": "2024-05-14T07:15:00Z",
+              "region": "us-east-2",
+              "metric": "Replica lag ~210s (50s SLO)",
+              "mttr": 35,
+              "notes": "Write volume 1.7x baseline after the retry storm. Read-heavy dashboards are affected, primary is healthy.",
+              "links": "status=mitigating"
+            },
+            {
+              "id": "INC-4814",
+              "name": "S3 403 spikes in ingest-pipeline",
+              "severity": "sev3",
+              "status": "open",
+              "owner": "j.tanaka@acme.dev",
+              "started": "2024-05-14T04:58:00Z",
+              "region": "global",
+              "metric": "~4,000 403s in 10 min, up from 12",
+              "mttr": 60,
+              "notes": "New IAM role for the ingest job was applied without cross-account trust update. Rollback ready if not fixed by 12:00 UTC.",
+              "links": "status=monitoring"
+            }
+          ],
+          "sort": {
+            "key": "severity",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 320,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "open_incident",
+              "userMessage": "Open the incident I selected.",
+              "context": {
+                "id": {
+                  "@path": "id"
+                }
+              }
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "alertsCard",
+          "component": "Card",
+          "child": "alertsBody",
+          "weight": 1,
+          "title": "Noisy alerts",
+          "description": "Firing this shift, ranked by count",
+          "actions": "alertsActions",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false
+        },
+        {
+          "id": "alertsActions",
+          "component": "ButtonGroup",
+          "children": [
+            "snoozeAlertBtn"
+          ],
+          "attached": false,
+          "weight": 0
+        },
+        {
+          "id": "snoozeAlertBtn",
+          "component": "Button",
+          "variant": "borderless",
+          "action": {
+            "event": {
+              "name": "snooze_alert",
+              "userMessage": "Snooze the selected alert for 1h.",
+              "context": {}
+            }
+          },
+          "weight": 0,
+          "label": "Snooze 1h",
+          "size": "sm",
+          "loading": false,
+          "fullWidth": false,
+          "disabled": true,
+          "@checks": []
+        },
+        {
+          "id": "alertsBody",
+          "component": "Column",
+          "children": [
+            "alertsGrid",
+            "alertsNote"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "alertsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "title",
+              "header": "Alert",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "target",
+              "header": "Target",
+              "width": 160,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "severity",
+              "header": "Sev",
+              "width": 56,
+              "minWidth": 48,
+              "align": "center",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "state",
+              "header": "State",
+              "width": 90,
+              "minWidth": 70,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "count",
+              "header": "Fires",
+              "width": 70,
+              "minWidth": 60,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "snooze",
+              "header": "Snooze",
+              "width": 150,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "AL-102",
+              "title": "high_cpu_usage",
+              "target": "api-gateway",
+              "severity": "P3",
+              "state": "alerting",
+              "since": "2024-05-14T06:20:00Z",
+              "snooze": "1h (3rd repeat)",
+              "count": 214
+            },
+            {
+              "id": "AL-98",
+              "title": "disk_pressure",
+              "target": "logshipper-7",
+              "severity": "P2",
+              "state": "flapping",
+              "since": "2024-05-14T05:12:00Z",
+              "snooze": "none",
+              "count": 98
+            },
+            {
+              "id": "AL-87",
+              "title": "cert_expiry_soon",
+              "target": "payments-db",
+              "severity": "P2",
+              "state": "alerting",
+              "since": "2024-05-14T02:00:00Z",
+              "snooze": "none",
+              "count": 6
+            },
+            {
+              "id": "AL-44",
+              "title": "slo_error_budget",
+              "target": "checkout-api",
+              "severity": "P2",
+              "state": "alerting",
+              "since": "2024-05-13T21:30:00Z",
+              "snooze": "6h (INC-4821)",
+              "count": 12
+            },
+            {
+              "id": "AL-21",
+              "title": "memory_pressure",
+              "target": "kafka-broker-2",
+              "severity": "P3",
+              "state": "alerting",
+              "since": "2024-05-14T03:44:00Z",
+              "snooze": "1h",
+              "count": 67
+            }
+          ],
+          "sort": {
+            "key": "count",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "resizableColumns": false,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 280,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "open_alert",
+              "userMessage": "Open the alert I selected.",
+              "context": {
+                "id": {
+                  "@path": "id"
+                }
+              }
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "alertsNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Alert hygiene",
+          "text": "AL-102 and AL-21 are repeats of the same upstream CPU saturation — consider grouping by target. AL-98 has been flapping 98 times today; raise a ticket to tighten the disk threshold.",
+          "icon": "Info",
+          "weight": 1
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "child": "watchBody",
+          "weight": 1,
+          "title": "Anything to watch",
+          "description": "Not broken yet, but trending or time-boxed",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false
+        },
+        {
+          "id": "watchBody",
+          "component": "Column",
+          "children": [
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "w1",
+          "component": "Row",
+          "children": [
+            "w1Icon",
+            "w1Text",
+            "w1When"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "w1Icon",
+          "component": "Icon",
+          "name": "upload",
+          "weight": 0
+        },
+        {
+          "id": "w1Text",
+          "component": "Column",
+          "children": [
+            "w1Title",
+            "w1Note"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "w1Title",
+          "component": "Text",
+          "text": "Deploy: billing-service v2.14.3 → v2.15.0 · 12:30 UTC",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "w1Note",
+          "component": "Text",
+          "text": "Canary to 5% first; watch invoice webhook 5xx and DB p99. Rollback: re-attach v2.14.3. Owner: j.tanaka",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "w1When",
+          "component": "Badge",
+          "label": "35 min",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Clock",
+          "weight": 0
+        },
+        {
+          "id": "w2",
+          "component": "Row",
+          "children": [
+            "w2Icon",
+            "w2Text",
+            "w2When"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "w2Icon",
+          "component": "Icon",
+          "name": "warning",
+          "weight": 0
+        },
+        {
+          "id": "w2Text",
+          "component": "Column",
+          "children": [
+            "w2Title",
+            "w2Note"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "w2Title",
+          "component": "Text",
+          "text": "Error budget: checkout-api 95% consumed",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "w2Note",
+          "component": "Text",
+          "text": "One more degraded day burns the month's budget. Pairs with AL-44 — consider a freeze on non-critical deploys to the checkout path.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "w2When",
+          "component": "Badge",
+          "label": "High",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Warning",
+          "weight": 0
+        },
+        {
+          "id": "w3",
+          "component": "Row",
+          "children": [
+            "w3Icon",
+            "w3Text",
+            "w3When"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "w3Icon",
+          "component": "Icon",
+          "name": "visibility",
+          "weight": 0
+        },
+        {
+          "id": "w3Text",
+          "component": "Column",
+          "children": [
+            "w3Title",
+            "w3Note"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "w3Title",
+          "component": "Text",
+          "text": "authz-service 99th p99 trending +8ms/h",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "w3Note",
+          "component": "Text",
+          "text": "If it crosses 12ms, checkout-api error rate will likely break SLO. No owner yet — page platform if it does.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "w3When",
+          "component": "Badge",
+          "label": "Medium",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "md",
+          "icon": "TrendingUp",
+          "weight": 0
+        },
+        {
+          "id": "w4",
+          "component": "Row",
+          "children": [
+            "w4Icon",
+            "w4Text",
+            "w4When"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "w4Icon",
+          "component": "Icon",
+          "name": "lock",
+          "weight": 0
+        },
+        {
+          "id": "w4Text",
+          "component": "Column",
+          "children": [
+            "w4Title",
+            "w4Note"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "w4Title",
+          "component": "Text",
+          "text": "TLS cert for payments-db expires 2024-05-19",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "w4Note",
+          "component": "Text",
+          "text": "Rotation PR #4471 is in review; needs 2 sign-offs before Friday's deploy freeze. Chase reviewers today.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "w4When",
+          "component": "Badge",
+          "label": "5 days",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Calendar",
+          "weight": 0
+        },
+        {
+          "id": "w5",
+          "component": "Row",
+          "children": [
+            "w5Icon",
+            "w5Text",
+            "w5When"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 4,
+          "wrap": false
+        },
+        {
+          "id": "w5Icon",
+          "component": "Icon",
+          "name": "search",
+          "weight": 0
+        },
+        {
+          "id": "w5Text",
+          "component": "Column",
+          "children": [
+            "w5Title",
+            "w5Note"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "w5Title",
+          "component": "Text",
+          "text": "Traffic anomaly: +18% on /api/ingest since 04:00 UTC",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "w5Note",
+          "component": "Text",
+          "text": "Matches the S3 403 spike (INC-4814). Likely a crawler, not a customer — confirm before 15:00 UTC.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "w5When",
+          "component": "Badge",
+          "label": "Low",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Info",
+          "weight": 0
+        },
+        {
+          "id": "handoffNote",
+          "component": "Banner",
+          "tone": "ai",
+          "title": "Handoff summary",
+          "text": "Hand INC-4821 to s.adeyemi with the PagerDuty thread and the authz-latency hypothesis. INC-4819 is mitigating, leave it to m.okafor. INC-4814 has a hard rollback deadline at 12:00 UTC — make sure j.tanaka confirms the fix or triggers the rollback.",
+          "action": "sendHandoffBtn",
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_handoff_note",
+              "userMessage": "Dismiss the handoff summary banner.",
+              "context": {}
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "sendHandoffBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "send_handoff",
+              "userMessage": "Send this handoff to the next on-call.",
+              "context": {
+                "to": "s.adeyemi@acme.dev",
+                "shiftEnd": "18:00 UTC"
+              }
+            }
+          },
+          "weight": 0,
+          "label": "Send to s.adeyemi",
+          "size": "md",
+          "loading": false,
+          "leading": "Send",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        }
+      ]
+    }
+  }
+]

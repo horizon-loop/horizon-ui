@@ -1,0 +1,221 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhookSetup",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "webhookSetup",
+      "path": "/",
+      "value": {
+        "webhook": {
+          "url": "",
+          "events": [
+            "order.created",
+            "order.completed",
+            "payment.failed",
+            "invoice.issued"
+          ],
+          "secret": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhookSetup",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "body",
+          "title": "New webhook",
+          "description": "Send signed event notifications to an endpoint of your choosing.",
+          "footer": "footerBar"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "urlField",
+            "eventsField",
+            "secretField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Endpoint URL",
+          "child": "urlInput",
+          "hint": "https:// URL that accepts POST requests",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/url"
+          },
+          "placeholder": "https://example.com/hooks/orders",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  }
+                }
+              },
+              "message": "An endpoint URL is required"
+            }
+          ]
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events",
+          "child": "eventsPicker",
+          "hint": "Pick the events you want delivered",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "eventsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "options": [
+            {
+              "label": "order.created",
+              "value": "order.created"
+            },
+            {
+              "label": "order.updated",
+              "value": "order.updated"
+            },
+            {
+              "label": "order.completed",
+              "value": "order.completed"
+            },
+            {
+              "label": "payment.failed",
+              "value": "payment.failed"
+            },
+            {
+              "label": "payment.succeeded",
+              "value": "payment.succeeded"
+            },
+            {
+              "label": "invoice.issued",
+              "value": "invoice.issued"
+            },
+            {
+              "label": "invoice.paid",
+              "value": "invoice.paid"
+            },
+            {
+              "label": "customer.created",
+              "value": "customer.created"
+            },
+            {
+              "label": "customer.updated",
+              "value": "customer.updated"
+            }
+          ],
+          "value": {
+            "@path": "/webhook/events"
+          },
+          "displayStyle": "checkbox",
+          "filterable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/events"
+                  }
+                }
+              },
+              "message": "Choose at least one event"
+            }
+          ]
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "child": "secretInput",
+          "hint": "Used to sign payloads with HMAC-SHA256; leave blank to generate one",
+          "required": false,
+          "orientation": "vertical"
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/secret"
+          },
+          "placeholder": "whsec_… (or blank to generate)",
+          "variant": "obscured",
+          "@checks": []
+        },
+        {
+          "id": "footerBar",
+          "component": "Row",
+          "children": [
+            "cancelBtn",
+            "createBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel",
+              "userMessage": "Cancel the webhook setup.",
+              "context": {}
+            }
+          },
+          "label": "Cancel"
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "create",
+              "userMessage": "Create the webhook with the URL, events and secret I entered.",
+              "context": {
+                "url": {
+                  "@path": "/webhook/url"
+                },
+                "events": {
+                  "@path": "/webhook/events"
+                },
+                "secret": {
+                  "@path": "/webhook/secret"
+                }
+              }
+            }
+          },
+          "label": "Create webhook"
+        }
+      ]
+    }
+  }
+]

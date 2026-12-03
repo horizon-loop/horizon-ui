@@ -1,15 +1,22 @@
 {
   "date": "2026-12-03",
-  "generatedAt": "2026-12-03T18:08:15.907Z",
+  "generatedAt": "2026-12-03T19:27:48.406Z",
   "dryRun": false,
   "method": {
-    "summary": "Each model answers each prompt once through OpenRouter with the kit's system prompt and structured outputs (response_format json_schema with strictSchema({ descriptions: false }), strict: true, providers that support it required). The answer is decoded with fromStrict() and validated with the kit's validator in strict mode. An invalid answer gets one repair turn with the validator's errors. Models whose providers reject the schema parameter answer with the schema in the prompt instead and are flagged.",
+    "summary": "Each model answers each prompt once with the kit's system prompt. An invalid answer gets one repair turn with the validator's errors. Every answer is validated with the kit's validator in strict mode (the renderer's own checks).",
+    "anthropic": "Messages API (anthropic-version 2026-10-21) with the kit's send_surface tool, tool_choice auto, effort as listed per model, adaptive thinking on (the default), the system prompt and tool cached. The tool schema is not enforced: Anthropic's structured outputs allow 24 optional and 16 union-typed parameters and no recursive schemas, far below this catalog, and the 5.5 models reject forced tool choice. A text reply instead of a tool call is parsed and scored. The repair turn answers the tool call with an error tool_result. Cost is computed from the API's usage at the listed prices.",
+    "openaiCompatible": "Chat completions on titan (GPUStack over vLLM 0.33, one GPU box, concurrency 2) with response_format json_schema strictSchema({ descriptions: false }), which vLLM enforces with constrained decoding; thinking off (chat_template_kwargs.enable_thinking false); answers decoded with fromStrict(). Self-hosted: no per-token cost.",
+    "context": "## Context\nYou are the assistant in a developer console demo. When a request needs data, files or results you do not have, make up realistic sample values and build the surface with them, as if your tools had returned them. Answer with a surface only.",
     "firstTry": "valid on the first answer",
     "valid": "valid after at most one repair turn",
+    "latency": "of the first answer",
     "coverage": "distinct catalog components in the model's valid answers",
     "expectHit": "share of the prompt's expected components the answer used",
     "modelsChecked": "2026-12-03",
-    "maxTokens": 24000
+    "maxTokens": {
+      "anthropic": 32000,
+      "openai-compatible": 16000
+    }
   },
   "versions": {
     "kit": "0.4.0",
@@ -17,8 +24,9 @@
     "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
     "protocol": "1.0",
     "node": "v26.7.0",
-    "systemPromptTokens": 8440,
-    "strictSchemaBytes": 70581
+    "systemPromptTokens": 8472,
+    "toolSchemaBytes": 90243,
+    "strictSchemaBytes": 70655
   },
   "kinds": [
     "Ops",
@@ -49,320 +57,303 @@
   ],
   "models": [
     {
-      "id": "openai/gpt-6-luna",
-      "label": "GPT-6 Luna",
-      "provider": "OpenAI",
+      "id": "claude-haiku-5-5",
+      "label": "Claude Haiku 5.5",
+      "endpoint": "anthropic",
+      "provider": "anthropic",
       "tier": "fast",
       "openWeight": false,
       "weights": null,
-      "price": [
-        0.1,
-        0.5
-      ],
-      "mode": "strict",
+      "effort": "medium",
+      "price": {
+        "input": 0.1,
+        "cacheWrite": 0.125,
+        "cacheRead": 0.01,
+        "output": 0.5
+      },
+      "mode": "tool",
       "schemaFallback": false,
       "fallbackReason": null,
       "runs": 2,
       "failures": 0,
-      "firstTryValid": 0,
-      "firstTryRate": 0,
-      "valid": 1,
-      "validRate": 0.5,
-      "repaired": 1,
-      "medianLatencyMs": 8645,
-      "avgInputTokens": 52211,
-      "avgOutputTokens": 1487,
-      "costUsd": 0.0086,
+      "firstTryValid": 2,
+      "firstTryRate": 1,
+      "valid": 2,
+      "validRate": 1,
+      "repaired": 0,
+      "answeredWithText": 0,
+      "meanLatencyMs": 8489,
+      "medianLatencyMs": 8489,
+      "avgInputTokens": 54911,
+      "avgOutputTokens": 1966,
+      "costUsd": 0.0094,
       "coverage": {
-        "used": 3,
+        "used": 11,
         "of": 67,
-        "rate": 0.045,
+        "rate": 0.164,
         "components": [
+          "Button",
+          "Card",
+          "ChoicePicker",
           "Column",
-          "EmptyState",
-          "InlineAlert"
+          "FormField",
+          "InlineAlert",
+          "ProgressBar",
+          "Row",
+          "Stat",
+          "Text",
+          "TextField"
         ]
       },
-      "expectHit": 0.125
+      "expectHit": 0.833
     },
     {
-      "id": "deepseek/deepseek-v4.1-flash-1017",
-      "label": "DeepSeek V4.1 Flash",
-      "provider": "DeepSeek",
-      "tier": "fast",
+      "id": "qwen3.8-27b",
+      "label": "Qwen3.8 27B",
+      "endpoint": "titan",
+      "provider": "openai-compatible",
+      "tier": "open-weight",
       "openWeight": true,
-      "weights": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "price": [
-        0.02,
-        0.2
-      ],
+      "weights": "Qwen/Qwen3.8-27B",
+      "effort": null,
+      "price": null,
       "mode": "strict",
       "schemaFallback": false,
       "fallbackReason": null,
       "runs": 2,
       "failures": 0,
-      "firstTryValid": 0,
-      "firstTryRate": 0,
-      "valid": 0,
-      "validRate": 0,
-      "repaired": 0,
-      "medianLatencyMs": 15255,
-      "avgInputTokens": 33682,
-      "avgOutputTokens": 6064,
-      "costUsd": 0.0127,
+      "firstTryValid": 1,
+      "firstTryRate": 0.5,
+      "valid": 2,
+      "validRate": 1,
+      "repaired": 1,
+      "answeredWithText": 2,
+      "meanLatencyMs": 6643,
+      "medianLatencyMs": 6643,
+      "avgInputTokens": 14505,
+      "avgOutputTokens": 1879,
+      "costUsd": null,
       "coverage": {
-        "used": 0,
+        "used": 13,
         "of": 67,
-        "rate": 0,
-        "components": []
+        "rate": 0.194,
+        "components": [
+          "Badge",
+          "Button",
+          "Card",
+          "ChoicePicker",
+          "Column",
+          "FormField",
+          "List",
+          "Row",
+          "Sparkline",
+          "Stat",
+          "StatusPill",
+          "Text",
+          "TextField"
+        ]
       },
-      "expectHit": 0.625
+      "expectHit": 0.833
     }
   ],
+  "totalCostUsd": 0.0094,
   "rows": [
     {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "model": "claude-haiku-5-5",
       "prompt": "error-budget",
       "kind": "Ops",
-      "mode": "strict",
+      "mode": "tool",
       "firstTry": {
-        "valid": false,
-        "errors": [
-          "message 3 (updateComponents): Component 'root' references non-existent component 'alert' in field 'children[0]' (Dangling reference 'alert' in component 'root')"
-        ],
-        "latencyMs": 17423,
+        "valid": true,
+        "errors": [],
+        "latencyMs": 7894,
         "usage": {
-          "inputTokens": 35598,
-          "outputTokens": 2738,
-          "reasoningTokens": 2158,
-          "cachedTokens": 0,
-          "cost": 0.0041895
-        }
+          "inputTokens": 90,
+          "cacheWriteTokens": 54813,
+          "cacheReadTokens": 0,
+          "outputTokens": 1582,
+          "reasoningTokens": 0,
+          "costUsd": 0.007651625
+        },
+        "answeredWith": "tool",
+        "stopReason": "tool_use"
       },
-      "repair": {
-        "valid": false,
-        "errors": [
-          "Stat \"stat-left\": id: Component id 'stat-left' must be a valid UAX #31 identifier",
-          "Stat \"stat-burn\": id: Component id 'stat-burn' must be a valid UAX #31 identifier",
-          "Stat \"stat-avail\": id: Component id 'stat-avail' must be a valid UAX #31 identifier",
-          "Card \"sparkline-card\": id: Component id 'sparkline-card' must be a valid UAX #31 identifier",
-          "Sparkline \"burn-spark\": id: Component id 'burn-spark' must be a valid UAX #31 identifier",
-          "Card \"budget-card\": id: Component id 'budget-card' must be a valid UAX #31 identifier",
-          "Column \"budget-col\": id: Component id 'budget-col' must be a valid UAX #31 identifier",
-          "ProgressBar \"budget-progress\": id: Component id 'budget-progress' must be a valid UAX #31 identifier",
-          "PropertyGrid \"budget-props\": id: Component id 'budget-props' must be a valid UAX #31 identifier",
-          "Card \"incidents-card\": id: Component id 'incidents-card' must be a valid UAX #31 identifier"
-        ],
-        "latencyMs": 14738,
-        "usage": {
-          "inputTokens": 10425,
-          "outputTokens": 3174,
-          "reasoningTokens": 1604,
-          "cachedTokens": 0,
-          "cost": 0.00410295
-        }
-      },
-      "valid": false,
+      "repair": null,
+      "valid": true,
       "repaired": false,
-      "latencyMs": 32161,
+      "latencyMs": 7894,
       "usage": {
-        "inputTokens": 46023,
-        "outputTokens": 5912,
-        "reasoningTokens": 3762,
-        "cachedTokens": 0,
-        "cost": 0.00829245
+        "inputTokens": 90,
+        "cacheWriteTokens": 54813,
+        "cacheReadTokens": 0,
+        "outputTokens": 1582,
+        "reasoningTokens": 0,
+        "costUsd": 0.007651625
       },
       "components": [
-        "Banner",
         "Card",
         "Column",
+        "InlineAlert",
         "ProgressBar",
-        "PropertyGrid",
         "Row",
-        "Sparkline",
         "Stat",
-        "Text",
-        "Timeline"
-      ],
-      "expectHit": 1,
-      "surface": null,
-      "failure": null
-    },
-    {
-      "model": "deepseek/deepseek-v4.1-flash-1017",
-      "prompt": "new-webhook",
-      "kind": "Form",
-      "mode": "strict",
-      "firstTry": {
-        "valid": false,
-        "errors": [
-          "Column \"form-col\": id: Component id 'form-col' must be a valid UAX #31 identifier",
-          "FormField \"url-field\": id: Component id 'url-field' must be a valid UAX #31 identifier",
-          "FormField \"url-input\": id: Component id 'url-input' must be a valid UAX #31 identifier",
-          "FormField \"url-text\": id: Component id 'url-text' must be a valid UAX #31 identifier",
-          "FormField \"url-textfield-placeholder\": id: Component id 'url-textfield-placeholder' must be a valid UAX #31 identifier",
-          "FormField \"url-textfield\": id: Component id 'url-textfield' must be a valid UAX #31 identifier",
-          "FormField \"url-textfield-inner\": id: Component id 'url-textfield-inner' must be a valid UAX #31 identifier",
-          "FormField \"url-textfield-final\": id: Component id 'url-textfield-final' must be a valid UAX #31 identifier",
-          "FormField \"url-textfield-real\": id: Component id 'url-textfield-real' must be a valid UAX #31 identifier",
-          "FormField \"url-textfield-actual\": id: Component id 'url-textfield-actual' must be a valid UAX #31 identifier",
-          "FormField \"url-textfield-comp\": id: Component id 'url-textfield-comp' must be a valid UAX #31 identifier",
-          "FormField \"url-input-comp\": id: Component id 'url-input-comp' must be a valid UAX #31 identifier"
-        ],
-        "latencyMs": 13086,
-        "usage": {
-          "inputTokens": 9782,
-          "outputTokens": 2552,
-          "reasoningTokens": 1353,
-          "cachedTokens": 0,
-          "cost": 0.0023988
-        }
-      },
-      "repair": {
-        "valid": false,
-        "errors": [
-          "FormField \"urlField\": components: Container 'urlField' (FormField) cannot contain child 'urlInput' (FormField). Allowed children: [\"TextField\",\"TextArea\",\"NumberField\",\"Select\",\"TagInput\",\"CheckBox\",\"Switch\",\"RadioGroup\",\"Slider\",\"SegmentedControl\",\"FileDrop\",\"DateTimeInput\",\"ChoicePicker\"]."
-        ],
-        "latencyMs": 20996,
-        "usage": {
-          "inputTokens": 11558,
-          "outputTokens": 3664,
-          "reasoningTokens": 1090,
-          "cachedTokens": 0,
-          "cost": 0.00196605
-        }
-      },
-      "valid": false,
-      "repaired": false,
-      "latencyMs": 34082,
-      "usage": {
-        "inputTokens": 21340,
-        "outputTokens": 6216,
-        "reasoningTokens": 2443,
-        "cachedTokens": 0,
-        "cost": 0.00436485
-      },
-      "components": [
-        "Card",
-        "Column",
-        "FormField",
         "Text"
       ],
-      "expectHit": 0.25,
-      "surface": null,
+      "expectHit": 0.6666666666666666,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-smoke/surfaces/claude-haiku-5-5/error-budget.json",
       "failure": null
     },
     {
-      "model": "openai/gpt-6-luna",
+      "model": "claude-haiku-5-5",
+      "prompt": "new-webhook",
+      "kind": "Form",
+      "mode": "tool",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 9084,
+        "usage": {
+          "inputTokens": 105,
+          "cacheWriteTokens": 0,
+          "cacheReadTokens": 54813,
+          "outputTokens": 2349,
+          "reasoningTokens": 0,
+          "costUsd": 0.00173313
+        },
+        "answeredWith": "tool",
+        "stopReason": "tool_use"
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 9084,
+      "usage": {
+        "inputTokens": 105,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 54813,
+        "outputTokens": 2349,
+        "reasoningTokens": 0,
+        "costUsd": 0.00173313
+      },
+      "components": [
+        "Button",
+        "Card",
+        "ChoicePicker",
+        "Column",
+        "FormField",
+        "Row",
+        "TextField"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-smoke/surfaces/claude-haiku-5-5/new-webhook.json",
+      "failure": null
+    },
+    {
+      "model": "qwen3.8-27b",
       "prompt": "error-budget",
       "kind": "Ops",
       "mode": "strict",
       "firstTry": {
         "valid": false,
         "errors": [
-          "EmptyState \"budget-empty\": id: Component id 'budget-empty' must be a valid UAX #31 identifier",
-          "InlineAlert \"needed-data\": id: Component id 'needed-data' must be a valid UAX #31 identifier"
+          "No updateComponents message: the surface has nothing to show"
         ],
-        "latencyMs": 8026,
+        "latencyMs": 3710,
         "usage": {
-          "inputTokens": 25767,
-          "outputTokens": 720,
-          "reasoningTokens": 491,
-          "cachedTokens": 0,
-          "cost": 0.0035808
-        }
+          "inputTokens": 9526,
+          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 370,
+          "reasoningTokens": 0,
+          "costUsd": null
+        },
+        "answeredWith": "text",
+        "stopReason": "stop"
       },
       "repair": {
         "valid": true,
         "errors": [],
-        "latencyMs": 3586,
+        "latencyMs": 14441,
         "usage": {
-          "inputTokens": 26090,
-          "outputTokens": 331,
-          "reasoningTokens": 102,
-          "cachedTokens": 25764,
-          "cost": 0.000463815
-        }
+          "inputTokens": 9948,
+          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 2117,
+          "reasoningTokens": 0,
+          "costUsd": null
+        },
+        "answeredWith": "text",
+        "stopReason": "stop"
       },
       "valid": true,
       "repaired": true,
-      "latencyMs": 11612,
+      "latencyMs": 18151,
       "usage": {
-        "inputTokens": 51857,
-        "outputTokens": 1051,
-        "reasoningTokens": 593,
-        "cachedTokens": 25764,
-        "cost": 0.004044615
+        "inputTokens": 19474,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 2487,
+        "reasoningTokens": 0,
+        "costUsd": null
       },
       "components": [
+        "Badge",
+        "Card",
         "Column",
-        "EmptyState",
-        "InlineAlert"
+        "List",
+        "Row",
+        "Sparkline",
+        "Stat",
+        "StatusPill",
+        "Text"
       ],
-      "expectHit": 0,
-      "surface": "scripts/a2ui-bench/results/2026-12-03-smoke/surfaces/openai_gpt-6-luna/error-budget.json",
+      "expectHit": 0.6666666666666666,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-smoke/surfaces/qwen3.8-27b/error-budget.json",
       "failure": null
     },
     {
-      "model": "openai/gpt-6-luna",
+      "model": "qwen3.8-27b",
       "prompt": "new-webhook",
       "kind": "Form",
       "mode": "strict",
       "firstTry": {
-        "valid": false,
-        "errors": [
-          "Card \"webhook-card\": id: Component id 'webhook-card' must be a valid UAX #31 identifier",
-          "FormField \"url-field\": id: Component id 'url-field' must be a valid UAX #31 identifier",
-          "Text \"url-input\": id: Component id 'url-input' must be a valid UAX #31 identifier",
-          "Text \"url-input-control\": id: Component id 'url-input-control' must be a valid UAX #31 identifier",
-          "FormField \"events-field\": id: Component id 'events-field' must be a valid UAX #31 identifier",
-          "Text \"events-picker\": id: Component id 'events-picker' must be a valid UAX #31 identifier",
-          "FormField \"secret-field\": id: Component id 'secret-field' must be a valid UAX #31 identifier",
-          "Text \"secret-input\": id: Component id 'secret-input' must be a valid UAX #31 identifier",
-          "ButtonGroup \"create-button\": id: Component id 'create-button' must be a valid UAX #31 identifier"
-        ],
-        "latencyMs": 9263,
+        "valid": true,
+        "errors": [],
+        "latencyMs": 9575,
         "usage": {
-          "inputTokens": 25781,
-          "outputTokens": 1129,
-          "reasoningTokens": 464,
-          "cachedTokens": 0,
-          "cost": 0.00378705
-        }
+          "inputTokens": 9535,
+          "cacheWriteTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 1270,
+          "reasoningTokens": 0,
+          "costUsd": null
+        },
+        "answeredWith": "text",
+        "stopReason": "stop"
       },
-      "repair": {
-        "valid": false,
-        "errors": [
-          "FormField \"urlField\": components: Container 'urlField' (FormField) cannot contain child 'urlInput' (Text). Allowed children: [\"TextField\",\"TextArea\",\"NumberField\",\"Select\",\"TagInput\",\"CheckBox\",\"Switch\",\"RadioGroup\",\"Slider\",\"SegmentedControl\",\"FileDrop\",\"DateTimeInput\",\"ChoicePicker\"]."
-        ],
-        "latencyMs": 6446,
-        "usage": {
-          "inputTokens": 26784,
-          "outputTokens": 794,
-          "reasoningTokens": 180,
-          "cachedTokens": 25778,
-          "cost": 0.000780455
-        }
-      },
-      "valid": false,
+      "repair": null,
+      "valid": true,
       "repaired": false,
-      "latencyMs": 15709,
+      "latencyMs": 9575,
       "usage": {
-        "inputTokens": 52565,
-        "outputTokens": 1923,
-        "reasoningTokens": 644,
-        "cachedTokens": 25778,
-        "cost": 0.004567505
+        "inputTokens": 9535,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 1270,
+        "reasoningTokens": 0,
+        "costUsd": null
       },
       "components": [
-        "ButtonGroup",
+        "Button",
         "Card",
+        "ChoicePicker",
         "Column",
         "FormField",
-        "Text"
+        "Row",
+        "TextField"
       ],
-      "expectHit": 0.25,
-      "surface": null,
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-smoke/surfaces/qwen3.8-27b/new-webhook.json",
       "failure": null
     }
   ]

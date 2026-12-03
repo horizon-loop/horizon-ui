@@ -1,0 +1,220 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "reqflow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "reqflow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "bp"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Sample architecture: a request enters through the load balancer, passes the API gateway and an app service, and reaches Postgres. Reads are served from cache when possible, and slow work goes to a queue. Pick a flow and step through it."
+        },
+        {
+          "id": "bp",
+          "component": "Blueprint",
+          "title": "Request path: load balancer to database",
+          "height": 520,
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "app",
+              "label": "Application"
+            },
+            {
+              "id": "data",
+              "label": "Data"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client",
+              "kind": "external",
+              "detail": "HTTPS"
+            },
+            {
+              "id": "lb",
+              "label": "Load balancer",
+              "kind": "service",
+              "detail": "L7, TLS termination",
+              "group": "edge"
+            },
+            {
+              "id": "gw",
+              "label": "API gateway",
+              "kind": "service",
+              "detail": "auth, rate limit",
+              "group": "edge"
+            },
+            {
+              "id": "api",
+              "label": "Orders service",
+              "kind": "function",
+              "detail": "business logic",
+              "group": "app"
+            },
+            {
+              "id": "cache",
+              "label": "Redis cache",
+              "kind": "store",
+              "detail": "read-through",
+              "group": "data"
+            },
+            {
+              "id": "pool",
+              "label": "Connection pool",
+              "kind": "library",
+              "detail": "PgBouncer",
+              "group": "data"
+            },
+            {
+              "id": "db",
+              "label": "Postgres primary",
+              "kind": "store",
+              "detail": "source of truth",
+              "group": "data"
+            },
+            {
+              "id": "queue",
+              "label": "Job queue",
+              "kind": "stream",
+              "detail": "async work",
+              "group": "app"
+            }
+          ],
+          "edges": [
+            {
+              "from": "client",
+              "to": "lb",
+              "label": "HTTPS request"
+            },
+            {
+              "from": "lb",
+              "to": "gw",
+              "label": "round-robin"
+            },
+            {
+              "from": "gw",
+              "to": "api",
+              "label": "verified request"
+            },
+            {
+              "from": "api",
+              "to": "cache",
+              "label": "GET key"
+            },
+            {
+              "from": "api",
+              "to": "pool",
+              "label": "SQL on miss"
+            },
+            {
+              "from": "pool",
+              "to": "db",
+              "label": "query"
+            },
+            {
+              "from": "api",
+              "to": "queue",
+              "label": "enqueue",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read",
+              "label": "Read (cache miss)",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "The client sends an HTTPS request; the load balancer terminates TLS."
+                },
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "The load balancer picks a healthy gateway instance."
+                },
+                {
+                  "from": "gw",
+                  "to": "api",
+                  "text": "The gateway checks the token and rate limit, then forwards the request."
+                },
+                {
+                  "from": "api",
+                  "to": "cache",
+                  "text": "The service checks Redis first; here it misses."
+                },
+                {
+                  "from": "api",
+                  "to": "pool",
+                  "text": "It borrows a pooled connection and sends the SQL."
+                },
+                {
+                  "from": "pool",
+                  "to": "db",
+                  "text": "Postgres runs the query and returns rows, which the service caches and returns."
+                }
+              ]
+            },
+            {
+              "id": "write",
+              "label": "Write with async work",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "A POST arrives at the load balancer."
+                },
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "It is routed to the gateway."
+                },
+                {
+                  "from": "gw",
+                  "to": "api",
+                  "text": "After auth, the Orders service validates the payload."
+                },
+                {
+                  "from": "api",
+                  "to": "pool",
+                  "text": "The service opens a transaction through the pool."
+                },
+                {
+                  "from": "pool",
+                  "to": "db",
+                  "text": "The row is committed on the primary."
+                },
+                {
+                  "from": "api",
+                  "to": "queue",
+                  "text": "A follow-up job (email, invoice) is enqueued and the response returns."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

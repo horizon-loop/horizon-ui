@@ -1,0 +1,205 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pods",
+      "path": "/",
+      "value": {
+        "pods": [
+          {
+            "id": "p1",
+            "name": "checkout-api-7d9f8c6b5-x2kqp",
+            "status": "CrashLoopBackOff",
+            "restarts": 9,
+            "lastRestart": "3m ago",
+            "reason": "Error (exit 1)",
+            "node": "gke-prod-pool-a-4f2c"
+          },
+          {
+            "id": "p2",
+            "name": "payment-worker-5c8b7f9d4-mzt8r",
+            "status": "Running",
+            "restarts": 4,
+            "lastRestart": "12m ago",
+            "reason": "OOMKilled",
+            "node": "gke-prod-pool-b-91de"
+          },
+          {
+            "id": "p3",
+            "name": "cart-service-6f4d9b8c7-hq5wn",
+            "status": "Running",
+            "restarts": 2,
+            "lastRestart": "27m ago",
+            "reason": "Liveness probe failed",
+            "node": "gke-prod-pool-a-7b13"
+          },
+          {
+            "id": "p4",
+            "name": "checkout-api-7d9f8c6b5-r8vjl",
+            "status": "Error",
+            "restarts": 3,
+            "lastRestart": "6m ago",
+            "reason": "Error (exit 1)",
+            "node": "gke-prod-pool-b-2a07"
+          },
+          {
+            "id": "p5",
+            "name": "inventory-sync-84c6d7b9f-lp3zd",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "48m ago",
+            "reason": "Completed",
+            "node": "gke-prod-pool-a-4f2c"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "summary",
+            "alert",
+            "podsCard"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statPods",
+            "statRestarts",
+            "statFailing"
+          ]
+        },
+        {
+          "id": "statPods",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Pods restarted (1h)",
+          "value": "5",
+          "icon": "RefreshCw",
+          "tone": "info"
+        },
+        {
+          "id": "statRestarts",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Total restarts",
+          "value": "19",
+          "icon": "RotateCcw",
+          "tone": "warning"
+        },
+        {
+          "id": "statFailing",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Not running",
+          "value": "2",
+          "icon": "Warning",
+          "tone": "danger"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "checkout-api is crash-looping",
+          "text": "Both checkout-api replicas are exiting with code 1; payment-worker was OOMKilled 4 times. Check recent deploys and memory limits."
+        },
+        {
+          "id": "podsCard",
+          "component": "Card",
+          "title": "Restarted pods",
+          "description": "Namespace: checkout · last 60 minutes",
+          "actions": "refreshBtn",
+          "child": "podsGrid"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "RefreshCw",
+          "label": "Refresh",
+          "onClick": {
+            "event": {
+              "name": "refresh_pods",
+              "context": {
+                "namespace": "checkout",
+                "window": "1h"
+              }
+            }
+          }
+        },
+        {
+          "id": "podsGrid",
+          "component": "DataGrid",
+          "rows": {
+            "@path": "/pods"
+          },
+          "density": "compact",
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "name",
+              "header": "Pod",
+              "mono": true,
+              "sortable": true,
+              "minWidth": 240
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "sortable": true
+            },
+            {
+              "key": "reason",
+              "header": "Last reason",
+              "sortable": true
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "mono": true
+            }
+          ],
+          "onRowActivate": {
+            "event": {
+              "name": "open_pod",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

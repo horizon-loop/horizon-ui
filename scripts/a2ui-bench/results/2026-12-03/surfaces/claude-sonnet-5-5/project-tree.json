@@ -1,0 +1,190 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payTree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "kind": "source-folder",
+            "children": [
+              {
+                "id": "payments",
+                "label": "payments",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "retry",
+                    "label": "retry.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "badge": "M"
+                  },
+                  {
+                    "id": "charge",
+                    "label": "charge.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "badge": "M"
+                  },
+                  {
+                    "id": "refund",
+                    "label": "refund.ts",
+                    "kind": "ts"
+                  },
+                  {
+                    "id": "idem",
+                    "label": "idempotency.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "A"
+                  },
+                  {
+                    "id": "types",
+                    "label": "types.ts",
+                    "kind": "ts"
+                  }
+                ]
+              },
+              {
+                "id": "webhooks",
+                "label": "webhooks",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "stripe",
+                    "label": "stripe.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "badge": "M"
+                  },
+                  {
+                    "id": "verify",
+                    "label": "verify.ts",
+                    "kind": "ts"
+                  }
+                ]
+              },
+              {
+                "id": "index",
+                "label": "index.ts",
+                "kind": "ts"
+              }
+            ]
+          },
+          {
+            "id": "tests",
+            "label": "tests",
+            "kind": "test-folder",
+            "children": [
+              {
+                "id": "retrytest",
+                "label": "retry.test.ts",
+                "kind": "ts",
+                "status": "modified",
+                "badge": "M"
+              },
+              {
+                "id": "chargetest",
+                "label": "charge.test.ts",
+                "kind": "ts"
+              },
+              {
+                "id": "idemtest",
+                "label": "idempotency.test.ts",
+                "kind": "ts",
+                "status": "added",
+                "badge": "A"
+              }
+            ]
+          },
+          {
+            "id": "pkg",
+            "label": "package.json",
+            "kind": "json",
+            "status": "modified",
+            "badge": "M"
+          },
+          {
+            "id": "tsconfig",
+            "label": "tsconfig.json",
+            "kind": "json"
+          },
+          {
+            "id": "docker",
+            "label": "Dockerfile",
+            "kind": "docker"
+          },
+          {
+            "id": "readme",
+            "label": "README.md",
+            "kind": "md"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "payments-service",
+          "description": "7 files changed: 5 modified, 2 added",
+          "child": "colInner"
+        },
+        {
+          "id": "colInner",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "badges",
+            "tree"
+          ]
+        },
+        {
+          "id": "badges",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "b1",
+            "b2"
+          ]
+        },
+        {
+          "id": "b1",
+          "component": "Badge",
+          "label": "M Modified (5)",
+          "tone": "warning"
+        },
+        {
+          "id": "b2",
+          "component": "Badge",
+          "label": "A Added (2)",
+          "tone": "success"
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "expanded": [
+            "src",
+            "payments",
+            "webhooks",
+            "tests"
+          ]
+        }
+      ]
+    }
+  }
+]

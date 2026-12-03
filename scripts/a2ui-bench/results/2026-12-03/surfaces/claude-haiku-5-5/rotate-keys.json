@@ -1,0 +1,108 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripe_key_rotation",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": false,
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "heading",
+            "intro",
+            "staging_prompt",
+            "production_prompt"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "variant": "body",
+          "text": "### Rotate Stripe API keys"
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Each environment needs its own approval. Staging is approved first; production is a separate decision."
+        },
+        {
+          "id": "staging_prompt",
+          "component": "PermissionPrompt",
+          "title": "Rotate Stripe keys: staging",
+          "description": "Creates a new secret key for the staging account, updates the staging secret store, then revokes the old key after a 15-minute grace period.",
+          "assistantName": "Apollo",
+          "action": {
+            "tool": "stripe-cli",
+            "summary": "Roll the restricted API keys for the staging account",
+            "command": "stripe keys roll --env staging --expire-after 15m",
+            "files": [
+              ".env.staging",
+              "secrets/staging.json"
+            ],
+            "risk": "medium"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripe_rotation_decision",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/staging/decided"
+                },
+                "note": {
+                  "@path": "/staging/decidedNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "production_prompt",
+          "component": "PermissionPrompt",
+          "title": "Rotate Stripe keys: production",
+          "description": "Affects live payments. The old key is revoked after a 15-minute grace period, so services still using it will fail once it expires.",
+          "assistantName": "Apollo",
+          "action": {
+            "tool": "stripe-cli",
+            "summary": "Roll the restricted API keys for the production account",
+            "command": "stripe keys roll --env production --expire-after 15m",
+            "files": [
+              ".env.production",
+              "secrets/production.json"
+            ],
+            "risk": "high"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripe_rotation_decision",
+              "context": {
+                "environment": "production",
+                "decision": {
+                  "@path": "/production/decided"
+                },
+                "note": {
+                  "@path": "/production/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripe_key_rotation",
+      "path": "/",
+      "value": {
+        "staging": {},
+        "production": {}
+      }
+    }
+  }
+]

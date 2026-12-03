@@ -1,0 +1,279 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "relnotes",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "relnotes",
+      "path": "/",
+      "value": {
+        "release": {
+          "version": "4.2.0",
+          "date": "2025-07-15",
+          "highlights": "- Streaming responses in the console with live token counts\n- New DataGrid column resizing and sticky headers\n- 30% faster cold start for workspace indexing\n- Fixed: session tokens now refresh before expiry",
+          "breaking": false,
+          "breakingDetails": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "relnotes",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "formCard"
+          ]
+        },
+        {
+          "id": "formCard",
+          "component": "Card",
+          "title": "Release notes — 4.2",
+          "description": "Draft the notes, then save or publish.",
+          "child": "formBody",
+          "footer": "actionsRow"
+        },
+        {
+          "id": "formBody",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "metaRow",
+            "highlightsField",
+            "breakingField",
+            "breakingDetailsField"
+          ]
+        },
+        {
+          "id": "metaRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "versionField",
+            "dateField"
+          ]
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "required": true,
+          "hint": "Semantic version, e.g. 4.2.0",
+          "child": "versionInput",
+          "weight": 1
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/release/version"
+          },
+          "mono": true,
+          "placeholder": "4.2.0",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  }
+                }
+              },
+              "message": "Version is required"
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  },
+                  "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?$"
+                }
+              },
+              "message": "Use the form MAJOR.MINOR.PATCH"
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "required": true,
+          "child": "dateInput",
+          "weight": 1
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "enableDate": true,
+          "value": {
+            "@path": "/release/date"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/date"
+                  }
+                }
+              },
+              "message": "Pick a release date"
+            }
+          ]
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "hint": "One item per line; Markdown supported.",
+          "required": true,
+          "child": "highlightsInput"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/highlights"
+          },
+          "minRows": 5,
+          "placeholder": "- New feature…",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/release/highlights"
+                  },
+                  "min": 10
+                }
+              },
+              "message": "Add at least one highlight"
+            }
+          ]
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "hint": "Turn on if this release requires users to change code or config.",
+          "orientation": "horizontal",
+          "child": "breakingSwitch"
+        },
+        {
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "label": "Contains breaking changes",
+          "checked": {
+            "@path": "/release/breaking"
+          }
+        },
+        {
+          "id": "breakingDetailsField",
+          "component": "FormField",
+          "label": "Breaking change details",
+          "hint": "Describe what changed and how to migrate (used only if the toggle is on).",
+          "child": "breakingDetailsInput"
+        },
+        {
+          "id": "breakingDetailsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/breakingDetails"
+          },
+          "minRows": 3,
+          "placeholder": "e.g. `client.connect()` now returns a Promise…",
+          "disabled": {
+            "@call": "not",
+            "args": {
+              "value": {
+                "@path": "/release/breaking"
+              }
+            }
+          }
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "saveDraftBtn",
+            "publishBtn"
+          ]
+        },
+        {
+          "id": "saveDraftBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Save draft",
+          "action": {
+            "event": {
+              "name": "save_release_draft",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breaking": {
+                  "@path": "/release/breaking"
+                },
+                "breakingDetails": {
+                  "@path": "/release/breakingDetails"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "publishBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Publish notes",
+          "leading": "Send",
+          "action": {
+            "event": {
+              "name": "publish_release_notes",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breaking": {
+                  "@path": "/release/breaking"
+                },
+                "breakingDetails": {
+                  "@path": "/release/breakingDetails"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

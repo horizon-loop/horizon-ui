@@ -1,0 +1,97 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lru_review",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "ReviewFinding",
+          "active": "f1",
+          "applyHint": "Apply fix patches src/cache/lru.ts",
+          "findings": [
+            {
+              "id": "f1",
+              "severity": "blocker",
+              "title": "set() evicts a live entry when overwriting an existing key at capacity",
+              "file": "src/cache/lru.ts",
+              "line": 40,
+              "endLine": 42,
+              "reviewer": "Review",
+              "category": "correctness",
+              "code": "    if (this.map.size >= this.max) {\n      this.evictOldest();\n    }\n    this.map.delete(key);\n    this.map.set(key, value);",
+              "codeStart": 40,
+              "reasoning": "When the cache is full and `key` already exists, the size check runs before the key is looked up, so `evictOldest()` removes an unrelated entry even though no new slot is needed. Overwriting a hot key therefore silently drops another hot key.",
+              "fix": [
+                "-    if (this.map.size >= this.max) {",
+                "+    if (!this.map.has(key) && this.map.size >= this.max) {",
+                "       this.evictOldest();",
+                "     }"
+              ],
+              "fixStart": 40,
+              "status": "open"
+            },
+            {
+              "id": "f2",
+              "severity": "major",
+              "title": "TTL check compares against createdAt, so refreshed entries expire early",
+              "file": "src/cache/lru.ts",
+              "line": 58,
+              "category": "correctness",
+              "code": "    if (Date.now() - entry.createdAt > this.ttlMs) {",
+              "codeStart": 58,
+              "reasoning": "`get()` measures age from `createdAt` and ignores `expiresAt`, which `set()` already writes. Per-entry TTLs passed to `set()` are ignored, and entries can be served or dropped at the wrong time.",
+              "fix": [
+                "-    if (Date.now() - entry.createdAt > this.ttlMs) {",
+                "+    if (Date.now() > entry.expiresAt) {"
+              ],
+              "fixStart": 58,
+              "status": "open"
+            },
+            {
+              "id": "f3",
+              "severity": "major",
+              "title": "Expired entries are never pruned and keep their capacity slot",
+              "file": "src/cache/lru.ts",
+              "line": 64,
+              "category": "correctness",
+              "code": "    if (expired) {\n      return undefined;\n    }",
+              "codeStart": 64,
+              "reasoning": "An expired entry is reported as a miss but stays in the map. It counts toward `max`, so eviction removes live entries while dead ones sit in the cache. Delete the entry on expiry, or sweep on `set()`.",
+              "status": "open"
+            },
+            {
+              "id": "f4",
+              "severity": "minor",
+              "title": "maxBytes option is accepted but never used",
+              "file": "src/cache/lru.ts",
+              "line": 12,
+              "category": "correctness",
+              "code": "  maxBytes?: number;",
+              "codeStart": 12,
+              "reasoning": "The option is typed and documented, but the limit is only counted in entries. Callers who set `maxBytes` expect size-based eviction and will get unbounded memory use for large values.",
+              "status": "open"
+            },
+            {
+              "id": "f5",
+              "severity": "nit",
+              "title": "Leftover debug log in the hot path",
+              "file": "src/cache/lru.ts",
+              "line": 61,
+              "category": "style",
+              "code": "    console.log('cache miss', key);",
+              "codeStart": 61,
+              "reasoning": "This runs on every miss and floods production logs. Remove it or route it through the logger at debug level.",
+              "fix": [
+                "-    console.log('cache miss', key);"
+              ],
+              "fixStart": 61,
+              "status": "open"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

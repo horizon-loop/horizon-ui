@@ -1,0 +1,82 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ssr_vs_ssg",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "compare",
+            "cards",
+            "rec"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "**Server-side rendering (SSR)** builds each page on request. **Static generation (SSG)** builds every page once, at build time, and serves the files. For a marketing site, most pages change rarely, so the choice mostly comes down to freshness versus speed and operating cost."
+        },
+        {
+          "id": "compare",
+          "component": "Markdown",
+          "source": "| Aspect | SSR | SSG |\n|---|---|---|\n| When HTML is built | On each request (or cached) | At build time |\n| Time to first byte | Depends on server and cache | Very fast, served from a CDN |\n| Content freshness | Immediate | Only after a rebuild or revalidation |\n| Hosting cost | Servers or functions, scales with traffic | Mostly static storage and CDN |\n| Traffic spikes | Needs scaling and caching | Handled by the CDN |\n| Personalised pages | Natural | Needs client-side code or edge logic |\n| Build time | Short | Grows with page count |\n| Failure modes | Server errors reach users | Build errors stop a deploy, live site stays up |"
+        },
+        {
+          "id": "cards",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "ssrCard",
+            "ssgCard"
+          ]
+        },
+        {
+          "id": "ssrCard",
+          "component": "Card",
+          "title": "Server-side rendering",
+          "description": "Pages rendered per request",
+          "weight": 1,
+          "child": "ssrBody"
+        },
+        {
+          "id": "ssrBody",
+          "component": "Markdown",
+          "source": "**Pros**\n- Always current: prices, availability and campaign copy show without a rebuild\n- Personalisation and A/B variants per request\n- No rebuild step for content edits\n\n**Cons**\n- Slower first byte unless cached\n- Needs servers or functions that scale with traffic\n- More moving parts to monitor and secure"
+        },
+        {
+          "id": "ssgCard",
+          "component": "Card",
+          "title": "Static generation",
+          "description": "Pages built once and served from a CDN",
+          "weight": 1,
+          "child": "ssgBody"
+        },
+        {
+          "id": "ssgBody",
+          "component": "Markdown",
+          "source": "**Pros**\n- Fastest pages, served from the edge with high resilience\n- Cheap to host and easy to scale\n- Smaller attack surface, no runtime server\n\n**Cons**\n- Content changes wait for a rebuild or revalidation\n- Build times grow as the site grows\n- Per-user or per-region content needs extra work"
+        },
+        {
+          "id": "rec",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Recommendation",
+          "text": "For a marketing site, prefer static generation with incremental revalidation for most pages, and use SSR only for the few pages that need per-request data, such as localised pricing or logged-in promotions."
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ssr_vs_ssg",
+      "path": "/",
+      "value": {}
+    }
+  }
+]

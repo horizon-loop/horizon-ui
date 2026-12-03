@@ -1,0 +1,138 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsc",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tsc",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "key": "target",
+            "value": "ES2022 — JS version the compiler emits",
+            "group": "Output"
+          },
+          {
+            "key": "module",
+            "value": "ESNext — keep import/export as-is for the bundler",
+            "group": "Output"
+          },
+          {
+            "key": "outDir",
+            "value": "./dist — where compiled files go",
+            "group": "Output"
+          },
+          {
+            "key": "sourceMap",
+            "value": "true — emit .map files for debugging",
+            "group": "Output"
+          },
+          {
+            "key": "declaration",
+            "value": "true — emit .d.ts type files",
+            "group": "Output"
+          },
+          {
+            "key": "moduleResolution",
+            "value": "bundler — resolve imports like Vite/esbuild do",
+            "group": "Modules"
+          },
+          {
+            "key": "baseUrl",
+            "value": ". — root for non-relative imports",
+            "group": "Modules"
+          },
+          {
+            "key": "paths",
+            "value": "@/* → src/* — import alias",
+            "group": "Modules"
+          },
+          {
+            "key": "resolveJsonModule",
+            "value": "true — allow importing .json files",
+            "group": "Modules"
+          },
+          {
+            "key": "esModuleInterop",
+            "value": "true — default-import CommonJS packages",
+            "group": "Modules"
+          },
+          {
+            "key": "strict",
+            "value": "true — turns on all strict type checks",
+            "group": "Type checking"
+          },
+          {
+            "key": "noUncheckedIndexedAccess",
+            "value": "true — arr[i] / obj[key] may be undefined",
+            "group": "Type checking"
+          },
+          {
+            "key": "noUnusedLocals",
+            "value": "true — error on unused variables",
+            "group": "Type checking"
+          },
+          {
+            "key": "noFallthroughCasesInSwitch",
+            "value": "true — error on switch fall-through",
+            "group": "Type checking"
+          },
+          {
+            "key": "lib",
+            "value": "DOM, ES2022 — built-in type definitions available",
+            "group": "Environment"
+          },
+          {
+            "key": "jsx",
+            "value": "react-jsx — new JSX transform, no React import needed",
+            "group": "Environment"
+          },
+          {
+            "key": "skipLibCheck",
+            "value": "true — skip type-checking node_modules .d.ts (faster)",
+            "group": "Environment"
+          },
+          {
+            "key": "include",
+            "value": "src — files the compiler looks at",
+            "group": "Files"
+          },
+          {
+            "key": "exclude",
+            "value": "node_modules, dist — files it ignores",
+            "group": "Files"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsc",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "tsconfig.json, explained",
+          "description": "Each setting with its value and what it does",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/rows"
+          },
+          "collapsibleGroups": true
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,244 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency_compare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "summary": {
+          "p50Delta": 2.1,
+          "p99Delta": 18.6,
+          "worstRegion": "eu-west"
+        },
+        "stats": {
+          "us-east": {
+            "p50": 41.2,
+            "p50Delta": -1.8,
+            "p99": 142,
+            "p99Delta": 9.4,
+            "spark": [
+              138,
+              141,
+              145,
+              140,
+              147,
+              150,
+              142
+            ]
+          },
+          "eu-west": {
+            "p50": 55.6,
+            "p50Delta": 6.2,
+            "p99": 212,
+            "p99Delta": 28.3,
+            "spark": [
+              168,
+              175,
+              182,
+              190,
+              198,
+              205,
+              212
+            ]
+          },
+          "ap-south": {
+            "p50": 38.9,
+            "p50Delta": -3.4,
+            "p99": 118,
+            "p99Delta": 4.1,
+            "spark": [
+              112,
+              114,
+              110,
+              116,
+              119,
+              117,
+              118
+            ]
+          }
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headline",
+            "regionTable",
+            "notes"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "headline",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "p99 is creeping up in eu-west",
+          "text": "The p50 story is calm across all three regions, but eu-west p99 is +28.3% week-over-week. Worth a look at the tail before it becomes the headline.",
+          "icon": "Warning",
+          "weight": 0
+        },
+        {
+          "id": "regionTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 180,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "width": 140,
+              "minWidth": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p50Delta",
+              "header": "p50 WoW",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "width": 140,
+              "minWidth": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99Delta",
+              "header": "p99 WoW",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99Trend",
+              "header": "p99 trend",
+              "width": 160,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "us-east",
+              "region": "us-east-1",
+              "p50": 41.2,
+              "p50Delta": "-1.8%",
+              "p99": 142,
+              "p99Delta": "+9.4%",
+              "p99Trend": [
+                138,
+                141,
+                145,
+                140,
+                147,
+                150,
+                142
+              ]
+            },
+            {
+              "id": "eu-west",
+              "region": "eu-west-1",
+              "p50": 55.6,
+              "p50Delta": "+6.2%",
+              "p99": 212,
+              "p99Delta": "+28.3%",
+              "p99Trend": [
+                168,
+                175,
+                182,
+                190,
+                198,
+                205,
+                212
+              ]
+            },
+            {
+              "id": "ap-south",
+              "region": "ap-south-1",
+              "p50": 38.9,
+              "p50Delta": "-3.4%",
+              "p99": 118,
+              "p99Delta": "+4.1%",
+              "p99Trend": [
+                112,
+                114,
+                110,
+                116,
+                119,
+                117,
+                118
+              ]
+            }
+          ],
+          "sort": {
+            "key": "p99Delta",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "selected": [],
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "loading": false,
+          "weight": 0
+        },
+        {
+          "id": "notes",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "window",
+              "value": "last 7 days, per region",
+              "mono": false,
+              "group": "Context"
+            },
+            {
+              "key": "endpoint",
+              "value": "GET /api/v1/*",
+              "mono": true,
+              "group": "Context"
+            },
+            {
+              "key": "worst",
+              "value": "eu-west-1",
+              "mono": false,
+              "group": "Takeaway"
+            },
+            {
+              "key": "watch",
+              "value": "eu-west-1 p99 +28.3% WoW",
+              "mono": false,
+              "group": "Takeaway"
+            }
+          ],
+          "collapsibleGroups": true,
+          "weight": 0
+        }
+      ]
+    }
+  }
+]

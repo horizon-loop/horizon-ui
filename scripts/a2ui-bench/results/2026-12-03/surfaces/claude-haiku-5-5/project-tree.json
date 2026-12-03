@@ -1,0 +1,187 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payments_tree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "heading",
+            "legend",
+            "tree"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "payments-service",
+          "variant": "body"
+        },
+        {
+          "id": "legend",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "legendModified",
+            "legendAdded"
+          ]
+        },
+        {
+          "id": "legendModified",
+          "component": "Badge",
+          "label": "Modified by you",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "Edit"
+        },
+        {
+          "id": "legendAdded",
+          "component": "Badge",
+          "label": "Added by you",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "expanded": [
+            "src",
+            "src_api",
+            "src_services",
+            "test"
+          ],
+          "selected": "src_services_charge",
+          "nodes": [
+            {
+              "id": "src",
+              "label": "src",
+              "kind": "folder-open",
+              "children": [
+                {
+                  "id": "src_api",
+                  "label": "api",
+                  "kind": "folder-open",
+                  "children": [
+                    {
+                      "id": "src_api_routes",
+                      "label": "routes.ts",
+                      "kind": "ts",
+                      "status": "modified",
+                      "meta": "+42 −7"
+                    },
+                    {
+                      "id": "src_api_webhooks",
+                      "label": "webhooks.ts",
+                      "kind": "ts",
+                      "status": "none"
+                    }
+                  ]
+                },
+                {
+                  "id": "src_services",
+                  "label": "services",
+                  "kind": "folder-open",
+                  "children": [
+                    {
+                      "id": "src_services_charge",
+                      "label": "charge.ts",
+                      "kind": "ts",
+                      "status": "modified",
+                      "meta": "+118 −23"
+                    },
+                    {
+                      "id": "src_services_refund",
+                      "label": "refund.ts",
+                      "kind": "ts",
+                      "status": "none"
+                    },
+                    {
+                      "id": "src_services_retry",
+                      "label": "retry.ts",
+                      "kind": "ts",
+                      "status": "added",
+                      "meta": "+64"
+                    }
+                  ]
+                },
+                {
+                  "id": "src_db",
+                  "label": "db",
+                  "kind": "folder",
+                  "children": [
+                    {
+                      "id": "src_db_schema",
+                      "label": "schema.sql",
+                      "kind": "sql",
+                      "status": "none"
+                    },
+                    {
+                      "id": "src_db_migrations",
+                      "label": "migrations",
+                      "kind": "folder",
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "id": "src_index",
+                  "label": "index.ts",
+                  "kind": "ts",
+                  "status": "none"
+                }
+              ]
+            },
+            {
+              "id": "test",
+              "label": "test",
+              "kind": "test-folder",
+              "children": [
+                {
+                  "id": "test_charge",
+                  "label": "charge.test.ts",
+                  "kind": "ts",
+                  "status": "modified",
+                  "meta": "+37 −2"
+                },
+                {
+                  "id": "test_retry",
+                  "label": "retry.test.ts",
+                  "kind": "ts",
+                  "status": "added",
+                  "meta": "+51"
+                }
+              ]
+            },
+            {
+              "id": "package_json",
+              "label": "package.json",
+              "kind": "json",
+              "status": "modified",
+              "meta": "+2 −1"
+            },
+            {
+              "id": "readme",
+              "label": "README.md",
+              "kind": "md",
+              "status": "none"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "payments_tree",
+      "path": "/",
+      "value": {}
+    }
+  }
+]

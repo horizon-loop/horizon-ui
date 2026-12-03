@@ -1,0 +1,619 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep-bump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "deps": [
+          {
+            "id": "react",
+            "name": "react",
+            "old": "18.2.0",
+            "next": "18.3.0"
+          },
+          {
+            "id": "react-dom",
+            "name": "react-dom",
+            "old": "18.2.0",
+            "next": "18.3.0"
+          },
+          {
+            "id": "styled-components",
+            "name": "styled-components",
+            "old": "5.3.11",
+            "next": "5.3.12"
+          },
+          {
+            "id": "@tanstack-react-query",
+            "name": "@tanstack/react-query",
+            "old": "5.51.1",
+            "next": "5.52.0"
+          },
+          {
+            "id": "date-fns",
+            "name": "date-fns",
+            "old": "3.6.0",
+            "next": "3.6.1"
+          },
+          {
+            "id": "zod",
+            "name": "zod",
+            "old": "3.23.8",
+            "next": "3.23.9"
+          },
+          {
+            "id": "react-hook-form",
+            "name": "react-hook-form",
+            "old": "7.52.1",
+            "next": "7.53.0"
+          },
+          {
+            "id": "axios",
+            "name": "axios",
+            "old": "1.7.2",
+            "next": "1.7.3"
+          },
+          {
+            "id": "immer",
+            "name": "immer",
+            "old": "9.0.21",
+            "next": "9.0.22"
+          },
+          {
+            "id": "dayjs",
+            "name": "dayjs",
+            "old": "1.11.10",
+            "next": "1.11.11"
+          }
+        ],
+        "stats": {
+          "total": 214,
+          "passed": 208,
+          "failed": 3,
+          "skipped": 3
+        },
+        "testResult": {
+          "tool": "pnpm test",
+          "command": "pnpm --filter web test",
+          "title": "Ran 214 tests across 42 files",
+          "status": "error",
+          "durationMs": 41823,
+          "error": "3 tests failed",
+          "resultKind": "text",
+          "result": "PASS  src/components/Button.test.tsx        18/18\nPASS  src/components/Modal.test.tsx          14/14\nPASS  src/pages/Dashboard.test.tsx           12/12\nFAIL  src/components/DatePicker.test.tsx     10/12  (2 failed)\n  ✕ renders today button with localized label\n      expected \"Today\" to be \"Hoy\"\n  ✕ applies week starts on Monday setting\n      expected first column to be \"Mon\" but was \"Sun\"\nFAIL  src/lib/api.test.ts                      9/10  (1 failed)\n  ✕ sends custom Accept header on query client\n      expected headers to contain \"application/json; version=2\"\nPASS  src/hooks/useAuth.test.ts                16/16\nPASS  src/components/DataTable.test.tsx        22/22\nPASS  src/store/cart.test.ts                   18/18\n\nTests:       3 failed, 208 passed, 3 skipped, 214 total\nSnapshots:   37 passed\nTime:        41.82 s"
+        },
+        "findings": [
+          {
+            "id": "f1",
+            "severity": "major",
+            "title": "DatePicker: \"Today\" button no longer localized",
+            "file": "src/components/DatePicker.test.tsx",
+            "line": 64,
+            "endLine": 71,
+            "category": "regression",
+            "code": "expect(screen.getByRole('button', { name: 'Hoy' })).toBeDefined()",
+            "codeStart": 64,
+            "reasoning": "date-fns 3.6.1 moves format parsing out of the default bundle and no longer registers locale formatters lazily. The DatePicker now imports format() without a locale, so the Today button falls back to the default English format. The component renders, but with the wrong string.",
+            "fix": [
+              "import { format } from 'date-fns'\nimport { es } from 'date-fns/locale'\n\n// pass the active locale explicitly:\nreturn format(today, 'EEEE, d MMMM', { locale: activeLocale })"
+            ],
+            "fixStart": 12,
+            "status": "open"
+          },
+          {
+            "id": "f2",
+            "severity": "major",
+            "title": "DatePicker: week no longer starts on Monday in es locale",
+            "file": "src/components/DatePicker.test.tsx",
+            "line": 92,
+            "endLine": 98,
+            "category": "regression",
+            "code": "expect(getByRole('gridcell', { name: 'Mon' })).toBeInTheDocument()",
+            "codeStart": 92,
+            "reasoning": "The same missing-locale change means weekStartsOn defaults to Sunday everywhere. Any market running a Monday-start calendar (EU, most of the world) will ship a wrong grid until a locale with a weekStartsOn option is threaded through.",
+            "fix": [
+              "const cal = buildCalendar({ ...props, weekStartsOn: localeOptions?.weekStartsOn ?? 1 })"
+            ],
+            "fixStart": 40,
+            "status": "open"
+          },
+          {
+            "id": "f3",
+            "severity": "nit",
+            "title": "Query client: Accept header version no longer sent",
+            "file": "src/lib/api.test.ts",
+            "line": 31,
+            "endLine": 38,
+            "category": "test",
+            "code": "expect(config.headers.Accept).toContain('version=2')",
+            "codeStart": 31,
+            "reasoning": "axios 1.7.3 normalizes header merging: string headers are no longer auto-split on commas when combined with the query-client defaults, so the versioned Accept we set in the client mutator gets dropped. Behavior is fine for plain JSON calls; only the versioned negotiation is affected. Pin back to 1.7.2 or set the header with the axios merge utility.",
+            "fix": [
+              "import { mergeHeaders } from 'axios'\nconfig.headers = mergeHeaders(config.headers, { Accept: 'application/json; version=2' })"
+            ],
+            "fixStart": 22,
+            "status": "open"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headline",
+            "banner",
+            "bumpedCard",
+            "testCard",
+            "findingsCard",
+            "footerRow"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 6
+        },
+        {
+          "id": "headline",
+          "component": "Text",
+          "text": "Bumped 10 minor deps in web/ — tests: 208 passed, 3 failed",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "2 real regressions, 1 test-only break",
+          "text": "date-fns 3.6.1 and axios 1.7.3 changed behavior in ways that affect runtime. The rest is a localized locale import; fixes below.",
+          "action": "dismissBtn",
+          "onDismiss": {
+            "event": {
+              "name": "dismiss-banner",
+              "userMessage": "Banner dismissed by user.",
+              "context": {
+                "source": "dep-bump"
+              }
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "dismissBtn",
+          "component": "IconButton",
+          "icon": "close",
+          "label": "Dismiss",
+          "onClick": {
+            "event": {
+              "name": "dismiss-banner",
+              "userMessage": "Banner dismissed by user.",
+              "context": {
+                "source": "dep-bump"
+              }
+            }
+          },
+          "variant": "ghost",
+          "size": "sm",
+          "selected": false,
+          "tooltip": true,
+          "loading": false,
+          "disabled": false,
+          "weight": 1
+        },
+        {
+          "id": "bumpedCard",
+          "component": "Card",
+          "child": "depsGrid",
+          "weight": 1,
+          "title": "Minor bumps applied",
+          "description": "package.json updated, lockfile regenerated with pnpm install --no-frozen-lockfile",
+          "actions": "depsHeader",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "depsHeader",
+          "component": "Badge",
+          "label": "10 packages",
+          "tone": "success",
+          "variant": "soft",
+          "size": "md",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "depsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "package",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "old",
+              "header": "was",
+              "width": 120,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "next",
+              "header": "now",
+              "width": 120,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "react",
+              "name": "react",
+              "old": "18.2.0",
+              "next": "18.3.0"
+            },
+            {
+              "id": "react-dom",
+              "name": "react-dom",
+              "old": "18.2.0",
+              "next": "18.3.0"
+            },
+            {
+              "id": "styled-components",
+              "name": "styled-components",
+              "old": "5.3.11",
+              "next": "5.3.12"
+            },
+            {
+              "id": "@tanstack-react-query",
+              "name": "@tanstack/react-query",
+              "old": "5.51.1",
+              "next": "5.52.0"
+            },
+            {
+              "id": "date-fns",
+              "name": "date-fns",
+              "old": "3.6.0",
+              "next": "3.6.1"
+            },
+            {
+              "id": "zod",
+              "name": "zod",
+              "old": "3.23.8",
+              "next": "3.23.9"
+            },
+            {
+              "id": "react-hook-form",
+              "name": "react-hook-form",
+              "old": "7.52.1",
+              "next": "7.53.0"
+            },
+            {
+              "id": "axios",
+              "name": "axios",
+              "old": "1.7.2",
+              "next": "1.7.3"
+            },
+            {
+              "id": "immer",
+              "name": "immer",
+              "old": "9.0.21",
+              "next": "9.0.22"
+            },
+            {
+              "id": "dayjs",
+              "name": "dayjs",
+              "old": "1.11.10",
+              "next": "1.11.11"
+            }
+          ],
+          "sort": {
+            "key": "name",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "selected": [],
+          "resizableColumns": false,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 320,
+          "loading": false,
+          "weight": 1
+        },
+        {
+          "id": "testCard",
+          "component": "Card",
+          "child": "testInner",
+          "weight": 1,
+          "title": "Test run",
+          "description": "pnpm --filter web test",
+          "actions": "testBadge",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "testInner",
+          "component": "Column",
+          "children": [
+            "statRow",
+            "testRun",
+            "codeBlock"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "testBadge",
+          "component": "Badge",
+          "label": "3 failed",
+          "tone": "danger",
+          "variant": "solid",
+          "size": "md",
+          "icon": "error",
+          "weight": 1
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statPassed",
+            "statFailed",
+            "statSkipped"
+          ],
+          "justify": "start",
+          "align": "center",
+          "weight": 1,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Total",
+          "value": "214",
+          "tone": "neutral",
+          "icon": "moreHoriz",
+          "weight": 1
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "208",
+          "tone": "success",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "3",
+          "tone": "danger",
+          "icon": "error",
+          "weight": 1
+        },
+        {
+          "id": "statSkipped",
+          "component": "Stat",
+          "label": "Skipped",
+          "value": "3",
+          "tone": "neutral",
+          "icon": "skipNext",
+          "weight": 1
+        },
+        {
+          "id": "testRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "t1",
+            "tool": "pnpm test",
+            "title": "Ran 214 tests across 42 files",
+            "args": {
+              "filter": "web",
+              "runInBand": true
+            },
+            "result": "3 tests failed, 208 passed, 3 skipped",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 41823,
+            "error": "3 tests failed"
+          },
+          "weight": 1
+        },
+        {
+          "id": "codeBlock",
+          "component": "CodeBlock",
+          "code": "PASS  src/components/Button.test.tsx        18/18\nPASS  src/components/Modal.test.tsx          14/14\nPASS  src/pages/Dashboard.test.tsx           12/12\nFAIL  src/components/DatePicker.test.tsx     10/12\n  ✗ renders today button with localized label\n      expected \"Today\" to be \"Hoy\"\n  ✗ applies week starts on Monday setting\n      expected first column to be \"Mon\" but was \"Sun\"\nFAIL  src/lib/api.test.ts                    9/10\n  ✗ sends custom Accept header on query client\n      expected headers to contain \"application/json; version=2\"\n\nTests:       3 failed, 208 passed, 3 skipped, 214 total\nTime:        41.82 s",
+          "language": "bash",
+          "filename": "jest.log",
+          "variant": "code",
+          "showLineNumbers": false,
+          "wrap": true,
+          "maxHeight": 240,
+          "label": "jest output",
+          "applied": false,
+          "weight": 1
+        },
+        {
+          "id": "findingsCard",
+          "component": "Card",
+          "child": "findingList",
+          "weight": 1,
+          "title": "What broke",
+          "description": "Grouped by cause, with a suggested fix on each",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "findingList",
+          "component": "ReviewFinding",
+          "findings": [
+            {
+              "id": "f1",
+              "severity": "major",
+              "title": "DatePicker: \"Today\" button no longer localized",
+              "file": "src/components/DatePicker.tsx",
+              "line": 12,
+              "endLine": 18,
+              "reviewer": "bot",
+              "category": "regression",
+              "code": "import { format } from 'date-fns'\nreturn <button>{format(today, 'EEEE, d MMMM')}</button>",
+              "codeStart": 12,
+              "reasoning": "date-fns 3.6.1 moves locale formatters out of the default import path. format() without a locale now always resolves to the default English locale, so the \"Hoy\" label in the Spanish UI falls back to \"Today\".",
+              "fix": [
+                "import { format } from 'date-fns'",
+                "import { es } from 'date-fns/locale'",
+                "",
+                "return <button>{format(today, 'EEEE, d MMMM', { locale: activeLocale })}</button>"
+              ],
+              "fixStart": 1,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f2",
+              "severity": "major",
+              "title": "DatePicker: week no longer starts on Monday in es locale",
+              "file": "src/components/DatePicker.tsx",
+              "line": 40,
+              "endLine": 46,
+              "reviewer": "bot",
+              "category": "regression",
+              "code": "const grid = buildCalendar({ ...props, weekStartsOn: 0 })",
+              "codeStart": 40,
+              "reasoning": "The locale fix above will also change the week start. The current hard-coded 0 (Sunday) was silently correct for the en-US default but wrong for es / most EU locales, which date-fns 3.6.1 now reads from the locale. Either make it explicit or read it from the locale object.",
+              "fix": [
+                "const cal = buildCalendar({ ...props, weekStartsOn: localeOptions?.weekStartsOn ?? 1 })"
+              ],
+              "fixStart": 40,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f3",
+              "severity": "nit",
+              "title": "Query client: Accept header version no longer sent",
+              "file": "src/lib/api.test.ts",
+              "line": 22,
+              "endLine": 28,
+              "reviewer": "bot",
+              "category": "test",
+              "code": "expect(config.headers['Accept']).toContain('version=2')",
+              "codeStart": 22,
+              "reasoning": "axios 1.7.3 normalizes header merging; when a custom Accept is set in the query-client mutator it now overwrites the default 'application/json' entirely instead of appending the version hint. Runtime behavior is unchanged for JSON requests; the assertion is too strict.",
+              "fix": [
+                "import { mergeHeaders } from 'axios'",
+                "headers: mergeHeaders(defaults, { Accept: 'application/json; version=2' })"
+              ],
+              "fixStart": 22,
+              "status": "open",
+              "replies": []
+            }
+          ],
+          "active": "f1",
+          "applyHint": "Apply fix stages a patch for the selected file.",
+          "disabled": false,
+          "onApplyFix": {
+            "event": {
+              "name": "apply-fix",
+              "userMessage": "User applied a suggested fix.",
+              "context": {
+                "findingId": "${/findings/active}"
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "finding-reply",
+              "userMessage": "User replied on a finding.",
+              "context": {
+                "findingId": "${/findings/active}"
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "finding-dismiss",
+              "userMessage": "User dismissed a finding.",
+              "context": {
+                "findingId": "${/findings/active}"
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "finding-reopen",
+              "userMessage": "User reopened a finding.",
+              "context": {
+                "findingId": "${/findings/active}"
+              }
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "summary",
+            "approveBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 1,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "summary",
+          "component": "Text",
+          "text": "Suggested: apply both DatePicker fixes, loosen the axios assertion, re-run tests.",
+          "variant": "caption",
+          "weight": 3
+        },
+        {
+          "id": "approveBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "apply-and-retest",
+              "userMessage": "Apply fixes and re-run tests",
+              "context": {
+                "filter": "web"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Apply fixes & re-run",
+          "size": "md",
+          "loading": false,
+          "leading": "play",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        }
+      ]
+    }
+  }
+]

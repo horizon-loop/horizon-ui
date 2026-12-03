@@ -1,0 +1,122 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "subagents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "agents": [
+          {
+            "id": "a1",
+            "name": "docs-structure",
+            "state": "acting",
+            "detail": "Writing 14 TOC entries and migrating 32 slugs",
+            "elapsedMs": 48120
+          },
+          {
+            "id": "a2",
+            "name": "docs-voice",
+            "state": "thinking",
+            "detail": "Revising Quickstart chapter 2 (setup) to active voice",
+            "elapsedMs": 22410
+          },
+          {
+            "id": "a3",
+            "name": "docs-links",
+            "state": "acting",
+            "detail": "Resolving 214 broken relative links across 61 files",
+            "elapsedMs": 61033
+          },
+          {
+            "id": "a4",
+            "name": "docs-screens",
+            "state": "waiting",
+            "detail": "Waiting on new CLI screenshot exports",
+            "elapsedMs": 12005
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "agentList"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "agentList",
+          "component": "List",
+          "children": {
+            "componentId": "agentRow",
+            "path": "/agents"
+          },
+          "direction": "vertical",
+          "align": "start",
+          "weight": 1
+        },
+        {
+          "id": "agentRow",
+          "component": "Card",
+          "child": "agentContent",
+          "weight": 1,
+          "title": {
+            "@call": "formatString",
+            "args": {
+              "value": "${name}"
+            }
+          },
+          "description": {
+            "@call": "formatString",
+            "args": {
+              "value": "${detail}"
+            }
+          },
+          "actions": "agentStatus",
+          "footer": "elapsed",
+          "padding": "md",
+          "elevation": 0,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "agentContent",
+          "component": "Column",
+          "children": [],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 0
+        },
+        {
+          "id": "agentStatus",
+          "component": "StatusPill",
+          "status": {
+            "@path": "state"
+          },
+          "detail": {
+            "@path": "detail"
+          },
+          "weight": 1
+        },
+        {
+          "id": "elapsed",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "${elapsedMs}ms elapsed"
+            }
+          },
+          "variant": "caption",
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

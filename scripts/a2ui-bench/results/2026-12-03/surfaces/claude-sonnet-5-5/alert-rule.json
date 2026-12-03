@@ -1,0 +1,176 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "alert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "name": "High error rate",
+        "threshold": 5,
+        "minutes": 5,
+        "channel": "pagerduty"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "alert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Error rate alert",
+          "description": "Page me when the error rate stays above the threshold for the chosen duration.",
+          "child": "form",
+          "footer": "actions"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "fName",
+            "fThreshold",
+            "fMinutes",
+            "fChannel",
+            "summary"
+          ]
+        },
+        {
+          "id": "fName",
+          "component": "FormField",
+          "label": "Alert name",
+          "child": "name"
+        },
+        {
+          "id": "name",
+          "component": "TextField",
+          "value": {
+            "@path": "/name"
+          }
+        },
+        {
+          "id": "fThreshold",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "hint": "Alert fires when errors exceed this share of requests.",
+          "child": "threshold"
+        },
+        {
+          "id": "threshold",
+          "component": "NumberField",
+          "value": {
+            "@path": "/threshold"
+          },
+          "min": 0.1,
+          "max": 100,
+          "step": 0.5,
+          "unit": "%"
+        },
+        {
+          "id": "fMinutes",
+          "component": "FormField",
+          "label": "Sustained for",
+          "hint": "The rate must stay above the threshold this long.",
+          "child": "minutes"
+        },
+        {
+          "id": "minutes",
+          "component": "NumberField",
+          "value": {
+            "@path": "/minutes"
+          },
+          "min": 1,
+          "max": 120,
+          "step": 1,
+          "unit": "min"
+        },
+        {
+          "id": "fChannel",
+          "component": "FormField",
+          "label": "Page via",
+          "child": "channel"
+        },
+        {
+          "id": "channel",
+          "component": "Select",
+          "value": {
+            "@path": "/channel"
+          },
+          "options": [
+            {
+              "value": "pagerduty",
+              "label": "PagerDuty"
+            },
+            {
+              "value": "opsgenie",
+              "label": "Opsgenie"
+            },
+            {
+              "value": "sms",
+              "label": "SMS"
+            },
+            {
+              "value": "slack",
+              "label": "Slack #oncall"
+            }
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "info",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page when error rate is above ${/threshold}% for ${/minutes} minutes."
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "children": [
+            "create"
+          ]
+        },
+        {
+          "id": "create",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Create alert",
+          "leading": "Bell",
+          "action": {
+            "event": {
+              "name": "create_alert",
+              "context": {
+                "name": {
+                  "@path": "/name"
+                },
+                "threshold": {
+                  "@path": "/threshold"
+                },
+                "minutes": {
+                  "@path": "/minutes"
+                },
+                "channel": {
+                  "@path": "/channel"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

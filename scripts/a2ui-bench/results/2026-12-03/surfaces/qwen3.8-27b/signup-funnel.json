@@ -1,0 +1,895 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signupFunnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "week": {
+          "start": "2024-01-08",
+          "end": "2024-01-14"
+        },
+        "totals": {
+          "visitors": 48200,
+          "signedUp": 6112,
+          "overallRate": 12.68
+        },
+        "steps": [
+          {
+            "id": "s1",
+            "label": "Landing visit",
+            "count": 48200,
+            "pct": 100,
+            "dropFromPrev": 0,
+            "dropPct": 0
+          },
+          {
+            "id": "s2",
+            "label": "Clicked “Sign up”",
+            "count": 31560,
+            "pct": 65.48,
+            "dropFromPrev": 16640,
+            "dropPct": 34.52
+          },
+          {
+            "id": "s3",
+            "label": "Started account",
+            "count": 12940,
+            "pct": 26.85,
+            "dropFromPrev": 18620,
+            "dropPct": 58.99
+          },
+          {
+            "id": "s4",
+            "label": "Email verified",
+            "count": 8110,
+            "pct": 16.82,
+            "dropFromPrev": 4830,
+            "dropPct": 37.33
+          },
+          {
+            "id": "s5",
+            "label": "Completed onboarding",
+            "count": 6112,
+            "pct": 12.68,
+            "dropFromPrev": 1998,
+            "dropPct": 24.64
+          }
+        ],
+        "dropoffs": [
+          {
+            "step": "Started account",
+            "loss": 18620,
+            "share": 34.2,
+            "hypothesis": "Password + full-name form feels heavy for first-timers."
+          },
+          {
+            "step": "Clicked “Sign up”",
+            "loss": 16640,
+            "share": 30.7,
+            "hypothesis": "Pricing table pushes visitors off before they commit."
+          },
+          {
+            "step": "Email verified",
+            "loss": 4830,
+            "share": 8.9,
+            "hypothesis": "Verification email lands in spam or is ignored for 2+ days."
+          },
+          {
+            "step": "Completed onboarding",
+            "loss": 1998,
+            "share": 3.7,
+            "hypothesis": "The workspace-setup wizard has no progress cue."
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "funnelCard",
+            "dropCard",
+            "insightsCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "weekTitle",
+            "weekRangeBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "weekTitle",
+          "component": "Text",
+          "text": "Signup funnel",
+          "variant": "body"
+        },
+        {
+          "id": "weekRangeBadge",
+          "component": "Badge",
+          "label": "Jan 8 – 14 · last 7 days",
+          "tone": "info",
+          "variant": "soft",
+          "size": "md",
+          "icon": "CalendarToday"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "visitorsStat",
+            "signedUpStat",
+            "overallRateStat",
+            "biggestDropStat"
+          ],
+          "justify": "spaceBetween",
+          "align": "stretch",
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "visitorsStat",
+          "component": "Stat",
+          "label": "Landing visits",
+          "value": "48,200",
+          "delta": 8.4,
+          "unit": "",
+          "spark": [
+            40,
+            42,
+            41,
+            44,
+            47,
+            45,
+            48
+          ],
+          "tone": "neutral",
+          "icon": "Visibility"
+        },
+        {
+          "id": "signedUpStat",
+          "component": "Stat",
+          "label": "Signed up",
+          "value": "6,112",
+          "delta": 3.1,
+          "unit": "",
+          "spark": [
+            5,
+            5,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "tone": "success",
+          "icon": "AccountCircle"
+        },
+        {
+          "id": "overallRateStat",
+          "component": "Stat",
+          "label": "Visit → account",
+          "value": "12.68%",
+          "delta": -1.2,
+          "unit": "",
+          "spark": [
+            14.1,
+            13.9,
+            13.7,
+            13.5,
+            13.2,
+            12.9,
+            12.68
+          ],
+          "tone": "warning",
+          "icon": "Info"
+        },
+        {
+          "id": "biggestDropStat",
+          "component": "Stat",
+          "label": "Biggest drop-off",
+          "value": "Started account",
+          "delta": -58.99,
+          "unit": "",
+          "spark": [
+            40,
+            42,
+            45,
+            50,
+            54,
+            57,
+            59
+          ],
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "child": "funnelCol",
+          "title": "Where people are",
+          "description": "Share of the 48,200 weekly visitors still in the funnel",
+          "padding": "md",
+          "elevation": 2,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "funnelCol",
+          "component": "Column",
+          "children": [
+            "step_s1",
+            "drop_s2",
+            "step_s2",
+            "drop_s3",
+            "step_s3",
+            "drop_s4",
+            "step_s4",
+            "drop_s5",
+            "step_s5",
+            "funnelFootnote"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 2
+        },
+        {
+          "id": "step_s1",
+          "component": "Row",
+          "children": [
+            "step1name",
+            "step1bar",
+            "step1pct"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "step1name",
+          "component": "Text",
+          "text": "Landing visit",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "step1bar",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "indeterminate": false,
+          "tone": "ai",
+          "size": "md",
+          "label": "Landing visit share",
+          "showValue": false,
+          "weight": 2
+        },
+        {
+          "id": "step1pct",
+          "component": "Text",
+          "text": "100% · 48,200",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "drop_s2",
+          "component": "Row",
+          "children": [
+            "drop2icon",
+            "drop2text"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "drop2icon",
+          "component": "Icon",
+          "name": "delete"
+        },
+        {
+          "id": "drop2text",
+          "component": "Text",
+          "text": "−34.5%  ·  16,640 bounced off the landing page",
+          "variant": "caption"
+        },
+        {
+          "id": "step_s2",
+          "component": "Row",
+          "children": [
+            "step2name",
+            "step2bar",
+            "step2pct"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "step2name",
+          "component": "Text",
+          "text": "Clicked “Sign up”",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "step2bar",
+          "component": "ProgressBar",
+          "value": 65.48,
+          "max": 100,
+          "indeterminate": false,
+          "tone": "ai",
+          "size": "md",
+          "label": "Clicked Sign up share",
+          "showValue": false,
+          "weight": 2
+        },
+        {
+          "id": "step2pct",
+          "component": "Text",
+          "text": "65.5% · 31,560",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "drop_s3",
+          "component": "Row",
+          "children": [
+            "drop3icon",
+            "drop3text"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "drop3icon",
+          "component": "Icon",
+          "name": "delete"
+        },
+        {
+          "id": "drop3text",
+          "component": "Text",
+          "text": "−59.0%  ·  18,620 abandoned the account form",
+          "variant": "caption"
+        },
+        {
+          "id": "step_s3",
+          "component": "Row",
+          "children": [
+            "step3name",
+            "step3bar",
+            "step3pct"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "step3name",
+          "component": "Text",
+          "text": "Started account",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "step3bar",
+          "component": "ProgressBar",
+          "value": 26.85,
+          "max": 100,
+          "indeterminate": false,
+          "tone": "warning",
+          "size": "md",
+          "label": "Started account share",
+          "showValue": false,
+          "weight": 2
+        },
+        {
+          "id": "step3pct",
+          "component": "Text",
+          "text": "26.8% · 12,940",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "drop_s4",
+          "component": "Row",
+          "children": [
+            "drop4icon",
+            "drop4text"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "drop4icon",
+          "component": "Icon",
+          "name": "delete"
+        },
+        {
+          "id": "drop4text",
+          "component": "Text",
+          "text": "−37.3%  ·  4,830 never verified their email",
+          "variant": "caption"
+        },
+        {
+          "id": "step_s4",
+          "component": "Row",
+          "children": [
+            "step4name",
+            "step4bar",
+            "step4pct"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "step4name",
+          "component": "Text",
+          "text": "Email verified",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "step4bar",
+          "component": "ProgressBar",
+          "value": 16.82,
+          "max": 100,
+          "indeterminate": false,
+          "tone": "warning",
+          "size": "md",
+          "label": "Email verified share",
+          "showValue": false,
+          "weight": 2
+        },
+        {
+          "id": "step4pct",
+          "component": "Text",
+          "text": "16.8% · 8,110",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "drop_s5",
+          "component": "Row",
+          "children": [
+            "drop5icon",
+            "drop5text"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "drop5icon",
+          "component": "Icon",
+          "name": "delete"
+        },
+        {
+          "id": "drop5text",
+          "component": "Text",
+          "text": "−24.6%  ·  1,998 quit onboarding",
+          "variant": "caption"
+        },
+        {
+          "id": "step_s5",
+          "component": "Row",
+          "children": [
+            "step5name",
+            "step5bar",
+            "step5pct"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "step5name",
+          "component": "Text",
+          "text": "Completed onboarding",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "step5bar",
+          "component": "ProgressBar",
+          "value": 12.68,
+          "max": 100,
+          "indeterminate": false,
+          "tone": "success",
+          "size": "md",
+          "label": "Completed onboarding share",
+          "showValue": false,
+          "weight": 2
+        },
+        {
+          "id": "step5pct",
+          "component": "Text",
+          "text": "12.7% · 6,112",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "funnelFootnote",
+          "component": "Text",
+          "text": "Bars show share of the weekly top-of-funnel. The biggest single loss is the account form (−59%).",
+          "variant": "caption"
+        },
+        {
+          "id": "dropCard",
+          "component": "Card",
+          "child": "dropCol",
+          "title": "Where they drop off",
+          "description": "Losses ranked by share of the 54,458 people lost this week",
+          "padding": "md",
+          "elevation": 2,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "dropCol",
+          "component": "Column",
+          "children": [
+            "dropHeader",
+            "dropRow1",
+            "dropRow2",
+            "dropRow3",
+            "dropRow4"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 3
+        },
+        {
+          "id": "dropHeader",
+          "component": "Row",
+          "children": [
+            "colStep",
+            "colLoss",
+            "colShare",
+            "colHypothesis"
+          ],
+          "justify": "spaceBetween",
+          "align": "start",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "colStep",
+          "component": "Text",
+          "text": "Step",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "colLoss",
+          "component": "Text",
+          "text": "Lost",
+          "variant": "caption"
+        },
+        {
+          "id": "colShare",
+          "component": "Text",
+          "text": "Share of loss",
+          "variant": "caption"
+        },
+        {
+          "id": "colHypothesis",
+          "component": "Text",
+          "text": "Likely why",
+          "variant": "caption",
+          "weight": 2
+        },
+        {
+          "id": "dropRow1",
+          "component": "Row",
+          "children": [
+            "d1step",
+            "d1loss",
+            "d1shareBar",
+            "d1hypo"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "d1step",
+          "component": "Text",
+          "text": "Started account",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "d1loss",
+          "component": "Text",
+          "text": "−18,620",
+          "variant": "caption"
+        },
+        {
+          "id": "d1shareBar",
+          "component": "ProgressBar",
+          "value": 34.2,
+          "max": 40,
+          "indeterminate": false,
+          "tone": "danger",
+          "size": "xs",
+          "label": "Share of weekly loss",
+          "showValue": true,
+          "weight": 1
+        },
+        {
+          "id": "d1hypo",
+          "component": "Text",
+          "text": "Password + full-name form feels heavy for first-timers",
+          "variant": "caption",
+          "weight": 2
+        },
+        {
+          "id": "dropRow2",
+          "component": "Row",
+          "children": [
+            "d2step",
+            "d2loss",
+            "d2shareBar",
+            "d2hypo"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "d2step",
+          "component": "Text",
+          "text": "Clicked “Sign up”",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "d2loss",
+          "component": "Text",
+          "text": "−16,640",
+          "variant": "caption"
+        },
+        {
+          "id": "d2shareBar",
+          "component": "ProgressBar",
+          "value": 30.7,
+          "max": 40,
+          "indeterminate": false,
+          "tone": "danger",
+          "size": "xs",
+          "label": "Share of weekly loss",
+          "showValue": true,
+          "weight": 1
+        },
+        {
+          "id": "d2hypo",
+          "component": "Text",
+          "text": "Pricing table pushes visitors off before they commit",
+          "variant": "caption",
+          "weight": 2
+        },
+        {
+          "id": "dropRow3",
+          "component": "Row",
+          "children": [
+            "d3step",
+            "d3loss",
+            "d3shareBar",
+            "d3hypo"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "d3step",
+          "component": "Text",
+          "text": "Email verified",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "d3loss",
+          "component": "Text",
+          "text": "−4,830",
+          "variant": "caption"
+        },
+        {
+          "id": "d3shareBar",
+          "component": "ProgressBar",
+          "value": 8.9,
+          "max": 40,
+          "indeterminate": false,
+          "tone": "warning",
+          "size": "xs",
+          "label": "Share of weekly loss",
+          "showValue": true,
+          "weight": 1
+        },
+        {
+          "id": "d3hypo",
+          "component": "Text",
+          "text": "Verification email lands in spam or is ignored for 2+ days",
+          "variant": "caption",
+          "weight": 2
+        },
+        {
+          "id": "dropRow4",
+          "component": "Row",
+          "children": [
+            "d4step",
+            "d4loss",
+            "d4shareBar",
+            "d4hypo"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "d4step",
+          "component": "Text",
+          "text": "Completed onboarding",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "d4loss",
+          "component": "Text",
+          "text": "−1,998",
+          "variant": "caption"
+        },
+        {
+          "id": "d4shareBar",
+          "component": "ProgressBar",
+          "value": 3.7,
+          "max": 40,
+          "indeterminate": false,
+          "tone": "warning",
+          "size": "xs",
+          "label": "Share of weekly loss",
+          "showValue": true,
+          "weight": 1
+        },
+        {
+          "id": "d4hypo",
+          "component": "Text",
+          "text": "Workspace-setup wizard has no progress cue",
+          "variant": "caption",
+          "weight": 2
+        },
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "child": "insightsCol",
+          "title": "What I’d try first",
+          "description": "Ranked by projected weekly accounts recovered",
+          "padding": "md",
+          "elevation": 2,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "insightsCol",
+          "component": "Column",
+          "children": [
+            "insight1",
+            "insight2",
+            "insight3",
+            "footerRow"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 3
+        },
+        {
+          "id": "insight1",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Let people start with email + magic link",
+          "text": "Cuts the form from 4 fields to 1. Benchmarks suggest recovering 15–20% of the 18,620 form abandoners, i.e. ~2,800–3,700 extra signups/week.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "insight2",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Move the CTA above the pricing table",
+          "text": "34.5% of visitors bounce before clicking Sign up. A sticky primary CTA on the hero typically lifts click-through by 4–7 pts, ≈ 900–1,700 extra clickers/week.",
+          "icon": "Warning"
+        },
+        {
+          "id": "insight3",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Add a 4-step progress bar to onboarding",
+          "text": "24.6% of verified users quit mid-onboarding. Showing progress (Step 2 of 4) usually recovers 8–12% of that cohort, ≈ 160–240 accounts/week.",
+          "icon": "Info"
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "refreshBtn",
+            "exportBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "refreshBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "refresh",
+              "userMessage": "regenerate_funnel",
+              "context": {
+                "range": "last-week"
+              }
+            }
+          },
+          "label": "Refresh",
+          "size": "sm",
+          "loading": false,
+          "leading": "refresh",
+          "fullWidth": false,
+          "disabled": false
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "export",
+              "userMessage": "export_funnel",
+              "context": {
+                "range": "last-week",
+                "format": "csv"
+              }
+            }
+          },
+          "label": "Export CSV",
+          "size": "sm",
+          "loading": false,
+          "leading": "download",
+          "fullWidth": false,
+          "disabled": false
+        }
+      ]
+    }
+  }
+]

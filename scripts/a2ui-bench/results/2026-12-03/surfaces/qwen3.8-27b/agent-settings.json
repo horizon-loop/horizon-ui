@@ -1,0 +1,301 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.4,
+          "canPush": true,
+          "tools": [
+            "runShell",
+            "readFile",
+            "writeFile",
+            "git",
+            "webSearch"
+          ]
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "agentStatus",
+            "settingsCard",
+            "actions"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "idle",
+          "name": "Apollo — deploy assistant",
+          "detail": "Ready for configuration changes",
+          "model": "apollo-deep",
+          "elapsedMs": 0,
+          "compact": true,
+          "weight": 0
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "child": "cardBody",
+          "weight": 1,
+          "title": "Agent settings",
+          "description": "Model, sampling, tool access and git push permission for this agent.",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField",
+            "toolsField",
+            "pushField"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 3
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "child": "modelInput",
+          "hint": "The base model this agent runs on.",
+          "validation": "none",
+          "required": true,
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "modelInput",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep (reasoning, 128k)",
+              "description": "Deep reasoning model, best for multi-step tasks",
+              "disabled": false
+            },
+            {
+              "value": "apollo-fast",
+              "label": "apollo-fast (low latency)",
+              "description": "Quick responses for simple commands",
+              "disabled": false
+            },
+            {
+              "value": "apollo-mini",
+              "label": "apollo-mini (cheap)",
+              "description": "Smallest model, for classification and routing",
+              "disabled": false
+            }
+          ],
+          "value": {
+            "@path": "/settings/model"
+          },
+          "size": "md",
+          "disabled": false,
+          "required": false,
+          "weight": 1
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "child": "tempInput",
+          "hint": "Sampling creativity: 0.0 deterministic, 2.0 wild.",
+          "validation": "none",
+          "required": false,
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "tempInput",
+          "component": "Slider",
+          "label": "temperature",
+          "min": 0,
+          "max": 2,
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "steps": 40,
+          "weight": 1,
+          "showValue": true,
+          "marks": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2
+          ],
+          "tone": "accent",
+          "disabled": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/settings/temperature"
+                  },
+                  "min": 0,
+                  "max": 2
+                }
+              },
+              "message": "Temperature must be between 0 and 2."
+            }
+          ]
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Tools",
+          "child": "toolsInput",
+          "hint": "Tools the agent may invoke. Remove a tool to deny it.",
+          "validation": "none",
+          "required": false,
+          "orientation": "vertical",
+          "weight": 1
+        },
+        {
+          "id": "toolsInput",
+          "component": "ChoicePicker",
+          "label": "Allowed tools",
+          "variant": "multipleSelection",
+          "options": [
+            {
+              "label": "runShell",
+              "value": "runShell"
+            },
+            {
+              "label": "readFile",
+              "value": "readFile"
+            },
+            {
+              "label": "writeFile",
+              "value": "writeFile"
+            },
+            {
+              "label": "git",
+              "value": "git"
+            },
+            {
+              "label": "webSearch",
+              "value": "webSearch"
+            },
+            {
+              "label": "browser",
+              "value": "browser"
+            }
+          ],
+          "value": {
+            "@path": "/settings/tools"
+          },
+          "displayStyle": "chips",
+          "filterable": true,
+          "weight": 1
+        },
+        {
+          "id": "pushField",
+          "component": "FormField",
+          "label": "Git push",
+          "child": "pushToggle",
+          "hint": "Allow the agent to push commits to the remote without asking.",
+          "validation": "none",
+          "required": false,
+          "orientation": "horizontal",
+          "weight": 1
+        },
+        {
+          "id": "pushToggle",
+          "component": "Switch",
+          "checked": {
+            "@path": "/settings/canPush"
+          },
+          "label": "Agent may push to git",
+          "size": "md",
+          "disabled": false,
+          "weight": 1
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "saveBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "weight": 0,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "save_settings",
+              "context": {
+                "model": {
+                  "@path": "/settings/model"
+                },
+                "temperature": {
+                  "@path": "/settings/temperature"
+                },
+                "tools": {
+                  "@path": "/settings/tools"
+                },
+                "canPush": {
+                  "@path": "/settings/canPush"
+                }
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Save settings",
+          "size": "md",
+          "loading": false,
+          "leading": "Check",
+          "fullWidth": false,
+          "disabled": false
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agentSettings",
+      "path": "/",
+      "value": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.4,
+          "canPush": true,
+          "tools": [
+            "runShell",
+            "readFile",
+            "writeFile",
+            "git",
+            "webSearch"
+          ]
+        }
+      }
+    }
+  }
+]

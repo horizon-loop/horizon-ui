@@ -1,0 +1,153 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "top_customers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "heading",
+            "note",
+            "stat",
+            "grid"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue",
+          "variant": "body"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Revenue for this month against last month. Sample figures for the demo, in USD.",
+          "variant": "caption"
+        },
+        {
+          "id": "stat",
+          "component": "Stat",
+          "label": "Top 10 combined revenue",
+          "value": "$1,262,450",
+          "delta": 2.8,
+          "tone": "success",
+          "icon": "payment"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Customer",
+              "sortable": true
+            },
+            {
+              "key": "thisMonth",
+              "header": "This month",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "lastMonth",
+              "header": "Last month",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "change",
+              "header": "Change",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "c1",
+              "name": "Northwind Logistics",
+              "thisMonth": "$184,200",
+              "lastMonth": "$172,470",
+              "change": "+6.8%"
+            },
+            {
+              "id": "c2",
+              "name": "Helix Biotech",
+              "thisMonth": "$162,950",
+              "lastMonth": "$159,600",
+              "change": "+2.1%"
+            },
+            {
+              "id": "c3",
+              "name": "Brightpath Health",
+              "thisMonth": "$148,300",
+              "lastMonth": "$153,520",
+              "change": "-3.4%"
+            },
+            {
+              "id": "c4",
+              "name": "Corvid Retail Group",
+              "thisMonth": "$139,700",
+              "lastMonth": "$125,630",
+              "change": "+11.2%"
+            },
+            {
+              "id": "c5",
+              "name": "Tessellate Labs",
+              "thisMonth": "$126,400",
+              "lastMonth": "$125,270",
+              "change": "+0.9%"
+            },
+            {
+              "id": "c6",
+              "name": "Orbital Freight Co",
+              "thisMonth": "$118,850",
+              "lastMonth": "$130,050",
+              "change": "-8.6%"
+            },
+            {
+              "id": "c7",
+              "name": "Summit Civic Systems",
+              "thisMonth": "$104,600",
+              "lastMonth": "$100,290",
+              "change": "+4.3%"
+            },
+            {
+              "id": "c8",
+              "name": "Lumen Media House",
+              "thisMonth": "$97,250",
+              "lastMonth": "$84,050",
+              "change": "+15.7%"
+            },
+            {
+              "id": "c9",
+              "name": "Redwood Energy",
+              "thisMonth": "$91,800",
+              "lastMonth": "$92,910",
+              "change": "-1.2%"
+            },
+            {
+              "id": "c10",
+              "name": "Kestrel Analytics",
+              "thisMonth": "$88,400",
+              "lastMonth": "$83,790",
+              "change": "+5.5%"
+            }
+          ],
+          "sort": {
+            "key": "thisMonth",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

@@ -48,7 +48,10 @@ export function parseMessages(input: unknown): unknown[] {
   if (Array.isArray(value)) return value;
   if (isObject(value) && Array.isArray(value.messages)) return value.messages;
   if (isObject(value) && "version" in value) return [value];
-  throw new Error("Expected an array of A2UI messages, {\"messages\": [...]}, one message or JSONL");
+  if (isObject(value) && typeof value.messages === "string") throw new Error("\"messages\" is a string of JSON text; send the array itself: {\"messages\": [{...}, ...]}");
+  // Say what arrived: a model that wrapped the messages ({"parameters": {"messages": ...}}) can fix it from this alone.
+  const got = isObject(value) ? `an object with ${Object.keys(value).length ? `the keys ${Object.keys(value).join(", ")}` : "no keys"}` : value === null ? "null" : typeof value;
+  throw new Error(`Expected an array of A2UI messages, {"messages": [...]} with messages at the top level, one message or JSONL; got ${got}`);
 }
 
 type Component = Record<string, unknown> & { id?: unknown; component?: unknown };
@@ -127,8 +130,9 @@ function setPointer(model: Record<string, unknown>, pointer: string | undefined,
 
 const isolated = { ...STRICT_VALIDATION, allowOrphanComponents: true, allowDanglingReferences: true, allowMissingRoot: true };
 
-/** Checks one component's props; with `data`, checks its absolute bindings against the values they point at. */
-function checkComponent(c: Component, surfaceCatalog: string, data?: unknown): ProcessorError | undefined {
+/** Checks one component's props; with `data`, checks its absolute bindings against the values they point at. Returns
+ * the error and the component as checked (bindings replaced), so the error can quote the value that failed. */
+function checkComponent(c: Component, surfaceCatalog: string, data?: unknown): { error: ProcessorError; checked: Component } | undefined {
   let component = c;
   if (data !== undefined) {
     let bound = false;
@@ -148,8 +152,18 @@ function checkComponent(c: Component, surfaceCatalog: string, data?: unknown): P
     ] as ProcessableMessagePayload);
     return undefined;
   } catch (error) {
-    return asProcessorError(error);
+    return { error: asProcessorError(error), checked: component };
   }
+}
+
+/** A message's components: inline in createSurface or in updateComponents, with the key they sit under and the surface. */
+function componentList(m: unknown): { components: unknown[]; key: "createSurface" | "updateComponents"; surface: string } | undefined {
+  if (!isObject(m)) return undefined;
+  for (const key of ["createSurface", "updateComponents"] as const) {
+    const body = m[key];
+    if (isObject(body) && Array.isArray(body.components)) return { components: body.components, key, surface: typeof body.surfaceId === "string" ? body.surfaceId : "" };
+  }
+  return undefined;
 }
 
 /** Validates A2UI messages for the HorizonUI catalog the way the renderer will: `{ ok, errors }`, each error with the
@@ -191,23 +205,23 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
   // "message/component" index → the props reported for it.
   const failed = new Map<string, string[]>();
   messages.forEach((m, i) => {
-    const u = isObject(m) ? m.updateComponents : undefined;
-    if (!isObject(u) || !Array.isArray(u.components)) return;
-    const surface = typeof u.surfaceId === "string" ? u.surfaceId : "";
-    u.components.forEach((c, j) => {
+    const list = componentList(m);
+    if (!list) return;
+    list.components.forEach((c, j) => {
       if (!isObject(c)) return;
       componentCount++;
-      const base = `/${i}/updateComponents/components/${j}`;
-      const own = checkComponent(c, catalogs.get(surface) ?? catalogId);
+      const base = `/${i}/${list.key}/components/${j}`;
+      const own = checkComponent(c, catalogs.get(list.surface) ?? catalogId);
       if (own) {
-        componentErrors(c, base, own).forEach(add);
-        const unknown = (own.details ?? []).flatMap((d) => d.message?.match(/Unrecognized key\(s\) in object: (.*)$/)?.[1].split(",").map((k) => k.trim().replace(/^'|'$/g, "")) ?? []);
-        const invalid = (own.details ?? []).map((d) => d.path?.split("/")[1] ?? "").filter(Boolean);
+        componentErrors(c, base, own.error).forEach(add);
+        const details = own.error.details ?? [];
+        const unknown = details.flatMap((d) => d.message?.match(/Unrecognized key\(s\) in object: (.*)$/)?.[1].split(",").map((k) => k.trim().replace(/^'|'$/g, "")) ?? []);
+        const invalid = details.map((d) => d.path?.split("/")[1] ?? "").filter(Boolean);
         failed.set(`${i}/${j}`, [...unknown, ...invalid]);
         return;
       }
-      const withData = checkComponent(c, catalogs.get(surface) ?? catalogId, models.get(surface) ?? {});
-      if (withData) componentErrors(c, base, withData, "with its bound data: ").forEach(add);
+      const withData = checkComponent(c, catalogs.get(list.surface) ?? catalogId, models.get(list.surface) ?? {});
+      if (withData) componentErrors(withData.checked, base, withData.error, "with its bound data: ").forEach(add);
     });
   });
 
@@ -216,8 +230,7 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
   const patched = structuredClone(messages);
   for (const [key, props] of failed) {
     const [i, j] = key.split("/").map(Number);
-    const m = patched[i];
-    const c = isObject(m) && isObject(m.updateComponents) && Array.isArray(m.updateComponents.components) ? m.updateComponents.components[j] : undefined;
+    const c = componentList(patched[i])?.components[j];
     if (isObject(c)) for (const prop of props) if (prop !== "id" && prop !== "component") delete c[prop];
   }
   const processor = createHorizonProcessor(undefined, { validationConfig: strict ? STRICT_VALIDATION : RELAXED_VALIDATION });
@@ -226,12 +239,12 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
       processor.processMessages([m] as ProcessableMessagePayload);
     } catch (error) {
       const e = asProcessorError(error);
-      const components = isObject(m) && isObject(m.updateComponents) && Array.isArray(m.updateComponents.components) ? m.updateComponents.components : [];
+      const list = componentList(m);
       const index = Number(e.path?.match(/^\/components\/(\d+)/)?.[1] ?? Number.NaN);
-      const target = components[index];
-      if (isObject(target)) {
+      const target = list?.components[index];
+      if (list && isObject(target)) {
         // A component whose props were already reported: what remains is the same problem.
-        if (!failed.has(`${i}/${index}`)) componentErrors(target, `/${i}/updateComponents/components/${index}`, e).forEach(add);
+        if (!failed.has(`${i}/${index}`)) componentErrors(target, `/${i}/${list.key}/components/${index}`, e).forEach(add);
       } else {
         const named = e.message.match(/[Cc]omponent '([^']+)'/)?.[1];
         const kind = isObject(m) ? Object.keys(m).find((k) => k !== "version") : undefined;
@@ -241,6 +254,6 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
       break;
     }
   }
-  if (!componentCount && !errors.length) errors.push({ message: "No updateComponents message: the surface has nothing to show" });
+  if (!componentCount && !errors.length) errors.push({ message: "No components: send them in updateComponents (or inline in createSurface); the surface has nothing to show" });
   return { ok: errors.length === 0, errors, messages };
 }

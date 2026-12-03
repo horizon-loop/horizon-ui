@@ -1,0 +1,599 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci-trend",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "summary": {
+          "delta": 18.4,
+          "current": 9.4,
+          "previous": 7.9
+        },
+        "trend": [
+          7.2,
+          7.4,
+          7.1,
+          7.9,
+          8.1,
+          7.8,
+          8.3,
+          8.6,
+          8.2,
+          8.9,
+          9.1,
+          9.4
+        ],
+        "labels": [
+          "May 28",
+          "May 31",
+          "Jun 3",
+          "Jun 6",
+          "Jun 9",
+          "Jun 12",
+          "Jun 15",
+          "Jun 18",
+          "Jun 21",
+          "Jun 24",
+          "Jun 27",
+          "Jun 30"
+        ],
+        "slowest": [
+          {
+            "id": "build-ui",
+            "name": "ui / build",
+            "repo": "acme/web-app",
+            "minutes": 7.8,
+            "baseline": 5.2,
+            "delta": 49.9,
+            "runs": 312,
+            "since": "2024-05-02"
+          },
+          {
+            "id": "test-backend",
+            "name": "api / test",
+            "repo": "acme/backend",
+            "minutes": 6.4,
+            "baseline": 4.8,
+            "delta": 33.3,
+            "runs": 486,
+            "since": "2024-04-19"
+          },
+          {
+            "id": "e2e-playwright",
+            "name": "web / e2e (playwright)",
+            "repo": "acme/web-app",
+            "minutes": 5.9,
+            "baseline": 4.1,
+            "delta": 43.9,
+            "runs": 208,
+            "since": "2024-05-11"
+          },
+          {
+            "id": "bundle-android",
+            "name": "mobile / android bundle",
+            "repo": "acme/mobile",
+            "minutes": 5.1,
+            "baseline": 4.9,
+            "delta": 4.1,
+            "runs": 154,
+            "since": "2024-03-30"
+          },
+          {
+            "id": "build-monorepo",
+            "name": "monorepo / build",
+            "repo": "acme/core",
+            "minutes": 4.7,
+            "baseline": 3.6,
+            "delta": 30.6,
+            "runs": 402,
+            "since": "2024-04-05"
+          },
+          {
+            "id": "test-integration",
+            "name": "core / integration",
+            "repo": "acme/core",
+            "minutes": 4.2,
+            "baseline": 3.8,
+            "delta": 10.5,
+            "runs": 271,
+            "since": "2024-02-14"
+          },
+          {
+            "id": "release-notes",
+            "name": "docs / release notes",
+            "repo": "acme/docs",
+            "minutes": 3.6,
+            "baseline": 3.4,
+            "delta": 5.9,
+            "runs": 63,
+            "since": "2024-01-28"
+          }
+        ],
+        "note": "Build times have risen steadily since mid-May. The steepest jumps are in ui/build and web/e2e, both of which started using the new monorepo shared cache on May 2."
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statRow",
+            "noteBanner",
+            "trendCard",
+            "slowestCard"
+          ],
+          "justify": "stretch",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "windowBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 1,
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "CI build times",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "windowBadge",
+          "component": "Badge",
+          "label": "Last 30 days",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "calendarToday",
+          "weight": 1
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "avgStat",
+            "changeStat",
+            "runsStat"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "avgStat",
+          "component": "Stat",
+          "label": "Avg build time",
+          "value": "9.4 min",
+          "delta": 18.4,
+          "unit": "min",
+          "spark": {
+            "@path": "/trend"
+          },
+          "tone": "danger",
+          "icon": "refresh",
+          "weight": 1
+        },
+        {
+          "id": "changeStat",
+          "component": "Stat",
+          "label": "Change vs prior 30d",
+          "value": "+18.4%",
+          "delta": 18.4,
+          "unit": "%",
+          "spark": {
+            "@path": "/trend"
+          },
+          "tone": "warning",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "runsStat",
+          "component": "Stat",
+          "label": "Runs sampled",
+          "value": "1,896",
+          "delta": 0,
+          "unit": "runs",
+          "spark": [
+            320,
+            340,
+            310,
+            355,
+            330,
+            322,
+            348,
+            361,
+            333,
+            357,
+            342,
+            360
+          ],
+          "tone": "neutral",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "noteBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Trend is upward",
+          "text": "Average build time rose from 7.9 min to 9.4 min over the past month, with the steepest increases in ui/build and web/e2e after the shared-cache change on May 2.",
+          "action": "insightButton",
+          "weight": 1
+        },
+        {
+          "id": "insightButton",
+          "component": "Button",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "open_drilldown",
+              "userMessage": "Show me the per-repo build time breakdown",
+              "context": {
+                "surface": "ci-trend"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "See per-repo breakdown",
+          "size": "sm",
+          "loading": false,
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "child": "trendColumn",
+          "weight": 1,
+          "title": "Average build time per week",
+          "description": "Rolling 7-day average, minutes",
+          "actions": "trendActions",
+          "footer": "trendFooter",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "trendColumn",
+          "component": "Column",
+          "children": [
+            "sparkChart",
+            "labelRow"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "sparkChart",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend"
+          },
+          "height": 96,
+          "tone": "danger",
+          "area": true,
+          "animate": true,
+          "weight": 1
+        },
+        {
+          "id": "labelRow",
+          "component": "Row",
+          "children": [
+            "firstLabel",
+            "midLabel",
+            "lastLabel"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 1,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "firstLabel",
+          "component": "Text",
+          "text": "May 28",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "midLabel",
+          "component": "Text",
+          "text": "Jun 12",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "lastLabel",
+          "component": "Text",
+          "text": "Jun 30",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "trendActions",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": " ",
+          "text": " ",
+          "icon": "info",
+          "weight": 1
+        },
+        {
+          "id": "trendFooter",
+          "component": "Row",
+          "children": [
+            "priorBadge",
+            "currentBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 1,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "priorBadge",
+          "component": "Badge",
+          "label": "Prior 30d avg: 7.9 min",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "rewind",
+          "weight": 1
+        },
+        {
+          "id": "currentBadge",
+          "component": "Badge",
+          "label": "Current avg: 9.4 min",
+          "tone": "danger",
+          "variant": "solid",
+          "size": "sm",
+          "icon": "fastForward",
+          "weight": 1
+        },
+        {
+          "id": "slowestCard",
+          "component": "Card",
+          "child": "grid",
+          "weight": 1,
+          "title": "Slowest jobs",
+          "description": "Top 7 by average duration, last 30 days",
+          "actions": "gridActions",
+          "footer": "gridFooter",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "gridActions",
+          "component": "InlineAlert",
+          "tone": "neutral",
+          "title": " ",
+          "text": " ",
+          "icon": "moreVert",
+          "weight": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Job",
+              "width": 260,
+              "minWidth": 200,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "repo",
+              "header": "Repo",
+              "width": 160,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "minutes",
+              "header": "Avg (min)",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "delta",
+              "header": "Change",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "width": 90,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "since",
+              "header": "Slow since",
+              "width": 130,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "build-ui",
+              "name": "ui / build",
+              "repo": "acme/web-app",
+              "minutes": 7.8,
+              "baseline": 5.2,
+              "delta": 49.9,
+              "runs": 312,
+              "since": "2024-05-02"
+            },
+            {
+              "id": "test-backend",
+              "name": "api / test",
+              "repo": "acme/backend",
+              "minutes": 6.4,
+              "baseline": 4.8,
+              "delta": 33.3,
+              "runs": 486,
+              "since": "2024-04-19"
+            },
+            {
+              "id": "e2e-playwright",
+              "name": "web / e2e (playwright)",
+              "repo": "acme/web-app",
+              "minutes": 5.9,
+              "baseline": 4.1,
+              "delta": 43.9,
+              "runs": 208,
+              "since": "2024-05-11"
+            },
+            {
+              "id": "bundle-android",
+              "name": "mobile / android bundle",
+              "repo": "acme/mobile",
+              "minutes": 5.1,
+              "baseline": 4.9,
+              "delta": 4.1,
+              "runs": 154,
+              "since": "2024-03-30"
+            },
+            {
+              "id": "build-monorepo",
+              "name": "monorepo / build",
+              "repo": "acme/core",
+              "minutes": 4.7,
+              "baseline": 3.6,
+              "delta": 30.6,
+              "runs": 402,
+              "since": "2024-04-05"
+            },
+            {
+              "id": "test-integration",
+              "name": "core / integration",
+              "repo": "acme/core",
+              "minutes": 4.2,
+              "baseline": 3.8,
+              "delta": 10.5,
+              "runs": 271,
+              "since": "2024-02-14"
+            },
+            {
+              "id": "release-notes",
+              "name": "docs / release notes",
+              "repo": "acme/docs",
+              "minutes": 3.6,
+              "baseline": 3.4,
+              "delta": 5.9,
+              "runs": 63,
+              "since": "2024-01-28"
+            }
+          ],
+          "sort": {
+            "key": "minutes",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": [
+            "build-ui"
+          ],
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 320,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "open_job",
+              "userMessage": "Show the run history and stage breakdown for the selected job",
+              "context": {
+                "jobId": {
+                  "@path": "/selectedJob"
+                }
+              }
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "gridFooter",
+          "component": "Row",
+          "children": [
+            "footNoteText",
+            "exportButton"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 1,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "footNoteText",
+          "component": "Text",
+          "text": "Change is vs. the 30 days before the window. Select a row to open its history.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "exportButton",
+          "component": "Button",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "export_jobs",
+              "userMessage": "Export this list as CSV",
+              "context": {
+                "surface": "ci-trend"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Export CSV",
+          "size": "sm",
+          "loading": false,
+          "leading": "download",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        }
+      ]
+    }
+  }
+]

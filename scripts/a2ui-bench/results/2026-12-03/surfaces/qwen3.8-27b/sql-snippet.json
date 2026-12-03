@@ -1,0 +1,73 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "daily_active_users",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "query": "SELECT DATE(user_id.created_at) AS day,\n  COUNT(DISTINCT user_id.id) AS dau\nFROM user_id\nJOIN user_activity\n  ON user_activity.user_id = user_id.id\nWHERE user_activity.activity_date >= CURRENT_DATE - INTERVAL '30 days'\nGROUP BY DATE(user_id.created_at)\nORDER BY day DESC;"
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card",
+            "markdown"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 6
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "child": "codeBlock",
+          "weight": 1,
+          "title": "Daily Active Users (last 30 days)",
+          "description": "Counts distinct users with activity per day",
+          "actions": "copyBtn",
+          "padding": "lg",
+          "elevation": 2,
+          "interactive": false
+        },
+        {
+          "id": "codeBlock",
+          "component": "CodeBlock",
+          "code": "${/query}",
+          "language": "plain",
+          "filename": "dau_30d.sql",
+          "variant": "code",
+          "showLineNumbers": true,
+          "maxHeight": 300,
+          "label": "SQL query",
+          "weight": 1
+        },
+        {
+          "id": "copyBtn",
+          "component": "IconButton",
+          "icon": "check",
+          "label": "Copy query",
+          "onClick": {
+            "event": {
+              "name": "copy_query",
+              "userMessage": "Copy the query to the clipboard.",
+              "context": {}
+            }
+          },
+          "variant": "secondary",
+          "size": "sm",
+          "weight": 1
+        },
+        {
+          "id": "markdown",
+          "component": "Markdown",
+          "source": "**How it works**\n\n- `user_activity` holds one row per user per day of activity, so `COUNT(DISTINCT …)` gives the number of unique users that day.\n- The `WHERE` clause limits the window to the last 30 days relative to `CURRENT_DATE`.\n- `GROUP BY DATE(user_id.created_at)` collapses each day into one row, and `ORDER BY day DESC` puts the most recent day first.\n\n**Notes**\n\n- If you already have an `active_date` column on the activity table, replace `activity_date` there and drop the `user_id` join.\n- Add a `time_zone` cast (e.g. `AT TIME ZONE 'UTC'`) if your timestamps are stored in a zone other than the one you want to report in.",
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

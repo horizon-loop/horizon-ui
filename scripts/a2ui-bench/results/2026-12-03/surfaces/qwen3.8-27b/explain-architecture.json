@@ -1,0 +1,322 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "req_path",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "nodes": [
+          {
+            "id": "lb",
+            "label": "Load Balancer",
+            "detail": "nginx :443 — terminates TLS, round-robins over edge pool",
+            "kind": "service",
+            "group": "edge"
+          },
+          {
+            "id": "gw",
+            "label": "API Gateway",
+            "detail": "authn / authz, rate limits, route match",
+            "kind": "service",
+            "group": "edge"
+          },
+          {
+            "id": "svc",
+            "label": "app.service",
+            "detail": "Go service, validates request, builds query",
+            "kind": "function",
+            "group": "core"
+          },
+          {
+            "id": "cache",
+            "label": "Redis cache",
+            "detail": "get/set for hot keys, TTL 60s",
+            "kind": "store",
+            "group": "core"
+          },
+          {
+            "id": "repo",
+            "label": "data.repository",
+            "detail": "maps domain objects, builds SQL",
+            "kind": "library",
+            "group": "core"
+          },
+          {
+            "id": "db",
+            "label": "Postgres",
+            "detail": "primary replica, transactional",
+            "kind": "store",
+            "group": "data"
+          }
+        ],
+        "groups": [
+          {
+            "id": "edge",
+            "label": "Edge",
+            "parent": ""
+          },
+          {
+            "id": "core",
+            "label": "Application",
+            "parent": ""
+          },
+          {
+            "id": "data",
+            "label": "Data",
+            "parent": ""
+          }
+        ],
+        "edges": [
+          {
+            "from": "lb",
+            "to": "gw",
+            "label": "HTTPS 443",
+            "kind": "data"
+          },
+          {
+            "from": "gw",
+            "to": "svc",
+            "label": "/v1/orders",
+            "kind": "data"
+          },
+          {
+            "from": "svc",
+            "to": "cache",
+            "label": "GET order:{id}",
+            "kind": "data"
+          },
+          {
+            "from": "svc",
+            "to": "repo",
+            "label": "Load(orderID)",
+            "kind": "dependency"
+          },
+          {
+            "from": "repo",
+            "to": "db",
+            "label": "SELECT … FOR UPDATE",
+            "kind": "data"
+          }
+        ],
+        "flows": [
+          {
+            "id": "f1",
+            "label": "Order request end-to-end",
+            "steps": [
+              {
+                "from": "lb",
+                "to": "gw",
+                "text": "Client hits the load balancer; TLS is terminated and the request is balanced to an edge node."
+              },
+              {
+                "from": "gw",
+                "to": "svc",
+                "text": "The gateway authenticates the token, applies rate limits and routes /v1/orders to the app service."
+              },
+              {
+                "from": "svc",
+                "to": "cache",
+                "text": "The service checks Redis for the hot key order:{id}; on a miss it falls through to the repository."
+              },
+              {
+                "from": "svc",
+                "to": "repo",
+                "text": "The service hands the validated request to the data layer, which builds the SQL and manages the transaction."
+              },
+              {
+                "from": "repo",
+                "to": "db",
+                "text": "Postgres executes the SELECT on the primary and streams rows back; the result is cached and serialized to JSON."
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "label": "Cache hit shortcut",
+            "steps": [
+              {
+                "from": "svc",
+                "to": "cache",
+                "text": "When order:{id} is present in Redis with a live TTL, the service reads it straight from cache and skips the database entirely."
+              }
+            ]
+          }
+        ],
+        "flow": "f1",
+        "step": 0
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "intro",
+            "diagram",
+            "howit",
+            "notes"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "How a request travels through the backend",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "A single GET /v1/orders/{id} from the load balancer to Postgres. Pick a flow and step through the nodes to follow the path.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "diagram",
+          "component": "Blueprint",
+          "title": "Request path: edge → app → data",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "groups": {
+            "@path": "/groups"
+          },
+          "edges": {
+            "@path": "/edges"
+          },
+          "flows": {
+            "@path": "/flows"
+          },
+          "flow": {
+            "@path": "/flow"
+          },
+          "step": {
+            "@path": "/step"
+          },
+          "level": "",
+          "onNodeClick": {
+            "event": {
+              "name": "nodeClick",
+              "userMessage": "clicked node ${id}",
+              "context": {
+                "node": "${id}"
+              }
+            }
+          },
+          "height": 360,
+          "weight": 1
+        },
+        {
+          "id": "howit",
+          "component": "Accordion",
+          "items": [
+            {
+              "value": "a1",
+              "title": "1 · Load balancer",
+              "content": "lb",
+              "icon": "settings",
+              "meta": "nginx :443"
+            },
+            {
+              "value": "a2",
+              "title": "2 · API gateway",
+              "content": "gw",
+              "icon": "lock",
+              "meta": "authn / authz"
+            },
+            {
+              "value": "a3",
+              "title": "3 · App service",
+              "content": "svc",
+              "icon": "terminal",
+              "meta": "Go"
+            },
+            {
+              "value": "a4",
+              "title": "4 · Cache",
+              "content": "cache",
+              "icon": "bolt",
+              "meta": "Redis"
+            },
+            {
+              "value": "a5",
+              "title": "5 · Repository",
+              "content": "repo",
+              "icon": "folder",
+              "meta": "data layer"
+            },
+            {
+              "value": "a6",
+              "title": "6 · Database",
+              "content": "db",
+              "icon": "storage",
+              "meta": "Postgres"
+            }
+          ],
+          "type": "single",
+          "variant": "plain",
+          "value": [
+            "a1"
+          ],
+          "weight": 1
+        },
+        {
+          "id": "lb",
+          "component": "Text",
+          "text": "TLS is terminated here and the connection is balanced (round-robin) across the edge nodes. Health checks keep the pool current.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "gw",
+          "component": "Text",
+          "text": "The gateway verifies the bearer token, enforces per-client rate limits and matches the route to the owning service.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "svc",
+          "component": "Text",
+          "text": "The app service validates the payload, loads identity and checks permissions, then decides whether to serve from cache or hit the database.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "cache",
+          "component": "Text",
+          "text": "Hot reads go to Redis first; a live TTL serves the request without touching Postgres. Misses fall through to the data layer.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "repo",
+          "component": "Text",
+          "text": "The repository maps the domain object, builds parameterized SQL and owns the transaction and connection pooling.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "db",
+          "component": "Text",
+          "text": "Postgres runs the query on the primary, streams rows back; results are cached and serialized to JSON for the response.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "notes",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Latency budget",
+          "text": "Typical p50: 4 ms edge + 2 ms gateway + 6 ms service + 1 ms cache + 12 ms Postgres ≈ 25 ms end to end. p99 budget is 150 ms; cache misses add the full database round trip.",
+          "icon": "bolt",
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

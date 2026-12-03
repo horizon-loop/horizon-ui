@@ -1,0 +1,113 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "search_budget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "search_budget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "heading",
+            "statsRow",
+            "budgetCard",
+            "burnNote"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "variant": "body",
+          "text": "**Search service has about 61% of its error budget left this month.**"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statRemaining",
+            "statFailed",
+            "statAllowed"
+          ]
+        },
+        {
+          "id": "statRemaining",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Budget remaining",
+          "value": "61.0",
+          "unit": "%",
+          "delta": -2.4,
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Failed requests",
+          "value": "71.2k",
+          "delta": 8.1,
+          "tone": "warning",
+          "icon": "Warning"
+        },
+        {
+          "id": "statAllowed",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Allowed failures",
+          "value": "182.4k",
+          "icon": "Info"
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Error budget, rolling 30 days",
+          "description": "SLO 99.9% availability. Sample data.",
+          "child": "budgetBody"
+        },
+        {
+          "id": "budgetBody",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "budgetBar",
+            "budgetDetail"
+          ]
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "label": "Budget consumed",
+          "value": 39,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": true
+        },
+        {
+          "id": "budgetDetail",
+          "component": "Text",
+          "variant": "caption",
+          "text": "111.2k of 182.4k allowed failures remain. The month is 18 days in, with 12 days left."
+        },
+        {
+          "id": "burnNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Burn rate is steady",
+          "text": "At the current pace the budget would last until the end of the month with about 22% to spare.",
+          "icon": "Info"
+        }
+      ]
+    }
+  }
+]

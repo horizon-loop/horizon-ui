@@ -1,0 +1,177 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency_compare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "heading",
+            "statRow",
+            "alert",
+            "grid"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "variant": "body",
+          "text": "**API latency by region, last 7 days**. p50 is the typical request, p99 is the slowest 1 in 100."
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "gap": 3,
+          "wrap": true,
+          "children": [
+            "statUs",
+            "statEu",
+            "statAp"
+          ]
+        },
+        {
+          "id": "statUs",
+          "component": "Stat",
+          "label": "us-east-1 · p99",
+          "value": "212",
+          "unit": "ms",
+          "delta": 4.1,
+          "tone": "neutral",
+          "spark": [
+            198,
+            205,
+            201,
+            210,
+            207,
+            214,
+            212
+          ]
+        },
+        {
+          "id": "statEu",
+          "component": "Stat",
+          "label": "eu-west-1 · p99",
+          "value": "268",
+          "unit": "ms",
+          "delta": -2.3,
+          "tone": "success",
+          "spark": [
+            285,
+            279,
+            274,
+            281,
+            270,
+            272,
+            268
+          ]
+        },
+        {
+          "id": "statAp",
+          "component": "Stat",
+          "label": "ap-southeast-2 · p99",
+          "value": "514",
+          "unit": "ms",
+          "delta": 18.7,
+          "tone": "danger",
+          "spark": [
+            401,
+            412,
+            438,
+            460,
+            497,
+            521,
+            514
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "ap-southeast-2 p99 is up 19% on the week",
+          "text": "The rise started Thursday afternoon and matches a cache failover. p50 moved less, so the slow tail is the problem, not the typical request."
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "selectable": false,
+          "density": "comfortable",
+          "stickyHeader": true,
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "align": "right",
+              "mono": true,
+              "sortable": true,
+              "width": 120
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "align": "right",
+              "mono": true,
+              "sortable": true,
+              "width": 120
+            },
+            {
+              "key": "ratio",
+              "header": "p99 / p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true,
+              "width": 120
+            },
+            {
+              "key": "requests",
+              "header": "Requests (M)",
+              "align": "right",
+              "mono": true,
+              "sortable": true,
+              "width": 140
+            }
+          ],
+          "rows": [
+            {
+              "id": "us-east-1",
+              "region": "us-east-1 (Virginia)",
+              "p50": 48,
+              "p99": 212,
+              "ratio": "4.4x",
+              "requests": 18.4
+            },
+            {
+              "id": "eu-west-1",
+              "region": "eu-west-1 (Ireland)",
+              "p50": 61,
+              "p99": 268,
+              "ratio": "4.4x",
+              "requests": 11.9
+            },
+            {
+              "id": "ap-southeast-2",
+              "region": "ap-southeast-2 (Sydney)",
+              "p50": 92,
+              "p99": 514,
+              "ratio": "5.6x",
+              "requests": 6.2
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

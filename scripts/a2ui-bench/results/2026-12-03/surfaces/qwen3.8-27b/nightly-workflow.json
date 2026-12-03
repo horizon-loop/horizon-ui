@@ -1,0 +1,427 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync_status",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "sync": {
+          "state": "error",
+          "name": "nightly-sync",
+          "model": "apollo-deep",
+          "elapsedMs": 1428000,
+          "detail": "Paused at stage 3 · Export to S3",
+          "runs": [
+            {
+              "id": "r1",
+              "label": "Nightly run 2026-05-07",
+              "status": "error",
+              "detail": "Export to S3",
+              "meta": "02:00–02:23 · 44.1M rows",
+              "icon": "sync"
+            },
+            {
+              "id": "r2",
+              "label": "Nightly run 2026-05-06",
+              "status": "done",
+              "detail": "Completed in 34 min",
+              "meta": "02:00–02:34 · 43.6M rows",
+              "icon": "check"
+            },
+            {
+              "id": "r3",
+              "label": "Nightly run 2026-05-05",
+              "status": "done",
+              "detail": "Completed in 36 min",
+              "meta": "02:00–02:36 · 43.5M rows",
+              "icon": "check"
+            },
+            {
+              "id": "r4",
+              "label": "Nightly run 2026-05-04",
+              "status": "error",
+              "detail": "Schema drift blocked the load",
+              "meta": "02:00–02:11",
+              "icon": "error"
+            },
+            {
+              "id": "r5",
+              "label": "Nightly run 2026-05-03",
+              "status": "done",
+              "detail": "Completed in 33 min",
+              "meta": "02:00–02:33 · 43.2M rows",
+              "icon": "check"
+            }
+          ],
+          "stages": [
+            {
+              "id": "s1",
+              "label": "Wake scheduler",
+              "status": "done",
+              "detail": "02:00:00"
+            },
+            {
+              "id": "s2",
+              "label": "Delta query",
+              "status": "done",
+              "detail": "44.1M rows"
+            },
+            {
+              "id": "s3",
+              "label": "Export to S3",
+              "status": "error",
+              "detail": "Retrying ×6"
+            },
+            {
+              "id": "s4",
+              "label": "Load into Snowflake",
+              "status": "pending"
+            },
+            {
+              "id": "s5",
+              "label": "Verify + notify",
+              "status": "pending"
+            }
+          ],
+          "run": {
+            "tool": "toolrun",
+            "title": "s3 export · export_to_s3.py",
+            "args": {
+              "source": "analytics.raw_events",
+              "delta": "44.1M rows",
+              "target": "s3://dw-exports/2026-05-07"
+            },
+            "status": "error",
+            "durationMs": 1380000,
+            "error": "S3 upload timed out after 6 retries — slow put_object in eu-west-1",
+            "result": "PutObject latency p99: 2.1s → 18.4s. Export halted with 9.2M / 44.1M rows uploaded."
+          },
+          "actions": [
+            {
+              "id": "retry",
+              "label": "Retry export",
+              "status": "idle"
+            }
+          ]
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "agentStatus",
+            "syncCard",
+            "diagCard",
+            "histCard"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "error",
+          "name": "sync-agent",
+          "detail": "Stopped at stage 3/5 · Export to S3",
+          "model": "apollo-deep",
+          "elapsedMs": 1428000,
+          "compact": false,
+          "weight": 1
+        },
+        {
+          "id": "syncCard",
+          "component": "Card",
+          "child": "syncBody",
+          "weight": 3,
+          "title": "nightly-sync — 2026-05-07",
+          "description": "Started 02:00 UTC · paused at stage 3/5",
+          "actions": "syncActions",
+          "padding": "md",
+          "elevation": 2,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "syncBody",
+          "component": "Column",
+          "children": [
+            "steps",
+            "toolRun",
+            "alert"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Wake scheduler",
+              "description": "02:00:00",
+              "status": "done"
+            },
+            {
+              "id": "s2",
+              "label": "Delta query",
+              "description": "44.1M rows",
+              "status": "done"
+            },
+            {
+              "id": "s3",
+              "label": "Export to S3",
+              "description": "Retrying ×6",
+              "status": "error"
+            },
+            {
+              "id": "s4",
+              "label": "Load into Snowflake",
+              "description": "",
+              "status": "pending"
+            },
+            {
+              "id": "s5",
+              "label": "Verify + notify",
+              "description": "",
+              "status": "pending"
+            }
+          ],
+          "orientation": "horizontal",
+          "weight": 1
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "t1",
+            "tool": "s3",
+            "title": "s3 export · export_to_s3.py",
+            "args": {
+              "source": "analytics.raw_events",
+              "delta": "44.1M rows",
+              "target": "s3://dw-exports/2026-05-07"
+            },
+            "result": "PutObject latency p99: 2.1s → 18.4s. Export halted with 9.2M / 44.1M rows uploaded.",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 1380000,
+            "error": "S3 upload timed out after 6 retries — slow put_object in eu-west-1"
+          },
+          "weight": 1
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Stuck at stage 3 · Export to S3",
+          "text": "S3 upload timed out after 6 retries — PutObject latency p99 jumped 2.1s → 18.4s in eu-west-1. Export halted at 9.2M / 44.1M rows; Snowflake load not started.",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "syncActions",
+          "component": "ButtonGroup",
+          "children": [
+            "retryBtn",
+            "viewErrBtn"
+          ],
+          "attached": false,
+          "weight": 1
+        },
+        {
+          "id": "retryBtn",
+          "component": "Button",
+          "variant": "accent",
+          "action": {
+            "event": {
+              "name": "retry_sync",
+              "userMessage": "retry sync",
+              "context": {
+                "stage": "export_to_s3"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Retry export",
+          "size": "sm",
+          "loading": false,
+          "leading": "Refresh",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "viewErrBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "view_error",
+              "userMessage": "view error",
+              "context": {
+                "run": "2026-05-07"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Full error log",
+          "size": "sm",
+          "loading": false,
+          "leading": "MoreVert",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "diagCard",
+          "component": "Card",
+          "child": "diagBody",
+          "weight": 3,
+          "title": "Why it is stuck",
+          "description": "S3 put_object latency in eu-west-1",
+          "padding": "md",
+          "elevation": 2,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "diagBody",
+          "component": "Column",
+          "children": [
+            "putLatency",
+            "diagSpark",
+            "diagNote"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 3
+        },
+        {
+          "id": "putLatency",
+          "component": "Stat",
+          "label": "PutObject p99 latency",
+          "value": "18.4",
+          "delta": 772,
+          "unit": "s",
+          "spark": [
+            2.1,
+            2.3,
+            2,
+            2.4,
+            2.2,
+            3.8,
+            9.1,
+            18.4
+          ],
+          "tone": "danger",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "diagSpark",
+          "component": "Sparkline",
+          "data": [
+            2.1,
+            2.3,
+            2,
+            2.4,
+            2.2,
+            3.8,
+            9.1,
+            18.4
+          ],
+          "height": 48,
+          "tone": "danger",
+          "area": true,
+          "animate": true,
+          "weight": 1
+        },
+        {
+          "id": "diagNote",
+          "component": "Text",
+          "text": "Baseline 2.1s · breach since 02:11 UTC · 6 retries exhausted, run held by the scheduler.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "histCard",
+          "component": "Card",
+          "child": "histBody",
+          "weight": 3,
+          "title": "Recent nightly runs",
+          "description": "Last 5 runs, oldest last",
+          "padding": "md",
+          "elevation": 2,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "histBody",
+          "component": "Column",
+          "children": [
+            "histTimeline"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 2
+        },
+        {
+          "id": "histTimeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "r1",
+              "title": "Nightly run 2026-05-07",
+              "time": "02:00–02:23",
+              "description": "Export to S3",
+              "status": "error",
+              "icon": "warning"
+            },
+            {
+              "id": "r2",
+              "title": "Nightly run 2026-05-06",
+              "time": "02:00–02:34",
+              "description": "Completed in 34 min",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "r3",
+              "title": "Nightly run 2026-05-05",
+              "time": "02:00–02:36",
+              "description": "Completed in 36 min",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "r4",
+              "title": "Nightly run 2026-05-04",
+              "time": "02:00–02:11",
+              "description": "Schema drift blocked the load",
+              "status": "error",
+              "icon": "error"
+            },
+            {
+              "id": "r5",
+              "title": "Nightly run 2026-05-03",
+              "time": "02:00–02:33",
+              "description": "Completed in 33 min",
+              "status": "done",
+              "icon": "check"
+            }
+          ],
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,385 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invite",
+      "path": "/",
+      "value": {
+        "workspace": "acme-platform",
+        "invites": [
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          }
+        ],
+        "message": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "inviteCard"
+          ]
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invite people to acme-platform",
+          "description": "Enter three email addresses and choose a role for each person.",
+          "child": "formCol",
+          "footer": "footerTray"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "row1",
+            "row2",
+            "row3",
+            "rolesNote",
+            "msgField"
+          ]
+        },
+        {
+          "id": "row1",
+          "component": "Row",
+          "gap": 3,
+          "align": "start",
+          "children": [
+            "email1Field",
+            "role1Field"
+          ]
+        },
+        {
+          "id": "email1Field",
+          "component": "FormField",
+          "label": "Person 1 email",
+          "required": true,
+          "weight": 2,
+          "child": "email1"
+        },
+        {
+          "id": "email1",
+          "component": "TextField",
+          "leading": "Mail",
+          "placeholder": "name@company.com",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role1Field",
+          "component": "FormField",
+          "label": "Role",
+          "weight": 1,
+          "child": "role1"
+        },
+        {
+          "id": "role1",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members, billing and settings"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit projects"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "row2",
+          "component": "Row",
+          "gap": 3,
+          "align": "start",
+          "children": [
+            "email2Field",
+            "role2Field"
+          ]
+        },
+        {
+          "id": "email2Field",
+          "component": "FormField",
+          "label": "Person 2 email",
+          "required": true,
+          "weight": 2,
+          "child": "email2"
+        },
+        {
+          "id": "email2",
+          "component": "TextField",
+          "leading": "Mail",
+          "placeholder": "name@company.com",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role2Field",
+          "component": "FormField",
+          "label": "Role",
+          "weight": 1,
+          "child": "role2"
+        },
+        {
+          "id": "role2",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members, billing and settings"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit projects"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "row3",
+          "component": "Row",
+          "gap": 3,
+          "align": "start",
+          "children": [
+            "email3Field",
+            "role3Field"
+          ]
+        },
+        {
+          "id": "email3Field",
+          "component": "FormField",
+          "label": "Person 3 email",
+          "required": true,
+          "weight": 2,
+          "child": "email3"
+        },
+        {
+          "id": "email3",
+          "component": "TextField",
+          "leading": "Mail",
+          "placeholder": "name@company.com",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role3Field",
+          "component": "FormField",
+          "label": "Role",
+          "weight": 1,
+          "child": "role3"
+        },
+        {
+          "id": "role3",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members, billing and settings"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit projects"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "rolesNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "text": "Admins can manage members and billing. Members can create and edit projects. Viewers have read-only access."
+        },
+        {
+          "id": "msgField",
+          "component": "FormField",
+          "label": "Personal message",
+          "hint": "Optional. Included in the invitation email.",
+          "child": "msg"
+        },
+        {
+          "id": "msg",
+          "component": "TextArea",
+          "minRows": 2,
+          "placeholder": "Welcome to the team!",
+          "value": {
+            "@path": "/message"
+          }
+        },
+        {
+          "id": "footerTray",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "cancelBtn",
+            "sendBtn"
+          ]
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Cancel",
+          "action": {
+            "event": {
+              "name": "cancel_invite"
+            }
+          }
+        },
+        {
+          "id": "sendBtn",
+          "component": "Button",
+          "variant": "primary",
+          "leading": "Send",
+          "label": "Send 3 invites",
+          "action": {
+            "event": {
+              "name": "send_invites",
+              "context": {
+                "workspace": {
+                  "@path": "/workspace"
+                },
+                "invites": {
+                  "@path": "/invites"
+                },
+                "message": {
+                  "@path": "/message"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/0/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/1/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/2/email"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Enter a valid email address for each person"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

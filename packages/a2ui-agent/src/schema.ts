@@ -123,25 +123,29 @@ function functionSchema(name: string): Schema {
   return isObject(cleaned) ? { ...cleaned, additionalProperties: false } : {};
 }
 
-/** One component as a closed object: the A2UI envelope (id, accessibility) plus the catalog's props, `allOf` flattened. */
+/** One component as a closed object: the A2UI envelope (id, accessibility) plus the catalog's props, `allOf` flattened.
+ * Order matters: constrained decoders emit properties in schema order, so `id` and `component` come first in every
+ * branch, or a decoder that has written `"component"` second can only continue in branches that put it there. */
 function componentSchema(name: string, accessibility: boolean): Schema {
   const def = catalog.components[name];
   const parts = Array.isArray(def.allOf) ? def.allOf : [def];
-  const properties: Schema = { id: ref("ComponentId") };
-  const required = new Set(["id"]);
+  const properties: Schema = { id: ref("ComponentId"), component: { const: name } };
+  const required = new Set(["id", "component"]);
+  let checkable = false;
   for (const part of parts) {
     if (!isObject(part)) continue;
     if (part.$ref === `${COMMON}Checkable`) {
-      properties["@checks"] = ref("Checks");
+      checkable = true;
       continue;
     }
     const cleaned = clean(part);
     if (isObject(cleaned) && isObject(cleaned.properties)) Object.assign(properties, cleaned.properties);
     if (Array.isArray(part.required)) for (const r of part.required) if (typeof r === "string") required.add(r);
   }
+  if (checkable) properties["@checks"] = ref("Checks");
   if (accessibility) properties["@accessibility"] = ref("AccessibilityAttributes");
   const description = typeof def.description === "string" ? def.description : undefined;
-  return closed(properties, ["id", ...[...required].filter((r) => r !== "id")], description);
+  return closed(properties, [...required], description);
 }
 
 function messageDefs(names: string[], accessibility: boolean): Record<string, Schema> {
@@ -156,6 +160,7 @@ function messageDefs(names: string[], accessibility: boolean): Record<string, Sc
         catalogId: { const: catalogId },
         sendDataModel: { type: "boolean", description: "Send the surface's data model to the agent with every action." },
         dataModel: { type: "object", description: "The initial data model.", additionalProperties: true },
+        components: { type: "array", minItems: 1, items: ref("Component"), description: "The components, inline; or send them in updateComponents." },
       }, ["surfaceId", "catalogId"], "Creates a surface; send it once, before anything else for that surface."),
     }, ["version", "createSurface"]),
     UpdateComponents: closed({
@@ -338,8 +343,11 @@ export function fromStrict(answer: unknown): unknown[] {
     const out: Record<string, unknown> = {};
     for (const [key, v] of Object.entries(node)) {
       if (v === null) continue;
-      if (key.endsWith("Json") && key.length > 4 && typeof v === "string") out[key.slice(0, -4)] = JSON.parse(v);
-      else out[key] = decode(v);
+      if (key.endsWith("Json") && key.length > 4 && typeof v === "string") {
+        const parsed: unknown = JSON.parse(v);
+        // Models write "null" for an unused optional field. Only updateDataModel's value means something by null (delete).
+        if (parsed !== null || key === "valueJson") out[key.slice(0, -4)] = parsed;
+      } else out[key] = decode(v);
     }
     return out;
   };

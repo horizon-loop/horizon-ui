@@ -1,0 +1,214 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.4,
+          "tools": [
+            "read_file",
+            "write_file",
+            "run_tests",
+            "search"
+          ],
+          "canPush": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Agent settings",
+          "description": "Configure how this agent behaves",
+          "footer": "footerRow",
+          "child": "form"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "modelField",
+            "tempField",
+            "toolsField",
+            "pushField",
+            "pushAlert"
+          ]
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "child": "model"
+        },
+        {
+          "id": "model",
+          "component": "Select",
+          "value": {
+            "@path": "/settings/model"
+          },
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep",
+              "description": "Best reasoning, slower"
+            },
+            {
+              "value": "apollo-fast",
+              "label": "apollo-fast",
+              "description": "Low latency"
+            },
+            {
+              "value": "apollo-mini",
+              "label": "apollo-mini",
+              "description": "Cheapest"
+            }
+          ]
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "hint": "Lower is more deterministic, higher is more creative",
+          "child": "temp"
+        },
+        {
+          "id": "temp",
+          "component": "Slider",
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "min": 0,
+          "max": 1,
+          "steps": 20,
+          "showValue": true
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed tools",
+          "child": "tools"
+        },
+        {
+          "id": "tools",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/settings/tools"
+          },
+          "options": [
+            {
+              "label": "Read files",
+              "value": "read_file"
+            },
+            {
+              "label": "Write files",
+              "value": "write_file"
+            },
+            {
+              "label": "Run tests",
+              "value": "run_tests"
+            },
+            {
+              "label": "Search",
+              "value": "search"
+            },
+            {
+              "label": "Shell",
+              "value": "shell"
+            },
+            {
+              "label": "Web fetch",
+              "value": "web_fetch"
+            }
+          ]
+        },
+        {
+          "id": "pushField",
+          "component": "FormField",
+          "label": "Git",
+          "child": "push"
+        },
+        {
+          "id": "push",
+          "component": "Switch",
+          "label": "Allow pushing to git",
+          "checked": {
+            "@path": "/settings/canPush"
+          }
+        },
+        {
+          "id": "pushAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "text": "When enabled, the agent can push commits to remote branches without further review."
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "reset",
+            "save"
+          ]
+        },
+        {
+          "id": "reset",
+          "component": "Button",
+          "label": "Reset",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "reset_settings"
+            }
+          }
+        },
+        {
+          "id": "save",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "save_settings",
+              "context": {
+                "model": {
+                  "@path": "/settings/model"
+                },
+                "temperature": {
+                  "@path": "/settings/temperature"
+                },
+                "tools": {
+                  "@path": "/settings/tools"
+                },
+                "canPush": {
+                  "@path": "/settings/canPush"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

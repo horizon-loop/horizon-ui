@@ -1,0 +1,111 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "checkout_restarts",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "heading",
+            "caption",
+            "grid"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "**Checkout pods restarted in the last hour**"
+        },
+        {
+          "id": "caption",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Namespace `checkout` · 4 pods restarted · as of 14:32 UTC"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod",
+              "sortable": true,
+              "mono": true,
+              "minWidth": 260
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true,
+              "width": 160
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts (1h)",
+              "sortable": true,
+              "align": "right",
+              "width": 120,
+              "mono": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "sortable": true,
+              "width": 140
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "mono": true,
+              "minWidth": 160
+            }
+          ],
+          "rows": [
+            {
+              "id": "api-x2kqp",
+              "pod": "checkout-api-7d9f8c6b5-x2kqp",
+              "status": "CrashLoopBackOff",
+              "restarts": 4,
+              "lastRestart": "12 min ago",
+              "node": "ip-10-0-3-41"
+            },
+            {
+              "id": "worker-l4j2t",
+              "pod": "checkout-worker-5c4b9d7f8-l4j2t",
+              "status": "Running (OOMKilled)",
+              "restarts": 2,
+              "lastRestart": "21 min ago",
+              "node": "ip-10-0-2-17"
+            },
+            {
+              "id": "api-m8vzr",
+              "pod": "checkout-api-7d9f8c6b5-m8vzr",
+              "status": "Running",
+              "restarts": 1,
+              "lastRestart": "38 min ago",
+              "node": "ip-10-0-1-88"
+            },
+            {
+              "id": "redis-0",
+              "pod": "checkout-redis-0",
+              "status": "Running",
+              "restarts": 1,
+              "lastRestart": "52 min ago",
+              "node": "ip-10-0-3-41"
+            }
+          ],
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

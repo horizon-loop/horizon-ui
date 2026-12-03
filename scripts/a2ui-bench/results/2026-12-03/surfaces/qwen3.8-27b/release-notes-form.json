@@ -1,0 +1,290 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rn42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "form": {
+          "version": "4.2.0",
+          "date": "2026-05-20",
+          "highlights": [
+            "Rust-backed scheduler for 3x faster cold starts",
+            "New horizon deploy --canary flag for staged rollouts",
+            "First-class TypeScript 5.5 support with stable d.ts emission",
+            "GraphQL layer now streams by default; use --no-stream to opt out",
+            "Reduced bundle size 22% via tree-shaken runtime"
+          ]
+        },
+        "breaking": {
+          "enabled": false,
+          "items": [
+            "Dropped 'horizon legacy' CLI in favor of 'horizon legacy-cli'",
+            "config.yaml v1 no longer supported; use 'yarn horizon migrate'",
+            "Removed HorizonClient.poll() in favor of reactive subscribe()"
+          ]
+        },
+        "publish": {
+          "channel": "stable",
+          "changelog": "public",
+          "notify": true,
+          "notes": ""
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingSection",
+            "actions"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "headline",
+            "subtitle"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 1
+        },
+        {
+          "id": "headline",
+          "component": "Text",
+          "text": "Release notes · Horizon 4.2",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Draft the 4.2 announcement before publishing to the changelog.",
+          "variant": "caption"
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "child": "versionInput",
+          "hint": "Semantic version, e.g. 4.2.0 or 4.2.0-rc.1",
+          "validation": "none",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "label": "Version",
+          "value": {
+            "@path": "/form/version"
+          },
+          "placeholder": "4.2.0",
+          "variant": "shortText",
+          "size": "md",
+          "mono": true,
+          "clearable": false,
+          "disabled": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": null
+                }
+              },
+              "message": "Version is required"
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "child": "dateInput",
+          "validation": "none",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/form/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "label": "Release date",
+          "@checks": []
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "child": "highlightsInput",
+          "hint": "One line per entry · up to 6",
+          "validation": "none",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TagInput",
+          "value": {
+            "@path": "/form/highlights"
+          },
+          "placeholder": "Add a highlight and press Enter",
+          "max": 6,
+          "disabled": false,
+          "required": true,
+          "@checks": []
+        },
+        {
+          "id": "breakingSection",
+          "component": "Card",
+          "child": "breakingBody",
+          "title": "Breaking changes",
+          "description": "Only include when the release drops or renames a public API.",
+          "actions": "breakingSwitch",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "breakingBody",
+          "component": "Column",
+          "children": [
+            "breakingHint",
+            "breakingListField"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 2
+        },
+        {
+          "id": "breakingHint",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Heads up",
+          "text": "Anything listed here must be covered by a migration guide in the docs.",
+          "icon": "warning"
+        },
+        {
+          "id": "breakingListField",
+          "component": "FormField",
+          "label": "Items",
+          "child": "breakingInput",
+          "hint": "One per line · shown as a bullet list under \"Breaking changes\"",
+          "validation": "none",
+          "required": false,
+          "orientation": "vertical"
+        },
+        {
+          "id": "breakingInput",
+          "component": "TagInput",
+          "value": {
+            "@path": "/breaking/items"
+          },
+          "placeholder": "Add a breaking change and press Enter",
+          "max": 12,
+          "disabled": false,
+          "required": false,
+          "@checks": []
+        },
+        {
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/breaking/enabled"
+          },
+          "label": "Include breaking changes",
+          "size": "md",
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "children": [
+            "saveBtn",
+            "previewBtn",
+            "publishBtn"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "saveDraft",
+              "userMessage": "Save draft",
+              "context": {}
+            }
+          },
+          "label": "Save draft",
+          "size": "md",
+          "loading": false,
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "previewBtn",
+          "component": "Button",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "preview",
+              "userMessage": "Preview",
+              "context": {}
+            }
+          },
+          "label": "Preview",
+          "size": "md",
+          "loading": false,
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "publishBtn",
+          "component": "Button",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "publish",
+              "userMessage": "Publish release notes",
+              "context": {
+                "version": "/form/version",
+                "date": "/form/date",
+                "highlights": "/form/highlights",
+                "breakingEnabled": "/breaking/enabled",
+                "breakingItems": "/breaking/items"
+              }
+            }
+          },
+          "label": "Publish 4.2",
+          "size": "md",
+          "loading": false,
+          "leading": "send",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        }
+      ]
+    }
+  }
+]

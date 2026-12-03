@@ -1,0 +1,468 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboard",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onboard",
+      "path": "/",
+      "value": {
+        "people": [
+          {
+            "name": "Priya Raman",
+            "role": "Engineering Manager · your manager",
+            "topic": "Goals, 1:1s (Tue 10:00), team priorities"
+          },
+          {
+            "name": "Marcus Lee",
+            "role": "Senior Engineer · your onboarding buddy",
+            "topic": "Codebase tour, first PR, any \"dumb\" question"
+          },
+          {
+            "name": "Sofia Alvarez",
+            "role": "Platform / DevOps",
+            "topic": "CI/CD, staging, Kubernetes access, on-call"
+          },
+          {
+            "name": "Daniel Okafor",
+            "role": "Product Manager",
+            "topic": "Roadmap, current sprint, customer context"
+          },
+          {
+            "name": "IT Helpdesk",
+            "role": "#it-help on Slack",
+            "topic": "Laptop, SSO, VPN and hardware keys"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboard",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "progress",
+            "tabs",
+            "footer"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## Welcome to the team 👋\nHere is your first week, organised into **the plan**, **machine setup**, **access** and **people**. Work through it at your own pace. Marcus, your buddy, will check in each afternoon."
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "label": "Onboarding progress",
+          "value": 3,
+          "max": 17,
+          "tone": "accent"
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Week plan",
+              "child": "planCard"
+            },
+            {
+              "title": "Setup",
+              "child": "setupCol"
+            },
+            {
+              "title": "Access",
+              "child": "accessCol"
+            },
+            {
+              "title": "People",
+              "child": "peopleCard"
+            }
+          ]
+        },
+        {
+          "id": "planCard",
+          "component": "PlanChecklist",
+          "title": "Your first week",
+          "onToggle": {
+            "event": {
+              "name": "toggle_onboarding_item"
+            }
+          },
+          "items": [
+            {
+              "id": "d1",
+              "label": "Day 1 (Mon): Get set up",
+              "status": "active",
+              "children": [
+                {
+                  "id": "d1a",
+                  "label": "Pick up laptop & YubiKey from IT",
+                  "status": "done"
+                },
+                {
+                  "id": "d1b",
+                  "label": "Sign in with SSO and enrol 2FA",
+                  "status": "done"
+                },
+                {
+                  "id": "d1c",
+                  "label": "Join Slack channels: #eng, #team-core, #deploys",
+                  "status": "done"
+                },
+                {
+                  "id": "d1d",
+                  "label": "Run the dev bootstrap script",
+                  "status": "active"
+                },
+                {
+                  "id": "d1e",
+                  "label": "Intro 1:1 with Priya (15:00)",
+                  "status": "pending"
+                }
+              ]
+            },
+            {
+              "id": "d2",
+              "label": "Day 2 (Tue): Understand the system",
+              "status": "pending",
+              "children": [
+                {
+                  "id": "d2a",
+                  "label": "Architecture walkthrough with Marcus",
+                  "status": "pending"
+                },
+                {
+                  "id": "d2b",
+                  "label": "Read the Engineering Handbook & ADRs",
+                  "status": "pending"
+                },
+                {
+                  "id": "d2c",
+                  "label": "Run the full test suite locally",
+                  "status": "pending"
+                }
+              ]
+            },
+            {
+              "id": "d3",
+              "label": "Day 3 (Wed): First contribution",
+              "status": "pending",
+              "children": [
+                {
+                  "id": "d3a",
+                  "label": "Pick a 'good-first-issue' ticket",
+                  "status": "pending"
+                },
+                {
+                  "id": "d3b",
+                  "label": "Open your first PR (Marcus reviews)",
+                  "status": "pending"
+                }
+              ]
+            },
+            {
+              "id": "d4",
+              "label": "Day 4 (Thu): Ship it",
+              "status": "pending",
+              "children": [
+                {
+                  "id": "d4a",
+                  "label": "Deploy to staging with Sofia",
+                  "status": "pending"
+                },
+                {
+                  "id": "d4b",
+                  "label": "Shadow sprint planning with Daniel",
+                  "status": "pending"
+                }
+              ]
+            },
+            {
+              "id": "d5",
+              "label": "Day 5 (Fri): Reflect",
+              "status": "pending",
+              "children": [
+                {
+                  "id": "d5a",
+                  "label": "Merge first PR to main",
+                  "status": "pending"
+                },
+                {
+                  "id": "d5b",
+                  "label": "Week-1 retro with Priya",
+                  "status": "pending"
+                },
+                {
+                  "id": "d5c",
+                  "label": "Team demo & social (16:00)",
+                  "status": "pending"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "setupCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "setupNote",
+            "setupCode",
+            "setupProps"
+          ]
+        },
+        {
+          "id": "setupNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Before you start",
+          "text": "Connect to the VPN and make sure your SSH key is added to GitHub. The bootstrap script takes about 15 minutes."
+        },
+        {
+          "id": "setupCode",
+          "component": "CodeBlock",
+          "language": "bash",
+          "filename": "terminal",
+          "code": "# 1. Clone the monorepo\ngit clone git@github.com:acme/platform.git && cd platform\n\n# 2. Install toolchain (node, go, docker, kubectl)\n./scripts/bootstrap.sh\n\n# 3. Pull dev secrets via SSO\nacme login && acme secrets pull --env dev\n\n# 4. Start local stack and run tests\nmake up\nmake test"
+        },
+        {
+          "id": "setupProps",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Main repo",
+              "value": "github.com/acme/platform",
+              "mono": true,
+              "group": "Code"
+            },
+            {
+              "key": "Default branch",
+              "value": "main",
+              "mono": true,
+              "group": "Code"
+            },
+            {
+              "key": "Local URL",
+              "value": "http://localhost:3000",
+              "mono": true,
+              "group": "Environment"
+            },
+            {
+              "key": "Staging",
+              "value": "https://staging.acme.dev",
+              "mono": true,
+              "group": "Environment"
+            },
+            {
+              "key": "Handbook",
+              "value": "notion.so/acme/eng-handbook",
+              "mono": true,
+              "group": "Docs"
+            }
+          ]
+        },
+        {
+          "id": "accessCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "accessAlert",
+            "accessTable"
+          ]
+        },
+        {
+          "id": "accessAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "2 requests pending",
+          "text": "AWS staging and PagerDuty need manager approval. Priya has been notified."
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": [
+            {
+              "id": "a1",
+              "name": "Google Workspace / SSO",
+              "type": "Identity",
+              "status": "ok",
+              "updated": "Mon 09:12"
+            },
+            {
+              "id": "a2",
+              "name": "Slack",
+              "type": "Chat",
+              "status": "ok",
+              "updated": "Mon 09:20"
+            },
+            {
+              "id": "a3",
+              "name": "GitHub (acme org)",
+              "type": "Source control",
+              "status": "ok",
+              "updated": "Mon 09:41"
+            },
+            {
+              "id": "a4",
+              "name": "Jira & Confluence",
+              "type": "Planning",
+              "status": "ok",
+              "updated": "Mon 09:45"
+            },
+            {
+              "id": "a5",
+              "name": "VPN",
+              "type": "Network",
+              "status": "syncing",
+              "updated": "Mon 10:02"
+            },
+            {
+              "id": "a6",
+              "name": "AWS staging (read/write)",
+              "type": "Cloud",
+              "status": "warning",
+              "updated": "Awaiting approval"
+            },
+            {
+              "id": "a7",
+              "name": "PagerDuty",
+              "type": "On-call",
+              "status": "warning",
+              "updated": "Awaiting approval"
+            },
+            {
+              "id": "a8",
+              "name": "Production DB",
+              "type": "Data",
+              "status": "error",
+              "updated": "Not granted (after 30 days)"
+            }
+          ]
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "Who to talk to",
+          "description": "Not sure who to ask? Start with Marcus.",
+          "child": "peopleList"
+        },
+        {
+          "id": "peopleList",
+          "component": "Column",
+          "gap": 3,
+          "children": {
+            "componentId": "personRow",
+            "path": "/people"
+          }
+        },
+        {
+          "id": "personRow",
+          "component": "Row",
+          "gap": 3,
+          "align": "center",
+          "children": [
+            "personAvatar",
+            "personInfo"
+          ]
+        },
+        {
+          "id": "personAvatar",
+          "component": "Avatar",
+          "name": {
+            "@path": "name"
+          },
+          "size": 32
+        },
+        {
+          "id": "personInfo",
+          "component": "Column",
+          "gap": 0,
+          "weight": 1,
+          "children": [
+            "personName",
+            "personRole",
+            "personTopic"
+          ]
+        },
+        {
+          "id": "personName",
+          "component": "Text",
+          "text": {
+            "@path": "name"
+          }
+        },
+        {
+          "id": "personRole",
+          "component": "Text",
+          "variant": "caption",
+          "text": {
+            "@path": "role"
+          }
+        },
+        {
+          "id": "personTopic",
+          "component": "Text",
+          "variant": "caption",
+          "text": {
+            "@path": "topic"
+          }
+        },
+        {
+          "id": "footer",
+          "component": "Tray",
+          "children": [
+            "footerRow"
+          ]
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "askBtn",
+            "bookBtn"
+          ]
+        },
+        {
+          "id": "askBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Message my buddy",
+          "leading": "MessageSquare",
+          "action": {
+            "event": {
+              "name": "message_buddy"
+            }
+          }
+        },
+        {
+          "id": "bookBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Book architecture walkthrough",
+          "leading": "Calendar",
+          "action": {
+            "event": {
+              "name": "book_walkthrough"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -105,7 +105,7 @@ function rules(surfaceId: string | undefined, strict: boolean): string {
 Reply with one JSON object {"messages": [...]}, nothing else. If you have a send_surface tool, call it with that object instead.${strictNote}
 ${surfaceId ? `Use the surface id ${sid}.` : "Pick one short surface id and use it in every message."}
 Each message is {"version": "1.0"} plus exactly one of:
-- "createSurface": {"surfaceId": ${sid}, "catalogId": "${catalogId}"} — first, once.
+- "createSurface": {"surfaceId": ${sid}, "catalogId": "${catalogId}"} — first, once. It may also carry "dataModel": {...} and "components": [...] inline.
 - "updateDataModel": {"surfaceId": ${sid}, "path": "/", "value": {...}} — sets the data at a JSON Pointer path; a null value deletes it.
 - "updateComponents": {"surfaceId": ${sid}, "components": [...]} — adds or replaces components by id.
 - "deleteSurface": {"surfaceId": ${sid}}

@@ -25,6 +25,7 @@ export const SITE_LINKS = {
   catalog: "a2ui/v1/catalog.json",
   install: "install.md",
   agents: "agents/",
+  bench: "a2ui/bench/",
   showcase: "#showcase",
   runtimes: "#runtimes",
   github: REPO,
@@ -41,7 +42,9 @@ export type SiteLink = keyof typeof SITE_LINKS;
 export { VERSION };
 /** The release line shown in the header and the hero, e.g. "v0.2": web and native ship their patches separately. */
 export const RELEASE_LINE = `v${VERSION.split(".").slice(0, 2).join(".")}`;
-export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agents";
+export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agents" | "bench";
+/** The way back to the site root from a page: the benchmark sits one folder deeper, under /a2ui/bench/. */
+const rootOf = (page: Page) => (page === "home" ? "./" : page === "bench" ? "../../" : "../");
 
 const NAV: { label: string; to: SiteLink }[] = [
   { label: "Showcase", to: "showcase" },
@@ -71,6 +74,7 @@ const FOOTER: { title: string; links: { label: string; to: SiteLink }[] }[] = [
     { label: "install.md", to: "install" },
     { label: "llms.txt", to: "llms" },
     { label: "A2UI catalog", to: "catalog" },
+    { label: "A2UI benchmark", to: "bench" },
   ] },
   { title: "Legal", links: [
     { label: "Privacy", to: "privacy" },
@@ -83,7 +87,7 @@ const FOOTER: { title: string; links: { label: string; to: SiteLink }[] }[] = [
 export function siteHref(page: Page, to: SiteLink, hash = ""): string {
   const target = SITE_LINKS[to] + hash;
   if (/^https?:/.test(target)) return target;
-  const root = page === "home" ? "./" : "../";
+  const root = rootOf(page);
   if (target.startsWith("#")) return page === "home" ? target : root + target;
   return root + target;
 }
@@ -133,14 +137,14 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
       <nav className="nav">
         <a className="hl-crumb" href={HORIZONLOOP} aria-label="Built by HorizonLoop"><span className="hl-logo" /></a>
         <span className="hl-crumb-sep" aria-hidden="true">/</span>
-        <a className="brand" href={page === "home" ? "./" : "../"}><Mark size={docs ? 26 : 28} />HorizonUI{docs && <em>Docs</em>}</a>
+        <a className="brand" href={rootOf(page)}><Mark size={docs ? 26 : 28} />HorizonUI{docs && <em>Docs</em>}</a>
         {search}
         <div className="navlinks">
           {links.map((l) => l.to === "a2ui" ? (
             // A2UI closes the links, set apart by a dot and lit in the AI hues: the new thing.
             <Fragment key={l.label}>
               <span className="navsep" aria-hidden="true">·</span>
-              <a className="navlink nav-ai" href={siteHref(page, l.to)} aria-current={page === l.to ? "page" : undefined}><Icons.Sparkles aria-hidden="true" />{l.label}</a>
+              <a className="navlink nav-ai" href={siteHref(page, l.to)} aria-current={page === l.to || (page === "bench" && l.to === "a2ui") ? "page" : undefined}><Icons.Sparkles aria-hidden="true" />{l.label}</a>
             </Fragment>
           ) : (
             <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={page === l.to ? "page" : undefined}>{l.label}</a>
@@ -179,7 +183,7 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
       <footer className="foot">
         <div className="foot-main">
           <div className="foot-brand">
-            <a className="brand" href={page === "home" ? "./" : "../"}><Mark size={26} />HorizonUI<span className="ver">{RELEASE_LINE}</span></a>
+            <a className="brand" href={rootOf(page)}><Mark size={26} />HorizonUI<span className="ver">{RELEASE_LINE}</span></a>
             <p>Tactile UI for AI agents, IDEs and dense tools: one token set on the web, Android, iOS, macOS, Windows and Linux.</p>
             <a className="endorse" href={HORIZONLOOP}>a <span className="hl-logo" role="img" aria-label="HorizonLoop" /> project</a>
           </div>

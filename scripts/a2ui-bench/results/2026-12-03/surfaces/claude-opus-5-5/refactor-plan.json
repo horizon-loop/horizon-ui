@@ -1,0 +1,381 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "split",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "split",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Map responsibilities in UserService.ts",
+            "status": "done",
+            "detail": "2,014 lines, 47 public methods, 6 distinct concerns, 31 call sites"
+          },
+          {
+            "id": "p2",
+            "label": "Pin current behavior with characterization tests",
+            "status": "pending",
+            "detail": "Cover the 47 public methods; target ≥85% line coverage before any move",
+            "children": [
+              {
+                "id": "p2a",
+                "label": "Snapshot auth + password flows",
+                "status": "pending"
+              },
+              {
+                "id": "p2b",
+                "label": "Snapshot profile/preferences reads and writes",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p3",
+            "label": "Extract pure helpers: UserValidator, UserMapper",
+            "status": "pending",
+            "detail": "No I/O, lowest risk — warms up the move pattern"
+          },
+          {
+            "id": "p4",
+            "label": "Extract UserRepository (all DB access)",
+            "status": "pending",
+            "detail": "Inject into UserService; replaces 22 direct query calls"
+          },
+          {
+            "id": "p5",
+            "label": "Extract CredentialService (passwords, tokens, MFA)",
+            "status": "pending",
+            "detail": "Security-sensitive: separate PR, security review"
+          },
+          {
+            "id": "p6",
+            "label": "Extract ProfileService and PreferencesService",
+            "status": "pending"
+          },
+          {
+            "id": "p7",
+            "label": "Extract UserNotifier (emails, webhooks)",
+            "status": "pending",
+            "detail": "Move side effects behind an interface for easier testing"
+          },
+          {
+            "id": "p8",
+            "label": "Reduce UserService to a thin facade",
+            "status": "pending",
+            "detail": "Delegates only; mark methods @deprecated"
+          },
+          {
+            "id": "p9",
+            "label": "Migrate 31 call sites, then delete the facade",
+            "status": "pending"
+          }
+        ],
+        "tree": [
+          {
+            "id": "users",
+            "label": "src/users",
+            "kind": "folder",
+            "children": [
+              {
+                "id": "svc",
+                "label": "UserService.ts",
+                "kind": "ts",
+                "status": "modified",
+                "meta": "2,014 → ~120 lines",
+                "badge": "facade"
+              },
+              {
+                "id": "repo",
+                "label": "UserRepository.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "~380"
+              },
+              {
+                "id": "cred",
+                "label": "CredentialService.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "~420"
+              },
+              {
+                "id": "prof",
+                "label": "ProfileService.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "~310"
+              },
+              {
+                "id": "pref",
+                "label": "PreferencesService.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "~190"
+              },
+              {
+                "id": "notif",
+                "label": "UserNotifier.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "~240"
+              },
+              {
+                "id": "util",
+                "label": "internal",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "val",
+                    "label": "UserValidator.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "~210"
+                  },
+                  {
+                    "id": "map",
+                    "label": "UserMapper.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "~150"
+                  }
+                ]
+              },
+              {
+                "id": "tests",
+                "label": "__tests__",
+                "kind": "test-folder",
+                "children": [
+                  {
+                    "id": "char",
+                    "label": "UserService.characterization.test.ts",
+                    "kind": "ts",
+                    "status": "added"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "concerns": [
+          {
+            "id": "c1",
+            "concern": "Data access",
+            "methods": 14,
+            "lines": 512,
+            "target": "UserRepository",
+            "risk": "Medium"
+          },
+          {
+            "id": "c2",
+            "concern": "Auth & credentials",
+            "methods": 9,
+            "lines": 468,
+            "target": "CredentialService",
+            "risk": "High"
+          },
+          {
+            "id": "c3",
+            "concern": "Profile management",
+            "methods": 8,
+            "lines": 356,
+            "target": "ProfileService",
+            "risk": "Low"
+          },
+          {
+            "id": "c4",
+            "concern": "Notifications",
+            "methods": 6,
+            "lines": 274,
+            "target": "UserNotifier",
+            "risk": "Medium"
+          },
+          {
+            "id": "c5",
+            "concern": "Validation & mapping",
+            "methods": 6,
+            "lines": 231,
+            "target": "UserValidator / UserMapper",
+            "risk": "Low"
+          },
+          {
+            "id": "c6",
+            "concern": "Preferences",
+            "methods": 4,
+            "lines": 173,
+            "target": "PreferencesService",
+            "risk": "Low"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "split",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "topRow",
+            "concernsCard",
+            "risks",
+            "actions"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Markdown",
+          "source": "## Refactor plan: split `UserService`\nNo code changes yet. Strategy: **strangler facade**: extract one concern per PR behind the existing `UserService` API, so the 31 callers keep working until the final migration step."
+        },
+        {
+          "id": "topRow",
+          "component": "Row",
+          "gap": 4,
+          "align": "start",
+          "children": [
+            "planCard",
+            "treeCard"
+          ]
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Steps",
+          "description": "9 steps · ~7 PRs",
+          "weight": 3,
+          "child": "plan"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          }
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "title": "Target layout",
+          "description": "Estimated size per module",
+          "weight": 2,
+          "child": "tree"
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree"
+          },
+          "expanded": [
+            "users",
+            "util",
+            "tests"
+          ]
+        },
+        {
+          "id": "concernsCard",
+          "component": "Card",
+          "title": "Concerns found in UserService.ts",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "compact",
+          "rows": {
+            "@path": "/concerns"
+          },
+          "sort": {
+            "key": "lines",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "concern",
+              "header": "Concern",
+              "sortable": true
+            },
+            {
+              "key": "methods",
+              "header": "Methods",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "lines",
+              "header": "Lines",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "target",
+              "header": "New module",
+              "mono": true
+            },
+            {
+              "key": "risk",
+              "header": "Risk",
+              "sortable": true
+            }
+          ]
+        },
+        {
+          "id": "risks",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Watch out for",
+          "text": "Shared private state: `this.cache` is used by profile and credential methods, so move it into UserRepository first. There is also a circular call: `updateEmail()` → `sendVerification()` → `getUser()`, which needs an event or a callback to break it."
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "reviseBtn",
+            "approveBtn"
+          ]
+        },
+        {
+          "id": "reviseBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Adjust plan",
+          "action": {
+            "event": {
+              "name": "revise_plan"
+            }
+          }
+        },
+        {
+          "id": "approveBtn",
+          "component": "Button",
+          "variant": "primary",
+          "leading": "Check",
+          "label": "Approve & start with tests",
+          "action": {
+            "event": {
+              "name": "approve_plan",
+              "context": {
+                "firstStep": "p2"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

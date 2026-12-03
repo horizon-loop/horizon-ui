@@ -1,0 +1,227 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rot",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rot",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Look up the current Stripe keys in both environments",
+            "status": "done",
+            "detail": "staging: rk_test_…9fQ2 (age 212d) · production: rk_live_…T7mA (age 340d)"
+          },
+          {
+            "id": "p2",
+            "label": "Rotate the staging key",
+            "status": "active",
+            "detail": "Waiting for your approval"
+          },
+          {
+            "id": "p3",
+            "label": "Check staging health after the rollout",
+            "status": "pending"
+          },
+          {
+            "id": "p4",
+            "label": "Rotate the production key",
+            "status": "pending",
+            "detail": "Needs its own approval"
+          },
+          {
+            "id": "p5",
+            "label": "Revoke the old keys after the 24h grace period",
+            "status": "pending"
+          }
+        ],
+        "staging": {
+          "decided": "",
+          "note": "",
+          "action": {
+            "tool": "stripe.rotate_key",
+            "summary": "Roll the restricted API key for the staging account, write the new key to the vault at secret/staging/stripe and restart payments-api (2 pods).",
+            "command": "stripe-ops rotate --env staging --key rk_test_…9fQ2 --expire-old 24h --vault secret/staging/stripe --restart deploy/payments-api",
+            "files": [
+              "secret/staging/stripe"
+            ],
+            "risk": "medium"
+          }
+        },
+        "production": {
+          "decided": "",
+          "note": "",
+          "action": {
+            "tool": "stripe.rotate_key",
+            "summary": "Roll the live restricted API key, write the new key to the vault at secret/prod/stripe and do a rolling restart of payments-api (6 pods) and billing-worker (3 pods). The old key stays valid for 24h.",
+            "command": "stripe-ops rotate --env production --key rk_live_…T7mA --expire-old 24h --vault secret/prod/stripe --restart deploy/payments-api,deploy/billing-worker --strategy rolling",
+            "files": [
+              "secret/prod/stripe"
+            ],
+            "risk": "high"
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rot",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "plan",
+            "stagingCard",
+            "prodCard"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "title",
+            "envs"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "**Rotate Stripe API keys**",
+          "weight": 1
+        },
+        {
+          "id": "envs",
+          "component": "Row",
+          "gap": 1,
+          "children": [
+            "chipStg",
+            "chipProd"
+          ]
+        },
+        {
+          "id": "chipStg",
+          "component": "ResourceChip",
+          "name": "staging",
+          "color": "cat-3"
+        },
+        {
+          "id": "chipProd",
+          "component": "ResourceChip",
+          "name": "production",
+          "color": "cat-5"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "Plan",
+          "variant": "list",
+          "items": {
+            "@path": "/plan"
+          }
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "title": "Staging",
+          "description": "Approve this first. I'll check staging before I touch production.",
+          "child": "stagingPrompt"
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "title": "Rotate the Stripe key in staging?",
+          "assistantName": "Assistant",
+          "action": {
+            "@path": "/staging/action"
+          },
+          "decided": {
+            "@path": "/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve_rotation",
+              "context": {
+                "environment": "staging",
+                "decided": {
+                  "@path": "/staging/decided"
+                },
+                "note": {
+                  "@path": "/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prodCard",
+          "component": "Card",
+          "title": "Production",
+          "description": "Approved on its own. The old live key stays valid for 24h, so you can roll back.",
+          "child": "prodCol"
+        },
+        {
+          "id": "prodCol",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "prodAlert",
+            "prodPrompt"
+          ]
+        },
+        {
+          "id": "prodAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Live payments",
+          "text": "payments-api handles about 40 charges a minute. With a rolling restart, no requests are dropped. I'll run this only after staging is healthy."
+        },
+        {
+          "id": "prodPrompt",
+          "component": "PermissionPrompt",
+          "title": "Rotate the Stripe key in production?",
+          "assistantName": "Assistant",
+          "action": {
+            "@path": "/production/action"
+          },
+          "decided": {
+            "@path": "/production/decided"
+          },
+          "decidedNote": {
+            "@path": "/production/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve_rotation",
+              "context": {
+                "environment": "production",
+                "decided": {
+                  "@path": "/production/decided"
+                },
+                "note": {
+                  "@path": "/production/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

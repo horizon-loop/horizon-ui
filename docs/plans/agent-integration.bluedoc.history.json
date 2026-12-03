@@ -694,6 +694,93 @@
      ]
     }
    ]
+  },
+  {
+   "rev": "9",
+   "date": "2026-12-03",
+   "built": "2026-12-03T19:57:17+00:00",
+   "head": {
+    "id": "agent-integration",
+    "title": "HorizonUI for agents: docs they can read, tools they can call",
+    "subtitle": "Make coding agents build with HorizonUI correctly, and make agents that answer in A2UI send valid, good-looking surfaces.",
+    "emoji": "🤖",
+    "meta": {
+     "org": "HorizonLoop",
+     "kind": "Plan",
+     "type": "plan",
+     "rev": "9",
+     "date": "2026-12-03"
+    },
+    "state": [
+     {
+      "label": "proposal: nothing built yet",
+      "kind": "warn"
+     }
+    ],
+    "tldr": "Twelve steps, in four waves. **Wave 1 (readable)**: a Markdown page per component, `llms-full.txt`, a `components.json` manifest and a \"For agents\" page, so an agent fetching the docs gets the real API. **Wave 2 (guided)**: a general HorizonUI skill shipped with the A2UI one as an installable plugin, and an `AGENTS.md` block written into users' projects. **Wave 3 (tools)**: `@horizonloop/mcp`, an MCP server that searches, reads, validates and renders, and `@horizonloop/a2ui-agent`, the prompt, JSON Schema and validator an agent needs to send valid A2UI. **Wave 4 (proof)**: an A2UI benchmark across models, published like CRISP's. **6 questions** need a pick before Approve.",
+    "changes": [
+     "Updated `step:steps/0/bench`."
+    ]
+   },
+   "sections": [
+    {
+     "id": "context",
+     "title": "Context",
+     "lead": "Agents can find HorizonUI but can't read its API: every component link they get is an empty page.",
+     "blocks": [
+      "0b7e634add295782"
+     ]
+    },
+    {
+     "id": "approach",
+     "title": "Approach",
+     "lead": "One source of truth (the docs data and the catalog) feeds four surfaces: files agents read, a skill they load, an MCP server they call, and an A2UI kit agents send with.",
+     "blocks": [
+      "38ba5b208ff91e6e",
+      "c384256abd42882e"
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Steps",
+     "lead": "Twelve reviewable changes; each wave ships on its own.",
+     "blocks": [
+      "5e98f533ed4bfef5"
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "lead": "Two new packages, generated files at build, one new page and two skills.",
+     "blocks": [
+      "b0492e3dcd108685"
+     ]
+    },
+    {
+     "id": "questions",
+     "title": "Open questions",
+     "lead": "Six picks shape the tools; each has a recommendation.",
+     "blocks": [
+      "afb19ed0e438484c"
+     ]
+    },
+    {
+     "id": "risks",
+     "title": "Risks",
+     "lead": "The render tool and the benchmark carry most of the risk.",
+     "blocks": [
+      "6004e46b0b8963d2"
+     ]
+    },
+    {
+     "id": "verify",
+     "title": "Verification",
+     "lead": "Each wave is shown working by an agent, not by a passing build alone.",
+     "blocks": [
+      "505454c329eee55f"
+     ]
+    }
+   ]
   }
  ],
  "blocks": {
@@ -3182,6 +3269,349 @@
       "site/a2ui/bench/index.html",
       "site/src/a2ui/Bench.tsx",
       "site/vite.config.ts"
+     ]
+    },
+    {
+     "id": "reach",
+     "title": "List HorizonUI where agents look, and enrich the JSDoc",
+     "status": "doing",
+     "effort": "M",
+     "md": "Done: JSDoc @example for all 131 components, generated from stories and type-checked (scripts/jsdoc-examples.ts, tests/site/jsdoc-examples.test.ts); GitHub topics and description; npm keywords. Left: Context7 and other doc indexes, after the deploy.",
+     "files": [
+      "package.json",
+      "packages/a2ui/package.json",
+      "src/components"
+     ]
+    }
+   ]
+  },
+  "5e98f533ed4bfef5": {
+   "type": "steps",
+   "id": "plan",
+   "title": "Implementation order",
+   "owner": "agent",
+   "items": [
+    {
+     "id": "md-pages",
+     "title": "Generate a Markdown page per component at /docs/components/<slug>.md",
+     "status": "done",
+     "effort": "M",
+     "md": "A `componentMd(doc)` renderer in `scripts/agent-docs.ts`: lede, props table (type, default, literal values, the demo rule), keyboard, every story's code, related components, and which runtimes have it (`site/src/docs/runtimes.json`). `site/vite.config.ts` emits one file per component plus `/docs/index.md` (Getting started) at build and serves them in dev. The docs SPA links each page's \"Markdown\" version.",
+     "files": [
+      "scripts/agent-docs.ts",
+      "site/vite.config.ts",
+      "site/src/docs/ComponentPage.tsx"
+     ],
+     "refs": [
+      "arch/files"
+     ],
+     "evidence": [
+      {
+       "label": "Site build",
+       "code": "npx vite build --config site/vite.config.ts",
+       "md": "131 pages in site/dist/docs/components/*.md; tests/site/docs-data.test.ts checks every page carries its props and examples (6 passed).",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:54Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "llms",
+     "title": "Point llms.txt at the Markdown pages and add llms-full.txt",
+     "status": "done",
+     "effort": "S",
+     "md": "`llms.txt` links switch from `docs/#/components/x` to `docs/components/x.md`. `llms-full.txt` concatenates Getting started, `install.md`, every component page and the A2UI instructions (target under 600 KB; per-family files if over).",
+     "files": [
+      "scripts/docs-data.ts",
+      "scripts/agent-docs.ts",
+      "site/vite.config.ts"
+     ],
+     "refs": [
+      "arch/files"
+     ],
+     "evidence": [
+      {
+       "label": "llms.txt and llms-full.txt",
+       "code": "curl -s http://localhost:5190/llms.txt",
+       "md": "Component links point at docs/components/<slug>.md; llms-full.txt is 580 KB.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:55Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "manifest",
+     "title": "Publish components.json: every component's props as data",
+     "status": "done",
+     "effort": "S",
+     "md": "`/docs/components.json`: name, slug, family, summary, props (name, type, optional, default, values, demo), stories (id, title), keyboard, runtimes, source URL. Versioned with the package (`version` field) so tools can pin.",
+     "files": [
+      "scripts/agent-docs.ts",
+      "site/vite.config.ts"
+     ],
+     "refs": [
+      "arch/files"
+     ],
+     "evidence": [
+      {
+       "label": "components.json",
+       "code": "curl -s http://localhost:5190/docs/components.json",
+       "md": "200 application/json, 131 components with props, stories, keyboard and runtimes.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:55Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "agents-page",
+     "title": "Add a For agents page that lists every agent entry point",
+     "status": "done",
+     "effort": "S",
+     "md": "`horizonui.dev/agents/`: the prompt, `install.md`, `llms.txt`, `llms-full.txt`, `components.json`, the plugin install, the MCP config per client, the A2UI kit. Linked from the footer's For agents column and the README.",
+     "files": [
+      "site/agents/index.html",
+      "site/src/agents/AgentsPage.tsx",
+      "site/vite.config.ts",
+      "site/src/shared/Chrome.tsx",
+      "README.md"
+     ],
+     "evidence": [
+      {
+       "label": "For agents page",
+       "code": "node /tmp/brand/agp.mjs",
+       "md": "/agents/ renders at 1440 and 390 px, no overflow, no page errors; footer and README link it.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:55Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "skill",
+     "title": "Write a general HorizonUI skill next to the A2UI one",
+     "status": "done",
+     "effort": "M",
+     "md": "`skills/horizonui/SKILL.md` with references: picking components by job, the materials (key, well, tray, groove), tokens and density, the demo-with-no-props rule, the AI gradient rule, theming, and per-runtime notes. Brings `skills/horizonui-a2ui/references/renderers.md` up to 0.4.0 (Compose on desktop and iOS, zgx).",
+     "files": [
+      "skills/horizonui/SKILL.md",
+      "skills/horizonui/references/components.md",
+      "skills/horizonui/references/materials.md",
+      "skills/horizonui/references/runtimes.md",
+      "skills/horizonui-a2ui/references/renderers.md"
+     ],
+     "refs": [
+      "arch/skill"
+     ],
+     "evidence": [
+      {
+       "label": "Plugin validation",
+       "code": "claude plugin validate .",
+       "md": "✔ Validation passed (skills/horizonui with 3 references; horizonui-a2ui at 0.4.0).",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:55Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "plugin",
+     "title": "Package both skills as an installable plugin",
+     "status": "done",
+     "effort": "S",
+     "md": "A plugin manifest and marketplace entry at the repo root, so one command installs both skills; the same folder works for agents that read `.agents/skills`. Exact form depends on question 4.",
+     "files": [
+      ".claude-plugin/plugin.json",
+      ".claude-plugin/marketplace.json",
+      "skills/README.md"
+     ],
+     "refs": [
+      "arch/skill"
+     ],
+     "evidence": [
+      {
+       "label": "Plugin validation",
+       "code": "claude plugin validate .",
+       "md": "✔ Validation passed; .claude-plugin/plugin.json, marketplace.json and icon.png.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:55Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "agents-md",
+     "title": "Have install.md write an AGENTS.md block into the user's project",
+     "status": "done",
+     "effort": "S",
+     "md": "A last step in `install.md`: append a short, fenced HorizonUI block to the project's `AGENTS.md` (or `CLAUDE.md` if that is what it has). The block says which package, where the docs are, to use components before hand-rolling, and the materials and theme rules. Its text lives in one file, also served at `/agents-snippet.md`.",
+     "files": [
+      "site/src/shared/agent-install.ts",
+      "site/vite.config.ts"
+     ],
+     "evidence": [
+      {
+       "label": "install.md",
+       "code": "curl -s http://localhost:5190/agents-snippet.md",
+       "md": "install.md step 4 adds the block; /agents-snippet.md serves it alone.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:56Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "mcp",
+     "title": "Build @horizonloop/mcp: search, read, install, tokens, validate, render",
+     "status": "done",
+     "effort": "L",
+     "md": "A stdio MCP server (`npx -y @horizonloop/mcp`) with the docs data and catalog bundled at build, so it works offline and matches its version. Tools: `search_components(query)`, `get_component(name, runtime?)`, `get_install(framework)`, `get_tokens(category?)`, `validate_a2ui(messages, strict?)`, `render(component | surface, theme)` → PNG. Resources: the catalog and each component's Markdown. Config snippets for Claude Code, Codex, Cursor and VS Code on the For agents page.",
+     "files": [
+      "packages/mcp/package.json",
+      "packages/mcp/src/server.ts",
+      "packages/mcp/src/tools.ts",
+      "packages/mcp/src/render.ts",
+      "packages/mcp/build.mjs",
+      "packages/mcp/README.md",
+      "package.json"
+     ],
+     "refs": [
+      "arch/mcp"
+     ],
+     "evidence": [
+      {
+       "label": "MCP smoke test",
+       "code": "npm run smoke -w @horizonloop/mcp",
+       "md": "Every tool and resource over stdio; render wrote a 1440×756 A2UI PNG; exit 0. Not yet on npm.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:56Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "shot",
+     "title": "Add a shot command that renders a component or surface to PNG",
+     "status": "done",
+     "effort": "M",
+     "md": "The MCP server's `render` as a CLI too: `npx @horizonloop/mcp shot Toolbar --theme dark` or `shot surface.jsonl`. Renders through a prebuilt page (the library and renderer bundled) in headless Chromium, light and dark. Browser handling per question 1.",
+     "files": [
+      "packages/mcp/src/render.ts",
+      "packages/mcp/src/cli.ts",
+      "packages/mcp/render/index.html"
+     ],
+     "refs": [
+      "arch/mcp"
+     ],
+     "evidence": [
+      {
+       "label": "CLI",
+       "code": "horizonui-mcp shot Dialog --theme dark",
+       "md": "900×600 PNG; shot of an unknown component exits 1 with a clear message.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:56Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kit",
+     "title": "Build @horizonloop/a2ui-agent: system prompt, JSON Schema, validator",
+     "status": "done",
+     "effort": "L",
+     "md": "Generated from `a2ui/catalog.json` and `a2ui/instructions.md`: `systemPrompt({ components? })`, `messageSchema()` (JSON Schema of A2UI 1.0 messages with each component's props, for structured outputs and tool inputs), `tools.openai()` / `tools.anthropic()` shapes, `validate(messages, { strict })` reusing the renderer's validation, and a CLI: `npx @horizonloop/a2ui-agent validate surface.jsonl`.",
+     "files": [
+      "packages/a2ui-agent/package.json",
+      "packages/a2ui-agent/src/index.ts",
+      "packages/a2ui-agent/src/schema.ts",
+      "packages/a2ui-agent/src/prompt.ts",
+      "packages/a2ui-agent/src/cli.ts",
+      "packages/a2ui-agent/README.md",
+      "package.json"
+     ],
+     "refs": [
+      "arch/kit"
+     ],
+     "evidence": [
+      {
+       "label": "Kit checks",
+       "code": "npx tsx scripts/a2ui-bench/check-schema.ts",
+       "md": "24 scenarios pass messageSchema() and validate(), round-trip through strictSchema(); CLI names the bad prop. Not yet on npm.",
+       "pin": {
+        "repo": "../..",
+        "commit": "bd2b9a494a3acdf92b5b31fe3c163ad43de2252a",
+        "dirty": true,
+        "tree": "341e01ab5b717ed7d0da0e793f912d2aa65072f60e366607d494bc148f0abd2c",
+        "at": "2026-12-03T18:11:56Z"
+       }
+      }
+     ]
+    },
+    {
+     "id": "bench",
+     "title": "Run an A2UI benchmark across models and publish it",
+     "status": "done",
+     "effort": "L",
+     "md": "40 prompts × 4 models: Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5 through the Anthropic API (tool schema, not enforced: Anthropic rejects this schema for structured outputs), and Qwen3.8 27B on titan with response_format json_schema. Published at /a2ui/bench/.",
+     "files": [
+      "scripts/a2ui-bench/run.ts",
+      "scripts/a2ui-bench/prompts.json",
+      "site/public/a2ui/bench/results.json",
+      "site/a2ui/bench/index.html",
+      "site/src/a2ui/Bench.tsx",
+      "site/vite.config.ts"
+     ],
+     "evidence": [
+      {
+       "label": "Full run",
+       "code": "npx tsx scripts/a2ui-bench/run.ts --publish",
+       "md": "Opus 95% first try / 100% after repair; Sonnet 78% / 98%; Haiku 83% / 88%; Qwen3.8 27B 60% / 75%. Anthropic spend for the run $3.50 (all runs about $10.6).",
+       "pin": {
+        "repo": "../..",
+        "commit": "57537f4020430d59c4e7904be606158dc66d49e3",
+        "dirty": true,
+        "tree": "49c42e157b5deccf7118b5367e4b848a2052b3cfa9606f6fdf3c55cac5f711a3",
+        "at": "2026-12-03T19:57:17Z"
+       }
+      }
      ]
     },
     {

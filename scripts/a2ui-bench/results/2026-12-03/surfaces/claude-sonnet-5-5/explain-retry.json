@@ -1,0 +1,129 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "compare",
+            "when",
+            "code",
+            "warn"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "**Exponential backoff** is a retry strategy where the wait between attempts grows exponentially (e.g. 100ms, 200ms, 400ms, 800ms…), usually up to a cap. It gives a struggling service room to recover instead of hammering it.\n\n**Jitter** adds randomness to each delay. Without it, many clients that failed at the same moment all retry at the same moments too, creating synchronized spikes (the *thundering herd*). Jitter spreads those retries out over time."
+        },
+        {
+          "id": "compare",
+          "component": "Card",
+          "title": "Common strategies",
+          "description": "For attempt n, base delay b and cap c",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Strategy",
+              "width": 120
+            },
+            {
+              "key": "formula",
+              "header": "Delay formula",
+              "mono": true
+            },
+            {
+              "key": "note",
+              "header": "Trade-off"
+            }
+          ],
+          "rows": [
+            {
+              "id": "1",
+              "name": "No jitter",
+              "formula": "min(c, b * 2^n)",
+              "note": "Simple, but clients stay synchronized"
+            },
+            {
+              "id": "2",
+              "name": "Full jitter",
+              "formula": "random(0, min(c, b * 2^n))",
+              "note": "Best spread; lowest total load. Usually recommended"
+            },
+            {
+              "id": "3",
+              "name": "Equal jitter",
+              "formula": "d/2 + random(0, d/2)",
+              "note": "Guarantees some minimum wait"
+            },
+            {
+              "id": "4",
+              "name": "Decorrelated",
+              "formula": "min(c, random(b, prev * 3))",
+              "note": "Good spread; needs prior delay state"
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "component": "Card",
+          "title": "When to use it",
+          "child": "whenCols"
+        },
+        {
+          "id": "whenCols",
+          "component": "Row",
+          "gap": 6,
+          "children": [
+            "useCol",
+            "avoidCol"
+          ]
+        },
+        {
+          "id": "useCol",
+          "component": "Markdown",
+          "weight": 1,
+          "source": "**Use it for transient failures**\n- HTTP 429, 503 and 504 responses\n- Network timeouts and connection resets\n- Database or queue reconnects\n- Many clients calling one shared service\n- Lock or optimistic-concurrency conflicts"
+        },
+        {
+          "id": "avoidCol",
+          "component": "Markdown",
+          "weight": 1,
+          "source": "**Don't retry blindly**\n- 4xx errors like 400, 401, 403 and 404 won't fix themselves\n- Non-idempotent operations without an idempotency key\n- When the user is waiting and fast failure is better"
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "filename": "retry.ts",
+          "language": "typescript",
+          "code": "async function retry<T>(fn: () => Promise<T>, max = 5, base = 100, cap = 10_000): Promise<T> {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt >= max - 1 || !isRetryable(err)) throw err;\n      const ceiling = Math.min(cap, base * 2 ** attempt);\n      const delay = Math.random() * ceiling; // full jitter\n      await new Promise((r) => setTimeout(r, delay));\n    }\n  }\n}"
+        },
+        {
+          "id": "warn",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Practical tips",
+          "text": "Always set a max attempts or total time budget, cap the delay, honor a Retry-After header when present, and only retry idempotent requests."
+        }
+      ]
+    }
+  }
+]

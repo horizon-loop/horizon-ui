@@ -1,0 +1,219 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "refundIncident",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "refundIncident",
+      "path": "/",
+      "value": {
+        "choice": [],
+        "otherText": "",
+        "status": "open"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "refundIncident",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "banner",
+            "statsRow",
+            "causeCard",
+            "decision"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Incident: refunds failing on payments v3.2",
+          "text": "POST /v1/refunds has been returning 500 errors since v3.2 was deployed at 14:05 UTC. Charges and payouts are not affected."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statErr",
+            "statFailed",
+            "statSince"
+          ]
+        },
+        {
+          "id": "statErr",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Refund error rate",
+          "value": "38.4",
+          "unit": "%",
+          "delta": 3740,
+          "tone": "danger",
+          "spark": [
+            1,
+            1,
+            0,
+            1,
+            12,
+            29,
+            35,
+            38,
+            37,
+            38
+          ],
+          "icon": "Warning"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Failed refunds",
+          "value": "1,284",
+          "tone": "warning",
+          "spark": [
+            0,
+            0,
+            0,
+            40,
+            210,
+            480,
+            760,
+            990,
+            1140,
+            1284
+          ]
+        },
+        {
+          "id": "statSince",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Time since deploy",
+          "value": "47",
+          "unit": "min",
+          "tone": "neutral"
+        },
+        {
+          "id": "causeCard",
+          "component": "Card",
+          "title": "Likely cause",
+          "description": "From the error traces and the v3.2 diff",
+          "child": "causeGrid"
+        },
+        {
+          "id": "causeGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Exception",
+              "value": "NullPointerException: currency is null",
+              "mono": true
+            },
+            {
+              "key": "Location",
+              "value": "refunds/RefundSerializer.kt:88",
+              "mono": true
+            },
+            {
+              "key": "Trigger",
+              "value": "Partial refunds on charges created before v3.2 (no charge.currency_override)"
+            },
+            {
+              "key": "Introduced in",
+              "value": "PR #4127 \"Multi-currency refund support\"",
+              "mono": false
+            },
+            {
+              "key": "Migration in v3.2",
+              "value": "0042_add_refund_reason (additive, nullable column)",
+              "mono": true
+            },
+            {
+              "key": "Last good release",
+              "value": "v3.1.4",
+              "mono": true
+            }
+          ]
+        },
+        {
+          "id": "decision",
+          "component": "Question",
+          "title": "Roll back to v3.1.4 or ship a hotfix on v3.2?",
+          "description": "I recommend rolling back now. It stops the errors in about 6 minutes and the v3.2 migration is safe to keep. We can then ship the fix as v3.2.1 without time pressure.",
+          "options": [
+            {
+              "id": "rollback",
+              "label": "Roll back to v3.1.4",
+              "description": "Low risk. Redeploy the last good image; keep migration 0042 applied.",
+              "effort": "low",
+              "recommended": true,
+              "detail": "~6 min to full traffic · 1 deploy command",
+              "pros": [
+                "Errors stop in about 6 minutes",
+                "v3.1.4 ran for 9 days with no refund errors",
+                "Migration 0042 is additive and nullable, so v3.1.4 runs fine on the current schema",
+                "No new code goes out during the incident"
+              ],
+              "cons": [
+                "Removes the other v3.2 changes (multi-currency refunds, Apple Pay split tender) until we re-ship",
+                "About 210 refunds created on v3.2 with a refund_reason set lose that field in the v3.1.4 UI",
+                "The failed refunds still have to be replayed by hand"
+              ]
+            },
+            {
+              "id": "hotfix",
+              "label": "Ship hotfix v3.2.1",
+              "description": "Medium risk. Fall back to charge.currency when currency_override is null.",
+              "effort": "medium",
+              "detail": "4 lines in RefundSerializer.kt · ~35 min through CI and canary",
+              "pros": [
+                "Keeps all v3.2 features live",
+                "Fixes the root cause instead of hiding it",
+                "No schema or data compatibility questions"
+              ],
+              "cons": [
+                "About 35 more minutes of failures (≈950 more refunds at the current rate)",
+                "The fix is untested beyond unit tests; there may be other null paths in PR #4127",
+                "Skipping the canary to save time would add more risk"
+              ]
+            }
+          ],
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/choice"
+          },
+          "otherText": {
+            "@path": "/otherText"
+          },
+          "status": {
+            "@path": "/status"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "resolve_refund_incident",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                },
+                "otherText": {
+                  "@path": "/otherText"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

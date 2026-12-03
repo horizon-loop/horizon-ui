@@ -1,0 +1,160 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "first_week",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "heading",
+            "plan",
+            "setupDivider",
+            "setup",
+            "accessDivider",
+            "access",
+            "contactsDivider",
+            "contacts",
+            "requestButton"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Markdown",
+          "source": "# Your first week\nHere is the order to work in, what to set up and who to ask."
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "Week plan",
+          "items": [
+            {
+              "id": "d1",
+              "label": "Day 1: laptop, accounts and dev environment",
+              "status": "active",
+              "detail": "Mon"
+            },
+            {
+              "id": "d2",
+              "label": "Day 2: access requests approved and repos cloned",
+              "status": "pending",
+              "detail": "Tue"
+            },
+            {
+              "id": "d3",
+              "label": "Day 3: build and run the app locally",
+              "status": "pending",
+              "detail": "Wed"
+            },
+            {
+              "id": "d4",
+              "label": "Day 4: pick up a starter ticket",
+              "status": "pending",
+              "detail": "Thu"
+            },
+            {
+              "id": "d5",
+              "label": "Day 5: first code review and team retro",
+              "status": "pending",
+              "detail": "Fri"
+            }
+          ]
+        },
+        {
+          "id": "setupDivider",
+          "component": "Divider",
+          "label": "Setup"
+        },
+        {
+          "id": "setup",
+          "component": "Markdown",
+          "source": "1. Run `./bootstrap.sh` from the `platform/onboarding` repo. It installs Node 20, JDK 17 and Docker.\n2. Sign in to company SSO and turn on MFA before anything else.\n3. Clone `platform/console` and `platform/api`, then run `make dev`.\n4. If bootstrap fails, check `docs/getting-started.md`, then post the error in #new-joiners."
+        },
+        {
+          "id": "accessDivider",
+          "component": "Divider",
+          "label": "Access"
+        },
+        {
+          "id": "access",
+          "component": "Markdown",
+          "source": "Request these in the IT portal on day 1. Most are approved within one business day.\n\n- GitHub org membership, team `console-core`\n- Staging Kubernetes read access\n- Grafana, plus a shadow seat on the on-call rota (no paging in week 1)\n- Secrets vault, `dev` scope only (read)"
+        },
+        {
+          "id": "contactsDivider",
+          "component": "Divider",
+          "label": "Who to talk to"
+        },
+        {
+          "id": "contacts",
+          "component": "DataGrid",
+          "density": "comfortable",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Name",
+              "sortable": true
+            },
+            {
+              "key": "role",
+              "header": "Role",
+              "sortable": true
+            },
+            {
+              "key": "askAbout",
+              "header": "Ask about"
+            }
+          ],
+          "rows": [
+            {
+              "id": "c1",
+              "name": "Dana Okafor",
+              "role": "Engineering manager",
+              "askAbout": "Priorities, team norms, 1:1 scheduling"
+            },
+            {
+              "id": "c2",
+              "name": "Marco Ruiz",
+              "role": "Tech lead",
+              "askAbout": "Architecture, code review standards"
+            },
+            {
+              "id": "c3",
+              "name": "Priya Nair",
+              "role": "Platform",
+              "askAbout": "Access requests, CI pipeline"
+            },
+            {
+              "id": "c4",
+              "name": "Sam Chen",
+              "role": "IT",
+              "askAbout": "SSO, laptop, accounts"
+            },
+            {
+              "id": "c5",
+              "name": "Lee Park",
+              "role": "Onboarding buddy",
+              "askAbout": "Anything you feel silly asking"
+            }
+          ]
+        },
+        {
+          "id": "requestButton",
+          "component": "Button",
+          "label": "Request my access now",
+          "variant": "primary",
+          "leading": "Key",
+          "action": {
+            "event": {
+              "name": "request_access",
+              "userMessage": "Request my first-week access"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

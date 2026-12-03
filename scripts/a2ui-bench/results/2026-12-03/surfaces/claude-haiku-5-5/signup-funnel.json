@@ -1,0 +1,199 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signup_funnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "title",
+            "stats",
+            "grid_card",
+            "leakAlert",
+            "footerRow"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "variant": "body",
+          "text": "**Signup funnel, last week (Mar 9 to 15)**. Sample data."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "wrap": true,
+          "children": [
+            "statVisitors",
+            "statStarted",
+            "statProject",
+            "statConv"
+          ]
+        },
+        {
+          "id": "statVisitors",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Visitors",
+          "value": "48.2k",
+          "delta": -3.1,
+          "tone": "neutral",
+          "icon": "person"
+        },
+        {
+          "id": "statStarted",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Started signup",
+          "value": "9.6k",
+          "delta": 1.8,
+          "tone": "success",
+          "icon": "edit"
+        },
+        {
+          "id": "statProject",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Created first project",
+          "value": "2.2k",
+          "delta": -4.6,
+          "tone": "danger",
+          "icon": "check"
+        },
+        {
+          "id": "statConv",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Visitor to project",
+          "value": "4.5%",
+          "delta": -0.3,
+          "tone": "warning",
+          "icon": "starHalf"
+        },
+        {
+          "id": "grid_card",
+          "component": "Card",
+          "title": "Stage breakdown",
+          "description": "Share of visitors, and drop-off from the stage before",
+          "padding": "none",
+          "child": "funnelGrid"
+        },
+        {
+          "id": "funnelGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "stage",
+              "header": "Stage",
+              "minWidth": 200
+            },
+            {
+              "key": "users",
+              "header": "Users",
+              "align": "right",
+              "mono": true,
+              "width": 110
+            },
+            {
+              "key": "share",
+              "header": "Of visitors",
+              "align": "right",
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "dropOff",
+              "header": "Drop-off from previous",
+              "align": "right",
+              "mono": true,
+              "width": 180
+            }
+          ],
+          "rows": [
+            {
+              "id": "s1",
+              "stage": "Landing page visit",
+              "users": "48,210",
+              "share": "100%",
+              "dropOff": "—"
+            },
+            {
+              "id": "s2",
+              "stage": "Clicked Sign up",
+              "users": "9,640",
+              "share": "20.0%",
+              "dropOff": "80.0%"
+            },
+            {
+              "id": "s3",
+              "stage": "Entered email",
+              "users": "7,120",
+              "share": "14.8%",
+              "dropOff": "26.1%"
+            },
+            {
+              "id": "s4",
+              "stage": "Verified email",
+              "users": "4,380",
+              "share": "9.1%",
+              "dropOff": "38.5%"
+            },
+            {
+              "id": "s5",
+              "stage": "Completed profile",
+              "users": "3,590",
+              "share": "7.4%",
+              "dropOff": "18.0%"
+            },
+            {
+              "id": "s6",
+              "stage": "Created first project",
+              "users": "2,160",
+              "share": "4.5%",
+              "dropOff": "39.8%"
+            }
+          ],
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "leakAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "warning",
+          "title": "Biggest leak: email verification",
+          "text": "38.5% of people who entered an email never verified it. Verification mails are the step to check first: send delay, spam placement and the resend link. Project creation loses a similar share (39.8%) after profile setup, which is worth a look too."
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "exportBtn"
+          ]
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "leading": "download",
+          "action": {
+            "event": {
+              "name": "export_signup_funnel",
+              "context": {
+                "range": "last_week"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

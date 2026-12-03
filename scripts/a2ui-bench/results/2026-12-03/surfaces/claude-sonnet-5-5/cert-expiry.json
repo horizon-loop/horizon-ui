@@ -1,0 +1,162 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tlsExpiry",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tlsExpiry",
+      "path": "/",
+      "value": {
+        "certs": [
+          {
+            "id": "c1",
+            "domain": "api.example.com",
+            "issuer": "Let's Encrypt",
+            "expires": "2025-07-04",
+            "days": 3,
+            "status": "Critical"
+          },
+          {
+            "id": "c2",
+            "domain": "auth.example.com",
+            "issuer": "DigiCert",
+            "expires": "2025-07-11",
+            "days": 10,
+            "status": "Warning"
+          },
+          {
+            "id": "c3",
+            "domain": "*.cdn.example.com",
+            "issuer": "Let's Encrypt",
+            "expires": "2025-07-18",
+            "days": 17,
+            "status": "Warning"
+          },
+          {
+            "id": "c4",
+            "domain": "billing.example.com",
+            "issuer": "Sectigo",
+            "expires": "2025-07-24",
+            "days": 23,
+            "status": "Notice"
+          },
+          {
+            "id": "c5",
+            "domain": "status.example.com",
+            "issuer": "Let's Encrypt",
+            "expires": "2025-07-29",
+            "days": 28,
+            "status": "Notice"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tlsExpiry",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "alert",
+            "stats",
+            "grid"
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "1 certificate expires within 3 days",
+          "text": "api.example.com expires on 2025-07-04. Renew it now to avoid an outage."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "sTotal",
+            "sCrit",
+            "sWarn"
+          ]
+        },
+        {
+          "id": "sTotal",
+          "component": "Stat",
+          "label": "Expiring in 30 days",
+          "value": "5",
+          "icon": "Shield",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "sCrit",
+          "component": "Stat",
+          "label": "Within 7 days",
+          "value": "1",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "sWarn",
+          "component": "Stat",
+          "label": "8–30 days",
+          "value": "4",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "comfortable",
+          "columns": [
+            {
+              "key": "domain",
+              "header": "Domain",
+              "mono": true,
+              "sortable": true,
+              "width": 200
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "sortable": true
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "days",
+              "header": "Days left",
+              "sortable": true,
+              "align": "right"
+            },
+            {
+              "key": "status",
+              "header": "Severity"
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "asc"
+          }
+        }
+      ]
+    }
+  }
+]
