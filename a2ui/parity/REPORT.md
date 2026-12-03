@@ -40,6 +40,7 @@ shot more than 25% taller or 20% shorter than its reference.
 | GPUI approval-card, 5.7% / 6.9%: PermissionPrompt rows 4–8px tighter | Not a spacing token: with no description the web still draws its empty `div`, which takes the tray's 12px gap; horizon-gpui's PermissionPrompt dropped it. It now keeps the 0-tall slot, and the command's `$` takes its exact advance (GPUI ceils text widths, 8 for 7.2) | 2.8% / 2.9% |
 | GPUI diff-review and review-finding, 4.0% / 3.3%: code rows a device pixel low, struck lines lower still, inline code too wide | horizon-gpui `CodeText` (code blocks, editor, diff and review rows) puts glyphs on Chromium's baseline (ascent and descent rounded, half-leading floored) and draws line-throughs where Blink does (`ascent / 3 + thickness / 2` above it); inline code is 12px mono with exact 4px pads in 12, 13 and 14px prose (a "JetBrains Mono Inline 13" scaled font, a pad glyph in both scaled fonts; ReviewFinding's 13px reasoning drew 13px code) | 2.4% / 2.3%, 2.6% / 2.6% |
 | GPUI question, 3.2% / 3.1% | Question's option labels take their exact advance: GPUI ceils a text's width, which put the star and description up to 1px right | 2.9% / 2.8% |
+| GPUI basic-catalog-all: the date read ISO `2026-12-24` where the web's input shows `24.12.2026` | `horizon-a2ui` `locale.rs`: DateTimeInput shows the locale's short date and time as Chromium's input does (Foundation's short patterns, numbers zero-padded, the year in full: `12/24/2026, 02:30 PM` en-US, `24/12/2026` en-GB, `24.12.2026, 14:30` de-DE and ro-RO), takes that form or ISO back, and writes ISO; the locale is `HORIZON_LOCALE`, else the system's (macOS: the current NSLocale with its region settings). The runs pin it to de-DE: the web's Chromium with `--lang` (`scripts/a2ui-fixtures.mjs`), GPUI with `HORIZON_LOCALE` (`scripts/a2ui-parity.py`) | 1.0% / 1.1% → 0.8% / 0.9% |
 
 ## Rerun
 
@@ -49,7 +50,10 @@ npm run a2ui:parity -- --runtimes web,gpui   # a subset; the other runtimes' las
 npm run a2ui:parity -- --no-render           # score the shots already in shots/
 ```
 
-Expects `horizon-native` and `horizon-gpui` next to this repo. Options: `--swift-scratch DIR` / `--derived-data DIR`
+Expects `horizon-native` and `horizon-gpui` next to this repo. Dates are pinned to de-DE: Chromium runs with
+`--lang=de-DE` and GPUI with `HORIZON_LOCALE=de-DE`. On macOS Chromium formats in the system's own locale (region
+settings included) when the asked-for language is the system's, so the pin holds on any Mac not set to German.
+Options: `--swift-scratch DIR` / `--derived-data DIR`
 (build outside the checkout), `--simulator NAME`; `CARGO_TARGET_DIR` is honoured. A fresh SwiftPM or Xcode build
 directory clones the A2UI Swift package with its test submodules: with a global `url.git@github.com:.insteadOf`
 rewrite and no SSH key, run it with `GIT_CONFIG_GLOBAL=/dev/null`. Shots, sheets and logs are gitignored; this file is
@@ -71,9 +75,9 @@ the record.
 Every GPUI fixture is within 0.9–2.9% of the web in both themes. What is left there is text on the device grid: GPUI
 centres a line's exact font metrics where Blink rounds the ascent and descent and floors the half-leading, so Inter
 at 12/16 sits a device pixel low and at 13/18 a device pixel high (approval-card, question); horizon-gpui corrects
-this only in `CodeText`, since gpui's text element has no baseline hook. Also: dates stay ISO (`2026-12-24`) where
-the web shows the browser locale's `24.12.2026`; Markdown in a tab panel keeps `fg` where the web's inherits the
-panel's `fg-muted`; Blueprint's edge labels are chips with a ring (2.3–2.6%).
+this only in `CodeText`, since gpui's text element has no baseline hook. Also: the date `24.12.2026` is about 6px
+narrower (11 at 2x), as Chromium pads each field of its date input by 1px a side; Markdown in a tab panel keeps `fg`
+where the web's inherits the panel's `fg-muted`; Blueprint's edge labels are chips with a ring (2.3–2.6%).
 
 ## What the scores don't say (read from the sheets)
 
@@ -136,14 +140,14 @@ The tables below, the automatic flags and the renderers' substitute and gap list
 
 <!-- a2ui-parity:generated:begin (scripts/a2ui-parity.py rewrites this part) -->
 
-Generated 2026-12-03T11:47 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
+Generated 2026-12-03T12:41 by `npm run a2ui:parity` (scripts/a2ui-parity.py).
 
 ## Runs
 
 | Runtime | Status | Shots | Run at | Log |
 |---|---|---|---|---|
-| Web (React) | ok | 18/18 | 2026-12-03T11:47 | `logs/web.log` |
-| GPUI (Rust, macOS) | ok | 18/18 | 2026-12-03T11:47 | `logs/gpui.log` |
+| Web (React) | ok | 18/18 | 2026-12-03T12:39 | `logs/web.log` |
+| GPUI (Rust, macOS) | ok | 18/18 | 2026-12-03T12:41 | `logs/gpui.log` |
 | SwiftUI macOS | ok | 16/16 | 2026-12-02T14:51 | `logs/macos.log` |
 | SwiftUI iOS | ok | 16/16 | 2026-12-02T14:52 | `logs/ios.log` |
 | Compose Android | ok | 16/16 | 2026-12-02T14:52 | `logs/android.log` |
@@ -156,8 +160,8 @@ Components: `AgentStatus`, `Column`, `InlineAlert`, `PermissionPrompt`
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 2.8% | close | 403 → 404 | [sheet](sheets/approval-card-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 2.9% | close | 393 → 393 | [sheet](sheets/approval-card-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 1.9% | close | 403 → 404 | [sheet](sheets/approval-card-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 2.0% | close | 393 → 393 | [sheet](sheets/approval-card-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 3.8% | close | 403 → 392 | [sheet](sheets/approval-card-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 4.1% | close | 393 → 392 | [sheet](sheets/approval-card-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 5.6% | drift | 783 → 782 | [sheet](sheets/approval-card-light.ios-vs-android.png) |
@@ -171,8 +175,8 @@ Components: `Button`, `Card`, `CheckBox`, `ChoicePicker`, `Column`, `DateTimeInp
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 1.0% | close | 899 → 899 | [sheet](sheets/basic-catalog-all-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 1.1% | close | 898 → 898 | [sheet](sheets/basic-catalog-all-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 0.8% | close | 899 → 899 | [sheet](sheets/basic-catalog-all-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 0.9% | close | 898 → 898 | [sheet](sheets/basic-catalog-all-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 4.5% | close | 899 → 891 | [sheet](sheets/basic-catalog-all-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 4.2% | close | 898 → 891 | [sheet](sheets/basic-catalog-all-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 5.2% | drift | 1107 → 1101 | [sheet](sheets/basic-catalog-all-light.ios-vs-android.png) |
@@ -201,8 +205,8 @@ Components: `Button`, `Card`, `CheckBox`, `ChoicePicker`, `Column`, `Divider`, `
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 1.1% | close | 598 → 598 | [sheet](sheets/contact-form-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 1.1% | close | 598 → 598 | [sheet](sheets/contact-form-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 0.8% | close | 598 → 598 | [sheet](sheets/contact-form-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 0.8% | close | 598 → 598 | [sheet](sheets/contact-form-dark.web-vs-gpui.png) |
 
 ## diff-review
 
@@ -210,7 +214,7 @@ Components: `Badge`, `Button`, `Column`, `DiffReview`, `Markdown`, `Row`, `Text`
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 2.4% | close | 624 → 624 | [sheet](sheets/diff-review-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 2.3% | close | 624 → 624 | [sheet](sheets/diff-review-light.web-vs-gpui.png) |
 | GPUI (Rust, macOS) | Web (React) | dark | 2.3% | close | 622 → 622 | [sheet](sheets/diff-review-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 3.1% | close | 624 → 622 | [sheet](sheets/diff-review-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 3.3% | close | 622 → 622 | [sheet](sheets/diff-review-dark.web-vs-macos.png) |
@@ -225,8 +229,8 @@ Components: `Column`, `Question`, `Text`
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 2.9% | close | 715 → 715 | [sheet](sheets/question-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 2.8% | close | 715 → 715 | [sheet](sheets/question-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 1.9% | close | 715 → 715 | [sheet](sheets/question-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 1.9% | close | 715 → 715 | [sheet](sheets/question-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 3.0% | close | 715 → 714 | [sheet](sheets/question-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 3.2% | close | 715 → 714 | [sheet](sheets/question-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 5.9% | drift | 897 → 897 | [sheet](sheets/question-light.ios-vs-android.png) |
@@ -240,8 +244,8 @@ Components: `Column`, `ReviewFinding`, `Text`
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 2.6% | close | 1019 → 1020 | [sheet](sheets/review-finding-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 2.6% | close | 1019 → 1020 | [sheet](sheets/review-finding-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 2.5% | close | 1019 → 1020 | [sheet](sheets/review-finding-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 2.5% | close | 1019 → 1020 | [sheet](sheets/review-finding-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 2.5% | close | 1019 → 1019 | [sheet](sheets/review-finding-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 2.8% | close | 1019 → 1019 | [sheet](sheets/review-finding-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 9.5% | drift | 1093 → 1102 | [sheet](sheets/review-finding-light.ios-vs-android.png) |
@@ -255,8 +259,8 @@ Components: `Button`, `Card`, `Column`, `Divider`, `PlanChecklist`, `Row`, `Stat
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 1.2% | close | 911 → 912 | [sheet](sheets/run-summary-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 1.3% | close | 911 → 912 | [sheet](sheets/run-summary-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 1.1% | close | 911 → 912 | [sheet](sheets/run-summary-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 1.2% | close | 911 → 912 | [sheet](sheets/run-summary-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 4.8% | close | 911 → 892 | [sheet](sheets/run-summary-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 4.9% | close | 911 → 892 | [sheet](sheets/run-summary-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 9.0% | drift | 1098 → 1076 | [sheet](sheets/run-summary-light.ios-vs-android.png) |
@@ -270,8 +274,8 @@ Components: `Button`, `Card`, `CheckBox`, `Column`, `FormField`, `NumberField`, 
 
 | Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |
 |---|---|---|---|---|---|---|
-| GPUI (Rust, macOS) | Web (React) | light | 0.9% | close | 637 → 637 | [sheet](sheets/settings-form-light.web-vs-gpui.png) |
-| GPUI (Rust, macOS) | Web (React) | dark | 0.9% | close | 637 → 637 | [sheet](sheets/settings-form-dark.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | light | 0.7% | close | 637 → 637 | [sheet](sheets/settings-form-light.web-vs-gpui.png) |
+| GPUI (Rust, macOS) | Web (React) | dark | 0.7% | close | 637 → 637 | [sheet](sheets/settings-form-dark.web-vs-gpui.png) |
 | SwiftUI macOS | Web (React) | light | 6.6% | drift | 637 → 610 | [sheet](sheets/settings-form-light.web-vs-macos.png) |
 | SwiftUI macOS | Web (React) | dark | 5.9% | drift | 637 → 610 | [sheet](sheets/settings-form-dark.web-vs-macos.png) |
 | Compose Android | SwiftUI iOS | light | 5.7% | drift | 889 → 886 | [sheet](sheets/settings-form-light.ios-vs-android.png) |

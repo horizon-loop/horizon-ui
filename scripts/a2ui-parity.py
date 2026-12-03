@@ -13,7 +13,9 @@ kitchensink story frames it). Expects horizon-native and horizon-gpui next to th
 
 Runtimes, each through its own screenshot test, light and dark, 2x:
   web      npm run a2ui:fixtures (Chromium): the reference. The page's 760px column (24px padding) is cropped out.
-  gpui     kitchensink shot A2UI/<Fixture> at 760px wide (horizon-gpui; CARGO_TARGET_DIR is honoured).
+           Its locale is pinned to de-DE (`--lang`), so DateTimeInput reads 24.12.2026 on any machine.
+  gpui     kitchensink shot A2UI/<Fixture> at 760px wide (horizon-gpui; CARGO_TARGET_DIR is honoured), with
+           HORIZON_LOCALE=de-DE, the web's pinned locale.
   macos    swift test HorizonA2UITests/testRenderFixtures on macOS (HorizonDesktop, 760pt frame, 24pt padding).
   ios      the same test on an iOS simulator (HorizonMobile, 390pt phone width).
   android  :horizon-a2ui:testDebugUnitTest HorizonA2uiTest (Robolectric, Horizon Mobile, 390dp at 2x).
@@ -63,6 +65,8 @@ END = "<!-- a2ui-parity:generated:end -->"
 # Fixtures framed in another column width (CSS px; the web's frame: scripts/a2ui-fixtures.mjs `FRAMES`, GPUI's: the
 # kitchensink story) and fixtures only some runtimes draw.
 WIDTHS = {"contact-form": 560}
+# The locale dates show in: scripts/a2ui-fixtures.mjs pins Chromium to it (`LOCALE`), HORIZON_LOCALE horizon-a2ui.
+LOCALE = "de-DE"
 ONLY = {"contact-form": ("web", "gpui")}
 
 
@@ -171,7 +175,7 @@ def render_gpui(fixtures, log, args):
             width = WIDTHS.get(name, DESKTOP_WIDTH)
             shot = [str(binary), "shot", f"A2UI/{story_name(name)}", str(out_dir / f"{name}-{theme}.png"),
                     "--theme", theme, "--width", str(width), "--height", str(GPUI_HEIGHT)]
-            code |= run(shot, gpui, log)
+            code |= run(shot, gpui, log, env={**os.environ, "HORIZON_LOCALE": LOCALE})
     return code
 
 

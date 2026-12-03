@@ -15,6 +15,10 @@ const only = process.argv.slice(2);
 // Fixtures framed unlike the preview page's 760 column with 24 padding: the A2UI specification's contact form, as
 // horizon-gpui's kitchensink story (and horizon-zgx's reference) frames it.
 const FRAMES = { "contact-form": { maxWidth: "560px", padding: "16px" } };
+// The locale DateTimeInput's browser input formats in (`24.12.2026`), pinned so shots don't follow the machine: the
+// native parity runs pin the same (scripts/a2ui-parity.py: HORIZON_LOCALE). German, not English: on macOS Chromium
+// formats in the system's own locale, region settings and all, when the asked-for language is the system's.
+const LOCALE = "de-DE";
 const configFile = "packages/a2ui/preview/vite.config.ts";
 const outDir = mkdtempSync(join(tmpdir(), "hz-a2ui-preview-"));
 await build({ configFile, logLevel: "error", build: { outDir, emptyOutDir: true } });
@@ -23,8 +27,8 @@ let browser;
 const problems = [];
 try {
   const base = server.resolvedUrls.local[0];
-  browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 808, height: 900 }, deviceScaleFactor: 2 });
+  browser = await chromium.launch({ args: [`--lang=${LOCALE}`] });
+  const page = await browser.newPage({ viewport: { width: 808, height: 900 }, deviceScaleFactor: 2, locale: LOCALE });
   page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && problems.push(`console ${m.type()}: ${m.text()}`));
   page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
   await page.goto(base);
