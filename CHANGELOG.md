@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-03
+
+`@horizonloop/ui` 0.4.0 and `@horizonloop/a2ui` 0.4.0: no library changes since 0.3.0. Every HorizonUI library now
+shares the 0.4 line: horizon-native 0.4.0 (A2UI on Compose for Android, desktop and iOS), horizon-gpui v0.4.0 and
+horizon-zgx v0.4.0, each drawing the full 67-component A2UI catalog.
+
 ## 0.3.0 — 2026-12-02
 
 `@horizonloop/ui` 0.3.0 and the first release of `@horizonloop/a2ui` (0.3.0, same number). The native libraries

@@ -39,7 +39,7 @@ export function AgentAnswer() {
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.3.0"),
+.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.0"),
 .product(name: "HorizonA2UI", package: "horizon-native")
 ```
 
@@ -56,31 +56,29 @@ Surface(viewModel: surface, catalogs: catalogs)
 Draws with HorizonMobile on iOS and HorizonDesktop on macOS. The A2UI Swift package needs Swift 6.1 (Xcode 16.3+);
 its build-tool plugin asks for consent once in Xcode, and command-line `xcodebuild` needs `-skipPackagePluginValidation`.
 
-## Compose (Android)
+## Compose (Android, desktop and iOS)
 
 ```kotlin
 dependencies {
-    implementation("com.horizonloop:horizon-compose-a2ui:0.3.0")
+    implementation("com.horizonloop:horizon-compose-a2ui:0.4.0")   // KMP with iOS: in commonMain.dependencies
 }
 ```
 
 ```kotlin
-val processor = remember { HorizonA2ui.messageProcessor(context) }
-LaunchedEffect(processor) { processor.collectMessages() }
-LaunchedEffect(processor) { processor.outboundEvents.collect { agent.send(A2uiV10.toAgent(it)) } } // actions, errors
-LaunchedEffect(agent) { agent.messages.collect { json -> A2uiV10.process(processor, json) } }     // A2UI 1.0 in
+val session = remember { A2uiSession(onSend = { agent.send(it.text) }) }   // actions, agent calls, errors (1.0 JSON)
+LaunchedEffect(agent) { agent.messages.collect { session.process(it) } }   // A2UI 1.0 messages in (JSON, JSONL)
 
-val surfaces by processor.activeSurfaces.collectAsState()
-HzTheme { Column { surfaces.forEach { HorizonA2uiSurface(it) } } }
+HzTheme { Column { session.surfaceIds.forEach { HorizonA2uiSurface(session, it) } } }
 ```
 
-Android only (minSdk 26); the androidx renderer speaks A2UI v0.9.1 and `A2uiV10` translates 1.0 messages both ways.
+Kotlin Multiplatform: Android (minSdk 26), desktop JVM, iosArm64 and iosSimulatorArm64. Draws with Horizon Mobile on
+Android and iOS and Horizon Desktop on desktop, on its own A2UI 1.0 engine.
 
 ## Rust (GPUI)
 
 ```toml
 [dependencies]
-horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.3.1" }
+horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.0" }
 ```
 
 ```rust
