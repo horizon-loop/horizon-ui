@@ -113,7 +113,7 @@ app owns the transport. Video and AudioPlayer draw an Open link; remote images d
 
 ## Agent side: @horizonloop/a2ui-agent
 
-`@horizonloop/a2ui-agent` (in progress) gives an agent what it needs to send valid HorizonUI surfaces, generated from
+`@horizonloop/a2ui-agent` (`npm i @horizonloop/a2ui-agent`) gives an agent what it needs to send valid HorizonUI surfaces, generated from
 the catalog: `systemPrompt()`, `messageSchema()` (JSON Schema of A2UI 1.0 messages for structured outputs and tool
 inputs), `validate(messages, { strict })` with the renderers' validation, and a CLI:
 `npx @horizonloop/a2ui-agent validate surface.jsonl`. Until it ships, use `@a2ui/agent` as in SKILL.md.

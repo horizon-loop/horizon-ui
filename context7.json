@@ -1,0 +1,25 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "HorizonUI (horizonui.dev)",
+  "description": "HorizonUI by HorizonLoop: a design system for IDEs, AI agents and devtools. 131 React 19 + Tailwind 4 components (@horizonloop/ui) with native siblings in Compose, SwiftUI, Rust GPUI and Luau, an A2UI 1.0 catalog and renderers for generative UI, an MCP server and an agent kit.",
+  "folders": [
+    "skills",
+    "packages",
+    "a2ui",
+    "examples"
+  ],
+  "excludeFolders": [
+    "a2ui/parity",
+    "node_modules",
+    "dist"
+  ],
+  "rules": [
+    "Wrap the app in HorizonProvider and import @horizonloop/ui/styles.css once at the entry.",
+    "Use an existing HorizonUI component before building one; 131 exist. Each has a Markdown page at https://horizonui.dev/docs/components/<kebab-case-name>.md.",
+    "Style your own markup with the hz Tailwind utilities (bg-hz-surface, text-hz-fg-muted, rounded-hz-card); Tailwind's default palette is not in the build.",
+    "Pass every piece of data a component shows: with no props it renders its demo, with some props the rest renders empty.",
+    "The AI gradient (ai-1 to ai-3) marks AI at work only; data visualisation, settings and decoration never use it.",
+    "Check every screen in light and dark.",
+    "AI components fetch nothing: the app owns the network and the agent loop and passes state such as streaming, status and messages."
+  ]
+}
