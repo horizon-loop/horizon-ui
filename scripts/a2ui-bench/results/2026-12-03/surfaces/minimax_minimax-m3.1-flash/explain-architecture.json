@@ -1,0 +1,389 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "reqflow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "divider",
+            "blueprint",
+            "legend",
+            "divider2",
+            "tableCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Request lifecycle",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "From the load balancer to the database — edge routing, service execution, and persistence",
+          "variant": "caption"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Architecture",
+          "variant": "solid"
+        },
+        {
+          "id": "blueprint",
+          "component": "Blueprint",
+          "title": "Request flow",
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client",
+              "detail": "HTTPS request",
+              "kind": "external"
+            },
+            {
+              "id": "lb",
+              "label": "Load Balancer",
+              "detail": "TLS termination · health checks · routing",
+              "kind": "service"
+            },
+            {
+              "id": "gateway",
+              "label": "API Gateway",
+              "detail": "Auth · rate limiting · request ID",
+              "kind": "service"
+            },
+            {
+              "id": "app",
+              "label": "App Server",
+              "detail": "Business logic · validation",
+              "kind": "agent"
+            },
+            {
+              "id": "cache",
+              "label": "Cache",
+              "detail": "Read-through cache",
+              "kind": "store"
+            },
+            {
+              "id": "db",
+              "label": "Primary DB",
+              "detail": "Writes · transactions",
+              "kind": "store"
+            },
+            {
+              "id": "replica",
+              "label": "Read Replica",
+              "detail": "Read scaling",
+              "kind": "store"
+            }
+          ],
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge",
+              "parent": ""
+            },
+            {
+              "id": "compute",
+              "label": "Application",
+              "parent": ""
+            },
+            {
+              "id": "data",
+              "label": "Data layer",
+              "parent": ""
+            }
+          ],
+          "edges": [
+            {
+              "from": "client",
+              "to": "lb",
+              "label": "HTTPS",
+              "kind": "data"
+            },
+            {
+              "from": "lb",
+              "to": "gateway",
+              "label": "HTTP",
+              "kind": "data"
+            },
+            {
+              "from": "gateway",
+              "to": "app",
+              "label": "route",
+              "kind": "dependency"
+            },
+            {
+              "from": "app",
+              "to": "cache",
+              "label": "lookup",
+              "kind": "data"
+            },
+            {
+              "from": "cache",
+              "to": "app",
+              "label": "hit / miss",
+              "kind": "async"
+            },
+            {
+              "from": "app",
+              "to": "db",
+              "label": "write",
+              "kind": "data"
+            },
+            {
+              "from": "app",
+              "to": "replica",
+              "label": "read",
+              "kind": "data"
+            },
+            {
+              "from": "db",
+              "to": "replica",
+              "label": "replicate",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "happy",
+              "label": "Happy path",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "Client opens a TLS connection and sends the request."
+                },
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "The load balancer terminates TLS, runs health checks, and forwards to a healthy gateway instance."
+                },
+                {
+                  "from": "gateway",
+                  "to": "app",
+                  "text": "The gateway authenticates the caller, applies rate limits, attaches a request ID, and routes the call."
+                },
+                {
+                  "from": "app",
+                  "to": "cache",
+                  "text": "The app checks the cache. On a miss it queries the data layer."
+                },
+                {
+                  "from": "app",
+                  "to": "db",
+                  "text": "Writes run in a transaction on the primary; reads can be served by the replica."
+                },
+                {
+                  "from": "db",
+                  "to": "replica",
+                  "text": "The primary streams changes to the replica, then the response is returned."
+                }
+              ]
+            },
+            {
+              "id": "failure",
+              "label": "Failure path",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "No healthy instance exists, so the load balancer returns 503 before the request reaches the app."
+                },
+                {
+                  "from": "gateway",
+                  "to": "app",
+                  "text": "If the gateway rejects the request (auth or rate limit), it returns 401 or 429 without touching the database."
+                }
+              ]
+            }
+          ],
+          "height": 420
+        },
+        {
+          "id": "legend",
+          "component": "Row",
+          "children": [
+            "legendEdge",
+            "legendCompute",
+            "legendData"
+          ],
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "legendEdge",
+          "component": "Badge",
+          "label": "Edge",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "legendCompute",
+          "component": "Badge",
+          "label": "Application",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "legendData",
+          "component": "Badge",
+          "label": "Data layer",
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "divider2",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Request trace",
+          "variant": "solid"
+        },
+        {
+          "id": "tableCard",
+          "component": "Card",
+          "child": "traceTable",
+          "title": "Request trace — POST /v1/orders",
+          "description": "Example latency per hop",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "traceTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "hop",
+              "header": "Hop",
+              "width": 170,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "component",
+              "header": "Component",
+              "width": 170,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "detail",
+              "header": "What happens",
+              "width": 420,
+              "minWidth": 220,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "latency",
+              "header": "Latency",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 100,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "1",
+              "hop": "1 · Edge",
+              "component": "Load Balancer",
+              "detail": "Terminates TLS, checks health, forwards to a healthy instance",
+              "latency": "3 ms",
+              "status": "ok"
+            },
+            {
+              "id": "2",
+              "hop": "2 · Edge",
+              "component": "API Gateway",
+              "detail": "Authenticates, rate limits, adds request ID",
+              "latency": "2 ms",
+              "status": "ok"
+            },
+            {
+              "id": "3",
+              "hop": "3 · App",
+              "component": "App Server",
+              "detail": "Validates payload and runs business logic",
+              "latency": "14 ms",
+              "status": "ok"
+            },
+            {
+              "id": "4",
+              "hop": "4 · Data",
+              "component": "Cache",
+              "detail": "Lookup misses; result is cached after write",
+              "latency": "1 ms",
+              "status": "ok"
+            },
+            {
+              "id": "5",
+              "hop": "5 · Data",
+              "component": "Primary DB",
+              "detail": "INSERT runs in a transaction; commit acknowledged",
+              "latency": "11 ms",
+              "status": "ok"
+            },
+            {
+              "id": "6",
+              "hop": "6 · Data",
+              "component": "Replica",
+              "detail": "Change streamed asynchronously to the read replica",
+              "latency": "async",
+              "status": "ok"
+            },
+            {
+              "id": "7",
+              "hop": "7 · Return",
+              "component": "Load Balancer",
+              "detail": "201 Created returned to the client",
+              "latency": "1 ms",
+              "status": "ok"
+            }
+          ],
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,252 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "mig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "mig",
+      "path": "/",
+      "value": {
+        "progress": 2,
+        "steps": [
+          {
+            "id": "preflight",
+            "label": "Preflight and snapshot",
+            "description": "Four pending migrations found; staging snapshot verified and migration lock acquired.",
+            "status": "done"
+          },
+          {
+            "id": "m001",
+            "label": "001_add_priority_to_orders",
+            "description": "Added the nullable priority column to orders.",
+            "status": "done"
+          },
+          {
+            "id": "m002",
+            "label": "002_index_orders_priority",
+            "description": "Created the priority index concurrently.",
+            "status": "done"
+          },
+          {
+            "id": "m003",
+            "label": "003_backfill_orders_priority",
+            "description": "Backfilling 42,000 rows in batches of 5,000; batch 3 of 9 is active.",
+            "status": "active"
+          },
+          {
+            "id": "m004",
+            "label": "004_validate_orders_priority_check",
+            "description": "Queued until the backfill finishes.",
+            "status": "pending"
+          },
+          {
+            "id": "verify",
+            "label": "Verify schema and application health",
+            "description": "Confirm revision 004 and run staging health checks.",
+            "status": "pending"
+          }
+        ],
+        "currentCall": {
+          "id": "run_m003",
+          "tool": "postgres.migrate",
+          "title": "Applying 003_backfill_orders_priority",
+          "args": {
+            "environment": "staging",
+            "database": "staging-primary",
+            "migration": "003_backfill_orders_priority",
+            "batchSize": 5000
+          },
+          "result": "Batch 3/9 in progress\n12,500 / 42,000 rows updated\nNo replication lag detected",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 27100
+        },
+        "events": [
+          {
+            "id": "e1",
+            "title": "Preflight completed",
+            "time": "14:32:08 UTC",
+            "description": "Snapshot staging-20250312-1431 verified; advisory migration lock acquired.",
+            "status": "done",
+            "icon": "Lock"
+          },
+          {
+            "id": "e2",
+            "title": "001_add_priority_to_orders applied",
+            "time": "14:32:11 UTC",
+            "description": "Added orders.priority as a nullable integer column · 2.1s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e3",
+            "title": "002_index_orders_priority applied",
+            "time": "14:32:18 UTC",
+            "description": "Created idx_orders_priority concurrently · 6.7s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e4",
+            "title": "003_backfill_orders_priority running",
+            "time": "14:32:19 UTC",
+            "description": "12,500 of 42,000 rows updated · batch 3 of 9 · replication lag 0.2s",
+            "status": "active",
+            "icon": "Refresh"
+          },
+          {
+            "id": "e5",
+            "title": "004 and post-migration checks queued",
+            "time": "",
+            "description": "Constraint validation, schema revision check and application health check will follow automatically.",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "mig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "topbar",
+            "agent",
+            "safety",
+            "stepsCard",
+            "activityCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "topbar",
+          "component": "Row",
+          "children": [
+            "heading",
+            "runPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "heading",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Staging database migrations",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Pipeline #1842 · PostgreSQL 16 · staging-primary · started 14:32:08 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "runPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "RUNNING",
+          "detail": "2 of 4 applied"
+        },
+        {
+          "id": "agent",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Migration runner",
+          "detail": "003_backfill_orders_priority · batch 3 of 9 · 12,500 / 42,000 rows",
+          "elapsedMs": 52400
+        },
+        {
+          "id": "safety",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Safety checks passed",
+          "text": "A restorable staging snapshot is available. No destructive statements were found, and each schema migration runs in its own transaction.",
+          "icon": "Check"
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Execution steps",
+          "description": "Four pending migrations · live status updates",
+          "child": "execution",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "execution",
+          "component": "Column",
+          "children": [
+            "progress",
+            "steps",
+            "currentTool"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/progress"
+          },
+          "max": 4,
+          "label": "Migrations applied",
+          "showValue": true,
+          "tone": "accent",
+          "size": "sm"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "currentTool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/currentCall"
+          }
+        },
+        {
+          "id": "activityCard",
+          "component": "Card",
+          "title": "Live activity",
+          "description": "Completed, active and queued steps in execution order.",
+          "child": "activity",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "activity",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        }
+      ]
+    }
+  }
+]

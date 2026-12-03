@@ -1,0 +1,266 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "alert_rule",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "alert_rule",
+      "value": {
+        "alert": {
+          "name": "High API error rate",
+          "threshold": 5,
+          "durationMinutes": 5,
+          "channel": "pagerduty_primary"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "alert_rule",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "mainCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "mainCard",
+          "component": "Card",
+          "title": "Create Error Rate Alert",
+          "description": "Page on-call when the error rate stays above your threshold for a sustained window.",
+          "child": "formCol",
+          "footer": "actionTray"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "nameField",
+            "thresholdsRow",
+            "channelField",
+            "previewAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "nameField",
+          "component": "FormField",
+          "label": "Alert name",
+          "required": true,
+          "child": "nameInput"
+        },
+        {
+          "id": "nameInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/alert/name"
+          },
+          "placeholder": "e.g. High API error rate",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/name"
+                  }
+                }
+              },
+              "message": "Enter an alert name"
+            }
+          ]
+        },
+        {
+          "id": "thresholdsRow",
+          "component": "Row",
+          "children": [
+            "thresholdField",
+            "durationField"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "thresholdField",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "hint": "Trigger when rate exceeds this percentage",
+          "required": true,
+          "child": "thresholdInput",
+          "weight": 1
+        },
+        {
+          "id": "thresholdInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/threshold"
+          },
+          "min": 0.1,
+          "max": 100,
+          "step": 0.5,
+          "unit": "%",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0.1,
+                  "max": 100
+                }
+              },
+              "message": "Must be between 0.1% and 100%"
+            }
+          ]
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "label": "Sustained duration",
+          "hint": "Minutes error rate must stay above threshold",
+          "required": true,
+          "child": "durationInput",
+          "weight": 1
+        },
+        {
+          "id": "durationInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/durationMinutes"
+          },
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "unit": "min",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/durationMinutes"
+                  },
+                  "min": 1,
+                  "max": 1440
+                }
+              },
+              "message": "Must be between 1 and 1440 minutes"
+            }
+          ]
+        },
+        {
+          "id": "channelField",
+          "component": "FormField",
+          "label": "Page target",
+          "hint": "Escalation policy to notify when triggered",
+          "child": "channelSelect"
+        },
+        {
+          "id": "channelSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/alert/channel"
+          },
+          "options": [
+            {
+              "value": "pagerduty_primary",
+              "label": "PagerDuty - Primary On-Call"
+            },
+            {
+              "value": "pagerduty_secondary",
+              "label": "PagerDuty - Secondary On-Call"
+            },
+            {
+              "value": "opsgenie_sre",
+              "label": "Opsgenie - SRE Team"
+            }
+          ]
+        },
+        {
+          "id": "previewAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "Warning",
+          "title": "Rule summary",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Pages ${/alert/channel} if error rate stays above ${/alert/threshold}% for ${/alert/durationMinutes} minutes."
+            }
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "cancelBtn",
+            "createBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_alert",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "label": "Create alert",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "create_alert",
+              "context": {
+                "name": {
+                  "@path": "/alert/name"
+                },
+                "threshold": {
+                  "@path": "/alert/threshold"
+                },
+                "durationMinutes": {
+                  "@path": "/alert/durationMinutes"
+                },
+                "channel": {
+                  "@path": "/alert/channel"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

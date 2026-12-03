@@ -1,0 +1,256 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug_report",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bug_report",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "medium",
+          "steps": "",
+          "screenshotStatus": "idle"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bug_report",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "bugCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "bugCard",
+          "component": "Card",
+          "title": "File a Bug Report",
+          "description": "Provide details and attach a screenshot so the team can investigate and reproduce the issue.",
+          "child": "formFields",
+          "footer": "formActions",
+          "padding": "md"
+        },
+        {
+          "id": "formFields",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "required": true,
+          "hint": "A brief, descriptive summary of what went wrong.",
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g., Checkout button stays disabled after entering promo code",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Title is required."
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "required": true,
+          "hint": "How strongly does this impact users or workflows?",
+          "child": "severitySelect"
+        },
+        {
+          "id": "severitySelect",
+          "component": "Select",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "options": [
+            {
+              "value": "critical",
+              "label": "Critical (S1)",
+              "description": "System outage, data loss, or complete blocker"
+            },
+            {
+              "value": "high",
+              "label": "High (S2)",
+              "description": "Major feature broken with no easy workaround"
+            },
+            {
+              "value": "medium",
+              "label": "Medium (S3)",
+              "description": "Partial degradation with an available workaround"
+            },
+            {
+              "value": "low",
+              "label": "Low (S4)",
+              "description": "Minor visual glitch, typo, or polish issue"
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to Reproduce",
+          "required": true,
+          "hint": "List the exact actions, expected behavior, and actual result.",
+          "child": "stepsInput"
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Navigate to /settings/billing\n2. Click 'Update Card'\n3. Expected: Modal opens\n4. Actual: Console throws TypeError",
+          "minRows": 5,
+          "autoGrow": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Please include steps to reproduce."
+            }
+          ]
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "hint": "PNG, JPG, WebP, or GIF up to 10 MB.",
+          "child": "screenshotDrop"
+        },
+        {
+          "id": "screenshotDrop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here, or click to browse",
+          "hint": "Attach visual context or console error captures",
+          "accept": "image/*",
+          "multiple": false,
+          "status": {
+            "@path": "/bug/screenshotStatus"
+          },
+          "onFiles": {
+            "event": {
+              "name": "attach_screenshot",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "formActions",
+          "component": "Row",
+          "children": [
+            "resetBtn",
+            "submitBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "resetBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_bug_report",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "Submit Bug",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "submit_bug_report",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/title"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/steps"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Fill out all required fields before submitting."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

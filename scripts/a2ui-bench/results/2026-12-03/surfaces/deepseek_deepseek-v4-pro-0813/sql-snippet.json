@@ -1,0 +1,39 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sql_dau",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "sqlCode",
+            "explanation"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "SQL: Daily Active Users (last 30 days)",
+          "variant": "body"
+        },
+        {
+          "id": "sqlCode",
+          "component": "CodeBlock",
+          "code": "SELECT\n  DATE(event_timestamp) AS day,\n  COUNT(DISTINCT user_id) AS daily_active_users\nFROM events\nWHERE event_timestamp >= CURRENT_DATE - INTERVAL '30 days'\nGROUP BY day\nORDER BY day;",
+          "language": "plain",
+          "filename": "daily_active_users.sql"
+        },
+        {
+          "id": "explanation",
+          "component": "Markdown",
+          "source": "Explanation:\n- Counts distinct user_id per day, so each user is counted once per day.\n- Filters events to the last 30 days based on event_timestamp.\n- Groups by calendar day and orders chronologically.\n- Adjust the table and column names to match your schema."
+        }
+      ]
+    }
+  }
+]

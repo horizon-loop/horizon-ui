@@ -1,0 +1,385 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "be",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "be",
+      "path": "/",
+      "value": {
+        "copy": {
+          "title": "# Backend request path\nA request enters at the load balancer, is authenticated and routed at the edge, is dispatched to a healthy app pod, and finishes with a pooled database query.",
+          "example": "Sample request: `GET /v1/orders/8421` from `orders-web` in `us-east-1`. The order is not in Redis, so the path reaches PostgreSQL primary.",
+          "takeaway": "**Return path:** each hop unwinds in reverse; the gateway records status/latency metrics, the mesh emits a span, and the load balancer sends the final `200 OK` to the client."
+        },
+        "diagram": {
+          "flow": "read-order",
+          "step": 0,
+          "level": "",
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "alb-edge-01",
+              "detail": "TLS 1.3, path/host routing, least outstanding requests",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "gateway",
+              "label": "api-gateway",
+              "detail": "JWT, rate limit, request IDs, route table",
+              "kind": "service",
+              "group": "runtime"
+            },
+            {
+              "id": "mesh",
+              "label": "Envoy sidecar",
+              "detail": "mTLS, retries, circuit breaking, telemetry",
+              "kind": "service",
+              "group": "runtime"
+            },
+            {
+              "id": "orders",
+              "label": "orders-api pod",
+              "detail": "Handlers, auth context, Redis lookup, SQL repository",
+              "kind": "service",
+              "group": "runtime"
+            },
+            {
+              "id": "cache",
+              "label": "Redis cluster",
+              "detail": "order:8421 cache key",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "pool",
+              "label": "pgBouncer",
+              "detail": "transaction pooling, max 200 client / 40 server",
+              "kind": "service",
+              "group": "data"
+            },
+            {
+              "id": "db",
+              "label": "orders PostgreSQL",
+              "detail": "primary, indexed select on orders(id)",
+              "kind": "store",
+              "group": "data"
+            }
+          ],
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "runtime",
+              "label": "Kubernetes runtime"
+            },
+            {
+              "id": "data",
+              "label": "Data tier"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "gateway",
+              "label": "HTTP/2 :8443"
+            },
+            {
+              "from": "gateway",
+              "to": "mesh",
+              "label": "mTLS / route"
+            },
+            {
+              "from": "mesh",
+              "to": "orders",
+              "label": "mTLS"
+            },
+            {
+              "from": "orders",
+              "to": "cache",
+              "label": "GET order:8421"
+            },
+            {
+              "from": "cache",
+              "to": "orders",
+              "label": "miss"
+            },
+            {
+              "from": "orders",
+              "to": "pool",
+              "label": "SQL over TCP"
+            },
+            {
+              "from": "pool",
+              "to": "db",
+              "label": "SELECT"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read-order",
+              "label": "GET /v1/orders/8421",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "ALB terminates TLS, checks health, and selects api-gateway target by host and path."
+                },
+                {
+                  "from": "gateway",
+                  "to": "mesh",
+                  "text": "Gateway validates the JWT, applies quota, adds trace/request IDs, then forwards with mTLS."
+                },
+                {
+                  "from": "mesh",
+                  "to": "orders",
+                  "text": "Envoy picks a healthy orders-api pod, enforces a 2s timeout, and records a span."
+                },
+                {
+                  "from": "orders",
+                  "to": "cache",
+                  "text": "The handler asks Redis for order:8421 to avoid a database round trip."
+                },
+                {
+                  "from": "cache",
+                  "to": "orders",
+                  "text": "Redis returns a miss; the service continues with a repository call."
+                },
+                {
+                  "from": "orders",
+                  "to": "pool",
+                  "text": "The repository checks out a connection from pgBouncer in transaction mode."
+                },
+                {
+                  "from": "pool",
+                  "to": "db",
+                  "text": "PostgreSQL primary runs the indexed SELECT, returning the row to the pool."
+                }
+              ]
+            }
+          ]
+        },
+        "stages": [
+          {
+            "key": "1 · Load balancer",
+            "value": "alb-edge-01 terminates TLS, matches host/path, and chooses a healthy gateway target using least outstanding requests.",
+            "mono": false,
+            "group": "Edge"
+          },
+          {
+            "key": "2 · API gateway",
+            "value": "Validates JWT and tenant scope, enforces rate limits, normalizes headers, and attaches trace/request IDs.",
+            "mono": false,
+            "group": "Edge"
+          },
+          {
+            "key": "3 · Service mesh",
+            "value": "Envoy encrypts the hop with mTLS, retries idempotent calls, applies circuit breaking, and emits telemetry.",
+            "mono": false,
+            "group": "Runtime"
+          },
+          {
+            "key": "4 · orders-api",
+            "value": "The pod builds auth context, runs middleware, then tries Redis for order:8421 before touching SQL.",
+            "mono": false,
+            "group": "Runtime"
+          },
+          {
+            "key": "5 · Connection pool",
+            "value": "pgBouncer reuses a server connection and bounds concurrency so the database is not overloaded.",
+            "mono": false,
+            "group": "Data"
+          },
+          {
+            "key": "6 · PostgreSQL",
+            "value": "Primary executes SELECT * FROM orders WHERE id = 8421 using the orders_pkey index; the row returns upstream.",
+            "mono": true,
+            "group": "Data"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "alb-edge-01 → api-gateway",
+            "time": "0.0 ms",
+            "description": "TLS resume, route match, target selected",
+            "status": "done",
+            "icon": "upload"
+          },
+          {
+            "id": "t2",
+            "title": "api-gateway checks",
+            "time": "2.8 ms",
+            "description": "JWT, quota, trace headers",
+            "status": "done",
+            "icon": "lock"
+          },
+          {
+            "id": "t3",
+            "title": "Envoy → orders-api",
+            "time": "5.1 ms",
+            "description": "mTLS, timeout budget 2s, pod 10.42.3.18",
+            "status": "done",
+            "icon": "send"
+          },
+          {
+            "id": "t4",
+            "title": "Redis lookup",
+            "time": "12.6 ms",
+            "description": "GET order:8421 → miss",
+            "status": "done",
+            "icon": "search"
+          },
+          {
+            "id": "t5",
+            "title": "pgBouncer checkout",
+            "time": "14.0 ms",
+            "description": "transaction pool, pooled connection 27",
+            "status": "done",
+            "icon": "settings"
+          },
+          {
+            "id": "t6",
+            "title": "PostgreSQL SELECT",
+            "time": "18.4 ms",
+            "description": "orders_pkey index scan, 1 row",
+            "status": "done",
+            "icon": "folder"
+          },
+          {
+            "id": "t7",
+            "title": "Response unwinds",
+            "time": "23.7 ms",
+            "description": "200 OK JSON, metrics and spans flushed",
+            "status": "done",
+            "icon": "check"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "be",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "summaryAlert",
+            "architectureCard",
+            "detailsCard",
+            "traceCard",
+            "takeaway"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Markdown",
+          "source": {
+            "@path": "/copy/title"
+          }
+        },
+        {
+          "id": "summaryAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Example request",
+          "text": {
+            "@path": "/copy/example"
+          },
+          "icon": "info"
+        },
+        {
+          "id": "architectureCard",
+          "component": "Card",
+          "title": "Architecture and request flow",
+          "description": "Use the flow picker and step controls on the canvas to follow one request.",
+          "child": "blueprint",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "blueprint",
+          "component": "Blueprint",
+          "title": "Request path",
+          "nodes": {
+            "@path": "/diagram/nodes"
+          },
+          "groups": {
+            "@path": "/diagram/groups"
+          },
+          "edges": {
+            "@path": "/diagram/edges"
+          },
+          "flows": {
+            "@path": "/diagram/flows"
+          },
+          "flow": {
+            "@path": "/diagram/flow"
+          },
+          "step": {
+            "@path": "/diagram/step"
+          },
+          "level": {
+            "@path": "/diagram/level"
+          },
+          "height": 480
+        },
+        {
+          "id": "detailsCard",
+          "component": "Card",
+          "title": "What happens at each hop",
+          "description": "Concise stage-by-stage responsibilities.",
+          "child": "stageGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stageGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/stages"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "traceCard",
+          "component": "Card",
+          "title": "Sample trace",
+          "description": "Representative timings for one uncached read.",
+          "child": "trace",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "trace",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "takeaway",
+          "component": "Markdown",
+          "source": {
+            "@path": "/copy/takeaway"
+          }
+        }
+      ]
+    }
+  }
+]

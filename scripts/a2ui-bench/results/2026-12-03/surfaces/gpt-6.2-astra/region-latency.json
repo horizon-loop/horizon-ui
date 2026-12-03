@@ -1,0 +1,75 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "API latency by region",
+          "description": "This week to date · Sample data · Lower is faster",
+          "child": "body"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "grid",
+            "takeaway"
+          ]
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region"
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "us",
+              "region": "us-east-1",
+              "p50": 42,
+              "p99": 185
+            },
+            {
+              "id": "eu",
+              "region": "eu-west-1",
+              "p50": 46,
+              "p99": 210
+            },
+            {
+              "id": "ap",
+              "region": "ap-southeast-1",
+              "p50": 51,
+              "p99": 298
+            }
+          ],
+          "density": "compact"
+        },
+        {
+          "id": "takeaway",
+          "component": "Markdown",
+          "source": "**us-east-1 was fastest at both percentiles.** Compared with us-east-1, ap-southeast-1 was only 9 ms slower at the median, but 113 ms slower at p99 (61% higher). The regional difference was most pronounced for slow requests."
+        }
+      ]
+    }
+  }
+]

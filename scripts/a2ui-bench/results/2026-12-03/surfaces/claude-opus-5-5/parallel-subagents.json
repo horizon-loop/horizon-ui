@@ -2,339 +2,213 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "docsAgents",
+      "surfaceId": "subagents",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "docsAgents",
+      "surfaceId": "subagents",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "header",
-            "grid",
-            "flow",
-            "footer"
-          ]
+            "overall",
+            "row1",
+            "row2",
+            "waitAlert"
+          ],
+          "gap": 4
         },
         {
           "id": "header",
-          "component": "AgentStatus",
-          "name": "Docs rewrite · orchestrator",
-          "state": "acting",
-          "detail": "4 sub-agents running in parallel · 2 of 4 phases complete overall",
-          "model": "apollo-deep",
-          "elapsedMs": 1122000
+          "component": "Text",
+          "text": "Docs rewrite: 4 sub-agents, 1 done, 2 working, 1 waiting on you",
+          "variant": "body"
         },
         {
-          "id": "grid",
-          "component": "Column",
-          "gap": 3,
-          "children": [
-            "rowA",
-            "rowB"
-          ]
-        },
-        {
-          "id": "rowA",
-          "component": "Row",
-          "gap": 3,
-          "children": [
-            "cardRef",
-            "cardGuides"
-          ]
-        },
-        {
-          "id": "rowB",
-          "component": "Row",
-          "gap": 3,
-          "children": [
-            "cardExamples",
-            "cardLinks"
-          ]
-        },
-        {
-          "id": "cardRef",
-          "component": "Card",
-          "weight": 1,
-          "title": "API reference",
-          "description": "docs/api/**",
-          "child": "colRef"
-        },
-        {
-          "id": "colRef",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "stRef",
-            "pbRef",
-            "txRef"
-          ]
-        },
-        {
-          "id": "stRef",
-          "component": "AgentStatus",
-          "compact": true,
-          "name": "Reference writer",
-          "state": "acting",
-          "detail": "Rewriting docs/api/client.md",
-          "elapsedMs": 684000
-        },
-        {
-          "id": "pbRef",
+          "id": "overall",
           "component": "ProgressBar",
-          "value": 64,
-          "label": "14 of 22 pages",
+          "value": 58,
+          "max": 100,
+          "label": "Overall progress",
+          "showValue": true,
           "tone": "ai"
         },
         {
-          "id": "txRef",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Turning parameter tables into typed signatures and adding return-value examples."
+          "id": "row1",
+          "component": "Row",
+          "children": [
+            "cardApi",
+            "cardGuides"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "row2",
+          "component": "Row",
+          "children": [
+            "cardExamples",
+            "cardLinks"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "cardApi",
+          "component": "Card",
+          "title": "API reference",
+          "description": "docs/reference/**",
+          "child": "colApi",
+          "weight": 1
+        },
+        {
+          "id": "colApi",
+          "component": "Column",
+          "children": [
+            "statusApi",
+            "progApi"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statusApi",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "docs-api",
+          "detail": "Rewriting reference/auth.md (endpoint 7 of 12)",
+          "model": "apollo-deep",
+          "elapsedMs": 412000
+        },
+        {
+          "id": "progApi",
+          "component": "ProgressBar",
+          "value": 7,
+          "max": 12,
+          "size": "sm",
+          "tone": "ai",
+          "label": "Endpoint pages",
+          "showValue": true
         },
         {
           "id": "cardGuides",
           "component": "Card",
-          "weight": 1,
           "title": "Guides",
           "description": "docs/guides/**",
-          "child": "colGuides"
+          "child": "colGuides",
+          "weight": 1
         },
         {
           "id": "colGuides",
           "component": "Column",
-          "gap": 2,
           "children": [
-            "stGuides",
-            "pbGuides",
-            "txGuides"
-          ]
+            "statusGuides",
+            "progGuides"
+          ],
+          "gap": 3
         },
         {
-          "id": "stGuides",
+          "id": "statusGuides",
           "component": "AgentStatus",
-          "compact": true,
-          "name": "Guides writer",
           "state": "thinking",
-          "detail": "Planning how to split “Getting started”",
-          "elapsedMs": 41000
+          "name": "docs-guides",
+          "detail": "Restructuring Getting Started into 4 sections",
+          "model": "apollo-deep",
+          "elapsedMs": 388000
         },
         {
-          "id": "pbGuides",
+          "id": "progGuides",
           "component": "ProgressBar",
-          "value": 40,
-          "label": "4 of 10 guides",
-          "tone": "ai"
-        },
-        {
-          "id": "txGuides",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Splitting the 2,800-word quickstart into Install, First request and Auth."
+          "value": 3,
+          "max": 9,
+          "size": "sm",
+          "tone": "ai",
+          "label": "Guides rewritten",
+          "showValue": true
         },
         {
           "id": "cardExamples",
           "component": "Card",
-          "weight": 1,
           "title": "Code examples",
-          "description": "examples/** · SDK v2.4",
-          "child": "colEx"
+          "description": "examples/**",
+          "child": "colExamples",
+          "weight": 1
         },
         {
-          "id": "colEx",
+          "id": "colExamples",
           "component": "Column",
-          "gap": 2,
           "children": [
-            "stEx",
-            "pbEx",
-            "alertEx"
-          ]
+            "statusExamples",
+            "progExamples"
+          ],
+          "gap": 3
         },
         {
-          "id": "stEx",
+          "id": "statusExamples",
           "component": "AgentStatus",
-          "compact": true,
-          "name": "Examples agent",
-          "state": "acting",
-          "detail": "Running samples against SDK v2.4",
-          "elapsedMs": 212000
+          "state": "waiting",
+          "name": "docs-examples",
+          "detail": "Waiting for approval to run npm test in examples/",
+          "model": "apollo-fast",
+          "elapsedMs": 295000
         },
         {
-          "id": "pbEx",
+          "id": "progExamples",
           "component": "ProgressBar",
-          "value": 78,
-          "label": "24 of 31 samples run",
-          "tone": "warning"
-        },
-        {
-          "id": "alertEx",
-          "component": "InlineAlert",
+          "value": 18,
+          "max": 24,
+          "size": "sm",
           "tone": "warning",
-          "title": "3 samples failing",
-          "text": "pagination.ts, webhooks.py and retry.go still call the removed listAll() method. The agent is updating them now."
+          "label": "Snippets updated",
+          "showValue": true
         },
         {
           "id": "cardLinks",
           "component": "Card",
-          "weight": 1,
-          "title": "Links & style",
-          "description": "whole docs tree",
-          "child": "colLinks"
+          "title": "Links & nav",
+          "description": "sidebar.json, cross-links",
+          "child": "colLinks",
+          "weight": 1
         },
         {
           "id": "colLinks",
           "component": "Column",
-          "gap": 2,
           "children": [
-            "stLinks",
-            "pbLinks",
-            "txLinks"
-          ]
-        },
-        {
-          "id": "stLinks",
-          "component": "AgentStatus",
-          "compact": true,
-          "name": "Link & style checker",
-          "state": "waiting",
-          "detail": "Blocked on Reference writer",
-          "elapsedMs": 0
-        },
-        {
-          "id": "pbLinks",
-          "component": "ProgressBar",
-          "value": 0,
-          "label": "Not started"
-        },
-        {
-          "id": "txLinks",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Starts once the API pages are final, so it checks cross-links against the new anchors."
-        },
-        {
-          "id": "flow",
-          "component": "Card",
-          "title": "How the work fits together",
-          "child": "graph"
-        },
-        {
-          "id": "graph",
-          "component": "WorkflowGraph",
-          "direction": "horizontal",
-          "nodes": [
-            {
-              "id": "orch",
-              "label": "Orchestrator",
-              "kind": "trigger",
-              "status": "running"
-            },
-            {
-              "id": "ref",
-              "label": "Reference writer",
-              "kind": "agent",
-              "status": "running",
-              "detail": "14/22"
-            },
-            {
-              "id": "guides",
-              "label": "Guides writer",
-              "kind": "agent",
-              "status": "running",
-              "detail": "4/10"
-            },
-            {
-              "id": "ex",
-              "label": "Examples agent",
-              "kind": "agent",
-              "status": "error",
-              "detail": "3 failing"
-            },
-            {
-              "id": "links",
-              "label": "Link & style checker",
-              "kind": "agent",
-              "status": "idle",
-              "detail": "waiting"
-            },
-            {
-              "id": "merge",
-              "label": "Merged draft PR",
-              "kind": "output",
-              "status": "idle"
-            }
+            "statusLinks",
+            "progLinks"
           ],
-          "edges": [
-            {
-              "from": "orch",
-              "to": "ref"
-            },
-            {
-              "from": "orch",
-              "to": "guides"
-            },
-            {
-              "from": "orch",
-              "to": "ex"
-            },
-            {
-              "from": "ref",
-              "to": "links",
-              "label": "new anchors"
-            },
-            {
-              "from": "guides",
-              "to": "links"
-            },
-            {
-              "from": "ex",
-              "to": "merge"
-            },
-            {
-              "from": "links",
-              "to": "merge"
-            }
-          ]
+          "gap": 3
         },
         {
-          "id": "footer",
-          "component": "Row",
-          "gap": 2,
-          "justify": "end",
-          "children": [
-            "btnPause",
-            "btnRefresh"
-          ]
+          "id": "statusLinks",
+          "component": "AgentStatus",
+          "state": "done",
+          "name": "docs-links",
+          "detail": "Checked 318 links, fixed 14 broken anchors",
+          "model": "apollo-fast",
+          "elapsedMs": 201000
         },
         {
-          "id": "btnPause",
-          "component": "Button",
-          "variant": "ghost",
-          "label": "Pause all",
-          "leading": "Pause",
-          "action": {
-            "event": {
-              "name": "pause_all_subagents"
-            }
-          }
+          "id": "progLinks",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "size": "sm",
+          "tone": "success",
+          "label": "Complete",
+          "showValue": true
         },
         {
-          "id": "btnRefresh",
-          "component": "Button",
-          "variant": "primary",
-          "label": "Refresh status",
-          "leading": "Refresh",
-          "action": {
-            "event": {
-              "name": "refresh_subagent_status"
-            }
-          }
+          "id": "waitAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "docs-examples needs you",
+          "text": "It is paused until you approve running the example test suite.",
+          "icon": "Warning"
         }
       ]
     }

@@ -1,0 +1,245 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "webhook": {
+          "url": "",
+          "events": [],
+          "secret": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "webhook",
+      "path": "/",
+      "value": {
+        "webhook": {
+          "url": "",
+          "events": [],
+          "secret": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhook",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Add webhook",
+          "description": "Configure an endpoint that receives event payloads from this project.",
+          "child": "formCol",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "urlField",
+            "eventsField",
+            "secretField",
+            "submitBtn"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Webhook URL",
+          "child": "urlInput",
+          "hint": "We'll POST event payloads to this URL. It must be served over HTTPS.",
+          "required": true
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/url"
+          },
+          "placeholder": "https://example.com/hooks/receive",
+          "variant": "shortText",
+          "clearable": true,
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  }
+                }
+              },
+              "message": "Enter a webhook URL."
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  },
+                  "pattern": "^https://"
+                }
+              },
+              "message": "The URL must start with https://"
+            }
+          ]
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events",
+          "child": "eventsInput",
+          "hint": "Choose which events trigger this webhook. You can pick several.",
+          "required": true
+        },
+        {
+          "id": "eventsInput",
+          "component": "ChoicePicker",
+          "label": "Events",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "options": [
+            {
+              "label": "Push",
+              "value": "push"
+            },
+            {
+              "label": "Pull request",
+              "value": "pull_request"
+            },
+            {
+              "label": "Issues",
+              "value": "issues"
+            },
+            {
+              "label": "Check run",
+              "value": "check_run"
+            },
+            {
+              "label": "Workflow run",
+              "value": "workflow_run"
+            },
+            {
+              "label": "Release",
+              "value": "release"
+            },
+            {
+              "label": "Deployment",
+              "value": "deployment"
+            },
+            {
+              "label": "Discussion",
+              "value": "discussion"
+            }
+          ],
+          "value": {
+            "@path": "/webhook/events"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/events"
+                  }
+                }
+              },
+              "message": "Select at least one event."
+            }
+          ]
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "child": "secretInput",
+          "hint": "Used to sign each payload (X-Hub-Signature-256) so you can verify it came from us.",
+          "required": true
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/secret"
+          },
+          "placeholder": "whsec_…",
+          "variant": "obscured",
+          "clearable": true,
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/secret"
+                  }
+                }
+              },
+              "message": "Enter a signing secret."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/secret"
+                  },
+                  "min": 8,
+                  "max": 128
+                }
+              },
+              "message": "The secret must be between 8 and 128 characters."
+            }
+          ]
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Add webhook",
+          "leading": "send",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "addWebhook",
+              "context": {
+                "url": {
+                  "@path": "/webhook/url"
+                },
+                "events": {
+                  "@path": "/webhook/events"
+                },
+                "secret": {
+                  "@path": "/webhook/secret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

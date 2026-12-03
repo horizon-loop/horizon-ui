@@ -1,0 +1,180 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "whatCard",
+            "codeCard",
+            "sampleCard",
+            "whenCard",
+            "cautionAlert",
+            "ruleRow"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "whatCard",
+          "component": "Card",
+          "title": "What it is",
+          "description": "Backoff paces the retries; jitter desynchronizes them",
+          "child": "whatMarkdown"
+        },
+        {
+          "id": "whatMarkdown",
+          "component": "Markdown",
+          "source": "**Exponential backoff** waits longer before each retry of a failed operation, typically doubling the delay each attempt — 1 s, 2 s, 4 s, 8 s … up to a cap. If the failure is load-related, every retry adds load, so you give the system progressively more time to recover.\n\n**Jitter** adds randomness to that wait. When hundreds of clients fail at the same instant — a shared cache expires, a pod restarts — identical schedules make them retry in lockstep and can amplify a blip into an outage: the **thundering herd**. Randomizing each client's wait spreads the retries smoothly over time.\n\nThe usual recipe is **full jitter** (from AWS retry guidance):\n\n```\nwait = random(0, min(cap, base * 2^attempt))\n```\n\n- `base` — the first wait, e.g. 100 ms\n- `2^attempt` — the doubling per attempt\n- `cap` — a ceiling like 10–30 s so waits stay bounded\n\nVariants worth knowing: *equal jitter* (half the backoff plus randomness) raises the floor a little, and *decorrelated jitter* (`random(base, previous * 3)`) avoids re-syncing in long chains — but **full jitter is the best default**."
+        },
+        {
+          "id": "codeCard",
+          "component": "Card",
+          "title": "Full jitter in practice",
+          "child": "codeBlock"
+        },
+        {
+          "id": "codeBlock",
+          "component": "CodeBlock",
+          "code": "import random, time\n\nBASE_MS = 100     # first wait\nCAP_MS = 10_000   # never wait longer than this\n\n\ndef wait_seconds(attempt: int) -> float:\n    # Full jitter: uniform in [0, min(cap, base * 2**attempt))\n    ceiling = min(CAP_MS, BASE_MS * 2 ** attempt)\n    return random.uniform(0, ceiling) / 1000\n\n\nfor attempt in range(6):\n    print(attempt, wait_seconds(attempt))\n    time.sleep(wait_seconds(attempt))",
+          "language": "python",
+          "filename": "backoff.py",
+          "showLineNumbers": false,
+          "wrap": false
+        },
+        {
+          "id": "sampleCard",
+          "component": "Card",
+          "title": "One run of that schedule",
+          "description": "base = 100 ms, cap = 10 s; each draw is uniform in [0, ceiling]",
+          "child": "delayGrid"
+        },
+        {
+          "id": "delayGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "attempt",
+              "header": "Attempt",
+              "align": "center"
+            },
+            {
+              "key": "plain",
+              "header": "No jitter",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "ceiling",
+              "header": "Full-jitter ceiling",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "draw",
+              "header": "This run's draw",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "r0",
+              "attempt": "0",
+              "plain": "0.1 s",
+              "ceiling": "0.1 s",
+              "draw": "0.034 s"
+            },
+            {
+              "id": "r1",
+              "attempt": "1",
+              "plain": "0.2 s",
+              "ceiling": "0.2 s",
+              "draw": "0.088 s"
+            },
+            {
+              "id": "r2",
+              "attempt": "2",
+              "plain": "0.4 s",
+              "ceiling": "0.4 s",
+              "draw": "0.205 s"
+            },
+            {
+              "id": "r3",
+              "attempt": "3",
+              "plain": "0.8 s",
+              "ceiling": "0.8 s",
+              "draw": "0.631 s"
+            },
+            {
+              "id": "r4",
+              "attempt": "4",
+              "plain": "1.6 s",
+              "ceiling": "1.6 s",
+              "draw": "1.204 s"
+            },
+            {
+              "id": "r5",
+              "attempt": "5",
+              "plain": "3.2 s",
+              "ceiling": "3.2 s",
+              "draw": "2.762 s"
+            }
+          ],
+          "density": "compact",
+          "stickyHeader": false
+        },
+        {
+          "id": "whenCard",
+          "component": "Card",
+          "title": "When to use it",
+          "child": "whenMarkdown"
+        },
+        {
+          "id": "whenMarkdown",
+          "component": "Markdown",
+          "source": "Reach for it whenever the operation **can fail transiently and is safe to repeat**:\n\n- **Retryable remote errors** — HTTP 429, 500/502/503, timeouts, connection resets: cloud APIs, service-to-service calls, databases, object storage.\n- **Many clients, one shared dependency** — anywhere a burst of retries can land at once: expiring caches, restarting pods, a rate limiter tripping, re-polling after an election.\n- **Rate-limited APIs** — honor `Retry-After` when the server sends it; otherwise back off and retry.\n- **Background work** — queue consumers, schedulers, webhook delivery, polling for eventual consistency.\n- **Anything you would retry more than once over a network** — most HTTP clients, gRPC and queue SDKs ship backoff-with-jitter; enable theirs before writing your own."
+        },
+        {
+          "id": "cautionAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "When to be careful",
+          "text": "Only retry idempotent or deduplicated operations — a retried payment needs an idempotency key, or you may charge twice. Keep a budget (say 5 attempts or 30 s total), then give up loudly. Keep waits short on interactive requests, and never retry client errors like 400 or 401: no amount of waiting fixes bad input.",
+          "icon": "warning"
+        },
+        {
+          "id": "ruleRow",
+          "component": "Row",
+          "children": [
+            "ruleIcon",
+            "ruleText"
+          ],
+          "gap": 2,
+          "align": "start"
+        },
+        {
+          "id": "ruleIcon",
+          "component": "Icon",
+          "name": "info"
+        },
+        {
+          "id": "ruleText",
+          "component": "Text",
+          "text": "Rule of thumb: default to full jitter wherever you retry over a network — doubling backoff bounds the extra load, jitter spreads it out, and a cap keeps waits honest.",
+          "variant": "body"
+        }
+      ]
+    }
+  }
+]

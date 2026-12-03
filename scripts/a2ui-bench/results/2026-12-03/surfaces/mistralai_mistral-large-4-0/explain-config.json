@@ -1,0 +1,31 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "body"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "tsconfig.json settings, briefly",
+          "variant": "body"
+        },
+        {
+          "id": "body",
+          "component": "Markdown",
+          "source": "**Top level**\n- `compilerOptions` — how the TS compiler behaves.\n- `include` / `exclude` — which files are in the program.\n- `files` — explicit file list when you don't want globbing.\n- `references` — project references for multi-package builds.\n\n**Common compilerOptions**\n- `target` — JS version emitted (e.g. `ES2022`).\n- `module` / `moduleResolution` — module system and how imports resolve.\n- `strict` — enables all strict type checks (start here).\n- `jsx` — how JSX compiles (`react-jsx` for modern React).\n- `outDir` / `rootDir` — where emitted files go / expected source root.\n- `paths` — import aliases resolved at compile time.\n- `esModuleInterop` / `skipLibCheck` — smoother interop, faster checks.\n- `noEmit` — type-check only, let a bundler emit.\n\nRule of thumb: `strict: true`, `noEmit: true` with a bundler, and let `include` cover `src`."
+        }
+      ]
+    }
+  }
+]

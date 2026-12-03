@@ -1,0 +1,123 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "slo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "slo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "card",
+            "note"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "search-service error budget",
+          "description": "SLO 99.9% availability, 30-day window (sample data)",
+          "child": "body"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "statsRow",
+            "bar",
+            "trend"
+          ]
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 6,
+          "children": [
+            "remaining",
+            "used",
+            "burn"
+          ]
+        },
+        {
+          "id": "remaining",
+          "component": "Stat",
+          "label": "Budget remaining",
+          "value": "38.4",
+          "unit": "%",
+          "tone": "warning",
+          "delta": -12.5,
+          "icon": "Gauge"
+        },
+        {
+          "id": "used",
+          "component": "Stat",
+          "label": "Downtime allowed left",
+          "value": "16.6",
+          "unit": "min of 43.2",
+          "tone": "neutral"
+        },
+        {
+          "id": "burn",
+          "component": "Stat",
+          "label": "Current availability",
+          "value": "99.94",
+          "unit": "%",
+          "tone": "success",
+          "delta": 0.02
+        },
+        {
+          "id": "bar",
+          "component": "ProgressBar",
+          "label": "Budget consumed (day 19 of 30)",
+          "value": 61.6,
+          "max": 100,
+          "tone": "warning",
+          "size": "md"
+        },
+        {
+          "id": "trend",
+          "component": "Sparkline",
+          "data": [
+            100,
+            97,
+            95,
+            91,
+            88,
+            80,
+            74,
+            70,
+            62,
+            55,
+            52,
+            49,
+            46,
+            44,
+            43,
+            41,
+            40,
+            39,
+            38.4
+          ],
+          "tone": "warning",
+          "height": 48
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Burning faster than planned",
+          "text": "61.6% consumed at 63% of the window, mostly from the May 14 index rebuild incident (about 14 min). At the current rate the budget lasts until roughly day 28."
+        }
+      ]
+    }
+  }
+]

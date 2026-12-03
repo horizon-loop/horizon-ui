@@ -1,0 +1,249 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flags",
+      "path": "/",
+      "value": {
+        "asOf": "2025-06-30",
+        "summary": {
+          "countStr": "6",
+          "oldestStr": "320",
+          "avgDaysStr": "172"
+        },
+        "excludedNote": "Excluded: beta_dashboard (100% for 81 days) and realtime_collab (100% for 34 days).",
+        "flags": [
+          {
+            "id": "dark_mode_v2",
+            "flag": "dark_mode_v2",
+            "fullSince": "2024-08-14",
+            "days": 320,
+            "audience": "All users",
+            "owner": "@platform-ui",
+            "status": "ok"
+          },
+          {
+            "id": "new_checkout_flow",
+            "flag": "new_checkout_flow",
+            "fullSince": "2024-10-01",
+            "days": 272,
+            "audience": "All users",
+            "owner": "@payments",
+            "status": "ok"
+          },
+          {
+            "id": "graphql_gateway",
+            "flag": "graphql_gateway",
+            "fullSince": "2025-01-20",
+            "days": 161,
+            "audience": "All services",
+            "owner": "@platform-api",
+            "status": "ok"
+          },
+          {
+            "id": "smart_search",
+            "flag": "smart_search",
+            "fullSince": "2025-02-11",
+            "days": 139,
+            "audience": "All users",
+            "owner": "@search",
+            "status": "ok"
+          },
+          {
+            "id": "sso_saml",
+            "flag": "sso_saml",
+            "fullSince": "2025-03-05",
+            "days": 117,
+            "audience": "Enterprise tenants",
+            "owner": "@identity",
+            "status": "ok"
+          },
+          {
+            "id": "audit_log_export",
+            "flag": "audit_log_export",
+            "fullSince": "2025-03-22",
+            "days": 100,
+            "audience": "Enterprise tenants",
+            "owner": "@security",
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "caption",
+            "statsRow",
+            "card"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleIcon",
+            "title",
+            "countBadge"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleIcon",
+          "component": "Icon",
+          "name": "settings"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Feature flags fully rolled out for more than 90 days"
+        },
+        {
+          "id": "countBadge",
+          "component": "Badge",
+          "label": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/summary/countStr} flags"
+            }
+          },
+          "tone": "success",
+          "variant": "soft",
+          "icon": "check"
+        },
+        {
+          "id": "caption",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Rollout at 100% for more than 90 days as of ${/asOf}. ${/excludedNote}"
+            }
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statCount",
+            "statOldest",
+            "statAvg"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "statCount",
+          "component": "Stat",
+          "label": "Flags qualifying",
+          "value": {
+            "@path": "/summary/countStr"
+          },
+          "tone": "accent",
+          "icon": "check"
+        },
+        {
+          "id": "statOldest",
+          "component": "Stat",
+          "label": "Longest at 100% (days)",
+          "value": {
+            "@path": "/summary/oldestStr"
+          },
+          "tone": "success"
+        },
+        {
+          "id": "statAvg",
+          "component": "Stat",
+          "label": "Avg days at 100%",
+          "value": {
+            "@path": "/summary/avgDaysStr"
+          },
+          "tone": "info"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Flags at 100% for 90+ days",
+          "description": {
+            "@call": "formatString",
+            "args": {
+              "value": "As of ${/asOf}"
+            }
+          },
+          "child": "grid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "flag",
+              "header": "Flag",
+              "mono": true,
+              "sortable": true,
+              "width": 220
+            },
+            {
+              "key": "fullSince",
+              "header": "Full rollout since",
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days at 100%",
+              "align": "right",
+              "sortable": true,
+              "width": 130
+            },
+            {
+              "key": "audience",
+              "header": "Audience"
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 90
+            }
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable",
+          "selectable": false,
+          "maxHeight": 360
+        }
+      ]
+    }
+  }
+]

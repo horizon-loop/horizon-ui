@@ -1,0 +1,83 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "refundDecision",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "desc",
+            "decisionCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Payments Refund Issue",
+          "variant": "body"
+        },
+        {
+          "id": "desc",
+          "component": "Text",
+          "text": "Payments v3.2 is throwing 500 errors on refunds. Choose an action:",
+          "variant": "body"
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Select resolution",
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Rollback to v3.1",
+              "description": "Revert to previous stable version.",
+              "pros": [
+                "Immediate fix",
+                "No code changes"
+              ],
+              "cons": [
+                "Potential data migration needed"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship hotfix",
+              "description": "Patch the refund bug in v3.2.",
+              "pros": [
+                "Keep new features"
+              ],
+              "cons": [
+                "Requires testing"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/decision"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "confirmDecision",
+              "context": {
+                "decision": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

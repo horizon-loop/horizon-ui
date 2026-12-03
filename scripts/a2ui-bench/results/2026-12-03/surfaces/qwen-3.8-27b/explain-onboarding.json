@@ -1,0 +1,522 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "week_one",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "week_one",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "banner",
+            "weekCard",
+            "setupCard",
+            "accessCard",
+            "teamCard",
+            "linksTray",
+            "actions"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerIcon",
+            "headerTexts"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "headerIcon",
+          "component": "Icon",
+          "name": "star"
+        },
+        {
+          "id": "headerTexts",
+          "component": "Column",
+          "children": [
+            "headerTitle",
+            "headerSub"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Welcome to Payments — your first week",
+          "variant": "body"
+        },
+        {
+          "id": "headerSub",
+          "component": "Text",
+          "text": "Acme · Payments core · July onboarding cohort",
+          "variant": "caption"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Day 1 is in the books",
+          "text": "SSO, Slack and GitHub are set up. Staging and Vault clear with Priya's approval this afternoon."
+        },
+        {
+          "id": "weekCard",
+          "component": "Card",
+          "title": "This week at a glance",
+          "description": "Monday to Friday, in order",
+          "child": "weekSteps",
+          "elevation": 1
+        },
+        {
+          "id": "weekSteps",
+          "component": "ProgressSteps",
+          "orientation": "horizontal",
+          "steps": [
+            {
+              "id": "d1",
+              "label": "Day 1 — Setup",
+              "description": "Accounts, SSO, workspace",
+              "status": "done"
+            },
+            {
+              "id": "d2",
+              "label": "Day 2 — Codebase",
+              "description": "Monorepo, CI, local env",
+              "status": "active"
+            },
+            {
+              "id": "d3",
+              "label": "Day 3 — Shadow on-call",
+              "description": "Watch the SRE rotation, ask everything",
+              "status": "pending"
+            },
+            {
+              "id": "d4",
+              "label": "Day 4 — First PR",
+              "description": "Docs fix to small change, Tomás reviews",
+              "status": "pending"
+            },
+            {
+              "id": "d5",
+              "label": "Day 5 — Check-in",
+              "description": "30/60/90 planning with Priya",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "setupCard",
+          "component": "Card",
+          "title": "Setup checklist",
+          "description": "From docs/payments/onboarding.md · about 2.5 hours",
+          "child": "setupList"
+        },
+        {
+          "id": "setupList",
+          "component": "PlanChecklist",
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "setup_toggled",
+              "context": {
+                "area": "week_one_setup"
+              }
+            }
+          },
+          "items": [
+            {
+              "id": "s1",
+              "label": "Laptop, SSO & SSH key provisioned",
+              "status": "done",
+              "detail": "IT ticket #48122 · completed Day 1"
+            },
+            {
+              "id": "s2",
+              "label": "Join Slack, set status to 'onboarding'",
+              "status": "done"
+            },
+            {
+              "id": "s3",
+              "label": "Clone monorepo, run just env-up",
+              "status": "active",
+              "detail": "~30 min, ends with a CI smoke test"
+            },
+            {
+              "id": "s4",
+              "label": "Enable hardware-key MFA on Vault",
+              "status": "pending"
+            },
+            {
+              "id": "s5",
+              "label": "Read the payments runbook",
+              "status": "pending",
+              "detail": "35-min read before Day 3"
+            },
+            {
+              "id": "s6",
+              "label": "Book 10:00 daily pairing with Tomás",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "accessCard",
+          "component": "Card",
+          "title": "Access requests",
+          "description": "Most clear within one business day",
+          "child": "accessBody",
+          "elevation": 1
+        },
+        {
+          "id": "accessBody",
+          "component": "Column",
+          "children": [
+            "accessTable",
+            "accessNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": [
+            {
+              "id": "a1",
+              "name": "GitHub — acme-dev",
+              "type": "identity",
+              "status": "ok",
+              "updated": "Approved 09:12"
+            },
+            {
+              "id": "a2",
+              "name": "Slack workspace",
+              "type": "identity",
+              "status": "ok",
+              "updated": "Approved 09:05"
+            },
+            {
+              "id": "a3",
+              "name": "CI runner tokens",
+              "type": "secrets",
+              "status": "ok",
+              "updated": "Approved 09:30"
+            },
+            {
+              "id": "a4",
+              "name": "Staging — read",
+              "type": "env",
+              "status": "syncing",
+              "updated": "Reviewing · Priya"
+            },
+            {
+              "id": "a5",
+              "name": "Vault — deploy keys",
+              "type": "secrets",
+              "status": "syncing",
+              "updated": "Reviewing · SRE"
+            },
+            {
+              "id": "a6",
+              "name": "Prod — read-only",
+              "type": "env",
+              "status": "warning",
+              "updated": "Needs skip-level · Dan"
+            }
+          ]
+        },
+        {
+          "id": "accessNote",
+          "component": "Text",
+          "text": "Still pending at noon? Ping #it-service-desk in Slack with the request id.",
+          "variant": "caption"
+        },
+        {
+          "id": "teamCard",
+          "component": "Card",
+          "title": "Who to talk to",
+          "description": "No question is too small in week one",
+          "child": "teamBody",
+          "elevation": 1
+        },
+        {
+          "id": "teamBody",
+          "component": "Column",
+          "children": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "p1",
+          "component": "Row",
+          "children": [
+            "p1a",
+            "p1t",
+            "p1r"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "p1a",
+          "component": "Avatar",
+          "name": "Maya Okafor",
+          "size": 32
+        },
+        {
+          "id": "p1t",
+          "component": "Column",
+          "children": [
+            "p1n",
+            "p1role"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "p1n",
+          "component": "Text",
+          "text": "Maya Okafor",
+          "variant": "body"
+        },
+        {
+          "id": "p1role",
+          "component": "Text",
+          "text": "Onboarding partner",
+          "variant": "caption"
+        },
+        {
+          "id": "p1r",
+          "component": "Text",
+          "text": "Culture, tools, who owns what",
+          "variant": "caption"
+        },
+        {
+          "id": "p2",
+          "component": "Row",
+          "children": [
+            "p2a",
+            "p2t",
+            "p2r"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "p2a",
+          "component": "Avatar",
+          "name": "Priya Sharma",
+          "size": 32
+        },
+        {
+          "id": "p2t",
+          "component": "Column",
+          "children": [
+            "p2n",
+            "p2role"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "p2n",
+          "component": "Text",
+          "text": "Priya Sharma",
+          "variant": "body"
+        },
+        {
+          "id": "p2role",
+          "component": "Text",
+          "text": "Eng manager, Payments",
+          "variant": "caption"
+        },
+        {
+          "id": "p2r",
+          "component": "Text",
+          "text": "Priorities, 30/60/90 doc, approvals",
+          "variant": "caption"
+        },
+        {
+          "id": "p3",
+          "component": "Row",
+          "children": [
+            "p3a",
+            "p3t",
+            "p3r"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "p3a",
+          "component": "Avatar",
+          "name": "Tomás Rivera",
+          "size": 32
+        },
+        {
+          "id": "p3t",
+          "component": "Column",
+          "children": [
+            "p3n",
+            "p3role"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "p3n",
+          "component": "Text",
+          "text": "Tomás Rivera",
+          "variant": "body"
+        },
+        {
+          "id": "p3role",
+          "component": "Text",
+          "text": "Mentor, payments core",
+          "variant": "caption"
+        },
+        {
+          "id": "p3r",
+          "component": "Text",
+          "text": "Architecture, pairing, PR reviews",
+          "variant": "caption"
+        },
+        {
+          "id": "p4",
+          "component": "Row",
+          "children": [
+            "p4a",
+            "p4t",
+            "p4r"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "p4a",
+          "component": "Avatar",
+          "name": "IT Service Desk",
+          "size": 32
+        },
+        {
+          "id": "p4t",
+          "component": "Column",
+          "children": [
+            "p4n",
+            "p4role"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "p4n",
+          "component": "Text",
+          "text": "IT Service Desk",
+          "variant": "body"
+        },
+        {
+          "id": "p4role",
+          "component": "Text",
+          "text": "Help desk · #it-service-desk",
+          "variant": "caption"
+        },
+        {
+          "id": "p4r",
+          "component": "Text",
+          "text": "Hardware, MFA resets, VPN",
+          "variant": "caption"
+        },
+        {
+          "id": "linksTray",
+          "component": "Tray",
+          "children": [
+            "l1",
+            "l2",
+            "l3",
+            "l4"
+          ],
+          "padding": "sm",
+          "radius": "key"
+        },
+        {
+          "id": "l1",
+          "component": "Link",
+          "label": "Onboarding guide",
+          "href": "https://docs.acme.example/payments/onboarding"
+        },
+        {
+          "id": "l2",
+          "component": "Link",
+          "label": "Payments runbook",
+          "href": "https://docs.acme.example/runbooks/payments"
+        },
+        {
+          "id": "l3",
+          "component": "Link",
+          "label": "#new-starters",
+          "href": "https://acme.slack.com/archives/new-starters",
+          "external": true
+        },
+        {
+          "id": "l4",
+          "component": "Link",
+          "label": "CI dashboard",
+          "href": "https://ci.acme.example/payments"
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "requestBtn",
+            "introBtn"
+          ],
+          "gap": 2,
+          "justify": "start"
+        },
+        {
+          "id": "requestBtn",
+          "component": "Button",
+          "label": "Request the remaining access",
+          "variant": "primary",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "request_access",
+              "context": {
+                "source": "week_one"
+              }
+            }
+          }
+        },
+        {
+          "id": "introBtn",
+          "component": "Button",
+          "label": "Send a hello to #eng-payments",
+          "variant": "soft",
+          "action": {
+            "event": {
+              "name": "send_intro",
+              "context": {
+                "channel": "#eng-payments"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

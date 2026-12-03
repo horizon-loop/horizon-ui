@@ -1,0 +1,322 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "req_flow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "req_flow",
+      "value": {
+        "flow": "read_request",
+        "step": 0,
+        "level": "",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Client",
+            "detail": "Web or mobile app sending HTTPS requests",
+            "kind": "external",
+            "group": ""
+          },
+          {
+            "id": "lb",
+            "label": "Load Balancer",
+            "detail": "TLS termination, health checks, round-robin routing",
+            "kind": "service",
+            "group": "edge"
+          },
+          {
+            "id": "gateway",
+            "label": "API Gateway",
+            "detail": "Rate limiting, JWT verification, X-Request-Id injection",
+            "kind": "service",
+            "group": "edge"
+          },
+          {
+            "id": "auth",
+            "label": "Auth Service",
+            "detail": "Validates bearer tokens and RBAC permissions",
+            "kind": "service",
+            "group": "core"
+          },
+          {
+            "id": "api",
+            "label": "Order API",
+            "detail": "Domain validation, business logic, and orchestration",
+            "kind": "service",
+            "group": "core"
+          },
+          {
+            "id": "queue",
+            "label": "Event Bus",
+            "detail": "Async domain events published after writes",
+            "kind": "stream",
+            "group": "core"
+          },
+          {
+            "id": "cache",
+            "label": "Redis Cache",
+            "detail": "Read-through cache for hot entities and sessions",
+            "kind": "store",
+            "group": "data"
+          },
+          {
+            "id": "db_replica",
+            "label": "Postgres Replica",
+            "detail": "Read-only queries and reporting workloads",
+            "kind": "store",
+            "group": "data"
+          },
+          {
+            "id": "db_primary",
+            "label": "Postgres Primary",
+            "detail": "ACID writes and transactional state",
+            "kind": "store",
+            "group": "data"
+          }
+        ],
+        "groups": [
+          {
+            "id": "edge",
+            "label": "Edge & Ingress",
+            "parent": ""
+          },
+          {
+            "id": "core",
+            "label": "Application Tier",
+            "parent": ""
+          },
+          {
+            "id": "data",
+            "label": "Persistence Tier",
+            "parent": ""
+          }
+        ],
+        "edges": [
+          {
+            "from": "client",
+            "to": "lb",
+            "label": "HTTPS",
+            "kind": "data"
+          },
+          {
+            "from": "lb",
+            "to": "gateway",
+            "label": "HTTP/2",
+            "kind": "data"
+          },
+          {
+            "from": "gateway",
+            "to": "auth",
+            "label": "gRPC verify",
+            "kind": "data"
+          },
+          {
+            "from": "gateway",
+            "to": "api",
+            "label": "REST / JSON",
+            "kind": "data"
+          },
+          {
+            "from": "api",
+            "to": "cache",
+            "label": "GET / SET",
+            "kind": "data"
+          },
+          {
+            "from": "api",
+            "to": "db_replica",
+            "label": "SELECT",
+            "kind": "data"
+          },
+          {
+            "from": "api",
+            "to": "db_primary",
+            "label": "INSERT / UPDATE",
+            "kind": "data"
+          },
+          {
+            "from": "api",
+            "to": "queue",
+            "label": "Publish",
+            "kind": "async"
+          }
+        ],
+        "flows": [
+          {
+            "id": "read_request",
+            "label": "Read Request (Cache Miss)",
+            "steps": [
+              {
+                "from": "client",
+                "to": "lb",
+                "text": "1. Client sends GET /v1/orders/42 over TLS 1.3."
+              },
+              {
+                "from": "lb",
+                "to": "gateway",
+                "text": "2. Load Balancer terminates TLS and forwards to a healthy API Gateway."
+              },
+              {
+                "from": "gateway",
+                "to": "auth",
+                "text": "3. Gateway verifies the bearer token with Auth Service."
+              },
+              {
+                "from": "gateway",
+                "to": "api",
+                "text": "4. Gateway routes the authenticated request with X-Request-Id to Order API."
+              },
+              {
+                "from": "api",
+                "to": "cache",
+                "text": "5. Order API checks Redis for key order:42 (cache miss)."
+              },
+              {
+                "from": "api",
+                "to": "db_replica",
+                "text": "6. Order API queries Postgres Replica and warms Redis before responding."
+              }
+            ]
+          },
+          {
+            "id": "write_request",
+            "label": "Write Request (Create Order)",
+            "steps": [
+              {
+                "from": "client",
+                "to": "lb",
+                "text": "1. Client sends POST /v1/orders with an idempotency key."
+              },
+              {
+                "from": "lb",
+                "to": "gateway",
+                "text": "2. Load Balancer terminates TLS and routes to API Gateway."
+              },
+              {
+                "from": "gateway",
+                "to": "api",
+                "text": "3. Gateway checks rate limits and JWT claims, then forwards to Order API."
+              },
+              {
+                "from": "api",
+                "to": "db_primary",
+                "text": "4. Order API executes an ACID transaction on Postgres Primary."
+              },
+              {
+                "from": "api",
+                "to": "queue",
+                "text": "5. Order API publishes OrderCreated to the Event Bus asynchronously."
+              }
+            ]
+          }
+        ],
+        "timeline": [
+          {
+            "id": "hop1",
+            "title": "1. Load Balancer (TLS & Routing)",
+            "time": "~2 ms",
+            "description": "Terminates TLS 1.3, checks target health, and forwards HTTP/2 traffic to an available API Gateway instance.",
+            "status": "done",
+            "icon": "Globe"
+          },
+          {
+            "id": "hop2",
+            "title": "2. API Gateway (Auth & Rate Limit)",
+            "time": "~5 ms",
+            "description": "Enforces per-tenant rate limits, validates the JWT via Auth Service, and injects X-Request-Id for tracing.",
+            "status": "done",
+            "icon": "Shield"
+          },
+          {
+            "id": "hop3",
+            "title": "3. Order API (Business Logic)",
+            "time": "~8 ms",
+            "description": "Deserializes the payload, validates domain invariants, and coordinates cache, database, and event calls.",
+            "status": "active",
+            "icon": "Server"
+          },
+          {
+            "id": "hop4",
+            "title": "4. Redis Cache (Fast Path)",
+            "time": "~1 ms",
+            "description": "Checks for a cached response on reads; on a miss, falls through to the database and backfills with a TTL.",
+            "status": "done",
+            "icon": "Zap"
+          },
+          {
+            "id": "hop5",
+            "title": "5. Postgres Primary / Replica (Database)",
+            "time": "~12 ms",
+            "description": "Reads hit the read replica; writes acquire a connection from PgBouncer and commit inside a transaction on Primary.",
+            "status": "done",
+            "icon": "Database"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "req_flow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "arch_blueprint",
+            "hops_card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "arch_blueprint",
+          "component": "Blueprint",
+          "title": "Backend Request Architecture",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "groups": {
+            "@path": "/groups"
+          },
+          "edges": {
+            "@path": "/edges"
+          },
+          "flows": {
+            "@path": "/flows"
+          },
+          "flow": {
+            "@path": "/flow"
+          },
+          "step": {
+            "@path": "/step"
+          },
+          "level": {
+            "@path": "/level"
+          },
+          "height": 460
+        },
+        {
+          "id": "hops_card",
+          "component": "Card",
+          "title": "Hop-by-Hop Breakdown",
+          "description": "Typical latency and responsibility at each layer from ingress to persistence",
+          "child": "hops_timeline",
+          "padding": "md"
+        },
+        {
+          "id": "hops_timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

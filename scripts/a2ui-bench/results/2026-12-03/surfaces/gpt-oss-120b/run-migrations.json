@@ -1,0 +1,75 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "migSurface",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "steps": [
+          {
+            "id": "step1",
+            "label": "Create users table",
+            "description": "Create table users",
+            "status": "done"
+          },
+          {
+            "id": "step2",
+            "label": "Add index to orders",
+            "description": "Add index idx_orders_date",
+            "status": "active"
+          },
+          {
+            "id": "step3",
+            "label": "Migrate data",
+            "description": "Transfer legacy data",
+            "status": "pending"
+          },
+          {
+            "id": "step4",
+            "label": "Finalize",
+            "description": "Cleanup and finalize",
+            "status": "pending"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "stepsProgress",
+            "refreshButton"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Database Migrations – Staging",
+          "variant": "body"
+        },
+        {
+          "id": "stepsProgress",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "refreshButton",
+          "component": "Button",
+          "label": "Refresh",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "refresh",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

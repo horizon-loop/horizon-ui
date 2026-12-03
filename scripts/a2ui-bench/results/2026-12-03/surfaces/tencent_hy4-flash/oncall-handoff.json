@@ -1,0 +1,470 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "oncall",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "oncall",
+      "path": "/",
+      "value": {
+        "handoff": {
+          "shift": "Wed 16:00–Thu 00:00 ET",
+          "generatedAt": "2026-06-24T15:52:00Z",
+          "team": "Platform / SRE",
+          "primary": "Maya Chen",
+          "secondary": "Owen Brooks",
+          "bridge": "#incident-checkout"
+        },
+        "metrics": {
+          "openIncidents": "3",
+          "pages24h": "17",
+          "noisyAlerts": "6",
+          "watchItems": "5",
+          "errorBudget": "71%"
+        },
+        "incidents": [
+          {
+            "id": "INC-2048",
+            "name": "Checkout latency above SLO",
+            "type": "checkout-api",
+            "status": "error",
+            "updated": "22m ago",
+            "size": "SEV2"
+          },
+          {
+            "id": "INC-2045",
+            "name": "Auth token refresh failures",
+            "type": "identity",
+            "status": "warning",
+            "updated": "1h 12m ago",
+            "size": "SEV3"
+          },
+          {
+            "id": "INC-2041",
+            "name": "Webhook delivery backlog",
+            "type": "events",
+            "status": "syncing",
+            "updated": "3h 04m ago",
+            "size": "SEV3"
+          }
+        ],
+        "noisyAlerts": [
+          {
+            "id": "ALR-812",
+            "alert": "High 5xx rate",
+            "service": "checkout-api",
+            "count": 42,
+            "signal": "low",
+            "action": "Silence after bridge",
+            "last": "4m ago",
+            "recommendation": "Use 10m window, 2% threshold"
+          },
+          {
+            "id": "ALR-431",
+            "alert": "Kube pod restart",
+            "service": "payments-worker",
+            "count": 28,
+            "signal": "low",
+            "action": "Group by deploy",
+            "last": "11m ago",
+            "recommendation": "Suppress during rollout window"
+          },
+          {
+            "id": "ALR-190",
+            "alert": "Disk usage >80%",
+            "service": "search-index",
+            "count": 18,
+            "signal": "medium",
+            "action": "Ticket created",
+            "last": "31m ago",
+            "recommendation": "Raise threshold to 85% for NVMe hosts"
+          },
+          {
+            "id": "ALR-777",
+            "alert": "Queue age spike",
+            "service": "webhook-dispatch",
+            "count": 16,
+            "signal": "medium",
+            "action": "Link to INC-2041",
+            "last": "48m ago",
+            "recommendation": "Dedupe by consumer group"
+          },
+          {
+            "id": "ALR-286",
+            "alert": "Auth failures",
+            "service": "identity",
+            "count": 14,
+            "signal": "low",
+            "action": "Group by region",
+            "last": "1h ago",
+            "recommendation": "Alert on eu-west cache miss ratio"
+          },
+          {
+            "id": "ALR-655",
+            "alert": "CPU throttling",
+            "service": "billing-api",
+            "count": 9,
+            "signal": "low",
+            "action": "Review after deploy",
+            "last": "2h ago",
+            "recommendation": "Increase window to 15m"
+          }
+        ],
+        "watch": [
+          {
+            "id": "W1",
+            "title": "Checkout canary",
+            "time": "Now",
+            "description": "Hold bridge until p95 <500ms for 10m; rollback is staging.",
+            "status": "active",
+            "icon": "warning"
+          },
+          {
+            "id": "W2",
+            "title": "Identity cache",
+            "time": "Next 2h",
+            "description": "Refresh failures >2% in eu-west: page Nadia.",
+            "status": "pending",
+            "icon": "info"
+          },
+          {
+            "id": "W3",
+            "title": "Webhook backlog",
+            "time": "Next 2h",
+            "description": "Queue depth should drain below 20k; escalate if it rises.",
+            "status": "pending",
+            "icon": "refresh"
+          },
+          {
+            "id": "W4",
+            "title": "Alert noise cleanup",
+            "time": "Tomorrow 09:00",
+            "description": "File threshold changes for six noisy alerts; owner Owen.",
+            "status": "pending",
+            "icon": "notifications"
+          },
+          {
+            "id": "W5",
+            "title": "SLO error budget",
+            "time": "End of shift",
+            "description": "Checkout budget at 71%; if burn stays above 2x, notify service owner.",
+            "status": "pending",
+            "icon": "check"
+          }
+        ],
+        "ui": {
+          "selectedAlerts": []
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "oncall",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "summaryRow",
+            "watchFirstAlert",
+            "incidentsCard",
+            "alertsCard",
+            "watchCard",
+            "footerRow"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleMarkdown",
+            "ackButton"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "titleMarkdown",
+          "component": "Markdown",
+          "source": {
+            "@call": "formatString",
+            "args": {
+              "value": "## On-call handoff — ${/handoff/team} · Primary: ${/handoff/primary} → ${/handoff/secondary} · ${/handoff/shift} · Generated ${/handoff/generatedAt}"
+            }
+          },
+          "streaming": false
+        },
+        {
+          "id": "ackButton",
+          "component": "Button",
+          "label": "Acknowledge handoff",
+          "variant": "primary",
+          "leading": "check",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "handoff_ack",
+              "context": {
+                "shift": {
+                  "@path": "/handoff/shift"
+                },
+                "primary": {
+                  "@path": "/handoff/primary"
+                },
+                "secondary": {
+                  "@path": "/handoff/secondary"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "statOpen",
+            "statPages",
+            "statNoisy",
+            "statBudget"
+          ],
+          "justify": "spaceBetween",
+          "align": "stretch",
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "statOpen",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": {
+            "@path": "/metrics/openIncidents"
+          },
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "statPages",
+          "component": "Stat",
+          "label": "Pages / 24h",
+          "value": {
+            "@path": "/metrics/pages24h"
+          },
+          "tone": "warning",
+          "icon": "notifications"
+        },
+        {
+          "id": "statNoisy",
+          "component": "Stat",
+          "label": "Noisy alerts",
+          "value": {
+            "@path": "/metrics/noisyAlerts"
+          },
+          "tone": "accent",
+          "icon": "info"
+        },
+        {
+          "id": "statBudget",
+          "component": "Stat",
+          "label": "Error budget left",
+          "value": {
+            "@path": "/metrics/errorBudget"
+          },
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "watchFirstAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Watch first",
+          "text": "Checkout p95 has been 1.8s for 18m with 3.6x error-budget burn; canary rollback is staging now.",
+          "icon": "warning"
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "child": "incidentBody",
+          "title": "Open incidents",
+          "description": "Three active incidents; SEV2 bridge still open.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentBody",
+          "component": "Column",
+          "children": [
+            "incidentsTable",
+            "incidentNotes"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "incidentsTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/incidents"
+          }
+        },
+        {
+          "id": "incidentNotes",
+          "component": "Markdown",
+          "source": "**Priority:** INC-2048 — owner Ravi: p95 1.8s for 18m; 3.6x error-budget burn; canary rollback staging. **Secondary:** INC-2045 — owner Nadia: 0.8% refresh failures in eu-west token cache; page if >2%. **Drain:** INC-2041 — owner Theo: webhook queue depth falling at 1.2k/min; escalate if it rises.",
+          "streaming": false
+        },
+        {
+          "id": "alertsCard",
+          "component": "Card",
+          "child": "alertGrid",
+          "title": "Noisy alerts",
+          "description": "Six recurring pages that can be tuned without hiding real signals.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "alertGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert",
+              "width": 190,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 150,
+              "sortable": true
+            },
+            {
+              "key": "count",
+              "header": "24h",
+              "width": 70,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "signal",
+              "header": "Signal",
+              "width": 80,
+              "sortable": true
+            },
+            {
+              "key": "action",
+              "header": "Triage action",
+              "width": 170
+            },
+            {
+              "key": "recommendation",
+              "header": "Recommendation",
+              "minWidth": 260
+            },
+            {
+              "key": "last",
+              "header": "Last",
+              "width": 90,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/noisyAlerts"
+          },
+          "sort": {
+            "key": "count",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/ui/selectedAlerts"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "maxHeight": 300
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "child": "watchTimeline",
+          "title": "Watch list",
+          "description": "Signals to check before the next shift takes over.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "watchTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/watch"
+          }
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "runbookLink",
+            "statusLink",
+            "copyButton"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "runbookLink",
+          "component": "Link",
+          "label": "On-call runbook",
+          "href": "https://runbooks.internal.example.com/platform/on-call",
+          "external": true,
+          "muted": true
+        },
+        {
+          "id": "statusLink",
+          "component": "Link",
+          "label": "Status page",
+          "href": "https://status.example.com",
+          "external": true,
+          "muted": true
+        },
+        {
+          "id": "copyButton",
+          "component": "Button",
+          "label": "Copy summary",
+          "variant": "secondary",
+          "leading": "share",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "copy_handoff",
+              "context": {
+                "incidents": {
+                  "@path": "/incidents"
+                },
+                "alerts": {
+                  "@path": "/noisyAlerts"
+                },
+                "watch": {
+                  "@path": "/watch"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

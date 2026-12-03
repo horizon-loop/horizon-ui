@@ -1,0 +1,209 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoffGuide",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoffGuide",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "overviewCard",
+            "detailsTabs"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "overviewCard",
+          "component": "Card",
+          "title": "Exponential Backoff with Jitter",
+          "description": "A retry strategy that spaces out failed requests and randomizes their timing to protect struggling services.",
+          "child": "overviewContent"
+        },
+        {
+          "id": "overviewContent",
+          "component": "Column",
+          "children": [
+            "introMarkdown",
+            "formulaAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "introMarkdown",
+          "component": "Markdown",
+          "source": "**Exponential backoff** increases the wait time between consecutive retries exponentially (e.g., 200ms, 400ms, 800ms, 1.6s) up to a maximum cap. This gives an overloaded or recovering downstream service room to breathe.\n\n**Jitter** adds randomness to each delay. Without jitter, clients that fail simultaneously (such as during a brief outage) will retry in lockstep, creating synchronized traffic spikes known as a **thundering herd** that can knock the service right back down.\n\nCommon jitter strategies include **Full Jitter** (random between `0` and the calculated backoff) and **Equal Jitter** (half fixed backoff plus half random). Full Jitter generally minimizes total work and contention under heavy load."
+        },
+        {
+          "id": "formulaAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Full Jitter Formula",
+          "text": "delay = random(0, min(maxCap, baseDelay * 2^attempt))",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "detailsTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "When to Use",
+              "child": "whenToUseCol"
+            },
+            {
+              "title": "Code Example",
+              "child": "codeCol"
+            },
+            {
+              "title": "Delay Schedule",
+              "child": "scheduleCol"
+            }
+          ]
+        },
+        {
+          "id": "whenToUseCol",
+          "component": "Column",
+          "children": [
+            "whenMarkdown",
+            "idempotencyAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "whenMarkdown",
+          "component": "Markdown",
+          "source": "### Use it when\n- **Transient network failures:** Timeouts, DNS blips, or connection resets.\n- **Rate limiting & throttling:** HTTP `429 Too Many Requests` (respect the `Retry-After` header if present).\n- **Server overload:** HTTP `502`, `503`, or `504` responses from upstream services or databases.\n- **Distributed contention:** Optimistic locking conflicts or queue worker retries.\n\n### Avoid it when\n- **Client/permanent errors:** HTTP `400`, `401`, `403`, or `404`—retrying will not fix invalid input or missing permissions.\n- **Tight latency budgets:** Interactive user paths where waiting several seconds is worse than failing fast with a fallback.\n- **Non-idempotent writes without safeguards:** Operations that could duplicate side effects if the first attempt actually succeeded."
+        },
+        {
+          "id": "idempotencyAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Guard Non-Idempotent Requests",
+          "text": "Before retrying POST or payment-like operations, attach an idempotency key so the server can safely deduplicate repeated attempts.",
+          "icon": "Warning"
+        },
+        {
+          "id": "codeCol",
+          "component": "Column",
+          "children": [
+            "retryCode"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "retryCode",
+          "component": "CodeBlock",
+          "language": "typescript",
+          "filename": "retryWithBackoff.ts",
+          "showLineNumbers": true,
+          "code": "async function retryWithBackoff<T>(\n  fn: () => Promise<T>,\n  { maxAttempts = 5, baseMs = 200, capMs = 10_000 } = {}\n): Promise<T> {\n  for (let attempt = 0; attempt < maxAttempts; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === maxAttempts - 1) throw err;\n      const expDelay = Math.min(capMs, baseMs * 2 ** attempt);\n      const jitteredDelay = Math.random() * expDelay; // Full Jitter\n      await new Promise((r) => setTimeout(r, jitteredDelay));\n    }\n  }\n  throw new Error('Unreachable');\n}"
+        },
+        {
+          "id": "scheduleCol",
+          "component": "Column",
+          "children": [
+            "scheduleCaption",
+            "scheduleGrid"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "scheduleCaption",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Illustrative Full Jitter schedule with base = 200ms and cap = 10,000ms."
+        },
+        {
+          "id": "scheduleGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "attempt",
+              "header": "Attempt",
+              "align": "left",
+              "mono": true
+            },
+            {
+              "key": "maxDelay",
+              "header": "Exponential Cap",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "range",
+              "header": "Full Jitter Range",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "expected",
+              "header": "Avg Wait",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "attempt": "1",
+              "maxDelay": "200 ms",
+              "range": "0 - 200 ms",
+              "expected": "100 ms"
+            },
+            {
+              "id": "r2",
+              "attempt": "2",
+              "maxDelay": "400 ms",
+              "range": "0 - 400 ms",
+              "expected": "200 ms"
+            },
+            {
+              "id": "r3",
+              "attempt": "3",
+              "maxDelay": "800 ms",
+              "range": "0 - 800 ms",
+              "expected": "400 ms"
+            },
+            {
+              "id": "r4",
+              "attempt": "4",
+              "maxDelay": "1,600 ms",
+              "range": "0 - 1,600 ms",
+              "expected": "800 ms"
+            },
+            {
+              "id": "r5",
+              "attempt": "5",
+              "maxDelay": "3,200 ms",
+              "range": "0 - 3,200 ms",
+              "expected": "1,600 ms"
+            },
+            {
+              "id": "r6",
+              "attempt": "6",
+              "maxDelay": "6,400 ms",
+              "range": "0 - 6,400 ms",
+              "expected": "3,200 ms"
+            },
+            {
+              "id": "r7",
+              "attempt": "7+",
+              "maxDelay": "10,000 ms (cap)",
+              "range": "0 - 10,000 ms",
+              "expected": "5,000 ms"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

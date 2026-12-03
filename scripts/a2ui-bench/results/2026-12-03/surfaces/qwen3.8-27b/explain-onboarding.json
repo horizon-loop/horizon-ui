@@ -1,0 +1,287 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboarding",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "week": {
+          "days": [
+            {
+              "id": "d1",
+              "title": "Access & accounts",
+              "time": "Day 1",
+              "description": "Create your account and 2FA on SSO, set up the VPN, and ask your manager to trigger your repo access request."
+            },
+            {
+              "id": "d2",
+              "title": "Developer tooling",
+              "time": "Day 2",
+              "description": "Clone the main monorepo, install Node 20, the Go toolchain and the internal CLI, and get access to the local dev stack."
+            },
+            {
+              "id": "d3",
+              "title": "First run",
+              "time": "Day 3",
+              "description": "Run the app locally against a sandbox, read the architecture overview doc, and pair with someone on a small ticket."
+            },
+            {
+              "id": "d4",
+              "title": "Environments & CI",
+              "time": "Day 4",
+              "description": "Learn dev / staging / prod and how to deploy to staging, and understand the PR + CI flow."
+            },
+            {
+              "id": "d5",
+              "title": "Review & next week",
+              "time": "Day 5",
+              "description": "Land your first small PR and have a 1:1 with your manager to plan the second week."
+            }
+          ]
+        },
+        "people": [
+          "Sam Rivera — Your manager",
+          "Dana Kim — Eng onboarding buddy",
+          "Priya Shah — SRE / access & deploys",
+          "The platform team — Tooling and the internal CLI",
+          "Security desk — SSO, VPN and secrets"
+        ],
+        "links": [
+          {
+            "title": "Onboarding handbook",
+            "url": "https://handbook.example.dev/new-hires"
+          },
+          {
+            "title": "Architecture overview",
+            "url": "https://docs.example.dev/architecture"
+          },
+          {
+            "title": "Internal CLI install",
+            "url": "https://docs.example.dev/cli"
+          },
+          {
+            "title": "Staging deployment guide",
+            "url": "https://docs.example.dev/deploy"
+          },
+          {
+            "title": "Access request form",
+            "url": "https://forms.example.dev/access"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onboarding",
+      "path": "/",
+      "value": {
+        "week": {
+          "days": [
+            {
+              "id": "d1",
+              "title": "Access & accounts",
+              "time": "Day 1",
+              "description": "Create your account and 2FA on SSO, set up the VPN, and ask your manager to trigger your repo access request."
+            },
+            {
+              "id": "d2",
+              "title": "Developer tooling",
+              "time": "Day 2",
+              "description": "Clone the main monorepo, install Node 20, the Go toolchain and the internal CLI, and get access to the local dev stack."
+            },
+            {
+              "id": "d3",
+              "title": "First run",
+              "time": "Day 3",
+              "description": "Run the app locally against a sandbox, read the architecture overview doc, and pair with someone on a small ticket."
+            },
+            {
+              "id": "d4",
+              "title": "Environments & CI",
+              "time": "Day 4",
+              "description": "Learn dev / staging / prod and how to deploy to staging, and understand the PR + CI flow."
+            },
+            {
+              "id": "d5",
+              "title": "Review & next week",
+              "time": "Day 5",
+              "description": "Land your first small PR and have a 1:1 with your manager to plan the second week."
+            }
+          ]
+        },
+        "people": [
+          "Sam Rivera — Your manager",
+          "Dana Kim — Eng onboarding buddy",
+          "Priya Shah — SRE / access & deploys",
+          "The platform team — Tooling and the internal CLI",
+          "Security desk — SSO, VPN and secrets"
+        ],
+        "links": [
+          {
+            "title": "Onboarding handbook",
+            "url": "https://handbook.example.dev/new-hires"
+          },
+          {
+            "title": "Architecture overview",
+            "url": "https://docs.example.dev/architecture"
+          },
+          {
+            "title": "Internal CLI install",
+            "url": "https://docs.example.dev/cli"
+          },
+          {
+            "title": "Staging deployment guide",
+            "url": "https://docs.example.dev/deploy"
+          },
+          {
+            "title": "Access request form",
+            "url": "https://forms.example.dev/access"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboarding",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "welcome",
+            "planCard",
+            "peopleCard",
+            "linksCard",
+            "helpCard"
+          ]
+        },
+        {
+          "id": "welcome",
+          "component": "Text",
+          "text": "Welcome to the team — here is your first week, day by day.",
+          "variant": "body"
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "First week plan",
+          "description": "The first 5 days: setup, access and who to talk to.",
+          "padding": "md",
+          "child": "planTimeline"
+        },
+        {
+          "id": "planTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/week/days"
+          }
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "Who to talk to",
+          "description": "The people who unblock you.",
+          "padding": "md",
+          "child": "peopleList"
+        },
+        {
+          "id": "peopleList",
+          "component": "List",
+          "direction": "vertical",
+          "children": {
+            "componentId": "personRow",
+            "path": "/people"
+          }
+        },
+        {
+          "id": "personRow",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "personDot",
+            "personText"
+          ]
+        },
+        {
+          "id": "personDot",
+          "component": "Badge",
+          "label": "",
+          "icon": "person",
+          "tone": "neutral",
+          "size": "sm"
+        },
+        {
+          "id": "personText",
+          "component": "Text",
+          "text": {
+            "@path": "."
+          },
+          "variant": "body"
+        },
+        {
+          "id": "linksCard",
+          "component": "Card",
+          "title": "Reading & links",
+          "description": "Start here.",
+          "padding": "md",
+          "child": "linksList"
+        },
+        {
+          "id": "linksList",
+          "component": "List",
+          "direction": "vertical",
+          "children": {
+            "componentId": "linkRow",
+            "path": "/links"
+          }
+        },
+        {
+          "id": "linkRow",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "linkIcon",
+            "linkText"
+          ]
+        },
+        {
+          "id": "linkIcon",
+          "component": "Icon",
+          "name": "share"
+        },
+        {
+          "id": "linkText",
+          "component": "Link",
+          "label": {
+            "@path": "title"
+          },
+          "href": {
+            "@path": "url"
+          },
+          "external": true
+        },
+        {
+          "id": "helpCard",
+          "component": "Card",
+          "title": "Stuck?",
+          "description": "You are never the first person to have a question here.",
+          "padding": "md",
+          "child": "helpText"
+        },
+        {
+          "id": "helpText",
+          "component": "Text",
+          "text": "Reach out early — it is far easier to unblock you on day 1 than to guess on day 3.",
+          "variant": "body"
+        }
+      ]
+    }
+  }
+]

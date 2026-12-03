@@ -1,0 +1,164 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "insights",
+      "path": "/",
+      "value": {
+        "insights": [
+          {
+            "id": "activation",
+            "title": "Activation accelerated",
+            "value": "46.8% activated",
+            "delta": 8.4,
+            "body": "New workspaces completing the onboarding checklist activated 1.7× more often. The gain is strongest in teams with 3–10 seats; 1,284 workspaces activated this week.",
+            "series": [
+              39.1,
+              40.4,
+              41.8,
+              43.2,
+              44.6,
+              45.9,
+              46.8
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "checkout",
+            "title": "Mobile checkout slipped",
+            "value": "3.7% conversion",
+            "delta": -6.1,
+            "body": "Mobile Safari accounts for 72% of the decline, concentrated at payment confirmation. Desktop conversion held steady at 5.2%, narrowing the issue to the mobile payment step.",
+            "series": [
+              4.1,
+              4,
+              4,
+              3.9,
+              3.8,
+              3.6,
+              3.7
+            ],
+            "tone": "danger"
+          },
+          {
+            "id": "retention",
+            "title": "Week-4 retention improved",
+            "value": "32.4% retained",
+            "delta": 4.7,
+            "body": "Teams that invited a teammate in their first session retained at 41.6%, versus 24.9% for solo workspaces. The newest cohort is 1.5 points above the four-week average.",
+            "series": [
+              29.8,
+              30.5,
+              30.9,
+              31.1,
+              31.8,
+              32,
+              32.4
+            ],
+            "tone": "accent"
+          },
+          {
+            "id": "expansion",
+            "title": "Expansion revenue hit a weekly high",
+            "value": "$48.2k",
+            "delta": 12.6,
+            "body": "Seat upgrades contributed $31.6k, led by the Pro plan. 64 accounts expanded; average expansion reached $753, with the largest gains from customers with 25–100 seats.",
+            "series": [
+              35.2,
+              38.4,
+              36.9,
+              41.8,
+              43.1,
+              45.7,
+              48.2
+            ],
+            "tone": "ai"
+          },
+          {
+            "id": "support",
+            "title": "Support burden eased",
+            "value": "16.8 tickets / 1k",
+            "delta": -11.3,
+            "body": "Billing tickets fell 24% after the invoice copy update, while median first-response time improved to 2.4 hours. Login issues are now the largest remaining contact driver.",
+            "series": [
+              21.2,
+              20.4,
+              19.8,
+              19.1,
+              18.4,
+              17.5,
+              16.8
+            ],
+            "tone": "success"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "insights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "subtitleText",
+            "insightCards"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "findingBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "This week’s product insights",
+          "variant": "body"
+        },
+        {
+          "id": "findingBadge",
+          "component": "Badge",
+          "label": "5 findings",
+          "tone": "ai",
+          "variant": "soft",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Activation, conversion, retention, revenue and support · compared with last week",
+          "variant": "caption"
+        },
+        {
+          "id": "insightCards",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 1
+        }
+      ]
+    }
+  }
+]

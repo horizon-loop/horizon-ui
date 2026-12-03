@@ -1,0 +1,264 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "s1",
+      "path": "/",
+      "value": {
+        "endpoint": {
+          "method": "DELETE",
+          "path": "/v1/orders",
+          "risk": "high"
+        },
+        "permission": {
+          "tool": "deleteEndpoint",
+          "summary": "Delete the DELETE /v1/orders endpoint (route + OpenAPI entry)",
+          "command": "DELETE /v1/orders",
+          "files": [
+            "gateway/routes/orders.yaml",
+            "openapi/spec.yaml"
+          ],
+          "risk": "high"
+        },
+        "callers": [
+          {
+            "id": "c1",
+            "name": "checkout-service",
+            "type": "service",
+            "calls": "21,400/day",
+            "last": "2 min ago",
+            "status": "ok"
+          },
+          {
+            "id": "c2",
+            "name": "mobile-app (iOS)",
+            "type": "client",
+            "calls": "12,800/day",
+            "last": "14 min ago",
+            "status": "ok"
+          },
+          {
+            "id": "c3",
+            "name": "partner-webhook: acme-logistics",
+            "type": "partner",
+            "calls": "8,950/day",
+            "last": "1 hr ago",
+            "status": "warning"
+          },
+          {
+            "id": "c4",
+            "name": "analytics-etl",
+            "type": "scheduled job",
+            "calls": "4,100/day",
+            "last": "3 hrs ago",
+            "status": "ok"
+          },
+          {
+            "id": "c5",
+            "name": "legacy-admin-portal",
+            "type": "internal UI",
+            "calls": "960/day",
+            "last": "26 min ago",
+            "status": "warning"
+          }
+        ],
+        "totals": {
+          "callsPerDay": "48.2k",
+          "callers": "5",
+          "errorRate": "0.4%"
+        },
+        "approval": {
+          "decided": "",
+          "decidedNote": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headRow",
+            "banner",
+            "statsRow",
+            "callersCard",
+            "impactAlert",
+            "prompt"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headRow",
+          "component": "Row",
+          "children": [
+            "headIcon",
+            "headText"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "headIcon",
+          "component": "Icon",
+          "name": "warning"
+        },
+        {
+          "id": "headText",
+          "component": "Text",
+          "text": "Delete endpoint DELETE /v1/orders?",
+          "variant": "body"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Breaking change",
+          "text": "This endpoint is still called by 5 clients. Deleting it will return 404 to all of them immediately."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statCalls",
+            "statCallers",
+            "statErr"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statCalls",
+          "component": "Stat",
+          "label": "Requests / day",
+          "value": {
+            "@path": "/totals/callsPerDay"
+          },
+          "delta": -3.1,
+          "tone": "warning",
+          "icon": "call"
+        },
+        {
+          "id": "statCallers",
+          "component": "Stat",
+          "label": "Active callers",
+          "value": {
+            "@path": "/totals/callers"
+          },
+          "tone": "danger",
+          "icon": "person"
+        },
+        {
+          "id": "statErr",
+          "component": "Stat",
+          "label": "Error rate (7d)",
+          "value": {
+            "@path": "/totals/errorRate"
+          },
+          "delta": 0.1,
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "What still calls /v1/orders",
+          "description": "Live callers detected in the last 24 hours",
+          "child": "callersGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Caller",
+              "sortable": true
+            },
+            {
+              "key": "type",
+              "header": "Type"
+            },
+            {
+              "key": "calls",
+              "header": "Volume",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "last",
+              "header": "Last call"
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "align": "center"
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "sort": {
+            "key": "calls",
+            "dir": "desc"
+          }
+        },
+        {
+          "id": "impactAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Expected impact",
+          "text": "checkout-service and mobile-app (iOS) call this endpoint on the critical purchase path and will fail at runtime. The acme-logistics partner webhook and legacy-admin-portal will log errors. analytics-etl can be pointed at /v2/orders first.",
+          "icon": "warning"
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/permission"
+          },
+          "title": "Approve deleting /v1/orders?",
+          "description": "This removes the route from the API gateway and the OpenAPI spec. The 5 callers listed above will receive 404. Nothing is deleted until you decide.",
+          "assistantName": "Console Assistant",
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "deleteEndpointDecision",
+              "context": {
+                "endpoint": {
+                  "@path": "/endpoint/path"
+                },
+                "decided": {
+                  "@path": "/approval/decided"
+                },
+                "note": {
+                  "@path": "/approval/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

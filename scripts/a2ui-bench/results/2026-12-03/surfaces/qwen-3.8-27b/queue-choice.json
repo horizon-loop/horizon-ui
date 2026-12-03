@@ -1,0 +1,241 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "email_queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "email_queue",
+      "path": "/",
+      "value": {
+        "decision": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "email_queue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "compareCard",
+            "queueAlert",
+            "picker"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Email worker — job queue",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Three backends sized against your send pattern: bursty, ~40k messages/day with campaign spikes to 1k/s.",
+          "variant": "caption"
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "title": "Side by side",
+          "child": "grid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dim",
+              "header": "Dimension",
+              "width": 170,
+              "mono": true
+            },
+            {
+              "key": "redis",
+              "header": "Redis streams",
+              "width": 230
+            },
+            {
+              "key": "sqs",
+              "header": "AWS SQS",
+              "width": 230
+            },
+            {
+              "key": "pg",
+              "header": "Postgres table",
+              "width": 230
+            }
+          ],
+          "rows": [
+            {
+              "id": "sem",
+              "dim": "Delivery",
+              "redis": "At-least-once — worker dedupes",
+              "sqs": "At-least-once; strict ordering via FIFO",
+              "pg": "Exactly-once within a transaction"
+            },
+            {
+              "id": "consume",
+              "dim": "Consumption",
+              "redis": "Consumer groups (XREADGROUP)",
+              "sqs": "Receipt handles, long polling",
+              "pg": "SELECT ... FOR UPDATE SKIP LOCKED"
+            },
+            {
+              "id": "retry",
+              "dim": "Failure handling",
+              "redis": "PEL + XCLAIM — you build it",
+              "sqs": "Visibility timeout + DLQ built in",
+              "pg": "retry_count columns — you build it"
+            },
+            {
+              "id": "order",
+              "dim": "Ordering",
+              "redis": "Per-stream, per-consumer",
+              "sqs": "Per FIFO message group",
+              "pg": "Per-key locking"
+            },
+            {
+              "id": "obs",
+              "dim": "Backlog readout",
+              "redis": "XLEN / XINFO (sub-ms)",
+              "sqs": "Console + CloudWatch",
+              "pg": "SQL — richest reporting"
+            },
+            {
+              "id": "infra",
+              "dim": "New infrastructure",
+              "redis": "Redis if you don't run it",
+              "sqs": "AWS account, IAM, region",
+              "pg": "None"
+            },
+            {
+              "id": "ops",
+              "dim": "Ops burden",
+              "redis": "Medium — durability & failover on you",
+              "sqs": "Low — fully managed",
+              "pg": "Low — stack you already run"
+            },
+            {
+              "id": "cost",
+              "dim": "Cost at your volume",
+              "redis": "$0 extra in most setups",
+              "sqs": "~$0.40 per 1M requests, sustained",
+              "pg": "$0 extra; watch write capacity"
+            },
+            {
+              "id": "fit",
+              "dim": "Sweet spot",
+              "redis": "Bursty high-rate sends",
+              "sqs": "Managed, multi-language workers",
+              "pg": "Transactional coupling to DB rows"
+            }
+          ],
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 460
+        },
+        {
+          "id": "queueAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "My recommendation: Redis Streams",
+          "text": "You likely already run Redis, and consumer groups + XCLAIM match bursty campaign traffic with minimal code. Pick Postgres if a send must commit atomically with your database rows, or SQS if you want AWS to own the broker. Note: Redis and SQS are both at-least-once — the worker needs an idempotency key per message either way."
+        },
+        {
+          "id": "picker",
+          "component": "DecisionCard",
+          "title": "Which queue should the email worker use?",
+          "options": [
+            {
+              "id": "redis_streams",
+              "title": "Redis streams",
+              "description": "Consumer groups, sub-ms reads and a pending-message list for reclaiming dead work. Matches bursty campaign traffic out of the box.",
+              "pros": [
+                "Highest throughput, lowest latency of the three",
+                "Consumer groups give per-consumer progress (XREADGROUP)",
+                "XCLAIM recovers messages from crashed workers",
+                "Likely already in your stack",
+                "Negligible cost at your volume"
+              ],
+              "cons": [
+                "At-least-once — worker must dedupe sends",
+                "No visibility timeout: you own retries + dead-lettering",
+                "No free persistence/failover (needs sentinel or cluster)",
+                "Backlog bounded unless you prune (MAXLEN)"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "sqs",
+              "title": "AWS SQS",
+              "description": "Fully managed queue with visibility timeouts, DLQs and FIFO when ordering matters. Nothing to operate.",
+              "pros": [
+                "No brokers to patch, size or back up",
+                "Visibility timeout + DLQ standard",
+                "FIFO gives global strict ordering",
+                "Scales through spikes without tuning",
+                "Any AWS runtime, cross-region access"
+              ],
+              "cons": [
+                "At-least-once — worker must dedupe sends",
+                "Network round-trip per message (10s of ms)",
+                "Per-request pricing adds up at sustained 1k/s",
+                "New dependency on AWS"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "pg_table",
+              "title": "Postgres table",
+              "description": "A jobs table on the database you already run. SKIP LOCKED gives clean concurrency and the send can commit inside your normal transaction.",
+              "pros": [
+                "No new service — the ops are ones you already know",
+                "Atomic: send + downstream rows commit together",
+                "SKIP LOCKED makes multiple workers safe",
+                "SQL over the backlog: aging, per-tenant counts",
+                "Retention via a simple SQL delete"
+              ],
+              "cons": [
+                "Latency from polling loop (or LISTEN/NOTIFY)",
+                "WAL churn at sustained 1k/s",
+                "Dead-letter/retry semantics on you",
+                "Database now doubles as a job broker"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "value": {
+            "@path": "/decision"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "choose_queue",
+              "context": {
+                "choice": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

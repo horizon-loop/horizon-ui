@@ -1,0 +1,120 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "range",
+            "grid",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "API latency by region",
+          "variant": "body"
+        },
+        {
+          "id": "range",
+          "component": "Text",
+          "text": "This week · p50 and p99 · milliseconds",
+          "variant": "caption"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 150,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "gap",
+              "header": "p99 / p50",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "us_east",
+              "region": "US East",
+              "p50": "42",
+              "p99": "185",
+              "gap": "4.4×"
+            },
+            {
+              "id": "eu_west",
+              "region": "EU West",
+              "p50": "58",
+              "p99": "240",
+              "gap": "4.1×"
+            },
+            {
+              "id": "ap_southeast",
+              "region": "AP Southeast",
+              "p50": "76",
+              "p99": "310",
+              "gap": "4.1×"
+            }
+          ],
+          "sort": {
+            "key": "region",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "At a glance",
+          "text": "US East has the lowest median and tail latency. AP Southeast is highest at both percentiles: p50 76 ms and p99 310 ms."
+        }
+      ]
+    }
+  }
+]

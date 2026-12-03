@@ -1,0 +1,137 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "krot",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "krot",
+      "path": "/",
+      "value": {
+        "approvals": {
+          "staging": {
+            "decided": "",
+            "note": ""
+          },
+          "production": {
+            "decided": "",
+            "note": ""
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "krot",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "stagingPrompt",
+            "divider",
+            "productionPrompt"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Two approvals required",
+          "text": "I will rotate Stripe keys only after you approve each environment. Staging and production decisions are independent."
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.rotateApiKeys",
+            "summary": "Rotate Stripe API keys for staging",
+            "command": "stripe api_keys rotate --env staging --revoke-old-after 10m",
+            "files": [
+              "secrets/staging/stripe.yml",
+              ".github/environments/staging/secrets"
+            ],
+            "risk": "medium"
+          },
+          "title": "Approve staging rotation",
+          "description": "Creates a new staging secret/restricted key, updates the staging secret store, verifies a test payment flow, then revokes the old key.",
+          "assistantName": "Console Agent",
+          "decided": {
+            "@path": "/approvals/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripeKeyRotationApproval",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/approvals/staging/decided"
+                },
+                "note": {
+                  "@path": "/approvals/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Production",
+          "variant": "solid"
+        },
+        {
+          "id": "productionPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.rotateApiKeys",
+            "summary": "Rotate Stripe API keys for production",
+            "command": "stripe api_keys rotate --env production --revoke-old-after 10m",
+            "files": [
+              "secrets/production/stripe.yml",
+              "vercel/production/env"
+            ],
+            "risk": "high"
+          },
+          "title": "Approve production rotation",
+          "description": "Creates a new production secret/restricted key, updates the production secret store, runs a read-only verification, then revokes the old key after a short overlap.",
+          "assistantName": "Console Agent",
+          "decided": {
+            "@path": "/approvals/production/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/production/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripeKeyRotationApproval",
+              "context": {
+                "environment": "production",
+                "decision": {
+                  "@path": "/approvals/production/decided"
+                },
+                "note": {
+                  "@path": "/approvals/production/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

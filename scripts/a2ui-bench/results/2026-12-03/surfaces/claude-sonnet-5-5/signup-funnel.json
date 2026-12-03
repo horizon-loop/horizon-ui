@@ -3,76 +3,53 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "funnel",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "funnel",
-      "path": "/",
-      "value": {
-        "rows": [
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "stages": [
           {
-            "id": "s1",
-            "step": "1. Landing page visit",
-            "users": "48,200",
-            "conv": "100%",
-            "drop": "—"
+            "id": "visit",
+            "stage": "Landing page visits",
+            "users": 48200,
+            "rate": "100%",
+            "drop": "-"
           },
           {
-            "id": "s2",
-            "step": "2. Clicked Sign up",
-            "users": "14,460",
-            "conv": "30.0%",
+            "id": "start",
+            "stage": "Started signup",
+            "users": 14460,
+            "rate": "30.0%",
             "drop": "70.0%"
           },
           {
-            "id": "s3",
-            "step": "3. Submitted email",
-            "users": "10,120",
-            "conv": "70.0%",
-            "drop": "30.0%"
+            "id": "email",
+            "stage": "Verified email",
+            "users": 9830,
+            "rate": "20.4%",
+            "drop": "32.0%"
           },
           {
-            "id": "s4",
-            "step": "4. Verified email",
-            "users": "6,580",
-            "conv": "65.0%",
-            "drop": "35.0%"
+            "id": "profile",
+            "stage": "Completed profile",
+            "users": 6140,
+            "rate": "12.7%",
+            "drop": "37.5%"
           },
           {
-            "id": "s5",
-            "step": "5. Completed profile",
-            "users": "5,260",
-            "conv": "80.0%",
-            "drop": "20.0%"
-          },
-          {
-            "id": "s6",
-            "step": "6. Activated (first project)",
-            "users": "3,680",
-            "conv": "70.0%",
-            "drop": "30.0%"
+            "id": "activate",
+            "stage": "Activated account",
+            "users": 4420,
+            "rate": "9.2%",
+            "drop": "28.0%"
           }
         ],
-        "visits": [
-          6400,
-          6900,
-          7200,
-          7100,
-          7000,
-          6800,
-          6800
-        ],
-        "signups": [
-          480,
-          520,
-          540,
-          530,
-          520,
-          500,
-          590
+        "trend": [
+          3.8,
+          4.1,
+          3.9,
+          4.4,
+          4.6,
+          4.2,
+          4
         ]
       }
     }
@@ -85,152 +62,145 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
-          "children": [
-            "header",
-            "stats",
-            "gridCard",
-            "insights"
-          ]
-        },
-        {
-          "id": "header",
-          "component": "Row",
-          "justify": "spaceBetween",
-          "align": "center",
           "children": [
             "title",
-            "range"
-          ]
+            "statsRow",
+            "alert",
+            "gridCard",
+            "stepsCard"
+          ],
+          "gap": 4
         },
         {
           "id": "title",
           "component": "Text",
-          "text": "Signup funnel"
+          "text": "Signup funnel: last week (Mon to Sun)",
+          "variant": "body"
         },
         {
-          "id": "range",
-          "component": "Badge",
-          "label": "Last week · Mon–Sun",
-          "tone": "neutral",
-          "icon": "Calendar"
-        },
-        {
-          "id": "stats",
+          "id": "statsRow",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "st1",
-            "st2",
-            "st3"
-          ]
+            "statVisits",
+            "statSignups",
+            "statConv"
+          ],
+          "gap": 4,
+          "wrap": true
         },
         {
-          "id": "st1",
+          "id": "statVisits",
           "component": "Stat",
-          "label": "Visitors",
+          "label": "Landing visits",
           "value": "48,200",
-          "delta": 4.2,
-          "tone": "success",
-          "spark": {
-            "@path": "/visits"
-          },
-          "weight": 1
+          "delta": 6.3,
+          "tone": "accent",
+          "icon": "Globe"
         },
         {
-          "id": "st2",
+          "id": "statSignups",
           "component": "Stat",
-          "label": "Activated users",
-          "value": "3,680",
-          "delta": -1.8,
+          "label": "Activated accounts",
+          "value": "4,420",
+          "delta": -2.1,
           "tone": "danger",
-          "spark": {
-            "@path": "/signups"
-          },
-          "weight": 1
+          "icon": "User"
         },
         {
-          "id": "st3",
+          "id": "statConv",
           "component": "Stat",
           "label": "Overall conversion",
-          "value": "7.6",
+          "value": "9.2",
           "unit": "%",
-          "delta": -0.3,
+          "delta": -0.8,
           "tone": "warning",
-          "weight": 1
+          "spark": {
+            "@path": "/trend"
+          }
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Biggest drop-off: landing to signup start",
+          "text": "70% of visitors leave before starting signup. After that, the largest loss is at profile completion (37.5% drop)."
         },
         {
           "id": "gridCard",
           "component": "Card",
-          "title": "Step-by-step conversion",
-          "description": "Share of users from the previous step",
+          "title": "Funnel stages",
+          "description": "Users reaching each step and the loss from the previous step",
           "child": "grid"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "density": "comfortable",
           "columns": [
             {
-              "key": "step",
-              "header": "Step"
+              "key": "stage",
+              "header": "Stage",
+              "width": 220
             },
             {
               "key": "users",
               "header": "Users",
               "align": "right",
-              "mono": true,
-              "width": 110
+              "mono": true
             },
             {
-              "key": "conv",
-              "header": "Step conversion",
+              "key": "rate",
+              "header": "Of visits",
               "align": "right",
-              "mono": true,
-              "width": 150
+              "mono": true
             },
             {
               "key": "drop",
               "header": "Drop-off",
               "align": "right",
-              "mono": true,
-              "width": 110
+              "mono": true
             }
           ],
           "rows": {
-            "@path": "/rows"
-          }
+            "@path": "/stages"
+          },
+          "density": "comfortable"
         },
         {
-          "id": "insights",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "a1",
-            "a2",
-            "a3"
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Where users get stuck",
+          "child": "steps"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "orientation": "vertical",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Landing to start: 70.0% lost",
+              "description": "Largest absolute loss: 33,740 visitors",
+              "status": "error"
+            },
+            {
+              "id": "s2",
+              "label": "Start to verified email: 32.0% lost",
+              "description": "Verification emails delayed or landing in spam",
+              "status": "active"
+            },
+            {
+              "id": "s3",
+              "label": "Verified to profile: 37.5% lost",
+              "description": "Highest drop after signup begins",
+              "status": "error"
+            },
+            {
+              "id": "s4",
+              "label": "Profile to activated: 28.0% lost",
+              "description": "Users who never finish first-run setup",
+              "status": "pending"
+            }
           ]
-        },
-        {
-          "id": "a1",
-          "component": "InlineAlert",
-          "tone": "danger",
-          "title": "Biggest drop: landing → Sign up click (70%)",
-          "text": "Only 30% of visitors click Sign up. Test a clearer CTA above the fold."
-        },
-        {
-          "id": "a2",
-          "component": "InlineAlert",
-          "tone": "warning",
-          "title": "Email verification loses 35%",
-          "text": "3,540 users never verified. Verification emails may be delayed or landing in spam."
-        },
-        {
-          "id": "a3",
-          "component": "InlineAlert",
-          "tone": "info",
-          "title": "Activation is 70% of profile completers",
-          "text": "Consider a guided first-project template to lift this step."
         }
       ]
     }

@@ -1,0 +1,147 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": {
+          "value": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "queue",
+      "path": "/",
+      "value": {
+        "decision": {
+          "value": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "summary",
+            "decCard",
+            "footRow"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "**Scope:** ~40 jobs/s peak, 3–5 retries before dead-lettering, a send must not be lost on worker crash. All three give at-least-once — the difference is what you end up operating.\n\n| | Redis Streams | SQS | Postgres table |\n|---|---|---|---|\n| Enqueue→pickup latency | < 5 ms | 10–100 ms | 100 ms–1 s (polling) |\n| Practical throughput | 10k+/s | effectively unbounded | ~500/s before autovacuum hurts |\n| Retries | you build (XCLAIM / XAUTOCLAIM) | visibility timeout, free | you build (`attempts` column) |\n| Dead letters | a second stream | native redrive + DLQ | a `status` value |\n| Ordering | per-stream | FIFO queue only (300 msg/s per group) | free (`ORDER BY id`) |\n| New infra | none if Redis is already there | queue + IAM + endpoint | none if Postgres is already there |"
+        },
+        {
+          "id": "decCard",
+          "component": "DecisionCard",
+          "title": "Which queue for the email worker?",
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "choose_queue",
+              "context": {
+                "value": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "redis-streams",
+              "title": "Redis Streams + consumer group",
+              "description": "One stream per job class, a consumer group per worker pool; pending entries list tracks every in-flight send and XAUTOCLAIM reclaims the ones a crashed worker left behind.",
+              "pros": [
+                "Single-digit ms pickup — good if the user is waiting on the send",
+                "Consumer groups give free in-flight tracking and crash reclaim",
+                "Outbox-style replay: re-read by message id after a bad deploy",
+                "No new infrastructure if Redis already fronts the session cache"
+              ],
+              "cons": [
+                "No native DLQ — you build the poison-message stream yourself",
+                "Memory-bound: needs MAXLEN/trim or the stream grows forever",
+                "Durability only as good as your AOF/appendfsync config",
+                "Retry backoff and delay scheduling are all hand-rolled"
+              ],
+              "effort": "medium",
+              "recommended": true
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS standard queue + DLQ",
+              "description": "Fully managed. Visibility timeout is the retry mechanism, redrive policy moves a message to the DLQ after maxReceiveCount — that part is genuinely zero code.",
+              "pros": [
+                "Native DLQ with redrive; retries need no state machine",
+                "Nothing to operate: no memory tuning, no vacuum, no failover",
+                "Scales instantly on a launch-day spike; per-message delay up to 15 min",
+                "Backlog depth and age are already CloudWatch metrics"
+              ],
+              "cons": [
+                "At-least-once with occasional duplicates — the send must be idempotent",
+                "Latency is tens of ms, not single-digit, and jittery",
+                "Ordering costs you FIFO (300 msg/s per message group)",
+                "Adds IAM, VPC endpoints and per-request cost to a worker that was one process"
+              ],
+              "effort": "low",
+              "recommended": false
+            },
+            {
+              "id": "postgres-table",
+              "title": "Postgres table + FOR UPDATE SKIP LOCKED",
+              "description": "An `email_jobs` table, workers claiming rows with `SELECT ... FOR UPDATE SKIP LOCKED`, a partial index on `status` for the pending set.",
+              "pros": [
+                "Enqueue in the same transaction as the email record — no dual-write gap",
+                "Inspect, requeue or cancel any job with plain SQL; trivial admin UI",
+                "Ordering, priorities and `scheduled_at` are just columns and indexes",
+                "One datastore, one backup story"
+              ],
+              "cons": [
+                "Polling latency, or LISTEN/NOTIFY which reconnects and drops notifications",
+                "Dead rows from hot churn: autovacuum pressure past a few hundred jobs/s",
+                "Long sends hold row locks if you claim inside the transaction",
+                "You write the retry, archive and cleanup jobs anyway"
+              ],
+              "effort": "medium",
+              "recommended": false
+            }
+          ]
+        },
+        {
+          "id": "footRow",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "footIcon",
+            "footText"
+          ]
+        },
+        {
+          "id": "footIcon",
+          "component": "Icon",
+          "name": "info"
+        },
+        {
+          "id": "footText",
+          "component": "Text",
+          "text": "Pick one and I'll scaffold the worker, the retry/backoff loop and the dead-letter handler for it.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

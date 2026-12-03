@@ -4,239 +4,443 @@
     "createSurface": {
       "surfaceId": "latency_compare",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
       "dataModel": {
-        "summary": {
-          "p50Delta": 2.1,
-          "p99Delta": 18.6,
-          "worstRegion": "eu-west"
-        },
-        "stats": {
-          "us-east": {
-            "p50": 41.2,
-            "p50Delta": -1.8,
-            "p99": 142,
-            "p99Delta": 9.4,
-            "spark": [
-              138,
-              141,
-              145,
-              140,
-              147,
-              150,
-              142
-            ]
-          },
-          "eu-west": {
-            "p50": 55.6,
-            "p50Delta": 6.2,
-            "p99": 212,
-            "p99Delta": 28.3,
-            "spark": [
-              168,
-              175,
-              182,
-              190,
-              198,
-              205,
-              212
-            ]
-          },
-          "ap-south": {
-            "p50": 38.9,
-            "p50Delta": -3.4,
-            "p99": 118,
-            "p99Delta": 4.1,
-            "spark": [
-              112,
-              114,
-              110,
-              116,
-              119,
-              117,
-              118
-            ]
-          }
-        }
-      },
+        "regions": [
+          "us-east",
+          "eu-west",
+          "ap-south"
+        ],
+        "p50": [
+          12.4,
+          18.1,
+          24.6
+        ],
+        "p99": [
+          41.2,
+          63.8,
+          89.5
+        ],
+        "p50_trend": [
+          [
+            12.1,
+            12.3,
+            12.4,
+            12.2,
+            12.5,
+            12.6,
+            12.4
+          ],
+          [
+            17.8,
+            17.9,
+            18.2,
+            18,
+            18.1,
+            18.3,
+            18.1
+          ],
+          [
+            24.1,
+            24.3,
+            24.5,
+            24.4,
+            24.6,
+            24.7,
+            24.6
+          ]
+        ],
+        "p99_trend": [
+          [
+            39.8,
+            40.5,
+            41.1,
+            40.9,
+            41.3,
+            41.6,
+            41.2
+          ],
+          [
+            61.2,
+            62,
+            63.5,
+            63.1,
+            63.9,
+            64.2,
+            63.8
+          ],
+          [
+            87.4,
+            88.1,
+            89,
+            88.7,
+            89.6,
+            89.8,
+            89.5
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "latency_compare",
+      "path": "/",
+      "value": {
+        "regions": [
+          "us-east",
+          "eu-west",
+          "ap-south"
+        ],
+        "p50": [
+          12.4,
+          18.1,
+          24.6
+        ],
+        "p99": [
+          41.2,
+          63.8,
+          89.5
+        ],
+        "p50_trend": [
+          [
+            12.1,
+            12.3,
+            12.4,
+            12.2,
+            12.5,
+            12.6,
+            12.4
+          ],
+          [
+            17.8,
+            17.9,
+            18.2,
+            18,
+            18.1,
+            18.3,
+            18.1
+          ],
+          [
+            24.1,
+            24.3,
+            24.5,
+            24.4,
+            24.6,
+            24.7,
+            24.6
+          ]
+        ],
+        "p99_trend": [
+          [
+            39.8,
+            40.5,
+            41.1,
+            40.9,
+            41.3,
+            41.6,
+            41.2
+          ],
+          [
+            61.2,
+            62,
+            63.5,
+            63.1,
+            63.9,
+            64.2,
+            63.8
+          ],
+          [
+            87.4,
+            88.1,
+            89,
+            88.7,
+            89.6,
+            89.8,
+            89.5
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency_compare",
       "components": [
         {
           "id": "root",
           "component": "Column",
+          "gap": 3,
           "children": [
             "headline",
-            "regionTable",
-            "notes"
-          ],
-          "justify": "start",
-          "align": "stretch",
-          "weight": 1,
-          "gap": 4
+            "banner",
+            "usCard",
+            "euCard",
+            "apCard",
+            "summary"
+          ]
         },
         {
           "id": "headline",
+          "component": "Text",
+          "text": "API Latency · p50 vs p99 · last 7 days",
+          "variant": "caption"
+        },
+        {
+          "id": "banner",
           "component": "InlineAlert",
           "tone": "warning",
-          "title": "p99 is creeping up in eu-west",
-          "text": "The p50 story is calm across all three regions, but eu-west p99 is +28.3% week-over-week. Worth a look at the tail before it becomes the headline.",
-          "icon": "Warning",
-          "weight": 0
+          "title": "Tail latency diverging",
+          "text": "ap-south p99 is 3.6× its p50 (89.5ms vs 24.6ms), well above the ≤2.5× target. eu-west is at 3.5× and trending up 4.1% week-over-week."
         },
         {
-          "id": "regionTable",
-          "component": "DataGrid",
-          "columns": [
-            {
-              "key": "region",
-              "header": "Region",
-              "width": 180,
-              "minWidth": 140,
-              "align": "left",
-              "sortable": true,
-              "mono": false
-            },
-            {
-              "key": "p50",
-              "header": "p50 (ms)",
-              "width": 140,
-              "minWidth": 110,
-              "align": "right",
-              "sortable": true,
-              "mono": true
-            },
-            {
-              "key": "p50Delta",
-              "header": "p50 WoW",
-              "width": 120,
-              "minWidth": 100,
-              "align": "right",
-              "sortable": true,
-              "mono": true
-            },
-            {
-              "key": "p99",
-              "header": "p99 (ms)",
-              "width": 140,
-              "minWidth": 110,
-              "align": "right",
-              "sortable": true,
-              "mono": true
-            },
-            {
-              "key": "p99Delta",
-              "header": "p99 WoW",
-              "width": 120,
-              "minWidth": 100,
-              "align": "right",
-              "sortable": true,
-              "mono": true
-            },
-            {
-              "key": "p99Trend",
-              "header": "p99 trend",
-              "width": 160,
-              "minWidth": 140,
-              "align": "left",
-              "sortable": false,
-              "mono": false
-            }
+          "id": "usCard",
+          "component": "Card",
+          "title": "us-east",
+          "description": "primary production",
+          "padding": "md",
+          "child": "usBody"
+        },
+        {
+          "id": "usBody",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "usRow",
+            "usNote"
+          ]
+        },
+        {
+          "id": "usRow",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "usP50",
+            "usP99"
           ],
-          "rows": [
-            {
-              "id": "us-east",
-              "region": "us-east-1",
-              "p50": 41.2,
-              "p50Delta": "-1.8%",
-              "p99": 142,
-              "p99Delta": "+9.4%",
-              "p99Trend": [
-                138,
-                141,
-                145,
-                140,
-                147,
-                150,
-                142
-              ]
-            },
-            {
-              "id": "eu-west",
-              "region": "eu-west-1",
-              "p50": 55.6,
-              "p50Delta": "+6.2%",
-              "p99": 212,
-              "p99Delta": "+28.3%",
-              "p99Trend": [
-                168,
-                175,
-                182,
-                190,
-                198,
-                205,
-                212
-              ]
-            },
-            {
-              "id": "ap-south",
-              "region": "ap-south-1",
-              "p50": 38.9,
-              "p50Delta": "-3.4%",
-              "p99": 118,
-              "p99Delta": "+4.1%",
-              "p99Trend": [
-                112,
-                114,
-                110,
-                116,
-                119,
-                117,
-                118
-              ]
-            }
-          ],
-          "sort": {
-            "key": "p99Delta",
-            "dir": "desc"
+          "align": "center"
+        },
+        {
+          "id": "usP50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "12.4",
+          "unit": "ms",
+          "tone": "success",
+          "spark": {
+            "@path": "/p50_trend/0"
           },
-          "selectable": false,
-          "selected": [],
-          "resizableColumns": true,
-          "stickyHeader": true,
-          "density": "comfortable",
-          "loading": false,
-          "weight": 0
+          "delta": -1.6,
+          "icon": "check"
         },
         {
-          "id": "notes",
-          "component": "PropertyGrid",
-          "rows": [
-            {
-              "key": "window",
-              "value": "last 7 days, per region",
-              "mono": false,
-              "group": "Context"
-            },
-            {
-              "key": "endpoint",
-              "value": "GET /api/v1/*",
-              "mono": true,
-              "group": "Context"
-            },
-            {
-              "key": "worst",
-              "value": "eu-west-1",
-              "mono": false,
-              "group": "Takeaway"
-            },
-            {
-              "key": "watch",
-              "value": "eu-west-1 p99 +28.3% WoW",
-              "mono": false,
-              "group": "Takeaway"
-            }
+          "id": "usP99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "41.2",
+          "unit": "ms",
+          "tone": "info",
+          "spark": {
+            "@path": "/p99_trend/0"
+          },
+          "delta": 2.9,
+          "icon": "info"
+        },
+        {
+          "id": "usNote",
+          "component": "Badge",
+          "label": "3.3× ratio · within SLO",
+          "tone": "success",
+          "variant": "soft"
+        },
+        {
+          "id": "euCard",
+          "component": "Card",
+          "title": "eu-west",
+          "description": "secondary production",
+          "padding": "md",
+          "child": "euBody"
+        },
+        {
+          "id": "euBody",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "euRow",
+            "euNote"
+          ]
+        },
+        {
+          "id": "euRow",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "euP50",
+            "euP99"
           ],
-          "collapsibleGroups": true,
-          "weight": 0
+          "align": "center"
+        },
+        {
+          "id": "euP50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "18.1",
+          "unit": "ms",
+          "tone": "success",
+          "spark": {
+            "@path": "/p50_trend/1"
+          },
+          "delta": 1.2,
+          "icon": "check"
+        },
+        {
+          "id": "euP99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "63.8",
+          "unit": "ms",
+          "tone": "warning",
+          "spark": {
+            "@path": "/p99_trend/1"
+          },
+          "delta": 4.1,
+          "icon": "warning"
+        },
+        {
+          "id": "euNote",
+          "component": "Badge",
+          "label": "3.5× ratio · watch",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "apCard",
+          "component": "Card",
+          "title": "ap-south",
+          "description": "tertiary production",
+          "padding": "md",
+          "child": "apBody"
+        },
+        {
+          "id": "apBody",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "apRow",
+            "apNote",
+            "apDetail"
+          ]
+        },
+        {
+          "id": "apRow",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "apP50",
+            "apP99"
+          ],
+          "align": "center"
+        },
+        {
+          "id": "apP50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "24.6",
+          "unit": "ms",
+          "tone": "success",
+          "spark": {
+            "@path": "/p50_trend/2"
+          },
+          "delta": 0.8,
+          "icon": "check"
+        },
+        {
+          "id": "apP99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "89.5",
+          "unit": "ms",
+          "tone": "danger",
+          "spark": {
+            "@path": "/p99_trend/2"
+          },
+          "delta": 3.3,
+          "icon": "warning"
+        },
+        {
+          "id": "apNote",
+          "component": "Badge",
+          "label": "3.6× ratio · above SLO",
+          "tone": "danger",
+          "variant": "solid"
+        },
+        {
+          "id": "apDetail",
+          "component": "Text",
+          "text": "Likely culprit: connection-pool saturation against the ap-south data store — p99 spikes correlate with peak-hour RPS (18:00–21:00 UTC).",
+          "variant": "caption"
+        },
+        {
+          "id": "summary",
+          "component": "Card",
+          "title": "Week summary",
+          "padding": "md",
+          "child": "summaryBody"
+        },
+        {
+          "id": "summaryBody",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "summaryText",
+            "summaryActions"
+          ]
+        },
+        {
+          "id": "summaryText",
+          "component": "Markdown",
+          "source": "- **Median latency is healthy** across all three regions and trending flat (±1.5%).\n- **Tail latency is the risk**: ap-south p99 has grown 11.9% week-over-week to 89.5ms and now exceeds the 80ms p99 SLO for 22% of the day.\n- eu-west is on a similar path (63.8ms, +4.1%) and should be investigated this week.\n- Recommended: add an outlier trace for ap-south and cap the DB connection pool before the next release window."
+        },
+        {
+          "id": "summaryActions",
+          "component": "Row",
+          "gap": 2,
+          "justify": "start",
+          "children": [
+            "openTraces",
+            "exportCsv"
+          ]
+        },
+        {
+          "id": "openTraces",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Open ap-south traces",
+          "action": {
+            "event": {
+              "name": "openTraces",
+              "context": {
+                "region": "ap-south"
+              }
+            }
+          },
+          "leading": "search"
+        },
+        {
+          "id": "exportCsv",
+          "component": "Button",
+          "variant": "borderless",
+          "label": "Export CSV",
+          "action": {
+            "event": {
+              "name": "exportCsv",
+              "context": {
+                "region": "all"
+              }
+            }
+          },
+          "leading": "download"
         }
       ]
     }

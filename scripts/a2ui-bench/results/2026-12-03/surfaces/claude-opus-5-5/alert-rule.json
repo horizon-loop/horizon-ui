@@ -13,12 +13,25 @@
       "path": "/",
       "value": {
         "alert": {
-          "name": "High error rate — checkout-api",
+          "name": "High error rate – checkout-api",
           "service": "checkout-api",
-          "threshold": 5,
+          "threshold": 2,
           "duration": 5,
-          "channel": "pagerduty",
-          "enabled": true
+          "channel": "pagerduty"
+        },
+        "current": {
+          "spark": [
+            0.4,
+            0.6,
+            0.5,
+            0.9,
+            1.3,
+            0.8,
+            0.7,
+            1.1,
+            0.9,
+            0.8
+          ]
         }
       }
     }
@@ -31,31 +44,44 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "card"
-          ]
+            "currentStat",
+            "formCard"
+          ],
+          "gap": 4
         },
         {
-          "id": "card",
+          "id": "currentStat",
+          "component": "Stat",
+          "label": "Current error rate (last hour)",
+          "value": "0.8",
+          "unit": "%",
+          "delta": -12.4,
+          "tone": "success",
+          "spark": {
+            "@path": "/current/spark"
+          },
+          "icon": "Warning"
+        },
+        {
+          "id": "formCard",
           "component": "Card",
           "title": "New error-rate alert",
-          "description": "Pages you when the 5xx error rate stays above the threshold for the whole window.",
-          "child": "form",
-          "footer": "footerRow"
+          "description": "Page me when the error rate stays above a threshold for a sustained period.",
+          "child": "formCol",
+          "footer": "actionsRow"
         },
         {
-          "id": "form",
+          "id": "formCol",
           "component": "Column",
-          "gap": 4,
           "children": [
             "nameField",
             "serviceField",
             "condRow",
-            "preview",
             "channelField",
-            "enabledSwitch"
-          ]
+            "preview"
+          ],
+          "gap": 4
         },
         {
           "id": "nameField",
@@ -70,6 +96,7 @@
           "value": {
             "@path": "/alert/name"
           },
+          "placeholder": "e.g. High error rate",
           "@checks": [
             {
               "condition": {
@@ -106,8 +133,8 @@
               "label": "auth-service"
             },
             {
-              "value": "search-gateway",
-              "label": "search-gateway"
+              "value": "search-api",
+              "label": "search-api"
             },
             {
               "value": "payments-worker",
@@ -118,20 +145,20 @@
         {
           "id": "condRow",
           "component": "Row",
-          "gap": 4,
           "children": [
             "thresholdField",
             "durationField"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "thresholdField",
           "component": "FormField",
-          "weight": 1,
           "label": "Error rate threshold",
-          "hint": "Share of requests returning 5xx",
+          "hint": "Percentage of requests returning 5xx",
           "required": true,
-          "child": "thresholdInput"
+          "child": "thresholdInput",
+          "weight": 1
         },
         {
           "id": "thresholdInput",
@@ -141,7 +168,7 @@
           },
           "min": 0.1,
           "max": 100,
-          "step": 0.5,
+          "step": 0.1,
           "unit": "%",
           "@checks": [
             {
@@ -155,18 +182,18 @@
                   "max": 100
                 }
               },
-              "message": "Use a value between 0.1% and 100%."
+              "message": "Enter a threshold between 0.1% and 100%."
             }
           ]
         },
         {
           "id": "durationField",
           "component": "FormField",
-          "weight": 1,
           "label": "Sustained for",
-          "hint": "Minutes above threshold before paging",
+          "hint": "Minutes above the threshold before paging",
           "required": true,
-          "child": "durationInput"
+          "child": "durationInput",
+          "weight": 1
         },
         {
           "id": "durationInput",
@@ -190,27 +217,14 @@
                   "max": 60
                 }
               },
-              "message": "Use 1 to 60 minutes."
+              "message": "Enter between 1 and 60 minutes."
             }
           ]
         },
         {
-          "id": "preview",
-          "component": "InlineAlert",
-          "tone": "info",
-          "icon": "Info",
-          "title": "Condition",
-          "text": {
-            "@call": "formatString",
-            "args": {
-              "value": "Page me when ${/alert/service} error rate > ${/alert/threshold}% for ${/alert/duration} consecutive minutes."
-            }
-          }
-        },
-        {
           "id": "channelField",
           "component": "FormField",
-          "label": "Page via",
+          "label": "Page me via",
           "child": "channelPicker"
         },
         {
@@ -225,38 +239,42 @@
               "label": "PagerDuty"
             },
             {
-              "value": "sms",
-              "label": "SMS"
+              "value": "slack",
+              "label": "Slack"
             },
             {
-              "value": "slack",
-              "label": "Slack DM"
+              "value": "email",
+              "label": "Email"
             }
           ]
         },
         {
-          "id": "enabledSwitch",
-          "component": "Switch",
-          "label": "Enable right away",
-          "checked": {
-            "@path": "/alert/enabled"
+          "id": "preview",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Rule preview",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page via ${/alert/channel} when ${/alert/service} error rate > ${/alert/threshold}% for ${/alert/duration} min."
+            }
           }
         },
         {
-          "id": "footerRow",
+          "id": "actionsRow",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
             "cancelBtn",
             "createBtn"
-          ]
+          ],
+          "justify": "end",
+          "gap": 2
         },
         {
           "id": "cancelBtn",
           "component": "Button",
-          "variant": "ghost",
           "label": "Cancel",
+          "variant": "ghost",
           "action": {
             "event": {
               "name": "cancel_alert"
@@ -266,9 +284,9 @@
         {
           "id": "createBtn",
           "component": "Button",
-          "variant": "primary",
-          "leading": "Bell",
           "label": "Create alert",
+          "variant": "primary",
+          "leading": "Check",
           "action": {
             "event": {
               "name": "create_alert",
@@ -279,17 +297,14 @@
                 "service": {
                   "@path": "/alert/service"
                 },
-                "thresholdPercent": {
+                "threshold": {
                   "@path": "/alert/threshold"
                 },
-                "durationMinutes": {
+                "duration": {
                   "@path": "/alert/duration"
                 },
                 "channel": {
                   "@path": "/alert/channel"
-                },
-                "enabled": {
-                  "@path": "/alert/enabled"
                 }
               }
             }

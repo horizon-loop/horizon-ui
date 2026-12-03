@@ -2,9 +2,16 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "idx",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
+      "surfaceId": "indexer",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "indexer",
+      "path": "/",
+      "value": {
         "steps": [
           {
             "id": "scan",
@@ -14,61 +21,111 @@
           },
           {
             "id": "parse",
-            "label": "Parse symbols",
-            "description": "3,960 of 4,812 parsed",
+            "label": "Parse sources",
+            "description": "3,104 of 4,812 parsed",
             "status": "active"
           },
           {
             "id": "embed",
-            "label": "Embed chunks",
+            "label": "Build embeddings",
+            "description": "Waiting",
             "status": "pending"
           },
           {
             "id": "graph",
-            "label": "Build dependency graph",
+            "label": "Link dependency graph",
+            "description": "Waiting",
             "status": "pending"
           }
         ],
-        "pkgs": [
+        "tree": [
           {
-            "id": "api",
-            "name": "packages/api",
-            "type": "TypeScript",
-            "status": "ok",
-            "updated": "indexed",
-            "size": "1,204 files"
+            "id": "apps",
+            "label": "apps",
+            "kind": "folder",
+            "meta": "1,420 files",
+            "badge": "indexed",
+            "children": [
+              {
+                "id": "web",
+                "label": "web",
+                "kind": "folder",
+                "meta": "980 files",
+                "badge": "indexed"
+              },
+              {
+                "id": "admin",
+                "label": "admin",
+                "kind": "folder",
+                "meta": "440 files",
+                "badge": "indexed"
+              }
+            ]
           },
           {
-            "id": "web",
-            "name": "apps/web",
-            "type": "TSX",
-            "status": "ok",
-            "updated": "indexed",
-            "size": "1,873 files"
+            "id": "packages",
+            "label": "packages",
+            "kind": "folder",
+            "meta": "2,310 files",
+            "badge": "indexing",
+            "children": [
+              {
+                "id": "ui",
+                "label": "ui",
+                "kind": "module",
+                "meta": "1,150 files",
+                "badge": "indexing"
+              },
+              {
+                "id": "core",
+                "label": "core",
+                "kind": "module",
+                "meta": "720 files",
+                "badge": "indexed"
+              },
+              {
+                "id": "utils",
+                "label": "utils",
+                "kind": "module",
+                "meta": "440 files",
+                "badge": "queued"
+              }
+            ]
           },
           {
-            "id": "core",
-            "name": "packages/core",
-            "type": "TypeScript",
-            "status": "syncing",
-            "updated": "parsing",
-            "size": "642 files"
-          },
-          {
-            "id": "infra",
-            "name": "infra/terraform",
-            "type": "HCL",
-            "status": "syncing",
-            "updated": "queued",
-            "size": "211 files"
+            "id": "services",
+            "label": "services",
+            "kind": "folder",
+            "meta": "870 files",
+            "badge": "queued"
           },
           {
             "id": "docs",
-            "name": "docs",
-            "type": "Markdown",
-            "status": "ok",
-            "updated": "indexed",
-            "size": "882 files"
+            "label": "docs",
+            "kind": "md",
+            "meta": "212 files",
+            "badge": "indexed"
+          }
+        ],
+        "props": [
+          {
+            "key": "Files",
+            "value": "4,812",
+            "mono": true
+          },
+          {
+            "key": "Languages",
+            "value": "TypeScript, Go, Python, Markdown"
+          },
+          {
+            "key": "Chunks",
+            "value": "38,640",
+            "mono": true
+          },
+          {
+            "key": "Elapsed",
+            "value": "1m 42s",
+            "mono": true
           }
         ]
       }
@@ -77,97 +134,84 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "idx",
+      "surfaceId": "indexer",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "agent",
-            "prog",
-            "stats",
-            "stepsCard",
-            "pkgCard"
-          ]
+            "status",
+            "progress",
+            "steps",
+            "cols"
+          ],
+          "gap": 4
         },
         {
-          "id": "agent",
+          "id": "status",
           "component": "AgentStatus",
-          "name": "Indexer",
           "state": "acting",
-          "detail": "Parsing symbols in packages/core",
-          "model": "apollo-deep",
-          "elapsedMs": 84000
+          "name": "Indexer",
+          "detail": "Parsing packages/ui",
+          "elapsedMs": 102000
         },
         {
-          "id": "prog",
+          "id": "progress",
           "component": "ProgressBar",
-          "label": "Overall indexing",
-          "value": 62,
+          "value": 64,
           "max": 100,
-          "tone": "accent",
-          "size": "md"
-        },
-        {
-          "id": "stats",
-          "component": "Row",
-          "gap": 3,
-          "children": [
-            "s1",
-            "s2",
-            "s3"
-          ]
-        },
-        {
-          "id": "s1",
-          "component": "Stat",
-          "label": "Files scanned",
-          "value": "4,812",
-          "icon": "Files",
-          "weight": 1
-        },
-        {
-          "id": "s2",
-          "component": "Stat",
-          "label": "Symbols indexed",
-          "value": "38,240",
-          "tone": "success",
-          "weight": 1
-        },
-        {
-          "id": "s3",
-          "component": "Stat",
-          "label": "Chunks embedded",
-          "value": "0",
-          "unit": "/ ~21k",
-          "weight": 1
-        },
-        {
-          "id": "stepsCard",
-          "component": "Card",
-          "title": "Pipeline",
-          "child": "steps"
+          "tone": "ai",
+          "label": "Indexing monorepo",
+          "showValue": true
         },
         {
           "id": "steps",
           "component": "ProgressSteps",
           "steps": {
             "@path": "/steps"
-          }
+          },
+          "orientation": "horizontal"
         },
         {
-          "id": "pkgCard",
+          "id": "cols",
+          "component": "Row",
+          "children": [
+            "coveredCard",
+            "statsCard"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "coveredCard",
           "component": "Card",
-          "title": "Coverage by package",
-          "description": "3 of 5 areas fully indexed",
-          "child": "pkgs"
+          "title": "Covered so far",
+          "description": "Directories and their index state",
+          "child": "tree"
         },
         {
-          "id": "pkgs",
-          "component": "ResourceTable",
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree"
+          },
+          "expanded": [
+            "apps",
+            "packages"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "statsCard",
+          "component": "Card",
+          "title": "Index summary",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "PropertyGrid",
           "rows": {
-            "@path": "/pkgs"
+            "@path": "/props"
           }
         }
       ]

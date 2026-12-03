@@ -1,0 +1,196 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "mig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "mig",
+      "path": "/",
+      "value": {
+        "env": "staging",
+        "dbHost": "db.staging.internal",
+        "summary": "4 pending migrations on staging · run started 14:02:11 UTC · 2 applied, 1 running, 1 queued",
+        "steps": [
+          {
+            "id": "s1",
+            "label": "20240512_add_users_email_index",
+            "description": "CREATE INDEX CONCURRENTLY idx_users_email ON users (lower(email))",
+            "status": "done"
+          },
+          {
+            "id": "s2",
+            "label": "20240518_add_orders_status",
+            "description": "ALTER TABLE orders ADD COLUMN status text DEFAULT 'open'",
+            "status": "done"
+          },
+          {
+            "id": "s3",
+            "label": "20240602_create_audit_logs",
+            "description": "CREATE TABLE audit_logs (id bigserial PK, actor text, action text, payload jsonb, created_at timestamptz)",
+            "status": "active"
+          },
+          {
+            "id": "s4",
+            "label": "20240611_backfill_audit_logs",
+            "description": "Backfill audit rows from legacy_events (~1.2M rows, batched 10k)",
+            "status": "pending"
+          }
+        ],
+        "log": [
+          {
+            "id": "e1",
+            "title": "Connected to db.staging.internal:5432 — PostgreSQL 15.4",
+            "time": "14:02:11",
+            "description": "SSL verify-full · search_path=public · lock_timeout=30s",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "e2",
+            "title": "20240512_add_users_email_index — migrated (1.8s)",
+            "time": "14:02:12",
+            "description": "Index built CONCURRENTLY; no blocking locks held",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e3",
+            "title": "20240518_add_orders_status — migrated (0.4s)",
+            "time": "14:02:14",
+            "description": "Column added with default; 842,310 existing rows updated in place",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e4",
+            "title": "20240602_create_audit_logs — running",
+            "time": "14:02:14",
+            "description": "CREATE TABLE in progress; waiting on ACCESS EXCLUSIVE lock behind 2 idle-in-transaction sessions",
+            "status": "active",
+            "icon": "Refresh"
+          },
+          {
+            "id": "e5",
+            "title": "Queued: 20240611_backfill_audit_logs",
+            "time": "14:02:15",
+            "description": "Will run in batches of 10k rows after audit_logs exists; estimated 3-5 min",
+            "status": "pending",
+            "icon": "Warning"
+          }
+        ],
+        "run": {
+          "id": "run1",
+          "tool": "rails",
+          "title": "rails db:migrate RAILS_ENV=staging",
+          "args": {
+            "env": "staging",
+            "database": "app_staging",
+            "verbose": true
+          },
+          "result": "== 20240602 CreateAuditLogs: migrating =================\n-- create_table(:audit_logs)\n   -> 0.0421s\n",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 4300
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "mig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "headRow",
+            "steps",
+            "toolRun",
+            "logDivider",
+            "timeline"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "accent",
+          "title": "Staging migrations",
+          "text": {
+            "@path": "/summary"
+          }
+        },
+        {
+          "id": "headRow",
+          "component": "Row",
+          "children": [
+            "dbChip",
+            "statusPill",
+            "envBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "dbChip",
+          "component": "ResourceChip",
+          "name": {
+            "@path": "/dbHost"
+          },
+          "color": "cat-3"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "migrating",
+          "detail": "3 of 4 steps reached"
+        },
+        {
+          "id": "envBadge",
+          "component": "Badge",
+          "label": {
+            "@path": "/env"
+          },
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/run"
+          }
+        },
+        {
+          "id": "logDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Live log"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/log"
+          }
+        }
+      ]
+    }
+  }
+]

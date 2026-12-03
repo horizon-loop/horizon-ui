@@ -1,0 +1,127 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripe_rotate",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripe_rotate",
+      "value": {
+        "staging": {
+          "action": {
+            "tool": "vault.rotate_secret",
+            "summary": "Rotate Stripe test API keys in staging and update Vault",
+            "command": "stripe keys rotate --env staging && vault kv put secret/staging/stripe api_key=@new_key",
+            "files": [
+              "deploy/staging/secrets.enc.yaml"
+            ],
+            "risk": "medium"
+          },
+          "decided": "",
+          "note": ""
+        },
+        "prod": {
+          "action": {
+            "tool": "vault.rotate_secret",
+            "summary": "Rotate Stripe live API keys in production with a 24h grace period",
+            "command": "stripe keys rotate --env production --grace-period 24h && vault kv put secret/prod/stripe api_key=@new_key",
+            "files": [
+              "deploy/production/secrets.enc.yaml"
+            ],
+            "risk": "high"
+          },
+          "decided": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripe_rotate",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "info_alert",
+            "staging_prompt",
+            "prod_prompt"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "info_alert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Separate approvals required",
+          "text": "Approve staging and production Stripe API key rotations independently. Production rotation includes a 24-hour grace period for active webhooks.",
+          "icon": "Settings"
+        },
+        {
+          "id": "staging_prompt",
+          "component": "PermissionPrompt",
+          "title": "Approve Staging Key Rotation",
+          "description": "Rotates sk_test and rk_test keys in Vault and updates the staging secret manifest.",
+          "action": {
+            "@path": "/staging/action"
+          },
+          "decided": {
+            "@path": "/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve_staging",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/staging/decided"
+                },
+                "note": {
+                  "@path": "/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prod_prompt",
+          "component": "PermissionPrompt",
+          "title": "Approve Production Key Rotation",
+          "description": "Rotates sk_live and rk_live keys in Vault and updates the production secret manifest.",
+          "action": {
+            "@path": "/prod/action"
+          },
+          "decided": {
+            "@path": "/prod/decided"
+          },
+          "decidedNote": {
+            "@path": "/prod/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve_production",
+              "context": {
+                "environment": "production",
+                "decision": {
+                  "@path": "/prod/decided"
+                },
+                "note": {
+                  "@path": "/prod/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

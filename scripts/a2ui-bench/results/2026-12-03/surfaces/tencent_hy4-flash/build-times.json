@@ -1,0 +1,416 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci",
+      "path": "/",
+      "value": {
+        "summary": {
+          "title": "Yes - CI build times are up",
+          "text": "Median build duration rose 18.4% over the past month; p95 rose 26.7%.",
+          "detail": "**Yes.** Median build duration rose from 12.5 min to 14.8 min over the last 30 days (May 25-Jun 23, 2026). P95 rose from 22.6 min to 28.6 min.\n\nThe climb starts around Jun 1 and holds for the rest of the window. Fewer builds ran in the period (-2.1%), so volume alone does not explain it."
+        },
+        "stats": {
+          "medianValue": "14.8",
+          "medianDelta": 18.4,
+          "p95Value": "28.6",
+          "p95Delta": 26.7,
+          "buildsValue": "1,248",
+          "buildsDelta": -2.1
+        },
+        "trend": {
+          "median": [
+            12.1,
+            12.4,
+            12,
+            11.8,
+            12.3,
+            12.6,
+            12.9,
+            12.7,
+            13,
+            13.4,
+            13.1,
+            13.6,
+            14.2,
+            14,
+            14.8,
+            15.6,
+            16.4,
+            15.9,
+            15.2,
+            14.7,
+            14.9,
+            15.1,
+            15.8,
+            16.1,
+            15.5,
+            15,
+            14.6,
+            14.9,
+            14.7,
+            14.8
+          ],
+          "weekly": [
+            {
+              "id": "w1",
+              "week": "May 25-31",
+              "median": 12.5,
+              "p95": 22.6,
+              "change": 0
+            },
+            {
+              "id": "w2",
+              "week": "Jun 1-7",
+              "median": 13.6,
+              "p95": 25.1,
+              "change": 8.8
+            },
+            {
+              "id": "w3",
+              "week": "Jun 8-14",
+              "median": 15.4,
+              "p95": 29.8,
+              "change": 13.2
+            },
+            {
+              "id": "w4",
+              "week": "Jun 15-21",
+              "median": 15.1,
+              "p95": 30.2,
+              "change": -1.9
+            },
+            {
+              "id": "w5",
+              "week": "Jun 22-23",
+              "median": 14.8,
+              "p95": 28.6,
+              "change": -2
+            }
+          ],
+          "note": "The 7-day rolling median moved from 12.5 min in the first week to 14.8 min now, with a peak of 16.4 min around Jun 13."
+        },
+        "slowJobs": [
+          {
+            "id": "job_e2e",
+            "job": "integration-tests (e2e)",
+            "stage": "test",
+            "avg": 22.4,
+            "p95": 39.8,
+            "runs": 112,
+            "change": 34.2
+          },
+          {
+            "id": "job_docker",
+            "job": "docker-build",
+            "stage": "build",
+            "avg": 11.7,
+            "p95": 20.3,
+            "runs": 184,
+            "change": 21.4
+          },
+          {
+            "id": "job_android",
+            "job": "android-instrumentation",
+            "stage": "test",
+            "avg": 14.5,
+            "p95": 27.1,
+            "runs": 62,
+            "change": 17.8
+          },
+          {
+            "id": "job_webunit",
+            "job": "web-unit-tests",
+            "stage": "test",
+            "avg": 8.9,
+            "p95": 14.6,
+            "runs": 201,
+            "change": 6.1
+          },
+          {
+            "id": "job_lint",
+            "job": "lint-and-typecheck",
+            "stage": "static",
+            "avg": 4.1,
+            "p95": 6.8,
+            "runs": 216,
+            "change": 2.3
+          }
+        ],
+        "driver": {
+          "title": "Likely cause",
+          "text": "Run counts are flat while p95 is up 26.7%, which points to runner contention and cold caches, especially on the e2e shard pool."
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "verdictBanner",
+            "summaryMarkdown",
+            "metricsRow",
+            "trendCard",
+            "jobsCard",
+            "driverAlert"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "verdictBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": {
+            "@path": "/summary/title"
+          },
+          "text": {
+            "@path": "/summary/text"
+          }
+        },
+        {
+          "id": "summaryMarkdown",
+          "component": "Markdown",
+          "source": {
+            "@path": "/summary/detail"
+          }
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "children": [
+            "medianStat",
+            "p95Stat",
+            "buildsStat"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "medianStat",
+          "component": "Stat",
+          "label": "Median build time (30d)",
+          "value": {
+            "@path": "/stats/medianValue"
+          },
+          "delta": {
+            "@path": "/stats/medianDelta"
+          },
+          "unit": "min",
+          "spark": {
+            "@path": "/trend/median"
+          },
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "p95Stat",
+          "component": "Stat",
+          "label": "P95 build time (30d)",
+          "value": {
+            "@path": "/stats/p95Value"
+          },
+          "delta": {
+            "@path": "/stats/p95Delta"
+          },
+          "unit": "min",
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "buildsStat",
+          "component": "Stat",
+          "label": "Builds",
+          "value": {
+            "@path": "/stats/buildsValue"
+          },
+          "delta": {
+            "@path": "/stats/buildsDelta"
+          },
+          "unit": "runs",
+          "tone": "info",
+          "icon": "refresh"
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "Trend - last 30 days",
+          "description": "Daily median build duration in minutes, May 25-Jun 23, 2026.",
+          "child": "trendBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "trendBody",
+          "component": "Column",
+          "children": [
+            "trendCaption",
+            "trendSpark",
+            "weeklyGrid"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "trendCaption",
+          "component": "Text",
+          "text": {
+            "@path": "/trend/note"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "trendSpark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend/median"
+          },
+          "height": 84,
+          "tone": "warning",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "weeklyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "week",
+              "header": "Week",
+              "width": 130,
+              "sortable": true
+            },
+            {
+              "key": "median",
+              "header": "Median (min)",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "p95",
+              "header": "P95 (min)",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "change",
+              "header": "Change (%)",
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/trend/weekly"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 220
+        },
+        {
+          "id": "jobsCard",
+          "component": "Card",
+          "title": "Slowest jobs",
+          "description": "Ranked by p95 duration over the same 30-day window.",
+          "child": "jobsBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "jobsBody",
+          "component": "Column",
+          "children": [
+            "jobsAlert",
+            "jobsGrid"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "jobsAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Two jobs explain most of the increase",
+          "text": "e2e tests and docker-build are 34% and 21% slower than in the prior 30 days.",
+          "icon": "warning"
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "width": 220,
+              "sortable": true
+            },
+            {
+              "key": "stage",
+              "header": "Stage",
+              "width": 90
+            },
+            {
+              "key": "avg",
+              "header": "Avg (min)",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "p95",
+              "header": "P95 (min)",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "change",
+              "header": "Change (%)",
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/slowJobs"
+          },
+          "sort": {
+            "key": "p95",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 260
+        },
+        {
+          "id": "driverAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": {
+            "@path": "/driver/title"
+          },
+          "text": {
+            "@path": "/driver/text"
+          },
+          "icon": "info"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lic",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lic",
+      "path": "/",
+      "value": {
+        "decision": {
+          "choice": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lic",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "licenseWarning",
+            "licenseDecision"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "licenseWarning",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL license detected",
+          "text": "@northstar/realtime-sync 4.2.0 is AGPL-3.0. Network use can trigger source-disclosure obligations.",
+          "icon": "Warning"
+        },
+        {
+          "id": "licenseDecision",
+          "component": "DecisionCard",
+          "title": "How should we handle the AGPL dependency?",
+          "options": [
+            {
+              "id": "keep",
+              "title": "Keep it",
+              "description": "Use @northstar/realtime-sync 4.2.0 as-is under AGPL-3.0.",
+              "pros": [
+                "No migration work",
+                "Latest bug fixes and features"
+              ],
+              "cons": [
+                "Network use may trigger source-disclosure obligations",
+                "Needs legal review before shipping"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "title": "Replace it",
+              "description": "Switch to a permissively licensed alternative with a similar API.",
+              "pros": [
+                "Lowest compliance risk",
+                "No AGPL source-disclosure obligations"
+              ],
+              "cons": [
+                "Adapter and test changes",
+                "Feature gaps possible"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            },
+            {
+              "id": "vendor",
+              "title": "Vendor MIT version",
+              "description": "Pin 2.8.1, the last MIT-licensed release, inside the repo.",
+              "pros": [
+                "Avoids AGPL terms",
+                "Keeps the existing API shape"
+              ],
+              "cons": [
+                "We own ongoing patches and CVEs",
+                "Older release misses upstream fixes"
+              ],
+              "recommended": false,
+              "effort": "high"
+            }
+          ],
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "license_decision",
+              "context": {
+                "choice": {
+                  "@path": "/decision/choice"
+                },
+                "dependency": "@northstar/realtime-sync",
+                "version": "4.2.0",
+                "license": "AGPL-3.0",
+                "olderMitVersion": "2.8.1"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

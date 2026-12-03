@@ -2,182 +2,194 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "paytree",
+      "surfaceId": "pay_tree",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "paytree",
+      "surfaceId": "pay_tree",
       "path": "/",
       "value": {
         "selected": "",
         "nodes": [
           {
-            "id": "src",
-            "label": "src",
-            "kind": "source-folder",
+            "id": "root",
+            "label": "payments-service",
+            "kind": "module",
             "children": [
               {
-                "id": "src_api",
-                "label": "api",
+                "id": "cmd",
+                "label": "cmd",
                 "kind": "folder",
                 "children": [
                   {
-                    "id": "src_api_charges",
-                    "label": "charges.ts",
-                    "kind": "ts",
-                    "status": "modified",
-                    "meta": "+24 −8"
-                  },
-                  {
-                    "id": "src_api_refunds",
-                    "label": "refunds.ts",
-                    "kind": "ts"
-                  },
-                  {
-                    "id": "src_api_webhooks",
-                    "label": "webhooks.ts",
-                    "kind": "ts",
-                    "status": "modified",
-                    "meta": "+11 −3"
+                    "id": "cmd_server",
+                    "label": "server",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "cmd_main",
+                        "label": "main.go",
+                        "kind": "go"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "id": "src_payments",
-                "label": "payments",
+                "id": "internal",
+                "label": "internal",
+                "kind": "source-folder",
+                "badge": "4",
+                "children": [
+                  {
+                    "id": "charge",
+                    "label": "charge",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "charge_handler",
+                        "label": "handler.go",
+                        "kind": "go",
+                        "status": "modified",
+                        "meta": "+42 −8"
+                      },
+                      {
+                        "id": "charge_service",
+                        "label": "service.go",
+                        "kind": "go",
+                        "status": "modified",
+                        "meta": "+17 −5"
+                      },
+                      {
+                        "id": "charge_idem",
+                        "label": "idempotency.go",
+                        "kind": "go",
+                        "status": "added",
+                        "meta": "+88"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "refund",
+                    "label": "refund",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "refund_handler",
+                        "label": "handler.go",
+                        "kind": "go"
+                      },
+                      {
+                        "id": "refund_service",
+                        "label": "service.go",
+                        "kind": "go"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ledger",
+                    "label": "ledger",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "ledger_client",
+                        "label": "client.go",
+                        "kind": "go",
+                        "status": "modified",
+                        "meta": "+6 −2"
+                      },
+                      {
+                        "id": "ledger_legacy",
+                        "label": "legacy_sync.go",
+                        "kind": "go",
+                        "status": "deleted",
+                        "meta": "−64"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "providers",
+                    "label": "providers",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "prov_stripe",
+                        "label": "stripe.go",
+                        "kind": "go"
+                      },
+                      {
+                        "id": "prov_adyen",
+                        "label": "adyen.go",
+                        "kind": "go"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "tests",
+                "label": "test",
+                "kind": "test-folder",
+                "children": [
+                  {
+                    "id": "test_charge",
+                    "label": "charge_test.go",
+                    "kind": "go",
+                    "status": "modified",
+                    "meta": "+35 −1"
+                  },
+                  {
+                    "id": "test_refund",
+                    "label": "refund_test.go",
+                    "kind": "go"
+                  }
+                ]
+              },
+              {
+                "id": "migrations",
+                "label": "migrations",
                 "kind": "folder",
                 "children": [
                   {
-                    "id": "src_payments_retry",
-                    "label": "retry.ts",
-                    "kind": "ts",
+                    "id": "mig_041",
+                    "label": "041_create_charges.sql",
+                    "kind": "sql"
+                  },
+                  {
+                    "id": "mig_042",
+                    "label": "042_add_idempotency_keys.sql",
+                    "kind": "sql",
                     "status": "added",
-                    "meta": "+86"
-                  },
-                  {
-                    "id": "src_payments_processor",
-                    "label": "processor.ts",
-                    "kind": "ts",
-                    "status": "modified",
-                    "meta": "+17 −42"
-                  },
-                  {
-                    "id": "src_payments_ledger",
-                    "label": "ledger.ts",
-                    "kind": "ts"
-                  },
-                  {
-                    "id": "src_payments_legacy",
-                    "label": "legacyGateway.ts",
-                    "kind": "ts",
-                    "status": "deleted",
-                    "meta": "−118"
+                    "meta": "+14"
                   }
                 ]
               },
               {
-                "id": "src_providers",
-                "label": "providers",
-                "kind": "folder",
-                "children": [
-                  {
-                    "id": "src_providers_stripe",
-                    "label": "stripe.ts",
-                    "kind": "ts"
-                  },
-                  {
-                    "id": "src_providers_adyen",
-                    "label": "adyen.ts",
-                    "kind": "ts"
-                  }
-                ]
-              },
-              {
-                "id": "src_config",
-                "label": "config.ts",
-                "kind": "ts"
-              },
-              {
-                "id": "src_index",
-                "label": "index.ts",
-                "kind": "ts"
-              }
-            ]
-          },
-          {
-            "id": "test",
-            "label": "test",
-            "kind": "test-folder",
-            "children": [
-              {
-                "id": "test_retry",
-                "label": "retry.test.ts",
-                "kind": "ts",
-                "status": "added",
-                "meta": "+64"
-              },
-              {
-                "id": "test_processor",
-                "label": "processor.test.ts",
-                "kind": "ts",
+                "id": "config",
+                "label": "config.yaml",
+                "kind": "yaml",
                 "status": "modified",
-                "meta": "+9 −2"
+                "meta": "+3 −1"
               },
               {
-                "id": "test_ledger",
-                "label": "ledger.test.ts",
-                "kind": "ts"
-              }
-            ]
-          },
-          {
-            "id": "migrations",
-            "label": "migrations",
-            "kind": "folder",
-            "children": [
-              {
-                "id": "mig_1",
-                "label": "0012_add_retry_attempts.sql",
-                "kind": "sql",
-                "status": "added",
-                "meta": "+14"
+                "id": "dockerfile",
+                "label": "Dockerfile",
+                "kind": "docker"
               },
               {
-                "id": "mig_0",
-                "label": "0011_ledger_index.sql",
-                "kind": "sql"
+                "id": "gomod",
+                "label": "go.mod",
+                "kind": "config"
+              },
+              {
+                "id": "readme",
+                "label": "README.md",
+                "kind": "md"
               }
             ]
-          },
-          {
-            "id": "dockerfile",
-            "label": "Dockerfile",
-            "kind": "docker"
-          },
-          {
-            "id": "env",
-            "label": ".env.example",
-            "kind": "env",
-            "status": "modified",
-            "meta": "+2"
-          },
-          {
-            "id": "pkg",
-            "label": "package.json",
-            "kind": "json"
-          },
-          {
-            "id": "lock",
-            "label": "pnpm-lock.yaml",
-            "kind": "lock"
-          },
-          {
-            "id": "readme",
-            "label": "README.md",
-            "kind": "md"
           }
         ]
       }
@@ -186,47 +198,48 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "paytree",
+      "surfaceId": "pay_tree",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "card"
-          ]
+            "treeCard"
+          ],
+          "gap": 4
         },
         {
-          "id": "card",
+          "id": "treeCard",
           "component": "Card",
           "title": "payments-service",
-          "description": "Branch feat/payment-retries · 9 files changed vs main",
-          "actions": "badges",
-          "child": "body"
+          "description": "Branch feat/idempotent-charges · changes vs main",
+          "actions": "summaryRow",
+          "child": "tree"
         },
         {
-          "id": "badges",
+          "id": "summaryRow",
           "component": "Row",
-          "gap": 1,
-          "align": "center",
           "children": [
             "bMod",
             "bAdd",
             "bDel"
-          ]
+          ],
+          "gap": 2
         },
         {
           "id": "bMod",
           "component": "Badge",
           "label": "5 modified",
           "tone": "warning",
+          "variant": "soft",
           "size": "sm"
         },
         {
           "id": "bAdd",
           "component": "Badge",
-          "label": "3 added",
+          "label": "2 added",
           "tone": "success",
+          "variant": "soft",
           "size": "sm"
         },
         {
@@ -234,16 +247,8 @@
           "component": "Badge",
           "label": "1 deleted",
           "tone": "danger",
+          "variant": "soft",
           "size": "sm"
-        },
-        {
-          "id": "body",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "tree",
-            "legend"
-          ]
         },
         {
           "id": "tree",
@@ -255,11 +260,11 @@
             "@path": "/selected"
           },
           "expanded": [
-            "src",
-            "src_api",
-            "src_payments",
-            "src_providers",
-            "test",
+            "root",
+            "internal",
+            "charge",
+            "ledger",
+            "tests",
             "migrations"
           ],
           "indentGuides": true,
@@ -267,18 +272,12 @@
             "event": {
               "name": "openFile",
               "context": {
-                "selected": {
+                "nodeId": {
                   "@path": "/selected"
                 }
               }
             }
           }
-        },
-        {
-          "id": "legend",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Changed files show their status and line counts. Double-click a file to open it."
         }
       ]
     }

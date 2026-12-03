@@ -1,0 +1,88 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "licenseReview",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "licenseReview",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "licenseQuestion"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "A new dependency is AGPL licensed. What should we do?",
+          "description": "AGPL requires source disclosure when the code is served over a network. I recommend replacing it so the project stays under a permissive licence.",
+          "multiple": false,
+          "allowOther": false,
+          "value": [],
+          "status": "open",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep it",
+              "description": "Use the AGPL dependency as it is.",
+              "pros": [
+                "No migration work",
+                "Latest features and fixes"
+              ],
+              "cons": [
+                "AGPL obligations if we serve it over a network",
+                "Needs legal review"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "label": "Replace it",
+              "description": "Swap in an MIT or Apache-licensed alternative.",
+              "pros": [
+                "Clean licence for distribution and hosting",
+                "Larger, well-maintained ecosystem"
+              ],
+              "cons": [
+                "API differences to migrate",
+                "Regression risk"
+              ],
+              "recommended": true,
+              "effort": "high"
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor an older MIT version",
+              "description": "Copy the last MIT-licensed release into our repo.",
+              "pros": [
+                "Fast and licence-clean",
+                "No changes to our code"
+              ],
+              "cons": [
+                "Frozen, so no upstream security fixes",
+                "We maintain it ourselves"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "onSubmit": {
+            "event": {
+              "name": "license_decision",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

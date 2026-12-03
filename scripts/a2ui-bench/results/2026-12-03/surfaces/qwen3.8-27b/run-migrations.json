@@ -1,0 +1,462 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "migrations",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statusPill",
+            "steps",
+            "actionsRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/run/status"
+          },
+          "label": "Staging DB migrations"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "runBtn"
+          ],
+          "gap": 2,
+          "justify": "end"
+        },
+        {
+          "id": "runBtn",
+          "component": "Button",
+          "label": "Roll back on failure",
+          "variant": "danger",
+          "action": {
+            "event": {
+              "name": "rollback",
+              "context": {
+                "stage": {
+                  "@path": "/run/stage"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "running",
+          "stage": "0"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "active"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "pending"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "pending"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "pending"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "pending"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "pending"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "running",
+          "stage": "1"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "done"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "active"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "pending"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "pending"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "pending"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "pending"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "running",
+          "stage": "2"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "done"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "done"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "active"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "pending"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "pending"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "pending"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "running",
+          "stage": "3"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "done"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "done"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "done"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "active"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "pending"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "pending"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "running",
+          "stage": "4"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "done"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "done"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "done"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "done"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "active"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "pending"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "running",
+          "stage": "5"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "done"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "done"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "done"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "done"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "done"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "active"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "running",
+          "stage": "6"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "done"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "done"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "done"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "done"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "done"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "done"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "active"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrations",
+      "path": "/",
+      "value": {
+        "run": {
+          "status": "ok",
+          "stage": "done"
+        },
+        "steps": [
+          {
+            "id": "01",
+            "label": "Pre-flight: connect to staging and acquire lock",
+            "status": "done"
+          },
+          {
+            "id": "02",
+            "label": "Backup snapshot 20250114_prod_schema.sql",
+            "status": "done"
+          },
+          {
+            "id": "03",
+            "label": "Migrate 00041_users_email_verified",
+            "status": "done"
+          },
+          {
+            "id": "04",
+            "label": "Migrate 00042_orders_index_created_at",
+            "status": "done"
+          },
+          {
+            "id": "05",
+            "label": "Migrate 00043_payments_currency_code",
+            "status": "done"
+          },
+          {
+            "id": "06",
+            "label": "Migrate 00044_seed_feature_flags",
+            "status": "done"
+          },
+          {
+            "id": "07",
+            "label": "Verify schema version and release lock",
+            "status": "done"
+          }
+        ]
+      }
+    }
+  }
+]

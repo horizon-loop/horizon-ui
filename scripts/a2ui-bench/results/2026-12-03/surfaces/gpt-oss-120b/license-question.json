@@ -1,0 +1,85 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": {
+          "value": []
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "licenseQuestion"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "Dependency license changed to AGPL",
+          "description": "Do you want to keep this dependency, replace it with an alternative, or vendor an older MIT-licensed version?",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep AGPL dependency",
+              "description": "Continue using the AGPL licensed version.",
+              "pros": [
+                "Latest features"
+              ],
+              "cons": [
+                "AGPL license may be incompatible"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "label": "Replace with alternative",
+              "description": "Find another library with a permissive license.",
+              "pros": [
+                "Avoid AGPL"
+              ],
+              "cons": [
+                "Potentially more work"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor older MIT version",
+              "description": "Use an older version under MIT license.",
+              "pros": [
+                "Permissive license"
+              ],
+              "cons": [
+                "Older version"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "multiple": false,
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "licenseDecision",
+              "context": {
+                "decision": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

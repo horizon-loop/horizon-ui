@@ -1,0 +1,282 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync_dashboard",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "run": {
+          "id": "nightly-2025-01-15",
+          "startTime": "02:00:14 UTC",
+          "elapsed": "2h 14m",
+          "typicalDuration": "42m"
+        },
+        "steps": [
+          {
+            "id": "trigger",
+            "label": "Cron trigger",
+            "description": "Fired at 02:00 UTC",
+            "status": "done"
+          },
+          {
+            "id": "extract",
+            "label": "Extract from prod DB",
+            "description": "18.4M rows, 9m 30s",
+            "status": "done"
+          },
+          {
+            "id": "transform",
+            "label": "Normalize records",
+            "description": "Schema v14, 12m 05s",
+            "status": "done"
+          },
+          {
+            "id": "stage",
+            "label": "Load into staging",
+            "description": "11m 48s",
+            "status": "done"
+          },
+          {
+            "id": "sync",
+            "label": "Sync to analytics store",
+            "description": "Stuck at 67% for 87 min",
+            "status": "active"
+          },
+          {
+            "id": "validate",
+            "label": "Validate row counts",
+            "description": "Waiting on sync",
+            "status": "pending"
+          },
+          {
+            "id": "purge",
+            "label": "Purge stale records",
+            "description": "Waiting on validation",
+            "status": "pending"
+          },
+          {
+            "id": "notify",
+            "label": "Send completion email",
+            "description": "Waiting on purge",
+            "status": "pending"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "trigger",
+            "label": "Cron 02:00 UTC",
+            "kind": "trigger",
+            "status": "done"
+          },
+          {
+            "id": "extract",
+            "label": "Extract",
+            "detail": "Prod DB → staging",
+            "kind": "tool",
+            "status": "done"
+          },
+          {
+            "id": "transform",
+            "label": "Transform",
+            "detail": "Normalize schema v14",
+            "kind": "agent",
+            "status": "done"
+          },
+          {
+            "id": "stage_load",
+            "label": "Load staging",
+            "detail": "11m 48s",
+            "kind": "tool",
+            "status": "done"
+          },
+          {
+            "id": "sync_analytics",
+            "label": "Sync analytics",
+            "detail": "Stuck at 67%",
+            "kind": "tool",
+            "status": "running"
+          },
+          {
+            "id": "validate",
+            "label": "Validate",
+            "detail": "Row counts",
+            "kind": "condition",
+            "status": "idle"
+          },
+          {
+            "id": "purge",
+            "label": "Purge",
+            "detail": "Stale records",
+            "kind": "tool",
+            "status": "idle"
+          },
+          {
+            "id": "notify",
+            "label": "Notify",
+            "detail": "Completion email",
+            "kind": "output",
+            "status": "idle"
+          }
+        ],
+        "edges": [
+          {
+            "from": "trigger",
+            "to": "extract"
+          },
+          {
+            "from": "extract",
+            "to": "transform",
+            "label": "18.4M rows"
+          },
+          {
+            "from": "transform",
+            "to": "stage_load"
+          },
+          {
+            "from": "stage_load",
+            "to": "sync_analytics"
+          },
+          {
+            "from": "sync_analytics",
+            "to": "validate",
+            "label": "stuck"
+          },
+          {
+            "from": "validate",
+            "to": "purge"
+          },
+          {
+            "from": "purge",
+            "to": "notify"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "stats_row",
+            "steps_card",
+            "graph_card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Tonight's run is stuck",
+          "text": "Run nightly-2025-01-15 has been stuck on step 5 of 8: 'Sync to analytics store' at 67% for 87 minutes. Typical total runtime is 42 minutes.",
+          "action": "banner_action"
+        },
+        {
+          "id": "banner_action",
+          "component": "Button",
+          "label": "Investigate",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "investigate_stuck_step",
+              "context": {
+                "step": "sync",
+                "runId": {
+                  "@path": "/run/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "children": [
+            "stat_rows",
+            "stat_progress",
+            "stat_errors",
+            "stat_latency"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "stat_rows",
+          "component": "Stat",
+          "label": "Rows processed",
+          "value": "18.4M",
+          "delta": -2.1,
+          "tone": "info",
+          "icon": "info",
+          "weight": 1
+        },
+        {
+          "id": "stat_progress",
+          "component": "Stat",
+          "label": "Sync progress",
+          "value": "67%",
+          "tone": "warning",
+          "icon": "refresh",
+          "weight": 1
+        },
+        {
+          "id": "stat_errors",
+          "component": "Stat",
+          "label": "Errors",
+          "value": "3",
+          "tone": "danger",
+          "icon": "error",
+          "weight": 1
+        },
+        {
+          "id": "stat_latency",
+          "component": "Stat",
+          "label": "Run latency",
+          "value": "142 min",
+          "delta": 238.1,
+          "tone": "danger",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "steps_card",
+          "component": "Card",
+          "title": "Pipeline stages",
+          "child": "progress_steps"
+        },
+        {
+          "id": "progress_steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "graph_card",
+          "component": "Card",
+          "title": "Workflow graph",
+          "child": "workflow_graph"
+        },
+        {
+          "id": "workflow_graph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "edges": {
+            "@path": "/edges"
+          },
+          "direction": "horizontal",
+          "onNodeClick": {
+            "event": {
+              "name": "node_clicked",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

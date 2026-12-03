@@ -1,0 +1,137 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "status",
+            "summary",
+            "resultsTitle",
+            "results",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Auth package · Unit tests",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "2 failed",
+          "detail": "Test run complete · 18 passed · 2 failed"
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "children": [
+            "passed",
+            "failed",
+            "duration"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "passed",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "18",
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "failed",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "2",
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "duration",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "2.41 s",
+          "tone": "neutral",
+          "icon": "Terminal"
+        },
+        {
+          "id": "resultsTitle",
+          "component": "Text",
+          "text": "Failed tests",
+          "variant": "body"
+        },
+        {
+          "id": "results",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "test",
+              "header": "Test",
+              "width": 260,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "file",
+              "header": "File",
+              "width": 190,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "reason",
+              "header": "Failure reason",
+              "width": 360,
+              "minWidth": 240,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "refresh-token",
+              "test": "refresh token rejects expired token",
+              "file": "auth.test.ts:142",
+              "reason": "Expected error code TOKEN_EXPIRED; received INVALID_TOKEN. Expiry is checked after signature validation, which masks the intended error."
+            },
+            {
+              "id": "logout-cookie",
+              "test": "logout clears auth cookie",
+              "file": "session.test.ts:88",
+              "reason": "Expected Set-Cookie to include Max-Age=0; cookie was omitted. The logout response does not clear the refresh-token cookie."
+            }
+          ],
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 360,
+          "selectable": false
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Run details",
+          "text": "Command: pnpm test --filter auth · 20 tests total. The remaining 18 tests passed.",
+          "icon": "Info"
+        }
+      ]
+    }
+  }
+]

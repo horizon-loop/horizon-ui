@@ -2,60 +2,51 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "stripe_key_rotation",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": false,
+      "surfaceId": "stripe_rotation",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripe_rotation",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "heading",
-            "intro",
+            "title",
             "staging_prompt",
             "production_prompt"
-          ]
+          ],
+          "gap": 4
         },
         {
-          "id": "heading",
+          "id": "title",
           "component": "Text",
-          "variant": "body",
-          "text": "### Rotate Stripe API keys"
-        },
-        {
-          "id": "intro",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Each environment needs its own approval. Staging is approved first; production is a separate decision."
+          "text": "Rotate Stripe API keys",
+          "variant": "body"
         },
         {
           "id": "staging_prompt",
           "component": "PermissionPrompt",
-          "title": "Rotate Stripe keys: staging",
-          "description": "Creates a new secret key for the staging account, updates the staging secret store, then revokes the old key after a 15-minute grace period.",
-          "assistantName": "Apollo",
           "action": {
-            "tool": "stripe-cli",
-            "summary": "Roll the restricted API keys for the staging account",
-            "command": "stripe keys roll --env staging --expire-after 15m",
+            "tool": "stripe.rotate_key",
+            "summary": "Roll the Stripe secret key for staging and update the staging deployment secret",
+            "command": "stripe keys roll --env staging",
             "files": [
-              ".env.staging",
-              "secrets/staging.json"
+              "deploy/staging/secrets.env"
             ],
             "risk": "medium"
           },
+          "title": "Rotate Stripe keys in staging",
+          "description": "Creates a new secret key and revokes the old one after a 12-hour grace period.",
+          "assistantName": "Assistant",
           "onDecision": {
             "event": {
-              "name": "stripe_rotation_decision",
+              "name": "staging_decision",
               "context": {
-                "environment": "staging",
-                "decision": {
-                  "@path": "/staging/decided"
-                },
-                "note": {
-                  "@path": "/staging/decidedNote"
-                }
+                "environment": "staging"
               }
             }
           }
@@ -63,46 +54,28 @@
         {
           "id": "production_prompt",
           "component": "PermissionPrompt",
-          "title": "Rotate Stripe keys: production",
-          "description": "Affects live payments. The old key is revoked after a 15-minute grace period, so services still using it will fail once it expires.",
-          "assistantName": "Apollo",
           "action": {
-            "tool": "stripe-cli",
-            "summary": "Roll the restricted API keys for the production account",
-            "command": "stripe keys roll --env production --expire-after 15m",
+            "tool": "stripe.rotate_key",
+            "summary": "Roll the live Stripe secret key for production and update the production deployment secret",
+            "command": "stripe keys roll --env production",
             "files": [
-              ".env.production",
-              "secrets/production.json"
+              "deploy/production/secrets.env"
             ],
             "risk": "high"
           },
+          "title": "Rotate Stripe keys in production",
+          "description": "Replaces the live secret key. Services still using the old key fail after a 12-hour grace period.",
+          "assistantName": "Assistant",
           "onDecision": {
             "event": {
-              "name": "stripe_rotation_decision",
+              "name": "production_decision",
               "context": {
-                "environment": "production",
-                "decision": {
-                  "@path": "/production/decided"
-                },
-                "note": {
-                  "@path": "/production/decidedNote"
-                }
+                "environment": "production"
               }
             }
           }
         }
       ]
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "stripe_key_rotation",
-      "path": "/",
-      "value": {
-        "staging": {},
-        "production": {}
-      }
     }
   }
 ]

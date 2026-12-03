@@ -1,0 +1,198 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "s1",
+      "path": "/",
+      "value": {
+        "pods": [
+          {
+            "id": "pod-2",
+            "name": "checkout-worker-5c6d7e8f9-pq4r",
+            "ready": "0/1",
+            "restarts": 8,
+            "status": "CrashLoopBackOff",
+            "restartedAt": "4m ago",
+            "age": "2d"
+          },
+          {
+            "id": "pod-1",
+            "name": "checkout-api-7d8f9c5b4-xk2m",
+            "ready": "1/1",
+            "restarts": 3,
+            "status": "Running",
+            "restartedAt": "12m ago",
+            "age": "3d"
+          },
+          {
+            "id": "pod-4",
+            "name": "checkout-payments-3f4g5h6j7-lm5v",
+            "ready": "1/2",
+            "restarts": 2,
+            "status": "Running",
+            "restartedAt": "22m ago",
+            "age": "5d"
+          },
+          {
+            "id": "pod-5",
+            "name": "checkout-shipping-2b3c4d5e6-gh7w",
+            "ready": "1/1",
+            "restarts": 2,
+            "status": "Running",
+            "restartedAt": "33m ago",
+            "age": "12h"
+          },
+          {
+            "id": "pod-3",
+            "name": "checkout-cache-9b8c7d6e5-st2u",
+            "ready": "1/1",
+            "restarts": 1,
+            "status": "Running",
+            "restartedAt": "48m ago",
+            "age": "7d"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "stats",
+            "alert",
+            "grid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "nsBadge",
+            "title"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "nsBadge",
+          "component": "Badge",
+          "label": "checkout",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "folder"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Pods restarted in the last hour"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "statPods",
+            "statRestarts",
+            "statCrash"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statPods",
+          "component": "Stat",
+          "label": "Pods",
+          "value": "5",
+          "icon": "settings",
+          "tone": "info"
+        },
+        {
+          "id": "statRestarts",
+          "component": "Stat",
+          "label": "Total restarts",
+          "value": "16",
+          "icon": "refresh",
+          "tone": "warning"
+        },
+        {
+          "id": "statCrash",
+          "component": "Stat",
+          "label": "CrashLoopBackOff",
+          "value": "1",
+          "icon": "error",
+          "tone": "danger"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "title": "1 pod unhealthy",
+          "text": "checkout-worker-5c6d7e8f9-pq4r is in CrashLoopBackOff with 8 restarts in the last 4m.",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Name",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "ready",
+              "header": "Ready",
+              "width": 70
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 90,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 160
+            },
+            {
+              "key": "restartedAt",
+              "header": "Last Restart",
+              "width": 120
+            },
+            {
+              "key": "age",
+              "header": "Age",
+              "width": 90
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true
+        }
+      ]
+    }
+  }
+]

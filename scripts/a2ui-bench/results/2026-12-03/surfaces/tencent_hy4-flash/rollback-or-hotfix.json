@@ -1,0 +1,99 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pay",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pay",
+      "path": "/",
+      "value": {
+        "choice": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pay",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "incident",
+            "decision"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "incident",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Incident: refunds failing",
+          "text": "Payments v3.2 refund requests are returning HTTP 500. Recommendation: roll back now to stop customer impact, then ship the tested hotfix after traffic is stable.",
+          "icon": "warning"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Roll back or hotfix refunds?",
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to v3.1.9",
+              "description": "Fastest mitigation: disable v3.2, redeploy last known-good release, then reconcile queued refunds. Risk: medium.",
+              "pros": [
+                "Stops the refund 500 path immediately",
+                "Uses a known-good refund flow",
+                "Buys time for a root-cause fix"
+              ],
+              "cons": [
+                "Possible event/schema drift if any v3.2 writes already landed",
+                "Loses v3.2 features until a safe re-release",
+                "Needs replay of in-flight refunds"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship a hotfix for v3.2",
+              "description": "Patch the refund handler for nullable processor token and idempotency collision, add regression tests, and canary before full rollout. Risk: medium-high.",
+              "pros": [
+                "Keeps v3.2 features in production",
+                "Targets the likely root cause",
+                "Avoids a version reversal"
+              ],
+              "cons": [
+                "Patching under incident pressure increases regression risk",
+                "Longer time to mitigate than a rollback",
+                "Requires canary and close 500/refund-success monitoring"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "decisionConfirmed",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

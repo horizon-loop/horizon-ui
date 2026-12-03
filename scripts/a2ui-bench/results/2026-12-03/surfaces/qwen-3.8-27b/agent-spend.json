@@ -1,0 +1,276 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage_tokens",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "triage_tokens",
+      "path": "/",
+      "value": {
+        "usage": {
+          "input": 1842300,
+          "output": 612480,
+          "cached": 430112,
+          "cost": 8.42,
+          "currency": "USD",
+          "budget": 25,
+          "remaining": 16.58,
+          "pctUsed": 33.7,
+          "period": "Today · Jun 18",
+          "history": [
+            3.1,
+            2.8,
+            4.2,
+            3.9,
+            5.1,
+            4.6,
+            2.2,
+            8.42
+          ]
+        },
+        "stats": {
+          "runs": 214,
+          "runsSpark": [
+            22,
+            31,
+            18,
+            27,
+            35,
+            29,
+            24,
+            28
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage_tokens",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "usageCard",
+            "budgetBar",
+            "noticeAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerCol",
+            "budgetPill"
+          ],
+          "gap": 3,
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "headerCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Triage agent · token usage",
+          "variant": "body"
+        },
+        {
+          "id": "subText",
+          "component": "Text",
+          "text": "Today, Jun 18 · apollo-deep",
+          "variant": "caption"
+        },
+        {
+          "id": "budgetPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Within budget"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "costStat",
+            "budgetStat",
+            "runsStat",
+            "remainingStat"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "costStat",
+          "component": "Stat",
+          "label": "Cost today",
+          "value": {
+            "@call": "formatCurrency",
+            "args": {
+              "value": {
+                "@path": "/usage/cost"
+              },
+              "currency": {
+                "@path": "/usage/currency"
+              },
+              "decimals": 2,
+              "grouping": false
+            }
+          },
+          "delta": 12.4,
+          "tone": "neutral",
+          "icon": "Sparkles",
+          "weight": 1
+        },
+        {
+          "id": "budgetStat",
+          "component": "Stat",
+          "label": "Of daily budget",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/usage/pctUsed"
+              },
+              "decimals": 0,
+              "grouping": false
+            }
+          },
+          "unit": "%",
+          "tone": "success",
+          "icon": "Settings",
+          "weight": 1
+        },
+        {
+          "id": "runsStat",
+          "component": "Stat",
+          "label": "Triages today",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/stats/runs"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          },
+          "tone": "neutral",
+          "icon": "Terminal",
+          "spark": {
+            "@path": "/stats/runsSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "remainingStat",
+          "component": "Stat",
+          "label": "Budget remaining",
+          "value": {
+            "@call": "formatCurrency",
+            "args": {
+              "value": {
+                "@path": "/usage/remaining"
+              },
+              "currency": {
+                "@path": "/usage/currency"
+              },
+              "decimals": 2,
+              "grouping": false
+            }
+          },
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "title": "Token usage",
+          "description": "Tokens processed and spend against today's budget",
+          "child": "tokenUsage",
+          "actions": "exportBtn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "exportBtn",
+          "component": "IconButton",
+          "icon": "download",
+          "label": "Export usage",
+          "onClick": {
+            "event": {
+              "name": "export_usage",
+              "context": {
+                "agent": "triage",
+                "scope": "today"
+              }
+            }
+          }
+        },
+        {
+          "id": "tokenUsage",
+          "component": "TokenUsage",
+          "input": {
+            "@path": "/usage/input"
+          },
+          "output": {
+            "@path": "/usage/output"
+          },
+          "cached": {
+            "@path": "/usage/cached"
+          },
+          "cost": {
+            "@path": "/usage/cost"
+          },
+          "currency": {
+            "@path": "/usage/currency"
+          },
+          "budget": {
+            "@path": "/usage/budget"
+          },
+          "period": {
+            "@path": "/usage/period"
+          },
+          "history": {
+            "@path": "/usage/history"
+          }
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "label": "Daily budget",
+          "value": {
+            "@path": "/usage/pctUsed"
+          },
+          "max": 100,
+          "tone": "success",
+          "showValue": true,
+          "size": "md"
+        },
+        {
+          "id": "noticeAlert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Within budget",
+          "text": "You've used $8.42 of the $25.00 daily budget (34%) — $16.58 of headroom left at the current run-rate."
+        }
+      ]
+    }
+  }
+]

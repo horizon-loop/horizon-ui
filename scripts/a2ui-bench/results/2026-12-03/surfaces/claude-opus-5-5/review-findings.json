@@ -12,120 +12,116 @@
       "surfaceId": "lru_review",
       "path": "/",
       "value": {
-        "active": "f1",
-        "findings": [
-          {
-            "id": "f1",
-            "severity": "blocker",
-            "title": "get() never refreshes recency, so hot keys are evicted first",
-            "file": "src/cache/lru.ts",
-            "line": 24,
-            "endLine": 28,
-            "category": "correctness",
-            "reviewer": "Found by Reviewer",
-            "code": "  get(key: K): V | undefined {\n    const entry = this.map.get(key);\n    if (!entry) return undefined;\n    return entry.value;\n  }",
-            "codeStart": 24,
-            "reasoning": "Eviction takes `this.map.keys().next()`, which is the oldest key by *insertion* order. Because `get()` doesn't move the entry to the end of the `Map`, a key read on every request is still evicted as if it were never used. That makes this a FIFO cache, not an LRU, and hit rates will drop under real traffic. Delete the entry and insert it again so it becomes the most recent.",
-            "fix": [
-              "   get(key: K): V | undefined {",
-              "     const entry = this.map.get(key);",
-              "     if (!entry) return undefined;",
-              "+    this.map.delete(key);",
-              "+    this.map.set(key, entry);",
-              "     return entry.value;",
-              "   }"
-            ],
-            "fixStart": 24,
-            "status": "open"
-          },
-          {
-            "id": "f2",
-            "severity": "major",
-            "title": "Expired entries are returned because get() ignores the TTL",
-            "file": "src/cache/lru.ts",
-            "line": 26,
-            "category": "correctness",
-            "reviewer": "Found by Reviewer",
-            "code": "    if (!entry) return undefined;\n    return entry.value;",
-            "codeStart": 26,
-            "reasoning": "`set()` stores `expiresAt`, but `get()` and `has()` never compare it with `Date.now()`. Stale values are served until the entry happens to be evicted by size. Check `expiresAt` on read and drop the entry if it has expired.",
-            "fix": [
-              "     if (!entry) return undefined;",
-              "+    if (entry.expiresAt !== undefined && entry.expiresAt <= Date.now()) {",
-              "+      this.delete(key);",
-              "+      return undefined;",
-              "+    }",
-              "     return entry.value;"
-            ],
-            "fixStart": 26,
-            "status": "open"
-          },
-          {
-            "id": "f3",
-            "severity": "major",
-            "title": "Overwriting an existing key adds its size twice",
-            "file": "src/cache/lru.ts",
-            "line": 36,
-            "endLine": 40,
-            "category": "correctness",
-            "reviewer": "Found by Reviewer",
-            "code": "  set(key: K, value: V, ttlMs?: number): void {\n    const size = this.sizeOf(value);\n    this.map.set(key, { value, size, expiresAt: ttlMs ? Date.now() + ttlMs : undefined });\n    this.totalSize += size;\n    this.evictIfNeeded();",
-            "codeStart": 36,
-            "reasoning": "When `key` already exists, the old entry's size is never subtracted. `totalSize` keeps growing with every update, so the cache evicts too much and eventually empties itself even though it holds little data. Subtract the old size and remove the old entry first, which also moves it to the most-recent position.",
-            "fix": [
-              "   set(key: K, value: V, ttlMs?: number): void {",
-              "     const size = this.sizeOf(value);",
-              "+    const prev = this.map.get(key);",
-              "+    if (prev) {",
-              "+      this.totalSize -= prev.size;",
-              "+      this.map.delete(key);",
-              "+    }",
-              "     this.map.set(key, { value, size, expiresAt: ttlMs ? Date.now() + ttlMs : undefined });"
-            ],
-            "fixStart": 36,
-            "status": "open"
-          },
-          {
-            "id": "f4",
-            "severity": "minor",
-            "title": "An item larger than maxSize causes an endless eviction loop",
-            "file": "src/cache/lru.ts",
-            "line": 52,
-            "endLine": 55,
-            "category": "robustness",
-            "reviewer": "Found by Reviewer",
-            "code": "  private evictIfNeeded(): void {\n    while (this.totalSize > this.maxSize) {\n      const oldest = this.map.keys().next().value;\n      this.delete(oldest);",
-            "codeStart": 52,
-            "reasoning": "If one value is larger than `maxSize`, the loop evicts everything and then calls `delete(undefined)`. `totalSize` stays above the limit, so the loop never ends. Stop when the map is empty, or reject oversized values in `set()`.",
-            "fix": [
-              "   private evictIfNeeded(): void {",
-              "-    while (this.totalSize > this.maxSize) {",
-              "+    while (this.totalSize > this.maxSize && this.map.size > 0) {",
-              "       const oldest = this.map.keys().next().value;",
-              "       this.delete(oldest);"
-            ],
-            "fixStart": 52,
-            "status": "open"
-          },
-          {
-            "id": "f5",
-            "severity": "nit",
-            "title": "ttlMs of 0 is treated as no TTL",
-            "file": "src/cache/lru.ts",
-            "line": 38,
-            "category": "style",
-            "reviewer": "Found by Reviewer",
-            "code": "    this.map.set(key, { value, size, expiresAt: ttlMs ? Date.now() + ttlMs : undefined });",
-            "codeStart": 38,
-            "reasoning": "`ttlMs ? ...` is falsy for `0`, so a caller asking for an entry that expires right away gets one that never expires. Use `ttlMs !== undefined` to make the intent explicit.",
-            "fix": [
-              "-    this.map.set(key, { value, size, expiresAt: ttlMs ? Date.now() + ttlMs : undefined });",
-              "+    this.map.set(key, { value, size, expiresAt: ttlMs !== undefined ? Date.now() + ttlMs : undefined });"
-            ],
-            "fixStart": 38,
-            "status": "open"
-          }
-        ]
+        "review": {
+          "active": "f1",
+          "findings": [
+            {
+              "id": "f1",
+              "severity": "blocker",
+              "title": "get() does not refresh recency, so hot keys get evicted",
+              "file": "src/cache/lru.ts",
+              "line": 42,
+              "endLine": 48,
+              "reviewer": "Assistant",
+              "category": "Correctness",
+              "code": "get(key: K): V | undefined {\n  const entry = this.map.get(key);\n  if (!entry) return undefined;\n  if (this.isExpired(entry)) return undefined;\n  return entry.value;\n}",
+              "codeStart": 42,
+              "reasoning": "A Map keeps insertion order, and evict() removes map.keys().next(). Because get() never re-inserts the entry, the most frequently read key stays at the front and is the first to be evicted. This makes the cache behave as FIFO, not LRU.",
+              "fix": [
+                "get(key: K): V | undefined {",
+                "  const entry = this.map.get(key);",
+                "  if (!entry) return undefined;",
+                "  if (this.isExpired(entry)) { this.delete(key); return undefined; }",
+                "  this.map.delete(key);",
+                "  this.map.set(key, entry);",
+                "  return entry.value;",
+                "}"
+              ],
+              "fixStart": 42,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f2",
+              "severity": "major",
+              "title": "TTL compared in seconds against Date.now() milliseconds",
+              "file": "src/cache/lru.ts",
+              "line": 71,
+              "reviewer": "Assistant",
+              "category": "Correctness",
+              "code": "private isExpired(e: Entry<V>) {\n  return Date.now() - e.createdAt > this.ttl;\n}",
+              "codeStart": 70,
+              "reasoning": "The constructor documents ttl in seconds (default 300), but Date.now() returns milliseconds. Entries expire after 300 ms instead of 5 minutes, so the hit rate collapses under normal traffic.",
+              "fix": [
+                "private isExpired(e: Entry<V>) {",
+                "  return Date.now() - e.createdAt > this.ttl * 1000;",
+                "}"
+              ],
+              "fixStart": 70,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f3",
+              "severity": "major",
+              "title": "Expired entries are never removed and still count toward capacity",
+              "file": "src/cache/lru.ts",
+              "line": 45,
+              "reviewer": "Assistant",
+              "category": "Memory",
+              "code": "if (this.isExpired(entry)) return undefined;",
+              "codeStart": 45,
+              "reasoning": "Stale entries stay in the map until evicted by capacity pressure, so a cache with mostly expired data keeps evicting live keys. Delete the entry on an expired read.",
+              "fix": [
+                "if (this.isExpired(entry)) { this.delete(key); return undefined; }"
+              ],
+              "fixStart": 45,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f4",
+              "severity": "minor",
+              "title": "set() on an existing key evicts before overwriting",
+              "file": "src/cache/lru.ts",
+              "line": 55,
+              "endLine": 58,
+              "reviewer": "Assistant",
+              "category": "Correctness",
+              "code": "set(key: K, value: V) {\n  if (this.map.size >= this.capacity) this.evict();\n  this.map.set(key, { value, createdAt: Date.now() });\n}",
+              "codeStart": 55,
+              "reasoning": "Updating a key that already exists does not grow the map, yet a full cache still evicts an unrelated entry. Overwrites should also move the key to the most recent position.",
+              "fix": [
+                "set(key: K, value: V) {",
+                "  if (this.map.has(key)) this.map.delete(key);",
+                "  else if (this.map.size >= this.capacity) this.evict();",
+                "  this.map.set(key, { value, createdAt: Date.now() });",
+                "}"
+              ],
+              "fixStart": 55,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f5",
+              "severity": "nit",
+              "title": "onEvict callback typed as any",
+              "file": "src/cache/lru.ts",
+              "line": 12,
+              "reviewer": "Assistant",
+              "category": "Types",
+              "code": "onEvict?: (k: any, v: any) => void;",
+              "codeStart": 12,
+              "reasoning": "The class is already generic over K and V; using them keeps callers type-safe.",
+              "fix": [
+                "onEvict?: (k: K, v: V) => void;"
+              ],
+              "fixStart": 12,
+              "status": "open",
+              "replies": []
+            }
+          ]
+        }
       }
     }
   },
@@ -137,89 +133,102 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
             "header",
+            "summary",
             "findings"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "header",
           "component": "Row",
-          "gap": 2,
-          "align": "center",
-          "wrap": true,
           "children": [
-            "fileChip",
-            "b_blocker",
-            "b_major",
-            "b_minor",
-            "b_nit"
-          ]
+            "title",
+            "badges"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
         },
         {
-          "id": "fileChip",
-          "component": "ResourceChip",
-          "name": "src/cache/lru.ts",
-          "monogram": "TS",
-          "color": "cat-3"
+          "id": "title",
+          "component": "Text",
+          "text": "Review: src/cache/lru.ts",
+          "variant": "body"
+        },
+        {
+          "id": "badges",
+          "component": "Row",
+          "children": [
+            "b_blocker",
+            "b_major",
+            "b_minor"
+          ],
+          "gap": 2
         },
         {
           "id": "b_blocker",
           "component": "Badge",
           "label": "1 blocker",
           "tone": "danger",
-          "size": "sm"
+          "variant": "soft"
         },
         {
           "id": "b_major",
           "component": "Badge",
           "label": "2 major",
           "tone": "warning",
-          "size": "sm"
+          "variant": "soft"
         },
         {
           "id": "b_minor",
           "component": "Badge",
-          "label": "1 minor",
-          "tone": "info",
-          "size": "sm"
+          "label": "1 minor · 1 nit",
+          "tone": "neutral",
+          "variant": "soft"
         },
         {
-          "id": "b_nit",
-          "component": "Badge",
-          "label": "1 nit",
-          "tone": "neutral",
-          "size": "sm"
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "5 problems found, worst first",
+          "text": "The cache currently behaves as FIFO with a 300 ms TTL. Fix the first two findings before merging."
         },
         {
           "id": "findings",
           "component": "ReviewFinding",
           "findings": {
-            "@path": "/findings"
+            "@path": "/review/findings"
           },
           "active": {
-            "@path": "/active"
+            "@path": "/review/active"
           },
           "applyHint": "Apply fix edits src/cache/lru.ts in your working tree.",
           "onApplyFix": {
             "event": {
-              "name": "apply_fix"
-            }
-          },
-          "onDismiss": {
-            "event": {
-              "name": "dismiss_finding"
-            }
-          },
-          "onReopen": {
-            "event": {
-              "name": "reopen_finding"
+              "name": "apply_fix",
+              "context": {
+                "file": "src/cache/lru.ts"
+              }
             }
           },
           "onReply": {
             "event": {
-              "name": "reply_finding"
+              "name": "reply_finding",
+              "context": {}
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_finding",
+              "context": {}
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopen_finding",
+              "context": {}
             }
           }
         }

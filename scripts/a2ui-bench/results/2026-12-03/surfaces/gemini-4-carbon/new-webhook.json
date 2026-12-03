@@ -1,0 +1,254 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhookForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "webhookForm",
+      "path": "/",
+      "value": {
+        "webhook": {
+          "url": "",
+          "events": [
+            "deployment.succeeded",
+            "deployment.failed"
+          ],
+          "secret": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhookForm",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "webhookCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "webhookCard",
+          "component": "Card",
+          "title": "Add Webhook",
+          "description": "Send signed HTTP POST payloads to your endpoint when repository or deployment events occur.",
+          "child": "formCol",
+          "footer": "footerRow",
+          "padding": "md"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "urlField",
+            "eventsField",
+            "secretField"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Payload URL",
+          "hint": "Must be an HTTPS endpoint reachable from our webhook runners.",
+          "required": true,
+          "child": "urlInput"
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/url"
+          },
+          "placeholder": "https://api.example.com/webhooks/events",
+          "mono": true,
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  }
+                }
+              },
+              "message": "Payload URL is required."
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  },
+                  "pattern": "^https://.+"
+                }
+              },
+              "message": "Enter a valid HTTPS URL."
+            }
+          ]
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events to send",
+          "hint": "Choose which lifecycle events trigger a delivery to this endpoint.",
+          "required": true,
+          "child": "eventsPicker"
+        },
+        {
+          "id": "eventsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "value": {
+            "@path": "/webhook/events"
+          },
+          "options": [
+            {
+              "label": "push — Git push to any branch or tag",
+              "value": "push"
+            },
+            {
+              "label": "pull_request — Pull request opened, synchronized, or merged",
+              "value": "pull_request"
+            },
+            {
+              "label": "deployment.succeeded — Deployment completed successfully",
+              "value": "deployment.succeeded"
+            },
+            {
+              "label": "deployment.failed — Deployment failed or rolled back",
+              "value": "deployment.failed"
+            },
+            {
+              "label": "alert.triggered — Monitoring or security alert fired",
+              "value": "alert.triggered"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/events"
+                  }
+                }
+              },
+              "message": "Select at least one event."
+            }
+          ]
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "hint": "Used to generate the X-Hub-Signature-256 HMAC header so you can verify deliveries.",
+          "required": true,
+          "child": "secretInput"
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/secret"
+          },
+          "variant": "obscured",
+          "placeholder": "whsec_...",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/secret"
+                  }
+                }
+              },
+              "message": "Signing secret is required."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/secret"
+                  },
+                  "min": 16
+                }
+              },
+              "message": "Use at least 16 characters for the signing secret."
+            }
+          ]
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "testBtn",
+            "createBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "testBtn",
+          "component": "Button",
+          "label": "Send test ping",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "test_webhook",
+              "context": {
+                "url": {
+                  "@path": "/webhook/url"
+                },
+                "secret": {
+                  "@path": "/webhook/secret"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "label": "Add webhook",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "create_webhook",
+              "context": {
+                "url": {
+                  "@path": "/webhook/url"
+                },
+                "events": {
+                  "@path": "/webhook/events"
+                },
+                "secret": {
+                  "@path": "/webhook/secret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

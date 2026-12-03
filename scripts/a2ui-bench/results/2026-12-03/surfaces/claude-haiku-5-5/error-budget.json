@@ -2,101 +2,48 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "search_error_budget",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "searchBudget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "searchBudget",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "heading",
-            "stats",
-            "budgetBar",
-            "detailCard"
-          ]
+            "stat",
+            "bar",
+            "note"
+          ],
+          "gap": 3
         },
         {
-          "id": "heading",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Search service · SLO 99.9% availability · 30-day window · 21 days elapsed"
-        },
-        {
-          "id": "stats",
-          "component": "Row",
-          "gap": 3,
-          "children": [
-            "budgetStat",
-            "minutesStat"
-          ]
-        },
-        {
-          "id": "budgetStat",
+          "id": "stat",
           "component": "Stat",
-          "label": "Error budget remaining",
-          "value": "38%",
-          "delta": -6.5,
+          "label": "Error budget left",
+          "value": "62%",
+          "delta": -8.4,
           "tone": "warning",
-          "icon": "Gauge",
-          "weight": 1
+          "icon": "Warning"
         },
         {
-          "id": "minutesStat",
-          "component": "Stat",
-          "label": "Downtime left before breach",
-          "value": "16.4",
-          "unit": "min",
-          "tone": "success",
-          "weight": 1
-        },
-        {
-          "id": "budgetBar",
+          "id": "bar",
           "component": "ProgressBar",
-          "label": "Budget consumed",
           "value": 62,
           "max": 100,
           "tone": "warning",
-          "size": "md"
+          "label": "Remaining this month",
+          "showValue": true
         },
         {
-          "id": "detailCard",
-          "component": "Card",
-          "title": "Budget breakdown",
-          "description": "Burn rate is 1.4x the sustainable pace.",
-          "child": "detailGrid"
-        },
-        {
-          "id": "detailGrid",
-          "component": "PropertyGrid",
-          "rows": [
-            {
-              "key": "Total budget",
-              "value": "43.2 min"
-            },
-            {
-              "key": "Consumed",
-              "value": "26.8 min"
-            },
-            {
-              "key": "Remaining",
-              "value": "16.4 min"
-            },
-            {
-              "key": "Days left in window",
-              "value": "9"
-            },
-            {
-              "key": "Burn rate",
-              "value": "1.4x",
-              "mono": true
-            },
-            {
-              "key": "Largest incident",
-              "value": "Index shard failover, 12.1 min",
-              "group": "Incidents"
-            }
-          ]
+          "id": "note",
+          "component": "Text",
+          "text": "Search has used 38% of its 0.1% monthly error budget over 19 of 31 days. At the current burn rate it will run out around day 27.",
+          "variant": "body"
         }
       ]
     }

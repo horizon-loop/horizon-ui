@@ -1,0 +1,116 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig_info",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tsconfig_info",
+      "value": {
+        "rows": [
+          {
+            "key": "target: \"ES2022\"",
+            "value": "Compiles syntax down to ES2022 (supports top-level await, class fields).",
+            "mono": true,
+            "group": "Target & Modules"
+          },
+          {
+            "key": "module: \"ESNext\"",
+            "value": "Preserves native ES module import/export syntax.",
+            "mono": true,
+            "group": "Target & Modules"
+          },
+          {
+            "key": "moduleResolution: \"bundler\"",
+            "value": "Resolves imports using modern bundler rules (no .js extensions required).",
+            "mono": true,
+            "group": "Target & Modules"
+          },
+          {
+            "key": "lib: [\"ES2022\", \"DOM\"]",
+            "value": "Includes built-in type definitions for ES2022 and browser DOM APIs.",
+            "mono": true,
+            "group": "Target & Modules"
+          },
+          {
+            "key": "strict: true",
+            "value": "Enables all strict type-checking flags (noImplicitAny, strictNullChecks, etc.).",
+            "mono": true,
+            "group": "Type Checking"
+          },
+          {
+            "key": "noUncheckedIndexedAccess: true",
+            "value": "Adds undefined to index signatures to catch unsafe array/object lookups.",
+            "mono": true,
+            "group": "Type Checking"
+          },
+          {
+            "key": "skipLibCheck: true",
+            "value": "Skips type-checking .d.ts files in node_modules for faster builds.",
+            "mono": true,
+            "group": "Type Checking"
+          },
+          {
+            "key": "noEmit: true",
+            "value": "Type-checks only; leaves JS output to your bundler.",
+            "mono": true,
+            "group": "Emit & Interop"
+          },
+          {
+            "key": "isolatedModules: true",
+            "value": "Ensures each file can be safely transpiled on its own.",
+            "mono": true,
+            "group": "Emit & Interop"
+          },
+          {
+            "key": "esModuleInterop: true",
+            "value": "Allows default imports from CommonJS modules.",
+            "mono": true,
+            "group": "Emit & Interop"
+          },
+          {
+            "key": "resolveJsonModule: true",
+            "value": "Allows importing .json files with inferred types.",
+            "mono": true,
+            "group": "Emit & Interop"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig_info",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "tsconfigCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "tsconfigCard",
+          "component": "Card",
+          "title": "tsconfig.json",
+          "description": "Active compiler settings and what each one does.",
+          "child": "settingsGrid"
+        },
+        {
+          "id": "settingsGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/rows"
+          },
+          "collapsibleGroups": true
+        }
+      ]
+    }
+  }
+]

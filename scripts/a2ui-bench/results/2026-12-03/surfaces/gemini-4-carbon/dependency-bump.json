@@ -1,0 +1,517 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep_bump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep_bump",
+      "value": {
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Check outdated minor & patch dependencies in apps/web",
+            "status": "done",
+            "detail": "Found 8 minor/patch upgrades across runtime and devDependencies"
+          },
+          {
+            "id": "p2",
+            "label": "Bump minor ranges in apps/web/package.json and refresh lockfile",
+            "status": "done",
+            "detail": "pnpm up --latest '!*@*' minor ranges updated"
+          },
+          {
+            "id": "p3",
+            "label": "Run typecheck and Vitest test suite",
+            "status": "failed",
+            "detail": "32 passed, 2 failed (146/149 tests passing)"
+          },
+          {
+            "id": "p4",
+            "label": "Isolate regressions to offending dependency bumps",
+            "status": "done",
+            "detail": "Traced failures to @tanstack/react-query 5.62.0 and zod 3.24.1"
+          }
+        ],
+        "tools": {
+          "bump": {
+            "id": "call_1",
+            "tool": "bash",
+            "title": "pnpm --filter @console/web up && pnpm install",
+            "args": {
+              "cwd": "apps/web"
+            },
+            "result": "Updated 8 packages in apps/web/package.json\nLockfile pnpm-lock.yaml updated (+114 -98)",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 4820
+          },
+          "test": {
+            "id": "call_2",
+            "tool": "bash",
+            "title": "pnpm --filter @console/web test --run",
+            "args": {
+              "cwd": "apps/web"
+            },
+            "result": "Test Files  2 failed | 32 passed (34)\n     Tests  3 failed | 146 passed (149)\n  Duration  6.41s",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 6410,
+            "error": "Exit code 1: 2 test suites failed"
+          }
+        },
+        "packages": [
+          {
+            "id": "pkg1",
+            "name": "@tanstack/react-query",
+            "from": "5.51.1",
+            "to": "5.62.0",
+            "kind": "dependencies",
+            "impact": "BROKEN (2 tests)"
+          },
+          {
+            "id": "pkg2",
+            "name": "zod",
+            "from": "3.22.4",
+            "to": "3.24.1",
+            "kind": "dependencies",
+            "impact": "BROKEN (1 test)"
+          },
+          {
+            "id": "pkg3",
+            "name": "react-router-dom",
+            "from": "6.24.0",
+            "to": "6.28.1",
+            "kind": "dependencies",
+            "impact": "Pass"
+          },
+          {
+            "id": "pkg4",
+            "name": "lucide-react",
+            "from": "0.412.0",
+            "to": "0.468.0",
+            "kind": "dependencies",
+            "impact": "Pass"
+          },
+          {
+            "id": "pkg5",
+            "name": "clsx",
+            "from": "2.1.0",
+            "to": "2.1.1",
+            "kind": "dependencies",
+            "impact": "Pass"
+          },
+          {
+            "id": "pkg6",
+            "name": "vite",
+            "from": "5.3.2",
+            "to": "5.4.11",
+            "kind": "devDependencies",
+            "impact": "Pass"
+          },
+          {
+            "id": "pkg7",
+            "name": "vitest",
+            "from": "2.0.4",
+            "to": "2.1.8",
+            "kind": "devDependencies",
+            "impact": "Pass"
+          },
+          {
+            "id": "pkg8",
+            "name": "@testing-library/react",
+            "from": "16.0.0",
+            "to": "16.1.0",
+            "kind": "devDependencies",
+            "impact": "Pass"
+          }
+        ],
+        "diffFiles": [
+          {
+            "path": "apps/web/package.json",
+            "added": 8,
+            "removed": 8,
+            "hunks": [
+              {
+                "id": "h1",
+                "header": "@@ -18,14 +18,14 @@",
+                "lines": [
+                  "   \"dependencies\": {",
+                  "-    \"@tanstack/react-query\": \"^5.51.1\",",
+                  "+    \"@tanstack/react-query\": \"^5.62.0\",",
+                  "-    \"clsx\": \"^2.1.0\",",
+                  "+    \"clsx\": \"^2.1.1\",",
+                  "-    \"lucide-react\": \"^0.412.0\",",
+                  "+    \"lucide-react\": \"^0.468.0\",",
+                  "-    \"react-router-dom\": \"^6.24.0\",",
+                  "+    \"react-router-dom\": \"^6.28.1\",",
+                  "-    \"zod\": \"^3.22.4\"",
+                  "+    \"zod\": \"^3.24.1\"",
+                  "   },",
+                  "   \"devDependencies\": {",
+                  "-    \"@testing-library/react\": \"^16.0.0\",",
+                  "+    \"@testing-library/react\": \"^16.1.0\",",
+                  "-    \"vite\": \"^5.3.2\",",
+                  "+    \"vite\": \"^5.4.11\",",
+                  "-    \"vitest\": \"^2.0.4\"",
+                  "+    \"vitest\": \"^2.1.8\"",
+                  "   }"
+                ],
+                "status": "pending"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dep_bump",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "planCard",
+            "mainTabs",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "repoChip",
+            "failureBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "repoChip",
+          "component": "ResourceChip",
+          "name": "apps/web (@console/web)",
+          "monogram": "WB",
+          "color": "cat-2"
+        },
+        {
+          "id": "failureBadge",
+          "component": "Badge",
+          "label": "2 Suites Broke",
+          "tone": "danger",
+          "variant": "soft",
+          "icon": "Warning"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statBumped",
+            "statSuites",
+            "statFailed"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statBumped",
+          "component": "Stat",
+          "label": "Minor Packages Bumped",
+          "value": "8",
+          "unit": "pkgs",
+          "tone": "info",
+          "icon": "Package",
+          "weight": 1
+        },
+        {
+          "id": "statSuites",
+          "component": "Stat",
+          "label": "Passing Tests",
+          "value": "146 / 149",
+          "unit": "98.0%",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Regressions Found",
+          "value": "3",
+          "unit": "in 2 files",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Upgrade & Test Run",
+          "description": "Bumped all minor/patch ranges in apps/web and executed Vitest",
+          "child": "planBody",
+          "padding": "md"
+        },
+        {
+          "id": "planBody",
+          "component": "Column",
+          "children": [
+            "planList",
+            "toolBump",
+            "toolTest"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "planList",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "toolBump",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/bump"
+          }
+        },
+        {
+          "id": "toolTest",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/test"
+          }
+        },
+        {
+          "id": "mainTabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "What Broke (2)",
+              "child": "failuresTab"
+            },
+            {
+              "title": "Bumped Packages (8)",
+              "child": "packagesCard"
+            },
+            {
+              "title": "package.json Diff",
+              "child": "diffView"
+            }
+          ],
+          "variant": "pill"
+        },
+        {
+          "id": "failuresTab",
+          "component": "Column",
+          "children": [
+            "summaryAlert",
+            "errQuery",
+            "errZod",
+            "fixNotesCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "summaryAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Root cause isolated to 2 minor upgrades",
+          "text": "6 of the 8 minor bumps passed cleanly. All 3 test failures stem from stricter runtime behavior introduced in @tanstack/react-query 5.62.0 and error message formatting changes in zod 3.24.1.",
+          "icon": "Warning"
+        },
+        {
+          "id": "errQuery",
+          "component": "ErrorCard",
+          "title": "src/features/projects/__tests__/useProjectList.test.tsx (2 failures)",
+          "message": "@tanstack/react-query 5.51.1 -> 5.62.0: QueryObserver now logs/throws when initialDataUpdatedAt is NaN and skips synchronous microtask flush in fake timers unless advanceTimersByTimeAsync is awaited.",
+          "stack": "AssertionError: expected 'loading' to be 'success'\n  at src/features/projects/__tests__/useProjectList.test.tsx:48:31\n  at src/features/projects/__tests__/useProjectList.test.tsx:83:27\nCaused by: initialDataUpdatedAt passed Date.parse(undefined) (NaN) in useProjectList.ts:29",
+          "onRetry": {
+            "event": {
+              "name": "rerun_suite",
+              "context": {
+                "file": "src/features/projects/__tests__/useProjectList.test.tsx"
+              }
+            }
+          }
+        },
+        {
+          "id": "errZod",
+          "component": "ErrorCard",
+          "title": "src/features/auth/__tests__/inviteSchema.test.ts (1 failure)",
+          "message": "zod 3.22.4 -> 3.24.1: z.string().email() regex & default issue message tightened for consecutive dots in local-part; snapshot assertion on exact ZodError message failed.",
+          "stack": "AssertionError: expected 'Invalid email' to deeply equal 'Invalid email address'\n  - Expected: \"Invalid email address\"\n  + Received: \"Invalid email\"\n  at src/features/auth/__tests__/inviteSchema.test.ts:62:40",
+          "onRetry": {
+            "event": {
+              "name": "rerun_suite",
+              "context": {
+                "file": "src/features/auth/__tests__/inviteSchema.test.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "fixNotesCard",
+          "component": "Card",
+          "title": "Recommended Fix",
+          "description": "Code adjustments vs. pinning",
+          "child": "fixMarkdown",
+          "padding": "md"
+        },
+        {
+          "id": "fixMarkdown",
+          "component": "Markdown",
+          "source": "1. **`src/features/projects/useProjectList.ts:29`** — Guard `initialDataUpdatedAt: cached?.updatedAt ? Date.parse(cached.updatedAt) : undefined` so `NaN` is never passed to `useQuery`, and switch `vi.runAllTimers()` to `await vi.runAllTimersAsync()` in `useProjectList.test.tsx`.\n2. **`src/features/auth/inviteSchema.ts:14`** — Pass an explicit message `z.string().email('Invalid email address')` instead of relying on Zod's internal default wording."
+        },
+        {
+          "id": "packagesCard",
+          "component": "Card",
+          "title": "Minor Dependency Upgrades",
+          "description": "apps/web/package.json",
+          "child": "packagesGrid",
+          "padding": "none"
+        },
+        {
+          "id": "packagesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Package",
+              "width": 220,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "width": 90,
+              "mono": true
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "width": 90,
+              "mono": true
+            },
+            {
+              "key": "kind",
+              "header": "Section",
+              "width": 140,
+              "sortable": true
+            },
+            {
+              "key": "impact",
+              "header": "Test Status",
+              "width": 150,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/packages"
+          },
+          "density": "compact"
+        },
+        {
+          "id": "diffView",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/diffFiles"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunk_decision",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "trayRow"
+          ],
+          "padding": "md"
+        },
+        {
+          "id": "trayRow",
+          "component": "Row",
+          "children": [
+            "trayHint",
+            "btnGroup"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "trayHint",
+          "component": "Text",
+          "text": "Choose how to resolve the 2 regressions in @tanstack/react-query and zod:",
+          "variant": "caption"
+        },
+        {
+          "id": "btnGroup",
+          "component": "ButtonGroup",
+          "children": [
+            "revertBrokenBtn",
+            "applyFixesBtn"
+          ]
+        },
+        {
+          "id": "revertBrokenBtn",
+          "component": "Button",
+          "label": "Pin 2 Broken Packages",
+          "variant": "secondary",
+          "leading": "GitBranch",
+          "action": {
+            "event": {
+              "name": "pin_broken_packages",
+              "context": {
+                "packages": [
+                  "@tanstack/react-query@5.51.1",
+                  "zod@3.22.4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "applyFixesBtn",
+          "component": "Button",
+          "label": "Apply Fixes & Re-run Tests",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "apply_code_fixes",
+              "context": {
+                "files": [
+                  "apps/web/src/features/projects/useProjectList.ts",
+                  "apps/web/src/features/projects/__tests__/useProjectList.test.tsx",
+                  "apps/web/src/features/auth/inviteSchema.ts"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signup1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "funnel": [
+          {
+            "id": "visit",
+            "step": "Visit",
+            "count": 5000,
+            "dropOff": 0
+          },
+          {
+            "id": "form",
+            "step": "Sign Up Form",
+            "count": 3000,
+            "dropOff": 40
+          },
+          {
+            "id": "email",
+            "step": "Email Confirm",
+            "count": 1500,
+            "dropOff": 50
+          },
+          {
+            "id": "profile",
+            "step": "Complete Profile",
+            "count": 1200,
+            "dropOff": 20
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "funnelCard",
+            "summaryStat"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Signup Funnel - Last Week",
+          "child": "funnelGrid"
+        },
+        {
+          "id": "funnelGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "step",
+              "header": "Step",
+              "width": 200,
+              "minWidth": 150,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "count",
+              "header": "Count",
+              "width": 100,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "dropOff",
+              "header": "Drop‑off %",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/funnel"
+          },
+          "selectable": false,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 300
+        },
+        {
+          "id": "summaryStat",
+          "component": "Stat",
+          "label": "Completed Sign‑ups",
+          "value": "1,200",
+          "tone": "success"
+        }
+      ]
+    }
+  }
+]

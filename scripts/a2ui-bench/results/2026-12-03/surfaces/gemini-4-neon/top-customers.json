@@ -1,0 +1,350 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "top_customers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "top_customers",
+      "path": "/",
+      "value": {
+        "mrrSpark": [
+          418200,
+          425900,
+          433100,
+          441800,
+          453350,
+          482400
+        ],
+        "customers": [
+          {
+            "id": "cust_01",
+            "rank": 1,
+            "customer": "Acme Cloud Systems",
+            "plan": "Enterprise",
+            "mrr": "$84,500",
+            "prevMrr": "$78,200",
+            "changeAmt": "+$6,300",
+            "changePct": "+8.1%"
+          },
+          {
+            "id": "cust_02",
+            "rank": 2,
+            "customer": "Northstar Logistics",
+            "plan": "Enterprise",
+            "mrr": "$68,900",
+            "prevMrr": "$58,150",
+            "changeAmt": "+$10,750",
+            "changePct": "+18.5%"
+          },
+          {
+            "id": "cust_03",
+            "rank": 3,
+            "customer": "Meridian FinTech",
+            "plan": "Enterprise",
+            "mrr": "$61,200",
+            "prevMrr": "$61,200",
+            "changeAmt": "$0",
+            "changePct": "0.0%"
+          },
+          {
+            "id": "cust_04",
+            "rank": 4,
+            "customer": "Cobalt Health",
+            "plan": "Enterprise",
+            "mrr": "$54,800",
+            "prevMrr": "$59,100",
+            "changeAmt": "-$4,300",
+            "changePct": "-7.3%"
+          },
+          {
+            "id": "cust_05",
+            "rank": 5,
+            "customer": "Vektor Robotics",
+            "plan": "Enterprise",
+            "mrr": "$47,600",
+            "prevMrr": "$42,900",
+            "changeAmt": "+$4,700",
+            "changePct": "+11.0%"
+          },
+          {
+            "id": "cust_06",
+            "rank": 6,
+            "customer": "Helio Energy Corp",
+            "plan": "Enterprise",
+            "mrr": "$41,300",
+            "prevMrr": "$38,500",
+            "changeAmt": "+$2,800",
+            "changePct": "+7.3%"
+          },
+          {
+            "id": "cust_07",
+            "rank": 7,
+            "customer": "Stratos Media",
+            "plan": "Scale",
+            "mrr": "$36,400",
+            "prevMrr": "$34,000",
+            "changeAmt": "+$2,400",
+            "changePct": "+7.1%"
+          },
+          {
+            "id": "cust_08",
+            "rank": 8,
+            "customer": "Kestrel BioLabs",
+            "plan": "Scale",
+            "mrr": "$32,800",
+            "prevMrr": "$35,300",
+            "changeAmt": "-$2,500",
+            "changePct": "-7.1%"
+          },
+          {
+            "id": "cust_09",
+            "rank": 9,
+            "customer": "Lumina Retail Group",
+            "plan": "Scale",
+            "mrr": "$29,500",
+            "prevMrr": "$24,800",
+            "changeAmt": "+$4,700",
+            "changePct": "+19.0%"
+          },
+          {
+            "id": "cust_10",
+            "rank": 10,
+            "customer": "Apex Freight Networks",
+            "plan": "Scale",
+            "mrr": "$25,400",
+            "prevMrr": "$21,200",
+            "changeAmt": "+$4,200",
+            "changePct": "+19.8%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "top_customers",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "headerRow",
+            "statsRow",
+            "contractionAlert",
+            "customersCard"
+          ]
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "headerText",
+            "headerBadge"
+          ]
+        },
+        {
+          "id": "headerText",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "titleText",
+            "subtitleText"
+          ]
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Top 10 Customers by Monthly Revenue",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Current month vs. prior month MRR · Ranked by monthly recurring revenue",
+          "variant": "caption"
+        },
+        {
+          "id": "headerBadge",
+          "component": "Badge",
+          "label": "Billing Period: Current Month",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "align": "stretch",
+          "children": [
+            "statTotalMrr",
+            "statNetChange",
+            "statTopGainer",
+            "statContraction"
+          ]
+        },
+        {
+          "id": "statTotalMrr",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Top 10 Total MRR",
+          "value": "$482,400",
+          "delta": 6.4,
+          "tone": "success",
+          "icon": "TrendingUp",
+          "spark": {
+            "@path": "/mrrSpark"
+          }
+        },
+        {
+          "id": "statNetChange",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Net MoM Change",
+          "value": "+$29,050",
+          "delta": 6.4,
+          "tone": "success",
+          "icon": "ArrowUpRight"
+        },
+        {
+          "id": "statTopGainer",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Top Dollar Gainer",
+          "value": "+$10,750",
+          "delta": 18.5,
+          "unit": "Northstar Logistics",
+          "tone": "accent",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "statContraction",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Contraction (2 accts)",
+          "value": "-$6,800",
+          "delta": -7.2,
+          "tone": "warning",
+          "icon": "Warning"
+        },
+        {
+          "id": "contractionAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "2 top-10 accounts contracted this month",
+          "text": "Cobalt Health (-$4,300 / -7.3%) and Kestrel BioLabs (-$2,500 / -7.1%) decreased MRR compared to last month.",
+          "icon": "Warning"
+        },
+        {
+          "id": "customersCard",
+          "component": "Card",
+          "title": "Customer Revenue Breakdown",
+          "description": "Click any column header to sort, or double-click a customer row to inspect account details.",
+          "actions": "exportBtn",
+          "child": "customersGrid"
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Download",
+          "action": {
+            "event": {
+              "name": "export_csv",
+              "context": {
+                "report": "top_10_customers_mrr"
+              }
+            }
+          }
+        },
+        {
+          "id": "customersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 56,
+              "align": "center",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "minWidth": 190,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "plan",
+              "header": "Plan",
+              "width": 120,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "mrr",
+              "header": "Monthly Revenue",
+              "width": 150,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "prevMrr",
+              "header": "Last Month",
+              "width": 130,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changeAmt",
+              "header": "Change ($)",
+              "width": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changePct",
+              "header": "Change (%)",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_customer",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

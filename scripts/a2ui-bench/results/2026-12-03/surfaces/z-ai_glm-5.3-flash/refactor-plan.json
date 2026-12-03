@@ -1,0 +1,265 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "svc-split",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "svc-split",
+      "path": "/",
+      "value": {
+        "plan": {
+          "items": [
+            {
+              "id": "map",
+              "label": "Map current responsibilities",
+              "status": "done",
+              "detail": "Read all 2,140 lines of UserService.ts; catalog its 26 exported methods into 7 concerns."
+            },
+            {
+              "id": "contracts",
+              "label": "Define module interfaces first",
+              "status": "done",
+              "detail": "Write IUserRepository, IValidator, IAuthenticator, INotifier, IProfileManager contracts before moving any code."
+            },
+            {
+              "id": "repo",
+              "label": "Extract persistence layer",
+              "status": "active",
+              "detail": "UserRepository + SessionRepository: DB access, queries, migrations (~420 lines)."
+            },
+            {
+              "id": "validation",
+              "label": "Extract validation",
+              "status": "pending",
+              "detail": "UserValidator: signup rules, schema checks, input normalization (~260 lines)."
+            },
+            {
+              "id": "auth",
+              "label": "Extract auth & sessions",
+              "status": "pending",
+              "detail": "Authenticator: login, token mint/verify, password reset (~380 lines)."
+            },
+            {
+              "id": "notify",
+              "label": "Extract notifications",
+              "status": "pending",
+              "detail": "NotificationDispatcher: email, SMS and webhook fan-out on user events (~240 lines)."
+            },
+            {
+              "id": "profile",
+              "label": "Extract profile & preferences",
+              "status": "pending",
+              "detail": "ProfileManager: avatars, settings, locale (~300 lines)."
+            },
+            {
+              "id": "facade",
+              "label": "Reduce UserService to a facade",
+              "status": "pending",
+              "detail": "Thin delegation layer; delete it once every import moves, then run the full test suite."
+            }
+          ]
+        },
+        "modules": {
+          "rows": [
+            {
+              "id": "m1",
+              "module": "user.repository.ts",
+              "concern": "Persistence: DB access, queries, migrations for users & sessions",
+              "estLines": 420,
+              "methods": 5
+            },
+            {
+              "id": "m2",
+              "module": "user.validator.ts",
+              "concern": "Validation: signup rules, schema checks, normalization",
+              "estLines": 260,
+              "methods": 4
+            },
+            {
+              "id": "m3",
+              "module": "authenticator.ts",
+              "concern": "Auth & sessions: login, token mint/verify, password reset",
+              "estLines": 380,
+              "methods": 5
+            },
+            {
+              "id": "m4",
+              "module": "notification.dispatcher.ts",
+              "concern": "Notifications: email / SMS / webhook fan-out on user events",
+              "estLines": 240,
+              "methods": 3
+            },
+            {
+              "id": "m5",
+              "module": "profile.manager.ts",
+              "concern": "Profiles & preferences: avatars, settings, locale",
+              "estLines": 300,
+              "methods": 4
+            },
+            {
+              "id": "m6",
+              "module": "user.facade.ts",
+              "concern": "Facade: keeps the old import path stable until every caller moves",
+              "estLines": 150,
+              "methods": 5
+            }
+          ]
+        },
+        "strategy": {
+          "value": [],
+          "status": "open",
+          "options": [
+            {
+              "id": "interface-first",
+              "label": "Interface-first facade",
+              "description": "My recommendation: publish each module's interface plus a delegating facade, then move implementations one PR at a time.",
+              "pros": [
+                "Callers never break; the old import path keeps working",
+                "Each PR is small and independently testable"
+              ],
+              "cons": [
+                "A temporary delegation layer adds indirection",
+                "First PR is slower because contracts come first"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            },
+            {
+              "id": "big-bang",
+              "label": "Single big-bang PR",
+              "description": "Move all code into the new modules in one PR and update every import at once.",
+              "pros": [
+                "One review, and no facade to delete later"
+              ],
+              "cons": [
+                "A 2,000+ line diff is hard to review",
+                "All-or-nothing: one failing test blocks the whole split"
+              ],
+              "recommended": false,
+              "effort": "high"
+            },
+            {
+              "id": "folder-split",
+              "label": "Mechanical folder split",
+              "description": "Move code into folders with re-export barrels and minimal interface work.",
+              "pros": [
+                "Fast, mostly mechanical, easy to review in chunks"
+              ],
+              "cons": [
+                "Circular-import risk between the new modules",
+                "No contract discipline, so seams can drift"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "svc-split",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "plan",
+            "mapCard",
+            "question"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "I read `src/services/UserService.ts` end to end before touching anything — 2,140 lines, 26 exported methods and **7 distinct concerns** sharing one file. Here is the split plan I would follow."
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan/items"
+          },
+          "title": "Split plan for UserService.ts",
+          "variant": "list"
+        },
+        {
+          "id": "mapCard",
+          "component": "Card",
+          "title": "Proposed module map",
+          "description": "Every module owns one concern; UserService survives as a thin facade until the last PR.",
+          "child": "modulesGrid"
+        },
+        {
+          "id": "modulesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "module",
+              "header": "Module",
+              "mono": true
+            },
+            {
+              "key": "concern",
+              "header": "Responsibility"
+            },
+            {
+              "key": "estLines",
+              "header": "~Lines",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "methods",
+              "header": "Methods moved",
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/modules/rows"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "Which extraction approach should I use?",
+          "description": "The plan above assumes interface-first; pick another and I will reorder the checklist before drafting PR 1.",
+          "options": {
+            "@path": "/strategy/options"
+          },
+          "value": {
+            "@path": "/strategy/value"
+          },
+          "status": {
+            "@path": "/strategy/status"
+          },
+          "allowMore": true,
+          "onSubmit": {
+            "event": {
+              "name": "chooseStrategy",
+              "context": {
+                "choice": {
+                  "@path": "/strategy/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

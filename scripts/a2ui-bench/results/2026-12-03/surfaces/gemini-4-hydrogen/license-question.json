@@ -1,0 +1,140 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agpl",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agpl",
+      "path": "/",
+      "value": {
+        "question": {
+          "value": [],
+          "otherText": "",
+          "status": "open",
+          "thread": []
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agpl",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "alert",
+            "licenseQuestion"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL-3.0 license detected in pdf-layout@3.0.0",
+          "text": "Introduced via report-exporter@1.8.0. Our compliance policy blocks copyleft dependencies in hosted services.",
+          "icon": "Warning"
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "How should we handle the AGPL-3.0 dependency?",
+          "description": "Recommended: vendor pdf-layout@2.4.1 (MIT) to avoid copyleft obligations while keeping the existing API.",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep the AGPL-3.0 dependency",
+              "description": "Retain pdf-layout@3.0.0 as a direct dependency and request a legal exception.",
+              "pros": [
+                "Zero migration effort",
+                "Includes latest layout engine and bug fixes"
+              ],
+              "cons": [
+                "AGPL-3.0 requires disclosing source code for network-accessible services",
+                "Violates current proprietary SaaS license policy"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "label": "Replace with an alternative library",
+              "description": "Migrate pdf-layout usage to doc-render@4.1.0 (Apache-2.0).",
+              "pros": [
+                "Permissive Apache-2.0 license",
+                "Actively maintained with upstream security patches"
+              ],
+              "cons": [
+                "Requires rewriting 4 PDF rendering adapters",
+                "Minor differences in table pagination behavior"
+              ],
+              "recommended": false,
+              "effort": "high"
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor the older MIT version",
+              "description": "Pin and vendor pdf-layout@2.4.1, the final release before the AGPL-3.0 relicense.",
+              "pros": [
+                "Permissive MIT license with no copyleft obligations",
+                "Drop-in API compatibility with existing code"
+              ],
+              "cons": [
+                "No upstream security updates for 2.x",
+                "Team must maintain any future patches internally"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            }
+          ],
+          "multiple": false,
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/question/value"
+          },
+          "otherText": {
+            "@path": "/question/otherText"
+          },
+          "status": {
+            "@path": "/question/status"
+          },
+          "thread": {
+            "@path": "/question/thread"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "submit_decision",
+              "context": {
+                "value": {
+                  "@path": "/question/value"
+                },
+                "otherText": {
+                  "@path": "/question/otherText"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_thread",
+              "context": {
+                "value": {
+                  "@path": "/question/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

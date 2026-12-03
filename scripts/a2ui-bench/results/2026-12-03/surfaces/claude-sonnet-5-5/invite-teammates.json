@@ -5,17 +5,13 @@
       "surfaceId": "invite",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "p1": {
-          "email": "",
-          "role": "member"
-        },
-        "p2": {
-          "email": "",
-          "role": "member"
-        },
-        "p3": {
-          "email": "",
-          "role": "member"
+        "invite": {
+          "email1": "",
+          "role1": "member",
+          "email2": "",
+          "role2": "member",
+          "email3": "",
+          "role3": "member"
         }
       }
     }
@@ -28,71 +24,71 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "card"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "card",
           "component": "Card",
-          "title": "Invite people",
-          "description": "Add three teammates and choose a role for each.",
+          "title": "Invite people to the workspace",
+          "description": "Enter three email addresses and choose a role for each.",
           "child": "form",
-          "footer": "actions"
+          "footer": "footerTray"
         },
         {
           "id": "form",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "r1",
-            "r2",
-            "r3"
-          ]
+            "row1",
+            "row2",
+            "row3"
+          ],
+          "gap": 4
         },
         {
-          "id": "r1",
+          "id": "row1",
           "component": "Row",
-          "gap": 3,
-          "align": "end",
           "children": [
-            "f1e",
-            "f1r"
-          ]
+            "emailField1",
+            "roleField1"
+          ],
+          "gap": 3,
+          "align": "start"
         },
         {
-          "id": "r2",
+          "id": "row2",
           "component": "Row",
-          "gap": 3,
-          "align": "end",
           "children": [
-            "f2e",
-            "f2r"
-          ]
+            "emailField2",
+            "roleField2"
+          ],
+          "gap": 3,
+          "align": "start"
         },
         {
-          "id": "r3",
+          "id": "row3",
           "component": "Row",
-          "gap": 3,
-          "align": "end",
           "children": [
-            "f3e",
-            "f3r"
-          ]
+            "emailField3",
+            "roleField3"
+          ],
+          "gap": 3,
+          "align": "start"
         },
         {
-          "id": "f1e",
+          "id": "emailField1",
           "component": "FormField",
           "label": "Person 1 email",
-          "child": "e1",
-          "weight": 2
+          "child": "email1",
+          "required": true
         },
         {
-          "id": "e1",
+          "id": "email1",
           "component": "TextField",
           "value": {
-            "@path": "/p1/email"
+            "@path": "/invite/email1"
           },
           "placeholder": "name@company.com",
           "leading": "Mail",
@@ -102,54 +98,56 @@
                 "@call": "email",
                 "args": {
                   "value": {
-                    "@path": "/p1/email"
+                    "@path": "/invite/email1"
                   }
                 }
               },
-              "message": "Enter a valid email"
+              "message": "Enter a valid email address"
             }
           ]
         },
         {
-          "id": "f1r",
+          "id": "roleField1",
           "component": "FormField",
           "label": "Role",
-          "child": "s1",
-          "weight": 1
+          "child": "role1"
         },
         {
-          "id": "s1",
+          "id": "role1",
           "component": "Select",
           "value": {
-            "@path": "/p1/role"
+            "@path": "/invite/role1"
           },
           "options": [
             {
               "value": "admin",
-              "label": "Admin"
+              "label": "Admin",
+              "description": "Full access"
             },
             {
               "value": "member",
-              "label": "Member"
+              "label": "Member",
+              "description": "Can edit"
             },
             {
               "value": "viewer",
-              "label": "Viewer"
+              "label": "Viewer",
+              "description": "Read only"
             }
           ]
         },
         {
-          "id": "f2e",
+          "id": "emailField2",
           "component": "FormField",
           "label": "Person 2 email",
-          "child": "e2",
-          "weight": 2
+          "child": "email2",
+          "required": true
         },
         {
-          "id": "e2",
+          "id": "email2",
           "component": "TextField",
           "value": {
-            "@path": "/p2/email"
+            "@path": "/invite/email2"
           },
           "placeholder": "name@company.com",
           "leading": "Mail",
@@ -159,54 +157,56 @@
                 "@call": "email",
                 "args": {
                   "value": {
-                    "@path": "/p2/email"
+                    "@path": "/invite/email2"
                   }
                 }
               },
-              "message": "Enter a valid email"
+              "message": "Enter a valid email address"
             }
           ]
         },
         {
-          "id": "f2r",
+          "id": "roleField2",
           "component": "FormField",
           "label": "Role",
-          "child": "s2",
-          "weight": 1
+          "child": "role2"
         },
         {
-          "id": "s2",
+          "id": "role2",
           "component": "Select",
           "value": {
-            "@path": "/p2/role"
+            "@path": "/invite/role2"
           },
           "options": [
             {
               "value": "admin",
-              "label": "Admin"
+              "label": "Admin",
+              "description": "Full access"
             },
             {
               "value": "member",
-              "label": "Member"
+              "label": "Member",
+              "description": "Can edit"
             },
             {
               "value": "viewer",
-              "label": "Viewer"
+              "label": "Viewer",
+              "description": "Read only"
             }
           ]
         },
         {
-          "id": "f3e",
+          "id": "emailField3",
           "component": "FormField",
           "label": "Person 3 email",
-          "child": "e3",
-          "weight": 2
+          "child": "email3",
+          "required": true
         },
         {
-          "id": "e3",
+          "id": "email3",
           "component": "TextField",
           "value": {
-            "@path": "/p3/email"
+            "@path": "/invite/email3"
           },
           "placeholder": "name@company.com",
           "leading": "Mail",
@@ -216,69 +216,78 @@
                 "@call": "email",
                 "args": {
                   "value": {
-                    "@path": "/p3/email"
+                    "@path": "/invite/email3"
                   }
                 }
               },
-              "message": "Enter a valid email"
+              "message": "Enter a valid email address"
             }
           ]
         },
         {
-          "id": "f3r",
+          "id": "roleField3",
           "component": "FormField",
           "label": "Role",
-          "child": "s3",
-          "weight": 1
+          "child": "role3"
         },
         {
-          "id": "s3",
+          "id": "role3",
           "component": "Select",
           "value": {
-            "@path": "/p3/role"
+            "@path": "/invite/role3"
           },
           "options": [
             {
               "value": "admin",
-              "label": "Admin"
+              "label": "Admin",
+              "description": "Full access"
             },
             {
               "value": "member",
-              "label": "Member"
+              "label": "Member",
+              "description": "Can edit"
             },
             {
               "value": "viewer",
-              "label": "Viewer"
+              "label": "Viewer",
+              "description": "Read only"
             }
           ]
         },
         {
-          "id": "actions",
-          "component": "Row",
-          "gap": 2,
-          "justify": "end",
+          "id": "footerTray",
+          "component": "Tray",
           "children": [
-            "send"
+            "sendBtn"
           ]
         },
         {
-          "id": "send",
+          "id": "sendBtn",
           "component": "Button",
+          "label": "Send invitations",
           "variant": "primary",
-          "label": "Send invites",
           "leading": "Send",
           "action": {
             "event": {
-              "name": "send_invites",
+              "name": "sendInvites",
               "context": {
-                "person1": {
-                  "@path": "/p1"
+                "email1": {
+                  "@path": "/invite/email1"
                 },
-                "person2": {
-                  "@path": "/p2"
+                "role1": {
+                  "@path": "/invite/role1"
                 },
-                "person3": {
-                  "@path": "/p3"
+                "email2": {
+                  "@path": "/invite/email2"
+                },
+                "role2": {
+                  "@path": "/invite/role2"
+                },
+                "email3": {
+                  "@path": "/invite/email3"
+                },
+                "role3": {
+                  "@path": "/invite/role3"
                 }
               }
             }

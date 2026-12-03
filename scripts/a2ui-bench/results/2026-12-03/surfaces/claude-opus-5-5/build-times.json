@@ -2,166 +2,134 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "ci_trend",
+      "surfaceId": "ci",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "ci_trend",
+      "surfaceId": "ci",
       "path": "/",
       "value": {
-        "daily": [
+        "trend": [
           8.2,
+          8.4,
           8.1,
-          8.4,
-          8.3,
-          8,
-          8.5,
           8.6,
-          8.4,
           8.9,
+          8.7,
           9.1,
-          9,
-          9.3,
+          9.4,
           9.2,
           9.6,
           9.8,
-          9.5,
-          9.9,
           10.1,
+          9.9,
           10.4,
-          10.2,
-          10.3,
           10.6,
-          10.5,
-          10.8,
+          10.3,
           10.9,
-          10.7,
-          11,
           11.2,
-          10.9,
-          11.1
-        ],
-        "p95": [
-          14.1,
-          13.8,
-          14.5,
-          14.2,
-          14,
-          14.9,
-          15.1,
-          14.8,
-          15.6,
-          16,
-          15.7,
-          16.4,
-          16.2,
-          16.9,
-          17.3,
-          16.8,
-          17.5,
-          18,
-          18.6,
-          18.2,
-          18.4,
-          19.1,
-          18.8,
-          19.4,
-          19.7,
-          19.3,
-          19.9,
-          20.4,
-          19.8,
-          20.2
+          11,
+          11.4,
+          11.8,
+          11.5,
+          12,
+          12.3,
+          12.1,
+          12.6,
+          12.4,
+          12.9,
+          13.1,
+          12.8
         ],
         "queue": [
-          42,
-          40,
-          45,
-          44,
-          41,
-          47,
-          46,
-          43,
-          48,
-          50,
-          49,
-          52,
-          51,
-          53,
-          55,
-          52,
-          54,
-          56,
-          58,
-          55,
-          57,
-          59,
-          58,
-          60,
-          61,
-          59,
-          62,
-          63,
-          60,
-          62
+          1.1,
+          1.2,
+          1,
+          1.3,
+          1.4,
+          1.2,
+          1.5,
+          1.6,
+          1.4,
+          1.7,
+          1.8,
+          1.6,
+          1.9,
+          2,
+          1.8,
+          2.1,
+          2,
+          2.2,
+          2.3,
+          2.1,
+          2.4,
+          2.2,
+          2.5,
+          2.4,
+          2.6,
+          2.5,
+          2.7,
+          2.6,
+          2.8,
+          2.7
         ],
         "jobs": [
           {
             "id": "j1",
-            "job": "integration-tests",
-            "pipeline": "api / main",
-            "p50": "6m 48s",
-            "p95": "11m 20s",
-            "change": "+52%",
-            "runs": 412
+            "job": "e2e-tests (playwright)",
+            "pipeline": "main",
+            "p50": "6m 42s",
+            "p95": "9m 18s",
+            "change": "+48%",
+            "runs": "412"
           },
           {
             "id": "j2",
-            "job": "e2e-playwright",
-            "pipeline": "web / main",
-            "p50": "5m 55s",
-            "p95": "9m 41s",
-            "change": "+38%",
-            "runs": 389
+            "job": "docker-build web",
+            "pipeline": "main",
+            "p50": "4m 05s",
+            "p95": "6m 51s",
+            "change": "+62%",
+            "runs": "438"
           },
           {
             "id": "j3",
-            "job": "docker-build",
-            "pipeline": "api / main",
-            "p50": "4m 12s",
-            "p95": "7m 03s",
-            "change": "+61%",
-            "runs": 420
+            "job": "unit-tests api",
+            "pipeline": "pr",
+            "p50": "3m 27s",
+            "p95": "4m 40s",
+            "change": "+21%",
+            "runs": "1,206"
           },
           {
             "id": "j4",
-            "job": "typecheck",
-            "pipeline": "web / main",
-            "p50": "2m 36s",
-            "p95": "3m 18s",
-            "change": "+9%",
-            "runs": 398
+            "job": "typecheck monorepo",
+            "pipeline": "pr",
+            "p50": "2m 58s",
+            "p95": "3m 33s",
+            "change": "+35%",
+            "runs": "1,214"
           },
           {
             "id": "j5",
-            "job": "unit-tests",
-            "pipeline": "api / main",
-            "p50": "2m 21s",
-            "p95": "3m 02s",
+            "job": "lint",
+            "pipeline": "pr",
+            "p50": "1m 12s",
+            "p95": "1m 40s",
             "change": "+4%",
-            "runs": 431
+            "runs": "1,219"
           },
           {
             "id": "j6",
-            "job": "lint",
-            "pipeline": "web / main",
-            "p50": "1m 08s",
-            "p95": "1m 30s",
-            "change": "-2%",
-            "runs": 398
+            "job": "migrations-check",
+            "pipeline": "main",
+            "p50": "0m 58s",
+            "p95": "1m 22s",
+            "change": "-3%",
+            "runs": "401"
           }
         ]
       }
@@ -170,130 +138,107 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "ci_trend",
+      "surfaceId": "ci",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "summary",
+            "alert",
             "stats",
             "trendCard",
             "jobsCard"
-          ]
+          ],
+          "gap": 4
         },
         {
-          "id": "summary",
+          "id": "alert",
           "component": "InlineAlert",
           "tone": "warning",
-          "icon": "Warning",
-          "title": "Yes — builds are about 35% slower than 30 days ago",
-          "text": "Median pipeline time rose from 8m 12s to 11m 06s. Most of the increase comes from docker-build (layer cache misses since the base image change) and integration-tests (suite grew by 140 tests)."
+          "title": "Yes — build times are up 56% over 30 days",
+          "text": "Median pipeline duration rose from 8.2 min to 12.8 min. Most of the growth comes from docker-build web (cache misses since the base image change on day 12) and e2e-tests.",
+          "icon": "Warning"
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "statMedian",
-            "statP95",
-            "statQueue"
-          ]
+            "s1",
+            "s2",
+            "s3"
+          ],
+          "gap": 3
         },
         {
-          "id": "statMedian",
+          "id": "s1",
           "component": "Stat",
-          "weight": 1,
-          "label": "Median build time",
-          "value": "11m 06s",
-          "delta": 35.4,
+          "label": "Median pipeline time",
+          "value": "12.8",
+          "unit": "min",
+          "delta": 56.1,
           "tone": "danger",
           "icon": "Clock",
           "spark": {
-            "@path": "/daily"
-          }
+            "@path": "/trend"
+          },
+          "weight": 1
         },
         {
-          "id": "statP95",
+          "id": "s2",
           "component": "Stat",
-          "weight": 1,
-          "label": "p95 build time",
-          "value": "20m 12s",
-          "delta": 43.3,
-          "tone": "danger",
-          "icon": "Gauge",
-          "spark": {
-            "@path": "/p95"
-          }
-        },
-        {
-          "id": "statQueue",
-          "component": "Stat",
-          "weight": 1,
-          "label": "Median queue wait",
-          "value": "62",
-          "unit": "s",
-          "delta": 47.6,
+          "label": "Queue wait",
+          "value": "2.7",
+          "unit": "min",
+          "delta": 145.5,
           "tone": "warning",
-          "icon": "Hourglass",
           "spark": {
             "@path": "/queue"
-          }
+          },
+          "weight": 1
+        },
+        {
+          "id": "s3",
+          "component": "Stat",
+          "label": "Pipelines run",
+          "value": "1,642",
+          "delta": 8.3,
+          "tone": "neutral",
+          "weight": 1
         },
         {
           "id": "trendCard",
           "component": "Card",
-          "title": "Median build time, last 30 days",
-          "description": "Daily median across all pipelines on main (minutes)",
-          "child": "trendCol"
+          "title": "Daily median pipeline duration",
+          "description": "Last 30 days, main + PR pipelines (minutes)",
+          "child": "trendLine"
         },
         {
-          "id": "trendCol",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "trendSpark",
-            "trendCaption"
-          ]
-        },
-        {
-          "id": "trendSpark",
+          "id": "trendLine",
           "component": "Sparkline",
           "data": {
-            "@path": "/daily"
+            "@path": "/trend"
           },
-          "height": 96,
+          "height": 120,
           "tone": "danger",
-          "area": true
-        },
-        {
-          "id": "trendCaption",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Steady climb from ~8.2 min to ~11.1 min; the step up around day 9 coincides with the node:20 base image bump."
+          "area": true,
+          "animate": true
         },
         {
           "id": "jobsCard",
           "component": "Card",
           "title": "Slowest jobs",
-          "description": "Ranked by p50 duration, last 30 days; change vs. previous 30 days",
+          "description": "Sorted by p50 duration; change vs. previous 30 days",
           "child": "jobsGrid"
         },
         {
           "id": "jobsGrid",
           "component": "DataGrid",
-          "density": "compact",
-          "sort": {
-            "key": "p50",
-            "dir": "desc"
-          },
           "columns": [
             {
               "key": "job",
               "header": "Job",
-              "mono": true,
-              "sortable": true
+              "sortable": true,
+              "mono": true
             },
             {
               "key": "pipeline",
@@ -304,36 +249,34 @@
               "key": "p50",
               "header": "p50",
               "align": "right",
-              "mono": true,
               "sortable": true
             },
             {
               "key": "p95",
               "header": "p95",
               "align": "right",
-              "mono": true,
               "sortable": true
             },
             {
               "key": "change",
               "header": "Change",
               "align": "right",
-              "mono": true,
               "sortable": true
             },
             {
               "key": "runs",
               "header": "Runs",
-              "align": "right",
-              "sortable": true
+              "align": "right"
             }
           ],
           "rows": {
             "@path": "/jobs"
           },
+          "density": "compact",
+          "stickyHeader": true,
           "onRowActivate": {
             "event": {
-              "name": "open_job_history"
+              "name": "openJob"
             }
           }
         }

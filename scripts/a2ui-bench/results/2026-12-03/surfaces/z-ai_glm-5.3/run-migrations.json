@@ -1,0 +1,767 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "migrun",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "run": {
+          "database": "shop_api_staging",
+          "host": "staging-db-1.internal",
+          "runId": "mig_20250611_143208",
+          "status": "syncing",
+          "label": "1/5",
+          "cardDetail": "5 to apply · applying add_orders_table",
+          "agentState": "acting",
+          "agentDetail": "Applying 20240528_0912_add_orders_table",
+          "elapsedMs": 4200,
+          "progress": 8
+        },
+        "steps": [
+          {
+            "id": "m_orders",
+            "label": "20240528_0912_add_orders_table",
+            "description": "Create orders table with FK to customers",
+            "status": "active"
+          },
+          {
+            "id": "m_items",
+            "label": "20240601_1440_add_order_items_table",
+            "description": "Create order_items with quantity > 0 check",
+            "status": "pending"
+          },
+          {
+            "id": "m_backfill",
+            "label": "20240605_1615_backfill_order_totals",
+            "description": "Backfill totals for 128,412 rows",
+            "status": "pending"
+          },
+          {
+            "id": "m_index",
+            "label": "20260609_1000_add_orders_customer_idx",
+            "description": "CREATE INDEX CONCURRENTLY",
+            "status": "pending"
+          },
+          {
+            "id": "m_carts",
+            "label": "20260610_0900_drop_legacy_carts",
+            "description": "Drop legacy_carts (0 rows)",
+            "status": "pending"
+          }
+        ],
+        "events": [
+          {
+            "id": "e0",
+            "title": "Connected to staging-db-1.internal",
+            "time": "14:32:08",
+            "description": "PostgreSQL 15.6 · shop_api_staging · schema was at 20240501_1200_create_customers",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "e1",
+            "title": "Applying 20240528_0912_add_orders_table",
+            "time": "14:32:08",
+            "description": "Creating table, FK to customers and totals CHECK constraint",
+            "status": "active",
+            "icon": "Check"
+          }
+        ],
+        "call": {
+          "id": "call_dbmate_migrate",
+          "tool": "shell",
+          "title": "dbmate migrate --env staging",
+          "args": {
+            "command": "dbmate --env staging migrate",
+            "host": "staging-db-1.internal"
+          },
+          "result": "Fetching pending migrations... 5 found\nApplying 20240528_0912_add_orders_table...",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 4200
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header_row",
+            "agent_status",
+            "card_progress",
+            "card_log",
+            "tool_run"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header_row",
+          "component": "Row",
+          "children": [
+            "title_col",
+            "status_pill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 4
+        },
+        {
+          "id": "title_col",
+          "component": "Column",
+          "children": [
+            "title_text",
+            "subtitle_text"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title_text",
+          "component": "Text",
+          "text": "Staging database migrations",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle_text",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/run/database} · ${/run/host} · started 14:32:08 UTC"
+            }
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "status_pill",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/run/status"
+          },
+          "label": {
+            "@path": "/run/label"
+          },
+          "detail": "run mig_20250611_143208"
+        },
+        {
+          "id": "agent_status",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/run/agentState"
+          },
+          "name": "Atlas",
+          "detail": {
+            "@path": "/run/agentDetail"
+          },
+          "model": "apollo-deep",
+          "elapsedMs": {
+            "@path": "/run/elapsedMs"
+          }
+        },
+        {
+          "id": "card_progress",
+          "component": "Card",
+          "child": "progress_col",
+          "title": "Migration run",
+          "description": {
+            "@path": "/run/cardDetail"
+          },
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "progress_col",
+          "component": "Column",
+          "children": [
+            "progress_steps",
+            "overall_progress"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "progress_steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "overall_progress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/run/progress"
+          },
+          "max": 100,
+          "tone": "accent",
+          "size": "sm",
+          "label": "Overall progress",
+          "showValue": false
+        },
+        {
+          "id": "card_log",
+          "component": "Card",
+          "child": "timeline",
+          "title": "Run log",
+          "description": "Timestamps in UTC · mig_20250611_143208",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        },
+        {
+          "id": "tool_run",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/call"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrun",
+      "path": "/",
+      "value": {
+        "run": {
+          "database": "shop_api_staging",
+          "host": "staging-db-1.internal",
+          "runId": "mig_20250611_143208",
+          "status": "syncing",
+          "label": "2/5",
+          "cardDetail": "4 remaining · applying add_order_items_table",
+          "agentState": "acting",
+          "agentDetail": "Applying 20240601_1440_add_order_items_table",
+          "elapsedMs": 7600,
+          "progress": 24
+        },
+        "steps": [
+          {
+            "id": "m_orders",
+            "label": "20240528_0912_add_orders_table",
+            "description": "Applied in 3.2s",
+            "status": "done"
+          },
+          {
+            "id": "m_items",
+            "label": "20240601_1440_add_order_items_table",
+            "description": "Create order_items with quantity > 0 check",
+            "status": "active"
+          },
+          {
+            "id": "m_backfill",
+            "label": "20240605_1615_backfill_order_totals",
+            "description": "Backfill totals for 128,412 rows",
+            "status": "pending"
+          },
+          {
+            "id": "m_index",
+            "label": "20260609_1000_add_orders_customer_idx",
+            "description": "CREATE INDEX CONCURRENTLY",
+            "status": "pending"
+          },
+          {
+            "id": "m_carts",
+            "label": "20260610_0900_drop_legacy_carts",
+            "description": "Drop legacy_carts (0 rows)",
+            "status": "pending"
+          }
+        ],
+        "events": [
+          {
+            "id": "e0",
+            "title": "Connected to staging-db-1.internal",
+            "time": "14:32:08",
+            "description": "PostgreSQL 15.6 · shop_api_staging · schema was at 20240501_1200_create_customers",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "e1",
+            "title": "Applied 20240528_0912_add_orders_table",
+            "time": "14:32:11",
+            "description": "Created orders with FK to customers and totals CHECK — 3.2s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e2",
+            "title": "Applying 20240601_1440_add_order_items_table",
+            "time": "14:32:11",
+            "description": "Creating order_items with quantity > 0 constraint",
+            "status": "active",
+            "icon": "Check"
+          }
+        ],
+        "call": {
+          "id": "call_dbmate_migrate",
+          "tool": "shell",
+          "title": "dbmate migrate --env staging",
+          "args": {
+            "command": "dbmate --env staging migrate",
+            "host": "staging-db-1.internal"
+          },
+          "result": "Fetching pending migrations... 5 found\nApplying 20240528_0912_add_orders_table... OK (3.2s)\nApplying 20240601_1440_add_order_items_table...",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 7600
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrun",
+      "path": "/",
+      "value": {
+        "run": {
+          "database": "shop_api_staging",
+          "host": "staging-db-1.internal",
+          "runId": "mig_20250611_143208",
+          "status": "syncing",
+          "label": "2/5",
+          "cardDetail": "3 remaining · backfilling order_totals",
+          "agentState": "acting",
+          "agentDetail": "Backfilling order_totals — 128,412 rows in batches of 5,000",
+          "elapsedMs": 21000,
+          "progress": 44
+        },
+        "steps": [
+          {
+            "id": "m_orders",
+            "label": "20240528_0912_add_orders_table",
+            "description": "Applied in 3.2s",
+            "status": "done"
+          },
+          {
+            "id": "m_items",
+            "label": "20240601_1440_add_order_items_table",
+            "description": "Applied in 1.8s",
+            "status": "done"
+          },
+          {
+            "id": "m_backfill",
+            "label": "20240605_1615_backfill_order_totals",
+            "description": "Backfilled 64,000 of 128,412 rows",
+            "status": "active"
+          },
+          {
+            "id": "m_index",
+            "label": "20260609_1000_add_orders_customer_idx",
+            "description": "CREATE INDEX CONCURRENTLY",
+            "status": "pending"
+          },
+          {
+            "id": "m_carts",
+            "label": "20260610_0900_drop_legacy_carts",
+            "description": "Drop legacy_carts (0 rows)",
+            "status": "pending"
+          }
+        ],
+        "events": [
+          {
+            "id": "e0",
+            "title": "Connected to staging-db-1.internal",
+            "time": "14:32:08",
+            "description": "PostgreSQL 15.6 · shop_api_staging · schema was at 20240501_1200_create_customers",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "e1",
+            "title": "Applied 20240528_0912_add_orders_table",
+            "time": "14:32:11",
+            "description": "Created orders with FK to customers and totals CHECK — 3.2s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e2",
+            "title": "Applied 20240601_1440_add_order_items_table",
+            "time": "14:32:13",
+            "description": "Created order_items with quantity > 0 constraint — 1.8s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e3",
+            "title": "Backfilling order_totals",
+            "time": "14:32:14",
+            "description": "Batch 13 of 26 · 64,000 of 128,412 rows updated",
+            "status": "active",
+            "icon": "Check"
+          }
+        ],
+        "call": {
+          "id": "call_dbmate_migrate",
+          "tool": "shell",
+          "title": "dbmate migrate --env staging",
+          "args": {
+            "command": "dbmate --env staging migrate",
+            "host": "staging-db-1.internal"
+          },
+          "result": "Fetching pending migrations... 5 found\nApplying 20240528_0912_add_orders_table... OK (3.2s)\nApplying 20240601_1440_add_order_items_table... OK (1.8s)\nApplying 20240605_1615_backfill_order_totals... 64000/128412 rows",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 21000
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrun",
+      "path": "/",
+      "value": {
+        "run": {
+          "database": "shop_api_staging",
+          "host": "staging-db-1.internal",
+          "runId": "mig_20250611_143208",
+          "status": "syncing",
+          "label": "3/5",
+          "cardDetail": "2 remaining · building index CONCURRENTLY",
+          "agentState": "acting",
+          "agentDetail": "Building orders_customer_created_idx CONCURRENTLY",
+          "elapsedMs": 47800,
+          "progress": 64
+        },
+        "steps": [
+          {
+            "id": "m_orders",
+            "label": "20240528_0912_add_orders_table",
+            "description": "Applied in 3.2s",
+            "status": "done"
+          },
+          {
+            "id": "m_items",
+            "label": "20240601_1440_add_order_items_table",
+            "description": "Applied in 1.8s",
+            "status": "done"
+          },
+          {
+            "id": "m_backfill",
+            "label": "20240605_1615_backfill_order_totals",
+            "description": "128,412 rows updated in 41.7s",
+            "status": "done"
+          },
+          {
+            "id": "m_index",
+            "label": "20260609_1000_add_orders_customer_idx",
+            "description": "CREATE INDEX CONCURRENTLY orders_customer_created_idx",
+            "status": "active"
+          },
+          {
+            "id": "m_carts",
+            "label": "20260610_0900_drop_legacy_carts",
+            "description": "Drop legacy_carts (0 rows)",
+            "status": "pending"
+          }
+        ],
+        "events": [
+          {
+            "id": "e0",
+            "title": "Connected to staging-db-1.internal",
+            "time": "14:32:08",
+            "description": "PostgreSQL 15.6 · shop_api_staging · schema was at 20240501_1200_create_customers",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "e1",
+            "title": "Applied 20240528_0912_add_orders_table",
+            "time": "14:32:11",
+            "description": "Created orders with FK to customers and totals CHECK — 3.2s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e2",
+            "title": "Applied 20240601_1440_add_order_items_table",
+            "time": "14:32:13",
+            "description": "Created order_items with quantity > 0 constraint — 1.8s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e3",
+            "title": "Applied 20240605_1615_backfill_order_totals",
+            "time": "14:32:55",
+            "description": "Backfilled order_totals for 128,412 rows in batches of 5,000 — 41.7s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e4",
+            "title": "Applying 20260609_1000_add_orders_customer_idx",
+            "time": "14:32:55",
+            "description": "CREATE INDEX CONCURRENTLY — no writes blocked",
+            "status": "active",
+            "icon": "Check"
+          }
+        ],
+        "call": {
+          "id": "call_dbmate_migrate",
+          "tool": "shell",
+          "title": "dbmate migrate --env staging",
+          "args": {
+            "command": "dbmate --env staging migrate",
+            "host": "staging-db-1.internal"
+          },
+          "result": "Fetching pending migrations... 5 found\nApplying 20240528_0912_add_orders_table... OK (3.2s)\nApplying 20240601_1440_add_order_items_table... OK (1.8s)\nApplying 20240605_1615_backfill_order_totals... OK (41.7s)\nApplying 20260609_1000_add_orders_customer_idx...",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 47800
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrun",
+      "path": "/",
+      "value": {
+        "run": {
+          "database": "shop_api_staging",
+          "host": "staging-db-1.internal",
+          "runId": "mig_20250611_143208",
+          "status": "syncing",
+          "label": "4/5",
+          "cardDetail": "1 remaining · drop_legacy_carts",
+          "agentState": "acting",
+          "agentDetail": "Applying 20260610_0900_drop_legacy_carts",
+          "elapsedMs": 55600,
+          "progress": 84
+        },
+        "steps": [
+          {
+            "id": "m_orders",
+            "label": "20240528_0912_add_orders_table",
+            "description": "Applied in 3.2s",
+            "status": "done"
+          },
+          {
+            "id": "m_items",
+            "label": "20240601_1440_add_order_items_table",
+            "description": "Applied in 1.8s",
+            "status": "done"
+          },
+          {
+            "id": "m_backfill",
+            "label": "20240605_1615_backfill_order_totals",
+            "description": "128,412 rows updated in 41.7s",
+            "status": "done"
+          },
+          {
+            "id": "m_index",
+            "label": "20260609_1000_add_orders_customer_idx",
+            "description": "Applied in 8.9s",
+            "status": "done"
+          },
+          {
+            "id": "m_carts",
+            "label": "20260610_0900_drop_legacy_carts",
+            "description": "Dropping legacy_carts (0 rows)",
+            "status": "active"
+          }
+        ],
+        "events": [
+          {
+            "id": "e0",
+            "title": "Connected to staging-db-1.internal",
+            "time": "14:32:08",
+            "description": "PostgreSQL 15.6 · shop_api_staging · schema was at 20240501_1200_create_customers",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "e1",
+            "title": "Applied 20240528_0912_add_orders_table",
+            "time": "14:32:11",
+            "description": "Created orders with FK to customers and totals CHECK — 3.2s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e2",
+            "title": "Applied 20240601_1440_add_order_items_table",
+            "time": "14:32:13",
+            "description": "Created order_items with quantity > 0 constraint — 1.8s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e3",
+            "title": "Applied 20240605_1615_backfill_order_totals",
+            "time": "14:32:55",
+            "description": "Backfilled order_totals for 128,412 rows in batches of 5,000 — 41.7s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e4",
+            "title": "Applied 20260609_1000_add_orders_customer_idx",
+            "time": "14:33:04",
+            "description": "orders_customer_created_idx built CONCURRENTLY — 8.9s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e5",
+            "title": "Applying 20260610_0900_drop_legacy_carts",
+            "time": "14:33:04",
+            "description": "Dropping legacy_carts — table held 0 rows",
+            "status": "active",
+            "icon": "Check"
+          }
+        ],
+        "call": {
+          "id": "call_dbmate_migrate",
+          "tool": "shell",
+          "title": "dbmate migrate --env staging",
+          "args": {
+            "command": "dbmate --env staging migrate",
+            "host": "staging-db-1.internal"
+          },
+          "result": "Fetching pending migrations... 5 found\nApplying 20240528_0912_add_orders_table... OK (3.2s)\nApplying 20240601_1440_add_order_items_table... OK (1.8s)\nApplying 20240605_1615_backfill_order_totals... OK (41.7s)\nApplying 20260609_1000_add_orders_customer_idx... OK (8.9s)\nApplying 20260610_0900_drop_legacy_carts...",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 55600
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrun",
+      "path": "/",
+      "value": {
+        "run": {
+          "database": "shop_api_staging",
+          "host": "staging-db-1.internal",
+          "runId": "mig_20250611_143208",
+          "status": "ok",
+          "label": "5/5",
+          "cardDetail": "All 5 migrations applied · schema at 20260610_0900_drop_legacy_carts",
+          "agentState": "done",
+          "agentDetail": "All 5 migrations applied in 58.4s — staging schema is up to date",
+          "elapsedMs": 58400,
+          "progress": 100
+        },
+        "steps": [
+          {
+            "id": "m_orders",
+            "label": "20240528_0912_add_orders_table",
+            "description": "Applied in 3.2s",
+            "status": "done"
+          },
+          {
+            "id": "m_items",
+            "label": "20240601_1440_add_order_items_table",
+            "description": "Applied in 1.8s",
+            "status": "done"
+          },
+          {
+            "id": "m_backfill",
+            "label": "20240605_1615_backfill_order_totals",
+            "description": "128,412 rows updated in 41.7s",
+            "status": "done"
+          },
+          {
+            "id": "m_index",
+            "label": "20260609_1000_add_orders_customer_idx",
+            "description": "Applied in 8.9s",
+            "status": "done"
+          },
+          {
+            "id": "m_carts",
+            "label": "20260610_0900_drop_legacy_carts",
+            "description": "Applied in 1.9s",
+            "status": "done"
+          }
+        ],
+        "events": [
+          {
+            "id": "e0",
+            "title": "Connected to staging-db-1.internal",
+            "time": "14:32:08",
+            "description": "PostgreSQL 15.6 · shop_api_staging · schema was at 20240501_1200_create_customers",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "e1",
+            "title": "Applied 20240528_0912_add_orders_table",
+            "time": "14:32:11",
+            "description": "Created orders with FK to customers and totals CHECK — 3.2s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e2",
+            "title": "Applied 20240601_1440_add_order_items_table",
+            "time": "14:32:13",
+            "description": "Created order_items with quantity > 0 constraint — 1.8s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e3",
+            "title": "Applied 20240605_1615_backfill_order_totals",
+            "time": "14:32:55",
+            "description": "Backfilled order_totals for 128,412 rows in batches of 5,000 — 41.7s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e4",
+            "title": "Applied 20260609_1000_add_orders_customer_idx",
+            "time": "14:33:04",
+            "description": "orders_customer_created_idx built CONCURRENTLY — 8.9s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e5",
+            "title": "Applied 20260610_0900_drop_legacy_carts",
+            "time": "14:33:06",
+            "description": "Dropped legacy_carts — table held 0 rows — 1.9s",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "e6",
+            "title": "Migration run complete",
+            "time": "14:33:06",
+            "description": "5 of 5 applied in 58.4s · schema_migrations written · staging is up to date",
+            "status": "done",
+            "icon": "Check"
+          }
+        ],
+        "call": {
+          "id": "call_dbmate_migrate",
+          "tool": "shell",
+          "title": "dbmate migrate --env staging",
+          "args": {
+            "command": "dbmate --env staging migrate",
+            "host": "staging-db-1.internal"
+          },
+          "result": "Fetching pending migrations... 5 found\nApplying 20240528_0912_add_orders_table... OK (3.2s)\nApplying 20240601_1440_add_order_items_table... OK (1.8s)\nApplying 20240605_1615_backfill_order_totals... OK (41.7s)\nApplying 20260609_1000_add_orders_customer_idx... OK (8.9s)\nApplying 20260610_0900_drop_legacy_carts... OK (1.9s)\nWriting schema_migrations... Done.",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 58400
+        }
+      }
+    }
+  }
+]

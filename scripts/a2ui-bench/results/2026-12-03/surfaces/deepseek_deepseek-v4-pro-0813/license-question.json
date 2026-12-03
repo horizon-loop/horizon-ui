@@ -1,0 +1,102 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "licenseAlert",
+            "dependencyDecision"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "licenseAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL dependency detected",
+          "text": "AGPL requires source disclosure for network use. Choose how to proceed.",
+          "icon": "Warning"
+        },
+        {
+          "id": "dependencyDecision",
+          "component": "DecisionCard",
+          "title": "How should we handle the new AGPL dependency?",
+          "value": {
+            "@path": "/decision"
+          },
+          "options": [
+            {
+              "id": "keep",
+              "title": "Keep AGPL dependency",
+              "description": "Use the new dependency under AGPL-3.0. Your project may need to comply with copyleft obligations.",
+              "pros": [
+                "No additional work",
+                "Latest features"
+              ],
+              "cons": [
+                "AGPL copyleft applies to network use",
+                "Legal review required"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "title": "Replace with permissive alternative",
+              "description": "Swap in an MIT or Apache 2.0 dependency with similar functionality.",
+              "pros": [
+                "Clean licensing",
+                "No copyleft risk"
+              ],
+              "cons": [
+                "May require code changes",
+                "Possible feature gaps"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            },
+            {
+              "id": "vendor",
+              "title": "Vendor older MIT version",
+              "description": "Pin and vendor the previous MIT-licensed release.",
+              "pros": [
+                "Keeps MIT terms",
+                "Known code"
+              ],
+              "cons": [
+                "Misses security fixes",
+                "Maintenance burden"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "dependencyDecision",
+              "context": {
+                "decision": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

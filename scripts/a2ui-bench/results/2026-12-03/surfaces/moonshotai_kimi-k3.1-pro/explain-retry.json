@@ -1,0 +1,133 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "conceptCard",
+            "scheduleCard",
+            "usageCard",
+            "codeCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "conceptCard",
+          "component": "Card",
+          "title": "Exponential backoff with jitter",
+          "description": "A retry strategy that waits longer after each failure and randomizes the wait to spread out retries.",
+          "child": "conceptText",
+          "padding": "lg"
+        },
+        {
+          "id": "conceptText",
+          "component": "Markdown",
+          "source": "**Exponential backoff** increases the delay between retries, typically doubling it: 200 ms → 400 ms → 800 ms → 1.6 s, up to a maximum cap. This gives an overloaded or unavailable service time to recover.\n\n**Jitter** adds randomness to those delays. Without it, clients that failed together often retry together, creating a **thundering herd** that can overload the service again.\n\nA common approach is **full jitter**:\n\n`ceiling = min(cap, base × 2^attempt)`\n\n`delay = random(0, ceiling)`\n\nHere, `attempt` is 0 for the wait after the first failure. The actual delay is randomly selected rather than always using the full ceiling."
+        },
+        {
+          "id": "scheduleCard",
+          "component": "Card",
+          "title": "Example: base = 200 ms, cap = 1.6 s",
+          "description": "With full jitter, each retry wait is randomly chosen from its range.",
+          "child": "scheduleGrid",
+          "padding": "md"
+        },
+        {
+          "id": "scheduleGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "retry",
+              "header": "Retry wait",
+              "sortable": false
+            },
+            {
+              "key": "ceiling",
+              "header": "Exponential ceiling",
+              "sortable": false
+            },
+            {
+              "key": "delay",
+              "header": "Actual delay with full jitter",
+              "sortable": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "retry": "1",
+              "ceiling": "200 ms",
+              "delay": "0–200 ms"
+            },
+            {
+              "id": "r2",
+              "retry": "2",
+              "ceiling": "400 ms",
+              "delay": "0–400 ms"
+            },
+            {
+              "id": "r3",
+              "retry": "3",
+              "ceiling": "800 ms",
+              "delay": "0–800 ms"
+            },
+            {
+              "id": "r4",
+              "retry": "4",
+              "ceiling": "1,600 ms",
+              "delay": "0–1,600 ms"
+            },
+            {
+              "id": "r5",
+              "retry": "5",
+              "ceiling": "1,600 ms (capped)",
+              "delay": "0–1,600 ms"
+            }
+          ],
+          "density": "compact",
+          "stickyHeader": false
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "title": "When should you use it?",
+          "child": "usageText",
+          "padding": "lg"
+        },
+        {
+          "id": "usageText",
+          "component": "Markdown",
+          "source": "**Use it for potentially transient failures**, especially when many clients may retry at once:\n\n- Network timeouts, temporary connection failures, and briefly unavailable dependencies\n- HTTP 429 rate limiting and retryable server responses such as 502, 503, or 504\n- Temporary database, queue, lock, or resource contention\n- Operations that are idempotent, or protected by idempotency keys or deduplication\n\n**Do not retry blindly:**\n\n- Validation errors, malformed requests, and most other deterministic 4xx responses will keep failing until something changes.\n- Authentication or permission failures usually require credentials or access changes.\n- Non-idempotent operations, such as creating a payment, need idempotency protection before retrying.\n- Honor the server's `Retry-After` header when present.\n\n**Production checklist:** cap both attempts and total elapsed time, set per-attempt timeouts, support cancellation, log retry reasons, and avoid stacking independent retry loops at several layers. Backoff improves retry behavior; it does not make every error safe to retry."
+        },
+        {
+          "id": "codeCard",
+          "component": "Card",
+          "title": "TypeScript example: full jitter",
+          "description": "The caller classifies transient errors; all other errors are thrown immediately.",
+          "child": "retryCode",
+          "padding": "md"
+        },
+        {
+          "id": "retryCode",
+          "component": "CodeBlock",
+          "language": "typescript",
+          "filename": "retry.ts",
+          "wrap": true,
+          "code": "function sleep(ms: number) {\n  return new Promise<void>((resolve) => setTimeout(resolve, ms));\n}\n\nasync function withRetries<T>(\n  operation: () => Promise<T>,\n  isTransient: (error: unknown) => boolean,\n  maxAttempts = 5,\n): Promise<T> {\n  const baseMs = 200;\n  const capMs = 1_600;\n\n  for (let attempt = 0; ; attempt += 1) {\n    try {\n      return await operation();\n    } catch (error) {\n      const isLastAttempt = attempt + 1 >= maxAttempts;\n      if (isLastAttempt || !isTransient(error)) throw error;\n\n      const ceiling = Math.min(capMs, baseMs * 2 ** attempt);\n      await sleep(Math.random() * ceiling); // full jitter\n    }\n  }\n}"
+        }
+      ]
+    }
+  }
+]

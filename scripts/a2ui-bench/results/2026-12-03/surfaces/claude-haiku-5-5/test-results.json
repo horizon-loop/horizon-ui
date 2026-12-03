@@ -2,136 +2,136 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "auth_tests",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "authTests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "authTests",
+      "path": "/",
+      "value": {
+        "failures": [
+          {
+            "id": "f1",
+            "test": "refreshes expired access token",
+            "file": "auth/session.test.ts",
+            "error": "Expected 200, received 401: refresh token reused after rotation"
+          },
+          {
+            "id": "f2",
+            "test": "rejects token with wrong audience",
+            "file": "auth/jwt.test.ts",
+            "error": "AssertionError: expected validateToken to throw, but it resolved"
+          },
+          {
+            "id": "f3",
+            "test": "locks account after 5 failed logins",
+            "file": "auth/login.test.ts",
+            "error": "Timeout: lockout timer not cleared between tests (2000ms)"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "authTests",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "summaryRow",
-            "toolRun",
-            "failuresTitle",
-            "failuresAccordion",
-            "rerunBtn"
-          ]
+            "summary",
+            "failCard",
+            "analysis",
+            "rerun"
+          ],
+          "gap": 4
         },
         {
-          "id": "summaryRow",
+          "id": "summary",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "totalStat",
             "passedStat",
             "failedStat",
-            "durationStat"
-          ]
-        },
-        {
-          "id": "totalStat",
-          "component": "Stat",
-          "label": "Tests",
-          "value": "42",
-          "icon": "Check"
+            "skippedStat"
+          ],
+          "gap": 3
         },
         {
           "id": "passedStat",
           "component": "Stat",
           "label": "Passed",
-          "value": "39",
-          "tone": "success"
+          "value": "41",
+          "tone": "success",
+          "icon": "Check"
         },
         {
           "id": "failedStat",
           "component": "Stat",
           "label": "Failed",
           "value": "3",
-          "tone": "danger"
+          "tone": "danger",
+          "icon": "Warning"
         },
         {
-          "id": "durationStat",
+          "id": "skippedStat",
           "component": "Stat",
-          "label": "Duration",
-          "value": "4.82",
-          "unit": "s"
+          "label": "Skipped",
+          "value": "2",
+          "tone": "neutral"
         },
         {
-          "id": "toolRun",
-          "component": "ToolRun",
-          "call": {
-            "id": "run_auth_tests",
-            "tool": "vitest",
-            "title": "Unit tests: packages/auth",
-            "status": "error",
-            "durationMs": 4820,
-            "args": {
-              "path": "packages/auth"
+          "id": "failCard",
+          "component": "Card",
+          "title": "Failed tests",
+          "description": "auth package, 46 tests in 3.8s",
+          "child": "failTable"
+        },
+        {
+          "id": "failTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "test",
+              "header": "Test",
+              "width": 260
             },
-            "result": "42 tests, 39 passed, 3 failed",
-            "resultKind": "text"
+            {
+              "key": "file",
+              "header": "File",
+              "width": 180,
+              "mono": true
+            },
+            {
+              "key": "error",
+              "header": "Why it failed",
+              "width": 420
+            }
+          ],
+          "rows": {
+            "@path": "/failures"
           }
         },
         {
-          "id": "failuresTitle",
-          "component": "Divider",
-          "label": "3 failed"
-        },
-        {
-          "id": "failuresAccordion",
-          "component": "Accordion",
-          "type": "multiple",
-          "variant": "card",
-          "value": [
-            "f1"
-          ],
-          "items": [
-            {
-              "value": "f1",
-              "title": "session refresh rotates the refresh token",
-              "meta": "session.test.ts:88",
-              "content": "f1Body"
-            },
-            {
-              "value": "f2",
-              "title": "rejects a password reset link after 15 minutes",
-              "meta": "reset.test.ts:41",
-              "content": "f2Body"
-            },
-            {
-              "value": "f3",
-              "title": "maps the GitHub OAuth provider scopes",
-              "meta": "oauth.test.ts:112",
-              "content": "f3Body"
-            }
-          ]
-        },
-        {
-          "id": "f1Body",
+          "id": "analysis",
           "component": "Markdown",
-          "source": "**AssertionError:** expected `'rt_v1'` to equal `'rt_v2'`\n\nThe test fakes the clock to 2024-03-01, but `TokenStore` reads `Date.now()` from the real clock. The rotation check sees the old token as still valid and skips issuing a new refresh token.\n\n**Fix:** inject the clock into `TokenStore`, or fake `Date` in the test setup."
+          "source": "**Likely causes:** the refresh token is reused after rotation, the audience check is missing in `validateToken`, and the lockout timer leaks between tests. Fix the rotation and audience check first, then add an `afterEach` reset for the lockout timer."
         },
         {
-          "id": "f2Body",
-          "component": "Markdown",
-          "source": "**AssertionError:** expected status `401`, received `200`\n\nThe reset link TTL was raised from 15 to 30 minutes in `auth.config.ts`, but the test still assumes 15. The link at minute 16 is still valid, so the request succeeds.\n\n**Fix:** update the test to read the TTL from config instead of hardcoding it."
-        },
-        {
-          "id": "f3Body",
-          "component": "Markdown",
-          "source": "**TypeError:** Cannot read properties of undefined (reading 'scopes')\n\n`providers.get('github')` returns `undefined`. The provider key was renamed to `gh` in the last config change, so the lookup misses and the test dereferences a missing object.\n\n**Fix:** rename the key back to `github`, or update the lookup and the test to use `gh`."
-        },
-        {
-          "id": "rerunBtn",
+          "id": "rerun",
           "component": "Button",
-          "label": "Re-run failed tests",
+          "label": "Re-run auth tests",
           "variant": "primary",
-          "leading": "refresh",
+          "leading": "Terminal",
           "action": {
             "event": {
-              "name": "rerun_failed_auth_tests",
+              "name": "rerun_auth_tests",
               "context": {
-                "package": "packages/auth"
+                "package": "auth"
               }
             }
           }

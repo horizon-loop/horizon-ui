@@ -1,0 +1,744 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "funnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "funnel",
+      "path": "/",
+      "value": {
+        "period": {
+          "label": "Last week · Mon–Sun"
+        },
+        "trends": {
+          "conversion": [
+            27.4,
+            27.8,
+            28,
+            27.9,
+            28.3,
+            28.6,
+            28.7
+          ],
+          "activated": [
+            910,
+            940,
+            985,
+            960,
+            1020,
+            1045,
+            1105
+          ]
+        },
+        "dropoffs": [
+          {
+            "id": "d1",
+            "transition": "Signup page → Started signup",
+            "lost": "9,872",
+            "rate": "40.0%",
+            "share": "55.7%"
+          },
+          {
+            "id": "d2",
+            "transition": "Started signup → Verified email",
+            "lost": "4,443",
+            "rate": "30.0%",
+            "share": "25.1%"
+          },
+          {
+            "id": "d3",
+            "transition": "Verified email → Created workspace",
+            "lost": "2,073",
+            "rate": "20.0%",
+            "share": "11.7%"
+          },
+          {
+            "id": "d4",
+            "transition": "Created workspace → Activated",
+            "lost": "1,327",
+            "rate": "16.0%",
+            "share": "7.5%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "funnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "funnelCard",
+            "detailsRow",
+            "footerNote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerCopy",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headerCopy",
+          "component": "Column",
+          "children": [
+            "heading",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "heading",
+          "component": "Markdown",
+          "source": "# Signup funnel"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Visitor → started → verified → workspace → activated",
+          "variant": "caption"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "periodBadge",
+            "exportButton"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": {
+            "@path": "/period/label"
+          },
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "md"
+        },
+        {
+          "id": "exportButton",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "download",
+          "action": {
+            "event": {
+              "name": "export_funnel",
+              "context": {
+                "period": "last_week",
+                "format": "csv"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "conversionCard",
+            "activatedCard",
+            "lossCard",
+            "largestCard"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "conversionCard",
+          "component": "Card",
+          "child": "conversionWrap",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "conversionWrap",
+          "component": "Column",
+          "children": [
+            "conversionStat",
+            "conversionNote"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "conversionStat",
+          "component": "Stat",
+          "label": "Overall conversion",
+          "value": "28.2%",
+          "tone": "success",
+          "spark": {
+            "@path": "/trends/conversion"
+          }
+        },
+        {
+          "id": "conversionNote",
+          "component": "Text",
+          "text": "Up 1.8 pts from 26.4% last comparison period",
+          "variant": "caption"
+        },
+        {
+          "id": "activatedCard",
+          "component": "Card",
+          "child": "activatedWrap",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "activatedWrap",
+          "component": "Column",
+          "children": [
+            "activatedStat",
+            "activatedNote"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "activatedStat",
+          "component": "Stat",
+          "label": "Activated accounts",
+          "value": "6,965",
+          "tone": "success",
+          "spark": {
+            "@path": "/trends/activated"
+          }
+        },
+        {
+          "id": "activatedNote",
+          "component": "Text",
+          "text": "Up 9.4% from 6,365 in the previous week",
+          "variant": "caption"
+        },
+        {
+          "id": "lossCard",
+          "component": "Card",
+          "child": "lossStat",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "lossStat",
+          "component": "Stat",
+          "label": "Visitors not activated",
+          "value": "17,715",
+          "tone": "neutral"
+        },
+        {
+          "id": "largestCard",
+          "component": "Card",
+          "child": "largestStat",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "largestStat",
+          "component": "Stat",
+          "label": "Largest step drop-off",
+          "value": "40.0%",
+          "tone": "danger"
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Conversion by step",
+          "description": "Bars show share of initial visitors; drop-off rates use the previous step as the denominator.",
+          "child": "funnelColumn",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "funnelColumn",
+          "component": "Column",
+          "children": [
+            "stage1",
+            "drop1Row",
+            "stage2",
+            "drop2Row",
+            "stage3",
+            "drop3Row",
+            "stage4",
+            "drop4Row",
+            "stage5"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "stage1",
+          "component": "Column",
+          "children": [
+            "stage1Header",
+            "stage1Bar"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stage1Header",
+          "component": "Row",
+          "children": [
+            "stage1Label",
+            "stage1Value"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "stage1Label",
+          "component": "Text",
+          "text": "1 · Viewed signup page",
+          "variant": "body"
+        },
+        {
+          "id": "stage1Value",
+          "component": "Text",
+          "text": "24,680 · 100% of visitors",
+          "variant": "caption"
+        },
+        {
+          "id": "stage1Bar",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": false
+        },
+        {
+          "id": "drop1Row",
+          "component": "Row",
+          "children": [
+            "drop1Badge",
+            "drop1Text"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "drop1Badge",
+          "component": "Badge",
+          "label": "40.0% drop-off",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "drop1Text",
+          "component": "Text",
+          "text": "9,872 users left · 60.0% continued",
+          "variant": "caption"
+        },
+        {
+          "id": "stage2",
+          "component": "Column",
+          "children": [
+            "stage2Header",
+            "stage2Bar"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stage2Header",
+          "component": "Row",
+          "children": [
+            "stage2Label",
+            "stage2Value"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "stage2Label",
+          "component": "Text",
+          "text": "2 · Started signup",
+          "variant": "body"
+        },
+        {
+          "id": "stage2Value",
+          "component": "Text",
+          "text": "14,808 · 60.0% of visitors",
+          "variant": "caption"
+        },
+        {
+          "id": "stage2Bar",
+          "component": "ProgressBar",
+          "value": 60,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": false
+        },
+        {
+          "id": "drop2Row",
+          "component": "Row",
+          "children": [
+            "drop2Badge",
+            "drop2Text"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "drop2Badge",
+          "component": "Badge",
+          "label": "30.0% drop-off",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "drop2Text",
+          "component": "Text",
+          "text": "4,443 users left · 70.0% continued",
+          "variant": "caption"
+        },
+        {
+          "id": "stage3",
+          "component": "Column",
+          "children": [
+            "stage3Header",
+            "stage3Bar"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stage3Header",
+          "component": "Row",
+          "children": [
+            "stage3Label",
+            "stage3Value"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "stage3Label",
+          "component": "Text",
+          "text": "3 · Verified email",
+          "variant": "body"
+        },
+        {
+          "id": "stage3Value",
+          "component": "Text",
+          "text": "10,365 · 42.0% of visitors",
+          "variant": "caption"
+        },
+        {
+          "id": "stage3Bar",
+          "component": "ProgressBar",
+          "value": 42,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": false
+        },
+        {
+          "id": "drop3Row",
+          "component": "Row",
+          "children": [
+            "drop3Badge",
+            "drop3Text"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "drop3Badge",
+          "component": "Badge",
+          "label": "20.0% drop-off",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "drop3Text",
+          "component": "Text",
+          "text": "2,073 users left · 80.0% continued",
+          "variant": "caption"
+        },
+        {
+          "id": "stage4",
+          "component": "Column",
+          "children": [
+            "stage4Header",
+            "stage4Bar"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stage4Header",
+          "component": "Row",
+          "children": [
+            "stage4Label",
+            "stage4Value"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "stage4Label",
+          "component": "Text",
+          "text": "4 · Created workspace",
+          "variant": "body"
+        },
+        {
+          "id": "stage4Value",
+          "component": "Text",
+          "text": "8,292 · 33.6% of visitors",
+          "variant": "caption"
+        },
+        {
+          "id": "stage4Bar",
+          "component": "ProgressBar",
+          "value": 33.6,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": false
+        },
+        {
+          "id": "drop4Row",
+          "component": "Row",
+          "children": [
+            "drop4Badge",
+            "drop4Text"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "drop4Badge",
+          "component": "Badge",
+          "label": "16.0% drop-off",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "drop4Text",
+          "component": "Text",
+          "text": "1,327 users left · 84.0% continued",
+          "variant": "caption"
+        },
+        {
+          "id": "stage5",
+          "component": "Column",
+          "children": [
+            "stage5Header",
+            "stage5Bar"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stage5Header",
+          "component": "Row",
+          "children": [
+            "stage5Label",
+            "stage5Value"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "stage5Label",
+          "component": "Text",
+          "text": "5 · Activated account",
+          "variant": "body"
+        },
+        {
+          "id": "stage5Value",
+          "component": "Text",
+          "text": "6,965 · 28.2% of visitors",
+          "variant": "caption"
+        },
+        {
+          "id": "stage5Bar",
+          "component": "ProgressBar",
+          "value": 28.2,
+          "max": 100,
+          "tone": "success",
+          "size": "md",
+          "showValue": false
+        },
+        {
+          "id": "detailsRow",
+          "component": "Row",
+          "children": [
+            "dropCard",
+            "insightsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "dropCard",
+          "component": "Card",
+          "title": "Drop-off breakdown",
+          "description": "Losses between adjacent steps · 17,715 total.",
+          "child": "dropGrid",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 3
+        },
+        {
+          "id": "dropGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "transition",
+              "header": "Drop-off point",
+              "width": 245,
+              "minWidth": 190,
+              "sortable": false
+            },
+            {
+              "key": "lost",
+              "header": "Users lost",
+              "width": 105,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "rate",
+              "header": "Step drop-off",
+              "width": 125,
+              "minWidth": 105,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "share",
+              "header": "% of all losses",
+              "width": 130,
+              "minWidth": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/dropoffs"
+          },
+          "selectable": false,
+          "stickyHeader": false,
+          "density": "compact"
+        },
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "title": "Where to focus",
+          "description": "Prioritized by lost users and step conversion.",
+          "child": "insightsColumn",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 2
+        },
+        {
+          "id": "insightsColumn",
+          "component": "Column",
+          "children": [
+            "topAlert",
+            "emailAlert",
+            "lateAlert",
+            "investigateButton"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "topAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "1. Fix the first transition",
+          "text": "The signup page loses 9,872 visitors (40.0%), representing 55.7% of all losses. Test a shorter path to the form and a clearer value proposition."
+        },
+        {
+          "id": "emailAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "2. Reduce verification friction",
+          "text": "4,443 starters (30.0%) never verify. Break down by email provider and device; check delivery latency and resend behavior."
+        },
+        {
+          "id": "lateAlert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Late-stage completion is healthy",
+          "text": "84.0% of workspace creators activate—the highest conversion of any in-flow step."
+        },
+        {
+          "id": "investigateButton",
+          "component": "Button",
+          "label": "Investigate email verification",
+          "variant": "accent",
+          "size": "md",
+          "leading": "search",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "investigate_dropoff",
+              "context": {
+                "step": "verified_email",
+                "usersLost": 4443,
+                "period": "last_week"
+              }
+            }
+          }
+        },
+        {
+          "id": "footerNote",
+          "component": "Text",
+          "text": "Product analytics · Last 7 completed days · UTC · Deduplicated by user ID · All channels and platforms",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

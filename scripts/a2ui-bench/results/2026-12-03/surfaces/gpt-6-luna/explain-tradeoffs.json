@@ -1,0 +1,86 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rendercompare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "intro",
+            "decision"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "SSR vs. static generation",
+          "variant": "body"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "For a marketing site, the choice is mainly between **freshness and request-time flexibility** (SSR) and **speed, simplicity, and predictable scale** (static generation). Both can support modern frameworks and CDN delivery."
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Choose a rendering strategy",
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static generation (SSG)",
+              "description": "Render pages at build time and serve the resulting HTML from a CDN. Rebuild or revalidate when content changes.",
+              "pros": [
+                "Very fast page delivery and strong CDN cacheability",
+                "Low and predictable runtime infrastructure cost",
+                "Good fit for SEO-friendly landing pages and mostly stable content"
+              ],
+              "cons": [
+                "Content changes may wait for a rebuild or revalidation",
+                "Build times can grow with a very large page set",
+                "Highly personalized or request-specific content needs client-side handling or another rendering path"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "ssr",
+              "title": "Server-side rendering (SSR)",
+              "description": "Render each page on the server in response to a request, optionally caching the result.",
+              "pros": [
+                "Can show fresh content and respond to request context",
+                "Supports server-rendered personalization and dynamic page data",
+                "Avoids regenerating every page after a content update"
+              ],
+              "cons": [
+                "Adds server or function work to page requests",
+                "Uncached responses can be slower than CDN-served static HTML",
+                "Caching, uptime, and traffic spikes require more operational care"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": "ssg",
+          "onConfirm": {
+            "event": {
+              "name": "rendering_choice",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

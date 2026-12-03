@@ -1,0 +1,125 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rebase",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "approval": {
+          "decided": "",
+          "decidedNote": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rebase",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statusRow",
+            "banner",
+            "riskCard",
+            "prompt"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statusRow",
+          "component": "Row",
+          "children": [
+            "divergedPill",
+            "aheadBadge",
+            "behindBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "divergedPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "main diverged from origin/main",
+          "detail": "rebased locally, not pushed"
+        },
+        {
+          "id": "aheadBadge",
+          "component": "Badge",
+          "label": "ahead 4",
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "behindBadge",
+          "component": "Badge",
+          "label": "behind 7 on origin",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "A force-push rewrites published history",
+          "text": "origin/main has 7 commits your rebased branch does not include. Pushing with --force would discard them on the remote."
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "title": "What force-pushing origin/main would do",
+          "description": "Read this before deciding",
+          "child": "riskMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "riskMd",
+          "component": "Markdown",
+          "source": "# Risks of force-pushing main\n\n- **Remote commits are deleted.** The 7 commits on `origin/main` that your rebase did not replay would be removed from the remote branch.\n- **Teammates' work breaks.** Anyone who pulled the old `main` now has a diverged history; their pushes get rejected until they reset or rebase onto your rewritten branch.\n- **Pull requests degrade.** Open PRs based on the old commits can show phantom diffs or lose review context.\n- **CI history is orphaned.** Build results attached to the old SHAs become unreachable.\n- **Recovery is not guaranteed.** Hosted Git (GitHub, GitLab) usually does not keep a server-side reflog, so the old commits may be gone for good.\n\n**Safer alternative:** `git push --force-with-lease origin main` — it refuses to push if the remote moved since your last fetch, instead of overwriting it blindly."
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "git push",
+            "summary": "Force-push the rebased main to origin, discarding 7 remote commits",
+            "command": "git push --force-with-lease origin main",
+            "files": [
+              "refs/heads/main"
+            ],
+            "risk": "high"
+          },
+          "title": "Approve force-pushing main to origin?",
+          "description": "Your rebase rewrote local main. Force-pushing replaces origin/main with the rewritten history and deletes the 7 commits currently on the remote. Only allow this if nobody else has pushed to main since your last fetch.",
+          "assistantName": "Console Assistant",
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "forcePushDecision",
+              "context": {
+                "decision": {
+                  "@path": "/approval/decided"
+                },
+                "note": {
+                  "@path": "/approval/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

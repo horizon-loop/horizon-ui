@@ -1,0 +1,111 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "render",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "render",
+      "path": "/",
+      "value": {
+        "rendering": {
+          "choice": "static"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "render",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "decision",
+            "rollout"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "**Recommendation:** Use **static generation by default** for the marketing site. Most visitors see the same content, so prebuilt pages offer the best combination of speed, cost and reliability. Reserve **server-side rendering** for pages that truly depend on each request."
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "SSR vs static generation",
+          "value": {
+            "@path": "/rendering/choice"
+          },
+          "options": [
+            {
+              "id": "ssr",
+              "title": "Server-side rendering (SSR)",
+              "description": "Render HTML on a server at request time, optionally using request-specific data.",
+              "pros": [
+                "Content can be fresh on every request",
+                "Supports request-aware personalization, geolocation and experiments",
+                "No full-site rebuild when dynamic data changes",
+                "Returns crawlable, SEO-friendly HTML"
+              ],
+              "cons": [
+                "Higher baseline latency than a CDN-cached static file unless carefully cached",
+                "Server runtime, scaling and observability increase cost and operational work",
+                "Traffic spikes or origin failures can affect page delivery",
+                "Safe caching becomes complex when responses vary by visitor"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "static",
+              "title": "Static generation (SSG)",
+              "description": "Prebuild HTML and assets at deploy time, then serve them globally from a CDN.",
+              "pros": [
+                "Fast, consistent TTFB and strong Core Web Vitals potential",
+                "Low-cost CDN delivery with excellent scalability and resilience",
+                "Simpler operations and a smaller production attack surface",
+                "Crawlable HTML with predictable caching behavior"
+              ],
+              "cons": [
+                "Content changes require a rebuild or revalidation before going live",
+                "Build and deployment times can grow with a very large page count",
+                "Per-request personalization needs client-side code, edge logic or SSR",
+                "Poor invalidation can leave visitors seeing stale content"
+              ],
+              "recommended": true,
+              "effort": "low"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "renderingApproachConfirmed",
+              "context": {
+                "choice": {
+                  "@path": "/rendering/choice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "rollout",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Practical rollout",
+          "text": "Generate landing pages, blog posts and pricing statically, using on-demand or time-based revalidation when available. Isolate SSR to authenticated previews, request-specific personalization or frequently changing regional content rather than making every marketing page pay its runtime cost.",
+          "icon": "Sparkles"
+        }
+      ]
+    }
+  }
+]

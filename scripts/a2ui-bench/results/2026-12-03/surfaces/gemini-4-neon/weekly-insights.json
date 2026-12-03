@@ -1,0 +1,169 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "weeklyInsights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "weeklyInsights",
+      "value": {
+        "insights": [
+          {
+            "id": "onboarding_conv",
+            "title": "Onboarding Completion",
+            "value": "68.4%",
+            "delta": 6.2,
+            "body": "Guided workspace setup lifted 7-day activation from 62.2% to 68.4%, with the largest gain among teams inviting 3+ members.",
+            "series": [
+              61,
+              62,
+              62.5,
+              64,
+              65.8,
+              67.1,
+              68.4
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "search_latency",
+            "title": "Search P95 Latency",
+            "value": "412 ms",
+            "delta": 18.5,
+            "body": "P95 latency rose after rolling out semantic ranking to all workspaces. Uncached filter queries account for 74% of slow requests.",
+            "series": [
+              340,
+              345,
+              352,
+              368,
+              390,
+              405,
+              412
+            ],
+            "tone": "warning"
+          },
+          {
+            "id": "ai_assist_adopt",
+            "title": "AI Assistant Adoption",
+            "value": "42.1%",
+            "delta": 11.4,
+            "body": "Weekly active users triggering inline suggestions grew 11.4% following the new keyboard shortcut prompt in the editor.",
+            "series": [
+              31,
+              33,
+              35,
+              37,
+              39,
+              40.5,
+              42.1
+            ],
+            "tone": "ai"
+          },
+          {
+            "id": "checkout_dropoff",
+            "title": "Billing Upgrade Drop-off",
+            "value": "29.3%",
+            "delta": -4.8,
+            "body": "Drop-off at the seat-selection step fell 4.8% after adding real-time annual savings previews and proration estimates.",
+            "series": [
+              34.1,
+              33.5,
+              32.8,
+              31.9,
+              30.6,
+              29.9,
+              29.3
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "mobile_crashes",
+            "title": "iOS Crash-Free Sessions",
+            "value": "99.12%",
+            "delta": -0.6,
+            "body": "A regression in offline draft sync caused a small dip on iOS 18.4 devices. A hotfix is queued for release v4.12.1.",
+            "series": [
+              99.72,
+              99.7,
+              99.65,
+              99.4,
+              99.22,
+              99.15,
+              99.12
+            ],
+            "tone": "danger"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "weeklyInsights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "insightsCarousel"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerText",
+            "periodBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerText",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Weekly Product Insights",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Key metric shifts and user behavior findings from the past 7 days.",
+          "variant": "caption"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "Last 7 days",
+          "tone": "ai",
+          "variant": "soft",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "insightsCarousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 1
+        }
+      ]
+    }
+  }
+]

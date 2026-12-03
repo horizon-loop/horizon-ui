@@ -1,0 +1,167 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "search_budget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "service": "search",
+        "period": "Aug 2025",
+        "budget_total_h": 43.8,
+        "budget_used_h": 27.2,
+        "budget_left_h": 16.6,
+        "burn_rate": 1.4,
+        "days_left": 9,
+        "projection_breach": "Aug 24",
+        "slo": 99.95,
+        "error_rate": 0.11
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "budgetStat",
+            "usedStat",
+            "burnStat",
+            "divider",
+            "bar",
+            "barLabel",
+            "note"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 6
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "hdrText",
+            "hdrPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "weight": 1,
+          "gap": 3,
+          "wrap": false
+        },
+        {
+          "id": "hdrText",
+          "component": "Text",
+          "text": "search · error budget",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "hdrPill",
+          "component": "Badge",
+          "label": "Aug 2025",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm",
+          "icon": "calendarToday",
+          "weight": 1
+        },
+        {
+          "id": "budgetStat",
+          "component": "Stat",
+          "label": "Budget remaining",
+          "value": "16.6",
+          "delta": -25.1,
+          "unit": "min / day",
+          "spark": [
+            22,
+            20,
+            19,
+            18,
+            17,
+            16.8,
+            16.6
+          ],
+          "tone": "warning",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "usedStat",
+          "component": "Stat",
+          "label": "Consumed",
+          "value": "27.2",
+          "delta": 18.4,
+          "unit": "min / day",
+          "spark": [
+            14,
+            16,
+            17,
+            18,
+            19,
+            21,
+            27.2
+          ],
+          "tone": "accent",
+          "icon": "visibility",
+          "weight": 1
+        },
+        {
+          "id": "burnStat",
+          "component": "Stat",
+          "label": "Burn rate",
+          "value": "1.4",
+          "delta": 22.2,
+          "unit": "× (fast)",
+          "spark": [
+            1,
+            1.05,
+            1.1,
+            1.2,
+            1.3,
+            1.38,
+            1.4
+          ],
+          "tone": "danger",
+          "icon": "trendingUp",
+          "weight": 1
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "weight": 1,
+          "variant": "solid"
+        },
+        {
+          "id": "bar",
+          "component": "ProgressBar",
+          "value": 62.1,
+          "max": 100,
+          "indeterminate": false,
+          "tone": "warning",
+          "size": "md",
+          "label": "Budget consumed",
+          "showValue": true,
+          "weight": 1
+        },
+        {
+          "id": "barLabel",
+          "component": "Text",
+          "text": "62% consumed with 9 days left in the window.",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Projected breach Aug 24",
+          "text": "At the current 1.4× burn rate the SLO error budget (99.95% over 30 days) is projected to be exhausted 5 days early. Freeze non-critical deploys and open an incident review.",
+          "icon": "Warning",
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

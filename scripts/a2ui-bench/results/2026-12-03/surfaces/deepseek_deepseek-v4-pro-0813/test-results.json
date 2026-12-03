@@ -1,0 +1,174 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "authTests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "authTests",
+      "path": "/",
+      "value": {
+        "summary": {
+          "total": "42",
+          "passed": "38",
+          "failed": "4",
+          "duration": "18.3s",
+          "suite": "auth"
+        },
+        "failedTests": [
+          {
+            "id": "test_refresh_token_rotation_expires_old_token",
+            "name": "refreshToken rotation expires old token",
+            "file": "auth/token/refresh_test.go",
+            "error": "expected old refresh token to be revoked, but it still issued a new access token",
+            "durationMs": 214,
+            "status": "failed"
+          },
+          {
+            "id": "test_oauth_callback_rejects_state_mismatch",
+            "name": "oauthCallback rejects state mismatch",
+            "file": "auth/oauth/callback_test.go",
+            "error": "callback accepted a mismatched state parameter; expected error ErrInvalidState",
+            "durationMs": 168,
+            "status": "failed"
+          },
+          {
+            "id": "test_jwt_validation_rejects_expired_token",
+            "name": "jwtValidation rejects expired token",
+            "file": "auth/jwt/validator_test.go",
+            "error": "expired token passed validation because clock skew allowance was set to 0 instead of 30s",
+            "durationMs": 97,
+            "status": "failed"
+          },
+          {
+            "id": "test_password_hash_verifies_argon2id",
+            "name": "passwordHash verifies argon2id",
+            "file": "auth/password/argon2_test.go",
+            "error": "hash verification returned false for a known-good Argon2id hash; likely salt encoding mismatch",
+            "durationMs": 121,
+            "status": "failed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "authTests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "failuresTitle",
+            "failuresGrid"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "4 failing tests",
+          "text": "The auth package has 4 failures out of 42 tests."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statPassed",
+            "statFailed",
+            "statDuration"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Total tests",
+          "value": {
+            "@path": "/summary/total"
+          },
+          "tone": "neutral",
+          "icon": "check"
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Passed",
+          "value": {
+            "@path": "/summary/passed"
+          },
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed",
+          "value": {
+            "@path": "/summary/failed"
+          },
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Duration",
+          "value": {
+            "@path": "/summary/duration"
+          },
+          "tone": "info",
+          "icon": "calendarToday"
+        },
+        {
+          "id": "failuresTitle",
+          "component": "Text",
+          "text": "Failed tests",
+          "variant": "body"
+        },
+        {
+          "id": "failuresGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Test",
+              "width": 260,
+              "sortable": true
+            },
+            {
+              "key": "file",
+              "header": "File",
+              "width": 220,
+              "mono": true
+            },
+            {
+              "key": "error",
+              "header": "Why it failed",
+              "width": 420
+            }
+          ],
+          "rows": {
+            "@path": "/failedTests"
+          },
+          "density": "compact",
+          "maxHeight": 360,
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "selectable": false
+        }
+      ]
+    }
+  }
+]

@@ -14,99 +14,84 @@
       "value": {
         "rows": [
           {
-            "key": "target",
-            "value": "ES2022 — JS version the compiler emits",
+            "key": "target: ES2022",
+            "value": "JS version emitted; keeps modern syntax like top-level await",
             "group": "Output"
           },
           {
-            "key": "module",
-            "value": "ESNext — keep import/export as-is for the bundler",
+            "key": "module: ESNext",
+            "value": "Keeps import/export as-is for the bundler",
             "group": "Output"
           },
           {
-            "key": "outDir",
-            "value": "./dist — where compiled files go",
+            "key": "outDir: dist",
+            "value": "Where compiled files go",
             "group": "Output"
           },
           {
-            "key": "sourceMap",
-            "value": "true — emit .map files for debugging",
+            "key": "declaration: true",
+            "value": "Emits .d.ts type files alongside JS",
             "group": "Output"
           },
           {
-            "key": "declaration",
-            "value": "true — emit .d.ts type files",
+            "key": "sourceMap: true",
+            "value": "Maps compiled JS back to TS for debugging",
             "group": "Output"
           },
           {
-            "key": "moduleResolution",
-            "value": "bundler — resolve imports like Vite/esbuild do",
+            "key": "moduleResolution: bundler",
+            "value": "Resolves imports the way Vite/esbuild do",
             "group": "Modules"
           },
           {
-            "key": "baseUrl",
-            "value": ". — root for non-relative imports",
+            "key": "baseUrl + paths",
+            "value": "@/* aliases to src/*",
             "group": "Modules"
           },
           {
-            "key": "paths",
-            "value": "@/* → src/* — import alias",
+            "key": "resolveJsonModule: true",
+            "value": "Allows importing .json files",
             "group": "Modules"
           },
           {
-            "key": "resolveJsonModule",
-            "value": "true — allow importing .json files",
+            "key": "esModuleInterop: true",
+            "value": "Default-imports CommonJS packages cleanly",
             "group": "Modules"
           },
           {
-            "key": "esModuleInterop",
-            "value": "true — default-import CommonJS packages",
-            "group": "Modules"
-          },
-          {
-            "key": "strict",
-            "value": "true — turns on all strict type checks",
+            "key": "strict: true",
+            "value": "Turns on all strict checks (null, any, this)",
             "group": "Type checking"
           },
           {
-            "key": "noUncheckedIndexedAccess",
-            "value": "true — arr[i] / obj[key] may be undefined",
+            "key": "noUncheckedIndexedAccess: true",
+            "value": "arr[i] and obj[key] may be undefined",
             "group": "Type checking"
           },
           {
-            "key": "noUnusedLocals",
-            "value": "true — error on unused variables",
+            "key": "noUnusedLocals: true",
+            "value": "Errors on unused variables",
             "group": "Type checking"
           },
           {
-            "key": "noFallthroughCasesInSwitch",
-            "value": "true — error on switch fall-through",
+            "key": "skipLibCheck: true",
+            "value": "Skips checking node_modules .d.ts files; faster builds",
             "group": "Type checking"
           },
           {
-            "key": "lib",
-            "value": "DOM, ES2022 — built-in type definitions available",
-            "group": "Environment"
+            "key": "jsx: react-jsx",
+            "value": "New JSX transform; no React import needed",
+            "group": "Project"
           },
           {
-            "key": "jsx",
-            "value": "react-jsx — new JSX transform, no React import needed",
-            "group": "Environment"
+            "key": "lib: DOM, ES2022",
+            "value": "Built-in type definitions available",
+            "group": "Project"
           },
           {
-            "key": "skipLibCheck",
-            "value": "true — skip type-checking node_modules .d.ts (faster)",
-            "group": "Environment"
-          },
-          {
-            "key": "include",
-            "value": "src — files the compiler looks at",
-            "group": "Files"
-          },
-          {
-            "key": "exclude",
-            "value": "node_modules, dist — files it ignores",
-            "group": "Files"
+            "key": "include: [src]",
+            "value": "Only files under src are compiled",
+            "group": "Project"
           }
         ]
       }
@@ -119,9 +104,17 @@
       "components": [
         {
           "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "card",
           "component": "Card",
-          "title": "tsconfig.json, explained",
-          "description": "Each setting with its value and what it does",
+          "title": "tsconfig.json",
+          "description": "16 settings, grouped by purpose",
           "child": "grid"
         },
         {

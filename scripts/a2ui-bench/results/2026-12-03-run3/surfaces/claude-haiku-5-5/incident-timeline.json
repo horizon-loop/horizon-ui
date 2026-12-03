@@ -1,0 +1,172 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "db_outage_timeline",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "title",
+            "summary",
+            "timeline_card"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "variant": "body",
+          "text": "**Orders database outage: timeline**"
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "gap": 4,
+          "wrap": true,
+          "children": [
+            "stat_detect",
+            "stat_recover",
+            "stat_failed"
+          ]
+        },
+        {
+          "id": "stat_detect",
+          "component": "Stat",
+          "label": "Time to detect",
+          "value": "12 min",
+          "icon": "warning",
+          "tone": "warning"
+        },
+        {
+          "id": "stat_recover",
+          "component": "Stat",
+          "label": "Time to recover",
+          "value": "64 min",
+          "icon": "refresh",
+          "tone": "success"
+        },
+        {
+          "id": "stat_failed",
+          "component": "Stat",
+          "label": "Failed requests",
+          "value": "6,240",
+          "icon": "error",
+          "tone": "danger"
+        },
+        {
+          "id": "timeline_card",
+          "component": "Card",
+          "title": "Incident INC-4127",
+          "description": "Times in UTC, last night. Orders primary and replica 2.",
+          "padding": "md",
+          "child": "timeline"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "e1",
+              "time": "23:04",
+              "title": "Schema migration started",
+              "description": "Migration 2291_add_orders_index began on orders-primary. A plain ALTER TABLE was used, which takes an exclusive lock.",
+              "status": "done",
+              "icon": "settings"
+            },
+            {
+              "id": "e2",
+              "time": "23:11",
+              "title": "Replication lag rising",
+              "description": "Lag on orders-replica-2 climbed from 1s to 40s as the migration held back WAL replay.",
+              "status": "done",
+              "icon": "refresh"
+            },
+            {
+              "id": "e3",
+              "time": "23:14",
+              "title": "Connection pool saturated",
+              "description": "Queries against the orders table queued behind the lock. The pool reached 500 of 500 connections.",
+              "status": "error",
+              "icon": "warning"
+            },
+            {
+              "id": "e4",
+              "time": "23:16",
+              "title": "First alert fired",
+              "description": "PagerDuty: orders-api p99 above 5s and error rate at 38%. This is the first alert of the incident.",
+              "status": "error",
+              "icon": "error"
+            },
+            {
+              "id": "e5",
+              "time": "23:18",
+              "title": "Incident opened",
+              "description": "Dana Okafor acknowledged the page and opened INC-4127. The #incidents channel was notified.",
+              "status": "done",
+              "icon": "person"
+            },
+            {
+              "id": "e6",
+              "time": "23:24",
+              "title": "Blocking session identified",
+              "description": "pg_stat_activity showed PID 48213, the migration session, holding the lock that every orders query waited on.",
+              "status": "done",
+              "icon": "search"
+            },
+            {
+              "id": "e7",
+              "time": "23:31",
+              "title": "Migration cancelled",
+              "description": "The migration was cancelled with pg_cancel_backend. Rollback of the partial index build took about seven minutes.",
+              "status": "done",
+              "icon": "close"
+            },
+            {
+              "id": "e8",
+              "time": "23:38",
+              "title": "Locks released",
+              "description": "The exclusive lock was gone, but the pool stayed full of connections stuck in a waiting state.",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "e9",
+              "time": "23:44",
+              "title": "Rolling restart of orders-api",
+              "description": "The pods were restarted one at a time to flush the connection pools.",
+              "status": "done",
+              "icon": "refresh"
+            },
+            {
+              "id": "e10",
+              "time": "23:52",
+              "title": "Error rate back under 2%",
+              "description": "orders-api error rate fell from 38% to 1.8%. Latency returned close to baseline.",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "e11",
+              "time": "00:07",
+              "title": "Replica 2 caught up",
+              "description": "Replication lag on orders-replica-2 dropped below 1s. Reads from the replica were verified.",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "e12",
+              "time": "00:20",
+              "title": "Recovery declared",
+              "description": "INC-4127 was resolved. Follow-up: rerun the index with CREATE INDEX CONCURRENTLY in a low-traffic window.",
+              "status": "done",
+              "icon": "check"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "3 pods restarted in checkout",
+          "description": "Last 60 minutes · Demo data",
+          "child": "podTable"
+        },
+        {
+          "id": "podTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Pod",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Current status"
+            },
+            {
+              "key": "ready",
+              "header": "Ready"
+            },
+            {
+              "key": "restart",
+              "header": "Last restart"
+            }
+          ],
+          "rows": [
+            {
+              "id": "worker",
+              "name": "checkout-worker-6c8df7b9f4-p2m7k",
+              "status": "CrashLoopBackOff",
+              "ready": "0/1",
+              "restart": "3 min ago"
+            },
+            {
+              "id": "api",
+              "name": "checkout-api-78c6f5d9bb-x4n8s",
+              "status": "Running",
+              "ready": "2/2",
+              "restart": "18 min ago"
+            },
+            {
+              "id": "sync",
+              "name": "checkout-sync-5b7d9f6cc8-r6t2w",
+              "status": "Running",
+              "ready": "1/1",
+              "restart": "47 min ago"
+            }
+          ],
+          "density": "compact"
+        }
+      ]
+    }
+  }
+]

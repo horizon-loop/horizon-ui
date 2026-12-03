@@ -14,30 +14,38 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "intro",
-            "code",
-            "notes"
-          ]
+            "queryCard",
+            "explainCard"
+          ],
+          "gap": 4
         },
         {
-          "id": "intro",
-          "component": "Markdown",
-          "source": "Here is a query that counts **distinct active users per day** for the last 30 days (PostgreSQL syntax)."
+          "id": "queryCard",
+          "component": "Card",
+          "title": "Daily active users, last 30 days",
+          "description": "PostgreSQL",
+          "child": "code"
         },
         {
           "id": "code",
           "component": "CodeBlock",
           "language": "plain",
-          "filename": "daily_active_users.sql",
+          "filename": "dau_last_30_days.sql",
           "showLineNumbers": true,
-          "code": "SELECT\n  DATE_TRUNC('day', event_time)::date AS day,\n  COUNT(DISTINCT user_id)             AS daily_active_users\nFROM events\nWHERE event_time >= CURRENT_DATE - INTERVAL '29 days'\n  AND event_time <  CURRENT_DATE + INTERVAL '1 day'\nGROUP BY 1\nORDER BY 1;"
+          "label": "Daily active users SQL query",
+          "code": "WITH days AS (\n  SELECT generate_series(\n    CURRENT_DATE - INTERVAL '29 days',\n    CURRENT_DATE,\n    INTERVAL '1 day'\n  )::date AS day\n),\nactivity AS (\n  SELECT\n    DATE(event_time) AS day,\n    COUNT(DISTINCT user_id) AS active_users\n  FROM events\n  WHERE event_time >= CURRENT_DATE - INTERVAL '29 days'\n    AND event_time < CURRENT_DATE + INTERVAL '1 day'\n  GROUP BY DATE(event_time)\n)\nSELECT\n  d.day,\n  COALESCE(a.active_users, 0) AS active_users\nFROM days d\nLEFT JOIN activity a ON a.day = d.day\nORDER BY d.day;"
         },
         {
-          "id": "notes",
+          "id": "explainCard",
+          "component": "Card",
+          "title": "How it works",
+          "child": "explain"
+        },
+        {
+          "id": "explain",
           "component": "Markdown",
-          "source": "**How it works**\n\n- `DATE_TRUNC('day', event_time)` buckets each event into its calendar day.\n- `COUNT(DISTINCT user_id)` counts each user once per day, no matter how many events they generated.\n- The `WHERE` clause covers today plus the 29 days before it (30 days in total) and lets the database use an index on `event_time`.\n- Days with no activity won't appear. To include them, join against `generate_series(...)`.\n\n*Adjust the table and column names (`events`, `event_time`, `user_id`) to your schema. On MySQL, use `DATE(event_time)` and `CURDATE() - INTERVAL 29 DAY`.*"
+          "source": "- **days** builds a calendar of the last 30 days, so days with no activity still appear.\n- **activity** counts distinct `user_id` values per day from the `events` table, so a user with many events counts once.\n- The final `LEFT JOIN` fills missing days with `0` and sorts them oldest to newest.\n\nAdjust the table and column names (`events`, `event_time`, `user_id`) to match your schema. You can also filter on specific event types if \"active\" means something narrower than any event."
         }
       ]
     }

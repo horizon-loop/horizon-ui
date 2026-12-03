@@ -1,0 +1,46 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "demo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "diffReview"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": [
+            {
+              "path": "src/utils/parseInvoice.js",
+              "added": 5,
+              "removed": 0,
+              "hunks": [
+                {
+                  "id": "h1",
+                  "header": "@@ -10,0 +10,5 @@",
+                  "lines": [
+                    "+function parseInvoice(data) {",
+                    "+  if (!data) {",
+                    "+    throw new Error(\"Invoice data is null\" );",
+                    "+  }",
+                    "+  // existing logic ..."
+                  ],
+                  "status": "pending"
+                }
+              ]
+            }
+          ],
+          "view": "unified"
+        }
+      ]
+    }
+  }
+]

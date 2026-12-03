@@ -1,0 +1,205 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "nightlySync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "nightlySync",
+      "path": "/",
+      "value": {
+        "nodes": [
+          {
+            "id": "schedule",
+            "label": "Nightly schedule",
+            "kind": "trigger",
+            "status": "done",
+            "detail": "02:00 UTC cron"
+          },
+          {
+            "id": "extract",
+            "label": "Extract from Postgres",
+            "kind": "tool",
+            "status": "done",
+            "detail": "4.2M rows in 6m 12s"
+          },
+          {
+            "id": "validate",
+            "label": "Validate schema",
+            "kind": "condition",
+            "status": "done",
+            "detail": "0 violations"
+          },
+          {
+            "id": "transform",
+            "label": "Transform and dedupe",
+            "kind": "agent",
+            "status": "running",
+            "detail": "Stuck at 62% for 47 min"
+          },
+          {
+            "id": "load",
+            "label": "Load into warehouse",
+            "kind": "tool",
+            "status": "idle",
+            "detail": "Waiting on transform"
+          },
+          {
+            "id": "report",
+            "label": "Publish sync report",
+            "kind": "output",
+            "status": "idle",
+            "detail": "Not started"
+          }
+        ],
+        "edges": [
+          {
+            "from": "schedule",
+            "to": "extract"
+          },
+          {
+            "from": "extract",
+            "to": "validate",
+            "label": "4.2M rows"
+          },
+          {
+            "from": "validate",
+            "to": "transform",
+            "label": "pass"
+          },
+          {
+            "from": "transform",
+            "to": "load"
+          },
+          {
+            "from": "load",
+            "to": "report"
+          }
+        ],
+        "steps": [
+          {
+            "id": "s1",
+            "label": "Schedule",
+            "status": "done"
+          },
+          {
+            "id": "s2",
+            "label": "Extract",
+            "status": "done"
+          },
+          {
+            "id": "s3",
+            "label": "Validate",
+            "status": "done"
+          },
+          {
+            "id": "s4",
+            "label": "Transform",
+            "status": "active",
+            "description": "Stalled"
+          },
+          {
+            "id": "s5",
+            "label": "Load",
+            "status": "pending"
+          },
+          {
+            "id": "s6",
+            "label": "Report",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "nightlySync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "banner",
+            "status",
+            "stepsCard",
+            "graphCard",
+            "retry"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Tonight's run is stuck",
+          "text": "The Transform and dedupe step has made no progress for 47 minutes. Load and Report have not started."
+        },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "name": "Sync agent",
+          "state": "waiting",
+          "detail": "Transform: no heartbeat since 02:51 UTC, likely blocked on a warehouse lock",
+          "elapsedMs": 3420000
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Run progress",
+          "child": "steps"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          }
+        },
+        {
+          "id": "graphCard",
+          "component": "Card",
+          "title": "Nightly data sync workflow",
+          "description": "Blocked at Transform and dedupe",
+          "child": "graph"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "direction": "horizontal",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "edges": {
+            "@path": "/edges"
+          }
+        },
+        {
+          "id": "retry",
+          "component": "Row",
+          "justify": "end",
+          "children": [
+            "retryBtn"
+          ]
+        },
+        {
+          "id": "retryBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Restart transform step",
+          "leading": "RefreshCw",
+          "action": {
+            "event": {
+              "name": "restartTransform"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

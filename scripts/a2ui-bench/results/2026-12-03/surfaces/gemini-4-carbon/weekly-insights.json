@@ -1,0 +1,144 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "product_insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "product_insights",
+      "value": {
+        "insights": [
+          {
+            "id": "finding_activation",
+            "title": "Onboarding Activation Rate",
+            "value": "68.4%",
+            "delta": 9.2,
+            "tone": "success",
+            "series": [
+              58.1,
+              59.4,
+              60.2,
+              62.8,
+              65,
+              67.1,
+              68.4
+            ],
+            "body": "Interactive starter templates cut median time-to-first-deploy from 14m 10s down to 5m 20s across newly created workspaces."
+          },
+          {
+            "id": "finding_ai_patches",
+            "title": "AI Inline Fix Acceptance",
+            "value": "44.8%",
+            "delta": 14.6,
+            "tone": "ai",
+            "series": [
+              31.2,
+              33.5,
+              35.9,
+              38.4,
+              41,
+              43.2,
+              44.8
+            ],
+            "body": "Context-aware diff suggestions in pull request reviews drove a 14.6% lift in single-click patch applications this week."
+          },
+          {
+            "id": "finding_billing_dropoff",
+            "title": "Upgrade Checkout Drop-off",
+            "value": "19.3%",
+            "delta": 6.1,
+            "tone": "warning",
+            "series": [
+              12.4,
+              13,
+              13.2,
+              15.1,
+              17.8,
+              18.9,
+              19.3
+            ],
+            "body": "Seat-count validation errors rose on annual team upgrades following Tuesday's mandatory VAT/Tax-ID field rollout."
+          },
+          {
+            "id": "finding_search_latency",
+            "title": "Command Palette p95 Latency",
+            "value": "84 ms",
+            "delta": -28.5,
+            "tone": "accent",
+            "series": [
+              132,
+              128,
+              121,
+              105,
+              92,
+              87,
+              84
+            ],
+            "body": "Edge-cached symbol indexing reduced p95 query latency by 28.5% for monorepos exceeding 50,000 tracked files."
+          },
+          {
+            "id": "finding_w4_retention",
+            "title": "Week-4 Workspace Retention",
+            "value": "52.1%",
+            "delta": 3.8,
+            "tone": "info",
+            "series": [
+              47.2,
+              48,
+              48.6,
+              49.4,
+              50.5,
+              51.3,
+              52.1
+            ],
+            "body": "Workspaces connecting at least one Git repository webhook within 24 hours of signup retained at 2.3x the baseline rate."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "product_insights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "insightsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "title": "This Week's Product Insights",
+          "description": "May 12 – May 18 · 5 key findings across activation, AI adoption, performance, and billing",
+          "actions": "digestBadge",
+          "child": "carousel"
+        },
+        {
+          "id": "digestBadge",
+          "component": "Badge",
+          "label": "Weekly Digest",
+          "tone": "ai",
+          "variant": "soft",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "carousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 1
+        }
+      ]
+    }
+  }
+]

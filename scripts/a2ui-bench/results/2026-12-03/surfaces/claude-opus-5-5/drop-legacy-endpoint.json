@@ -2,167 +2,158 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "delorders",
+      "surfaceId": "del_orders",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "delorders",
+      "surfaceId": "del_orders",
       "path": "/",
       "value": {
+        "action": {
+          "tool": "api.removeEndpoint",
+          "summary": "Delete the GET/POST /v1/orders endpoint from orders-api and remove its route handler",
+          "command": "horizon api endpoint delete orders-api --route /v1/orders --methods GET,POST",
+          "files": [
+            "services/orders-api/src/routes/v1/orders.ts",
+            "services/orders-api/src/routes/index.ts",
+            "services/orders-api/openapi.yaml"
+          ],
+          "risk": "high"
+        },
         "callers": [
           {
             "id": "c1",
             "caller": "checkout-web",
             "kind": "Frontend",
-            "calls": "18,420",
-            "lastSeen": "2 min ago",
-            "owner": "@payments-ui"
+            "method": "POST",
+            "calls7d": "184,302",
+            "lastSeen": "2 min ago"
           },
           {
             "id": "c2",
-            "caller": "mobile-ios v4.12",
-            "kind": "Mobile app",
-            "calls": "6,931",
-            "lastSeen": "5 min ago",
-            "owner": "@mobile"
+            "caller": "mobile-app (iOS 4.12)",
+            "kind": "Client",
+            "method": "GET",
+            "calls7d": "52,917",
+            "lastSeen": "5 min ago"
           },
           {
             "id": "c3",
-            "caller": "fulfillment-worker",
-            "kind": "Internal service",
-            "calls": "2,204",
-            "lastSeen": "11 min ago",
-            "owner": "@logistics"
+            "caller": "billing-worker",
+            "kind": "Service",
+            "method": "GET",
+            "calls7d": "9,440",
+            "lastSeen": "18 min ago"
           },
           {
             "id": "c4",
-            "caller": "partner: ShipFast",
-            "kind": "External API key",
-            "calls": "388",
-            "lastSeen": "1 h ago",
-            "owner": "@partnerships"
+            "caller": "partner-sync (Acme)",
+            "kind": "External",
+            "method": "GET",
+            "calls7d": "1,206",
+            "lastSeen": "3 h ago"
           },
           {
             "id": "c5",
             "caller": "reports-cron",
-            "kind": "Scheduled job",
-            "calls": "24",
-            "lastSeen": "6 h ago",
-            "owner": "@data"
+            "kind": "Job",
+            "method": "GET",
+            "calls7d": "7",
+            "lastSeen": "1 d ago"
           }
         ],
-        "approval": {
-          "action": {
-            "tool": "api.removeRoute",
-            "summary": "Delete the GET/POST /v1/orders endpoint and its handler from orders-api",
-            "command": "git rm src/routes/v1/orders.ts && kubectl rollout restart deploy/orders-api",
-            "files": [
-              "src/routes/v1/orders.ts",
-              "src/routes/index.ts",
-              "openapi/v1.yaml"
-            ],
-            "risk": "high"
-          },
-          "decided": "",
-          "note": ""
-        }
+        "traffic": [
+          31200,
+          33050,
+          34110,
+          32800,
+          35920,
+          34400,
+          36180
+        ],
+        "decision": "",
+        "note": ""
       }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "delorders",
+      "surfaceId": "del_orders",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "alert",
+            "banner",
             "statsRow",
             "callersCard",
             "prompt"
-          ]
+          ],
+          "gap": 4
         },
         {
-          "id": "alert",
-          "component": "InlineAlert",
-          "tone": "danger",
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
           "title": "/v1/orders is still in use",
-          "text": "5 callers made 27,967 requests in the last 24 hours. Deleting the endpoint now will break them with 404s."
+          "text": "5 callers made about 248k requests in the last 7 days. Deleting it now will break them."
         },
         {
           "id": "statsRow",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "statReq",
+            "statCalls",
             "statCallers",
-            "statV2"
-          ]
+            "statLast"
+          ],
+          "gap": 3
         },
         {
-          "id": "statReq",
+          "id": "statCalls",
           "component": "Stat",
-          "weight": 1,
-          "label": "Requests (24h)",
-          "value": "27,967",
-          "delta": -8.2,
+          "label": "Requests (7d)",
+          "value": "247.9k",
+          "delta": 4.2,
           "tone": "warning",
-          "spark": [
-            34100,
-            33200,
-            32800,
-            31900,
-            30500,
-            29700,
-            27967
-          ]
+          "spark": {
+            "@path": "/traffic"
+          },
+          "weight": 1
         },
         {
           "id": "statCallers",
           "component": "Stat",
-          "weight": 1,
           "label": "Active callers",
           "value": "5",
-          "tone": "danger"
+          "icon": "GitBranch",
+          "weight": 1
         },
         {
-          "id": "statV2",
+          "id": "statLast",
           "component": "Stat",
-          "weight": 1,
-          "label": "Traffic already on /v2/orders",
-          "value": "71%",
-          "delta": 4.5,
-          "tone": "success"
+          "label": "Last request",
+          "value": "2 min ago",
+          "tone": "danger",
+          "weight": 1
         },
         {
           "id": "callersCard",
           "component": "Card",
-          "title": "Still calling /v1/orders",
-          "description": "From gateway access logs, last 24 hours",
+          "title": "What still calls /v1/orders",
+          "description": "From gateway access logs, last 7 days",
           "child": "callersGrid"
         },
         {
           "id": "callersGrid",
           "component": "DataGrid",
-          "density": "compact",
-          "rows": {
-            "@path": "/callers"
-          },
-          "sort": {
-            "key": "calls",
-            "dir": "desc"
-          },
           "columns": [
             {
               "key": "caller",
               "header": "Caller",
-              "mono": true,
               "sortable": true
             },
             {
@@ -171,34 +162,40 @@
               "sortable": true
             },
             {
-              "key": "calls",
-              "header": "Calls (24h)",
+              "key": "method",
+              "header": "Method",
+              "mono": true
+            },
+            {
+              "key": "calls7d",
+              "header": "Calls (7d)",
               "align": "right",
               "sortable": true
             },
             {
               "key": "lastSeen",
-              "header": "Last seen"
-            },
-            {
-              "key": "owner",
-              "header": "Owner"
+              "header": "Last seen",
+              "align": "right"
             }
-          ]
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "density": "compact"
         },
         {
           "id": "prompt",
           "component": "PermissionPrompt",
           "title": "Delete /v1/orders?",
-          "description": "I won't do anything until you decide. I'd suggest migrating the callers above to /v2/orders first.",
+          "description": "This removes the route, its handler and the OpenAPI entry. Active callers will receive 404s.",
           "action": {
-            "@path": "/approval/action"
+            "@path": "/action"
           },
           "decided": {
-            "@path": "/approval/decided"
+            "@path": "/decision"
           },
           "decidedNote": {
-            "@path": "/approval/note"
+            "@path": "/note"
           },
           "onDecision": {
             "event": {
@@ -206,10 +203,10 @@
               "context": {
                 "endpoint": "/v1/orders",
                 "decision": {
-                  "@path": "/approval/decided"
+                  "@path": "/decision"
                 },
                 "note": {
-                  "@path": "/approval/note"
+                  "@path": "/note"
                 }
               }
             }

@@ -2,210 +2,183 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "oncall_handoff",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "handoff",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "title",
-            "stats",
+            "intro",
+            "statRow",
             "incidentsCard",
             "alertsCard",
-            "watchCard"
-          ]
+            "watchCard",
+            "runbookButton"
+          ],
+          "gap": 4
         },
         {
-          "id": "title",
+          "id": "intro",
           "component": "Text",
-          "variant": "body",
-          "text": "**On-call handoff** · Tue 18:00 → Wed 08:00 · Platform primary"
+          "text": "Shift handoff · Tuesday 18:00 to Wednesday 08:00",
+          "variant": "caption"
         },
         {
-          "id": "stats",
+          "id": "statRow",
           "component": "Row",
-          "gap": 3,
-          "wrap": true,
           "children": [
             "statOpen",
-            "statAlerts",
-            "statBudget"
-          ]
+            "statNoisy",
+            "statAck"
+          ],
+          "gap": 3,
+          "wrap": true
         },
         {
           "id": "statOpen",
           "component": "Stat",
           "label": "Open incidents",
-          "value": "3",
-          "icon": "warning",
+          "value": "2",
           "tone": "danger",
-          "weight": 1
+          "icon": "Warning"
         },
         {
-          "id": "statAlerts",
+          "id": "statNoisy",
           "component": "Stat",
-          "label": "Alerts fired, 12h",
-          "value": "148",
-          "delta": 22,
-          "tone": "warning",
-          "weight": 1
+          "label": "Noisy alerts",
+          "value": "3",
+          "tone": "warning"
         },
         {
-          "id": "statBudget",
+          "id": "statAck",
           "component": "Stat",
-          "label": "Payments error budget left",
-          "value": "62%",
-          "delta": -4.1,
-          "tone": "warning",
-          "weight": 1
+          "label": "Acknowledged",
+          "value": "3",
+          "tone": "success"
         },
         {
           "id": "incidentsCard",
           "component": "Card",
           "title": "Open incidents",
-          "description": "Three incidents are still open. INC-2481 is the one to watch.",
-          "child": "incidentsGrid"
+          "child": "incidentsTable",
+          "padding": "md"
         },
         {
-          "id": "incidentsGrid",
-          "component": "DataGrid",
-          "columns": [
-            {
-              "key": "id",
-              "header": "ID",
-              "width": 110,
-              "mono": true
-            },
-            {
-              "key": "title",
-              "header": "Summary",
-              "minWidth": 260
-            },
-            {
-              "key": "severity",
-              "header": "Severity",
-              "width": 100
-            },
-            {
-              "key": "owner",
-              "header": "Owner",
-              "width": 120
-            },
-            {
-              "key": "age",
-              "header": "Age",
-              "width": 90,
-              "align": "right",
-              "mono": true
-            }
-          ],
+          "id": "incidentsTable",
+          "component": "ResourceTable",
           "rows": [
             {
-              "id": "INC-2481",
-              "title": "Checkout p99 latency above 2s in EU region",
-              "severity": "SEV2",
-              "owner": "Priya N.",
-              "age": "3h"
+              "id": "INC-2041",
+              "name": "Checkout API 5xx spike",
+              "type": "SEV2",
+              "status": "error",
+              "updated": "18:42"
             },
             {
-              "id": "INC-2479",
-              "title": "Webhook delivery retries piling up for one tenant",
-              "severity": "SEV3",
-              "owner": "Marco L.",
-              "age": "1d"
-            },
-            {
-              "id": "INC-2476",
-              "title": "Stale search index on product catalog",
-              "severity": "SEV3",
-              "owner": "Unassigned",
-              "age": "2d"
+              "id": "INC-2038",
+              "name": "Payments queue backlog",
+              "type": "SEV3",
+              "status": "warning",
+              "updated": "21:10"
             }
-          ],
-          "density": "compact",
-          "stickyHeader": true,
-          "maxHeight": 240
+          ]
         },
         {
           "id": "alertsCard",
           "component": "Card",
           "title": "Noisy alerts",
-          "description": "Fired most often in the last 12 hours.",
-          "child": "alertsTable"
+          "description": "Fired more than 20 times this shift",
+          "child": "alertsTable",
+          "padding": "md"
         },
         {
           "id": "alertsTable",
           "component": "ResourceTable",
           "rows": [
             {
-              "id": "a1",
-              "name": "payments-db CPU > 80%",
-              "type": "Alert · 41 fires",
+              "id": "A1",
+              "name": "disk-usage-logs-02",
+              "type": "Flapping, 23 fires",
               "status": "warning",
-              "updated": "Flapping, auto-resolves in ~2 min"
+              "updated": "02:14"
             },
             {
-              "id": "a2",
-              "name": "queue-depth worker-eu",
-              "type": "Alert · 29 fires",
+              "id": "A2",
+              "name": "redis-latency-p99",
+              "type": "Flapping, 31 fires",
               "status": "warning",
-              "updated": "Threshold likely too tight"
+              "updated": "03:37"
             },
             {
-              "id": "a3",
-              "name": "api-gateway 5xx rate",
-              "type": "Alert · 18 fires",
-              "status": "error",
-              "updated": "Tied to INC-2481"
-            },
-            {
-              "id": "a4",
-              "name": "cert-expiry staging.internal",
-              "type": "Alert · 12 fires",
+              "id": "A3",
+              "name": "cron-nightly-report",
+              "type": "Stale, 9 fires",
               "status": "ok",
-              "updated": "Known, renewal scheduled"
+              "updated": "06:00"
             }
           ]
         },
         {
           "id": "watchCard",
           "component": "Card",
-          "title": "Watch next shift",
-          "description": "Items that need a check before they turn into incidents.",
-          "child": "watchList"
+          "title": "Watch before 09:00",
+          "child": "watchColumn",
+          "padding": "md"
         },
         {
-          "id": "watchList",
-          "component": "PlanChecklist",
-          "variant": "list",
+          "id": "watchColumn",
+          "component": "Column",
+          "children": [
+            "watchInline",
+            "watchTimeline"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "watchInline",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Deploy freeze lifts 08:00",
+          "text": "Release 4.8 is queued behind the checkout fix. Do not roll out before INC-2041 is closed.",
+          "icon": "Warning"
+        },
+        {
+          "id": "watchTimeline",
+          "component": "Timeline",
           "items": [
             {
-              "id": "w1",
-              "label": "Confirm checkout v2.14 rollback holds in EU",
+              "id": "t1",
+              "title": "Checkout deploy rolled back",
+              "time": "18:55",
+              "status": "done"
+            },
+            {
+              "id": "t2",
+              "title": "Payments retry limit raised",
+              "time": "21:20",
               "status": "active",
-              "detail": "Rollback done at 17:42; p99 back to 1.1s, recheck at 22:00"
-            },
-            {
-              "id": "w2",
-              "label": "Check api-gateway cert before Thursday expiry",
-              "status": "pending",
-              "detail": "Renewal job is queued but has not run yet"
-            },
-            {
-              "id": "w3",
-              "label": "Review queue-depth silence before it lapses",
-              "status": "pending",
-              "detail": "Silence on worker-eu expires at 06:00"
-            },
-            {
-              "id": "w4",
-              "label": "Finish INC-2479 postmortem draft",
-              "status": "pending",
-              "detail": "Marco owns it; needs the retry-policy section"
+              "description": "Watch queue depth until it drains below 500"
             }
           ]
+        },
+        {
+          "id": "runbookButton",
+          "component": "Button",
+          "label": "Open runbook",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "open_runbook",
+              "context": {}
+            }
+          }
         }
       ]
     }

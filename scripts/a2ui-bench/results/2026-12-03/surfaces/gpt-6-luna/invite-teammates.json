@@ -1,0 +1,293 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "invitees": [
+          {
+            "email": "",
+            "role": "Member"
+          },
+          {
+            "email": "",
+            "role": "Member"
+          },
+          {
+            "email": "",
+            "role": "Member"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "intro",
+            "inviteCard",
+            "sendButton"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Invite people",
+          "variant": "body"
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Add three people to your workspace and choose a role for each.",
+          "variant": "caption"
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Workspace invitations",
+          "description": "Each person will receive an email invitation.",
+          "child": "inviteFields",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "inviteFields",
+          "component": "Column",
+          "children": [
+            "personOne",
+            "personTwo",
+            "personThree"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "personOne",
+          "component": "Column",
+          "children": [
+            "emailFieldOne",
+            "roleFieldOne"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "emailFieldOne",
+          "component": "FormField",
+          "label": "Person 1 email",
+          "child": "emailOne",
+          "required": true
+        },
+        {
+          "id": "emailOne",
+          "component": "TextField",
+          "value": {
+            "@path": "/invitees/0/email"
+          },
+          "placeholder": "name@example.com",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invitees/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleFieldOne",
+          "component": "FormField",
+          "label": "Person 1 role",
+          "child": "roleOne",
+          "required": true
+        },
+        {
+          "id": "roleOne",
+          "component": "Select",
+          "options": [
+            {
+              "value": "Member",
+              "label": "Member"
+            },
+            {
+              "value": "Admin",
+              "label": "Admin"
+            },
+            {
+              "value": "Guest",
+              "label": "Guest"
+            }
+          ],
+          "value": {
+            "@path": "/invitees/0/role"
+          },
+          "required": true
+        },
+        {
+          "id": "personTwo",
+          "component": "Column",
+          "children": [
+            "emailFieldTwo",
+            "roleFieldTwo"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "emailFieldTwo",
+          "component": "FormField",
+          "label": "Person 2 email",
+          "child": "emailTwo",
+          "required": true
+        },
+        {
+          "id": "emailTwo",
+          "component": "TextField",
+          "value": {
+            "@path": "/invitees/1/email"
+          },
+          "placeholder": "name@example.com",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invitees/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleFieldTwo",
+          "component": "FormField",
+          "label": "Person 2 role",
+          "child": "roleTwo",
+          "required": true
+        },
+        {
+          "id": "roleTwo",
+          "component": "Select",
+          "options": [
+            {
+              "value": "Member",
+              "label": "Member"
+            },
+            {
+              "value": "Admin",
+              "label": "Admin"
+            },
+            {
+              "value": "Guest",
+              "label": "Guest"
+            }
+          ],
+          "value": {
+            "@path": "/invitees/1/role"
+          },
+          "required": true
+        },
+        {
+          "id": "personThree",
+          "component": "Column",
+          "children": [
+            "emailFieldThree",
+            "roleFieldThree"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "emailFieldThree",
+          "component": "FormField",
+          "label": "Person 3 email",
+          "child": "emailThree",
+          "required": true
+        },
+        {
+          "id": "emailThree",
+          "component": "TextField",
+          "value": {
+            "@path": "/invitees/2/email"
+          },
+          "placeholder": "name@example.com",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invitees/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleFieldThree",
+          "component": "FormField",
+          "label": "Person 3 role",
+          "child": "roleThree",
+          "required": true
+        },
+        {
+          "id": "roleThree",
+          "component": "Select",
+          "options": [
+            {
+              "value": "Member",
+              "label": "Member"
+            },
+            {
+              "value": "Admin",
+              "label": "Admin"
+            },
+            {
+              "value": "Guest",
+              "label": "Guest"
+            }
+          ],
+          "value": {
+            "@path": "/invitees/2/role"
+          },
+          "required": true
+        },
+        {
+          "id": "sendButton",
+          "component": "Button",
+          "label": "Send 3 invitations",
+          "variant": "primary",
+          "leading": "mail",
+          "action": {
+            "event": {
+              "name": "sendInvitations",
+              "context": {
+                "invitees": {
+                  "@path": "/invitees"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

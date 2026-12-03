@@ -2,133 +2,118 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "rot",
+      "surfaceId": "rotate",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "rot",
+      "surfaceId": "rotate",
       "path": "/",
       "value": {
-        "plan": [
-          {
-            "id": "p1",
-            "label": "Look up the current Stripe keys in both environments",
-            "status": "done",
-            "detail": "staging: rk_test_…9fQ2 (age 212d) · production: rk_live_…T7mA (age 340d)"
-          },
-          {
-            "id": "p2",
-            "label": "Rotate the staging key",
-            "status": "active",
-            "detail": "Waiting for your approval"
-          },
-          {
-            "id": "p3",
-            "label": "Check staging health after the rollout",
-            "status": "pending"
-          },
-          {
-            "id": "p4",
-            "label": "Rotate the production key",
-            "status": "pending",
-            "detail": "Needs its own approval"
-          },
-          {
-            "id": "p5",
-            "label": "Revoke the old keys after the 24h grace period",
-            "status": "pending"
-          }
-        ],
         "staging": {
           "decided": "",
-          "note": "",
-          "action": {
-            "tool": "stripe.rotate_key",
-            "summary": "Roll the restricted API key for the staging account, write the new key to the vault at secret/staging/stripe and restart payments-api (2 pods).",
-            "command": "stripe-ops rotate --env staging --key rk_test_…9fQ2 --expire-old 24h --vault secret/staging/stripe --restart deploy/payments-api",
-            "files": [
-              "secret/staging/stripe"
-            ],
-            "risk": "medium"
-          }
+          "note": ""
         },
         "production": {
           "decided": "",
-          "note": "",
-          "action": {
-            "tool": "stripe.rotate_key",
-            "summary": "Roll the live restricted API key, write the new key to the vault at secret/prod/stripe and do a rolling restart of payments-api (6 pods) and billing-worker (3 pods). The old key stays valid for 24h.",
-            "command": "stripe-ops rotate --env production --key rk_live_…T7mA --expire-old 24h --vault secret/prod/stripe --restart deploy/payments-api,deploy/billing-worker --strategy rolling",
-            "files": [
-              "secret/prod/stripe"
-            ],
-            "risk": "high"
+          "note": ""
+        },
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Locate Stripe keys in secret stores",
+            "status": "done",
+            "detail": "Found STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in vault paths for staging and production"
+          },
+          {
+            "id": "p2",
+            "label": "Rotate staging keys",
+            "status": "active",
+            "detail": "Awaiting your approval",
+            "children": [
+              {
+                "id": "p2a",
+                "label": "Roll restricted key via Stripe API (test mode)",
+                "status": "pending"
+              },
+              {
+                "id": "p2b",
+                "label": "Write new secret to vault secret/staging/stripe",
+                "status": "pending"
+              },
+              {
+                "id": "p2c",
+                "label": "Restart payments-api (3 pods) and verify health",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p3",
+            "label": "Rotate production keys",
+            "status": "pending",
+            "detail": "Requires separate approval",
+            "children": [
+              {
+                "id": "p3a",
+                "label": "Roll live key with 12h expiry on the old key",
+                "status": "pending"
+              },
+              {
+                "id": "p3b",
+                "label": "Write new secret to vault secret/production/stripe",
+                "status": "pending"
+              },
+              {
+                "id": "p3c",
+                "label": "Rolling restart of payments-api (8 pods) and checkout-worker",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p4",
+            "label": "Verify charges and webhooks succeed with new keys",
+            "status": "pending"
           }
-        }
+        ]
       }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "rot",
+      "surfaceId": "rotate",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "header",
-            "plan",
+            "status",
+            "planCard",
             "stagingCard",
             "prodCard"
-          ]
+          ],
+          "gap": 4
         },
         {
-          "id": "header",
-          "component": "Row",
-          "gap": 2,
-          "align": "center",
-          "children": [
-            "title",
-            "envs"
-          ]
+          "id": "status",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "Ops agent",
+          "detail": "Waiting for approval to rotate Stripe API keys, one environment at a time"
         },
         {
-          "id": "title",
-          "component": "Text",
-          "text": "**Rotate Stripe API keys**",
-          "weight": 1
-        },
-        {
-          "id": "envs",
-          "component": "Row",
-          "gap": 1,
-          "children": [
-            "chipStg",
-            "chipProd"
-          ]
-        },
-        {
-          "id": "chipStg",
-          "component": "ResourceChip",
-          "name": "staging",
-          "color": "cat-3"
-        },
-        {
-          "id": "chipProd",
-          "component": "ResourceChip",
-          "name": "production",
-          "color": "cat-5"
+          "id": "planCard",
+          "component": "Card",
+          "title": "Rotation plan",
+          "child": "plan"
         },
         {
           "id": "plan",
           "component": "PlanChecklist",
-          "title": "Plan",
-          "variant": "list",
           "items": {
             "@path": "/plan"
           }
@@ -137,16 +122,21 @@
           "id": "stagingCard",
           "component": "Card",
           "title": "Staging",
-          "description": "Approve this first. I'll check staging before I touch production.",
+          "description": "Stripe test mode · payments-api in cluster stg-eu-1",
           "child": "stagingPrompt"
         },
         {
           "id": "stagingPrompt",
           "component": "PermissionPrompt",
-          "title": "Rotate the Stripe key in staging?",
-          "assistantName": "Assistant",
+          "title": "Rotate Stripe keys in staging?",
           "action": {
-            "@path": "/staging/action"
+            "tool": "secrets.rotate",
+            "summary": "Roll the Stripe test-mode secret key (sk_test_…9fA2), store it in vault and restart payments-api. The old key is revoked immediately.",
+            "command": "opsctl stripe rotate-key --env staging --expire-old now && kubectl -n payments rollout restart deploy/payments-api",
+            "files": [
+              "vault: secret/staging/stripe"
+            ],
+            "risk": "medium"
           },
           "decided": {
             "@path": "/staging/decided"
@@ -156,10 +146,10 @@
           },
           "onDecision": {
             "event": {
-              "name": "approve_rotation",
+              "name": "rotate_decision",
               "context": {
                 "environment": "staging",
-                "decided": {
+                "decision": {
                   "@path": "/staging/decided"
                 },
                 "note": {
@@ -173,32 +163,21 @@
           "id": "prodCard",
           "component": "Card",
           "title": "Production",
-          "description": "Approved on its own. The old live key stays valid for 24h, so you can roll back.",
-          "child": "prodCol"
-        },
-        {
-          "id": "prodCol",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "prodAlert",
-            "prodPrompt"
-          ]
-        },
-        {
-          "id": "prodAlert",
-          "component": "InlineAlert",
-          "tone": "warning",
-          "title": "Live payments",
-          "text": "payments-api handles about 40 charges a minute. With a rolling restart, no requests are dropped. I'll run this only after staging is healthy."
+          "description": "Stripe live mode · payments-api and checkout-worker in prod-us-1",
+          "child": "prodPrompt"
         },
         {
           "id": "prodPrompt",
           "component": "PermissionPrompt",
-          "title": "Rotate the Stripe key in production?",
-          "assistantName": "Assistant",
+          "title": "Rotate Stripe keys in production?",
           "action": {
-            "@path": "/production/action"
+            "tool": "secrets.rotate",
+            "summary": "Roll the Stripe live secret key (sk_live_…7Kq1) with a 12h grace period on the old key, store it in vault and do a rolling restart. Live payments depend on this key.",
+            "command": "opsctl stripe rotate-key --env production --expire-old 12h && kubectl -n payments rollout restart deploy/payments-api deploy/checkout-worker",
+            "files": [
+              "vault: secret/production/stripe"
+            ],
+            "risk": "high"
           },
           "decided": {
             "@path": "/production/decided"
@@ -208,10 +187,10 @@
           },
           "onDecision": {
             "event": {
-              "name": "approve_rotation",
+              "name": "rotate_decision",
               "context": {
                 "environment": "production",
-                "decided": {
+                "decision": {
                   "@path": "/production/decided"
                 },
                 "note": {

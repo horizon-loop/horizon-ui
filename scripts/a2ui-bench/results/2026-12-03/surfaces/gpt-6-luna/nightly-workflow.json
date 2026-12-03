@@ -1,0 +1,114 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "syncflow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "syncflow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "status",
+            "graph",
+            "details"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Nightly data sync",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "Run stuck",
+          "detail": "Started 02:00 UTC · stalled for 18 min"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "schedule",
+              "label": "Schedule",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "02:00 UTC"
+            },
+            {
+              "id": "extract",
+              "label": "Extract sources",
+              "kind": "tool",
+              "status": "done",
+              "detail": "3 sources pulled"
+            },
+            {
+              "id": "transform",
+              "label": "Transform & validate",
+              "kind": "agent",
+              "status": "running",
+              "detail": "Stalled on schema validation"
+            },
+            {
+              "id": "load",
+              "label": "Load warehouse",
+              "kind": "tool",
+              "status": "idle",
+              "detail": "Waiting"
+            },
+            {
+              "id": "report",
+              "label": "Publish report",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Waiting"
+            }
+          ],
+          "edges": [
+            {
+              "from": "schedule",
+              "to": "extract",
+              "label": "trigger"
+            },
+            {
+              "from": "extract",
+              "to": "transform",
+              "label": "records"
+            },
+            {
+              "from": "transform",
+              "to": "load",
+              "label": "validated data"
+            },
+            {
+              "from": "load",
+              "to": "report",
+              "label": "complete"
+            }
+          ]
+        },
+        {
+          "id": "details",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Blocked at Transform & validate",
+          "text": "The customer_events batch has 14,208 rows with a missing customer_id. Validation is retrying; downstream warehouse load and report publishing have not started.",
+          "icon": "Warning"
+        }
+      ]
+    }
+  }
+]

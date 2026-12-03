@@ -1,0 +1,131 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payments_incident",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "payments_incident",
+      "value": {
+        "decision": {
+          "choice": "rollback"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "payments_incident",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header_banner",
+            "stats_row",
+            "decision_card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header_banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Payments v3.2 Incident: Refund 500s",
+          "text": "POST /v1/refunds is returning HTTP 500 (NullPointerException in RefundProcessor.java:142) since v3.2.0 deployed 18m ago."
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "children": [
+            "stat_error_rate",
+            "stat_affected",
+            "stat_version"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "stat_error_rate",
+          "component": "Stat",
+          "label": "Refund 5xx Rate",
+          "value": "14.2%",
+          "delta": 14.2,
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "stat_affected",
+          "component": "Stat",
+          "label": "Failed Refunds (18m)",
+          "value": "312",
+          "tone": "warning",
+          "icon": "Error"
+        },
+        {
+          "id": "stat_version",
+          "component": "Stat",
+          "label": "Active Release",
+          "value": "v3.2.0",
+          "tone": "neutral",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "decision_card",
+          "component": "DecisionCard",
+          "title": "Choose remediation strategy",
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to Payments v3.1.4",
+              "description": "Revert the deployment to the last known good release. Low risk: restores refund stability immediately while we investigate.",
+              "pros": [
+                "Restores 0% 5xx rate in ~2 minutes",
+                "Zero code risk - v3.1.4 ran cleanly for 11 days",
+                "Buys time for a proper fix and regression test"
+              ],
+              "cons": [
+                "Temporarily disables v3.2 partial-refund webhook metadata",
+                "Requires re-deploying v3.2 later"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship hotfix v3.2.1",
+              "description": "Patch the null check in RefundProcessor.java, run CI, and roll out v3.2.1 forward. Higher risk under incident pressure.",
+              "pros": [
+                "Keeps v3.2 webhook metadata live",
+                "Single deployment cycle"
+              ],
+              "cons": [
+                "Takes 15-25 minutes for build, CI, and canary",
+                "Higher risk of secondary regressions without full soak testing"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "confirm_remediation",
+              "context": {
+                "choice": {
+                  "@path": "/decision/choice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

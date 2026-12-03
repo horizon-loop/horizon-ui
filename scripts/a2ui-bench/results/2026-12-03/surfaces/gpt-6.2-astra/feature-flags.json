@@ -1,0 +1,83 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Feature flags at 100% for more than 90 days",
+          "description": "6 matching flags in production · Sample inventory as of June 30, 2025",
+          "child": "flagsTable"
+        },
+        {
+          "id": "flagsTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "flag",
+              "header": "Flag key",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "since",
+              "header": "At 100% since",
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days at 100%",
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "rows": [
+            {
+              "id": "f1",
+              "flag": "search_index_v2",
+              "since": "2024-12-01",
+              "days": 211
+            },
+            {
+              "id": "f2",
+              "flag": "billing_invoice_preview",
+              "since": "2025-01-08",
+              "days": 173
+            },
+            {
+              "id": "f3",
+              "flag": "workspace_switcher_v2",
+              "since": "2025-02-04",
+              "days": 146
+            },
+            {
+              "id": "f4",
+              "flag": "audit_log_export",
+              "since": "2025-02-25",
+              "days": 125
+            },
+            {
+              "id": "f5",
+              "flag": "checkout_address_validation",
+              "since": "2025-03-14",
+              "days": 108
+            },
+            {
+              "id": "f6",
+              "flag": "notification_digest_v2",
+              "since": "2025-03-31",
+              "days": 91
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

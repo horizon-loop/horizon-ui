@@ -1,0 +1,127 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signup",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Signup funnel · Last week",
+          "description": "Sample data · Previous Monday–Sunday",
+          "child": "report"
+        },
+        {
+          "id": "report",
+          "component": "Column",
+          "children": [
+            "metrics",
+            "finding",
+            "steps",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "metrics",
+          "component": "Row",
+          "children": [
+            "visitors",
+            "completed",
+            "conversion"
+          ],
+          "justify": "spaceBetween",
+          "wrap": true,
+          "gap": 4
+        },
+        {
+          "id": "visitors",
+          "component": "Stat",
+          "label": "Signup page visitors",
+          "value": "10,000"
+        },
+        {
+          "id": "completed",
+          "component": "Stat",
+          "label": "Completed signups",
+          "value": "2,400"
+        },
+        {
+          "id": "conversion",
+          "component": "Stat",
+          "label": "Visitor-to-signup conversion",
+          "value": "24.0%"
+        },
+        {
+          "id": "finding",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "The biggest drop is before the form starts",
+          "text": "Of 10,000 visitors, 5,000 never started the form (50%). The next largest drop was between starting and submitting: 1,800 of 5,000 starters (36%) did not submit."
+        },
+        {
+          "id": "steps",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "step",
+              "header": "Signup step"
+            },
+            {
+              "key": "users",
+              "header": "Users reached",
+              "align": "right"
+            },
+            {
+              "key": "lost",
+              "header": "Lost before next step",
+              "align": "right"
+            },
+            {
+              "key": "rate",
+              "header": "Drop-off rate",
+              "align": "right"
+            }
+          ],
+          "rows": [
+            {
+              "id": "visit",
+              "step": "1. Viewed signup page",
+              "users": "10,000",
+              "lost": "5,000",
+              "rate": "50.0%"
+            },
+            {
+              "id": "start",
+              "step": "2. Started form",
+              "users": "5,000",
+              "lost": "1,800",
+              "rate": "36.0%"
+            },
+            {
+              "id": "submit",
+              "step": "3. Submitted form",
+              "users": "3,200",
+              "lost": "800",
+              "rate": "25.0%"
+            },
+            {
+              "id": "verify",
+              "step": "4. Verified email (signup complete)",
+              "users": "2,400",
+              "lost": "—",
+              "rate": "—"
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Counts are unique people who reached each step in order during the week. Drop-off is the share who did not reach the next step by Sunday; some may have finished later."
+        }
+      ]
+    }
+  }
+]

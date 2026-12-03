@@ -1,0 +1,293 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls_certs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tls_certs",
+      "value": {
+        "selectedCerts": [
+          "cert_api",
+          "cert_payments"
+        ],
+        "certs": [
+          {
+            "id": "cert_api",
+            "domain": "api.prod.internal",
+            "service": "api-gateway (prod-us-east)",
+            "issuer": "Let's Encrypt R3",
+            "daysLeft": 3,
+            "expiresAt": "2025-05-18",
+            "autoRenew": "Failed (DNS-01)"
+          },
+          {
+            "id": "cert_payments",
+            "domain": "payments.example.com",
+            "service": "checkout-ingress (prod-us-east)",
+            "issuer": "DigiCert Global G2",
+            "daysLeft": 6,
+            "expiresAt": "2025-05-21",
+            "autoRenew": "Manual"
+          },
+          {
+            "id": "cert_auth",
+            "domain": "auth.eu.example.com",
+            "service": "sso-proxy (prod-eu-west)",
+            "issuer": "Let's Encrypt R3",
+            "daysLeft": 14,
+            "expiresAt": "2025-05-29",
+            "autoRenew": "Failed (DNS-01)"
+          },
+          {
+            "id": "cert_cdn",
+            "domain": "*.static.example.com",
+            "service": "edge-cdn (global)",
+            "issuer": "Sectigo RSA DV",
+            "daysLeft": 21,
+            "expiresAt": "2025-06-05",
+            "autoRenew": "Scheduled"
+          },
+          {
+            "id": "cert_metrics",
+            "domain": "grafana.ops.internal",
+            "service": "observability (prod-us-east)",
+            "issuer": "Internal Root CA",
+            "daysLeft": 28,
+            "expiresAt": "2025-06-12",
+            "autoRenew": "Scheduled"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls_certs",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "acmeAlert",
+            "certsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statCritical",
+            "statManual"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Expiring in 30 days",
+          "value": "5",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "statCritical",
+          "component": "Stat",
+          "label": "Critical (<= 7 days)",
+          "value": "2",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statManual",
+          "component": "Stat",
+          "label": "Needs attention",
+          "value": "3",
+          "tone": "warning",
+          "icon": "Settings",
+          "weight": 1
+        },
+        {
+          "id": "acmeAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Auto-renewal blocked on 2 certificates",
+          "text": "DNS-01 challenge timed out for api.prod.internal and auth.eu.example.com, and payments.example.com requires manual DigiCert reissue.",
+          "icon": "Warning"
+        },
+        {
+          "id": "certsCard",
+          "component": "Card",
+          "title": "TLS Certificates Expiring Within 30 Days",
+          "description": "Scanned 42 active certificates across prod-us-east, prod-eu-west, and edge-cdn.",
+          "actions": "cardActions",
+          "child": "certsGrid",
+          "footer": "cardFooter"
+        },
+        {
+          "id": "cardActions",
+          "component": "Row",
+          "children": [
+            "statusBadge",
+            "refreshBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "statusBadge",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "2 critical"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "Button",
+          "label": "Rescan",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "rescan_certs",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "certsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "domain",
+              "header": "Domain (CN)",
+              "sortable": true,
+              "mono": true,
+              "minWidth": 200
+            },
+            {
+              "key": "service",
+              "header": "Service / Cluster",
+              "sortable": true,
+              "minWidth": 190
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "sortable": true,
+              "minWidth": 150
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days Left",
+              "sortable": true,
+              "align": "right",
+              "width": 100,
+              "mono": true
+            },
+            {
+              "key": "expiresAt",
+              "header": "Expires At",
+              "sortable": true,
+              "width": 120,
+              "mono": true
+            },
+            {
+              "key": "autoRenew",
+              "header": "Renewal",
+              "sortable": true,
+              "minWidth": 140
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedCerts"
+          },
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_cert",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "selectionHint",
+            "actionButtons"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "wrap": true,
+          "gap": 2
+        },
+        {
+          "id": "selectionHint",
+          "component": "Text",
+          "text": "Select certificates to trigger immediate renewal or export a report.",
+          "variant": "caption"
+        },
+        {
+          "id": "actionButtons",
+          "component": "Row",
+          "children": [
+            "exportBtn",
+            "renewBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "export_csv",
+              "context": {
+                "selected": {
+                  "@path": "/selectedCerts"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "renewBtn",
+          "component": "Button",
+          "label": "Renew selected",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "renew_certs",
+              "context": {
+                "selected": {
+                  "@path": "/selectedCerts"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

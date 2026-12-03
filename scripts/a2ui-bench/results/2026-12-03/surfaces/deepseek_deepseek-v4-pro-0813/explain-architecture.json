@@ -1,0 +1,223 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backendFlow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "backendFlow",
+      "path": "/",
+      "value": {
+        "blueprint": {
+          "flow": "requestLifecycle",
+          "step": 0,
+          "level": "",
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load Balancer",
+              "detail": "TLS termination, health checks, routing",
+              "kind": "external",
+              "group": "edge"
+            },
+            {
+              "id": "api",
+              "label": "API Gateway",
+              "detail": "Rate limiting, routing, auth check",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "auth",
+              "label": "Auth Service",
+              "detail": "Validates JWT, returns scopes",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "app",
+              "label": "Application Service",
+              "detail": "Business logic, order handlers",
+              "kind": "service",
+              "group": "core"
+            },
+            {
+              "id": "cache",
+              "label": "Redis Cache",
+              "detail": "Hot data, session store",
+              "kind": "store",
+              "group": "core"
+            },
+            {
+              "id": "db",
+              "label": "PostgreSQL",
+              "detail": "Primary database",
+              "kind": "store",
+              "group": "core"
+            }
+          ],
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "core",
+              "label": "Core"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "api",
+              "label": "HTTP/1.1"
+            },
+            {
+              "from": "api",
+              "to": "auth",
+              "label": "verify JWT"
+            },
+            {
+              "from": "auth",
+              "to": "api",
+              "label": "claims"
+            },
+            {
+              "from": "api",
+              "to": "app",
+              "label": "forward request"
+            },
+            {
+              "from": "app",
+              "to": "cache",
+              "label": "GET key"
+            },
+            {
+              "from": "cache",
+              "to": "app",
+              "label": "miss"
+            },
+            {
+              "from": "app",
+              "to": "db",
+              "label": "SELECT"
+            },
+            {
+              "from": "db",
+              "to": "app",
+              "label": "rows"
+            }
+          ],
+          "flows": [
+            {
+              "id": "requestLifecycle",
+              "label": "Request lifecycle",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "api",
+                  "text": "Client request reaches the load balancer; TLS is terminated and a healthy API gateway instance is chosen."
+                },
+                {
+                  "from": "api",
+                  "to": "auth",
+                  "text": "The API gateway asks the auth service to verify the Bearer token."
+                },
+                {
+                  "from": "auth",
+                  "to": "api",
+                  "text": "Auth returns verified claims with tenant id and scopes."
+                },
+                {
+                  "from": "api",
+                  "to": "app",
+                  "text": "The gateway forwards the request to the application service."
+                },
+                {
+                  "from": "app",
+                  "to": "cache",
+                  "text": "The app checks Redis for a cached result."
+                },
+                {
+                  "from": "cache",
+                  "to": "app",
+                  "text": "The key is missing, so the app must query the database."
+                },
+                {
+                  "from": "app",
+                  "to": "db",
+                  "text": "The app sends a parameterized SQL query to PostgreSQL."
+                },
+                {
+                  "from": "db",
+                  "to": "app",
+                  "text": "The database returns the result set."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backendFlow",
+      "components": [
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "How a request travels through the backend",
+          "variant": "body"
+        },
+        {
+          "id": "explain",
+          "component": "Markdown",
+          "source": "1. A client request arrives at the load balancer, which terminates TLS and picks a healthy API gateway instance.\n2. The API gateway authenticates the request by calling the auth service, then forwards it to the application service with verified tenant and scopes.\n3. The application service checks Redis for hot data. On a miss, it queries the primary PostgreSQL database, then writes the result back to the cache.\n4. The response travels back through the same path: application service -> API gateway -> load balancer -> client."
+        },
+        {
+          "id": "blueprint",
+          "component": "Blueprint",
+          "title": "Request path: load balancer to database",
+          "nodes": {
+            "@path": "/blueprint/nodes"
+          },
+          "groups": {
+            "@path": "/blueprint/groups"
+          },
+          "edges": {
+            "@path": "/blueprint/edges"
+          },
+          "flows": {
+            "@path": "/blueprint/flows"
+          },
+          "flow": {
+            "@path": "/blueprint/flow"
+          },
+          "step": {
+            "@path": "/blueprint/step"
+          },
+          "level": {
+            "@path": "/blueprint/level"
+          },
+          "height": 420
+        },
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "explain",
+            "blueprint"
+          ],
+          "gap": 4
+        }
+      ]
+    }
+  }
+]

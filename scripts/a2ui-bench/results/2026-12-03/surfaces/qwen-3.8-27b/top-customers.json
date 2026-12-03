@@ -1,0 +1,229 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "top_customers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "subtitle",
+            "statsRow",
+            "gridCard",
+            "alertMovers"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "periodBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue",
+          "variant": "body"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "Nov 2025 · vs Oct 2025",
+          "tone": "neutral",
+          "variant": "outline"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Monthly recurring revenue, compared with the prior month",
+          "variant": "caption"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statMrr",
+            "statMovers",
+            "statTop"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statMrr",
+          "component": "Stat",
+          "label": "Top 10 monthly revenue",
+          "value": "$1,003,800",
+          "delta": 2.6,
+          "tone": "success",
+          "spark": [
+            871,
+            884,
+            902,
+            918,
+            978.6,
+            1003.8
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statMovers",
+          "component": "Stat",
+          "label": "How they moved",
+          "value": "6 up · 3 down · 1 flat",
+          "tone": "accent",
+          "weight": 1
+        },
+        {
+          "id": "statTop",
+          "component": "Stat",
+          "label": "Biggest gainer — Quantica Labs",
+          "value": "+$12,300",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Top 10 customers",
+          "description": "Current MRR and change vs last month",
+          "child": "grid",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "company",
+              "header": "Customer"
+            },
+            {
+              "key": "plan",
+              "header": "Plan"
+            },
+            {
+              "key": "mrr",
+              "header": "Monthly revenue",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "Δ vs last month",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "pct",
+              "header": "Δ %",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "acme",
+              "company": "Acme Corporation",
+              "plan": "Enterprise",
+              "mrr": "$182,400",
+              "change": "+$6,200",
+              "pct": "+3.5%"
+            },
+            {
+              "id": "northwind",
+              "company": "Northwind Logistics",
+              "plan": "Enterprise",
+              "mrr": "$141,900",
+              "change": "+$2,700",
+              "pct": "+1.9%"
+            },
+            {
+              "id": "vertex",
+              "company": "Vertex Analytics",
+              "plan": "Scale",
+              "mrr": "$128,300",
+              "change": "-$3,100",
+              "pct": "-2.4%"
+            },
+            {
+              "id": "bluepeak",
+              "company": "Bluepeak Media",
+              "plan": "Scale",
+              "mrr": "$115,700",
+              "change": "+$8,900",
+              "pct": "+8.3%"
+            },
+            {
+              "id": "helios",
+              "company": "Helios Systems",
+              "plan": "Enterprise",
+              "mrr": "$98,200",
+              "change": "$0",
+              "pct": "0.0%"
+            },
+            {
+              "id": "cedar",
+              "company": "Cedar Point Retail",
+              "plan": "Growth",
+              "mrr": "$87,600",
+              "change": "-$1,800",
+              "pct": "-2.0%"
+            },
+            {
+              "id": "quantica",
+              "company": "Quantica Labs",
+              "plan": "Growth",
+              "mrr": "$74,500",
+              "change": "+$12,300",
+              "pct": "+19.8%"
+            },
+            {
+              "id": "meridian",
+              "company": "Meridian Health",
+              "plan": "Scale",
+              "mrr": "$69,800",
+              "change": "+$490",
+              "pct": "+0.7%"
+            },
+            {
+              "id": "solstice",
+              "company": "Solstice Energy",
+              "plan": "Growth",
+              "mrr": "$58,100",
+              "change": "-$2,400",
+              "pct": "-4.0%"
+            },
+            {
+              "id": "ironclad",
+              "company": "Ironclad Security",
+              "plan": "Growth",
+              "mrr": "$47,300",
+              "change": "+$1,900",
+              "pct": "+4.2%"
+            }
+          ],
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "alertMovers",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "What moved",
+          "text": "Quantica Labs added 40 seats (+$12,300, +19.8%) and Bluepeak Media expanded to a second region (+$8,900). Vertex Analytics downgraded two workspaces (-$3,100) and Solstice Energy let a pilot lapse (-$2,400). Helios Systems held flat.",
+          "icon": "Sparkles"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,850 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docsRewriteAgents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "docsRewriteAgents",
+      "path": "/",
+      "value": {
+        "title": "Docs rewrite — 4 sub-agents",
+        "summary": "Split of the v3 docs rewrite across four parallel sub-agents. 2 of 4 running, 1 waiting on review, 1 done.",
+        "agents": [
+          {
+            "id": "a1",
+            "name": "Atlas",
+            "specialty": "API reference",
+            "state": "acting",
+            "detail": "Generating endpoint pages from OpenAPI schema",
+            "model": "apollo-deep",
+            "elapsedMs": 128000,
+            "tokens": 41200,
+            "steps": [
+              {
+                "id": "s1",
+                "label": "Parse OpenAPI spec",
+                "description": "",
+                "status": "done"
+              },
+              {
+                "id": "s2",
+                "label": "Draft endpoint pages",
+                "description": "",
+                "status": "active"
+              },
+              {
+                "id": "s3",
+                "label": "Cross-link examples",
+                "description": "",
+                "status": "pending"
+              }
+            ],
+            "output": "38 pages",
+            "files": [
+              "api/authentication.md",
+              "api/pagination.md",
+              "api/errors.md",
+              "api/webhooks.md"
+            ]
+          },
+          {
+            "id": "a2",
+            "name": "Borealis",
+            "specialty": "Guides & tutorials",
+            "state": "acting",
+            "detail": "Rewriting the quickstart and migration walkthroughs",
+            "model": "apollo-deep",
+            "elapsedMs": 96000,
+            "tokens": 28600,
+            "steps": [
+              {
+                "id": "s1",
+                "label": "Outline guide structure",
+                "description": "",
+                "status": "done"
+              },
+              {
+                "id": "s2",
+                "label": "Rewrite quickstart",
+                "description": "",
+                "status": "active"
+              },
+              {
+                "id": "s3",
+                "label": "Rewrite migration guide",
+                "description": "",
+                "status": "pending"
+              },
+              {
+                "id": "s4",
+                "label": "Add runnable snippets",
+                "description": "",
+                "status": "pending"
+              }
+            ],
+            "output": "12 pages",
+            "files": [
+              "guides/quickstart.md",
+              "guides/migration-v2-to-v3.md"
+            ]
+          },
+          {
+            "id": "a3",
+            "name": "Cirrus",
+            "specialty": "Tutorials",
+            "state": "thinking",
+            "detail": "Considering a request for clarification on tutorial scope",
+            "model": "apollo-mid",
+            "elapsedMs": 41000,
+            "tokens": 9400,
+            "steps": [
+              {
+                "id": "s1",
+                "label": "Collect tutorial sources",
+                "description": "",
+                "status": "done"
+              },
+              {
+                "id": "s2",
+                "label": "Draft tutorial chapters",
+                "description": "",
+                "status": "active"
+              },
+              {
+                "id": "s3",
+                "label": "Scope check with lead",
+                "description": "",
+                "status": "pending"
+              }
+            ],
+            "output": "5 pages",
+            "files": [
+              "tutorials/your-first-app.md",
+              "tutorials/deploying.md"
+            ]
+          },
+          {
+            "id": "a4",
+            "name": "Delphi",
+            "specialty": "Reference & glossary",
+            "state": "done",
+            "detail": "Finished glossary rewrite and terminology pass",
+            "model": "apollo-mid",
+            "elapsedMs": 180000,
+            "tokens": 52300,
+            "steps": [
+              {
+                "id": "s1",
+                "label": "Extract terminology",
+                "description": "",
+                "status": "done"
+              },
+              {
+                "id": "s2",
+                "label": "Rewrite glossary entries",
+                "description": "",
+                "status": "done"
+              },
+              {
+                "id": "s3",
+                "label": "Consistency sweep",
+                "description": "",
+                "status": "done"
+              }
+            ],
+            "output": "61 terms",
+            "files": [
+              "reference/glossary.md",
+              "reference/terminology.md"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docsRewriteAgents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summaryRow",
+            "divider",
+            "agentsCard",
+            "divider2",
+            "usage"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "titleBlock",
+            "headerActions"
+          ],
+          "align": "center",
+          "justify": "spaceBetween",
+          "gap": 4
+        },
+        {
+          "id": "titleBlock",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Docs rewrite — 4 sub-agents",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Split of the v3 docs rewrite across four parallel sub-agents",
+          "variant": "caption"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "refreshBtn",
+            "statusBadge"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "refresh",
+          "label": "Refresh agent status",
+          "variant": "ghost",
+          "onClick": {
+            "event": {
+              "name": "refreshAgents",
+              "context": {
+                "surface": "docsRewriteAgents"
+              }
+            }
+          }
+        },
+        {
+          "id": "statusBadge",
+          "component": "Badge",
+          "label": "2 of 4 running",
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "statRunning",
+            "statWaiting",
+            "statDone",
+            "statTokens"
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statRunning",
+          "component": "Stat",
+          "label": "Running",
+          "value": "2",
+          "icon": "play",
+          "tone": "accent",
+          "delta": 0
+        },
+        {
+          "id": "statWaiting",
+          "component": "Stat",
+          "label": "Needs review",
+          "value": "1",
+          "icon": "info",
+          "tone": "warning",
+          "delta": 0
+        },
+        {
+          "id": "statDone",
+          "component": "Stat",
+          "label": "Finished",
+          "value": "1",
+          "icon": "check",
+          "tone": "success",
+          "delta": 0
+        },
+        {
+          "id": "statTokens",
+          "component": "Stat",
+          "label": "Tokens used",
+          "value": "131.5k",
+          "icon": "star",
+          "tone": "ai",
+          "delta": 0
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "label": "Sub-agent status"
+        },
+        {
+          "id": "agentsCard",
+          "component": "Column",
+          "children": [
+            "a1Card",
+            "a2Card",
+            "a3Card",
+            "a4Card"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "a1Card",
+          "component": "Card",
+          "child": "a1Body",
+          "title": "Atlas — API reference",
+          "description": "Generating endpoint pages from the OpenAPI schema",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "a1Body",
+          "component": "Column",
+          "children": [
+            "a1StatusRow",
+            "a1Steps",
+            "a1Files",
+            "a1Footer"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "a1StatusRow",
+          "component": "Row",
+          "children": [
+            "a1Status",
+            "a1Detail",
+            "a1Elapsed",
+            "a1Tokens"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "a1Status",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Acting",
+          "detail": "drafting endpoint pages"
+        },
+        {
+          "id": "a1Detail",
+          "component": "Text",
+          "text": "Generating endpoint pages from OpenAPI schema",
+          "variant": "caption"
+        },
+        {
+          "id": "a1Elapsed",
+          "component": "Text",
+          "text": "2m 08s",
+          "variant": "caption"
+        },
+        {
+          "id": "a1Tokens",
+          "component": "Text",
+          "text": "41.2k tokens",
+          "variant": "caption"
+        },
+        {
+          "id": "a1Steps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Parse OpenAPI spec",
+              "description": "",
+              "status": "done"
+            },
+            {
+              "id": "s2",
+              "label": "Draft endpoint pages",
+              "description": "",
+              "status": "active"
+            },
+            {
+              "id": "s3",
+              "label": "Cross-link examples",
+              "description": "",
+              "status": "pending"
+            }
+          ],
+          "orientation": "horizontal"
+        },
+        {
+          "id": "a1Files",
+          "component": "Text",
+          "text": "Touching: api/authentication.md, api/pagination.md, api/errors.md, api/webhooks.md",
+          "variant": "caption"
+        },
+        {
+          "id": "a1Footer",
+          "component": "Row",
+          "children": [
+            "a1Output",
+            "a1Watch"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "a1Output",
+          "component": "Badge",
+          "label": "38 pages drafted",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "a1Watch",
+          "component": "IconButton",
+          "icon": "visibility",
+          "label": "Watch Atlas",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "watchAgent",
+              "context": {
+                "agent": "Atlas",
+                "id": "a1"
+              }
+            }
+          }
+        },
+        {
+          "id": "a2Card",
+          "component": "Card",
+          "child": "a2Body",
+          "title": "Borealis — Guides & tutorials",
+          "description": "Rewriting the quickstart and migration walkthroughs",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "a2Body",
+          "component": "Column",
+          "children": [
+            "a2StatusRow",
+            "a2Steps",
+            "a2Files",
+            "a2Footer"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "a2StatusRow",
+          "component": "Row",
+          "children": [
+            "a2Status",
+            "a2Detail",
+            "a2Elapsed",
+            "a2Tokens"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "a2Status",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Acting",
+          "detail": "rewriting quickstart"
+        },
+        {
+          "id": "a2Detail",
+          "component": "Text",
+          "text": "Rewriting the quickstart and migration walkthroughs",
+          "variant": "caption"
+        },
+        {
+          "id": "a2Elapsed",
+          "component": "Text",
+          "text": "1m 36s",
+          "variant": "caption"
+        },
+        {
+          "id": "a2Tokens",
+          "component": "Text",
+          "text": "28.6k tokens",
+          "variant": "caption"
+        },
+        {
+          "id": "a2Steps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Outline guide structure",
+              "description": "",
+              "status": "done"
+            },
+            {
+              "id": "s2",
+              "label": "Rewrite quickstart",
+              "description": "",
+              "status": "active"
+            },
+            {
+              "id": "s3",
+              "label": "Rewrite migration guide",
+              "description": "",
+              "status": "pending"
+            },
+            {
+              "id": "s4",
+              "label": "Add runnable snippets",
+              "description": "",
+              "status": "pending"
+            }
+          ],
+          "orientation": "horizontal"
+        },
+        {
+          "id": "a2Files",
+          "component": "Text",
+          "text": "Touching: guides/quickstart.md, guides/migration-v2-to-v3.md",
+          "variant": "caption"
+        },
+        {
+          "id": "a2Footer",
+          "component": "Row",
+          "children": [
+            "a2Output",
+            "a2Watch"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "a2Output",
+          "component": "Badge",
+          "label": "12 pages drafted",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "a2Watch",
+          "component": "IconButton",
+          "icon": "visibility",
+          "label": "Watch Borealis",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "watchAgent",
+              "context": {
+                "agent": "Borealis",
+                "id": "a2"
+              }
+            }
+          }
+        },
+        {
+          "id": "a3Card",
+          "component": "Card",
+          "child": "a3Body",
+          "title": "Cirrus — Tutorials",
+          "description": "Considering a request for clarification on tutorial scope",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "a3Body",
+          "component": "Column",
+          "children": [
+            "a3StatusRow",
+            "a3Steps",
+            "a3Files",
+            "a3Footer"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "a3StatusRow",
+          "component": "Row",
+          "children": [
+            "a3Status",
+            "a3Detail",
+            "a3Elapsed",
+            "a3Tokens"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "a3Status",
+          "component": "StatusPill",
+          "status": "idle",
+          "label": "Thinking",
+          "detail": "scoping tutorials"
+        },
+        {
+          "id": "a3Detail",
+          "component": "Text",
+          "text": "Considering a request for clarification on tutorial scope",
+          "variant": "caption"
+        },
+        {
+          "id": "a3Elapsed",
+          "component": "Text",
+          "text": "41s",
+          "variant": "caption"
+        },
+        {
+          "id": "a3Tokens",
+          "component": "Text",
+          "text": "9.4k tokens",
+          "variant": "caption"
+        },
+        {
+          "id": "a3Steps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Collect tutorial sources",
+              "description": "",
+              "status": "done"
+            },
+            {
+              "id": "s2",
+              "label": "Draft tutorial chapters",
+              "description": "",
+              "status": "active"
+            },
+            {
+              "id": "s3",
+              "label": "Scope check with lead",
+              "description": "",
+              "status": "pending"
+            }
+          ],
+          "orientation": "horizontal"
+        },
+        {
+          "id": "a3Files",
+          "component": "Text",
+          "text": "Touching: tutorials/your-first-app.md, tutorials/deploying.md",
+          "variant": "caption"
+        },
+        {
+          "id": "a3Footer",
+          "component": "Row",
+          "children": [
+            "a3Output",
+            "a3Reply"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "a3Output",
+          "component": "Badge",
+          "label": "5 pages drafted",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "a3Reply",
+          "component": "Button",
+          "child": "a3ReplyLabel",
+          "variant": "secondary",
+          "size": "sm",
+          "label": "Answer Cirrus",
+          "action": {
+            "event": {
+              "name": "answerAgent",
+              "context": {
+                "agent": "Cirrus",
+                "id": "a3"
+              }
+            }
+          }
+        },
+        {
+          "id": "a3ReplyLabel",
+          "component": "Text",
+          "text": "Answer Cirrus",
+          "variant": "caption"
+        },
+        {
+          "id": "a4Card",
+          "component": "Card",
+          "child": "a4Body",
+          "title": "Delphi — Reference & glossary",
+          "description": "Finished glossary rewrite and terminology pass",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "a4Body",
+          "component": "Column",
+          "children": [
+            "a4StatusRow",
+            "a4Steps",
+            "a4Files",
+            "a4Footer"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "a4StatusRow",
+          "component": "Row",
+          "children": [
+            "a4Status",
+            "a4Detail",
+            "a4Elapsed",
+            "a4Tokens"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "a4Status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Done",
+          "detail": "glossary complete"
+        },
+        {
+          "id": "a4Detail",
+          "component": "Text",
+          "text": "Finished glossary rewrite and terminology pass",
+          "variant": "caption"
+        },
+        {
+          "id": "a4Elapsed",
+          "component": "Text",
+          "text": "3m 00s",
+          "variant": "caption"
+        },
+        {
+          "id": "a4Tokens",
+          "component": "Text",
+          "text": "52.3k tokens",
+          "variant": "caption"
+        },
+        {
+          "id": "a4Steps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Extract terminology",
+              "description": "",
+              "status": "done"
+            },
+            {
+              "id": "s2",
+              "label": "Rewrite glossary entries",
+              "description": "",
+              "status": "done"
+            },
+            {
+              "id": "s3",
+              "label": "Consistency sweep",
+              "description": "",
+              "status": "done"
+            }
+          ],
+          "orientation": "horizontal"
+        },
+        {
+          "id": "a4Files",
+          "component": "Text",
+          "text": "Touching: reference/glossary.md, reference/terminology.md",
+          "variant": "caption"
+        },
+        {
+          "id": "a4Footer",
+          "component": "Row",
+          "children": [
+            "a4Output",
+            "a4Watch"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "a4Output",
+          "component": "Badge",
+          "label": "61 terms",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "a4Watch",
+          "component": "IconButton",
+          "icon": "visibility",
+          "label": "Open Delphi output",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "watchAgent",
+              "context": {
+                "agent": "Delphi",
+                "id": "a4"
+              }
+            }
+          }
+        },
+        {
+          "id": "divider2",
+          "component": "Divider",
+          "label": "Workspace"
+        },
+        {
+          "id": "usage",
+          "component": "TokenUsage",
+          "input": 78000,
+          "output": 53500,
+          "cached": 12000,
+          "cost": 0.84,
+          "currency": "USD",
+          "budget": 2.5,
+          "period": "Docs rewrite v3",
+          "history": [
+            12,
+            18,
+            26,
+            31,
+            44,
+            52,
+            61
+          ]
+        }
+      ]
+    }
+  }
+]

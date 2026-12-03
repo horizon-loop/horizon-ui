@@ -2,85 +2,88 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "refund_fix",
+      "surfaceId": "refund500",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "refund": {
-          "choice": []
-        }
-      },
-      "sendDataModel": false,
+        "choice": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "refund500",
+      "path": "/choice",
+      "value": ""
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "refund500",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "banner",
-            "question"
-          ]
+            "summary",
+            "card"
+          ],
+          "gap": 3
         },
         {
-          "id": "banner",
-          "component": "Banner",
-          "tone": "danger",
-          "title": "Payments v3.2: refunds returning 500",
-          "text": "Refund requests fail since the v3.2 deploy. Payments v3.1 is still the last known-good release."
+          "id": "summary",
+          "component": "Text",
+          "text": "Refund calls began returning 500s at 14:02 UTC, right after the v3.2 deploy. About 3.8% of refund requests fail. Stack traces point to a null customer reference in the refund handler.",
+          "variant": "body"
         },
         {
-          "id": "question",
-          "component": "Question",
-          "title": "Roll back to v3.1 or ship a hotfix on v3.2?",
-          "description": "Recommendation: roll back now to stop the failing refunds, then fix v3.2 on a branch and redeploy it once it passes refund tests. Check first that v3.2's database migrations are backward compatible with v3.1.",
-          "value": {
-            "@path": "/refund/choice"
-          },
-          "status": "open",
+          "id": "card",
+          "component": "DecisionCard",
+          "title": "Payments v3.2 refund 500s: roll back or hotfix?",
           "options": [
             {
               "id": "rollback",
-              "label": "Roll back to v3.1",
-              "description": "Redeploy the last known-good release. Refunds recover as soon as the rollout finishes.",
+              "title": "Roll back to v3.1.8",
+              "description": "Redeploy the last good build. Refunds recover within about 10 minutes. Effort low, risk low: v3.2 features wait for the next release.",
               "pros": [
-                "Fastest way to stop the 500s",
-                "Known-good code, low risk to other payment flows",
-                "Easy to reverse once v3.2 is fixed"
+                "Restores refunds in about 10 minutes",
+                "Known-good build already running in prod for weeks"
               ],
               "cons": [
-                "Drops v3.2 features until the fixed release ships",
-                "Needs a check that v3.2 migrations are backward compatible"
+                "v3.2 features are delayed until re-release",
+                "Schema migrations from v3.2 must be confirmed backward compatible first"
               ],
-              "effort": "low",
-              "detail": "About 15 minutes: redeploy, verify refunds, watch error rates.",
-              "recommended": true
+              "recommended": true,
+              "effort": "low"
             },
             {
               "id": "hotfix",
-              "label": "Ship a hotfix on v3.2",
-              "description": "Find the root cause in the refund path, patch it, test and deploy on top of v3.2.",
+              "title": "Ship hotfix v3.2.1",
+              "description": "Patch the null customer check in the refund handler, run the full refund suite, then canary at 5 percent. Effort medium, risk medium: a money-moving path with a fix we have not yet proven in prod.",
               "pros": [
-                "Keeps v3.2 features live",
-                "Fixes the underlying bug in the release"
+                "Keeps v3.2 features live for customers",
+                "Fixes the root cause directly"
               ],
               "cons": [
-                "Refunds stay broken until the patch is tested and deployed",
-                "Root cause is not known yet, so the fix may be incomplete",
-                "Rushed patch can add a second regression to payments"
+                "Needs fresh review and a full refund test pass",
+                "Higher risk if the root cause is misread and 500s persist"
               ],
-              "effort": "medium",
-              "detail": "Half a day or more: diagnose the refund error, patch, test, release.",
-              "recommended": false
+              "recommended": false,
+              "effort": "medium"
             }
           ],
-          "onSubmit": {
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
             "event": {
-              "name": "refund_fix_decision",
+              "name": "confirm_decision",
               "context": {
                 "choice": {
-                  "@path": "/refund/choice"
+                  "@path": "/choice"
                 }
-              },
-              "userMessage": "Go with the selected refund fix option."
+              }
             }
           }
         }

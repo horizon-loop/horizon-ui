@@ -1,0 +1,131 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "metricsRow",
+            "budgetCard",
+            "alert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Triage agent token usage today",
+          "variant": "body"
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "children": [
+            "totalStat",
+            "inputStat",
+            "outputStat"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Tokens used today",
+          "value": "1.84M",
+          "delta": -6.2,
+          "unit": "tokens",
+          "tone": "success",
+          "spark": [
+            1.2,
+            1.5,
+            1.4,
+            1.7,
+            1.9,
+            1.8,
+            1.84
+          ]
+        },
+        {
+          "id": "inputStat",
+          "component": "Stat",
+          "label": "Input tokens",
+          "value": "1.25M",
+          "unit": "tokens",
+          "tone": "info"
+        },
+        {
+          "id": "outputStat",
+          "component": "Stat",
+          "label": "Output tokens",
+          "value": "389k",
+          "unit": "tokens",
+          "tone": "info"
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Budget",
+          "child": "budgetColumn"
+        },
+        {
+          "id": "budgetColumn",
+          "component": "Column",
+          "children": [
+            "progress",
+            "tokenUsage"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "label": "Daily token budget",
+          "value": 1836220,
+          "max": 3000000,
+          "showValue": true,
+          "tone": "success",
+          "size": "md"
+        },
+        {
+          "id": "tokenUsage",
+          "component": "TokenUsage",
+          "input": 1245678,
+          "output": 389432,
+          "cached": 201110,
+          "cost": 38.42,
+          "currency": "USD",
+          "budget": 120,
+          "period": "Today",
+          "history": [
+            34.1,
+            35.8,
+            33.2,
+            37,
+            41.5,
+            39.8,
+            38.42
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Within budget",
+          "text": "Token usage is 61% of the 3,000,000 daily token budget and spend is $38.42 of a $120.00 budget."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,260 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tokens",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tokens",
+      "path": "/",
+      "value": {
+        "today": {
+          "input": 184500,
+          "output": 32100,
+          "cached": 42600,
+          "cost": 2.41,
+          "budget": 3,
+          "period": "Today, 09:00-17:00 UTC",
+          "history": [
+            1.1,
+            1.35,
+            0.95,
+            1.6,
+            1.42,
+            1.78,
+            1.25,
+            2.05,
+            1.55,
+            1.88,
+            1.34,
+            2.41
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tokens",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summaryCard",
+            "budgetCard",
+            "trendCard",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "agentStatus"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Triage agent · token usage today",
+          "variant": "body"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "idle",
+          "name": "triage-agent",
+          "model": "apollo-deep",
+          "compact": true
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "child": "usageBlock",
+          "title": "Today’s usage",
+          "description": "2024-06-11, since 09:00 UTC",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "usageBlock",
+          "component": "Column",
+          "children": [
+            "totalStat",
+            "tokenRow",
+            "costRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Total tokens",
+          "value": "216.6k",
+          "icon": "accountCircle",
+          "tone": "accent",
+          "spark": {
+            "@path": "/today/history"
+          }
+        },
+        {
+          "id": "tokenRow",
+          "component": "Row",
+          "children": [
+            "inputStat",
+            "outputStat",
+            "cachedStat"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "inputStat",
+          "component": "Stat",
+          "label": "Input",
+          "value": "184.5k",
+          "tone": "neutral",
+          "icon": "mail"
+        },
+        {
+          "id": "outputStat",
+          "component": "Stat",
+          "label": "Output",
+          "value": "32.1k",
+          "tone": "neutral",
+          "icon": "send"
+        },
+        {
+          "id": "cachedStat",
+          "component": "Stat",
+          "label": "Cached",
+          "value": "42.6k",
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "costRow",
+          "component": "Row",
+          "children": [
+            "costBadge",
+            "periodText"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "costBadge",
+          "component": "Badge",
+          "label": "$2.41 of $3.00 daily budget",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "payment"
+        },
+        {
+          "id": "periodText",
+          "component": "Text",
+          "text": "80% of budget consumed",
+          "variant": "caption"
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "child": "budgetBlock",
+          "title": "Budget check",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "budgetBlock",
+          "component": "Column",
+          "children": [
+            "budgetBar",
+            "budgetText",
+            "verdict"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "value": 80.3,
+          "max": 100,
+          "tone": "warning",
+          "size": "md",
+          "label": "Daily budget used",
+          "showValue": true
+        },
+        {
+          "id": "budgetText",
+          "component": "Text",
+          "text": "$0.59 remaining of the $3.00 daily cap · at the current burn rate that runs out around 17:30 UTC.",
+          "variant": "caption"
+        },
+        {
+          "id": "verdict",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Within budget, but close",
+          "text": "Usage is still under the daily cap. At today’s average rate of roughly 30k tokens/hour, spend would exceed the budget before 18:00 UTC.",
+          "icon": "warning"
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "child": "trendBlock",
+          "title": "Spend trend",
+          "description": "Last 12 working days, daily cost",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "trendBlock",
+          "component": "Column",
+          "children": [
+            "trendSpark",
+            "trendStat"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "trendSpark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/today/history"
+          },
+          "height": 64,
+          "tone": "accent",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "trendStat",
+          "component": "Stat",
+          "label": "Daily spend",
+          "value": "$2.41",
+          "delta": 55.1,
+          "tone": "warning",
+          "unit": "vs 12-day average $1.55"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Caching cut 42.6k tokens (18% of input) from repeated triage context. Tool: token-usage API, read at 17:42 UTC.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

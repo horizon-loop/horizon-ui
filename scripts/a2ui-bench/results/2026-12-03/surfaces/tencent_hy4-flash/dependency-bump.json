@@ -1,0 +1,473 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "deps",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "deps",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "summaryStats",
+            "resultBanner",
+            "detailsTabs"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Minor dependency bump complete; test suite has 3 regressions",
+          "variant": "body"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Tests failed",
+          "detail": "3 failed / 190 checks"
+        },
+        {
+          "id": "summaryStats",
+          "component": "Row",
+          "children": [
+            "bumpStat",
+            "testsStat",
+            "passingStat",
+            "typecheckStat",
+            "buildStat"
+          ],
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "bumpStat",
+          "component": "Stat",
+          "label": "Minor bumps",
+          "value": "14",
+          "tone": "accent",
+          "icon": "refresh"
+        },
+        {
+          "id": "testsStat",
+          "component": "Stat",
+          "label": "Failed tests",
+          "value": "3",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "passingStat",
+          "component": "Stat",
+          "label": "Passing tests",
+          "value": "187",
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "typecheckStat",
+          "component": "Stat",
+          "label": "Typecheck",
+          "value": "Clean",
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "buildStat",
+          "component": "Stat",
+          "label": "Build",
+          "value": "Clean",
+          "tone": "neutral",
+          "icon": "check"
+        },
+        {
+          "id": "resultBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "3 regressions after dependency bump",
+          "text": "pnpm test --run finished in 1m 42s: 187 passed, 3 failed, 5 skipped. Build and typecheck are clean.",
+          "action": "retryButton"
+        },
+        {
+          "id": "retryButton",
+          "component": "Button",
+          "label": "Re-run tests",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "rerunTests",
+              "context": {
+                "scope": "all"
+              }
+            }
+          }
+        },
+        {
+          "id": "detailsTabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Dependency bumps",
+              "child": "depsCard"
+            },
+            {
+              "title": "What broke",
+              "child": "failuresColumn"
+            },
+            {
+              "title": "Run summary",
+              "child": "planCard"
+            }
+          ],
+          "variant": "underline",
+          "size": "md"
+        },
+        {
+          "id": "depsCard",
+          "component": "Card",
+          "title": "Bumped minor versions",
+          "description": "14 packages updated in package.json and pnpm-lock.yaml",
+          "child": "depsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "depsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pkg",
+              "header": "Package",
+              "width": 260,
+              "minWidth": 180,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "width": 100,
+              "minWidth": 90,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "width": 100,
+              "minWidth": 90,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "state",
+              "header": "State",
+              "width": 100,
+              "minWidth": 90,
+              "sortable": true
+            },
+            {
+              "key": "note",
+              "header": "Note",
+              "width": 300,
+              "minWidth": 180,
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "pkg": "@tanstack/react-query",
+              "from": "5.51.23",
+              "to": "5.52.0",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r2",
+              "pkg": "@testing-library/react",
+              "from": "14.3.1",
+              "to": "14.4.2",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r3",
+              "pkg": "@types/node",
+              "from": "20.14.10",
+              "to": "20.15.0",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r4",
+              "pkg": "@vitejs/plugin-react",
+              "from": "4.3.1",
+              "to": "4.4.1",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r5",
+              "pkg": "date-fns",
+              "from": "3.6.0",
+              "to": "3.7.0",
+              "state": "minor",
+              "note": "UTC date assertion failed"
+            },
+            {
+              "id": "r6",
+              "pkg": "eslint-plugin-jsx-a11y",
+              "from": "6.9.0",
+              "to": "6.10.2",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r7",
+              "pkg": "i18next",
+              "from": "23.11.2",
+              "to": "23.12.1",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r8",
+              "pkg": "lucide-react",
+              "from": "0.453.0",
+              "to": "0.468.0",
+              "state": "minor",
+              "note": "Sidebar icon export undefined"
+            },
+            {
+              "id": "r9",
+              "pkg": "playwright",
+              "from": "1.45.0",
+              "to": "1.46.1",
+              "state": "minor",
+              "note": "E2E resize timing exposed"
+            },
+            {
+              "id": "r10",
+              "pkg": "react-hook-form",
+              "from": "7.52.1",
+              "to": "7.53.0",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r11",
+              "pkg": "recharts",
+              "from": "2.12.7",
+              "to": "2.13.3",
+              "state": "minor",
+              "note": "Chart resize regression"
+            },
+            {
+              "id": "r12",
+              "pkg": "typescript-eslint/eslint-plugin",
+              "from": "7.18.0",
+              "to": "7.19.0",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r13",
+              "pkg": "vite",
+              "from": "5.3.5",
+              "to": "5.4.8",
+              "state": "minor",
+              "note": "No failures"
+            },
+            {
+              "id": "r14",
+              "pkg": "zod",
+              "from": "3.23.8",
+              "to": "3.24.1",
+              "state": "minor",
+              "note": "No failures"
+            }
+          ],
+          "sort": {
+            "key": "pkg",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 420
+        },
+        {
+          "id": "failuresColumn",
+          "component": "Column",
+          "children": [
+            "testRun",
+            "failureIntro",
+            "failureBookingDates",
+            "failureSidebarIcon",
+            "failureChartResize",
+            "fixesCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "testRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "web-tests",
+            "tool": "pnpm",
+            "title": "pnpm test --run",
+            "args": {
+              "command": "pnpm test --run",
+              "workingDir": "apps/web"
+            },
+            "result": "3 failed, 187 passed, 5 skipped",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 102433
+          }
+        },
+        {
+          "id": "failureIntro",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "What broke",
+          "text": "Two unit suites and one Playwright smoke failed. All three failures trace to minor releases with behavior changes; no compile or production build failure.",
+          "icon": "error"
+        },
+        {
+          "id": "failureBookingDates",
+          "component": "ErrorCard",
+          "title": "unit - BookingSummary.test.tsx",
+          "message": "Expected Aug 3 but received Aug 2 for a UTC booking timestamp.",
+          "stack": "AssertionError: expected 'Aug 3, 2025' to equal 'Aug 2, 2025' at BookingSummary.test.tsx:84:31",
+          "onRetry": {
+            "event": {
+              "name": "retryTest",
+              "context": {
+                "test": "BookingSummary.test.tsx"
+              }
+            }
+          }
+        },
+        {
+          "id": "failureSidebarIcon",
+          "component": "ErrorCard",
+          "title": "unit - Sidebar.test.tsx",
+          "message": "A Sidebar icon import no longer resolves after lucide-react 0.468.0.",
+          "stack": "TypeError: Element type is invalid: expected a string or a class/function but got object at Sidebar.test.tsx:22:18",
+          "onRetry": {
+            "event": {
+              "name": "retryTest",
+              "context": {
+                "test": "Sidebar.test.tsx"
+              }
+            }
+          }
+        },
+        {
+          "id": "failureChartResize",
+          "component": "ErrorCard",
+          "title": "e2e - dashboard.spec.ts",
+          "message": "Revenue chart timed out waiting for .recharts-surface after a 0px container measurement.",
+          "stack": "TimeoutError: locator('.recharts-surface') waited 5000ms at dashboard.spec.ts:57:9",
+          "onRetry": {
+            "event": {
+              "name": "retryTest",
+              "context": {
+                "test": "dashboard.spec.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "fixesCard",
+          "component": "Card",
+          "title": "Suggested fixes",
+          "description": "Small changes likely clear all three failures",
+          "child": "fixMarkdown",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "fixMarkdown",
+          "component": "Markdown",
+          "source": "date-fns: parse API timestamps as UTC or pin 3.6.0; lucide-react: rename the Sidebar icon import; recharts: set an explicit chart height and wait for the resize observer in the Playwright spec.",
+          "streaming": false
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Run summary",
+          "description": "Commands executed after writing the lockfile",
+          "child": "planChecklist",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "planChecklist",
+          "component": "PlanChecklist",
+          "items": [
+            {
+              "id": "apply",
+              "label": "Apply minor upgrades",
+              "status": "done",
+              "detail": "14 packages; pnpm-lock.yaml regenerated"
+            },
+            {
+              "id": "typecheck",
+              "label": "Typecheck",
+              "status": "done",
+              "detail": "tsc --noEmit passed"
+            },
+            {
+              "id": "build",
+              "label": "Production build",
+              "status": "done",
+              "detail": "vite build passed"
+            },
+            {
+              "id": "unit",
+              "label": "Unit tests",
+              "status": "failed",
+              "detail": "2 failing tests"
+            },
+            {
+              "id": "e2e",
+              "label": "E2E smoke",
+              "status": "failed",
+              "detail": "1 failing test"
+            }
+          ],
+          "title": "Upgrade verification",
+          "variant": "list"
+        }
+      ]
+    }
+  }
+]

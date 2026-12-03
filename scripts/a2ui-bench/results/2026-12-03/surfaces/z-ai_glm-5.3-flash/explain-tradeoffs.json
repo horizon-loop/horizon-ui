@@ -1,0 +1,200 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rendering",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rendering",
+      "path": "/",
+      "value": {
+        "compare": {
+          "rows": [
+            {
+              "id": "speed",
+              "dimension": "Page speed / TTFB",
+              "ssr": "Network round-trip to the renderer on every visit",
+              "ssg": "Served straight from the CDN edge, near-instant"
+            },
+            {
+              "id": "seo",
+              "dimension": "SEO & Core Web Vitals",
+              "ssr": "Good, but server latency hurts LCP unless aggressively cached",
+              "ssg": "Excellent — fully cached HTML by default"
+            },
+            {
+              "id": "cost",
+              "dimension": "Infrastructure cost",
+              "ssr": "Scales with traffic: renderer fleet plus cache layer",
+              "ssg": "Near-zero: static hosting and CDN"
+            },
+            {
+              "id": "ops",
+              "dimension": "Ops complexity",
+              "ssr": "Servers, autoscaling, cold starts, cache invalidation",
+              "ssg": "Just a build pipeline and a deploy"
+            },
+            {
+              "id": "freshness",
+              "dimension": "Content freshness",
+              "ssr": "Instant, no rebuild required",
+              "ssg": "Every publish needs a rebuild / redeploy"
+            },
+            {
+              "id": "personalization",
+              "dimension": "Per-visitor content",
+              "ssr": "Natural fit — personalize per request",
+              "ssg": "Not possible without client-side fetch or edge middleware"
+            }
+          ]
+        },
+        "decision": {
+          "value": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rendering",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "recAlert",
+            "compareCard",
+            "decisionCard",
+            "hybridNote"
+          ],
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "recAlert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Recommendation: static generation",
+          "text": "Marketing content is shared and rarely personalized, so static generation wins on speed, cost and reliability. Keep SSR only for the few routes that truly depend on the visitor."
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "title": "Head-to-head",
+          "description": "How SSR and static generation differ for the marketing site",
+          "child": "compareGrid",
+          "padding": "md"
+        },
+        {
+          "id": "compareGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dimension",
+              "header": "Dimension",
+              "minWidth": 170
+            },
+            {
+              "key": "ssr",
+              "header": "Server-side rendering",
+              "minWidth": 240
+            },
+            {
+              "key": "ssg",
+              "header": "Static generation",
+              "minWidth": 240
+            }
+          ],
+          "rows": {
+            "@path": "/compare/rows"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Which approach do we adopt?",
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "approachConfirmed",
+              "context": {
+                "approach": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static generation",
+              "description": "Pre-render all marketing pages at build time and serve them from the CDN edge.",
+              "pros": [
+                "Fastest possible loads: sub-100ms TTFB from the edge",
+                "Excellent SEO and Core Web Vitals",
+                "No servers to run, scale or keep alive",
+                "Predictable, near-zero hosting cost"
+              ],
+              "cons": [
+                "Every content edit needs a rebuild and deploy",
+                "Per-visitor or personalized content can't be pre-rendered",
+                "Build times grow with the page count"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hybrid",
+              "title": "SSG + incremental regeneration",
+              "description": "Static pages by default; the framework regenerates a page on demand or shortly after publish.",
+              "pros": [
+                "Static-level speed on most requests",
+                "Published content goes live without a full redeploy",
+                "On-demand revalidation targets only changed pages"
+              ],
+              "cons": [
+                "Adds runtime infrastructure and cache invalidation logic",
+                "Stale-while-revalidate window must be tuned",
+                "Harder to reason about than pure static"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "ssr",
+              "title": "Server-side rendering",
+              "description": "Render every request on the server and serve fresh HTML per visitor.",
+              "pros": [
+                "Content is always current, no rebuilds",
+                "Personalization, A/B tests and localization per request",
+                "One model for shared and user-specific pages"
+              ],
+              "cons": [
+                "Higher latency: every visit hits the server",
+                "Server costs scale linearly with traffic",
+                "More failure modes: outages, cold starts, cache misses",
+                "Needs a caching layer to approach static speed"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ]
+        },
+        {
+          "id": "hybridNote",
+          "component": "Markdown",
+          "source": "**Middle ground:** incremental static generation (ISR) keeps static-style speed but regenerates a page shortly after publish — a good fit if editors want changes live without running servers.\n\nSuggested split: SSG (+ ISR) for landing pages, blog and docs; SSR only for logged-in or per-visitor views."
+        }
+      ]
+    }
+  }
+]

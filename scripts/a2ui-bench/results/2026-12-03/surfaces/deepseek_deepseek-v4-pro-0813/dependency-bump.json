@@ -1,0 +1,223 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "console",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "console",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "summaryRow",
+            "runCard",
+            "packagesCard",
+            "failuresCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Dependency bump report",
+          "variant": "body"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "depsStat",
+            "passStat",
+            "failStat"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "depsStat",
+          "component": "Stat",
+          "label": "Dependencies bumped",
+          "value": "8"
+        },
+        {
+          "id": "passStat",
+          "component": "Stat",
+          "label": "Tests passed",
+          "value": "42",
+          "tone": "success"
+        },
+        {
+          "id": "failStat",
+          "component": "Stat",
+          "label": "Tests failed",
+          "value": "2",
+          "tone": "danger"
+        },
+        {
+          "id": "runCard",
+          "component": "Card",
+          "title": "Run details",
+          "child": "runsColumn"
+        },
+        {
+          "id": "runsColumn",
+          "component": "Column",
+          "children": [
+            "installRun",
+            "testRun"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "installRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "run-install",
+            "tool": "shell",
+            "title": "npm install",
+            "args": {
+              "command": "npm install --save-dev"
+            },
+            "result": "added 12 packages, changed 8, removed 3, audited 1420 packages in 18.4s",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 18420,
+            "error": ""
+          }
+        },
+        {
+          "id": "testRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "run-test",
+            "tool": "shell",
+            "title": "npm test -- --runInBand",
+            "args": {
+              "command": "npm test -- --runInBand"
+            },
+            "result": "42 passed, 1 skipped, 2 failed; 2 test suites failed",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 86341,
+            "error": "2 test suites failed"
+          }
+        },
+        {
+          "id": "packagesCard",
+          "component": "Card",
+          "title": "Dependency bumps",
+          "description": "Minor versions updated in package.json",
+          "child": "packagesTable"
+        },
+        {
+          "id": "packagesTable",
+          "component": "ResourceTable",
+          "rows": [
+            {
+              "id": "p1",
+              "name": "@testing-library/react",
+              "type": "npm",
+              "status": "ok",
+              "updated": "14.3.1 -> 15.0.2"
+            },
+            {
+              "id": "p2",
+              "name": "react-router-dom",
+              "type": "npm",
+              "status": "warning",
+              "updated": "6.26.2 -> 6.28.0"
+            },
+            {
+              "id": "p3",
+              "name": "vite",
+              "type": "npm",
+              "status": "ok",
+              "updated": "5.2.11 -> 5.4.8"
+            },
+            {
+              "id": "p4",
+              "name": "vitest",
+              "type": "npm",
+              "status": "ok",
+              "updated": "1.2.2 -> 1.6.0"
+            },
+            {
+              "id": "p5",
+              "name": "typescript",
+              "type": "npm",
+              "status": "ok",
+              "updated": "5.4.5 -> 5.5.4"
+            },
+            {
+              "id": "p6",
+              "name": "eslint",
+              "type": "npm",
+              "status": "ok",
+              "updated": "8.57.0 -> 8.57.1"
+            },
+            {
+              "id": "p7",
+              "name": "prettier",
+              "type": "npm",
+              "status": "ok",
+              "updated": "3.2.5 -> 3.3.3"
+            },
+            {
+              "id": "p8",
+              "name": "@vitejs/plugin-react",
+              "type": "npm",
+              "status": "ok",
+              "updated": "4.2.1 -> 4.3.4"
+            }
+          ]
+        },
+        {
+          "id": "failuresCard",
+          "component": "Card",
+          "title": "Broken tests",
+          "child": "failuresColumn"
+        },
+        {
+          "id": "failuresColumn",
+          "component": "Column",
+          "children": [
+            "failSummary",
+            "failOutput",
+            "causeAlert"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "failSummary",
+          "component": "Text",
+          "text": "2 suites failed after the react-router-dom minor bump.",
+          "variant": "body"
+        },
+        {
+          "id": "failOutput",
+          "component": "CodeBlock",
+          "code": "FAIL  src/components/AppRoutes.test.tsx\n  AppRoutes\n    × renders the default route (28 ms)\n      TypeError: Cannot read properties of undefined (reading 'pathname')\nFAIL  src/hooks/useNavigationGuard.test.tsx\n  useNavigationGuard\n    × calls navigate with the fallback route (13 ms)\n      TypeError: navigate.mockReturnValue is not a function",
+          "language": "bash",
+          "variant": "code",
+          "maxHeight": 220,
+          "label": "Test failure output"
+        },
+        {
+          "id": "causeAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Likely cause",
+          "text": "react-router-dom 6.28 dropped the old navigate mock shape. Update the test stubs to return an object with navigate and location.",
+          "icon": "warning"
+        }
+      ]
+    }
+  }
+]

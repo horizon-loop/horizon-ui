@@ -1,0 +1,232 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "report": {
+          "title": "",
+          "severity": "",
+          "steps": "",
+          "screenshot": null
+        },
+        "uploadStatus": "idle"
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "File a bug report",
+          "child": "fields",
+          "footer": "actions"
+        },
+        {
+          "id": "fields",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "required": true,
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/report/title"
+          },
+          "placeholder": "e.g., Saving a profile photo returns a blank page",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/report/title"
+                  }
+                }
+              },
+              "message": "Add a short title describing the problem."
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "required": true,
+          "child": "severityInput"
+        },
+        {
+          "id": "severityInput",
+          "component": "Select",
+          "value": {
+            "@path": "/report/severity"
+          },
+          "placeholder": "Choose the impact",
+          "required": true,
+          "options": [
+            {
+              "value": "low",
+              "label": "Low — cosmetic issue or minor inconvenience"
+            },
+            {
+              "value": "medium",
+              "label": "Medium — task is impaired, but a workaround exists"
+            },
+            {
+              "value": "high",
+              "label": "High — an important task is blocked"
+            },
+            {
+              "value": "critical",
+              "label": "Critical — widespread outage or data loss"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/report/severity"
+                  }
+                }
+              },
+              "message": "Choose the severity that best matches the impact."
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "required": true,
+          "child": "stepsInput",
+          "hint": "List the actions in order, then describe what you expected and what happened instead."
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/report/steps"
+          },
+          "placeholder": "1. Open …\n2. Select …\n\nExpected: …\nActual: …",
+          "minRows": 5,
+          "autoGrow": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/report/steps"
+                  }
+                }
+              },
+              "message": "Add the steps that led to the bug."
+            }
+          ]
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "drop",
+          "hint": "Crop or blur sensitive information before attaching the image."
+        },
+        {
+          "id": "drop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot or choose a file",
+          "hint": "PNG, JPEG or WebP",
+          "accept": "image/png,image/jpeg,image/webp",
+          "multiple": false,
+          "status": {
+            "@path": "/uploadStatus"
+          },
+          "onFiles": {
+            "event": {
+              "name": "attach_screenshot",
+              "context": {
+                "report": {
+                  "@path": "/report"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "children": [
+            "submit"
+          ]
+        },
+        {
+          "id": "submit",
+          "component": "Button",
+          "label": "File bug report",
+          "variant": "primary",
+          "disabled": {
+            "@call": "not",
+            "args": {
+              "value": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/report/title"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/report/severity"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/report/steps"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "action": {
+            "event": {
+              "name": "file_bug_report",
+              "context": {
+                "report": {
+                  "@path": "/report"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

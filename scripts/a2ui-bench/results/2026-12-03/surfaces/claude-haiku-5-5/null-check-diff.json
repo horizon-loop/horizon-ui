@@ -2,73 +2,69 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "parseInvoiceNullCheck",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "parseInvoiceFix",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "parseInvoiceFix",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "heading",
+            "intro",
             "review"
-          ]
+          ],
+          "gap": 3
         },
         {
-          "id": "heading",
+          "id": "intro",
           "component": "Text",
-          "variant": "body",
-          "text": "**Add a null check to `parseInvoice`.** The function now throws `InvoiceParseError` with a clear message instead of failing inside `JSON.parse`."
+          "text": "Proposed change to parseInvoice: reject empty input before parsing.",
+          "variant": "body"
         },
         {
           "id": "review",
           "component": "DiffReview",
-          "view": "unified",
           "files": [
             {
-              "path": "src/billing/parseInvoice.ts",
+              "path": "src/invoices/parseInvoice.ts",
               "added": 4,
-              "removed": 0,
+              "removed": 1,
               "hunks": [
                 {
-                  "id": "imports",
-                  "header": "@@ -1,3 +1,4 @@",
+                  "id": "h1",
+                  "header": "@@ -12,3 +12,7 @@",
                   "lines": [
-                    " import { Invoice } from './types';",
-                    "+import { InvoiceParseError } from './errors';",
-                    " "
-                  ]
-                },
-                {
-                  "id": "nullCheck",
-                  "header": "@@ -14,4 +14,7 @@",
-                  "lines": [
-                    " export function parseInvoice(raw: string): Invoice {",
+                    "-export function parseInvoice(raw: string): Invoice {",
+                    "+export function parseInvoice(raw: string | null): Invoice {",
                     "+  if (raw == null) {",
-                    "+    throw new InvoiceParseError('parseInvoice: input is null or undefined');",
+                    "+    throw new Error(\"parseInvoice: empty input\");",
                     "+  }",
-                    "   const data = JSON.parse(raw);",
-                    "   return normalize(data);",
-                    " }"
-                  ]
+                    "   const data = JSON.parse(raw);"
+                  ],
+                  "status": "pending"
                 }
               ]
             }
           ],
+          "view": "unified",
           "onHunkDecision": {
             "event": {
-              "name": "hunkDecision",
-              "userMessage": "Hunk decision recorded"
+              "name": "hunkDecision"
             }
           },
           "onAcceptAll": {
             "event": {
-              "name": "acceptAllHunks"
+              "name": "acceptAll"
             }
           },
           "onRejectAll": {
             "event": {
-              "name": "rejectAllHunks"
+              "name": "rejectAll"
             }
           }
         }

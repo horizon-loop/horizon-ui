@@ -2,102 +2,69 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "triage_tokens",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": false,
-      "dataModel": {
+      "surfaceId": "triage_usage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "triage_usage",
+      "path": "/",
+      "value": {
+        "agent": {
+          "name": "Triage Agent",
+          "model": "apollo-deep",
+          "state": "idle",
+          "detail": "Processed 142 incidents"
+        },
         "usage": {
-          "input": 412000,
-          "output": 128500,
-          "cached": 86000,
-          "cost": 14.62,
+          "input": 84210,
+          "output": 15640,
+          "cached": 12800,
+          "cost": 1.42,
           "currency": "USD",
-          "budget": 25,
-          "period": "Today",
-          "history": [
-            2.1,
-            3.4,
-            2.8,
-            4,
-            3.2,
-            5.1,
-            4
-          ]
+          "budget": 5,
+          "period": "Today"
+        },
+        "budget": {
+          "status": "ok",
+          "remaining": 3.58
         }
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage_usage",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "usageCard",
-            "budgetCard"
+            "statusCard",
+            "tokenUsage",
+            "budgetBar"
           ],
-          "justify": "start",
-          "align": "stretch",
-          "gap": 3
+          "gap": 4,
+          "align": "stretch"
         },
         {
-          "id": "usageCard",
-          "component": "Card",
-          "child": "usageInner",
-          "title": "Triage agent",
-          "description": "Tokens and spend, today",
-          "padding": "md",
-          "elevation": 1
-        },
-        {
-          "id": "usageInner",
-          "component": "Column",
-          "children": [
-            "usageRow",
-            "tokenUsage"
-          ],
-          "justify": "start",
-          "align": "stretch",
-          "gap": 3
-        },
-        {
-          "id": "usageRow",
-          "component": "Row",
-          "children": [
-            "inputStat",
-            "outputStat",
-            "cachedStat"
-          ],
-          "justify": "start",
-          "align": "center",
-          "gap": 6
-        },
-        {
-          "id": "inputStat",
-          "component": "Stat",
-          "label": "Input tokens",
-          "value": "412,000",
-          "delta": 0.9,
-          "tone": "neutral",
-          "icon": "arrowBack",
-          "weight": 1
-        },
-        {
-          "id": "outputStat",
-          "component": "Stat",
-          "label": "Output tokens",
-          "value": "128,500",
-          "delta": -1.4,
-          "tone": "accent",
-          "icon": "arrowForward",
-          "weight": 1
-        },
-        {
-          "id": "cachedStat",
-          "component": "Stat",
-          "label": "Cached",
-          "value": "86,000",
-          "delta": 12.4,
-          "tone": "info",
-          "icon": "check",
-          "weight": 1
+          "id": "statusCard",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agent/state"
+          },
+          "name": {
+            "@path": "/agent/name"
+          },
+          "detail": {
+            "@path": "/agent/detail"
+          },
+          "model": {
+            "@path": "/agent/model"
+          }
         },
         {
           "id": "tokenUsage",
@@ -114,83 +81,32 @@
           "cost": {
             "@path": "/usage/cost"
           },
-          "currency": "USD",
+          "currency": {
+            "@path": "/usage/currency"
+          },
           "budget": {
             "@path": "/usage/budget"
           },
-          "period": "Today",
+          "period": {
+            "@path": "/usage/period"
+          },
           "history": [
             2.1,
-            3.4,
-            2.8,
-            4,
-            3.2,
-            5.1,
-            4
+            1.8,
+            2.4,
+            1.9,
+            2.2,
+            1.42
           ]
         },
         {
-          "id": "budgetCard",
-          "component": "Card",
-          "child": "budgetInner",
-          "title": "Budget",
-          "padding": "md",
-          "elevation": 1
-        },
-        {
-          "id": "budgetInner",
-          "component": "Column",
-          "children": [
-            "costStat",
-            "bar",
-            "statusPill",
-            "note"
-          ],
-          "justify": "start",
-          "align": "stretch",
-          "gap": 2
-        },
-        {
-          "id": "costStat",
-          "component": "Stat",
-          "label": "Spend today",
-          "value": "$14.62",
-          "delta": 3.1,
-          "spark": [
-            2.1,
-            3.4,
-            2.8,
-            4,
-            3.2,
-            5.1,
-            4
-          ],
-          "tone": "success",
-          "icon": "payment"
-        },
-        {
-          "id": "bar",
+          "id": "budgetBar",
           "component": "ProgressBar",
-          "value": 58.5,
+          "value": 28.4,
           "max": 100,
           "tone": "success",
-          "size": "md",
-          "label": "58.5% of $25.00 daily budget",
+          "label": "Budget: $1.42 of $5.00 used",
           "showValue": true
-        },
-        {
-          "id": "statusPill",
-          "component": "StatusPill",
-          "status": "ok",
-          "label": "Within budget",
-          "detail": "$10.38 remaining"
-        },
-        {
-          "id": "note",
-          "component": "InlineAlert",
-          "tone": "success",
-          "text": "On track: projected to close the day at ~$15.80, under the $25.00 budget.",
-          "icon": "check"
         }
       ]
     }

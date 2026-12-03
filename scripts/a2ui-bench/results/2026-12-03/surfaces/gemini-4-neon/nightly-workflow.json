@@ -1,0 +1,507 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "nightly_sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "nightly_sync",
+      "value": {
+        "workflow": {
+          "nodes": [
+            {
+              "id": "cron_trigger",
+              "label": "Cron 02:00 UTC",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "Started 02:00:01 UTC"
+            },
+            {
+              "id": "extract_postgres",
+              "label": "Extract Postgres",
+              "kind": "tool",
+              "status": "done",
+              "detail": "142,810 rows (48s)"
+            },
+            {
+              "id": "extract_stripe",
+              "label": "Extract Stripe API",
+              "kind": "tool",
+              "status": "done",
+              "detail": "18,420 events (1m 12s)"
+            },
+            {
+              "id": "validate_schema",
+              "label": "Schema Check",
+              "kind": "condition",
+              "status": "done",
+              "detail": "0 breaking changes"
+            },
+            {
+              "id": "transform_dbt",
+              "label": "dbt Transform",
+              "kind": "tool",
+              "status": "error",
+              "detail": "Stuck on fct_billing_ledger"
+            },
+            {
+              "id": "load_snowflake",
+              "label": "Load Snowflake",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Waiting on upstream"
+            },
+            {
+              "id": "notify_slack",
+              "label": "Notify Slack",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Waiting on upstream"
+            }
+          ],
+          "edges": [
+            {
+              "from": "cron_trigger",
+              "to": "extract_postgres",
+              "label": "users, orders"
+            },
+            {
+              "from": "cron_trigger",
+              "to": "extract_stripe",
+              "label": "invoices"
+            },
+            {
+              "from": "extract_postgres",
+              "to": "validate_schema",
+              "label": "raw_pg"
+            },
+            {
+              "from": "extract_stripe",
+              "to": "validate_schema",
+              "label": "raw_stripe"
+            },
+            {
+              "from": "validate_schema",
+              "to": "transform_dbt",
+              "label": "valid"
+            },
+            {
+              "from": "transform_dbt",
+              "to": "load_snowflake",
+              "label": "marts"
+            },
+            {
+              "from": "load_snowflake",
+              "to": "notify_slack",
+              "label": "summary"
+            }
+          ]
+        },
+        "run": {
+          "events": [
+            {
+              "id": "ev_1",
+              "title": "Scheduled run triggered",
+              "time": "02:00:01 UTC",
+              "description": "Cron schedule nightly-data-sync-prod initiated run_20250514_0200.",
+              "status": "done",
+              "icon": "Clock"
+            },
+            {
+              "id": "ev_2",
+              "title": "Postgres extraction completed",
+              "time": "02:00:49 UTC",
+              "description": "Synced 142,810 incremental rows across 6 tables into staging.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "ev_3",
+              "title": "Stripe API extraction completed",
+              "time": "02:01:13 UTC",
+              "description": "Fetched 18,420 invoice and charge events with 0 rate-limit retries.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "ev_4",
+              "title": "Schema validation passed",
+              "time": "02:01:28 UTC",
+              "description": "All 42 column contracts verified against staging snapshots.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "ev_5",
+              "title": "dbt Transform stalled on fct_billing_ledger",
+              "time": "02:16:29 UTC",
+              "description": "LockWaitTimeoutError after 900s waiting on table lock held by session 01b4a9c2.",
+              "status": "error",
+              "icon": "Warning"
+            },
+            {
+              "id": "ev_6",
+              "title": "Snowflake warehouse publish",
+              "time": "Pending",
+              "description": "Blocked until dbt Transform completes successfully.",
+              "status": "pending",
+              "icon": "Database"
+            }
+          ],
+          "meta": [
+            {
+              "key": "Run ID",
+              "value": "run_20250514_0200",
+              "mono": true,
+              "group": "Execution"
+            },
+            {
+              "key": "Pipeline",
+              "value": "nightly-data-sync-prod",
+              "mono": true,
+              "group": "Execution"
+            },
+            {
+              "key": "Started At",
+              "value": "2025-05-14 02:00:01 UTC",
+              "mono": true,
+              "group": "Execution"
+            },
+            {
+              "key": "Worker Node",
+              "value": "airflow-worker-04.us-east-1",
+              "mono": true,
+              "group": "Execution"
+            },
+            {
+              "key": "Blocked Model",
+              "value": "marts.fct_billing_ledger",
+              "mono": true,
+              "group": "Stuck Stage"
+            },
+            {
+              "key": "Blocking Session",
+              "value": "01b4a9c2 (bi_dashboard_refresh)",
+              "mono": true,
+              "group": "Stuck Stage"
+            },
+            {
+              "key": "Lock Timeout",
+              "value": "900s (3/3 attempts)",
+              "mono": true,
+              "group": "Stuck Stage"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "nightly_sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "alertBanner",
+            "statsRow",
+            "graphCard",
+            "detailsRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "headerStatus"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Nightly Data Sync — Run #2025-05-14",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Automated ETL pipeline from production Postgres and Stripe into Snowflake.",
+          "variant": "caption"
+        },
+        {
+          "id": "headerStatus",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "Stuck at dbt Transform",
+          "detail": "Attempt 3/3 timed out"
+        },
+        {
+          "id": "alertBanner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Pipeline blocked at dbt Transform",
+          "text": "Model fct_billing_ledger exceeded the 15-minute lock wait timeout on warehouse ANALYTICS_WH. Downstream loads are paused.",
+          "action": "bannerRetryBtn"
+        },
+        {
+          "id": "bannerRetryBtn",
+          "component": "Button",
+          "label": "Retry from dbt Transform",
+          "variant": "primary",
+          "leading": "RefreshCw",
+          "action": {
+            "event": {
+              "name": "retry_from_node",
+              "context": {
+                "nodeId": "transform_dbt",
+                "runId": "run_20250514_0200"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statRecords",
+            "statElapsed",
+            "statCompleted",
+            "statRetries"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statRecords",
+          "component": "Stat",
+          "label": "Rows Extracted",
+          "value": "161.2k",
+          "delta": 4.2,
+          "tone": "success",
+          "icon": "Database",
+          "weight": 1
+        },
+        {
+          "id": "statElapsed",
+          "component": "Stat",
+          "label": "Elapsed Time",
+          "value": "21m 14s",
+          "tone": "warning",
+          "icon": "Clock",
+          "weight": 1
+        },
+        {
+          "id": "statCompleted",
+          "component": "Stat",
+          "label": "Stages Complete",
+          "value": "4 / 7",
+          "tone": "info",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "statRetries",
+          "component": "Stat",
+          "label": "Lock Retries",
+          "value": "3 / 3",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "graphCard",
+          "component": "Card",
+          "title": "Workflow Topology",
+          "description": "Click any node to inspect its logs and runtime state.",
+          "child": "workflowGraph"
+        },
+        {
+          "id": "workflowGraph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/workflow/nodes"
+          },
+          "edges": {
+            "@path": "/workflow/edges"
+          },
+          "direction": "horizontal",
+          "onNodeClick": {
+            "event": {
+              "name": "inspect_node",
+              "context": {
+                "runId": "run_20250514_0200"
+              }
+            }
+          }
+        },
+        {
+          "id": "detailsRow",
+          "component": "Row",
+          "children": [
+            "leftCol",
+            "rightCol"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "leftCol",
+          "component": "Column",
+          "children": [
+            "errorCard",
+            "timelineCard"
+          ],
+          "gap": 4,
+          "weight": 2
+        },
+        {
+          "id": "errorCard",
+          "component": "ErrorCard",
+          "title": "dbt Transform failed: LockWaitTimeoutError",
+          "message": "Unable to acquire exclusive lock on table ANALYTICS.MARTS.FCT_BILLING_LEDGER after 900s. Blocking session: 01b4a9c2 (bi_dashboard_refresh).",
+          "stack": "Database Error in model fct_billing_ledger (models/marts/billing/fct_billing_ledger.sql)\n  000625 (57014): Statement '01b4a9f8-0402-81c1-0000-4a2900b8c102' locked table FCT_BILLING_LEDGER\n  Held by session 01b4a9c2 (user: svc_bi_ro, warehouse: BI_REPORTING_WH) for 19m 42s\n  at dbt.adapters.snowflake.connections.execute (connections.py:412)\n  at dbt.task.run.ModelRunner.execute (run.py:248)",
+          "onRetry": {
+            "event": {
+              "name": "retry_from_node",
+              "context": {
+                "nodeId": "transform_dbt",
+                "runId": "run_20250514_0200"
+              }
+            }
+          },
+          "onReport": {
+            "event": {
+              "name": "open_incident",
+              "context": {
+                "nodeId": "transform_dbt",
+                "runId": "run_20250514_0200"
+              }
+            }
+          }
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Tonight's Execution Log",
+          "child": "runTimeline"
+        },
+        {
+          "id": "runTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/run/events"
+          }
+        },
+        {
+          "id": "rightCol",
+          "component": "Column",
+          "children": [
+            "metaCard",
+            "actionsCard"
+          ],
+          "gap": 4,
+          "weight": 1
+        },
+        {
+          "id": "metaCard",
+          "component": "Card",
+          "title": "Run Metadata",
+          "child": "metaGrid"
+        },
+        {
+          "id": "metaGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/run/meta"
+          },
+          "collapsibleGroups": false
+        },
+        {
+          "id": "actionsCard",
+          "component": "Card",
+          "title": "Recovery Actions",
+          "description": "Intervene on tonight's blocked run.",
+          "child": "actionsCol"
+        },
+        {
+          "id": "actionsCol",
+          "component": "Column",
+          "children": [
+            "killLockBtn",
+            "skipStageBtn",
+            "cancelRunBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "killLockBtn",
+          "component": "Button",
+          "label": "Terminate Blocking Query",
+          "variant": "danger",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "kill_blocking_session",
+              "context": {
+                "sessionId": "01b4a9c2",
+                "runId": "run_20250514_0200"
+              }
+            }
+          }
+        },
+        {
+          "id": "skipStageBtn",
+          "component": "Button",
+          "label": "Skip fct_billing_ledger & Continue",
+          "variant": "secondary",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "skip_model",
+              "context": {
+                "model": "fct_billing_ledger",
+                "runId": "run_20250514_0200"
+              }
+            }
+          }
+        },
+        {
+          "id": "cancelRunBtn",
+          "component": "Button",
+          "label": "Abort Tonight's Run",
+          "variant": "ghost",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "abort_run",
+              "context": {
+                "runId": "run_20250514_0200"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

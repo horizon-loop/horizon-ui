@@ -1,0 +1,161 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "srch",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "srch",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summaryCard",
+            "contextCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "child": "summaryStack",
+          "title": "Search service",
+          "description": "Monthly error budget · Jun 2026",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "summaryStack",
+          "component": "Column",
+          "children": [
+            "headline",
+            "budgetRow",
+            "progress"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headline",
+          "component": "Text",
+          "text": "24.3 minutes of error budget remain this month.",
+          "variant": "body"
+        },
+        {
+          "id": "budgetRow",
+          "component": "Row",
+          "children": [
+            "remainingStat",
+            "remainingBadge"
+          ],
+          "gap": 3,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "remainingStat",
+          "component": "Stat",
+          "label": "Remaining",
+          "value": "24.3 min",
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "remainingBadge",
+          "component": "Badge",
+          "label": "56% of budget left",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": 56,
+          "max": 100,
+          "label": "Error budget remaining",
+          "showValue": true,
+          "tone": "success",
+          "size": "md"
+        },
+        {
+          "id": "contextCard",
+          "component": "Card",
+          "child": "details",
+          "title": "How it's calculated",
+          "description": "99.9% availability SLO over a 30-day month",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "details",
+          "component": "Column",
+          "children": [
+            "grid",
+            "note"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "grid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Monthly budget",
+              "value": "43.2 min",
+              "mono": false,
+              "group": "Budget"
+            },
+            {
+              "key": "Consumed",
+              "value": "18.9 min (44%)",
+              "mono": false,
+              "group": "Budget"
+            },
+            {
+              "key": "Remaining",
+              "value": "24.3 min (56%)",
+              "mono": false,
+              "group": "Budget"
+            },
+            {
+              "key": "Current burn rate",
+              "value": "0.6x",
+              "mono": false,
+              "group": "Outlook"
+            },
+            {
+              "key": "Projected month-end",
+              "value": "19.6 min left (45%)",
+              "mono": false,
+              "group": "Outlook"
+            },
+            {
+              "key": "Resets",
+              "value": "Jul 1, 00:00 UTC",
+              "mono": false,
+              "group": "Outlook"
+            }
+          ],
+          "collapsibleGroups": true
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Within SLO",
+          "text": "Burn rate is below 1x; no immediate budget risk.",
+          "icon": "Check"
+        }
+      ]
+    }
+  }
+]

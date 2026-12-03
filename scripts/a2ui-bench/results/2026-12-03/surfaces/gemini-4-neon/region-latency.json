@@ -1,0 +1,419 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency_compare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "latency_compare",
+      "value": {
+        "rows": [
+          {
+            "id": "us-east-1",
+            "region": "us-east-1 (N. Virginia)",
+            "p50": 24,
+            "p50Delta": "-3.2%",
+            "p99": 118,
+            "p99Delta": "-1.8%",
+            "ratio": "4.9x",
+            "rps": "14,200",
+            "slo": "Within SLO"
+          },
+          {
+            "id": "eu-west-1",
+            "region": "eu-west-1 (Ireland)",
+            "p50": 31,
+            "p50Delta": "+1.4%",
+            "p99": 146,
+            "p99Delta": "+4.1%",
+            "ratio": "4.7x",
+            "rps": "9,850",
+            "slo": "Within SLO"
+          },
+          {
+            "id": "ap-southeast-1",
+            "region": "ap-southeast-1 (Singapore)",
+            "p50": 48,
+            "p50Delta": "+6.7%",
+            "p99": 312,
+            "p99Delta": "+28.4%",
+            "ratio": "6.5x",
+            "rps": "6,410",
+            "slo": "Breached (>200ms)"
+          }
+        ],
+        "spark": {
+          "usEastP99": [
+            124,
+            121,
+            119,
+            122,
+            117,
+            115,
+            118
+          ],
+          "euWestP99": [
+            138,
+            141,
+            140,
+            144,
+            149,
+            145,
+            146
+          ],
+          "apSouthP99": [
+            238,
+            244,
+            251,
+            279,
+            324,
+            318,
+            312
+          ],
+          "usEastP50": [
+            26,
+            25,
+            25,
+            24,
+            24,
+            23,
+            24
+          ],
+          "euWestP50": [
+            30,
+            31,
+            30,
+            32,
+            31,
+            31,
+            31
+          ],
+          "apSouthP50": [
+            44,
+            45,
+            46,
+            48,
+            50,
+            49,
+            48
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency_compare",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "headerRow",
+            "alertBanner",
+            "trendsCard",
+            "tableCard"
+          ]
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "headerLeft",
+            "headerRight"
+          ]
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "apiChip",
+            "periodBadge"
+          ]
+        },
+        {
+          "id": "apiChip",
+          "component": "ResourceChip",
+          "name": "core-api",
+          "color": "cat-1"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "This week (7d)",
+          "tone": "neutral",
+          "variant": "soft"
+        },
+        {
+          "id": "headerRight",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "overallStatus",
+            "refreshBtn"
+          ]
+        },
+        {
+          "id": "overallStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "1 region degraded",
+          "detail": "ap-southeast-1 p99 > 200ms"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "RefreshCw",
+          "label": "Refresh latency metrics",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refresh_latency",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "alertBanner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "Elevated p99 tail latency in ap-southeast-1",
+          "text": "p99 rose +28.4% to 312 ms starting Thursday (p99/p50 ratio 6.5x), while us-east-1 (118 ms) and eu-west-1 (146 ms) stayed within the 200 ms SLO."
+        },
+        {
+          "id": "trendsCard",
+          "component": "Card",
+          "title": "Regional Latency Trends",
+          "description": "7-day daily progression across production regions",
+          "child": "latencyTabs"
+        },
+        {
+          "id": "latencyTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "size": "sm",
+          "tabs": [
+            {
+              "title": "p99 Latency",
+              "child": "p99Row"
+            },
+            {
+              "title": "p50 Latency",
+              "child": "p50Row"
+            }
+          ]
+        },
+        {
+          "id": "p99Row",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statUsEastP99",
+            "statEuWestP99",
+            "statApSouthP99"
+          ]
+        },
+        {
+          "id": "statUsEastP99",
+          "component": "Stat",
+          "weight": 1,
+          "label": "us-east-1 p99",
+          "value": "118",
+          "unit": "ms",
+          "delta": -1.8,
+          "tone": "success",
+          "spark": {
+            "@path": "/spark/usEastP99"
+          }
+        },
+        {
+          "id": "statEuWestP99",
+          "component": "Stat",
+          "weight": 1,
+          "label": "eu-west-1 p99",
+          "value": "146",
+          "unit": "ms",
+          "delta": 4.1,
+          "tone": "info",
+          "spark": {
+            "@path": "/spark/euWestP99"
+          }
+        },
+        {
+          "id": "statApSouthP99",
+          "component": "Stat",
+          "weight": 1,
+          "label": "ap-southeast-1 p99",
+          "value": "312",
+          "unit": "ms",
+          "delta": 28.4,
+          "tone": "warning",
+          "spark": {
+            "@path": "/spark/apSouthP99"
+          }
+        },
+        {
+          "id": "p50Row",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statUsEastP50",
+            "statEuWestP50",
+            "statApSouthP50"
+          ]
+        },
+        {
+          "id": "statUsEastP50",
+          "component": "Stat",
+          "weight": 1,
+          "label": "us-east-1 p50",
+          "value": "24",
+          "unit": "ms",
+          "delta": -3.2,
+          "tone": "success",
+          "spark": {
+            "@path": "/spark/usEastP50"
+          }
+        },
+        {
+          "id": "statEuWestP50",
+          "component": "Stat",
+          "weight": 1,
+          "label": "eu-west-1 p50",
+          "value": "31",
+          "unit": "ms",
+          "delta": 1.4,
+          "tone": "info",
+          "spark": {
+            "@path": "/spark/euWestP50"
+          }
+        },
+        {
+          "id": "statApSouthP50",
+          "component": "Stat",
+          "weight": 1,
+          "label": "ap-southeast-1 p50",
+          "value": "48",
+          "unit": "ms",
+          "delta": 6.7,
+          "tone": "warning",
+          "spark": {
+            "@path": "/spark/apSouthP50"
+          }
+        },
+        {
+          "id": "tableCard",
+          "component": "Card",
+          "title": "p50 vs p99 Comparison by Region",
+          "description": "Double-click a region to inspect slow traces and endpoint breakdown",
+          "actions": "inspectBtn",
+          "child": "latencyGrid"
+        },
+        {
+          "id": "inspectBtn",
+          "component": "Button",
+          "label": "Inspect ap-southeast-1",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "inspect_region",
+              "context": {
+                "region": "ap-southeast-1"
+              }
+            }
+          }
+        },
+        {
+          "id": "latencyGrid",
+          "component": "DataGrid",
+          "density": "comfortable",
+          "stickyHeader": true,
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "sortable": true,
+              "minWidth": 180
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p50Delta",
+              "header": "p50 Δ",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99Delta",
+              "header": "p99 Δ",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "ratio",
+              "header": "p99/p50",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "rps",
+              "header": "Avg RPS",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "slo",
+              "header": "SLO Status",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_region",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

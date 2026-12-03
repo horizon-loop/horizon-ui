@@ -1,0 +1,216 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "webhook",
+      "path": "/",
+      "value": {
+        "webhookUrl": "",
+        "events": [],
+        "signingSecret": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhook",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "description",
+            "urlFormField",
+            "eventsFormField",
+            "secretFormField",
+            "submitButton"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Add a webhook",
+          "variant": "body"
+        },
+        {
+          "id": "description",
+          "component": "Text",
+          "text": "Set a URL, choose events, and optionally provide a signing secret for outgoing deliveries.",
+          "variant": "body"
+        },
+        {
+          "id": "urlFormField",
+          "component": "FormField",
+          "label": "Webhook URL",
+          "child": "webhookUrlField",
+          "hint": "https://example.com/hooks/my-app",
+          "required": true
+        },
+        {
+          "id": "webhookUrlField",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhookUrl"
+          },
+          "placeholder": "https://example.com/hooks/my-app",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhookUrl"
+                  }
+                }
+              },
+              "message": "Enter a webhook URL."
+            }
+          ]
+        },
+        {
+          "id": "eventsFormField",
+          "component": "FormField",
+          "label": "Events to send",
+          "child": "eventsPicker",
+          "hint": "Choose one or more event types.",
+          "required": true
+        },
+        {
+          "id": "eventsPicker",
+          "component": "ChoicePicker",
+          "label": "Events to send",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/events"
+          },
+          "options": [
+            {
+              "label": "Push",
+              "value": "push"
+            },
+            {
+              "label": "Pull request opened",
+              "value": "pull_request.opened"
+            },
+            {
+              "label": "Pull request merged",
+              "value": "pull_request.merged"
+            },
+            {
+              "label": "Deployment created",
+              "value": "deployment.created"
+            },
+            {
+              "label": "Deployment status",
+              "value": "deployment_status"
+            },
+            {
+              "label": "Check run completed",
+              "value": "check_run.completed"
+            },
+            {
+              "label": "Release published",
+              "value": "release.published"
+            },
+            {
+              "label": "Issue opened",
+              "value": "issues.opened"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/events"
+                  }
+                }
+              },
+              "message": "Select at least one event."
+            }
+          ]
+        },
+        {
+          "id": "secretFormField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "child": "signingSecretField",
+          "hint": "Recommended. We sign payloads with HMAC SHA-256.",
+          "required": true
+        },
+        {
+          "id": "signingSecretField",
+          "component": "TextField",
+          "value": {
+            "@path": "/signingSecret"
+          },
+          "variant": "obscured",
+          "placeholder": "Enter a signing secret",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/signingSecret"
+                  }
+                }
+              },
+              "message": "Enter a signing secret."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/signingSecret"
+                  },
+                  "min": 16,
+                  "max": 512
+                }
+              },
+              "message": "Use at least 16 characters."
+            }
+          ]
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "Create webhook",
+          "variant": "primary",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "addWebhook",
+              "context": {
+                "url": {
+                  "@path": "/webhookUrl"
+                },
+                "events": {
+                  "@path": "/events"
+                },
+                "signingSecret": {
+                  "@path": "/signingSecret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

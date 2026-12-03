@@ -1,0 +1,209 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backend_flow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "blueprint"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "A request enters at the **load balancer**, passes the **API gateway** and auth, reaches the **Orders service**, and is answered from **Redis** when possible or from **PostgreSQL** when not. Pick a flow in the menu to step through a read or a write."
+        },
+        {
+          "id": "blueprint",
+          "component": "Blueprint",
+          "title": "Request path: load balancer to database",
+          "height": 520,
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "app",
+              "label": "Application"
+            },
+            {
+              "id": "data",
+              "label": "Data"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client",
+              "kind": "external",
+              "detail": "browser / mobile"
+            },
+            {
+              "id": "lb",
+              "label": "Load balancer",
+              "kind": "service",
+              "detail": "nginx · TLS termination",
+              "group": "edge"
+            },
+            {
+              "id": "gateway",
+              "label": "API gateway",
+              "kind": "service",
+              "detail": ":8080 · rate limits",
+              "group": "edge"
+            },
+            {
+              "id": "auth",
+              "label": "Auth middleware",
+              "kind": "function",
+              "detail": "JWT verify",
+              "group": "app"
+            },
+            {
+              "id": "orders",
+              "label": "Orders service",
+              "kind": "service",
+              "detail": "gRPC · 4 pods",
+              "group": "app"
+            },
+            {
+              "id": "cache",
+              "label": "Redis cache",
+              "kind": "store",
+              "detail": "orders:* · TTL 60s",
+              "group": "data"
+            },
+            {
+              "id": "db",
+              "label": "PostgreSQL",
+              "kind": "store",
+              "detail": "primary + 2 replicas",
+              "group": "data"
+            }
+          ],
+          "edges": [
+            {
+              "from": "client",
+              "to": "lb",
+              "label": "HTTPS GET /orders/42",
+              "kind": "data"
+            },
+            {
+              "from": "lb",
+              "to": "gateway",
+              "label": "HTTP/1.1 proxied",
+              "kind": "data"
+            },
+            {
+              "from": "gateway",
+              "to": "auth",
+              "label": "verify token",
+              "kind": "dependency"
+            },
+            {
+              "from": "gateway",
+              "to": "orders",
+              "label": "gRPC GetOrder",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "cache",
+              "label": "GET orders:42",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "db",
+              "label": "SELECT on miss",
+              "kind": "data"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read",
+              "label": "Read an order",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "The client sends an HTTPS request and the load balancer terminates TLS and picks a healthy gateway."
+                },
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "The gateway checks the rate limit and forwards the request."
+                },
+                {
+                  "from": "gateway",
+                  "to": "auth",
+                  "text": "The auth middleware verifies the JWT before any handler runs."
+                },
+                {
+                  "from": "gateway",
+                  "to": "orders",
+                  "text": "The gateway routes the request to the Orders service over gRPC."
+                },
+                {
+                  "from": "orders",
+                  "to": "cache",
+                  "text": "Orders checks Redis first; a hit returns here."
+                },
+                {
+                  "from": "orders",
+                  "to": "db",
+                  "text": "On a miss, Orders reads from a PostgreSQL replica and fills the cache."
+                }
+              ]
+            },
+            {
+              "id": "write",
+              "label": "Write an order",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "The client sends a POST with the order body over HTTPS."
+                },
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "The gateway validates the request size and forwards it."
+                },
+                {
+                  "from": "gateway",
+                  "to": "auth",
+                  "text": "The auth middleware checks the token and the orders:write scope."
+                },
+                {
+                  "from": "gateway",
+                  "to": "orders",
+                  "text": "The gateway routes the write to the Orders service."
+                },
+                {
+                  "from": "orders",
+                  "to": "db",
+                  "text": "Orders writes to the PostgreSQL primary inside a transaction."
+                },
+                {
+                  "from": "orders",
+                  "to": "cache",
+                  "text": "Orders deletes the cached entry so the next read is fresh."
+                }
+              ]
+            }
+          ],
+          "flow": "read",
+          "step": 0
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card1"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "card1",
+          "component": "Card",
+          "child": "timeline1",
+          "title": "Database Outage Timeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline1",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "1",
+              "title": "Alert triggered",
+              "time": "2023-10-12T01:23:00Z",
+              "description": "Monitoring system sent an alert for high latency",
+              "status": "error",
+              "icon": "Warning"
+            },
+            {
+              "id": "2",
+              "title": "Investigation started",
+              "time": "2023-10-12T01:25:00Z",
+              "description": "On‑call engineer began investigating",
+              "status": "active",
+              "icon": "Search"
+            },
+            {
+              "id": "3",
+              "title": "Root cause identified",
+              "time": "2023-10-12T01:45:00Z",
+              "description": "Database primary node failed",
+              "status": "error",
+              "icon": "Error"
+            },
+            {
+              "id": "4",
+              "title": "Failover initiated",
+              "time": "2023-10-12T01:50:00Z",
+              "description": "Secondary node promoted",
+              "status": "active",
+              "icon": "Sync"
+            },
+            {
+              "id": "5",
+              "title": "Service restored",
+              "time": "2023-10-12T02:10:00Z",
+              "description": "All services back online",
+              "status": "done",
+              "icon": "Check"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

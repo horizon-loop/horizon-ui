@@ -1,0 +1,455 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "mig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "mig",
+      "path": "/",
+      "value": {
+        "run": {
+          "state": "acting",
+          "detail": "Applying 003_add_invoice_indexes.sql with CREATE INDEX CONCURRENTLY",
+          "currentStepText": "Step 4 of 6 · Applying pending migrations",
+          "percent": 72
+        },
+        "steps": [
+          {
+            "id": "connect",
+            "label": "Connect to staging",
+            "description": "app_staging via bastion · TLS verified",
+            "status": "done"
+          },
+          {
+            "id": "snapshot",
+            "label": "Snapshot database",
+            "description": "snapshot_20260812_091415 complete (4.8 GB)",
+            "status": "done"
+          },
+          {
+            "id": "preflight",
+            "label": "Preflight checks",
+            "description": "0 locks · 86 GiB free · no schema drift",
+            "status": "done"
+          },
+          {
+            "id": "apply",
+            "label": "Apply migrations",
+            "description": "001 and 002 applied; 003_add_invoice_indexes.sql running",
+            "status": "active"
+          },
+          {
+            "id": "verify",
+            "label": "Verify schema and row counts",
+            "description": "compare migration table, constraints, and indexes",
+            "status": "pending"
+          },
+          {
+            "id": "smoke",
+            "label": "Smoke test staging app",
+            "description": "health checks, read/write probe, and cache warm-up",
+            "status": "pending"
+          }
+        ],
+        "events": [
+          {
+            "id": "evt_connect",
+            "title": "Connected to app_staging",
+            "time": "09:14:11 UTC",
+            "description": "Bastion session opened; TLS certificate verified.",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "evt_snapshot",
+            "title": "Snapshot completed",
+            "time": "09:14:34 UTC",
+            "description": "snapshot_20260812_091415 saved with 7-day retention.",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "evt_preflight",
+            "title": "Preflight checks passed",
+            "time": "09:14:37 UTC",
+            "description": "No blocking queries, 86 GiB free disk, no schema drift.",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "evt_001",
+            "title": "001_add_invoice_status.sql applied",
+            "time": "09:14:55 UTC",
+            "description": "Added invoices.status and backfilled 128,402 rows.",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "evt_002",
+            "title": "002_create_audit_log.sql applied",
+            "time": "09:15:13 UTC",
+            "description": "Created audit_log table and write trigger.",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "evt_003_start",
+            "title": "003_add_invoice_indexes.sql started",
+            "time": "09:15:14 UTC",
+            "description": "CREATE INDEX CONCURRENTLY idx_invoices_status_created_at.",
+            "status": "active",
+            "icon": "refresh"
+          },
+          {
+            "id": "evt_verify",
+            "title": "Verify schema and row counts",
+            "time": "Pending",
+            "description": "Will compare migration ledger, constraints, indexes, and row counts.",
+            "status": "pending",
+            "icon": "info"
+          }
+        ],
+        "migrations": [
+          {
+            "id": "001",
+            "order": 1,
+            "name": "001_add_invoice_status.sql",
+            "impact": "Add invoice status + backfill",
+            "status": "applied",
+            "duration": "18s",
+            "affected": "128,402"
+          },
+          {
+            "id": "002",
+            "order": 2,
+            "name": "002_create_audit_log.sql",
+            "impact": "Audit table + write trigger",
+            "status": "applied",
+            "duration": "12s",
+            "affected": "—"
+          },
+          {
+            "id": "003",
+            "order": 3,
+            "name": "003_add_invoice_indexes.sql",
+            "impact": "Concurrent status/date index",
+            "status": "running",
+            "duration": "38s",
+            "affected": "—"
+          }
+        ],
+        "toolRuns": [
+          {
+            "id": "snap_091415",
+            "tool": "postgres.snapshot",
+            "title": "Snapshot app_staging",
+            "args": {
+              "database": "app_staging",
+              "retention_days": 7
+            },
+            "result": "snapshot_20260812_091415 ready (4.8 GB)",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 18420
+          },
+          {
+            "id": "preflight_091437",
+            "tool": "postgres.query",
+            "title": "Preflight checks",
+            "args": {
+              "checks": [
+                "pg_stat_activity",
+                "disk_free",
+                "schema_migrations"
+              ]
+            },
+            "result": "locks=0; free=86 GiB; drift=false",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 2310
+          },
+          {
+            "id": "migrate_091514",
+            "tool": "postgres.migrate",
+            "title": "Apply pending migrations",
+            "args": {
+              "target": "staging",
+              "mode": "online",
+              "migrations": [
+                "001_add_invoice_status.sql",
+                "002_create_audit_log.sql",
+                "003_add_invoice_indexes.sql"
+              ]
+            },
+            "result": "Applied 2 of 3; executing 003_add_invoice_indexes.sql",
+            "resultKind": "text",
+            "status": "running",
+            "durationMs": 38040
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "mig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statusCard",
+            "stepsCard",
+            "migrationsCard",
+            "activityCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Staging migration run in progress",
+          "text": "Target: app_staging · Region: us-east-1 · Runner: deploy-bot-07 · Started 09:14:10 UTC"
+        },
+        {
+          "id": "statusCard",
+          "component": "Card",
+          "title": "Live status",
+          "description": "State from the migration runner",
+          "child": "statusBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "statusBody",
+          "component": "Column",
+          "children": [
+            "stateRow",
+            "currentStep",
+            "progress"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "stateRow",
+          "component": "Row",
+          "children": [
+            "agentState",
+            "liveBadge",
+            "stagingBadge"
+          ],
+          "gap": 2,
+          "align": "center",
+          "justify": "start"
+        },
+        {
+          "id": "agentState",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/run/state"
+          },
+          "name": "Migration runner",
+          "detail": {
+            "@path": "/run/detail"
+          },
+          "model": "postgres-migrator-v2",
+          "elapsedMs": 285000,
+          "compact": true
+        },
+        {
+          "id": "liveBadge",
+          "component": "Badge",
+          "label": "LIVE",
+          "tone": "accent",
+          "variant": "solid",
+          "size": "sm"
+        },
+        {
+          "id": "stagingBadge",
+          "component": "Badge",
+          "label": "STAGING",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "currentStep",
+          "component": "Text",
+          "text": {
+            "@path": "/run/currentStepText"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/run/percent"
+          },
+          "max": 100,
+          "indeterminate": false,
+          "tone": "accent",
+          "size": "md",
+          "label": "Overall migration progress",
+          "showValue": true
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Migration steps",
+          "description": "Each step updates in place as it completes",
+          "child": "stepBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stepBody",
+          "component": "Column",
+          "children": [
+            "steps",
+            "timeline"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        },
+        {
+          "id": "migrationsCard",
+          "component": "Card",
+          "title": "Pending migrations",
+          "description": "SQL files queued for this staging run",
+          "child": "migrationGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "migrationGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "order",
+              "header": "#",
+              "width": 56,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Migration",
+              "width": 280,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "impact",
+              "header": "Impact",
+              "sortable": false
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 100,
+              "sortable": true
+            },
+            {
+              "key": "duration",
+              "header": "Time",
+              "width": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "affected",
+              "header": "Rows",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/migrations"
+          },
+          "sort": {
+            "key": "order",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 260,
+          "loading": false
+        },
+        {
+          "id": "activityCard",
+          "component": "Card",
+          "title": "Tool activity",
+          "description": "Most recent calls from the migration runner",
+          "child": "activityBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "activityBody",
+          "component": "Column",
+          "children": [
+            "toolRunMigrate",
+            "toolRunPreflight",
+            "toolRunSnapshot"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "toolRunMigrate",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolRuns/2"
+          }
+        },
+        {
+          "id": "toolRunPreflight",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolRuns/1"
+          }
+        },
+        {
+          "id": "toolRunSnapshot",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolRuns/0"
+          }
+        }
+      ]
+    }
+  }
+]

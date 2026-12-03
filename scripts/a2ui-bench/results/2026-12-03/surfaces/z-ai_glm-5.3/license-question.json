@@ -1,0 +1,199 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep_license",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep_license",
+      "path": "/",
+      "value": {
+        "details": [
+          {
+            "key": "Package",
+            "value": "formcraft"
+          },
+          {
+            "key": "Requested version",
+            "value": "4.0.0",
+            "mono": true
+          },
+          {
+            "key": "License",
+            "value": "AGPL-3.0-only"
+          },
+          {
+            "key": "Last MIT release",
+            "value": "2.3.1 (Jan 2024)",
+            "mono": true
+          },
+          {
+            "key": "Used by",
+            "value": "checkout-form module"
+          },
+          {
+            "key": "Call sites",
+            "value": "12 files, ~40 usages"
+          },
+          {
+            "key": "MIT alternative",
+            "value": "simple-forms 1.8.0",
+            "mono": true
+          }
+        ],
+        "license": {
+          "value": []
+        },
+        "options": [
+          {
+            "id": "keep",
+            "label": "Keep formcraft 4.0.0 (AGPL)",
+            "description": "Ship the PR as-is and route it past legal first.",
+            "pros": [
+              "Newest features and fixes",
+              "Actively maintained upstream",
+              "No code changes needed"
+            ],
+            "cons": [
+              "Network copyleft: running our SaaS on it can force source disclosure",
+              "Needs legal review before merge",
+              "Blocks proprietary redistribution later"
+            ],
+            "effort": "low",
+            "recommended": false,
+            "detail": "The app keeps the latest upstream. AGPL-3.0 treats offering the service over a network as distribution, so we would owe users the complete corresponding source, including app code. Only viable with legal sign-off or full quarantine of the module."
+          },
+          {
+            "id": "replace",
+            "label": "Replace with simple-forms 1.8.0 (MIT)",
+            "description": "Swap in the maintained MIT alternative and migrate the call sites.",
+            "pros": [
+              "MIT — no license exposure",
+              "Actively maintained with security patches",
+              "Removes the AGPL question permanently"
+            ],
+            "cons": [
+              "Different API: rework ~12 call sites",
+              "2–3 days including the validation test port"
+            ],
+            "effort": "medium",
+            "recommended": true,
+            "detail": "simple-forms covers the same ground with a similar schema-driven API; field definitions map across almost 1:1. The 12 call sites in checkout-form need touch-ups and the validation tests a port. I estimate 2–3 days end to end."
+          },
+          {
+            "id": "vendor",
+            "label": "Vendor the last MIT release (2.3.1)",
+            "description": "Copy the final MIT version into third_party/ and pin it.",
+            "pros": [
+              "Identical API — zero code changes today",
+              "MIT terms, no new legal exposure",
+              "Fastest way to unblock the PR"
+            ],
+            "cons": [
+              "Frozen since Jan 2024 — CVE-2024-31122 unpatched upstream",
+              "We own all maintenance from day one",
+              "Drifts further behind every release"
+            ],
+            "effort": "low",
+            "recommended": false,
+            "detail": "The last MIT release lands in third_party/formcraft and the manifest pins it. Nothing else changes, but it froze in Jan 2024: the stored-XSS issue in the rich-text widget never got an upstream patch, so we would be backporting every fix ourselves."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dep_license",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "contextCard",
+            "licenseQuestion"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "License review needed",
+          "text": "formcraft relicensed from MIT to AGPL-3.0 in v3.0 — PR #482 is blocked until we pick a path."
+        },
+        {
+          "id": "contextCard",
+          "component": "Card",
+          "title": "New dependency: formcraft 4.0.0",
+          "description": "Pulled in by PR #482 to rebuild the checkout form.",
+          "child": "detailGrid",
+          "actions": "cardBadges"
+        },
+        {
+          "id": "cardBadges",
+          "component": "Row",
+          "children": [
+            "licBadge",
+            "prBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "licBadge",
+          "component": "Badge",
+          "label": "AGPL-3.0",
+          "tone": "danger",
+          "variant": "soft"
+        },
+        {
+          "id": "prBadge",
+          "component": "Badge",
+          "label": "PR #482",
+          "tone": "neutral",
+          "variant": "soft"
+        },
+        {
+          "id": "detailGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/details"
+          }
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "formcraft 4.0.0 is AGPL-licensed — keep it, replace it, or vendor the last MIT release?",
+          "description": "I recommend replacing it with simple-forms: AGPL's network clause is a real exposure for a hosted product, and the last MIT release has an open CVE that no longer gets patches.",
+          "options": {
+            "@path": "/options"
+          },
+          "multiple": false,
+          "allowOther": false,
+          "allowMore": true,
+          "value": {
+            "@path": "/license/value"
+          },
+          "status": "open",
+          "onSubmit": {
+            "event": {
+              "name": "license_decision",
+              "context": {
+                "choice": {
+                  "@path": "/license/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

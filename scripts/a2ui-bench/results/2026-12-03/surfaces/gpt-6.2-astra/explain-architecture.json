@@ -1,0 +1,87 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "request",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "diagram",
+            "walkthrough"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## From HTTP request to database query\nThe load balancer chooses **which application instance** handles a request. The application decides **what data it needs**. Here’s a typical path for `GET /orders/42`, using an illustrative orders API."
+        },
+        {
+          "id": "diagram",
+          "component": "Blueprint",
+          "title": "Order lookup",
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load balancer",
+              "kind": "service"
+            },
+            {
+              "id": "api",
+              "label": "Orders API",
+              "kind": "service"
+            },
+            {
+              "id": "db",
+              "label": "Orders database",
+              "kind": "store"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "api",
+              "label": "HTTP request",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "db",
+              "label": "SQL query",
+              "kind": "data"
+            }
+          ],
+          "flows": [
+            {
+              "id": "lookup",
+              "label": "Follow the lookup",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "api",
+                  "text": "The balancer forwards GET /orders/42 to a healthy API instance."
+                },
+                {
+                  "from": "api",
+                  "to": "db",
+                  "text": "The API asks for order 42 within the caller’s account."
+                }
+              ]
+            }
+          ],
+          "flow": "lookup",
+          "height": 240
+        },
+        {
+          "id": "walkthrough",
+          "component": "Markdown",
+          "source": "1. **Route the request.** The load balancer receives `GET /orders/42`, selects a healthy instance of the orders API, and forwards the request. It doesn’t look up the order itself.\n2. **Interpret the request.** The API authenticates the caller, matches the URL to the order lookup handler, and validates `42` as an order ID. It uses the caller’s authenticated account ID to limit which orders the lookup can return.\n3. **Query the database.** The handler borrows a database connection from a pool and sends a parameterized query: `SELECT id, status FROM orders WHERE id = $1 AND account_id = $2`. The two values are the order ID and the caller’s account ID. The database executes the query and returns the matching row, if any.\n4. **Return the response.** The API releases the connection to the pool. If it found the order, it formats the row as JSON and returns `200 OK`; if no order matched that account, it returns `404 Not Found`. The load balancer relays the HTTP response to the client."
+        }
+      ]
+    }
+  }
+]

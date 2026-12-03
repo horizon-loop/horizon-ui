@@ -1,0 +1,209 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bugForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bugForm",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "major",
+          "steps": "",
+          "screenshotStatus": "idle"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bugForm",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "File a bug",
+          "description": "We will route it to the on-call engineer for the affected area.",
+          "child": "cardBody",
+          "footer": "submitBtn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "titleFieldWrap",
+            "severityFieldWrap",
+            "stepsFieldWrap",
+            "shotFieldWrap"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleFieldWrap",
+          "component": "FormField",
+          "label": "Title",
+          "child": "titleField",
+          "required": true,
+          "hint": "One line that says what broke"
+        },
+        {
+          "id": "titleField",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Profile page crashes in Safari 17",
+          "variant": "shortText",
+          "size": "md",
+          "clearable": true
+        },
+        {
+          "id": "severityFieldWrap",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "severityField",
+          "required": true,
+          "hint": "How badly does it hurt users?"
+        },
+        {
+          "id": "severityField",
+          "component": "RadioGroup",
+          "options": [
+            {
+              "value": "blocker",
+              "label": "Blocker",
+              "description": "Service down or data loss"
+            },
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "Core feature broken, no workaround"
+            },
+            {
+              "value": "major",
+              "label": "Major",
+              "description": "Important feature impaired, workaround exists"
+            },
+            {
+              "value": "minor",
+              "label": "Minor",
+              "description": "Small annoyance or cosmetic issue"
+            }
+          ],
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "stepsFieldWrap",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "child": "stepsField",
+          "required": true,
+          "hint": "Numbered steps from a clean state to the bug"
+        },
+        {
+          "id": "stepsField",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Open the profile page\n2. Click Save\n3. The app crashes with a blank white screen",
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 8
+        },
+        {
+          "id": "shotFieldWrap",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "screenshotField",
+          "hint": "Optional, but a picture is worth 500 words"
+        },
+        {
+          "id": "screenshotField",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here, or click to browse",
+          "hint": "PNG or JPG, up to 10 MB",
+          "accept": "image/png,image/jpeg",
+          "multiple": false,
+          "status": {
+            "@path": "/bug/screenshotStatus"
+          },
+          "onFiles": {
+            "event": {
+              "name": "bug_screenshot",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "Submit bug report",
+          "variant": "primary",
+          "leading": "Send",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "submit_bug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "A title is required"
+            },
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Add the steps to reproduce"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

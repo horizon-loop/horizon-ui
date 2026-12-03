@@ -1,0 +1,484 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "funnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "range": "7d",
+        "steps": [
+          {
+            "id": "s1",
+            "label": "Visited landing page",
+            "count": "12,480",
+            "pct": 100,
+            "drop": "—",
+            "dropStatus": "idle"
+          },
+          {
+            "id": "s2",
+            "label": "Started signup",
+            "count": "7,910",
+            "pct": 63.4,
+            "drop": "-36.6%",
+            "dropStatus": "idle"
+          },
+          {
+            "id": "s3",
+            "label": "Filled account form",
+            "count": "5,240",
+            "pct": 42,
+            "drop": "-33.8%",
+            "dropStatus": "idle"
+          },
+          {
+            "id": "s4",
+            "label": "Verified email",
+            "count": "3,180",
+            "pct": 25.5,
+            "drop": "-39.3%",
+            "dropStatus": "warning"
+          },
+          {
+            "id": "s5",
+            "label": "Created workspace",
+            "count": "2,450",
+            "pct": 19.6,
+            "drop": "-23.0%",
+            "dropStatus": "idle"
+          },
+          {
+            "id": "s6",
+            "label": "Invited a teammate",
+            "count": "1,190",
+            "pct": 9.5,
+            "drop": "-51.4%",
+            "dropStatus": "error"
+          }
+        ],
+        "convSpark": [
+          11.2,
+          10.8,
+          11.6,
+          10.4,
+          10.9,
+          9.8,
+          9.5
+        ],
+        "dropRows": [
+          {
+            "id": "r1",
+            "stage": "Landing → Signup started",
+            "entered": "12,480",
+            "dropped": "4,570",
+            "rate": "36.6%",
+            "note": "Pricing page bounce"
+          },
+          {
+            "id": "r2",
+            "stage": "Signup started → Account form",
+            "entered": "7,910",
+            "dropped": "2,670",
+            "rate": "33.8%",
+            "note": "Form length, 9 fields"
+          },
+          {
+            "id": "r3",
+            "stage": "Account form → Email verified",
+            "entered": "5,240",
+            "dropped": "2,060",
+            "rate": "39.3%",
+            "note": "Verification email delay"
+          },
+          {
+            "id": "r4",
+            "stage": "Email verified → Workspace",
+            "entered": "3,180",
+            "dropped": "730",
+            "rate": "23.0%",
+            "note": "Workspace naming step"
+          },
+          {
+            "id": "r5",
+            "stage": "Workspace → Teammate invited",
+            "entered": "2,450",
+            "dropped": "1,260",
+            "rate": "51.4%",
+            "note": "Invite is optional, skipped"
+          }
+        ],
+        "reasons": [
+          {
+            "id": "a1",
+            "reason": "Verification email never arrived",
+            "sessions": "870",
+            "share": "42%"
+          },
+          {
+            "id": "a2",
+            "reason": "Too many fields on the form",
+            "sessions": "431",
+            "share": "21%"
+          },
+          {
+            "id": "a3",
+            "reason": "Password rules rejected input",
+            "sessions": "371",
+            "share": "18%"
+          },
+          {
+            "id": "a4",
+            "reason": "Left to compare pricing",
+            "sessions": "247",
+            "share": "12%"
+          },
+          {
+            "id": "a5",
+            "reason": "Other / closed tab",
+            "sessions": "141",
+            "share": "7%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "funnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "statsRow",
+            "funnelCard",
+            "leakAlert",
+            "dropCard",
+            "reasonsCard",
+            "actionRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerTitle",
+            "headerRight"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerTitle",
+          "component": "Markdown",
+          "source": "### Signup funnel · last week"
+        },
+        {
+          "id": "headerRight",
+          "component": "Row",
+          "children": [
+            "headerBadge",
+            "rangeSeg"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "headerBadge",
+          "component": "Badge",
+          "label": "Mar 3 – Mar 9, 2025",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "rangeSeg",
+          "component": "SegmentedControl",
+          "options": [
+            {
+              "value": "7d",
+              "label": "7 days"
+            },
+            {
+              "value": "14d",
+              "label": "14 days"
+            },
+            {
+              "value": "30d",
+              "label": "30 days"
+            }
+          ],
+          "value": {
+            "@path": "/range"
+          },
+          "size": "sm"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statSessions",
+            "statStarted",
+            "statVerified",
+            "statConv"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statSessions",
+          "component": "Stat",
+          "label": "Sessions",
+          "value": "12,480",
+          "delta": -4.2,
+          "tone": "neutral",
+          "icon": "visibility"
+        },
+        {
+          "id": "statStarted",
+          "component": "Stat",
+          "label": "Signup started",
+          "value": "7,910",
+          "delta": -6.1,
+          "tone": "neutral",
+          "icon": "person"
+        },
+        {
+          "id": "statVerified",
+          "component": "Stat",
+          "label": "Email verified",
+          "value": "3,180",
+          "delta": -9.4,
+          "tone": "warning",
+          "icon": "mail"
+        },
+        {
+          "id": "statConv",
+          "component": "Stat",
+          "label": "Visitor → invited",
+          "value": "9.5%",
+          "delta": -2.1,
+          "tone": "danger",
+          "icon": "check",
+          "spark": {
+            "@path": "/convSpark"
+          }
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Signup funnel",
+          "description": "12,480 sessions last week · 1,190 reached a first invite",
+          "child": "funnelCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "funnelCol",
+          "component": "Column",
+          "children": {
+            "componentId": "stepRow",
+            "path": "/steps"
+          },
+          "gap": 3
+        },
+        {
+          "id": "stepRow",
+          "component": "Row",
+          "children": [
+            "stepName",
+            "stepBar",
+            "stepCount",
+            "stepDrop"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "stepName",
+          "component": "Text",
+          "text": {
+            "@path": "label"
+          },
+          "variant": "body",
+          "weight": 2
+        },
+        {
+          "id": "stepBar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "pct"
+          },
+          "max": 100,
+          "size": "md",
+          "tone": "accent",
+          "weight": 5
+        },
+        {
+          "id": "stepCount",
+          "component": "Text",
+          "text": {
+            "@path": "count"
+          },
+          "variant": "body",
+          "weight": 2
+        },
+        {
+          "id": "stepDrop",
+          "component": "StatusPill",
+          "status": {
+            "@path": "dropStatus"
+          },
+          "label": {
+            "@path": "drop"
+          },
+          "detail": "vs previous step"
+        },
+        {
+          "id": "leakAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Email verification is the leaky step",
+          "text": "39.3% of people who finish the account form never verify. 42% of them say the email never arrived — median delivery is 2m 41s and 8% bounce on corporate domains.",
+          "icon": "warning"
+        },
+        {
+          "id": "dropCard",
+          "component": "Card",
+          "title": "Step-by-step drop-off",
+          "description": "Sessions entering each transition, and how many stopped there",
+          "child": "dropGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "dropGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "stage",
+              "header": "Transition",
+              "minWidth": 260
+            },
+            {
+              "key": "entered",
+              "header": "Entered",
+              "align": "right",
+              "mono": true,
+              "width": 110
+            },
+            {
+              "key": "dropped",
+              "header": "Dropped",
+              "align": "right",
+              "mono": true,
+              "width": 110
+            },
+            {
+              "key": "rate",
+              "header": "Drop rate",
+              "align": "right",
+              "mono": true,
+              "width": 110
+            },
+            {
+              "key": "note",
+              "header": "Likely cause",
+              "minWidth": 200
+            }
+          ],
+          "rows": {
+            "@path": "/dropRows"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        },
+        {
+          "id": "reasonsCard",
+          "component": "Card",
+          "title": "Why they abandon at verification",
+          "description": "Exit survey, 2,060 sessions",
+          "child": "reasonsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "reasonsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "reason",
+              "header": "Reason",
+              "minWidth": 280
+            },
+            {
+              "key": "sessions",
+              "header": "Sessions",
+              "align": "right",
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "share",
+              "header": "Share",
+              "align": "right",
+              "mono": true,
+              "width": 100
+            }
+          ],
+          "rows": {
+            "@path": "/reasons"
+          },
+          "density": "compact"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "breakdownBtn",
+            "exportBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "breakdownBtn",
+          "component": "Button",
+          "label": "Break down by device",
+          "variant": "primary",
+          "leading": "settings",
+          "action": {
+            "event": {
+              "name": "breakdown",
+              "context": {
+                "range": {
+                  "@path": "/range"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "ghost",
+          "leading": "download",
+          "action": {
+            "event": {
+              "name": "export",
+              "context": {
+                "range": {
+                  "@path": "/range"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

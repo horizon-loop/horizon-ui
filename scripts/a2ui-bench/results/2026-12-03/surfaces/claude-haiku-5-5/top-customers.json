@@ -3,149 +3,147 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "top_customers",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "top_customers",
+      "path": "/",
+      "value": {
+        "customers": [
+          {
+            "id": "c1",
+            "rank": 1,
+            "customer": "Northwind Logistics",
+            "revenue": "$84,200",
+            "change": "+6.1%"
+          },
+          {
+            "id": "c2",
+            "rank": 2,
+            "customer": "Apex Health Group",
+            "revenue": "$79,650",
+            "change": "+3.8%"
+          },
+          {
+            "id": "c3",
+            "rank": 3,
+            "customer": "Lumen Retail Co",
+            "revenue": "$71,300",
+            "change": "-2.4%"
+          },
+          {
+            "id": "c4",
+            "rank": 4,
+            "customer": "Harbor Analytics",
+            "revenue": "$66,900",
+            "change": "+11.2%"
+          },
+          {
+            "id": "c5",
+            "rank": 5,
+            "customer": "Quantum Freight",
+            "revenue": "$58,400",
+            "change": "+0.7%"
+          },
+          {
+            "id": "c6",
+            "rank": 6,
+            "customer": "Bluepeak Media",
+            "revenue": "$52,750",
+            "change": "-5.9%"
+          },
+          {
+            "id": "c7",
+            "rank": 7,
+            "customer": "Orion Payments",
+            "revenue": "$49,800",
+            "change": "+8.3%"
+          },
+          {
+            "id": "c8",
+            "rank": 8,
+            "customer": "Cedar & Pine Foods",
+            "revenue": "$46,200",
+            "change": "+1.5%"
+          },
+          {
+            "id": "c9",
+            "rank": 9,
+            "customer": "Vertex Mobility",
+            "revenue": "$43,900",
+            "change": "-1.2%"
+          },
+          {
+            "id": "c10",
+            "rank": 10,
+            "customer": "Summit Learning",
+            "revenue": "$41,050",
+            "change": "+14.6%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "top_customers",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "heading",
-            "note",
-            "stat",
-            "grid"
-          ]
+            "revenueCard"
+          ],
+          "gap": 3
         },
         {
-          "id": "heading",
-          "component": "Text",
-          "text": "Top 10 customers by monthly revenue",
-          "variant": "body"
-        },
-        {
-          "id": "note",
-          "component": "Text",
-          "text": "Revenue for this month against last month. Sample figures for the demo, in USD.",
-          "variant": "caption"
-        },
-        {
-          "id": "stat",
-          "component": "Stat",
-          "label": "Top 10 combined revenue",
-          "value": "$1,262,450",
-          "delta": 2.8,
-          "tone": "success",
-          "icon": "payment"
+          "id": "revenueCard",
+          "component": "Card",
+          "title": "Top 10 customers",
+          "description": "Monthly revenue and change vs last month",
+          "child": "grid",
+          "padding": "md"
         },
         {
           "id": "grid",
           "component": "DataGrid",
           "columns": [
             {
-              "key": "name",
-              "header": "Customer",
-              "sortable": true
+              "key": "rank",
+              "header": "#",
+              "width": 48,
+              "align": "center"
             },
             {
-              "key": "thisMonth",
-              "header": "This month",
-              "align": "right",
-              "mono": true,
-              "sortable": true
+              "key": "customer",
+              "header": "Customer"
             },
             {
-              "key": "lastMonth",
-              "header": "Last month",
+              "key": "revenue",
+              "header": "Revenue",
               "align": "right",
-              "mono": true,
-              "sortable": true
+              "mono": true
             },
             {
               "key": "change",
-              "header": "Change",
+              "header": "vs last month",
               "align": "right",
-              "mono": true,
-              "sortable": true
+              "mono": true
             }
           ],
-          "rows": [
-            {
-              "id": "c1",
-              "name": "Northwind Logistics",
-              "thisMonth": "$184,200",
-              "lastMonth": "$172,470",
-              "change": "+6.8%"
-            },
-            {
-              "id": "c2",
-              "name": "Helix Biotech",
-              "thisMonth": "$162,950",
-              "lastMonth": "$159,600",
-              "change": "+2.1%"
-            },
-            {
-              "id": "c3",
-              "name": "Brightpath Health",
-              "thisMonth": "$148,300",
-              "lastMonth": "$153,520",
-              "change": "-3.4%"
-            },
-            {
-              "id": "c4",
-              "name": "Corvid Retail Group",
-              "thisMonth": "$139,700",
-              "lastMonth": "$125,630",
-              "change": "+11.2%"
-            },
-            {
-              "id": "c5",
-              "name": "Tessellate Labs",
-              "thisMonth": "$126,400",
-              "lastMonth": "$125,270",
-              "change": "+0.9%"
-            },
-            {
-              "id": "c6",
-              "name": "Orbital Freight Co",
-              "thisMonth": "$118,850",
-              "lastMonth": "$130,050",
-              "change": "-8.6%"
-            },
-            {
-              "id": "c7",
-              "name": "Summit Civic Systems",
-              "thisMonth": "$104,600",
-              "lastMonth": "$100,290",
-              "change": "+4.3%"
-            },
-            {
-              "id": "c8",
-              "name": "Lumen Media House",
-              "thisMonth": "$97,250",
-              "lastMonth": "$84,050",
-              "change": "+15.7%"
-            },
-            {
-              "id": "c9",
-              "name": "Redwood Energy",
-              "thisMonth": "$91,800",
-              "lastMonth": "$92,910",
-              "change": "-1.2%"
-            },
-            {
-              "id": "c10",
-              "name": "Kestrel Analytics",
-              "thisMonth": "$88,400",
-              "lastMonth": "$83,790",
-              "change": "+5.5%"
-            }
-          ],
+          "rows": {
+            "@path": "/customers"
+          },
           "sort": {
-            "key": "thisMonth",
-            "dir": "desc"
+            "key": "rank",
+            "dir": "asc"
           },
           "stickyHeader": true,
-          "density": "comfortable"
+          "density": "compact"
         }
       ]
     }

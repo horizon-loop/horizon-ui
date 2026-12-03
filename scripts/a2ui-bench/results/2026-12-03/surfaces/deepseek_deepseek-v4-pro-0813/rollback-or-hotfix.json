@@ -1,0 +1,90 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payments",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": {
+          "value": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "payments",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "decisionCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Payments v3.2 refunds failing",
+          "text": "Refund requests are returning HTTP 500. Choose a recovery path below."
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "How should we recover?",
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to v3.1.4",
+              "description": "Revert the payments service to the last known-good release. Effort: Low. Risk: Low — restores refunds immediately, but loses v3.2 improvements.",
+              "pros": [
+                "Immediate recovery (~5 min)",
+                "No code changes",
+                "Known-good refund path"
+              ],
+              "cons": [
+                "Loses v3.2 features for all users",
+                "Requires re-deploy of hotfix later"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship hotfix v3.2.1",
+              "description": "Patch the refund 500 error in place and deploy forward. Effort: Medium. Risk: Medium — fix is small but needs verification and rollout.",
+              "pros": [
+                "Keeps v3.2 features",
+                "One deploy",
+                "No rollback coordination"
+              ],
+              "cons": [
+                "Takes ~30-45 min to verify",
+                "Unknown secondary regressions possible"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "confirmDecision",
+              "context": {
+                "decision": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

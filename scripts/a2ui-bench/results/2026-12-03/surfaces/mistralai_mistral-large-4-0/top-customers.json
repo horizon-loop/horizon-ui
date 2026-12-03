@@ -1,0 +1,252 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rev",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rev",
+      "path": "/",
+      "value": {
+        "totalMrr": 1151100,
+        "netChange": 64900,
+        "netDeltaPct": 6,
+        "asOf": "April 2025",
+        "customers": [
+          {
+            "id": "c1",
+            "rank": 1,
+            "customer": "Northwind Labs",
+            "mrr": "$184,200",
+            "delta": "+8.4%"
+          },
+          {
+            "id": "c2",
+            "rank": 2,
+            "customer": "Acme Corp",
+            "mrr": "$152,800",
+            "delta": "+3.1%"
+          },
+          {
+            "id": "c3",
+            "rank": 3,
+            "customer": "Globex",
+            "mrr": "$141,500",
+            "delta": "-1.2%"
+          },
+          {
+            "id": "c4",
+            "rank": 4,
+            "customer": "Initech",
+            "mrr": "$128,900",
+            "delta": "+5.6%"
+          },
+          {
+            "id": "c5",
+            "rank": 5,
+            "customer": "Umbrella Health",
+            "mrr": "$117,400",
+            "delta": "+2.2%"
+          },
+          {
+            "id": "c6",
+            "rank": 6,
+            "customer": "Stark Industries",
+            "mrr": "$103,600",
+            "delta": "-4.8%"
+          },
+          {
+            "id": "c7",
+            "rank": 7,
+            "customer": "Wayne Enterprises",
+            "mrr": "$98,700",
+            "delta": "+0.9%"
+          },
+          {
+            "id": "c8",
+            "rank": 8,
+            "customer": "Hooli",
+            "mrr": "$91,200",
+            "delta": "+6.7%"
+          },
+          {
+            "id": "c9",
+            "rank": 9,
+            "customer": "Pied Piper",
+            "mrr": "$87,500",
+            "delta": "-2.5%"
+          },
+          {
+            "id": "c10",
+            "rank": 10,
+            "customer": "Soylent Co",
+            "mrr": "$79,800",
+            "delta": "+1.8%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rev",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "gridCard",
+            "footNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleIcon",
+            "titleText",
+            "liveBadge"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleIcon",
+          "component": "Icon",
+          "name": "payment"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue"
+        },
+        {
+          "id": "liveBadge",
+          "component": "Badge",
+          "label": "Live · April 2025",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "check"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statNet",
+            "statCount"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Combined MRR (top 10)",
+          "value": {
+            "@call": "formatCurrency",
+            "args": {
+              "value": {
+                "@path": "/totalMrr"
+              },
+              "currency": "USD",
+              "decimals": 0,
+              "grouping": true
+            }
+          },
+          "delta": 6,
+          "tone": "success",
+          "icon": "payment"
+        },
+        {
+          "id": "statNet",
+          "component": "Stat",
+          "label": "Net change vs last month",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "+${/netChange} USD"
+            }
+          },
+          "delta": 6,
+          "tone": "success",
+          "icon": "arrowForward"
+        },
+        {
+          "id": "statCount",
+          "component": "Stat",
+          "label": "Customers in ranking",
+          "value": "10",
+          "tone": "neutral",
+          "icon": "person"
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Top 10 by MRR",
+          "description": "Sorted by monthly recurring revenue, with change from March 2025",
+          "child": "grid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 48,
+              "align": "center"
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "sortable": true
+            },
+            {
+              "key": "mrr",
+              "header": "MRR",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "delta",
+              "header": "Δ vs last month",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 520
+        },
+        {
+          "id": "footNote",
+          "component": "Text",
+          "text": "Source: billing warehouse · as of 2025-04-30 · deltas compare against March 2025 MRR",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

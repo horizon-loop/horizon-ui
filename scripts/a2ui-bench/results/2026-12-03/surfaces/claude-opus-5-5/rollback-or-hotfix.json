@@ -2,213 +2,147 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "refundIncident",
+      "surfaceId": "refund_incident",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "refundIncident",
+      "surfaceId": "refund_incident",
       "path": "/",
       "value": {
-        "choice": [],
-        "otherText": "",
-        "status": "open"
+        "decision": "rollback"
       }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "refundIncident",
+      "surfaceId": "refund_incident",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "banner",
             "statsRow",
-            "causeCard",
+            "errorCard",
             "decision"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "banner",
           "component": "Banner",
           "tone": "danger",
-          "title": "Incident: refunds failing on payments v3.2",
-          "text": "POST /v1/refunds has been returning 500 errors since v3.2 was deployed at 14:05 UTC. Charges and payouts are not affected."
+          "title": "payments v3.2: refunds failing with HTTP 500",
+          "text": "Started 14:07 UTC, 6 minutes after the v3.2 deploy. Charges and payouts are healthy; only POST /v3/refunds is affected."
         },
         {
           "id": "statsRow",
           "component": "Row",
-          "gap": 3,
           "children": [
             "statErr",
             "statFailed",
-            "statSince"
-          ]
+            "statAmount"
+          ],
+          "gap": 3
         },
         {
           "id": "statErr",
           "component": "Stat",
-          "weight": 1,
           "label": "Refund error rate",
           "value": "38.4",
           "unit": "%",
           "delta": 3740,
           "tone": "danger",
           "spark": [
+            0.9,
+            1.1,
+            0.8,
             1,
-            1,
-            0,
-            1,
-            12,
-            29,
-            35,
-            38,
-            37,
-            38
+            12.5,
+            29.8,
+            36.1,
+            38.4
           ],
-          "icon": "Warning"
+          "weight": 1
         },
         {
           "id": "statFailed",
           "component": "Stat",
-          "weight": 1,
           "label": "Failed refunds",
           "value": "1,284",
-          "tone": "warning",
-          "spark": [
-            0,
-            0,
-            0,
-            40,
-            210,
-            480,
-            760,
-            990,
-            1140,
-            1284
-          ]
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
         },
         {
-          "id": "statSince",
+          "id": "statAmount",
           "component": "Stat",
-          "weight": 1,
-          "label": "Time since deploy",
-          "value": "47",
-          "unit": "min",
-          "tone": "neutral"
+          "label": "Refund value blocked",
+          "value": "$92.7k",
+          "tone": "warning",
+          "weight": 1
         },
         {
-          "id": "causeCard",
-          "component": "Card",
-          "title": "Likely cause",
-          "description": "From the error traces and the v3.2 diff",
-          "child": "causeGrid"
-        },
-        {
-          "id": "causeGrid",
-          "component": "PropertyGrid",
-          "rows": [
-            {
-              "key": "Exception",
-              "value": "NullPointerException: currency is null",
-              "mono": true
-            },
-            {
-              "key": "Location",
-              "value": "refunds/RefundSerializer.kt:88",
-              "mono": true
-            },
-            {
-              "key": "Trigger",
-              "value": "Partial refunds on charges created before v3.2 (no charge.currency_override)"
-            },
-            {
-              "key": "Introduced in",
-              "value": "PR #4127 \"Multi-currency refund support\"",
-              "mono": false
-            },
-            {
-              "key": "Migration in v3.2",
-              "value": "0042_add_refund_reason (additive, nullable column)",
-              "mono": true
-            },
-            {
-              "key": "Last good release",
-              "value": "v3.1.4",
-              "mono": true
-            }
-          ]
+          "id": "errorCard",
+          "component": "ErrorCard",
+          "title": "NullPointerException in RefundService.applyFxAdjustment",
+          "message": "v3.2 added multi-currency FX adjustment; refunds on charges created before v3.0 have no fx_snapshot and crash.",
+          "stack": "java.lang.NullPointerException: Cannot invoke \"FxSnapshot.rate()\" because \"charge.fxSnapshot\" is null\n  at com.acme.payments.refund.RefundService.applyFxAdjustment(RefundService.java:212)\n  at com.acme.payments.refund.RefundService.createRefund(RefundService.java:148)\n  at com.acme.payments.api.RefundController.post(RefundController.java:61)"
         },
         {
           "id": "decision",
-          "component": "Question",
-          "title": "Roll back to v3.1.4 or ship a hotfix on v3.2?",
-          "description": "I recommend rolling back now. It stops the errors in about 6 minutes and the v3.2 migration is safe to keep. We can then ship the fix as v3.2.1 without time pressure.",
+          "component": "DecisionCard",
+          "title": "Roll back or ship a hotfix?",
+          "value": {
+            "@path": "/decision"
+          },
           "options": [
             {
               "id": "rollback",
-              "label": "Roll back to v3.1.4",
-              "description": "Low risk. Redeploy the last good image; keep migration 0042 applied.",
-              "effort": "low",
-              "recommended": true,
-              "detail": "~6 min to full traffic · 1 deploy command",
+              "title": "Roll back to v3.1.4",
+              "description": "Redeploy the last known-good release via the standard pipeline (~8 min). Risk: low. v3.2's migration 0042 is additive only, so v3.1.4 runs against the current schema.",
               "pros": [
-                "Errors stop in about 6 minutes",
-                "v3.1.4 ran for 9 days with no refund errors",
-                "Migration 0042 is additive and nullable, so v3.1.4 runs fine on the current schema",
-                "No new code goes out during the incident"
+                "Fastest path to 0% refund errors (~8 min)",
+                "Low risk: v3.1.4 ran 11 days in production with no incidents",
+                "No new code under incident pressure"
               ],
               "cons": [
-                "Removes the other v3.2 changes (multi-currency refunds, Apple Pay split tender) until we re-ship",
-                "About 210 refunds created on v3.2 with a refund_reason set lose that field in the v3.1.4 UI",
-                "The failed refunds still have to be replayed by hand"
-              ]
+                "Drops v3.2 multi-currency payouts for 3 merchants already using it",
+                "Failed refunds still need a replay job afterward"
+              ],
+              "recommended": true,
+              "effort": "low"
             },
             {
               "id": "hotfix",
-              "label": "Ship hotfix v3.2.1",
-              "description": "Medium risk. Fall back to charge.currency when currency_override is null.",
-              "effort": "medium",
-              "detail": "4 lines in RefundSerializer.kt · ~35 min through CI and canary",
+              "title": "Ship hotfix v3.2.1",
+              "description": "Null-guard fxSnapshot and fall back to the charge's original currency, plus a regression test. Estimated 45-60 min including review, CI and canary. Risk: medium.",
               "pros": [
-                "Keeps all v3.2 features live",
-                "Fixes the root cause instead of hiding it",
-                "No schema or data compatibility questions"
+                "Keeps v3.2 features live for all merchants",
+                "Fixes the root cause instead of deferring it"
               ],
               "cons": [
-                "About 35 more minutes of failures (≈950 more refunds at the current rate)",
-                "The fix is untested beyond unit tests; there may be other null paths in PR #4127",
-                "Skipping the canary to save time would add more risk"
-              ]
+                "Refunds keep failing for ~1 hour (~200/10 min)",
+                "Medium risk: FX fallback logic touches money movement and is written under pressure",
+                "Needs a second reviewer from the payments team"
+              ],
+              "recommended": false,
+              "effort": "medium"
             }
           ],
-          "allowOther": true,
-          "allowMore": true,
-          "value": {
-            "@path": "/choice"
-          },
-          "otherText": {
-            "@path": "/otherText"
-          },
-          "status": {
-            "@path": "/status"
-          },
-          "onSubmit": {
+          "onConfirm": {
             "event": {
               "name": "resolve_refund_incident",
               "context": {
                 "choice": {
-                  "@path": "/choice"
+                  "@path": "/decision"
                 },
-                "otherText": {
-                  "@path": "/otherText"
-                }
+                "service": "payments",
+                "version": "3.2.0"
               }
             }
           }

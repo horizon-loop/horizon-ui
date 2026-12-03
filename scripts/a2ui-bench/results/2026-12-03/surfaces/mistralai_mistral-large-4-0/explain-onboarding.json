@@ -1,0 +1,379 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboarding",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "setupTasks": [
+          {
+            "id": "t1",
+            "label": "Clone the repo & install dependencies",
+            "status": "pending",
+            "detail": "git clone + npm install, ~10 min"
+          },
+          {
+            "id": "t2",
+            "label": "Run the dev server locally",
+            "status": "pending",
+            "detail": "npm run dev → http://localhost:3000"
+          },
+          {
+            "id": "t3",
+            "label": "Request GitHub org + repo access",
+            "status": "pending",
+            "detail": "Ask Maya (manager) or post in #it-help"
+          },
+          {
+            "id": "t4",
+            "label": "Activate VPN & SSO accounts",
+            "status": "pending",
+            "detail": "IT sends the invite email on day 1"
+          },
+          {
+            "id": "t5",
+            "label": "Join the Slack channels",
+            "status": "pending",
+            "detail": "#team-eng, #announcements, #new-hires, #random"
+          },
+          {
+            "id": "t6",
+            "label": "Book a weekly 1:1 with your manager",
+            "status": "pending",
+            "detail": "30 min recurring, any day that suits you"
+          }
+        ],
+        "people": [
+          {
+            "id": "p1",
+            "name": "Maya Chen",
+            "role": "Engineering manager",
+            "ask": "Access requests, goals, your weekly 1:1",
+            "contact": "@maya"
+          },
+          {
+            "id": "p2",
+            "name": "Jordan Okafor",
+            "role": "Onboarding buddy",
+            "ask": "Repo walkthrough, pairing, day-to-day questions",
+            "contact": "@jordan"
+          },
+          {
+            "id": "p3",
+            "name": "Priya Raman",
+            "role": "IT / DevOps",
+            "ask": "VPN, SSO accounts, hardware, tooling access",
+            "contact": "#it-help"
+          },
+          {
+            "id": "p4",
+            "name": "Sam Alvarez",
+            "role": "Tech lead, payments",
+            "ask": "Architecture questions, your first PR review",
+            "contact": "@sam"
+          },
+          {
+            "id": "p5",
+            "name": "Lena Fischer",
+            "role": "People ops",
+            "ask": "Contract, payroll, benefits, paperwork",
+            "contact": "#people-ops"
+          }
+        ],
+        "avatars": [
+          {
+            "name": "Maya Chen"
+          },
+          {
+            "name": "Jordan Okafor"
+          },
+          {
+            "name": "Priya Raman"
+          },
+          {
+            "name": "Sam Alvarez"
+          },
+          {
+            "name": "Lena Fischer"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboarding",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "headerText",
+            "subText",
+            "tabs"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Welcome aboard!",
+          "text": "Your first week is mapped out below — setup, access, and who to talk to. Questions? Drop them in #new-hires on Slack."
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "text": "Your first week at Acme 🚀",
+          "variant": "body"
+        },
+        {
+          "id": "subText",
+          "component": "Text",
+          "text": "Setup on day 1, access by day 3, first PR merged by day 5. Here's the plan.",
+          "variant": "caption"
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Day by day",
+              "child": "stepper"
+            },
+            {
+              "title": "Setup checklist",
+              "child": "setupCol"
+            },
+            {
+              "title": "Who to talk to",
+              "child": "peopleCol"
+            }
+          ]
+        },
+        {
+          "id": "stepper",
+          "component": "Stepper",
+          "steps": [
+            {
+              "id": "mon",
+              "label": "Mon · Get set up",
+              "description": "Environment, repo, first run"
+            },
+            {
+              "id": "tue",
+              "label": "Tue · Learn the codebase",
+              "description": "Docs, architecture, pairing"
+            },
+            {
+              "id": "wed",
+              "label": "Wed · Access & accounts",
+              "description": "Permissions, tools, 1:1s"
+            },
+            {
+              "id": "thu",
+              "label": "Thu · First contribution",
+              "description": "Good-first-issue, draft PR"
+            },
+            {
+              "id": "fri",
+              "label": "Fri · Ship & share",
+              "description": "Merge, demo, retro"
+            }
+          ],
+          "current": 0,
+          "children": [
+            "day1Col",
+            "day2Col",
+            "day3Col",
+            "day4Col",
+            "day5Col"
+          ]
+        },
+        {
+          "id": "day1Col",
+          "component": "Column",
+          "children": [
+            "day1Md"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "day1Md",
+          "component": "Markdown",
+          "source": "## Monday — get set up\n- Clone the repo and run `npm install`\n- Start the dev server: `npm run dev`\n- Read `README.md` and `docs/getting-started.md`\n- Say hi in **#new-hires** 👋"
+        },
+        {
+          "id": "day2Col",
+          "component": "Column",
+          "children": [
+            "day2Md"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "day2Md",
+          "component": "Markdown",
+          "source": "## Tuesday — learn the codebase\n- Read the architecture overview in `docs/architecture`\n- Pair with Jordan (your onboarding buddy) on a small task\n- Run the test suite: `npm test`\n- Sketch the request flow of one endpoint end to end"
+        },
+        {
+          "id": "day3Col",
+          "component": "Column",
+          "children": [
+            "day3Md"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "day3Md",
+          "component": "Markdown",
+          "source": "## Wednesday — access & accounts\n- Confirm GitHub org access (ask Maya)\n- Activate VPN + SSO — the IT invite arrives Monday\n- Join Slack: `#team-eng`, `#announcements`, `#random`\n- Book your recurring weekly 1:1 with Maya"
+        },
+        {
+          "id": "day4Col",
+          "component": "Column",
+          "children": [
+            "day4Md"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "day4Md",
+          "component": "Markdown",
+          "source": "## Thursday — first contribution\n- Pick a `good-first-issue` from the backlog\n- Open a **draft PR early** — feedback is the point\n- Ask Sam for a review once it's green\n- Jot down questions for Friday's retro"
+        },
+        {
+          "id": "day5Col",
+          "component": "Column",
+          "children": [
+            "day5Md"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "day5Md",
+          "component": "Markdown",
+          "source": "## Friday — ship it & share\n- Merge your first PR 🎉\n- Demo it in the team standup (5 minutes)\n- Retro: what was confusing? What helped?\n- Plan next week's goals with your manager"
+        },
+        {
+          "id": "setupCol",
+          "component": "Column",
+          "children": [
+            "setupCard",
+            "cmdCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "setupCard",
+          "component": "Card",
+          "title": "Setup checklist",
+          "description": "Tick these off as you go — ask in #it-help if one blocks you",
+          "child": "setupList",
+          "padding": "md"
+        },
+        {
+          "id": "setupList",
+          "component": "PlanChecklist",
+          "title": "First-week setup",
+          "variant": "list",
+          "items": {
+            "@path": "/setupTasks"
+          }
+        },
+        {
+          "id": "cmdCard",
+          "component": "Card",
+          "title": "Run these on your machine",
+          "child": "cmdBlock",
+          "padding": "md"
+        },
+        {
+          "id": "cmdBlock",
+          "component": "CodeBlock",
+          "code": "git clone git@github.com:acme/payments-dashboard.git\ncd payments-dashboard\nnpm install\ncp .env.example .env   # fill in the values IT sent you\nnpm run dev             # → http://localhost:3000",
+          "language": "bash",
+          "filename": "terminal",
+          "wrap": true
+        },
+        {
+          "id": "peopleCol",
+          "component": "Column",
+          "children": [
+            "peopleHead",
+            "peopleCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "peopleHead",
+          "component": "Row",
+          "children": [
+            "avatarStack",
+            "peopleIntro"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "avatarStack",
+          "component": "AvatarStack",
+          "people": {
+            "@path": "/avatars"
+          },
+          "max": 5,
+          "size": 32
+        },
+        {
+          "id": "peopleIntro",
+          "component": "Text",
+          "text": "Five people who'll get you unstuck this week:",
+          "variant": "body"
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "Who to talk to",
+          "description": "Ping them on Slack — everyone expects first-week questions",
+          "child": "peopleGrid",
+          "padding": "md"
+        },
+        {
+          "id": "peopleGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Name",
+              "width": 160
+            },
+            {
+              "key": "role",
+              "header": "Role",
+              "width": 190
+            },
+            {
+              "key": "ask",
+              "header": "Ask them about",
+              "width": 300
+            },
+            {
+              "key": "contact",
+              "header": "Contact",
+              "mono": true,
+              "width": 130
+            }
+          ],
+          "rows": {
+            "@path": "/people"
+          },
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

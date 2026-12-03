@@ -1,0 +1,157 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "k8s_pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "k8s_pods",
+      "path": "/",
+      "value": {
+        "pods": [
+          {
+            "id": "api-7c9f6b5d-8xk2m",
+            "name": "api-7c9f6b5d-8xk2m",
+            "type": "Deployment/api",
+            "status": "warning",
+            "updated": "9m ago",
+            "size": "212m / 512Mi"
+          },
+          {
+            "id": "api-7c9f6b5d-p1q7z",
+            "name": "api-7c9f6b5d-p1q7z",
+            "type": "Deployment/api",
+            "status": "warning",
+            "updated": "14m ago",
+            "size": "198m / 512Mi"
+          },
+          {
+            "id": "web-6d5c4b8f-2k9lq",
+            "name": "web-6d5c4b8f-2k9lq",
+            "type": "Deployment/web",
+            "status": "warning",
+            "updated": "22m ago",
+            "size": "340m / 1Gi"
+          },
+          {
+            "id": "worker-5f3d2e1a-9m4xn",
+            "name": "worker-5f3d2e1a-9m4xn",
+            "type": "Deployment/worker",
+            "status": "error",
+            "updated": "31m ago",
+            "size": "450m / 1Gi"
+          },
+          {
+            "id": "cache-4b7c8d9e-3t5wr",
+            "name": "cache-4b7c8d9e-3t5wr",
+            "type": "Deployment/cache",
+            "status": "warning",
+            "updated": "47m ago",
+            "size": "280m / 512Mi"
+          },
+          {
+            "id": "billing-3a2b1c0d-7k8mv",
+            "name": "billing-3a2b1c0d-7k8mv",
+            "type": "Deployment/billing",
+            "status": "ok",
+            "updated": "55m ago",
+            "size": "120m / 512Mi"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "k8s_pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "card",
+            "footer"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "countBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "checkout — pods restarted in the last hour",
+          "variant": "body"
+        },
+        {
+          "id": "countBadge",
+          "component": "Badge",
+          "label": "6 pods",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "child": "table",
+          "title": "Restarted pods",
+          "description": "Sorted by restart recency within the checkout namespace.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "table",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/pods"
+          }
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "children": [
+            "refreshBtn"
+          ],
+          "justify": "end",
+          "gap": 1
+        },
+        {
+          "id": "refreshBtn",
+          "component": "Button",
+          "child": "refreshLabel",
+          "label": "Refresh",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "refresh",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "refreshLabel",
+          "component": "Text",
+          "text": "Refresh",
+          "variant": "body"
+        }
+      ]
+    }
+  }
+]

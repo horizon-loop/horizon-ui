@@ -1,0 +1,365 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite_team",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invite_team",
+      "path": "/",
+      "value": {
+        "invites": [
+          {
+            "email": "alex.chen@acme.dev",
+            "role": "admin"
+          },
+          {
+            "email": "maya.patel@acme.dev",
+            "role": "editor"
+          },
+          {
+            "email": "jordan.lee@acme.dev",
+            "role": "viewer"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite_team",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "invite_card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "invite_card",
+          "component": "Card",
+          "title": "Invite team members",
+          "description": "Add three people to the workspace and choose each one's role.",
+          "child": "card_body",
+          "footer": "card_footer",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "card_body",
+          "component": "Column",
+          "children": [
+            "row_1",
+            "row_2",
+            "row_3"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "row_1",
+          "component": "Row",
+          "children": [
+            "email_field_1",
+            "role_field_1"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "email_field_1",
+          "component": "FormField",
+          "label": "Person 1",
+          "required": true,
+          "child": "email_input_1",
+          "weight": 2
+        },
+        {
+          "id": "email_input_1",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Email is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role_field_1",
+          "component": "FormField",
+          "label": "Role",
+          "required": true,
+          "child": "role_select_1",
+          "weight": 1
+        },
+        {
+          "id": "role_select_1",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "placeholder": "Select role",
+          "required": true,
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full access to settings, billing, and members"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Can create, edit, and deploy resources"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to workspace resources"
+            }
+          ]
+        },
+        {
+          "id": "row_2",
+          "component": "Row",
+          "children": [
+            "email_field_2",
+            "role_field_2"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "email_field_2",
+          "component": "FormField",
+          "label": "Person 2",
+          "required": true,
+          "child": "email_input_2",
+          "weight": 2
+        },
+        {
+          "id": "email_input_2",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Email is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role_field_2",
+          "component": "FormField",
+          "label": "Role",
+          "required": true,
+          "child": "role_select_2",
+          "weight": 1
+        },
+        {
+          "id": "role_select_2",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "placeholder": "Select role",
+          "required": true,
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full access to settings, billing, and members"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Can create, edit, and deploy resources"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to workspace resources"
+            }
+          ]
+        },
+        {
+          "id": "row_3",
+          "component": "Row",
+          "children": [
+            "email_field_3",
+            "role_field_3"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "email_field_3",
+          "component": "FormField",
+          "label": "Person 3",
+          "required": true,
+          "child": "email_input_3",
+          "weight": 2
+        },
+        {
+          "id": "email_input_3",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Email is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role_field_3",
+          "component": "FormField",
+          "label": "Role",
+          "required": true,
+          "child": "role_select_3",
+          "weight": 1
+        },
+        {
+          "id": "role_select_3",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "placeholder": "Select role",
+          "required": true,
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full access to settings, billing, and members"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Can create, edit, and deploy resources"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to workspace resources"
+            }
+          ]
+        },
+        {
+          "id": "card_footer",
+          "component": "Row",
+          "children": [
+            "cancel_btn",
+            "send_btn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "cancel_btn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_invite",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "send_btn",
+          "component": "Button",
+          "label": "Send invitations",
+          "variant": "primary",
+          "leading": "Send",
+          "action": {
+            "event": {
+              "name": "send_invites",
+              "context": {
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

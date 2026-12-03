@@ -1,0 +1,280 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rel42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rel42",
+      "path": "/",
+      "value": {
+        "release": {
+          "version": "4.2.0",
+          "date": "2025-06-12",
+          "highlights": "- **Async runtime rewrite** — job throughput up 2.1x under load\n- `search` gains fuzzy matching and `key:value` filter syntax\n- New **Audit log** page with CSV export\n- CLI cold start 38% faster",
+          "breaking": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rel42",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "notesCard",
+            "footerTray"
+          ],
+          "gap": 6
+        },
+        {
+          "id": "notesCard",
+          "component": "Card",
+          "title": "Release notes",
+          "description": "Draft for the 4.2 release",
+          "child": "fieldsCol",
+          "padding": "md",
+          "elevation": 1,
+          "actions": "draftBadge"
+        },
+        {
+          "id": "draftBadge",
+          "component": "Badge",
+          "label": "Draft",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "fieldsCol",
+          "component": "Column",
+          "children": [
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "hint": "Semver tag the notes are filed under.",
+          "required": true,
+          "child": "versionInput"
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/release/version"
+          },
+          "variant": "shortText",
+          "mono": true,
+          "clearable": true,
+          "placeholder": "4.2.0",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  },
+                  "pattern": "^[0-9]+[.][0-9]+[.][0-9]+([-.][0-9A-Za-z.-]+)?$"
+                }
+              },
+              "message": "Use a semver like 4.2.0 or 4.2.0-rc.1"
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "child": "dateInput"
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/release/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/date"
+                  }
+                }
+              },
+              "message": "Pick a release date."
+            }
+          ]
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "hint": "Markdown-lite: bullets, **bold**, `code`.",
+          "child": "highlightsInput"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/highlights"
+          },
+          "autoGrow": true,
+          "minRows": 5,
+          "maxRows": 12,
+          "placeholder": "- First highlight…",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/release/highlights"
+                  },
+                  "min": 12
+                }
+              },
+              "message": "Add at least one highlight."
+            }
+          ]
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "hint": "When on, the published notes gain a warning banner and a migration section.",
+          "orientation": "horizontal",
+          "child": "breakingSwitch"
+        },
+        {
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/release/breaking"
+          },
+          "label": "This release includes breaking changes"
+        },
+        {
+          "id": "footerTray",
+          "component": "Tray",
+          "children": [
+            "footerRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "previewBtn",
+            "saveBtn"
+          ],
+          "gap": 3,
+          "justify": "end",
+          "align": "center"
+        },
+        {
+          "id": "previewBtn",
+          "component": "Button",
+          "label": "Preview",
+          "variant": "secondary",
+          "size": "md",
+          "leading": "visibility",
+          "action": {
+            "event": {
+              "name": "previewReleaseNotes",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "label": "Save draft",
+          "variant": "primary",
+          "size": "md",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "saveReleaseNotes",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breaking": {
+                  "@path": "/release/breaking"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/release/version"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/release/date"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/release/highlights"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Fill in version, date and highlights before saving."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

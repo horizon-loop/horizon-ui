@@ -1,0 +1,406 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signup_funnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "signup_funnel",
+      "path": "/",
+      "value": {
+        "sparks": {
+          "visitors": [
+            3210,
+            3450,
+            3590,
+            3820,
+            3610,
+            3490,
+            3640
+          ],
+          "signups": [
+            510,
+            525,
+            502,
+            468,
+            455,
+            472,
+            488
+          ],
+          "conversion": [
+            15.9,
+            15.2,
+            14,
+            12.3,
+            12.6,
+            13.5,
+            13.4
+          ]
+        },
+        "funnelStages": [
+          {
+            "id": "s1",
+            "step": "1. Landing Page",
+            "users": "24,810",
+            "retained": "100.0%",
+            "dropoff": "—",
+            "medianTime": "0m 18s"
+          },
+          {
+            "id": "s2",
+            "step": "2. Click Sign Up",
+            "users": "11,412",
+            "retained": "46.0%",
+            "dropoff": "-54.0% (13,398)",
+            "medianTime": "0m 34s"
+          },
+          {
+            "id": "s3",
+            "step": "3. Account Details",
+            "users": "7,988",
+            "retained": "70.0%",
+            "dropoff": "-30.0% (3,424)",
+            "medianTime": "1m 12s"
+          },
+          {
+            "id": "s4",
+            "step": "4. Email Verification",
+            "users": "4,138",
+            "retained": "51.8%",
+            "dropoff": "-48.2% (3,850)",
+            "medianTime": "3m 45s"
+          },
+          {
+            "id": "s5",
+            "step": "5. Workspace Setup",
+            "users": "3,420",
+            "retained": "82.6%",
+            "dropoff": "-17.4% (718)",
+            "medianTime": "1m 05s"
+          }
+        ],
+        "dropoffInsights": [
+          {
+            "id": "ins1",
+            "title": "Email Verification Drop",
+            "value": "48.2%",
+            "delta": 11.4,
+            "body": "3,850 users abandoned at OTP entry. Average email delivery latency spiked to 94s mid-week.",
+            "series": [
+              34,
+              36,
+              38,
+              49,
+              54,
+              51,
+              48
+            ],
+            "tone": "danger"
+          },
+          {
+            "id": "ins2",
+            "title": "Password Validation Friction",
+            "value": "30.0%",
+            "delta": 2.1,
+            "body": "3,424 users left on Account Details. 61% triggered at least two password-rule validation errors.",
+            "series": [
+              27,
+              28,
+              29,
+              30,
+              31,
+              30,
+              30
+            ],
+            "tone": "warning"
+          },
+          {
+            "id": "ins3",
+            "title": "Workspace Setup Retention",
+            "value": "82.6%",
+            "delta": 4.5,
+            "body": "Users who verify email convert strongly, with only 718 dropping during workspace naming and invites.",
+            "series": [
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83
+            ],
+            "tone": "success"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "signup_funnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "kpiRow",
+            "dropoffAlert",
+            "visualFunnelCard",
+            "tableCard",
+            "insightsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerTitleCol",
+            "periodBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "headerTitleCol",
+          "component": "Column",
+          "children": [
+            "pageTitle",
+            "pageSubtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "pageTitle",
+          "component": "Text",
+          "text": "Signup Funnel — Last Week",
+          "variant": "body"
+        },
+        {
+          "id": "pageSubtitle",
+          "component": "Text",
+          "text": "Conversion and drop-off across 5 onboarding stages (May 4 – May 10)",
+          "variant": "caption"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "Last 7 days",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "kpiRow",
+          "component": "Row",
+          "children": [
+            "statVisitors",
+            "statSignups",
+            "statConv",
+            "statBiggestDrop"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statVisitors",
+          "component": "Stat",
+          "label": "Landing Visitors",
+          "value": "24,810",
+          "delta": 6.2,
+          "spark": {
+            "@path": "/sparks/visitors"
+          },
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "statSignups",
+          "component": "Stat",
+          "label": "Completed Signups",
+          "value": "3,420",
+          "delta": -4.8,
+          "spark": {
+            "@path": "/sparks/signups"
+          },
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statConv",
+          "component": "Stat",
+          "label": "Overall Conversion",
+          "value": "13.8%",
+          "delta": -1.6,
+          "spark": {
+            "@path": "/sparks/conversion"
+          },
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statBiggestDrop",
+          "component": "Stat",
+          "label": "Worst Step Drop-off",
+          "value": "48.2%",
+          "unit": "Email Verify",
+          "delta": 11.4,
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "dropoffAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Primary drop-off: Email Verification (48.2% lost)",
+          "text": "3,850 of 7,988 users who submitted account details never completed verification. Median time at this step rose to 3m 45s after SMTP delivery delays spiked mid-week.",
+          "icon": "Warning"
+        },
+        {
+          "id": "visualFunnelCard",
+          "component": "Card",
+          "title": "Funnel Progression",
+          "description": "Share of initial 24,810 landing page visitors reaching each stage",
+          "child": "funnelBarsCol",
+          "padding": "md"
+        },
+        {
+          "id": "funnelBarsCol",
+          "component": "Column",
+          "children": [
+            "barStage1",
+            "barStage2",
+            "barStage3",
+            "barStage4",
+            "barStage5"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "barStage1",
+          "component": "ProgressBar",
+          "label": "1. Landing Page — 24,810 users",
+          "value": 100,
+          "max": 100,
+          "tone": "ink",
+          "size": "md",
+          "showValue": true
+        },
+        {
+          "id": "barStage2",
+          "component": "ProgressBar",
+          "label": "2. Click Sign Up — 11,412 users (-54.0% step drop)",
+          "value": 46,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": true
+        },
+        {
+          "id": "barStage3",
+          "component": "ProgressBar",
+          "label": "3. Account Details — 7,988 users (-30.0% step drop)",
+          "value": 32.2,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": true
+        },
+        {
+          "id": "barStage4",
+          "component": "ProgressBar",
+          "label": "4. Email Verification — 4,138 users (-48.2% step drop)",
+          "value": 16.7,
+          "max": 100,
+          "tone": "danger",
+          "size": "md",
+          "showValue": true
+        },
+        {
+          "id": "barStage5",
+          "component": "ProgressBar",
+          "label": "5. Workspace Setup — 3,420 users (-17.4% step drop)",
+          "value": 13.8,
+          "max": 100,
+          "tone": "success",
+          "size": "md",
+          "showValue": true
+        },
+        {
+          "id": "tableCard",
+          "component": "Card",
+          "title": "Stage-by-Stage Breakdown",
+          "description": "Users, step conversion, drop-off volume, and median dwell time",
+          "child": "funnelGrid",
+          "padding": "md"
+        },
+        {
+          "id": "funnelGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "step",
+              "header": "Stage",
+              "sortable": true
+            },
+            {
+              "key": "users",
+              "header": "Users",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "retained",
+              "header": "Step Conv.",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "dropoff",
+              "header": "Drop-off",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "medianTime",
+              "header": "Median Time",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/funnelStages"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "title": "Key Drop-off Drivers",
+          "description": "Root causes behind last week's funnel leakage",
+          "child": "dropoffCarousel",
+          "padding": "md"
+        },
+        {
+          "id": "dropoffCarousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/dropoffInsights"
+          },
+          "pageSize": 3
+        }
+      ]
+    }
+  }
+]

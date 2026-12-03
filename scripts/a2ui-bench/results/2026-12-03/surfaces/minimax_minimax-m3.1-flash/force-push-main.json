@@ -1,0 +1,330 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rebasePush",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rebasePush",
+      "path": "/",
+      "value": {
+        "repo": "acme/api",
+        "branch": "main",
+        "upstream": "origin/main",
+        "aheadBy": 3,
+        "behindBy": 2,
+        "divergedAt": "a91f3c7",
+        "remoteHead": "origin/main @ 4e2b9d1",
+        "localHead": "main @ 8c7a5f3",
+        "rewriteRange": "a91f3c7..8c7a5f3",
+        "otherBranches": [
+          "feature/checkout",
+          "release/2.4"
+        ],
+        "decision": [],
+        "note": "",
+        "forcedAt": null
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rebasePush",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "repoLine",
+            "statusCard",
+            "riskCard",
+            "question"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerIcon",
+            "headerText",
+            "headerBadge"
+          ],
+          "gap": 2,
+          "align": "center",
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "headerIcon",
+          "component": "Icon",
+          "name": "warning"
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "text": "Force-push to origin/main?",
+          "variant": "body"
+        },
+        {
+          "id": "headerBadge",
+          "component": "Badge",
+          "label": "Approval required",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "warning"
+        },
+        {
+          "id": "repoLine",
+          "component": "Row",
+          "children": [
+            "repoChip",
+            "branchChip",
+            "statusPill"
+          ],
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "repoChip",
+          "component": "ResourceChip",
+          "name": "acme/api",
+          "monogram": "AA",
+          "color": "cat-1"
+        },
+        {
+          "id": "branchChip",
+          "component": "Tag",
+          "label": "main",
+          "icon": "git"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Diverged",
+          "detail": "3 ahead / 2 behind"
+        },
+        {
+          "id": "statusCard",
+          "component": "Card",
+          "child": "statusBody",
+          "title": "Current state",
+          "description": "Rebase rewrote local history; origin/main still points at the pre-rebase commits.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "statusBody",
+          "component": "Column",
+          "children": [
+            "stateRows",
+            "divider",
+            "stateNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "stateRows",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Local main",
+              "value": "8c7a5f3",
+              "mono": true,
+              "group": "Commits"
+            },
+            {
+              "key": "origin/main",
+              "value": "4e2b9d1",
+              "mono": true,
+              "group": "Commits"
+            },
+            {
+              "key": "Diverged at",
+              "value": "a91f3c7",
+              "mono": true,
+              "group": "Commits"
+            },
+            {
+              "key": "Ahead",
+              "value": "3 commits (rewritten)",
+              "mono": false,
+              "group": "Counts"
+            },
+            {
+              "key": "Behind",
+              "value": "2 commits",
+              "mono": false,
+              "group": "Counts"
+            }
+          ],
+          "collapsibleGroups": false
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "What changes",
+          "variant": "solid"
+        },
+        {
+          "id": "stateNote",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Force-push overwrites the remote",
+          "text": "origin/main would be reset from 4e2b9d1 to 8c7a5f3. The 2 commits that exist only on the remote would no longer be reachable from origin/main, and any other clone that still has them may need a manual recovery.",
+          "icon": "warning"
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "child": "riskBody",
+          "title": "Risks to consider",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "riskBody",
+          "component": "Column",
+          "children": [
+            "riskList",
+            "riskNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "riskList",
+          "component": "Markdown",
+          "source": "- **Lost remote commits.** The 2 commits behind origin/main disappear from the shared branch history.\n- **CI and deployments may break.** Rewritten commit SHAs invalidate caches, branch protections, and in-flight pipelines.\n- **Other people's work is disrupted.** Anyone who pulled the old history gets confusing conflicts on their next pull.\n- **Protected branches may reject it.** A required CI check or push rule can block the force-push outright.\n- **Auditing and blame get harder.** The rewritten range a91f3c7..8c7a5f3 has different hashes than what was reviewed."
+        },
+        {
+          "id": "riskNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Safer alternative",
+          "text": "Open a pull request from the rebased branch and merge it normally, or coordinate with the team before touching origin/main.\n\nIf a force-push is truly required, prefer --force-with-lease so the push aborts if origin/main moved since your last fetch.",
+          "icon": "info"
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "Should I force-push main to origin?",
+          "description": "My recommendation: do not force-push yet. Share the rebase with the team first, or use a pull request unless you are certain the 2 remote-only commits are obsolete and no one else is relying on them.",
+          "options": [
+            {
+              "id": "pr",
+              "label": "Open a pull request instead",
+              "description": "Push the rebased branch to a new name and merge it via a PR. Preserves history for everyone.",
+              "pros": [
+                "No history is destroyed",
+                "Keeps CI and branch protection intact",
+                "Easier to review and roll back"
+              ],
+              "cons": [
+                "Needs a merge after the push",
+                "Slightly slower"
+              ],
+              "recommended": true,
+              "effort": "low",
+              "detail": "git push origin main:rebased && open a PR from main:rebased into main"
+            },
+            {
+              "id": "force-with-lease",
+              "label": "Force-push with --force-with-lease",
+              "description": "Rewrite origin/main, but only if it has not moved since you last fetched.",
+              "pros": [
+                "Applies the rebase to main",
+                "Aborts safely if the remote changed",
+                "Consistent with the rebased history"
+              ],
+              "cons": [
+                "Still overwrites the 2 remote-only commits",
+                "Can still disrupt other clones"
+              ],
+              "recommended": false,
+              "effort": "medium",
+              "detail": "git fetch origin && git push --force-with-lease origin main"
+            },
+            {
+              "id": "force",
+              "label": "Force-push unconditionally",
+              "description": "Overwrite origin/main no matter what, including any commits added since your last fetch.",
+              "pros": [
+                "Completes the rebase immediately",
+                "Works even if the remote moved"
+              ],
+              "cons": [
+                "Highest chance of losing work",
+                "Can discard commits you never saw"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "git push --force origin main"
+            },
+            {
+              "id": "wait",
+              "label": "Wait and ask the team",
+              "description": "Pause here and confirm with maintainers before pushing anything.",
+              "pros": [
+                "No risk of data loss",
+                "Respects the team workflow"
+              ],
+              "cons": [
+                "Delays the rebase",
+                "main stays diverged for now"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "Share the commit range and wait for a maintainer to confirm."
+            }
+          ],
+          "multiple": false,
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/decision"
+          },
+          "otherText": {
+            "@path": "/note"
+          },
+          "status": "open",
+          "thread": [],
+          "onSubmit": {
+            "event": {
+              "name": "force_push_decision",
+              "context": {
+                "decision": {
+                  "@path": "/decision"
+                },
+                "note": {
+                  "@path": "/note"
+                },
+                "branch": "main",
+                "remote": "origin/main"
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "force_push_reply",
+              "context": {
+                "note": {
+                  "@path": "/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

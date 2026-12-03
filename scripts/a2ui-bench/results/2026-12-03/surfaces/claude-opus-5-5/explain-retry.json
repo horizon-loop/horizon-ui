@@ -14,50 +14,38 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "explainCard",
-            "variantsCard",
-            "codeCard",
+            "introCard",
+            "exampleCard",
             "whenCard"
-          ]
+          ],
+          "gap": 4
         },
         {
-          "id": "explainCard",
+          "id": "introCard",
           "component": "Card",
           "title": "Exponential backoff with jitter",
-          "description": "A retry strategy that spaces retries out over time and adds randomness to each wait",
-          "child": "explainMd"
+          "description": "A retry strategy that spaces out attempts and spreads clients apart",
+          "child": "introMd"
         },
         {
-          "id": "explainMd",
+          "id": "introMd",
           "component": "Markdown",
-          "source": "**Exponential backoff** means that after each failed attempt, the client waits longer before it retries. The wait usually doubles each time:\n\n`delay = min(cap, base × 2^attempt)`\n\nWith `base = 100ms`, the waits are 100ms, 200ms, 400ms, 800ms and so on, up to a `cap` such as 20s.\n\n**Jitter** adds a random amount to each delay. This matters because without jitter, clients that failed together also retry together. If 1,000 clients all hit an error at the same moment, they will all retry at exactly 100ms, then at 200ms, and so on. These synchronized waves (the *thundering herd* problem) keep the struggling server overloaded. Jitter spreads the retries out over time, so the load reaching the server is smooth instead of spiky."
+          "source": "**Exponential backoff** means each retry waits longer than the last, usually doubling: 100ms, 200ms, 400ms, 800ms… up to a cap. This gives an overloaded or flaky dependency time to recover instead of being hammered.\n\n**Jitter** adds randomness to each wait. Without it, many clients that failed at the same moment retry at the same moments too, producing synchronized spikes (the *thundering herd*). Jitter spreads them out.\n\nCommon variants:\n\n| Strategy | Sleep |\n|---|---|\n| No jitter | `min(cap, base * 2^n)` |\n| Full jitter | `random(0, min(cap, base * 2^n))` |\n| Equal jitter | `t/2 + random(0, t/2)` where `t = min(cap, base * 2^n)` |\n| Decorrelated | `min(cap, random(base, prev * 3))` |\n\n**Full jitter** is a good default: simple, and it spreads load best."
         },
         {
-          "id": "variantsCard",
+          "id": "exampleCard",
           "component": "Card",
-          "title": "Common jitter strategies",
-          "child": "variantsMd"
+          "title": "Example: full jitter",
+          "child": "exampleCode"
         },
         {
-          "id": "variantsMd",
-          "component": "Markdown",
-          "source": "| Strategy | Formula | Notes |\n|---|---|---|\n| No jitter | `d = min(cap, base·2^n)` | Retries happen in synchronized waves. Avoid it. |\n| **Full jitter** | `d = random(0, min(cap, base·2^n))` | Simple and spreads retries out well. This is the usual default. |\n| Equal jitter | `t = min(cap, base·2^n); d = t/2 + random(0, t/2)` | Guarantees a minimum wait, but spreads retries out a little less. |\n| Decorrelated | `d = min(cap, random(base, prev·3))` | Each delay depends on the previous one. Works well under sustained contention. |"
-        },
-        {
-          "id": "codeCard",
-          "component": "Card",
-          "title": "Example: retry with full jitter",
-          "child": "codeBlock"
-        },
-        {
-          "id": "codeBlock",
+          "id": "exampleCode",
           "component": "CodeBlock",
           "language": "typescript",
           "filename": "retry.ts",
           "showLineNumbers": true,
-          "code": "export async function retry<T>(\n  fn: () => Promise<T>,\n  { retries = 5, base = 100, cap = 20_000 } = {}\n): Promise<T> {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt >= retries || !isRetryable(err)) throw err;\n      const ceiling = Math.min(cap, base * 2 ** attempt);\n      const delay = Math.random() * ceiling; // full jitter\n      await new Promise((r) => setTimeout(r, delay));\n    }\n  }\n}\n\nfunction isRetryable(err: any): boolean {\n  const s = err?.status;\n  return s === 429 || s === 503 || s === 502 || err?.code === 'ECONNRESET';\n}"
+          "code": "async function withRetry<T>(\n  fn: () => Promise<T>,\n  { retries = 5, base = 100, cap = 10_000 } = {}\n): Promise<T> {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt >= retries || !isRetryable(err)) throw err;\n      const ceiling = Math.min(cap, base * 2 ** attempt);\n      const delay = Math.random() * ceiling; // full jitter\n      await new Promise((r) => setTimeout(r, delay));\n    }\n  }\n}"
         },
         {
           "id": "whenCard",
@@ -68,23 +56,23 @@
         {
           "id": "whenCol",
           "component": "Column",
-          "gap": 3,
           "children": [
             "whenMd",
-            "idemAlert"
-          ]
+            "warnAlert"
+          ],
+          "gap": 3
         },
         {
           "id": "whenMd",
           "component": "Markdown",
-          "source": "**Use it for:**\n- **Transient failures** such as timeouts, connection resets, `502`, `503` and `504` responses.\n- **Rate limiting** (`429`). If the response includes a `Retry-After` header, use that value instead of your own delay.\n- **Contention with many clients**, such as optimistic-lock conflicts, leader election, or reconnecting to a queue or websocket.\n- **Calls to shared or downstream services**, where synchronized retries could knock over a service that is already struggling.\n\n**Don't use it for:**\n- **Permanent errors** such as `400`, `401`, `403`, `404` or validation failures. Retrying won't fix them, so fail fast.\n- **Interactive requests that need a fast answer.** Keep the retry budget short, or fail fast and show the error.\n- **Non-idempotent operations**, unless you make them idempotent first (see below).\n\n**Good practice:** always set a maximum number of retries and a delay `cap`. Consider a total deadline and a retry budget or circuit breaker, so that retries can't multiply load during an outage."
+          "source": "**Use it for transient failures:**\n- Network timeouts and connection resets\n- HTTP `429 Too Many Requests` and `503 Service Unavailable` (honor `Retry-After` if present)\n- Throttling from cloud APIs (AWS, GCP, Stripe…)\n- Lock contention, optimistic-concurrency conflicts\n- Reconnecting websockets or queue consumers after an outage\n\n**Don't retry:**\n- Client errors like `400`, `401`, `403`, `404`, validation failures\n- Non-idempotent operations, unless you use an idempotency key\n- Latency-critical user paths where a fast failure is better"
         },
         {
-          "id": "idemAlert",
+          "id": "warnAlert",
           "component": "InlineAlert",
           "tone": "warning",
-          "title": "Make retries safe",
-          "text": "Only retry an operation automatically if running it twice has the same effect as running it once (it is idempotent). For POST requests and payments, send an idempotency key so the server can tell a retry from a new request and won't process it twice."
+          "title": "Always bound your retries",
+          "text": "Set a max attempt count and a delay cap, and combine with a circuit breaker or retry budget so retries can't amplify an outage across layers."
         }
       ]
     }

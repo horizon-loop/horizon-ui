@@ -1,0 +1,207 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "queue",
+      "path": "/",
+      "value": {
+        "choice": "sqs"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "comparisonCard",
+            "deliveryNote",
+            "decision"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## Queue the email worker\n**Recommended default: SQS** when AWS is acceptable and you want the least queue operations. Prefer **Postgres** when enqueueing must commit atomically with application data, or **Redis Streams** when you already operate durable Redis and want consumer groups with low latency."
+        },
+        {
+          "id": "comparisonCard",
+          "component": "Card",
+          "title": "Compare the foundations",
+          "description": "All three can support a reliable worker; they differ mainly in who owns recovery, retries and queue operations.",
+          "child": "comparisonGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "comparisonGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "criterion",
+              "header": "Decision point",
+              "width": 160,
+              "minWidth": 140,
+              "sortable": false
+            },
+            {
+              "key": "redis",
+              "header": "Redis Streams",
+              "width": 250,
+              "minWidth": 210,
+              "sortable": false
+            },
+            {
+              "key": "sqs",
+              "header": "Amazon SQS",
+              "width": 250,
+              "minWidth": 210,
+              "sortable": false
+            },
+            {
+              "key": "postgres",
+              "header": "Postgres table",
+              "width": 250,
+              "minWidth": 210,
+              "sortable": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "delivery",
+              "criterion": "Delivery & acknowledgements",
+              "redis": "Consumer groups, explicit XACK and pending-entry recovery; application defines the retry lifecycle.",
+              "sqs": "At-least-once delivery, visibility timeouts and deletion after successful processing.",
+              "postgres": "Worker-owned claim/ack transactions, typically with FOR UPDATE SKIP LOCKED and lease recovery."
+            },
+            {
+              "id": "retries",
+              "criterion": "Retries & dead letters",
+              "redis": "Build delayed retries, stalled-message reclaim and a dead-letter stream in the application.",
+              "sqs": "Native redrive policies send repeatedly failing messages to a DLQ; straightforward alarms.",
+              "postgres": "Implement retry timestamps, backoff and dead-letter state or a separate dead-letter table."
+            },
+            {
+              "id": "atomicity",
+              "criterion": "Atomic with app database",
+              "redis": "No atomic commit with Postgres; an outbox is needed if that invariant matters.",
+              "sqs": "No atomic commit with Postgres; use a transactional outbox or accept reconciliation.",
+              "postgres": "Yes: insert the job in the same transaction as the domain change."
+            },
+            {
+              "id": "operations",
+              "criterion": "Operational burden",
+              "redis": "Low if suitable Redis already exists; otherwise persistence, failover and memory need careful ownership.",
+              "sqs": "Lowest: managed infrastructure, independent worker scaling and request-based pricing.",
+              "postgres": "Simple to start; high queue churn increases index, vacuum and database-capacity work."
+            },
+            {
+              "id": "fit",
+              "criterion": "Best fit",
+              "redis": "Existing Redis, high throughput and low latency with custom queue semantics.",
+              "sqs": "The hands-off default for elastic email workers and managed failure handling.",
+              "postgres": "Moderate volume, delayed jobs and transactional-outbox requirements."
+            }
+          ],
+          "density": "comfortable",
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "maxHeight": 390
+        },
+        {
+          "id": "deliveryNote",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Design for duplicates with every option",
+          "text": "A worker can crash after the email provider accepts a message but before the job is acknowledged. Use a stable idempotency key, persist provider message IDs where possible, apply bounded retries with backoff and jitter, and alert on DLQ or dead-letter jobs."
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Which queue should we implement?",
+          "value": {
+            "@path": "/choice"
+          },
+          "options": [
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Managed queues with the least infrastructure work; the recommended default if AWS is acceptable.",
+              "pros": [
+                "Managed visibility timeouts, redrive and DLQs",
+                "Workers scale independently of queue infrastructure",
+                "Simple backpressure, queue-age metrics and alarms"
+              ],
+              "cons": [
+                "AWS dependency and request-based cost",
+                "No atomic enqueue with application database writes",
+                "Strict ordering requires FIFO and its throughput trade-offs"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "A fast stream with consumer groups, especially attractive when durable Redis is already operated.",
+              "pros": [
+                "Low latency and high throughput",
+                "Explicit acknowledgements and pending-entry inspection",
+                "Reuses existing Redis expertise and infrastructure"
+              ],
+              "cons": [
+                "Delayed retries, stalled-work recovery and DLQs are application-owned",
+                "Persistence and failover configuration require care",
+                "Adds a stateful system if Redis is not already present"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "postgres",
+              "title": "Postgres jobs table",
+              "description": "A SKIP LOCKED-backed queue that keeps jobs beside application data and enables a transactional outbox.",
+              "pros": [
+                "Atomic enqueue with domain-data transactions",
+                "Reuses existing SQL tooling, backups and observability",
+                "Convenient for delayed jobs and moderate throughput"
+              ],
+              "cons": [
+                "Claiming, leases, retries and dead letters must be built",
+                "High churn creates index and vacuum maintenance",
+                "Queue activity shares database capacity with the application"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "select_queue",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                },
+                "worker": "email"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

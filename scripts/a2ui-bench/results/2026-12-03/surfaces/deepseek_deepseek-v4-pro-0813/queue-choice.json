@@ -1,0 +1,112 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "queue": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "decision"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Three candidates for the email worker's job queue at our scale — a few hundred emails a minute, with retries and a dead-letter path. My recommendation: SQS if we're happy staying on AWS; Postgres if we want to avoid new infrastructure.",
+          "variant": "body"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Pick a job queue",
+          "value": {
+            "@path": "/queue"
+          },
+          "options": [
+            {
+              "id": "sqs",
+              "title": "SQS",
+              "description": "Fully managed AWS queue with dead-letter queues, automatic scaling and zero ops.",
+              "pros": [
+                "Zero ops — no server to run",
+                "Built-in dead-letter queues",
+                "Cheap and auto-scales",
+                "Retention up to 14 days"
+              ],
+              "cons": [
+                "Polling adds latency (~20ms best case)",
+                "AWS lock-in",
+                "FIFO queues cap throughput",
+                "Messages limited to 256KB"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "redis_streams",
+              "title": "Redis Streams",
+              "description": "In-memory stream with consumer groups — very low latency if Redis is already in the stack.",
+              "pros": [
+                "Very low latency (sub-ms)",
+                "Built-in consumer groups",
+                "No new infra if Redis exists",
+                "Flexible retention policies"
+              ],
+              "cons": [
+                "Durability depends on AOF config",
+                "No built-in dead-letter queue",
+                "Manual retry bookkeeping",
+                "Memory-bound capacity"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "postgres_table",
+              "title": "Postgres table",
+              "description": "A jobs table claimed with SELECT ... FOR UPDATE SKIP LOCKED — durable and transactional with your data.",
+              "pros": [
+                "No new infrastructure",
+                "Transactional with your data",
+                "Durable and familiar to debug",
+                "SKIP LOCKED gives safe claim semantics"
+              ],
+              "cons": [
+                "Polling adds latency",
+                "Table bloat and vacuum pressure",
+                "Lower throughput than dedicated queues",
+                "No built-in DLQ or consumer groups"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "queueSelected",
+              "context": {
+                "queue": {
+                  "@path": "/queue"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

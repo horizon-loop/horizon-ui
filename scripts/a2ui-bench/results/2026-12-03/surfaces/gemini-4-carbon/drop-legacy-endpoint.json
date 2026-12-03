@@ -1,0 +1,273 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "deleteOrders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "deleteOrders",
+      "path": "/",
+      "value": {
+        "stats": {
+          "trafficSpark": [
+            2410,
+            2190,
+            1980,
+            1850,
+            1720,
+            1590,
+            1420
+          ]
+        },
+        "tools": {
+          "codeScan": {
+            "id": "scan_1",
+            "tool": "search_callers_and_logs",
+            "title": "Scanned monorepo references & gateway logs for /v1/orders",
+            "args": {
+              "endpoint": "/v1/orders",
+              "window": "24h"
+            },
+            "result": "4 static call sites across 3 services; 1,420 live requests in last 24h (98% from legacy mobile & billing webhook worker).",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 480
+          }
+        },
+        "callers": [
+          {
+            "id": "c1",
+            "service": "mobile-ios-bff",
+            "location": "services/mobile-bff/src/clients/ordersClient.ts:48",
+            "method": "POST /v1/orders",
+            "requests24h": 940,
+            "lastSeen": "2m ago",
+            "owner": "@mobile-checkout"
+          },
+          {
+            "id": "c2",
+            "service": "billing-webhook-worker",
+            "location": "workers/billing-sync/src/retryQueue.go:112",
+            "method": "GET /v1/orders/:id",
+            "requests24h": 462,
+            "lastSeen": "4m ago",
+            "owner": "@payments-core"
+          },
+          {
+            "id": "c3",
+            "service": "admin-support-portal",
+            "location": "apps/support-admin/src/api/legacyOrders.ts:19",
+            "method": "GET /v1/orders",
+            "requests24h": 18,
+            "lastSeen": "3h ago",
+            "owner": "@internal-tools"
+          },
+          {
+            "id": "c4",
+            "service": "e2e-smoke-suite",
+            "location": "tests/e2e/checkout/legacyOrderFlow.spec.ts:31",
+            "method": "POST /v1/orders",
+            "requests24h": 0,
+            "lastSeen": "CI nightly",
+            "owner": "@qa-platform"
+          }
+        ],
+        "approval": {
+          "action": {
+            "tool": "delete_endpoint",
+            "summary": "Remove /v1/orders route handler, controller, and OpenAPI spec definition",
+            "command": "git rm src/routes/v1/orders.ts src/controllers/v1/ordersController.ts && npm run openapi:regen",
+            "files": [
+              "services/api-gateway/src/routes/v1/orders.ts",
+              "services/api-gateway/src/controllers/v1/ordersController.ts",
+              "services/api-gateway/src/routes/index.ts",
+              "openapi/v1-spec.yaml"
+            ],
+            "risk": "high"
+          },
+          "decided": "",
+          "decidedNote": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "deleteOrders",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "activeWarning",
+            "metricsRow",
+            "callersCard",
+            "deletePrompt"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "activeWarning",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "/v1/orders still receives live traffic",
+          "text": "Gateway logs show 1,420 requests in the last 24 hours and 4 code references across the repository. Deleting this endpoint right now will return 404s to legacy iOS clients and billing retry jobs."
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "children": [
+            "statTraffic",
+            "statCallers",
+            "statV2Share"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statTraffic",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Live Requests (24h)",
+          "value": "1,420",
+          "delta": -18.4,
+          "tone": "warning",
+          "spark": {
+            "@path": "/stats/trafficSpark"
+          }
+        },
+        {
+          "id": "statCallers",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Remaining Call Sites",
+          "value": "4",
+          "unit": "across 3 services + CI",
+          "tone": "danger"
+        },
+        {
+          "id": "statV2Share",
+          "component": "Stat",
+          "weight": 1,
+          "label": "/v2/orders Adoption",
+          "value": "94.2%",
+          "delta": 6.1,
+          "tone": "success"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "What Still Calls /v1/orders",
+          "description": "Combined static codebase references and production API gateway telemetry (last 24h)",
+          "child": "callersBody"
+        },
+        {
+          "id": "callersBody",
+          "component": "Column",
+          "children": [
+            "scanToolRun",
+            "callersGrid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "scanToolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/codeScan"
+          }
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "service",
+              "header": "Caller / Service",
+              "minWidth": 160,
+              "sortable": true
+            },
+            {
+              "key": "method",
+              "header": "Endpoint",
+              "minWidth": 140,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "location",
+              "header": "Source Location",
+              "minWidth": 260,
+              "mono": true
+            },
+            {
+              "key": "requests24h",
+              "header": "24h Req",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last Seen",
+              "width": 110,
+              "align": "right"
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 140,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "sort": {
+            "key": "requests24h",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "resizableColumns": true,
+          "stickyHeader": true
+        },
+        {
+          "id": "deletePrompt",
+          "component": "PermissionPrompt",
+          "title": "Delete /v1/orders endpoint anyway?",
+          "description": "Review the active callers above before approving. No files will be modified or deleted unless you allow this action.",
+          "assistantName": "Console Agent",
+          "action": {
+            "@path": "/approval/action"
+          },
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "decide_delete_v1_orders",
+              "context": {
+                "decided": {
+                  "@path": "/approval/decided"
+                },
+                "decidedNote": {
+                  "@path": "/approval/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

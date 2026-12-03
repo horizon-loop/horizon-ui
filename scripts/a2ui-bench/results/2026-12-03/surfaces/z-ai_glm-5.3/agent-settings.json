@@ -1,0 +1,229 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agent_settings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agent_settings",
+      "path": "/",
+      "value": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.2,
+          "tools": [
+            "read_files",
+            "edit_files",
+            "run_commands",
+            "run_tests"
+          ],
+          "canPushToGit": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agent_settings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card_settings"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "card_settings",
+          "component": "Card",
+          "child": "col_settings",
+          "title": "Agent settings",
+          "description": "deploy-bot · triages build failures and proposes fixes",
+          "footer": "tray_actions",
+          "padding": "md"
+        },
+        {
+          "id": "col_settings",
+          "component": "Column",
+          "children": [
+            "field_model",
+            "field_temp",
+            "field_tools",
+            "field_push"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "field_model",
+          "component": "FormField",
+          "label": "Model",
+          "child": "select_model",
+          "hint": "The model that runs this agent",
+          "orientation": "vertical"
+        },
+        {
+          "id": "select_model",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep",
+              "description": "Best reasoning, slower"
+            },
+            {
+              "value": "apollo-flash",
+              "label": "apollo-flash",
+              "description": "Fast, lighter reasoning"
+            },
+            {
+              "value": "orion-2",
+              "label": "orion-2",
+              "description": "Balanced general model"
+            },
+            {
+              "value": "local-mistral-7b",
+              "label": "local-mistral-7b",
+              "description": "Runs on the on-prem GPU"
+            }
+          ],
+          "value": {
+            "@path": "/settings/model"
+          },
+          "size": "md"
+        },
+        {
+          "id": "field_temp",
+          "component": "FormField",
+          "label": "Temperature",
+          "child": "slider_temp",
+          "hint": "0 for deterministic output, up to 2 for exploratory",
+          "orientation": "vertical"
+        },
+        {
+          "id": "slider_temp",
+          "component": "Slider",
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "min": 0,
+          "max": 2,
+          "steps": 20,
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "field_tools",
+          "component": "FormField",
+          "label": "Tools",
+          "child": "picker_tools",
+          "hint": "What the agent may use during a run",
+          "orientation": "vertical"
+        },
+        {
+          "id": "picker_tools",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "options": [
+            {
+              "label": "Read files",
+              "value": "read_files"
+            },
+            {
+              "label": "Edit files",
+              "value": "edit_files"
+            },
+            {
+              "label": "Run shell commands",
+              "value": "run_commands"
+            },
+            {
+              "label": "Run tests",
+              "value": "run_tests"
+            },
+            {
+              "label": "Web search",
+              "value": "web_search"
+            },
+            {
+              "label": "Fetch docs",
+              "value": "fetch_docs"
+            }
+          ],
+          "value": {
+            "@path": "/settings/tools"
+          },
+          "displayStyle": "checkbox"
+        },
+        {
+          "id": "field_push",
+          "component": "FormField",
+          "label": "Git access",
+          "child": "switch_push",
+          "hint": "When off, the agent commits locally and never pushes",
+          "orientation": "vertical"
+        },
+        {
+          "id": "switch_push",
+          "component": "Switch",
+          "checked": {
+            "@path": "/settings/canPushToGit"
+          },
+          "label": "Can push to git",
+          "size": "md"
+        },
+        {
+          "id": "tray_actions",
+          "component": "Tray",
+          "children": [
+            "btn_save",
+            "btn_reset"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "btn_save",
+          "component": "Button",
+          "label": "Save changes",
+          "variant": "primary",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "save_agent_settings",
+              "context": {
+                "model": {
+                  "@path": "/settings/model"
+                },
+                "temperature": {
+                  "@path": "/settings/temperature"
+                },
+                "tools": {
+                  "@path": "/settings/tools"
+                },
+                "canPushToGit": {
+                  "@path": "/settings/canPushToGit"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "btn_reset",
+          "component": "Button",
+          "label": "Reset to defaults",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "reset_agent_settings"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

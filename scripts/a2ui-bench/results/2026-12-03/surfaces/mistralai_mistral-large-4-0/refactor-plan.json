@@ -1,0 +1,290 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "plan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Characterization tests first",
+            "status": "active",
+            "detail": "Lock in current behavior of UserService with tests covering its public API before any extraction, so each move is provably behavior-preserving.",
+            "children": []
+          },
+          {
+            "id": "p2",
+            "label": "Inventory responsibilities and line ranges",
+            "status": "pending",
+            "detail": "Group the 2,000 lines by concern: auth/tokens/sessions, profile, preferences, billing, admin, notifications, persistence.",
+            "children": []
+          },
+          {
+            "id": "p3",
+            "label": "Extract shared model and errors",
+            "status": "pending",
+            "detail": "Pull User, UserDto, validation types and domain errors into shared/ so every module depends on types, not on UserService.",
+            "children": []
+          },
+          {
+            "id": "p4",
+            "label": "Extract AuthService",
+            "status": "pending",
+            "detail": "Login, logout, token issue/refresh, session management (~450 lines) move to auth/AuthService.ts with a SessionStore.",
+            "children": []
+          },
+          {
+            "id": "p5",
+            "label": "Extract ProfileService and AvatarService",
+            "status": "pending",
+            "detail": "Profile CRUD, avatar upload/resize (~400 lines) move to profile/, split by aggregate.",
+            "children": []
+          },
+          {
+            "id": "p6",
+            "label": "Extract Preferences, Billing, Admin, Notifications",
+            "status": "pending",
+            "detail": "Each bounded context gets its own module (~250-350 lines each) with its own repository, removing cross-concern calls.",
+            "children": []
+          },
+          {
+            "id": "p7",
+            "label": "Shrink UserService to a thin facade",
+            "status": "pending",
+            "detail": "UserService keeps the public API (~120 lines), delegates to the modules, and is deprecated gradually with call sites migrated.",
+            "children": []
+          },
+          {
+            "id": "p8",
+            "label": "Verify: tests green, bundle and API unchanged",
+            "status": "pending",
+            "detail": "Full suite passes, no public signature changes, facade emits deprecation warnings for migrated paths.",
+            "children": []
+          }
+        ],
+        "modules": [
+          {
+            "id": "svc",
+            "label": "UserService.ts",
+            "kind": "ts",
+            "status": "none",
+            "meta": "2,000 lines → ~120 line facade",
+            "children": [
+              {
+                "id": "auth",
+                "label": "auth/",
+                "kind": "source-folder",
+                "status": "none",
+                "meta": "~450 lines",
+                "children": [
+                  {
+                    "id": "authSvc",
+                    "label": "AuthService.ts",
+                    "kind": "ts",
+                    "status": "none",
+                    "meta": "login, tokens, refresh"
+                  },
+                  {
+                    "id": "sess",
+                    "label": "SessionStore.ts",
+                    "kind": "ts",
+                    "status": "none",
+                    "meta": "session persistence"
+                  }
+                ]
+              },
+              {
+                "id": "profile",
+                "label": "profile/",
+                "kind": "source-folder",
+                "status": "none",
+                "meta": "~400 lines",
+                "children": [
+                  {
+                    "id": "profSvc",
+                    "label": "ProfileService.ts",
+                    "kind": "ts",
+                    "status": "none",
+                    "meta": "profile CRUD"
+                  },
+                  {
+                    "id": "avaSvc",
+                    "label": "AvatarService.ts",
+                    "kind": "ts",
+                    "status": "none",
+                    "meta": "upload, resize, CDN"
+                  }
+                ]
+              },
+              {
+                "id": "prefs",
+                "label": "PreferencesService.ts",
+                "kind": "ts",
+                "status": "none",
+                "meta": "~250 lines"
+              },
+              {
+                "id": "billing",
+                "label": "BillingService.ts",
+                "kind": "ts",
+                "status": "none",
+                "meta": "~300 lines"
+              },
+              {
+                "id": "admin",
+                "label": "AdminService.ts",
+                "kind": "ts",
+                "status": "none",
+                "meta": "~350 lines, impersonation/moderation"
+              },
+              {
+                "id": "notif",
+                "label": "NotificationService.ts",
+                "kind": "ts",
+                "status": "none",
+                "meta": "~250 lines"
+              },
+              {
+                "id": "shared",
+                "label": "shared/",
+                "kind": "source-folder",
+                "status": "none",
+                "meta": "types only, no logic",
+                "children": [
+                  {
+                    "id": "userModel",
+                    "label": "User.ts",
+                    "kind": "ts",
+                    "status": "none"
+                  },
+                  {
+                    "id": "userDto",
+                    "label": "UserDto.ts",
+                    "kind": "ts",
+                    "status": "none"
+                  },
+                  {
+                    "id": "errors",
+                    "label": "errors.ts",
+                    "kind": "ts",
+                    "status": "none"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "plan",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "title",
+            "sub",
+            "tabs"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Plan only — no code touched yet",
+          "text": "This is the refactor plan for the 2,000-line UserService. Every step is behavior-preserving; characterization tests gate each extraction."
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Splitting UserService into bounded modules",
+          "variant": "body"
+        },
+        {
+          "id": "sub",
+          "component": "Text",
+          "text": "From one 2,000-line god class to a thin facade plus focused services — eight steps, tests first.",
+          "variant": "caption"
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Plan",
+              "child": "planCard"
+            },
+            {
+              "title": "Module map",
+              "child": "mapCard"
+            },
+            {
+              "title": "Rationale",
+              "child": "whyCard"
+            }
+          ],
+          "variant": "pill"
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Extraction plan",
+          "description": "Steps in order; tick each as it completes",
+          "child": "plan",
+          "padding": "md"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "title": "Refactor steps",
+          "variant": "list"
+        },
+        {
+          "id": "mapCard",
+          "component": "Card",
+          "title": "Target module layout",
+          "description": "UserService shrinks to a delegating facade; logic moves to single-responsibility modules",
+          "child": "tree",
+          "padding": "md"
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/modules"
+          },
+          "expanded": [
+            "svc",
+            "auth",
+            "profile",
+            "shared"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "whyCard",
+          "component": "Card",
+          "title": "Why split it this way",
+          "child": "why",
+          "padding": "md"
+        },
+        {
+          "id": "why",
+          "component": "Markdown",
+          "source": "## Principles\n\n1. **Tests before moves.** Characterization tests pin the public API so every extraction is provably behavior-preserving.\n2. **Types first, logic second.** `shared/` holds `User`, DTOs and domain errors so modules depend on types, never on each other through `UserService`.\n3. **One aggregate per module.** Auth, profile, preferences, billing, admin and notifications are separate bounded contexts with their own repositories — this kills the cross-concern calls that made the file grow.\n4. **Facade, don't delete.** `UserService` keeps its public surface (~120 lines) and delegates; call sites migrate gradually behind deprecation warnings instead of a big-bang rewrite.\n\n## Risks and mitigations\n\n- **Hidden coupling** → imports graph review after each extraction; any module importing the facade is a red flag.\n- **Transaction boundaries** → auth + profile used to share one transaction; move to explicit orchestration in the facade.\n- **Perf regression** → benchmark the 10 hottest endpoints before/after; facade delegation adds negligible overhead."
+        }
+      ]
+    }
+  }
+]

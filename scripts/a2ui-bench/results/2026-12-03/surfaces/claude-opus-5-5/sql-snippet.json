@@ -14,27 +14,27 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "card"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "card",
           "component": "Card",
           "title": "Daily active users — last 30 days",
-          "description": "PostgreSQL · assumes an events table with user_id and created_at",
+          "description": "PostgreSQL, against an events table",
           "child": "body"
         },
         {
           "id": "body",
           "component": "Column",
-          "gap": 3,
           "children": [
             "code",
             "explain",
             "note"
-          ]
+          ],
+          "gap": 3
         },
         {
           "id": "code",
@@ -42,19 +42,19 @@
           "language": "plain",
           "filename": "daily_active_users.sql",
           "showLineNumbers": true,
-          "code": "WITH days AS (\n  SELECT generate_series(\n    CURRENT_DATE - INTERVAL '29 days',\n    CURRENT_DATE,\n    INTERVAL '1 day'\n  )::date AS day\n),\ndaily AS (\n  SELECT\n    created_at::date        AS day,\n    COUNT(DISTINCT user_id) AS active_users\n  FROM events\n  WHERE created_at >= CURRENT_DATE - INTERVAL '29 days'\n    AND created_at <  CURRENT_DATE + INTERVAL '1 day'\n    AND user_id IS NOT NULL\n  GROUP BY 1\n)\nSELECT\n  d.day,\n  COALESCE(a.active_users, 0) AS active_users\nFROM days d\nLEFT JOIN daily a USING (day)\nORDER BY d.day;"
+          "code": "WITH days AS (\n  SELECT generate_series(\n    CURRENT_DATE - INTERVAL '29 days',\n    CURRENT_DATE,\n    INTERVAL '1 day'\n  )::date AS day\n),\ndaily AS (\n  SELECT\n    created_at::date AS day,\n    COUNT(DISTINCT user_id) AS active_users\n  FROM events\n  WHERE created_at >= CURRENT_DATE - INTERVAL '29 days'\n    AND created_at < CURRENT_DATE + INTERVAL '1 day'\n  GROUP BY 1\n)\nSELECT\n  d.day,\n  COALESCE(a.active_users, 0) AS active_users\nFROM days d\nLEFT JOIN daily a USING (day)\nORDER BY d.day;"
         },
         {
           "id": "explain",
           "component": "Markdown",
-          "source": "**How it works**\n\n- **`days`** builds one row for each of the last 30 days, today included, so days with no activity still show up.\n- **`daily`** counts **distinct** `user_id`s per calendar day. A user with many events that day counts once.\n- The `created_at` range is half-open (`>=` start, `<` tomorrow), so it can use an index on `created_at` and includes all of today.\n- The **LEFT JOIN** with `COALESCE` puts a `0` on empty days instead of leaving gaps."
+          "source": "**How it works**\n\n- `days` builds one row per calendar day for the last 30 days (today included), so days with no activity still appear.\n- `daily` counts **distinct** `user_id`s per day from `events`, so a user with many events counts once.\n- The range filter uses `>=` / `<` on the raw timestamp, which lets an index on `created_at` be used.\n- The `LEFT JOIN` with `COALESCE` fills empty days with `0`."
         },
         {
           "id": "note",
           "component": "InlineAlert",
           "tone": "info",
-          "title": "Adapting it",
-          "text": "Days are cut at the database's time zone. For a different zone, use (created_at AT TIME ZONE 'UTC')::date. In MySQL or BigQuery, replace generate_series with a calendar table or GENERATE_DATE_ARRAY."
+          "title": "Time zones",
+          "text": "Days are cut in the database time zone. For a specific zone, use (created_at AT TIME ZONE 'UTC')::date in both the filter and the grouping."
         }
       ]
     }

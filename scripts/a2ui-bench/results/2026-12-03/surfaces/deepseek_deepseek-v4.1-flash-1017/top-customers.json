@@ -1,0 +1,387 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rev",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rev",
+      "path": "/",
+      "value": {
+        "selected": [],
+        "customers": [
+          {
+            "id": "northwind",
+            "customer": "Northwind Logistics",
+            "plan": "Enterprise",
+            "seats": 480,
+            "mrr": 96400,
+            "share": "17.8%",
+            "mom": "+8.2%",
+            "renewal": "Jun 2025"
+          },
+          {
+            "id": "helios",
+            "customer": "Helios Energy",
+            "plan": "Enterprise",
+            "seats": 410,
+            "mrr": 87250,
+            "share": "16.1%",
+            "mom": "+2.1%",
+            "renewal": "Aug 2025"
+          },
+          {
+            "id": "kestrel",
+            "customer": "Kestrel Health",
+            "plan": "Enterprise",
+            "seats": 365,
+            "mrr": 74900,
+            "share": "13.9%",
+            "mom": "-1.4%",
+            "renewal": "May 2025"
+          },
+          {
+            "id": "marlow",
+            "customer": "Marlow & Finch",
+            "plan": "Enterprise",
+            "seats": 300,
+            "mrr": 62300,
+            "share": "11.5%",
+            "mom": "+12.6%",
+            "renewal": "Nov 2025"
+          },
+          {
+            "id": "aster",
+            "customer": "Aster Analytics",
+            "plan": "Growth",
+            "seats": 275,
+            "mrr": 48750,
+            "share": "9.0%",
+            "mom": "+5.0%",
+            "renewal": "Sep 2025"
+          },
+          {
+            "id": "blueharbor",
+            "customer": "Blue Harbor Financial",
+            "plan": "Enterprise",
+            "seats": 240,
+            "mrr": 44100,
+            "share": "8.2%",
+            "mom": "-6.8%",
+            "renewal": "May 2025"
+          },
+          {
+            "id": "pinegrove",
+            "customer": "Pinegrove Media",
+            "plan": "Growth",
+            "seats": 220,
+            "mrr": 39600,
+            "share": "7.3%",
+            "mom": "+0.9%",
+            "renewal": "Oct 2025"
+          },
+          {
+            "id": "cobalt",
+            "customer": "Cobalt Robotics",
+            "plan": "Growth",
+            "seats": 195,
+            "mrr": 33150,
+            "share": "6.1%",
+            "mom": "+18.4%",
+            "renewal": "Dec 2025"
+          },
+          {
+            "id": "sable",
+            "customer": "Sable Interactive",
+            "plan": "Growth",
+            "seats": 180,
+            "mrr": 29400,
+            "share": "5.4%",
+            "mom": "-3.2%",
+            "renewal": "Jul 2025"
+          },
+          {
+            "id": "verity",
+            "customer": "Verity Legal",
+            "plan": "Growth",
+            "seats": 150,
+            "mrr": 24800,
+            "share": "4.6%",
+            "mom": "+4.4%",
+            "renewal": "Sep 2025"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rev",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "statsRow",
+            "customerCard"
+          ]
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "align": "stretch",
+          "children": [
+            "statTop10",
+            "statShare",
+            "statNet",
+            "statRisk"
+          ]
+        },
+        {
+          "id": "statTop10",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Top 10 MRR",
+          "value": "$540.7k",
+          "delta": 3.8,
+          "tone": "success",
+          "spark": [
+            508,
+            514,
+            519,
+            522,
+            528,
+            531,
+            536,
+            541
+          ]
+        },
+        {
+          "id": "statShare",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Share of total MRR",
+          "value": "38.3%",
+          "unit": "of $1.41M",
+          "delta": 1.2,
+          "tone": "accent",
+          "spark": [
+            36.9,
+            37.1,
+            37.2,
+            37.4,
+            37.6,
+            37.9,
+            38.1,
+            38.3
+          ]
+        },
+        {
+          "id": "statNet",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Net new from top 10",
+          "value": "+$19.7k",
+          "delta": 3.8,
+          "tone": "success",
+          "spark": [
+            2.1,
+            4.4,
+            7.8,
+            9.6,
+            12.4,
+            14.9,
+            17.2,
+            19.7
+          ]
+        },
+        {
+          "id": "statRisk",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Contracting accounts",
+          "value": "3 of 10",
+          "unit": "net -$5.3k MRR",
+          "delta": -5.3,
+          "tone": "warning",
+          "spark": [
+            0,
+            -1.1,
+            -2.4,
+            -2.4,
+            -3.8,
+            -4.1,
+            -5,
+            -5.3
+          ]
+        },
+        {
+          "id": "customerCard",
+          "component": "Card",
+          "title": "Top 10 customers by monthly revenue",
+          "description": "Recurring revenue and month-over-month change · April 2025 billing period",
+          "child": "gridCol",
+          "footer": "footerRow",
+          "elevation": 1
+        },
+        {
+          "id": "gridCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "grid",
+            "riskNote"
+          ]
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "customer",
+              "header": "Customer",
+              "minWidth": 190,
+              "sortable": true
+            },
+            {
+              "key": "plan",
+              "header": "Plan",
+              "minWidth": 110
+            },
+            {
+              "key": "seats",
+              "header": "Seats",
+              "align": "right",
+              "mono": true,
+              "minWidth": 80,
+              "sortable": true
+            },
+            {
+              "key": "mrr",
+              "header": "MRR ($)",
+              "align": "right",
+              "mono": true,
+              "minWidth": 110,
+              "sortable": true
+            },
+            {
+              "key": "share",
+              "header": "% of top 10",
+              "align": "right",
+              "mono": true,
+              "minWidth": 100
+            },
+            {
+              "key": "mom",
+              "header": "MoM",
+              "align": "right",
+              "mono": true,
+              "minWidth": 90,
+              "sortable": true
+            },
+            {
+              "key": "renewal",
+              "header": "Renewal",
+              "minWidth": 110
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "mrr",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 430,
+          "onRowActivate": {
+            "event": {
+              "name": "openCustomer"
+            }
+          }
+        },
+        {
+          "id": "riskNote",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "Three accounts contracted this month",
+          "text": "Blue Harbor Financial (-6.8%) dropped 14 seats after a failed SSO rollout; Kestrel Health (-1.4%) is rightsizing ahead of its May renewal; Sable Interactive (-3.2%) downgraded a Growth tier. Combined delta -$5.3k MRR."
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "footNote",
+            "footButtons"
+          ]
+        },
+        {
+          "id": "footNote",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Source: billing.mrr_daily · 1,842 active accounts · updated 06:00 UTC"
+        },
+        {
+          "id": "footButtons",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "exportBtn",
+            "allBtn"
+          ]
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "variant": "soft",
+          "size": "sm",
+          "label": "Export CSV",
+          "leading": "Download",
+          "action": {
+            "event": {
+              "name": "exportTopCustomers",
+              "context": {
+                "range": "april-2025",
+                "count": 10
+              }
+            }
+          }
+        },
+        {
+          "id": "allBtn",
+          "component": "Button",
+          "variant": "primary",
+          "size": "sm",
+          "label": "View all accounts",
+          "leading": "ArrowForward",
+          "action": {
+            "event": {
+              "name": "openAccounts",
+              "context": {
+                "sort": "mrr",
+                "dir": "desc"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,140 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "alert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "alert",
+      "path": "/",
+      "value": {
+        "threshold": 5,
+        "durationMinutes": 10
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "alert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "description",
+            "alertCard",
+            "infoAlert",
+            "createButton"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Create alert",
+          "variant": "body"
+        },
+        {
+          "id": "description",
+          "component": "Text",
+          "text": "Page me when the error rate stays above a threshold for a set duration.",
+          "variant": "body"
+        },
+        {
+          "id": "alertCard",
+          "component": "Card",
+          "title": "Alert conditions",
+          "child": "conditionsColumn"
+        },
+        {
+          "id": "conditionsColumn",
+          "component": "Column",
+          "children": [
+            "thresholdFormField",
+            "durationFormField",
+            "summaryText"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "thresholdFormField",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "child": "thresholdField"
+        },
+        {
+          "id": "thresholdField",
+          "component": "NumberField",
+          "value": {
+            "@path": "/threshold"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 0.5,
+          "unit": "%"
+        },
+        {
+          "id": "durationFormField",
+          "component": "FormField",
+          "label": "For at least",
+          "child": "durationField"
+        },
+        {
+          "id": "durationField",
+          "component": "NumberField",
+          "value": {
+            "@path": "/durationMinutes"
+          },
+          "min": 1,
+          "max": 120,
+          "step": 1,
+          "unit": "min"
+        },
+        {
+          "id": "summaryText",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page me when error rate stays above ${/threshold}% for ${/durationMinutes} minutes."
+            }
+          }
+        },
+        {
+          "id": "infoAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "How it works",
+          "text": "The alert is evaluated continuously and only pages if the condition holds for the full duration."
+        },
+        {
+          "id": "createButton",
+          "component": "Button",
+          "label": "Create alert",
+          "variant": "primary",
+          "leading": "notifications",
+          "action": {
+            "event": {
+              "name": "createAlert",
+              "context": {
+                "threshold": {
+                  "@path": "/threshold"
+                },
+                "durationMinutes": {
+                  "@path": "/durationMinutes"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

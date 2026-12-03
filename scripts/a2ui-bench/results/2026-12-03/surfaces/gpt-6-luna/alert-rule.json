@@ -1,0 +1,186 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "alert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "alert": {
+          "threshold": 5,
+          "duration": 5,
+          "enabled": true
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "alert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "description",
+            "card",
+            "save"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Error-rate paging alert",
+          "variant": "body"
+        },
+        {
+          "id": "description",
+          "component": "Text",
+          "text": "Get paged when the error rate remains above your chosen threshold for the specified duration.",
+          "variant": "body"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Alert conditions",
+          "description": "Both conditions must be met before a page is sent.",
+          "child": "fields",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "fields",
+          "component": "Column",
+          "children": [
+            "thresholdField",
+            "durationField",
+            "enabledField",
+            "channel"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "thresholdField",
+          "component": "FormField",
+          "label": "Error-rate threshold",
+          "hint": "Page when the error rate is above this percentage.",
+          "child": "thresholdInput",
+          "required": true
+        },
+        {
+          "id": "thresholdInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/threshold"
+          },
+          "min": 0.1,
+          "max": 100,
+          "step": 0.1,
+          "unit": "%",
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0.1,
+                  "max": 100
+                }
+              },
+              "message": "Enter a threshold from 0.1% to 100%."
+            }
+          ]
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "label": "Sustained duration",
+          "hint": "The rate must stay above the threshold for this many minutes.",
+          "child": "durationInput",
+          "required": true
+        },
+        {
+          "id": "durationInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/duration"
+          },
+          "min": 1,
+          "max": 60,
+          "step": 1,
+          "unit": "minutes",
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/duration"
+                  },
+                  "min": 1,
+                  "max": 60
+                }
+              },
+              "message": "Enter a duration from 1 to 60 minutes."
+            }
+          ]
+        },
+        {
+          "id": "enabledField",
+          "component": "FormField",
+          "label": "Paging",
+          "child": "enabledInput",
+          "hint": "Send a page when the alert condition is met."
+        },
+        {
+          "id": "enabledInput",
+          "component": "Switch",
+          "checked": {
+            "@path": "/alert/enabled"
+          },
+          "label": "Enable paging",
+          "size": "md"
+        },
+        {
+          "id": "channel",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Paging destination",
+          "text": "Pages will be sent to your configured on-call destination.",
+          "icon": "Notifications"
+        },
+        {
+          "id": "save",
+          "component": "Button",
+          "label": "Save alert",
+          "variant": "primary",
+          "size": "md",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "save_alert",
+              "context": {
+                "threshold": {
+                  "@path": "/alert/threshold"
+                },
+                "durationMinutes": {
+                  "@path": "/alert/duration"
+                },
+                "enabled": {
+                  "@path": "/alert/enabled"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

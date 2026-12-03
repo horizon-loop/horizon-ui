@@ -1,0 +1,270 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "top_customers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "top_customers",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "northwind",
+            "rank": "1",
+            "customer": "Northwind Logistics",
+            "plan": "Enterprise",
+            "mrr": "$486,200",
+            "lastMrr": "$470,200",
+            "change": "+$16,000",
+            "pct": "+3.4%"
+          },
+          {
+            "id": "helios",
+            "rank": "2",
+            "customer": "Helios Energy",
+            "plan": "Enterprise",
+            "mrr": "$452,800",
+            "lastMrr": "$418,900",
+            "change": "+$33,900",
+            "pct": "+8.1%"
+          },
+          {
+            "id": "vertex",
+            "rank": "3",
+            "customer": "Vertex Health",
+            "plan": "Enterprise",
+            "mrr": "$419,500",
+            "lastMrr": "$428,900",
+            "change": "-$9,400",
+            "pct": "-2.2%"
+          },
+          {
+            "id": "cascade",
+            "rank": "4",
+            "customer": "Cascade Retail Group",
+            "plan": "Enterprise",
+            "mrr": "$388,100",
+            "lastMrr": "$385,800",
+            "change": "+$2,300",
+            "pct": "+0.6%"
+          },
+          {
+            "id": "meridian",
+            "rank": "5",
+            "customer": "Meridian Bank",
+            "plan": "Enterprise",
+            "mrr": "$342,900",
+            "lastMrr": "$304,200",
+            "change": "+$38,700",
+            "pct": "+12.7%"
+          },
+          {
+            "id": "orbit",
+            "rank": "6",
+            "customer": "Orbit Media",
+            "plan": "Growth",
+            "mrr": "$298,400",
+            "lastMrr": "$313,400",
+            "change": "-$15,000",
+            "pct": "-4.8%"
+          },
+          {
+            "id": "ironclad",
+            "rank": "7",
+            "customer": "Ironclad Manufacturing",
+            "plan": "Growth",
+            "mrr": "$276,300",
+            "lastMrr": "$271,100",
+            "change": "+$5,200",
+            "pct": "+1.9%"
+          },
+          {
+            "id": "silverline",
+            "rank": "8",
+            "customer": "Silverline Telecom",
+            "plan": "Enterprise",
+            "mrr": "$251,700",
+            "lastMrr": "$238,600",
+            "change": "+$13,100",
+            "pct": "+5.5%"
+          },
+          {
+            "id": "pinecrest",
+            "rank": "9",
+            "customer": "Pinecrest Foods",
+            "plan": "Growth",
+            "mrr": "$233,800",
+            "lastMrr": "$231,900",
+            "change": "+$1,900",
+            "pct": "+0.8%"
+          },
+          {
+            "id": "aurora",
+            "rank": "10",
+            "customer": "Aurora Analytics",
+            "plan": "Growth",
+            "mrr": "$224,500",
+            "lastMrr": "$219,300",
+            "change": "+$5,200",
+            "pct": "+2.4%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "top_customers",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statRow",
+            "gridCard",
+            "footnoteText"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "periodBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue",
+          "variant": "body"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "October vs September 2025",
+          "tone": "info"
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "totalStat",
+            "gainerStat",
+            "dropStat"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Combined MRR (top 10)",
+          "value": "$3,374,200",
+          "delta": 2.8,
+          "tone": "accent",
+          "icon": "star"
+        },
+        {
+          "id": "gainerStat",
+          "component": "Stat",
+          "label": "Biggest gain: Meridian Bank",
+          "value": "+$38,700",
+          "delta": 12.7,
+          "tone": "success",
+          "icon": "arrowForward"
+        },
+        {
+          "id": "dropStat",
+          "component": "Stat",
+          "label": "Biggest drop: Orbit Media",
+          "value": "-$15,000",
+          "delta": -4.8,
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "child": "grid",
+          "title": "Monthly recurring revenue by account",
+          "description": "Sorted by October MRR",
+          "padding": "md"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 44,
+              "align": "center"
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "width": 220
+            },
+            {
+              "key": "plan",
+              "header": "Plan",
+              "width": 110
+            },
+            {
+              "key": "mrr",
+              "header": "MRR Oct",
+              "width": 130,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "lastMrr",
+              "header": "MRR Sep",
+              "width": 130,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "Change $",
+              "width": 120,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "pct",
+              "header": "Change %",
+              "width": 100,
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "footnoteText",
+          "component": "Text",
+          "text": "8 of 10 accounts grew month over month; combined, the top 10 added +$91,900 (+2.8%). Vertex Health (-$9,400) and Orbit Media (-$15,000) declined after seat reductions.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

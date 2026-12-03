@@ -1,0 +1,189 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "insights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "insightCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerTexts",
+            "refreshBtn"
+          ],
+          "align": "center",
+          "justify": "spaceBetween",
+          "gap": 4
+        },
+        {
+          "id": "headerTexts",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Product Insights",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Week of Jun 9 – Jun 15 · 6 findings",
+          "variant": "caption"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "refresh",
+          "label": "Refresh data",
+          "variant": "ghost",
+          "onClick": {
+            "event": {
+              "name": "refresh",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "insightCard",
+          "component": "Card",
+          "title": "This week's findings",
+          "description": "Page through the cards — one per finding",
+          "child": "insightCarousel",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "insightCarousel",
+          "component": "InsightCarousel",
+          "pageSize": 2,
+          "insights": [
+            {
+              "id": "activation",
+              "title": "Activation rate",
+              "value": "28.4%",
+              "delta": 12.4,
+              "body": "New workspaces reaching the 'first deploy' milestone. The onboarding checklist shipped Tuesday is driving the lift — +3.1pp vs last week.",
+              "series": [
+                22.1,
+                23.4,
+                24,
+                25.8,
+                26.5,
+                27.9,
+                28.4
+              ],
+              "tone": "success"
+            },
+            {
+              "id": "latency",
+              "title": "P95 API latency",
+              "value": "412ms",
+              "delta": 18.2,
+              "body": "Climb began Thursday 09:00 UTC and correlates with the search-index migration batch jobs. Platform is investigating; a rollback option is staged.",
+              "series": [
+                310,
+                322,
+                331,
+                340,
+                355,
+                388,
+                412
+              ],
+              "tone": "danger"
+            },
+            {
+              "id": "churn_risk",
+              "title": "Churn risk · free tier",
+              "value": "8.1%",
+              "delta": 3.9,
+              "body": "Second straight week of declining usage on the free plan. Highest risk: 2–5-seat orgs without a billing owner.",
+              "series": [
+                5.2,
+                5.6,
+                6,
+                6.4,
+                6.9,
+                7.5,
+                8.1
+              ],
+              "tone": "warning"
+            },
+            {
+              "id": "ai_summary",
+              "title": "AI summaries adoption",
+              "value": "41%",
+              "delta": 22,
+              "body": "Share of active weekly users generating at least one AI summary. Fastest adoption of any feature — 2.3× all premium features combined.",
+              "series": [
+                12,
+                15,
+                19,
+                24,
+                29,
+                35,
+                41
+              ],
+              "tone": "ai"
+            },
+            {
+              "id": "selfserve",
+              "title": "Self-serve upgrades",
+              "value": "2.6k",
+              "delta": 9.6,
+              "body": "Upgrades completed without sales handoff since the new checkout shipped Jun 9. 18% came from the in-app upgrade cards.",
+              "series": [
+                210,
+                240,
+                280,
+                330,
+                410,
+                520,
+                640
+              ],
+              "tone": "accent"
+            },
+            {
+              "id": "tickets",
+              "title": "Support tickets opened",
+              "value": "142",
+              "delta": -31.5,
+              "body": "Lowest volume in six weeks after the docs revamp. 'SSO setup' is down 58% on its own; median first response is 2h 10m.",
+              "series": [
+                310,
+                285,
+                260,
+                224,
+                201,
+                176,
+                142
+              ],
+              "tone": "success"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

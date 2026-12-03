@@ -1,0 +1,850 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agent_settings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agent_settings",
+      "path": "/",
+      "value": {
+        "agent": {
+          "name": "Atlas",
+          "model": "apollo-deep",
+          "temperature": 0.2,
+          "canPushToGit": false,
+          "gitProvider": "GitHub",
+          "repository": "acme/agent-runtime",
+          "branch": "main",
+          "pushBlockedReason": "Push access is disabled for this agent. A maintainer must grant the git.push permission before it can push changes."
+        },
+        "tools": [
+          {
+            "id": "read_files",
+            "name": "Read files",
+            "description": "Read files in the workspace",
+            "enabled": true
+          },
+          {
+            "id": "search_code",
+            "name": "Search code",
+            "description": "Search across the indexed repository",
+            "enabled": true
+          },
+          {
+            "id": "run_tests",
+            "name": "Run tests",
+            "description": "Execute the project's test suite",
+            "enabled": true
+          },
+          {
+            "id": "write_files",
+            "name": "Write files",
+            "description": "Create and edit files in the workspace",
+            "enabled": true
+          },
+          {
+            "id": "run_commands",
+            "name": "Run commands",
+            "description": "Run approved shell commands",
+            "enabled": true
+          },
+          {
+            "id": "web_search",
+            "name": "Web search",
+            "description": "Search public web resources",
+            "enabled": false
+          },
+          {
+            "id": "git_commit",
+            "name": "Create commits",
+            "description": "Stage changes and create local commits",
+            "enabled": true
+          },
+          {
+            "id": "git_push",
+            "name": "Push to git",
+            "description": "Push commits to the remote repository",
+            "enabled": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agent_settings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "agentCard",
+            "modelCard",
+            "tempCard",
+            "toolsCard",
+            "gitCard"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerIcon",
+            "headerText"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "headerIcon",
+          "component": "Icon",
+          "name": "settings"
+        },
+        {
+          "id": "headerText",
+          "component": "Column",
+          "children": [
+            "headerTitle",
+            "headerSub"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Agent settings",
+          "variant": "body"
+        },
+        {
+          "id": "headerSub",
+          "component": "Text",
+          "text": "Atlas · runtime configuration",
+          "variant": "caption"
+        },
+        {
+          "id": "agentCard",
+          "component": "Card",
+          "child": "agentBody",
+          "title": "Agent",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "agentBody",
+          "component": "Column",
+          "children": [
+            "agentRow"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "agentRow",
+          "component": "Row",
+          "children": [
+            "agentAvatar",
+            "agentNameCol"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "agentAvatar",
+          "component": "Avatar",
+          "name": "Atlas",
+          "bot": true,
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "agentNameCol",
+          "component": "Column",
+          "children": [
+            "agentName",
+            "agentModel"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "agentName",
+          "component": "Text",
+          "text": "Atlas",
+          "variant": "body"
+        },
+        {
+          "id": "agentModel",
+          "component": "Text",
+          "text": "apollo-deep · developer console agent",
+          "variant": "caption"
+        },
+        {
+          "id": "modelCard",
+          "component": "Card",
+          "child": "modelBody",
+          "title": "Model",
+          "description": "The model that powers this agent's reasoning.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "modelBody",
+          "component": "Column",
+          "children": [
+            "modelSelect",
+            "modelBadge",
+            "modelNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "modelSelect",
+          "component": "FormField",
+          "child": "modelInput",
+          "label": "Model",
+          "hint": "Controls the agent's model."
+        },
+        {
+          "id": "modelInput",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep",
+              "description": "Deep reasoning for complex coding tasks"
+            },
+            {
+              "value": "apollo-fast",
+              "label": "apollo-fast",
+              "description": "Faster responses for routine tasks"
+            },
+            {
+              "value": "apollo-balanced",
+              "label": "apollo-balanced",
+              "description": "Balanced speed and capability"
+            }
+          ],
+          "value": "apollo-deep",
+          "size": "md",
+          "disabled": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/agent/model"
+                  }
+                }
+              },
+              "message": "Select a model."
+            }
+          ]
+        },
+        {
+          "id": "modelBadge",
+          "component": "Row",
+          "children": [
+            "modelProvider",
+            "modelContext"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "modelProvider",
+          "component": "Badge",
+          "label": "Provider: Horizon Labs",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "sparkles"
+        },
+        {
+          "id": "modelContext",
+          "component": "Badge",
+          "label": "128k context",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "modelNote",
+          "component": "Text",
+          "text": "Model changes apply to the next message sent to Atlas.",
+          "variant": "caption"
+        },
+        {
+          "id": "tempCard",
+          "component": "Card",
+          "child": "tempBody",
+          "title": "Temperature",
+          "description": "How much randomness the model may use in its responses.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "tempBody",
+          "component": "Column",
+          "children": [
+            "tempSlider",
+            "tempValue",
+            "tempNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "label": "Temperature",
+          "min": 0,
+          "max": 1,
+          "value": {
+            "@path": "/agent/temperature"
+          },
+          "steps": 10,
+          "showValue": false,
+          "tone": "ai",
+          "disabled": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/agent/temperature"
+                  },
+                  "min": 0,
+                  "max": 1
+                }
+              },
+              "message": "Temperature must be between 0 and 1."
+            }
+          ]
+        },
+        {
+          "id": "tempValue",
+          "component": "Row",
+          "children": [
+            "tempValueText",
+            "tempScale"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "tempValueText",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Current: ${/agent/temperature}"
+            }
+          },
+          "variant": "body"
+        },
+        {
+          "id": "tempScale",
+          "component": "Badge",
+          "label": "Focused",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "tempNote",
+          "component": "Text",
+          "text": "Lower values give more predictable, focused output.",
+          "variant": "caption"
+        },
+        {
+          "id": "toolsCard",
+          "component": "Card",
+          "child": "toolsBody",
+          "title": "Tools",
+          "description": "Capabilities this agent may use. Changes take effect immediately.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "toolsBody",
+          "component": "Column",
+          "children": [
+            "toolsList",
+            "toolsNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "toolsList",
+          "component": "List",
+          "children": [
+            "tool_read_files",
+            "tool_search_code",
+            "tool_run_tests",
+            "tool_write_files",
+            "tool_run_commands",
+            "tool_web_search",
+            "tool_git_commit",
+            "tool_git_push"
+          ],
+          "direction": "vertical",
+          "align": "stretch"
+        },
+        {
+          "id": "tool_read_files",
+          "component": "Row",
+          "children": [
+            "tool_read_files_label",
+            "tool_read_files_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_read_files_label",
+          "component": "Column",
+          "children": [
+            "tool_read_files_title",
+            "tool_read_files_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_read_files_title",
+          "component": "Text",
+          "text": "Read files",
+          "variant": "body"
+        },
+        {
+          "id": "tool_read_files_desc",
+          "component": "Text",
+          "text": "Read files in the workspace",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_read_files_switch",
+          "component": "Switch",
+          "checked": true,
+          "label": "Read files",
+          "size": "sm",
+          "disabled": false
+        },
+        {
+          "id": "tool_search_code",
+          "component": "Row",
+          "children": [
+            "tool_search_code_label",
+            "tool_search_code_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_search_code_label",
+          "component": "Column",
+          "children": [
+            "tool_search_code_title",
+            "tool_search_code_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_search_code_title",
+          "component": "Text",
+          "text": "Search code",
+          "variant": "body"
+        },
+        {
+          "id": "tool_search_code_desc",
+          "component": "Text",
+          "text": "Search across the indexed repository",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_search_code_switch",
+          "component": "Switch",
+          "checked": true,
+          "label": "Search code",
+          "size": "sm",
+          "disabled": false
+        },
+        {
+          "id": "tool_run_tests",
+          "component": "Row",
+          "children": [
+            "tool_run_tests_label",
+            "tool_run_tests_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_run_tests_label",
+          "component": "Column",
+          "children": [
+            "tool_run_tests_title",
+            "tool_run_tests_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_run_tests_title",
+          "component": "Text",
+          "text": "Run tests",
+          "variant": "body"
+        },
+        {
+          "id": "tool_run_tests_desc",
+          "component": "Text",
+          "text": "Execute the project's test suite",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_run_tests_switch",
+          "component": "Switch",
+          "checked": true,
+          "label": "Run tests",
+          "size": "sm",
+          "disabled": false
+        },
+        {
+          "id": "tool_write_files",
+          "component": "Row",
+          "children": [
+            "tool_write_files_label",
+            "tool_write_files_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_write_files_label",
+          "component": "Column",
+          "children": [
+            "tool_write_files_title",
+            "tool_write_files_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_write_files_title",
+          "component": "Text",
+          "text": "Write files",
+          "variant": "body"
+        },
+        {
+          "id": "tool_write_files_desc",
+          "component": "Text",
+          "text": "Create and edit files in the workspace",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_write_files_switch",
+          "component": "Switch",
+          "checked": true,
+          "label": "Write files",
+          "size": "sm",
+          "disabled": false
+        },
+        {
+          "id": "tool_run_commands",
+          "component": "Row",
+          "children": [
+            "tool_run_commands_label",
+            "tool_run_commands_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_run_commands_label",
+          "component": "Column",
+          "children": [
+            "tool_run_commands_title",
+            "tool_run_commands_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_run_commands_title",
+          "component": "Text",
+          "text": "Run commands",
+          "variant": "body"
+        },
+        {
+          "id": "tool_run_commands_desc",
+          "component": "Text",
+          "text": "Run approved shell commands",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_run_commands_switch",
+          "component": "Switch",
+          "checked": true,
+          "label": "Run commands",
+          "size": "sm",
+          "disabled": false
+        },
+        {
+          "id": "tool_web_search",
+          "component": "Row",
+          "children": [
+            "tool_web_search_label",
+            "tool_web_search_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_web_search_label",
+          "component": "Column",
+          "children": [
+            "tool_web_search_title",
+            "tool_web_search_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_web_search_title",
+          "component": "Text",
+          "text": "Web search",
+          "variant": "body"
+        },
+        {
+          "id": "tool_web_search_desc",
+          "component": "Text",
+          "text": "Search public web resources",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_web_search_switch",
+          "component": "Switch",
+          "checked": false,
+          "label": "Web search",
+          "size": "sm",
+          "disabled": false
+        },
+        {
+          "id": "tool_git_commit",
+          "component": "Row",
+          "children": [
+            "tool_git_commit_label",
+            "tool_git_commit_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_git_commit_label",
+          "component": "Column",
+          "children": [
+            "tool_git_commit_title",
+            "tool_git_commit_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_git_commit_title",
+          "component": "Text",
+          "text": "Create commits",
+          "variant": "body"
+        },
+        {
+          "id": "tool_git_commit_desc",
+          "component": "Text",
+          "text": "Stage changes and create local commits",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_git_commit_switch",
+          "component": "Switch",
+          "checked": true,
+          "label": "Create commits",
+          "size": "sm",
+          "disabled": false
+        },
+        {
+          "id": "tool_git_push",
+          "component": "Row",
+          "children": [
+            "tool_git_push_label",
+            "tool_git_push_switch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "tool_git_push_label",
+          "component": "Column",
+          "children": [
+            "tool_git_push_title",
+            "tool_git_push_desc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tool_git_push_title",
+          "component": "Text",
+          "text": "Push to git",
+          "variant": "body"
+        },
+        {
+          "id": "tool_git_push_desc",
+          "component": "Text",
+          "text": "Push commits to the remote repository",
+          "variant": "caption"
+        },
+        {
+          "id": "tool_git_push_switch",
+          "component": "Switch",
+          "checked": false,
+          "label": "Push to git",
+          "size": "sm",
+          "disabled": true
+        },
+        {
+          "id": "toolsNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Tool permissions",
+          "text": "Dangerous operations still require your approval before they run.",
+          "icon": "info"
+        },
+        {
+          "id": "gitCard",
+          "component": "Card",
+          "child": "gitBody",
+          "title": "Git access",
+          "description": "Repository permissions for this agent.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "gitBody",
+          "component": "Column",
+          "children": [
+            "gitPushRow",
+            "gitPushState",
+            "gitPushAlert",
+            "gitDetails"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "gitPushRow",
+          "component": "Row",
+          "children": [
+            "gitPushLabel",
+            "gitPushSwitch"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "gitPushLabel",
+          "component": "Column",
+          "children": [
+            "gitPushTitle",
+            "gitPushDesc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "gitPushTitle",
+          "component": "Text",
+          "text": "Can push to git",
+          "variant": "body"
+        },
+        {
+          "id": "gitPushDesc",
+          "component": "Text",
+          "text": "Allow this agent to push commits to the remote repository",
+          "variant": "caption"
+        },
+        {
+          "id": "gitPushSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/agent/canPushToGit"
+          },
+          "label": "Can push to git",
+          "size": "md",
+          "disabled": true
+        },
+        {
+          "id": "gitPushState",
+          "component": "Badge",
+          "label": "Push disabled",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "warning"
+        },
+        {
+          "id": "gitPushAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "No remote write access",
+          "text": {
+            "@path": "/agent/pushBlockedReason"
+          },
+          "icon": "warning"
+        },
+        {
+          "id": "gitDetails",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Remote",
+              "value": "origin · https://github.com/acme/agent-runtime.git",
+              "mono": false,
+              "group": "Repository"
+            },
+            {
+              "key": "Branch",
+              "value": "main",
+              "mono": true,
+              "group": "Repository"
+            },
+            {
+              "key": "Local access",
+              "value": "read-write local",
+              "mono": false,
+              "group": "Access"
+            },
+            {
+              "key": "Remote access",
+              "value": "none",
+              "mono": false,
+              "group": "Access"
+            },
+            {
+              "key": "Last push",
+              "value": "Never — no remote write access",
+              "mono": false,
+              "group": "History"
+            }
+          ],
+          "collapsibleGroups": false
+        }
+      ]
+    }
+  }
+]

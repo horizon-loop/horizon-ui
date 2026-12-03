@@ -1,0 +1,222 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lru_review",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lru_review",
+      "value": {
+        "review": {
+          "active": "f1",
+          "findings": [
+            {
+              "id": "f1",
+              "severity": "blocker",
+              "title": "Stale byteSize accounting on key overwrite",
+              "file": "src/cache/lru.ts",
+              "line": 48,
+              "endLine": 53,
+              "reviewer": "Code Review",
+              "category": "Correctness",
+              "code": "this.byteSize += size; this.map.set(key, { value, size, expiresAt });",
+              "codeStart": 48,
+              "reasoning": "When set() overwrites an existing key, it adds the new entry size to byteSize without subtracting the previous entry size. Repeated updates to the same key inflate byteSize, causing premature evictions or negative byteSize underflows later.",
+              "fix": [
+                "const prev = this.map.get(key);",
+                "if (prev) { this.byteSize -= prev.size; this.map.delete(key); }",
+                "this.byteSize += size;",
+                "this.map.set(key, { value, size, expiresAt });"
+              ],
+              "fixStart": 48,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f2",
+              "severity": "major",
+              "title": "Expired entries leak byteSize in get()",
+              "file": "src/cache/lru.ts",
+              "line": 31,
+              "endLine": 35,
+              "reviewer": "Code Review",
+              "category": "Memory",
+              "code": "if (entry.expiresAt < Date.now()) { this.map.delete(key); return undefined; }",
+              "codeStart": 31,
+              "reasoning": "Deleting an expired entry in get() removes it from the Map but never decrements this.byteSize or invokes onEvict. Over time, expired entries permanently shrink the usable cache budget.",
+              "fix": [
+                "if (entry.expiresAt < Date.now()) {",
+                "  this.map.delete(key);",
+                "  this.byteSize -= entry.size;",
+                "  this.onEvict?.(key, entry.value);",
+                "  return undefined;",
+                "}"
+              ],
+              "fixStart": 31,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f3",
+              "severity": "minor",
+              "title": "Falsy values treated as cache misses",
+              "file": "src/cache/lru.ts",
+              "line": 28,
+              "endLine": 30,
+              "reviewer": "Code Review",
+              "category": "Edge case",
+              "code": "const entry = this.map.get(key); if (!entry?.value) return undefined;",
+              "codeStart": 28,
+              "reasoning": "Checking !entry?.value causes valid cached values like 0, false, or empty strings to be treated as misses, bypassing the cache and triggering unnecessary recomputation.",
+              "fix": [
+                "const entry = this.map.get(key);",
+                "if (!entry) return undefined;"
+              ],
+              "fixStart": 28,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f4",
+              "severity": "nit",
+              "title": "Full-map expiration scan on every set()",
+              "file": "src/cache/lru.ts",
+              "line": 62,
+              "endLine": 66,
+              "reviewer": "Code Review",
+              "category": "Performance",
+              "code": "for (const [k, v] of this.map) { if (v.expiresAt < now) this.evict(k); }",
+              "codeStart": 62,
+              "reasoning": "Scanning the entire Map synchronously inside set() turns writes into O(n) operations. Limiting cleanup to a bounded batch per write or checking only while over capacity keeps writes O(1).",
+              "fix": [
+                "let checked = 0;",
+                "for (const [k, v] of this.map) {",
+                "  if (++checked > 8) break;",
+                "  if (v.expiresAt < now) this.evict(k);",
+                "}"
+              ],
+              "fixStart": 62,
+              "status": "open",
+              "replies": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lru_review",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "review"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "titleGroup",
+            "summaryBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleGroup",
+          "component": "Row",
+          "children": [
+            "fileChip",
+            "titleText"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "fileChip",
+          "component": "ResourceChip",
+          "name": "src/cache/lru.ts",
+          "monogram": "TS",
+          "color": "cat-2"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Caching review (worst first)",
+          "variant": "body"
+        },
+        {
+          "id": "summaryBadge",
+          "component": "Badge",
+          "label": "4 findings (1 blocker)",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Warning"
+        },
+        {
+          "id": "review",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/review/findings"
+          },
+          "active": {
+            "@path": "/review/active"
+          },
+          "applyHint": "Applies patch to src/cache/lru.ts",
+          "onApplyFix": {
+            "event": {
+              "name": "applyFix",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "replyFinding",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismissFinding",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopenFinding",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

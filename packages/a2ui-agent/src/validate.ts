@@ -19,6 +19,8 @@ export interface ValidationResult {
   errors: ValidationError[];
   /** The parsed messages. */
   messages: unknown[];
+  /** What was repaired on the way in, such as `messages` sent as JSON text. Empty when the input was well-formed. */
+  normalized: string[];
 }
 
 export interface ValidateOptions {
@@ -26,8 +28,13 @@ export interface ValidateOptions {
   strict?: boolean;
 }
 
-/** Messages from a JSON array, a `{ "messages": [...] }` envelope, one message object, or JSONL text. */
+/** Messages from a JSON array, a `{ "messages": [...] }` envelope, one message object, or JSONL text. A `messages` field
+ * holding JSON text (some models stringify large tool arguments) is unwrapped. */
 export function parseMessages(input: unknown): unknown[] {
+  return parse(input).messages;
+}
+
+function parse(input: unknown): { messages: unknown[]; normalized: string[] } {
   let value = input;
   if (typeof input === "string") {
     const text = input.trim().replace(/^```(?:json|jsonl)?\s*\n([\s\S]*?)\n?```$/, "$1").trim();
@@ -45,10 +52,19 @@ export function parseMessages(input: unknown): unknown[] {
       });
     }
   }
-  if (Array.isArray(value)) return value;
-  if (isObject(value) && Array.isArray(value.messages)) return value.messages;
-  if (isObject(value) && "version" in value) return [value];
-  if (isObject(value) && typeof value.messages === "string") throw new Error("\"messages\" is a string of JSON text; send the array itself: {\"messages\": [{...}, ...]}");
+  if (Array.isArray(value)) return { messages: value, normalized: [] };
+  if (isObject(value) && Array.isArray(value.messages)) return { messages: value.messages, normalized: [] };
+  if (isObject(value) && "version" in value) return { messages: [value], normalized: [] };
+  if (isObject(value) && typeof value.messages === "string") {
+    let inner: unknown;
+    try {
+      inner = JSON.parse(value.messages);
+    } catch (error) {
+      throw new Error(`"messages" is a string that is not JSON (${error instanceof Error ? error.message : String(error)}); send the array itself: {"messages": [{...}, ...]}`);
+    }
+    const messages = Array.isArray(inner) ? inner : isObject(inner) && Array.isArray(inner.messages) ? inner.messages : undefined;
+    if (messages) return { messages, normalized: ["messages was JSON text, not an array"] };
+  }
   // Say what arrived: a model that wrapped the messages ({"parameters": {"messages": ...}}) can fix it from this alone.
   const got = isObject(value) ? `an object with ${Object.keys(value).length ? `the keys ${Object.keys(value).join(", ")}` : "no keys"}` : value === null ? "null" : typeof value;
   throw new Error(`Expected an array of A2UI messages, {"messages": [...]} with messages at the top level, one message or JSONL; got ${got}`);
@@ -170,10 +186,11 @@ function componentList(m: unknown): { components: unknown[]; key: "createSurface
  * component id and a JSON Pointer to the bad value when there is one. Input: see `parseMessages`. */
 export function validate(input: unknown, { strict = true }: ValidateOptions = {}): ValidationResult {
   let messages: unknown[];
+  let normalized: string[];
   try {
-    messages = parseMessages(input);
+    ({ messages, normalized } = parse(input));
   } catch (error) {
-    return { ok: false, errors: [{ message: error instanceof Error ? error.message : String(error) }], messages: [] };
+    return { ok: false, errors: [{ message: error instanceof Error ? error.message : String(error) }], messages: [], normalized: [] };
   }
   const errors: ValidationError[] = [];
   const seen = new Set<string>();
@@ -255,5 +272,5 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
     }
   }
   if (!componentCount && !errors.length) errors.push({ message: "No components: send them in updateComponents (or inline in createSurface); the surface has nothing to show" });
-  return { ok: errors.length === 0, errors, messages };
+  return { ok: errors.length === 0, errors, messages, normalized };
 }

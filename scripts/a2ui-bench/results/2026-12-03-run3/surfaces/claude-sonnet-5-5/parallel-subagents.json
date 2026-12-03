@@ -1,0 +1,173 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docsAgents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docsAgents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "a1",
+            "a2",
+            "a3",
+            "a4"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Docs rewrite: 4 sub-agents running in parallel. 1 done, 2 working, 1 waiting on you."
+        },
+        {
+          "id": "a1",
+          "component": "Card",
+          "title": "Agent 1 · Getting started",
+          "padding": "sm",
+          "child": "a1c"
+        },
+        {
+          "id": "a1c",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "a1s",
+            "a1p"
+          ]
+        },
+        {
+          "id": "a1s",
+          "component": "AgentStatus",
+          "name": "docs-gettingstarted",
+          "state": "done",
+          "detail": "Rewrote 6 pages: install, quickstart, config",
+          "model": "apollo-fast",
+          "elapsedMs": 412000
+        },
+        {
+          "id": "a1p",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "tone": "success",
+          "label": "6 of 6 pages"
+        },
+        {
+          "id": "a2",
+          "component": "Card",
+          "title": "Agent 2 · API reference",
+          "padding": "sm",
+          "child": "a2c"
+        },
+        {
+          "id": "a2c",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "a2s",
+            "a2p"
+          ]
+        },
+        {
+          "id": "a2s",
+          "component": "AgentStatus",
+          "name": "docs-apiref",
+          "state": "acting",
+          "detail": "Generating examples for /v2/deployments endpoints",
+          "model": "apollo-deep",
+          "elapsedMs": 538000
+        },
+        {
+          "id": "a2p",
+          "component": "ProgressBar",
+          "value": 62,
+          "max": 100,
+          "tone": "accent",
+          "label": "18 of 29 endpoints"
+        },
+        {
+          "id": "a3",
+          "component": "Card",
+          "title": "Agent 3 · Guides & tutorials",
+          "padding": "sm",
+          "child": "a3c"
+        },
+        {
+          "id": "a3c",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "a3s",
+            "a3p"
+          ]
+        },
+        {
+          "id": "a3s",
+          "component": "AgentStatus",
+          "name": "docs-guides",
+          "state": "thinking",
+          "detail": "Restructuring the migration guide outline",
+          "model": "apollo-deep",
+          "elapsedMs": 301000
+        },
+        {
+          "id": "a3p",
+          "component": "ProgressBar",
+          "value": 35,
+          "max": 100,
+          "tone": "ai",
+          "label": "4 of 11 guides"
+        },
+        {
+          "id": "a4",
+          "component": "Card",
+          "title": "Agent 4 · Changelog & links",
+          "padding": "sm",
+          "child": "a4c"
+        },
+        {
+          "id": "a4c",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "a4s",
+            "a4alert",
+            "a4p"
+          ]
+        },
+        {
+          "id": "a4s",
+          "component": "AgentStatus",
+          "name": "docs-linkcheck",
+          "state": "waiting",
+          "detail": "Needs a decision on 14 broken redirects",
+          "model": "apollo-fast",
+          "elapsedMs": 187000
+        },
+        {
+          "id": "a4alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "text": "Redirect old /v1 URLs to /v2 equivalents, or leave them as 404s?"
+        },
+        {
+          "id": "a4p",
+          "component": "ProgressBar",
+          "value": 48,
+          "max": 100,
+          "tone": "warning",
+          "label": "Link audit 48%"
+        }
+      ]
+    }
+  }
+]

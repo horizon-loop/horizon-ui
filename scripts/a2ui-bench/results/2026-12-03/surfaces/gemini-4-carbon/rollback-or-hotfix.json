@@ -1,0 +1,242 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payments_incident",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "payments_incident",
+      "path": "/",
+      "value": {
+        "remediation": {
+          "choice": "rollback"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "payments_incident",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "align": "stretch",
+          "children": [
+            "incidentBanner",
+            "metricsRow",
+            "contextCard",
+            "remediationDecision"
+          ]
+        },
+        {
+          "id": "incidentBanner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Active Incident: HTTP 500s on POST /v1/refunds",
+          "text": "payments-service v3.2.0 (deployed 18m ago) is throwing unhandled TypeErrors on partial refunds without metadata. DB schema migration is additive and rollback-safe."
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true,
+          "children": [
+            "statErrorRate",
+            "statFailedReqs",
+            "statChargeHealth"
+          ]
+        },
+        {
+          "id": "statErrorRate",
+          "component": "Stat",
+          "label": "Refund 5xx Rate",
+          "value": "34.8%",
+          "delta": 34.6,
+          "tone": "danger",
+          "spark": [
+            0.2,
+            0.1,
+            0.2,
+            5.4,
+            21,
+            33.2,
+            35.1,
+            34.8
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statFailedReqs",
+          "component": "Stat",
+          "label": "Failed Refunds (18m)",
+          "value": "142",
+          "unit": "reqs",
+          "tone": "warning",
+          "spark": [
+            0,
+            0,
+            2,
+            16,
+            39,
+            44,
+            41
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statChargeHealth",
+          "component": "Stat",
+          "label": "Charges & Captures",
+          "value": "99.99%",
+          "unit": "ok",
+          "tone": "success",
+          "spark": [
+            99.99,
+            99.99,
+            99.98,
+            99.99,
+            99.99,
+            99.99,
+            99.99
+          ],
+          "weight": 1
+        },
+        {
+          "id": "contextCard",
+          "component": "Card",
+          "title": "Blast Radius & Rollback Safety",
+          "description": "Inspection of commit 8f3a19c and migration 20260414_refund_ledger",
+          "padding": "md",
+          "child": "contextCol"
+        },
+        {
+          "id": "contextCol",
+          "component": "Column",
+          "gap": 3,
+          "align": "stretch",
+          "children": [
+            "statusRow",
+            "detailsGrid"
+          ]
+        },
+        {
+          "id": "statusRow",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "wrap": true,
+          "children": [
+            "serviceChip",
+            "degradedPill",
+            "migrationBadge"
+          ]
+        },
+        {
+          "id": "serviceChip",
+          "component": "ResourceChip",
+          "name": "payments-service",
+          "color": "cat-1"
+        },
+        {
+          "id": "degradedPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "v3.2.0 Degraded",
+          "detail": "us-east-1, eu-west-1"
+        },
+        {
+          "id": "migrationBadge",
+          "component": "Badge",
+          "label": "Schema Backward-Compatible",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "detailsGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Faulty Path",
+              "value": "RefundLedgerWriter.ts:118 — null deref on refund.metadata.reason",
+              "mono": true
+            },
+            {
+              "key": "Migration Risk",
+              "value": "Low — v3.2 added nullable column ledger_v2_ref; v3.1.4 ignores it safely",
+              "mono": false
+            },
+            {
+              "key": "SLA Window",
+              "value": "12m remaining before 142 queued webhook retries breach 30m merchant SLA",
+              "mono": false
+            }
+          ]
+        },
+        {
+          "id": "remediationDecision",
+          "component": "DecisionCard",
+          "title": "Select Remediation Strategy",
+          "value": {
+            "@path": "/remediation/choice"
+          },
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to v3.1.4 immediately",
+              "description": "Revert image to v3.1.4 via ArgoCD (~90s) and drain dead-letter refund retries. Effort: Low (~2m) | Risk: Low.",
+              "effort": "low",
+              "recommended": true,
+              "pros": [
+                "Low risk: v3.1.4 ran 14 days at 99.99% availability and tolerates the nullable v3.2 column",
+                "Restores /v1/refunds in ~90 seconds, saving 142 queued jobs before the 30m SLA breach",
+                "Lets engineering write full regression tests for v3.2.1 without production pressure"
+              ],
+              "cons": [
+                "Temporarily disables v3.2 multi-currency batch settlement until v3.2.1 ships",
+                "Requires a lightweight background backfill for ~410 v3.1 ledger rows later"
+              ]
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship forward hotfix v3.2.1",
+              "description": "Patch null-guard in RefundLedgerWriter, run CI payment suite, and fast-track deploy. Effort: Medium (~25m) | Risk: High.",
+              "effort": "medium",
+              "recommended": false,
+              "pros": [
+                "Keeps v3.2 multi-currency settlement live without version churn",
+                "Avoids split ledger_v2_ref population across v3.1 and v3.2 records"
+              ],
+              "cons": [
+                "High risk: bypassing the 30m canary bake on a payment ledger path risks secondary bugs",
+                "20-25m build + deploy pipeline guarantees 30m webhook SLA breach and ~450 more 500s",
+                "If CI integration tests flake or uncover another null path, outage extends past 45m"
+              ]
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "confirm_remediation",
+              "context": {
+                "choice": {
+                  "@path": "/remediation/choice"
+                },
+                "service": "payments-service",
+                "fromVersion": "v3.2.0",
+                "rollbackTarget": "v3.1.4"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

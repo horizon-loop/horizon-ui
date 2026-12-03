@@ -1,0 +1,589 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "plan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "plan",
+      "path": "/",
+      "value": {
+        "plan": {
+          "items": [
+            {
+              "detail": "41 controller endpoints, 7 cron jobs, 3 internal callers.",
+              "id": "p1",
+              "label": "Inventory the public surface",
+              "status": "done"
+            },
+            {
+              "detail": "Only UserController and BillingJob call across module lines.",
+              "id": "p2",
+              "label": "Map callers of every public method",
+              "status": "done"
+            },
+            {
+              "detail": "Seven candidates, budgeted below — agree the order before writing anything.",
+              "id": "p3",
+              "label": "Draw the seams and agree the order",
+              "status": "active"
+            },
+            {
+              "detail": "Golden responses for each endpoint and cron path, captured against today's code.",
+              "id": "p4",
+              "label": "Pin behaviour with characterization tests",
+              "status": "pending"
+            },
+            {
+              "detail": "One module per PR; the facade delegates, no caller is edited.",
+              "id": "p5",
+              "label": "Extract leaf modules behind the facade",
+              "status": "pending"
+            },
+            {
+              "detail": "Delete UserService once it contains nothing but delegation.",
+              "id": "p6",
+              "label": "Collapse the facade",
+              "status": "pending"
+            }
+          ]
+        },
+        "modules": {
+          "rows": [
+            {
+              "deps": "UserRepository",
+              "id": "m1",
+              "loc": "~320",
+              "module": "ProfileService",
+              "risk": "low",
+              "seq": 1
+            },
+            {
+              "deps": "UserRepository",
+              "id": "m2",
+              "loc": "~180",
+              "module": "PreferencesService",
+              "risk": "low",
+              "seq": 2
+            },
+            {
+              "deps": "UserRepository, EmailProvider",
+              "id": "m3",
+              "loc": "~240",
+              "module": "NotificationService",
+              "risk": "medium",
+              "seq": 3
+            },
+            {
+              "deps": "UserRepository, SearchIndex",
+              "id": "m4",
+              "loc": "~260",
+              "module": "UserSearchService",
+              "risk": "medium",
+              "seq": 4
+            },
+            {
+              "deps": "UserRepository, AuditLog",
+              "id": "m5",
+              "loc": "~190",
+              "module": "AdminUserService",
+              "risk": "medium",
+              "seq": 5
+            },
+            {
+              "deps": "AuthProvider, SessionStore",
+              "id": "m6",
+              "loc": "~430",
+              "module": "AuthService",
+              "risk": "high",
+              "seq": 6
+            },
+            {
+              "deps": "the seven above",
+              "id": "m7",
+              "loc": "~380",
+              "module": "UserService (facade)",
+              "risk": "low",
+              "seq": 7
+            }
+          ]
+        },
+        "seams": {
+          "flow": "extract-profile",
+          "step": 0,
+          "level": "",
+          "groups": [
+            {
+              "id": "api",
+              "label": "Edge"
+            },
+            {
+              "id": "domain",
+              "label": "Domain services"
+            },
+            {
+              "id": "infra",
+              "label": "Infrastructure"
+            }
+          ],
+          "nodes": [
+            {
+              "detail": "unchanged, all 41 endpoints",
+              "group": "api",
+              "id": "controller",
+              "kind": "service",
+              "label": "UserController"
+            },
+            {
+              "detail": "2,000 lines today · delegation only tomorrow",
+              "group": "api",
+              "id": "facade",
+              "kind": "service",
+              "label": "UserService"
+            },
+            {
+              "detail": "~320 lines · extract first",
+              "group": "domain",
+              "id": "profile",
+              "kind": "service",
+              "label": "ProfileService"
+            },
+            {
+              "detail": "~180 lines · pure CRUD",
+              "group": "domain",
+              "id": "prefs",
+              "kind": "service",
+              "label": "PreferencesService"
+            },
+            {
+              "detail": "~430 lines · extract last",
+              "group": "domain",
+              "id": "auth",
+              "kind": "service",
+              "label": "AuthService"
+            },
+            {
+              "detail": "~260 lines · wraps the index client",
+              "group": "domain",
+              "id": "search",
+              "kind": "service",
+              "label": "UserSearchService"
+            },
+            {
+              "detail": "~240 lines · wants events, not calls",
+              "group": "domain",
+              "id": "notify",
+              "kind": "service",
+              "label": "NotificationService"
+            },
+            {
+              "detail": "new in-process bus",
+              "group": "infra",
+              "id": "events",
+              "kind": "stream",
+              "label": "UserEvents"
+            },
+            {
+              "detail": "already exists, unchanged",
+              "group": "infra",
+              "id": "repo",
+              "kind": "store",
+              "label": "UserRepository"
+            },
+            {
+              "detail": "SMTP, out of process",
+              "group": "infra",
+              "id": "mail",
+              "kind": "external",
+              "label": "EmailProvider"
+            }
+          ],
+          "edges": [
+            {
+              "from": "controller",
+              "label": "calls",
+              "to": "facade"
+            },
+            {
+              "from": "facade",
+              "label": "delegates",
+              "to": "profile"
+            },
+            {
+              "from": "facade",
+              "label": "delegates",
+              "to": "prefs"
+            },
+            {
+              "from": "facade",
+              "label": "delegates",
+              "to": "auth"
+            },
+            {
+              "from": "facade",
+              "label": "delegates",
+              "to": "search"
+            },
+            {
+              "from": "profile",
+              "label": "read/write",
+              "to": "repo"
+            },
+            {
+              "from": "prefs",
+              "label": "read/write",
+              "to": "repo"
+            },
+            {
+              "from": "auth",
+              "label": "read/write",
+              "to": "repo"
+            },
+            {
+              "from": "search",
+              "label": "query",
+              "to": "repo"
+            },
+            {
+              "from": "profile",
+              "label": "emits",
+              "kind": "async",
+              "to": "events"
+            },
+            {
+              "from": "notify",
+              "label": "consumes",
+              "kind": "async",
+              "to": "events"
+            },
+            {
+              "from": "notify",
+              "label": "sends",
+              "to": "mail"
+            }
+          ],
+          "flows": [
+            {
+              "id": "extract-profile",
+              "label": "PR 1 — ProfileService",
+              "steps": [
+                {
+                  "from": "facade",
+                  "text": "The facade gains a one-line delegate; the moved methods leave UserService in the same commit.",
+                  "to": "profile"
+                },
+                {
+                  "from": "profile",
+                  "text": "Same SQL, new owner — UserRepository is passed in, not reached for statically.",
+                  "to": "repo"
+                },
+                {
+                  "from": "profile",
+                  "text": "ProfileUpdated is published after commit, never inside the transaction.",
+                  "to": "events"
+                },
+                {
+                  "from": "controller",
+                  "text": "No caller changes. UserController still talks to UserService.",
+                  "to": "facade"
+                }
+              ]
+            },
+            {
+              "id": "extract-auth",
+              "label": "PR 6 — AuthService",
+              "steps": [
+                {
+                  "from": "facade",
+                  "text": "Auth moves only after every password and session path has a mirrored test.",
+                  "to": "auth"
+                },
+                {
+                  "from": "auth",
+                  "text": "Credentials get their own read path; this is the only schema-adjacent change in the plan.",
+                  "to": "repo"
+                }
+              ]
+            }
+          ]
+        },
+        "decision": {
+          "value": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "plan",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "planCard",
+            "seamCard",
+            "moduleCard",
+            "decisionCard",
+            "actions"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "**Goal:** turn one 2,000-line `UserService` into seven modules with **no behaviour change** and every PR revertible.\n\nNothing moves until step 4 is green — the split is a plan first, a diff second."
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Extraction plan",
+          "description": "Six steps, in order.",
+          "padding": "md",
+          "elevation": 1,
+          "child": "planCol"
+        },
+        {
+          "id": "planCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "planList",
+            "testAlert"
+          ]
+        },
+        {
+          "id": "planList",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan/items"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "testAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "warning",
+          "title": "Step 4 gates the whole split",
+          "text": "UserService has no tests today. Pin the 41 endpoints and 7 cron jobs with golden responses before the first extraction, or you cannot prove the split changed nothing."
+        },
+        {
+          "id": "seamCard",
+          "component": "Card",
+          "title": "Proposed seams",
+          "description": "Where the 2,000 lines want to break, and the order to cut them.",
+          "padding": "md",
+          "elevation": 1,
+          "child": "seamGraph"
+        },
+        {
+          "id": "seamGraph",
+          "component": "Blueprint",
+          "title": "UserService, after",
+          "nodes": {
+            "@path": "/seams/nodes"
+          },
+          "groups": {
+            "@path": "/seams/groups"
+          },
+          "edges": {
+            "@path": "/seams/edges"
+          },
+          "flows": {
+            "@path": "/seams/flows"
+          },
+          "flow": {
+            "@path": "/seams/flow"
+          },
+          "step": {
+            "@path": "/seams/step"
+          },
+          "level": {
+            "@path": "/seams/level"
+          },
+          "height": 400
+        },
+        {
+          "id": "moduleCard",
+          "component": "Card",
+          "title": "Module budget",
+          "description": "Line count is the estimate, seq is the extraction order, risk is the blast radius.",
+          "padding": "md",
+          "elevation": 1,
+          "child": "moduleGrid"
+        },
+        {
+          "id": "moduleGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "seq",
+              "header": "#",
+              "width": 48,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "module",
+              "header": "Module",
+              "minWidth": 200,
+              "sortable": true
+            },
+            {
+              "key": "loc",
+              "header": "LOC",
+              "width": 80,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "deps",
+              "header": "Outbound deps",
+              "minWidth": 220
+            },
+            {
+              "key": "risk",
+              "header": "Risk",
+              "width": 100,
+              "align": "center"
+            }
+          ],
+          "rows": {
+            "@path": "/modules/rows"
+          },
+          "sort": {
+            "key": "seq",
+            "dir": "asc"
+          },
+          "density": "compact",
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "maxHeight": 320
+        },
+        {
+          "id": "decisionCard",
+          "component": "Card",
+          "title": "The one thing to decide today",
+          "padding": "md",
+          "elevation": 1,
+          "child": "decision"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "options": [
+            {
+              "id": "strangler",
+              "title": "Strangler facade (recommended)",
+              "description": "UserService stays as a thin facade; extract one module per PR behind it.",
+              "pros": [
+                "No caller ever changes",
+                "Each PR is small and revertible on its own"
+              ],
+              "cons": [
+                "A temporary double layer to delete",
+                "Needs the team to actually remove the facade"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            },
+            {
+              "id": "bigbang",
+              "title": "Big-bang package split",
+              "description": "Cut all seven modules on one long-lived branch, then fix compile errors.",
+              "pros": [
+                "One merge, no transitional layer"
+              ],
+              "cons": [
+                "Unreviewable diff on a 2,000-line file",
+                "Rollback means reverting the whole branch"
+              ],
+              "recommended": false,
+              "effort": "high"
+            },
+            {
+              "id": "events",
+              "title": "Side effects first",
+              "description": "Start with notifications and audit — the side effects nothing reads synchronously.",
+              "pros": [
+                "Lowest blast radius first",
+                "Proves the events bus early"
+              ],
+              "cons": [
+                "Never touches the hard auth code",
+                "Delays the riskiest extraction to the end anyway"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "chooseExtractionStrategy",
+              "context": {
+                "strategy": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "padding": "md",
+          "radius": "tray",
+          "children": [
+            "draftBtn",
+            "exportBtn"
+          ]
+        },
+        {
+          "id": "draftBtn",
+          "component": "Button",
+          "label": "Draft the module skeleton",
+          "variant": "primary",
+          "leading": "File",
+          "action": {
+            "event": {
+              "name": "draftSkeleton",
+              "context": {
+                "strategy": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export plan as RFC",
+          "variant": "default",
+          "leading": "download",
+          "action": {
+            "event": {
+              "name": "exportRfc",
+              "context": {
+                "items": {
+                  "@path": "/plan/items"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

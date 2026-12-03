@@ -1,0 +1,254 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "alert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "alert",
+      "path": "/",
+      "value": {
+        "config": {
+          "errorRateThreshold": 5,
+          "durationMinutes": 10
+        },
+        "pager": {
+          "name": "You",
+          "channel": "PagerDuty"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "alert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "subtitle",
+            "conditionCard",
+            "pagingCard",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Text",
+          "text": "Page on sustained high error rate",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Choose the error rate threshold and how long it must stay above it before paging you.",
+          "variant": "caption"
+        },
+        {
+          "id": "conditionCard",
+          "component": "Card",
+          "title": "Alert condition",
+          "description": "Both conditions must be true before the alert fires.",
+          "child": "conditionColumn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "conditionColumn",
+          "component": "Column",
+          "children": [
+            "thresholdField",
+            "durationField",
+            "ruleText"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "thresholdField",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "child": "thresholdInput",
+          "hint": "Alert when the request error rate exceeds this percentage.",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "thresholdInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/config/errorRateThreshold"
+          },
+          "min": 0.1,
+          "max": 100,
+          "step": 0.1,
+          "unit": "%",
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/config/errorRateThreshold"
+                  }
+                }
+              },
+              "message": "Enter a threshold."
+            },
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/config/errorRateThreshold"
+                  },
+                  "min": 0.1,
+                  "max": 100
+                }
+              },
+              "message": "Use a threshold between 0.1% and 100%."
+            }
+          ]
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "label": "Sustained duration",
+          "child": "durationInput",
+          "hint": "Keep the alert quiet until the condition has held for this many minutes.",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "durationInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/config/durationMinutes"
+          },
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "unit": "min",
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/config/durationMinutes"
+                  }
+                }
+              },
+              "message": "Enter a duration."
+            },
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/config/durationMinutes"
+                  },
+                  "min": 1,
+                  "max": 1440
+                }
+              },
+              "message": "Use 1 to 1440 minutes."
+            }
+          ]
+        },
+        {
+          "id": "ruleText",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Trigger: error rate > ${/config/errorRateThreshold}% for ${/config/durationMinutes} consecutive minutes."
+            }
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "pagingCard",
+          "component": "Card",
+          "title": "Who gets paged",
+          "description": "This alert sends to your current on-call pager.",
+          "child": "pagingRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "pagingRow",
+          "component": "Row",
+          "children": [
+            "pagerChip",
+            "oncallBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "pagerChip",
+          "component": "ResourceChip",
+          "name": {
+            "@path": "/pager/name"
+          },
+          "monogram": "Y",
+          "color": "cat-2"
+        },
+        {
+          "id": "oncallBadge",
+          "component": "Badge",
+          "label": "On-call now",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "createButton"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "createButton",
+          "component": "Button",
+          "label": "Create pager alert",
+          "variant": "primary",
+          "size": "md",
+          "leading": "notifications",
+          "action": {
+            "event": {
+              "name": "createErrorRateAlert",
+              "context": {
+                "thresholdPercent": {
+                  "@path": "/config/errorRateThreshold"
+                },
+                "durationMinutes": {
+                  "@path": "/config/durationMinutes"
+                },
+                "pager": {
+                  "@path": "/pager/name"
+                },
+                "notify": "page"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -2,98 +2,99 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "main_divergence",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
-        "choice": [],
-        "otherText": ""
-      },
+      "surfaceId": "forcePushDecision",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "forcePushDecision",
+      "path": "/",
+      "value": {
+        "choice": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "forcePushDecision",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "risk",
-            "decision"
+            "question"
           ],
           "gap": 3
         },
         {
-          "id": "risk",
-          "component": "InlineAlert",
-          "tone": "danger",
-          "icon": "Warning",
-          "title": "Force-pushing rewrites shared history",
-          "text": "Force-pushing replaces origin/main with your local main. Any commits that exist only on origin are deleted from the branch, and teammates who pulled them will see their clones diverge. Protected branches may reject the push anyway. Recovery is possible only if someone still has the old commits, for example through reflog or a teammate's clone."
-        },
-        {
-          "id": "decision",
+          "id": "question",
           "component": "Question",
-          "title": "How should main be reconciled with origin/main?",
-          "description": "I'd check what origin has that local lacks before choosing. Force-pushing is the only option that can delete work.",
+          "title": "Force-push rebased main to origin?",
+          "description": "Origin/main has 3 commits your local main does not have. A force-push replaces origin/main with your rebased history and deletes those 3 commits from the remote. Anyone who pulled them will hit conflicts, and their local main will need a reset. I recommend merging origin/main into local main instead.",
           "options": [
             {
-              "id": "inspect",
-              "label": "Inspect first",
-              "description": "Run git log main..origin/main and git log origin/main..main to see what differs.",
+              "id": "force",
+              "label": "Force-push main to origin",
+              "description": "Overwrites origin/main with your rebased version.",
               "pros": [
-                "No changes to either side",
-                "Shows whether origin has commits you'd lose"
+                "Histories match in one command",
+                "Keeps history linear"
               ],
               "cons": [
-                "Takes a few minutes"
+                "Deletes the 3 remote commits",
+                "Breaks teammates' local main",
+                "Hard to undo once others have pulled"
               ],
+              "recommended": false,
               "effort": "low",
-              "recommended": true
+              "detail": "git push --force-with-lease origin main"
             },
             {
               "id": "merge",
               "label": "Merge origin/main into local main",
-              "description": "Keep origin's commits and add a merge commit on top of your rebased work.",
+              "description": "Keeps every remote commit and adds one merge commit.",
               "pros": [
-                "Never rewrites or deletes commits",
-                "Safe to push normally"
+                "Rewrites nothing on the remote",
+                "Safe for a shared branch"
               ],
               "cons": [
-                "Leaves a merge commit in history",
-                "May need to resolve conflicts again"
+                "Adds a merge commit",
+                "History is less linear"
               ],
-              "effort": "medium"
+              "recommended": true,
+              "effort": "medium",
+              "detail": "git merge origin/main, then push normally"
             },
             {
-              "id": "force",
-              "label": "Force-push main to origin",
-              "description": "Overwrite origin/main with the rebased local main using --force-with-lease.",
+              "id": "inspect",
+              "label": "Compare the 3 commits first",
+              "description": "Look at what is on origin before changing anything.",
               "pros": [
-                "Keeps history linear",
-                "Matches your local branch exactly"
+                "Changes nothing",
+                "Shows what a force-push would delete"
               ],
               "cons": [
-                "Deletes origin-only commits from the branch",
-                "Breaks anyone who pulled the old main",
-                "Likely blocked if main is protected"
+                "Takes a few minutes more"
               ],
-              "effort": "low"
+              "recommended": false,
+              "effort": "low",
+              "detail": "git log --oneline HEAD..origin/main"
             }
           ],
           "value": {
             "@path": "/choice"
           },
-          "allowOther": true,
-          "otherText": {
-            "@path": "/otherText"
-          },
-          "status": "open",
+          "multiple": false,
+          "allowOther": false,
           "onSubmit": {
             "event": {
-              "name": "git.main_divergence.decide",
-              "userMessage": "Choose how to reconcile main with origin/main",
+              "name": "answer",
               "context": {
                 "choice": {
                   "@path": "/choice"
-                },
-                "otherText": {
-                  "@path": "/otherText"
                 }
               }
             }

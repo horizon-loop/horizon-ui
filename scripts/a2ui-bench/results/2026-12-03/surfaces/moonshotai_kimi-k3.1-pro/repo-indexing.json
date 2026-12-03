@@ -1,0 +1,556 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "idx",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "idx",
+      "path": "/",
+      "value": {
+        "question": "",
+        "coverageRows": [
+          {
+            "id": "web",
+            "area": "apps/web",
+            "languages": "TypeScript, TSX",
+            "files": 642,
+            "symbols": 9864,
+            "coverage": "100%"
+          },
+          {
+            "id": "api",
+            "area": "apps/api",
+            "languages": "Go, SQL",
+            "files": 486,
+            "symbols": 7420,
+            "coverage": "100%"
+          },
+          {
+            "id": "ui",
+            "area": "packages/ui",
+            "languages": "TypeScript, CSS",
+            "files": 384,
+            "symbols": 5936,
+            "coverage": "100%"
+          },
+          {
+            "id": "core",
+            "area": "packages/core",
+            "languages": "TypeScript",
+            "files": 318,
+            "symbols": 6208,
+            "coverage": "100%"
+          },
+          {
+            "id": "worker",
+            "area": "services/worker",
+            "languages": "Python, Shell",
+            "files": 246,
+            "symbols": 3912,
+            "coverage": "100%"
+          },
+          {
+            "id": "contracts",
+            "area": "packages/contracts",
+            "languages": "Protobuf, OpenAPI",
+            "files": 178,
+            "symbols": 2674,
+            "coverage": "100%"
+          },
+          {
+            "id": "infra",
+            "area": "infra",
+            "languages": "Terraform, Docker, YAML",
+            "files": 204,
+            "symbols": 1126,
+            "coverage": "100%"
+          },
+          {
+            "id": "docs",
+            "area": "docs",
+            "languages": "Markdown, MDX",
+            "files": 236,
+            "symbols": 836,
+            "coverage": "100%"
+          },
+          {
+            "id": "tooling",
+            "area": "tooling",
+            "languages": "JavaScript, JSON, YAML",
+            "files": 152,
+            "symbols": 3233,
+            "coverage": "100%"
+          }
+        ],
+        "treeNodes": [
+          {
+            "id": "root",
+            "label": "platform",
+            "kind": "folder-open",
+            "meta": "2,846 eligible files",
+            "badge": "Indexed",
+            "children": [
+              {
+                "id": "apps",
+                "label": "apps",
+                "kind": "folder-open",
+                "meta": "1,128 files",
+                "children": [
+                  {
+                    "id": "app_web",
+                    "label": "web",
+                    "kind": "module",
+                    "meta": "642 files · TypeScript/TSX",
+                    "badge": "100%"
+                  },
+                  {
+                    "id": "app_api",
+                    "label": "api",
+                    "kind": "module",
+                    "meta": "486 files · Go/SQL",
+                    "badge": "100%"
+                  }
+                ]
+              },
+              {
+                "id": "packages",
+                "label": "packages",
+                "kind": "folder-open",
+                "meta": "880 files",
+                "children": [
+                  {
+                    "id": "package_ui",
+                    "label": "ui",
+                    "kind": "module",
+                    "meta": "384 files",
+                    "badge": "100%"
+                  },
+                  {
+                    "id": "package_core",
+                    "label": "core",
+                    "kind": "module",
+                    "meta": "318 files",
+                    "badge": "100%"
+                  },
+                  {
+                    "id": "package_contracts",
+                    "label": "contracts",
+                    "kind": "module",
+                    "meta": "178 files",
+                    "badge": "100%"
+                  }
+                ]
+              },
+              {
+                "id": "services",
+                "label": "services",
+                "kind": "folder-open",
+                "children": [
+                  {
+                    "id": "service_worker",
+                    "label": "worker",
+                    "kind": "module",
+                    "meta": "246 files · Python",
+                    "badge": "100%"
+                  }
+                ]
+              },
+              {
+                "id": "infra",
+                "label": "infra",
+                "kind": "source-folder",
+                "meta": "204 files · Terraform, Docker, CI",
+                "badge": "100%"
+              },
+              {
+                "id": "docs",
+                "label": "docs",
+                "kind": "resources",
+                "meta": "236 files · Markdown/MDX",
+                "badge": "100%"
+              },
+              {
+                "id": "tooling",
+                "label": "tooling",
+                "kind": "config",
+                "meta": "152 files · build and repository tools",
+                "badge": "100%"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "idx",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerCard",
+            "pipelineCard",
+            "coverageCard",
+            "askCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerCard",
+          "component": "Card",
+          "title": "Platform monorepo index",
+          "description": "main @ 8f3ac2e · full-text, symbol and semantic search",
+          "child": "headerBody",
+          "actions": "headerStatus",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "headerStatus",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Ready",
+          "detail": "Current"
+        },
+        {
+          "id": "headerBody",
+          "component": "Column",
+          "children": [
+            "agentStatus",
+            "overallProgress",
+            "statsRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "done",
+          "name": "Repository indexer",
+          "detail": "Finished just now. Watching main for incremental updates.",
+          "elapsedMs": 102000
+        },
+        {
+          "id": "overallProgress",
+          "component": "ProgressBar",
+          "label": "Overall progress",
+          "value": 100,
+          "max": 100,
+          "showValue": true,
+          "tone": "success",
+          "size": "md"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "filesStat",
+            "symbolsStat",
+            "areasStat",
+            "chunksStat"
+          ],
+          "gap": 4,
+          "wrap": true,
+          "align": "stretch"
+        },
+        {
+          "id": "filesStat",
+          "component": "Stat",
+          "label": "Files indexed",
+          "value": "2,846",
+          "icon": "File",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "symbolsStat",
+          "component": "Stat",
+          "label": "Symbols & sections",
+          "value": "41,209",
+          "icon": "GitBranch",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "areasStat",
+          "component": "Stat",
+          "label": "Coverage areas",
+          "value": "9",
+          "icon": "Folder",
+          "tone": "accent",
+          "weight": 1
+        },
+        {
+          "id": "chunksStat",
+          "component": "Stat",
+          "label": "Embedded chunks",
+          "value": "126,480",
+          "icon": "Sparkles",
+          "tone": "ai",
+          "weight": 1
+        },
+        {
+          "id": "pipelineCard",
+          "component": "Card",
+          "title": "Indexing pipeline",
+          "description": "Completed in 1m 42s. Content hashes make future runs incremental.",
+          "child": "pipelineSteps",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "pipelineSteps",
+          "component": "ProgressSteps",
+          "orientation": "horizontal",
+          "steps": [
+            {
+              "id": "discover",
+              "label": "Discover",
+              "description": "2,914 candidates scanned",
+              "status": "done"
+            },
+            {
+              "id": "parse",
+              "label": "Parse",
+              "description": "2,846 files · 11 languages",
+              "status": "done"
+            },
+            {
+              "id": "graph",
+              "label": "Resolve graph",
+              "description": "41,209 symbols · 68,734 references",
+              "status": "done"
+            },
+            {
+              "id": "embed",
+              "label": "Embed",
+              "description": "126,480 searchable chunks",
+              "status": "done"
+            }
+          ]
+        },
+        {
+          "id": "coverageCard",
+          "component": "Card",
+          "title": "What’s covered",
+          "description": "Applications, libraries, tests, contracts, documentation and deployment configuration.",
+          "child": "coverageTabs",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "coverageTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "size": "md",
+          "tabs": [
+            {
+              "title": "By area",
+              "child": "coverageGrid"
+            },
+            {
+              "title": "Repository map",
+              "child": "repoTree"
+            },
+            {
+              "title": "Index scope",
+              "child": "scopeContent"
+            }
+          ]
+        },
+        {
+          "id": "coverageGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "area",
+              "header": "Area",
+              "sortable": true,
+              "minWidth": 170
+            },
+            {
+              "key": "languages",
+              "header": "Languages",
+              "sortable": true,
+              "minWidth": 180
+            },
+            {
+              "key": "files",
+              "header": "Files",
+              "align": "right",
+              "sortable": true,
+              "width": 90,
+              "mono": true
+            },
+            {
+              "key": "symbols",
+              "header": "Symbols / sections",
+              "align": "right",
+              "sortable": true,
+              "width": 150,
+              "mono": true
+            },
+            {
+              "key": "coverage",
+              "header": "Coverage",
+              "align": "right",
+              "width": 100
+            }
+          ],
+          "rows": {
+            "@path": "/coverageRows"
+          },
+          "sort": {
+            "key": "files",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 380
+        },
+        {
+          "id": "repoTree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/treeNodes"
+          },
+          "selected": "root",
+          "expanded": [
+            "root",
+            "apps",
+            "packages",
+            "services"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "scopeContent",
+          "component": "Column",
+          "children": [
+            "scopeMarkdown",
+            "excludedAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "scopeMarkdown",
+          "component": "Markdown",
+          "source": "**Searchable knowledge**\n- Definitions, references, imports and call relationships\n- Source files, tests, fixtures and package manifests\n- README files, architecture docs and runbooks\n- OpenAPI and Protobuf contracts\n- Terraform, Docker, CI and deployment configuration\n\nAnswers can cite repository paths and symbols from snapshot `8f3ac2e`."
+        },
+        {
+          "id": "excludedAlert",
+          "component": "InlineAlert",
+          "tone": "neutral",
+          "title": "Excluded by policy",
+          "text": "node_modules, .git, caches, dist/build output, vendored third-party code, lockfiles and binary assets are not indexed. Generated API clients are searchable as text but excluded from the symbol graph.",
+          "icon": "Info"
+        },
+        {
+          "id": "askCard",
+          "component": "Card",
+          "title": "Ask the repository",
+          "description": "Trace behavior, dependencies, tests and ownership across the indexed code.",
+          "child": "askBody",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "askBody",
+          "component": "Column",
+          "children": [
+            "questionField",
+            "askActions"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "questionField",
+          "component": "FormField",
+          "label": "Your question",
+          "hint": "For example: Where is authentication middleware registered, and which tests cover it?",
+          "required": true,
+          "child": "questionInput"
+        },
+        {
+          "id": "questionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/question"
+          },
+          "placeholder": "Ask about architecture, code paths, dependencies or tests…",
+          "variant": "longText",
+          "clearable": true,
+          "leading": "search",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/question"
+                  }
+                }
+              },
+              "message": "Enter a question about the repository."
+            }
+          ]
+        },
+        {
+          "id": "askActions",
+          "component": "Row",
+          "children": [
+            "reindexButton",
+            "askButton"
+          ],
+          "justify": "end",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "reindexButton",
+          "component": "Button",
+          "label": "Reindex",
+          "variant": "secondary",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "reindex_repo",
+              "context": {
+                "commit": "8f3ac2e"
+              }
+            }
+          }
+        },
+        {
+          "id": "askButton",
+          "component": "Button",
+          "label": "Ask question",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "ask_repo_question",
+              "context": {
+                "question": {
+                  "@path": "/question"
+                },
+                "commit": "8f3ac2e"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,137 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "code",
+            "settingsCard",
+            "tip"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "tsconfig.json — what each setting does",
+          "variant": "body"
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "code": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"lib\": [\"ES2022\", \"DOM\"],\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"jsx\": \"react-jsx\",\n    \"strict\": true,\n    \"noUnusedLocals\": true,\n    \"noUnusedParameters\": true,\n    \"noFallthroughCasesInSwitch\": true,\n    \"skipLibCheck\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"baseUrl\": \".\",\n    \"paths\": { \"@/*\": [\"./src/*\"] }\n  },\n  \"include\": [\"src\"]\n}",
+          "language": "json",
+          "filename": "tsconfig.json",
+          "maxHeight": 300,
+          "wrap": true
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Setting by setting",
+          "child": "settings",
+          "padding": "sm",
+          "elevation": 1
+        },
+        {
+          "id": "settings",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "target",
+              "value": "ES2022 — the JS dialect the build outputs.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "lib",
+              "value": "ES2022 + DOM — which globals and APIs are typed (fetch, window…).",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "module · moduleResolution",
+              "value": "ESNext + bundler — resolve imports the way Vite does.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "jsx",
+              "value": "react-jsx — modern JSX transform, no `import React` needed.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "strict",
+              "value": "The big one — every strict type check: no implicit any, null checks, etc.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "noUnusedLocals · noUnusedParameters",
+              "value": "Error on declared-but-unused variables and parameters.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "noFallthroughCasesInSwitch",
+              "value": "Error when a switch case falls through to the next one.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "skipLibCheck",
+              "value": "Skip type-checking dependency .d.ts files — much faster, rarely hides real bugs.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "isolatedModules",
+              "value": "Treat every file as its own module; required by bundler tooling.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "noEmit",
+              "value": "tsc only type-checks; Vite does the emitting.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "baseUrl · paths",
+              "value": "Maps `@/…` imports to `./src/…`.",
+              "mono": false,
+              "group": "compilerOptions"
+            },
+            {
+              "key": "include",
+              "value": "Only files under src are part of the type-checked program.",
+              "mono": false,
+              "group": "root"
+            }
+          ],
+          "collapsibleGroups": true
+        },
+        {
+          "id": "tip",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Mostly leave it alone",
+          "text": "Only paths and include usually need edits — keep strict on."
+        }
+      ]
+    }
+  }
+]

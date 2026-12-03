@@ -1,0 +1,143 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "delete_orders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "heading",
+            "summary",
+            "callers",
+            "prompt"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Delete the /v1/orders endpoint",
+          "variant": "body"
+        },
+        {
+          "id": "summary",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Four services still call /v1/orders. Deleting it now would break all four. Last 7 days, sample data."
+        },
+        {
+          "id": "callers",
+          "component": "DataGrid",
+          "selectable": false,
+          "density": "comfortable",
+          "stickyHeader": true,
+          "sort": {
+            "key": "calls",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "service",
+              "header": "Caller",
+              "sortable": true
+            },
+            {
+              "key": "file",
+              "header": "Where",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "calls",
+              "header": "Calls, 7d",
+              "align": "right",
+              "mono": true,
+              "sortable": true,
+              "width": 120
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last seen",
+              "sortable": true,
+              "width": 120
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "service": "web-checkout",
+              "file": "apps/web/src/api/orders.ts",
+              "calls": 18420,
+              "lastSeen": "2 min ago"
+            },
+            {
+              "id": "r2",
+              "service": "ios-app",
+              "file": "ios/Networking/OrdersClient.swift",
+              "calls": 6911,
+              "lastSeen": "14 min ago"
+            },
+            {
+              "id": "r3",
+              "service": "partner-sync",
+              "file": "services/partner-sync/src/poll.go",
+              "calls": 1204,
+              "lastSeen": "1 h ago"
+            },
+            {
+              "id": "r4",
+              "service": "admin-dashboard",
+              "file": "apps/admin/src/hooks/useOrders.ts",
+              "calls": 388,
+              "lastSeen": "3 h ago"
+            }
+          ]
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "title": "Delete /v1/orders?",
+          "description": "This removes the route and its handler. The four callers above will get 404s until they are updated.",
+          "assistantName": "Console agent",
+          "action": {
+            "tool": "delete_endpoint",
+            "summary": "Remove route /v1/orders and its handler",
+            "command": "git rm -r services/orders/routes/v1_orders.go && make routes-check",
+            "files": [
+              "services/orders/routes/v1_orders.go",
+              "services/orders/routes/routes.go"
+            ],
+            "risk": "high"
+          },
+          "onDecision": {
+            "event": {
+              "name": "delete_orders_decision",
+              "context": {
+                "decision": {
+                  "@path": "/decided"
+                },
+                "note": {
+                  "@path": "/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "delete_orders",
+      "path": "/",
+      "value": {
+        "decided": "",
+        "decidedNote": ""
+      }
+    }
+  }
+]

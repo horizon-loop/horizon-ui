@@ -1,0 +1,144 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "relForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "version": "",
+        "date": "",
+        "highlights": "",
+        "breaking": false
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "formColumn",
+            "submitButton"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Release Notes Draft",
+          "variant": "body"
+        },
+        {
+          "id": "formColumn",
+          "component": "Column",
+          "children": [
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingField"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "child": "versionInput"
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/version"
+          },
+          "placeholder": "e.g., 4.2.0",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/version"
+                  }
+                }
+              },
+              "message": "Version is required"
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Date",
+          "child": "dateInput"
+        },
+        {
+          "id": "dateInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/date"
+          },
+          "placeholder": "YYYY-MM-DD",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/date"
+                  },
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "message": "Enter date as YYYY-MM-DD"
+            }
+          ]
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "child": "highlightsInput"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/highlights"
+          },
+          "placeholder": "Enter release highlights",
+          "autoGrow": true,
+          "minRows": 3,
+          "maxRows": 10
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking Changes",
+          "child": "breakingSwitch"
+        },
+        {
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/breaking"
+          },
+          "label": "Include breaking changes"
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "Save Draft",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "saveDraft",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

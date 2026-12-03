@@ -2,126 +2,103 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "delOrders",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
+      "surfaceId": "deleteOrders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "deleteOrders",
+      "path": "/",
+      "value": {
+        "action": {
+          "tool": "api.delete_endpoint",
+          "summary": "Delete the /v1/orders endpoint from the public API gateway",
+          "command": "gatewayctl routes delete --path /v1/orders --env production",
+          "files": [
+            "gateway/routes/v1/orders.yaml",
+            "gateway/openapi.yaml"
+          ],
+          "risk": "high"
+        },
         "callers": [
           {
             "id": "c1",
-            "service": "checkout-web",
-            "path": "src/api/orders.ts",
-            "calls": "18,402",
-            "last": "2 min ago",
-            "owner": "Storefront"
+            "name": "checkout-web",
+            "type": "Frontend",
+            "status": "ok",
+            "updated": "2 min ago",
+            "size": "18,420 req/day"
           },
           {
             "id": "c2",
-            "service": "mobile-ios",
-            "path": "OrdersClient.swift",
-            "calls": "6,120",
-            "last": "11 min ago",
-            "owner": "Mobile"
+            "name": "mobile-app-ios",
+            "type": "Mobile client",
+            "status": "ok",
+            "updated": "6 min ago",
+            "size": "9,730 req/day"
           },
           {
             "id": "c3",
-            "service": "billing-worker",
-            "path": "jobs/reconcile.go",
-            "calls": "1,244",
-            "last": "1 hr ago",
-            "owner": "Payments"
+            "name": "billing-service",
+            "type": "Service",
+            "status": "warning",
+            "updated": "1 hr ago",
+            "size": "2,115 req/day"
           },
           {
             "id": "c4",
-            "service": "partner-gateway",
-            "path": "routes/legacy.py",
-            "calls": "87",
-            "last": "3 hr ago",
-            "owner": "Partners"
+            "name": "partner-sync-job",
+            "type": "Cron job",
+            "status": "warning",
+            "updated": "3 hr ago",
+            "size": "288 req/day"
+          },
+          {
+            "id": "c5",
+            "name": "legacy-reports",
+            "type": "Batch job",
+            "status": "error",
+            "updated": "1 day ago",
+            "size": "24 req/day"
           }
-        ],
-        "decided": "",
-        "note": ""
+        ]
       }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "delOrders",
+      "surfaceId": "deleteOrders",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "warn",
-            "stats",
-            "grid",
+            "banner",
+            "callersCard",
             "prompt"
-          ]
-        },
-        {
-          "id": "warn",
-          "component": "InlineAlert",
-          "tone": "danger",
-          "title": "DELETE /v1/orders is still in use",
-          "text": "4 services called this endpoint in the last 24 hours. Deleting it will break them. Nothing has been deleted yet."
-        },
-        {
-          "id": "stats",
-          "component": "Row",
-          "gap": 4,
-          "children": [
-            "s1",
-            "s2"
-          ]
-        },
-        {
-          "id": "s1",
-          "component": "Stat",
-          "label": "Callers",
-          "value": "4",
-          "tone": "danger",
-          "weight": 1
-        },
-        {
-          "id": "s2",
-          "component": "Stat",
-          "label": "Calls in 24h",
-          "value": "25,853",
-          "tone": "warning",
-          "weight": 1
-        },
-        {
-          "id": "grid",
-          "component": "DataGrid",
-          "density": "compact",
-          "columns": [
-            {
-              "key": "service",
-              "header": "Service",
-              "sortable": true
-            },
-            {
-              "key": "path",
-              "header": "Call site",
-              "mono": true
-            },
-            {
-              "key": "calls",
-              "header": "Calls / 24h",
-              "align": "right",
-              "sortable": true
-            },
-            {
-              "key": "last",
-              "header": "Last call"
-            },
-            {
-              "key": "owner",
-              "header": "Owner"
-            }
           ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "5 clients still call /v1/orders",
+          "text": "About 30,600 requests per day will start failing with 404 once the endpoint is deleted."
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "Active callers (last 24h)",
+          "description": "Found in gateway access logs and the repo search",
+          "child": "callersTable"
+        },
+        {
+          "id": "callersTable",
+          "component": "ResourceTable",
           "rows": {
             "@path": "/callers"
           }
@@ -129,30 +106,16 @@
         {
           "id": "prompt",
           "component": "PermissionPrompt",
-          "title": "Delete /v1/orders?",
-          "description": "This removes the route and its handlers. Callers listed above will start receiving 404s.",
           "action": {
-            "tool": "api.deleteEndpoint",
-            "summary": "Permanently delete the /v1/orders endpoint",
-            "command": "horizon api delete /v1/orders --env production",
-            "risk": "high"
+            "@path": "/action"
           },
-          "decided": {
-            "@path": "/decided"
-          },
-          "decidedNote": {
-            "@path": "/note"
-          },
+          "title": "Delete /v1/orders?",
+          "description": "This removes the route in production and cannot be undone without a redeploy.",
           "onDecision": {
             "event": {
-              "name": "deleteOrdersDecision",
+              "name": "deleteEndpointDecision",
               "context": {
-                "decision": {
-                  "@path": "/decided"
-                },
-                "note": {
-                  "@path": "/note"
-                }
+                "endpoint": "/v1/orders"
               }
             }
           }

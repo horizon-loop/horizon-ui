@@ -1,0 +1,122 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "keyrotate",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "keyrotate",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "intro",
+            "stagingCard",
+            "productionCard",
+            "notice"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Rotate Stripe API keys",
+          "variant": "body"
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Separate approvals are required before rotating keys in either environment. No keys will be changed until you approve that environment.",
+          "variant": "body"
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "title": "Staging",
+          "description": "Stripe account: acme-staging · Key rotation",
+          "child": "stagingPrompt",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "title": "Approve staging key rotation?",
+          "description": "Create a replacement Stripe API key, update the staging secret, verify connectivity, then revoke the old key.",
+          "assistantName": "Dev Console",
+          "action": {
+            "tool": "Stripe key rotation",
+            "summary": "Rotate Stripe API credentials in staging",
+            "command": "Create replacement key → update staging secret → verify → revoke old key",
+            "files": [
+              "staging secret store"
+            ],
+            "risk": "high"
+          },
+          "decided": "",
+          "decidedNote": "",
+          "onDecision": {
+            "event": {
+              "name": "approve_staging_rotation",
+              "context": {
+                "decision": "allow-once",
+                "environment": "staging"
+              }
+            }
+          }
+        },
+        {
+          "id": "productionCard",
+          "component": "Card",
+          "title": "Production",
+          "description": "Stripe account: acme-production · Key rotation",
+          "child": "productionPrompt",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "productionPrompt",
+          "component": "PermissionPrompt",
+          "title": "Approve production key rotation?",
+          "description": "Create a replacement Stripe API key, update the production secret, verify live connectivity, then revoke the old key. This may affect live payments if verification fails.",
+          "assistantName": "Dev Console",
+          "action": {
+            "tool": "Stripe key rotation",
+            "summary": "Rotate Stripe API credentials in production",
+            "command": "Create replacement key → update production secret → verify live connectivity → revoke old key",
+            "files": [
+              "production secret store"
+            ],
+            "risk": "high"
+          },
+          "decided": "",
+          "decidedNote": "",
+          "onDecision": {
+            "event": {
+              "name": "approve_production_rotation",
+              "context": {
+                "decision": "allow-once",
+                "environment": "production"
+              }
+            }
+          }
+        },
+        {
+          "id": "notice",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Independent approvals",
+          "text": "Approving one environment does not authorize changes in the other. Production rotation will be handled only after its own explicit approval.",
+          "icon": "Warning"
+        }
+      ]
+    }
+  }
+]

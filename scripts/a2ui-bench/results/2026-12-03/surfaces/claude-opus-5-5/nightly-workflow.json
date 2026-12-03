@@ -2,66 +2,55 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "nightly_sync",
+      "surfaceId": "sync",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "nightly_sync",
+      "surfaceId": "sync",
       "path": "/",
       "value": {
-        "run": {
-          "id": "run_20240611_0200",
-          "stuckNode": "load"
-        },
         "nodes": [
           {
             "id": "cron",
-            "label": "Nightly cron",
+            "label": "Nightly cron 02:00 UTC",
             "kind": "trigger",
             "status": "done",
-            "detail": "02:00 UTC · started 02:00:03"
+            "detail": "Fired 02:00:00"
           },
           {
-            "id": "extract_pg",
+            "id": "ext_pg",
             "label": "Extract Postgres",
             "kind": "tool",
             "status": "done",
-            "detail": "4.2M rows · 3m 41s"
+            "detail": "4.2M rows · 6m 12s"
           },
           {
-            "id": "extract_sf",
-            "label": "Extract Salesforce",
+            "id": "ext_s3",
+            "label": "Extract S3 events",
             "kind": "tool",
             "status": "done",
-            "detail": "182k records · 5m 12s"
+            "detail": "18.6 GB · 9m 40s"
           },
           {
             "id": "transform",
-            "label": "Transform (dbt)",
+            "label": "dbt transform",
             "kind": "agent",
-            "status": "done",
-            "detail": "64 models · 8m 05s"
+            "status": "running",
+            "detail": "Stuck 47m on orders_daily"
           },
           {
             "id": "validate",
-            "label": "Row-count check",
+            "label": "Row-count checks",
             "kind": "condition",
-            "status": "done",
-            "detail": "Passed · drift 0.3%"
+            "status": "idle",
+            "detail": "Waiting"
           },
           {
             "id": "load",
             "label": "Load to Snowflake",
-            "kind": "tool",
-            "status": "running",
-            "detail": "Stuck · 1h 14m (p50 6m)"
-          },
-          {
-            "id": "refresh",
-            "label": "Refresh dashboards",
             "kind": "tool",
             "status": "idle",
             "detail": "Waiting"
@@ -77,18 +66,18 @@
         "edges": [
           {
             "from": "cron",
-            "to": "extract_pg"
+            "to": "ext_pg"
           },
           {
             "from": "cron",
-            "to": "extract_sf"
+            "to": "ext_s3"
           },
           {
-            "from": "extract_pg",
+            "from": "ext_pg",
             "to": "transform"
           },
           {
-            "from": "extract_sf",
+            "from": "ext_s3",
             "to": "transform"
           },
           {
@@ -102,53 +91,82 @@
           },
           {
             "from": "load",
-            "to": "refresh"
-          },
-          {
-            "from": "refresh",
             "to": "notify"
           }
         ],
-        "stuckCall": {
-          "id": "call_load_01",
-          "tool": "snowflake.copy_into",
-          "title": "COPY INTO analytics.fact_orders",
-          "status": "running",
-          "args": {
-            "warehouse": "LOAD_WH",
-            "table": "analytics.fact_orders",
-            "stage": "@sync_stage/2024-06-11/",
-            "file_format": "parquet"
-          },
-          "durationMs": 4440000,
-          "result": "Files staged: 128 · Loaded: 97 / 128 · No progress since 02:31:52 UTC\nWaiting on lock: TABLE analytics.fact_orders held by txn 01b4-7f2a (ad-hoc backfill, user m.okafor)"
-        },
-        "details": [
+        "stuck": [
           {
             "key": "Run",
-            "value": "run_20240611_0200",
+            "value": "nightly-sync #1482",
+            "mono": true
+          },
+          {
+            "key": "Step",
+            "value": "dbt transform"
+          },
+          {
+            "key": "Model",
+            "value": "marts.orders_daily",
             "mono": true
           },
           {
             "key": "Started",
-            "value": "02:00:03 UTC"
+            "value": "02:16:04 UTC"
           },
           {
-            "key": "Stuck since",
-            "value": "02:31:52 UTC (last progress)"
+            "key": "Last progress",
+            "value": "02:21:37 UTC (47m ago)"
           },
           {
-            "key": "Blocking txn",
-            "value": "01b4-7f2a · m.okafor · BACKFILL_WH",
+            "key": "Typical duration",
+            "value": "8–11 min"
+          },
+          {
+            "key": "Blocked by",
+            "value": "Lock on analytics.orders held by pid 88213 (vacuum full)",
             "mono": true
+          }
+        ],
+        "events": [
+          {
+            "id": "e1",
+            "title": "Run triggered by cron",
+            "time": "02:00:00",
+            "status": "done"
           },
           {
-            "key": "Lock held",
-            "value": "1h 22m on analytics.fact_orders"
+            "id": "e2",
+            "title": "Extract Postgres finished",
+            "time": "02:06:12",
+            "description": "4.2M rows",
+            "status": "done"
           },
           {
-            "key": "SLA",
-            "value": "Dashboards due 06:00 UTC"
+            "id": "e3",
+            "title": "Extract S3 events finished",
+            "time": "02:09:40",
+            "description": "18.6 GB",
+            "status": "done"
+          },
+          {
+            "id": "e4",
+            "title": "dbt transform started",
+            "time": "02:16:04",
+            "description": "112 models queued",
+            "status": "done"
+          },
+          {
+            "id": "e5",
+            "title": "Waiting on table lock",
+            "time": "02:21:37",
+            "description": "marts.orders_daily waits for analytics.orders (vacuum full, pid 88213)",
+            "status": "active"
+          },
+          {
+            "id": "e6",
+            "title": "Row-count checks",
+            "description": "Not started",
+            "status": "pending"
           }
         ]
       }
@@ -157,166 +175,141 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "nightly_sync",
+      "surfaceId": "sync",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "header",
-            "alert",
+            "banner",
+            "statusRow",
             "graphCard",
-            "detailRow",
-            "actions"
-          ]
+            "detailRow"
+          ],
+          "gap": 4
         },
         {
-          "id": "header",
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Tonight's run is stuck at dbt transform",
+          "text": "Run #1482 has made no progress for 47 minutes: marts.orders_daily is waiting on a lock held by a VACUUM FULL on analytics.orders."
+        },
+        {
+          "id": "statusRow",
           "component": "Row",
-          "justify": "spaceBetween",
-          "align": "center",
           "children": [
-            "titleText",
-            "runPill"
-          ]
+            "pill",
+            "progress"
+          ],
+          "gap": 4,
+          "align": "center"
         },
         {
-          "id": "titleText",
-          "component": "Text",
-          "text": "**Nightly data sync** · tonight's run"
-        },
-        {
-          "id": "runPill",
+          "id": "pill",
           "component": "StatusPill",
           "status": "warning",
           "label": "Stalled",
-          "detail": "5 of 8 steps done"
+          "detail": "68m elapsed"
         },
         {
-          "id": "alert",
-          "component": "InlineAlert",
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": 3,
+          "max": 7,
           "tone": "warning",
-          "icon": "Warning",
-          "title": "Stuck at Load to Snowflake",
-          "text": "COPY INTO analytics.fact_orders has made no progress for 1h 14m (97 of 128 files). It is waiting on a table lock held by an ad-hoc backfill transaction 01b4-7f2a."
+          "label": "3 of 7 steps complete",
+          "showValue": true,
+          "weight": 1
         },
         {
           "id": "graphCard",
           "component": "Card",
-          "title": "Workflow",
-          "description": "Cron → extract → transform → validate → load → refresh → notify",
+          "title": "Nightly data sync",
+          "description": "Workflow nightly-sync · run #1482",
           "child": "graph"
         },
         {
           "id": "graph",
           "component": "WorkflowGraph",
-          "direction": "horizontal",
           "nodes": {
             "@path": "/nodes"
           },
           "edges": {
             "@path": "/edges"
           },
+          "direction": "horizontal",
           "onNodeClick": {
             "event": {
-              "name": "open_step",
-              "context": {
-                "runId": {
-                  "@path": "/run/id"
-                }
-              }
+              "name": "openNode"
             }
           }
         },
         {
           "id": "detailRow",
           "component": "Row",
-          "gap": 4,
-          "align": "start",
           "children": [
-            "callCard",
-            "infoCard"
-          ]
+            "stuckCard",
+            "eventsCard"
+          ],
+          "gap": 4,
+          "align": "start"
         },
         {
-          "id": "callCard",
+          "id": "stuckCard",
           "component": "Card",
-          "title": "Stuck step",
-          "weight": 3,
-          "child": "stuckRun"
+          "title": "Where it's stuck",
+          "child": "stuckCol",
+          "footer": "actions",
+          "weight": 1
         },
         {
-          "id": "stuckRun",
-          "component": "ToolRun",
-          "call": {
-            "@path": "/stuckCall"
-          }
+          "id": "stuckCol",
+          "component": "Column",
+          "children": [
+            "stuckGrid",
+            "hint"
+          ],
+          "gap": 3
         },
         {
-          "id": "infoCard",
-          "component": "Card",
-          "title": "Run details",
-          "weight": 2,
-          "child": "infoGrid"
-        },
-        {
-          "id": "infoGrid",
+          "id": "stuckGrid",
           "component": "PropertyGrid",
           "rows": {
-            "@path": "/details"
+            "@path": "/stuck"
           }
+        },
+        {
+          "id": "hint",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Suggested fix",
+          "text": "The VACUUM FULL was started manually at 02:19. Cancel pid 88213 and the transform should resume; or retry the step after it finishes (~25 min est.)."
         },
         {
           "id": "actions",
-          "component": "Tray",
-          "children": [
-            "actionRow"
-          ]
-        },
-        {
-          "id": "actionRow",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
-            "logsBtn",
             "cancelBtn",
-            "retryBtn"
-          ]
-        },
-        {
-          "id": "logsBtn",
-          "component": "Button",
-          "variant": "ghost",
-          "leading": "Terminal",
-          "label": "View logs",
-          "action": {
-            "event": {
-              "name": "view_logs",
-              "context": {
-                "runId": {
-                  "@path": "/run/id"
-                },
-                "step": {
-                  "@path": "/run/stuckNode"
-                }
-              }
-            }
-          }
+            "retryBtn",
+            "logsBtn"
+          ],
+          "gap": 2,
+          "justify": "end"
         },
         {
           "id": "cancelBtn",
           "component": "Button",
+          "label": "Cancel blocking query",
           "variant": "danger",
-          "label": "Cancel run",
+          "leading": "Terminal",
           "action": {
             "event": {
-              "name": "cancel_run",
+              "name": "cancelBlocker",
               "context": {
-                "runId": {
-                  "@path": "/run/id"
-                }
+                "pid": 88213,
+                "run": "1482"
               }
             }
           }
@@ -324,21 +317,45 @@
         {
           "id": "retryBtn",
           "component": "Button",
+          "label": "Retry step",
           "variant": "primary",
-          "leading": "Refresh",
-          "label": "Retry load step",
           "action": {
             "event": {
-              "name": "retry_step",
+              "name": "retryStep",
               "context": {
-                "runId": {
-                  "@path": "/run/id"
-                },
-                "step": {
-                  "@path": "/run/stuckNode"
-                }
+                "run": "1482",
+                "step": "transform"
               }
             }
+          }
+        },
+        {
+          "id": "logsBtn",
+          "component": "Button",
+          "label": "View logs",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "viewLogs",
+              "context": {
+                "run": "1482",
+                "step": "transform"
+              }
+            }
+          }
+        },
+        {
+          "id": "eventsCard",
+          "component": "Card",
+          "title": "Run timeline",
+          "child": "timeline",
+          "weight": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
           }
         }
       ]

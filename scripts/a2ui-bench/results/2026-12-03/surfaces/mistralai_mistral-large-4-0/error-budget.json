@@ -1,0 +1,196 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "slo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "remainingPct": 62.5,
+        "consumedPct": 37.5,
+        "budgetMinutes": 43.2,
+        "consumedMinutes": 16.2,
+        "remainingMinutes": 27,
+        "deltaPct": -8.2,
+        "incidentCount": 3,
+        "burnSeries": [
+          0.4,
+          0.6,
+          0.5,
+          0.9,
+          1.2,
+          1.1,
+          0.8,
+          1.4,
+          1,
+          0.7,
+          0.6,
+          0.5,
+          0.9,
+          1.1,
+          0.8
+        ],
+        "incidents": [
+          {
+            "id": "inc1",
+            "title": "Latency spike in shard 7",
+            "time": "Mar 04, 14:20",
+            "description": "p99 latency hit 1.8s for 12 min; 6.1 min of budget burned",
+            "status": "done",
+            "icon": "warning"
+          },
+          {
+            "id": "inc2",
+            "title": "Query timeout cascade",
+            "time": "Mar 12, 09:05",
+            "description": "Deploy rollout caused timeouts across 3 regions; 7.4 min burned",
+            "status": "done",
+            "icon": "error"
+          },
+          {
+            "id": "inc3",
+            "title": "Index refresh backlog",
+            "time": "Mar 21, 18:40",
+            "description": "Stale results in 2 regions while the index caught up; 2.7 min burned",
+            "status": "done",
+            "icon": "warning"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "slo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "stat",
+            "progress",
+            "metricsRow",
+            "divider",
+            "timeline"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "sloBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Search service · error budget this month",
+          "variant": "body"
+        },
+        {
+          "id": "sloBadge",
+          "component": "Badge",
+          "label": "SLO 99.9% availability",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "stat",
+          "component": "Stat",
+          "label": "Error budget remaining",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/remainingPct}% remaining"
+            }
+          },
+          "delta": {
+            "@path": "/deltaPct"
+          },
+          "spark": {
+            "@path": "/burnSeries"
+          },
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/consumedPct"
+          },
+          "max": 100,
+          "tone": "warning",
+          "label": "Budget consumed",
+          "showValue": true
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "children": [
+            "consumedStat",
+            "remainingStat",
+            "incidentStat"
+          ],
+          "gap": 3,
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "consumedStat",
+          "component": "Stat",
+          "label": "Consumed",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/consumedMinutes} of ${/budgetMinutes} min"
+            }
+          },
+          "tone": "neutral"
+        },
+        {
+          "id": "remainingStat",
+          "component": "Stat",
+          "label": "Remaining",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/remainingMinutes} min"
+            }
+          },
+          "tone": "success"
+        },
+        {
+          "id": "incidentStat",
+          "component": "Stat",
+          "label": "Incidents this month",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/incidentCount}"
+            }
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Recent incidents"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/incidents"
+          }
+        }
+      ]
+    }
+  }
+]

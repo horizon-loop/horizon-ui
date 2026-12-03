@@ -1,0 +1,343 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "deps",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "deps": [
+          {
+            "id": "d1",
+            "name": "react",
+            "from": "18.2.0",
+            "to": "18.3.1",
+            "status": "pass"
+          },
+          {
+            "id": "d2",
+            "name": "react-dom",
+            "from": "18.2.0",
+            "to": "18.3.1",
+            "status": "pass"
+          },
+          {
+            "id": "d3",
+            "name": "vite",
+            "from": "5.2.11",
+            "to": "5.4.8",
+            "status": "pass"
+          },
+          {
+            "id": "d4",
+            "name": "vitest",
+            "from": "1.6.0",
+            "to": "1.6.1",
+            "status": "pass"
+          },
+          {
+            "id": "d5",
+            "name": "typescript",
+            "from": "5.4.5",
+            "to": "5.5.4",
+            "status": "breaks"
+          },
+          {
+            "id": "d6",
+            "name": "react-router-dom",
+            "from": "6.23.1",
+            "to": "6.26.2",
+            "status": "breaks"
+          },
+          {
+            "id": "d7",
+            "name": "msw",
+            "from": "2.3.1",
+            "to": "2.4.9",
+            "status": "breaks"
+          },
+          {
+            "id": "d8",
+            "name": "zod",
+            "from": "3.23.0",
+            "to": "3.23.8",
+            "status": "pass"
+          },
+          {
+            "id": "d9",
+            "name": "@types/node",
+            "from": "20.12.7",
+            "to": "20.16.10",
+            "status": "pass"
+          },
+          {
+            "id": "d10",
+            "name": "tailwindcss",
+            "from": "3.4.3",
+            "to": "3.4.13",
+            "status": "pass"
+          },
+          {
+            "id": "d11",
+            "name": "eslint",
+            "from": "8.57.0",
+            "to": "8.57.1",
+            "status": "pass"
+          },
+          {
+            "id": "d12",
+            "name": "framer-motion",
+            "from": "11.2.6",
+            "to": "11.5.4",
+            "status": "pass"
+          }
+        ],
+        "steps": [
+          {
+            "id": "p1",
+            "label": "Audit outdated minor versions",
+            "description": "npm outdated --parseable",
+            "status": "done"
+          },
+          {
+            "id": "p2",
+            "label": "Bump 12 packages to latest minor",
+            "description": "npm install pkg@^range --save",
+            "status": "done"
+          },
+          {
+            "id": "p3",
+            "label": "Install, typecheck & build",
+            "description": "tsc --noEmit && vite build — clean",
+            "status": "done"
+          },
+          {
+            "id": "p4",
+            "label": "Run full test suite",
+            "description": "vitest run — 9 of 312 tests failing in 3 suites",
+            "status": "error"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "deps",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "pipeCard",
+            "depsCard",
+            "brokeCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Bumps applied — but 3 test suites are failing",
+          "text": "12 minor dependency bumps installed cleanly and the production build passes. The test run is red: 9 of 312 tests fail across 3 suites.",
+          "action": "btnRerun",
+          "onDismiss": {
+            "event": {
+              "name": "dismissBanner"
+            }
+          }
+        },
+        {
+          "id": "btnRerun",
+          "component": "Button",
+          "label": "Re-run tests",
+          "variant": "primary",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "rerunTests"
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statDeps",
+            "statSuites",
+            "statFailed",
+            "statTests"
+          ],
+          "gap": 3,
+          "justify": "start",
+          "align": "stretch"
+        },
+        {
+          "id": "statDeps",
+          "component": "Stat",
+          "label": "Packages bumped",
+          "value": "12",
+          "icon": "check",
+          "tone": "success"
+        },
+        {
+          "id": "statSuites",
+          "component": "Stat",
+          "label": "Suites run",
+          "value": "12",
+          "icon": "refresh",
+          "tone": "neutral"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Suites failing",
+          "value": "3",
+          "icon": "error",
+          "tone": "danger"
+        },
+        {
+          "id": "statTests",
+          "component": "Stat",
+          "label": "Tests failed",
+          "value": "9 / 312",
+          "icon": "warning",
+          "tone": "warning"
+        },
+        {
+          "id": "pipeCard",
+          "component": "Card",
+          "title": "Bump pipeline",
+          "description": "What ran, in order",
+          "child": "steps",
+          "padding": "md"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "depsCard",
+          "component": "Card",
+          "title": "Dependency bumps",
+          "description": "Every minor bump applied to the web app, and whether its tests still pass",
+          "child": "depsGrid",
+          "padding": "md"
+        },
+        {
+          "id": "depsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Package",
+              "width": 220,
+              "sortable": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "mono": true
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Tests",
+              "align": "center"
+            }
+          ],
+          "rows": {
+            "@path": "/deps"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "sort": {
+            "key": "name",
+            "dir": "asc"
+          }
+        },
+        {
+          "id": "brokeCard",
+          "component": "Card",
+          "title": "What broke",
+          "description": "The 3 failing suites and the bump that caused each",
+          "child": "brokeCol",
+          "padding": "md"
+        },
+        {
+          "id": "brokeCol",
+          "component": "Column",
+          "children": [
+            "err1",
+            "err2",
+            "err3",
+            "mdNotes"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "err1",
+          "component": "ErrorCard",
+          "title": "useFetch.test.ts — 4 failures",
+          "message": "msw 2.3 → 2.4: string request matchers were removed; interceptors now need http.get() predicates, so the hook's mocked responses never match.",
+          "stack": "AssertionError: expected 200, got 500 (unhandled request)\n  at useFetch (src/hooks/useFetch.ts:41)\n  at renderHook (src/hooks/useFetch.test.ts:18)",
+          "onRetry": {
+            "event": {
+              "name": "retrySuite",
+              "context": {
+                "suite": "useFetch.test.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "err2",
+          "component": "ErrorCard",
+          "title": "router.test.tsx — 3 failures",
+          "message": "react-router-dom 6.23 → 6.26: v7 future flags (v7_startTransition, v7_relativeSplatPath) are now the default, changing redirect and splat-route resolution.",
+          "stack": "Error: No route matches path \"/old/redirect\"\n  at matchRoutes (router.tsx:88)\n  at Router (src/router.test.tsx:57)",
+          "onRetry": {
+            "event": {
+              "name": "retrySuite",
+              "context": {
+                "suite": "router.test.tsx"
+              }
+            }
+          }
+        },
+        {
+          "id": "err3",
+          "component": "ErrorCard",
+          "title": "api-client.test.ts — 2 failures",
+          "message": "typescript 5.4 → 5.5: stricter generic inference means the zod mock's parseAsync no longer narrows the return type the client expects.",
+          "stack": "TypeError: Cannot read properties of undefined (reading 'data')\n  at ApiClient.get (src/lib/api-client.ts:73)\n  at api-client.test.ts:112",
+          "onRetry": {
+            "event": {
+              "name": "retrySuite",
+              "context": {
+                "suite": "api-client.test.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "mdNotes",
+          "component": "Markdown",
+          "source": "## Summary\n\nThe build and typecheck are clean — all breakage is test-only:\n\n- **msw 2.3 → 2.4** broke `useFetch.test.ts` (4 tests): replace string matchers with `http.get('...')` predicates.\n- **react-router-dom 6.23 → 6.26** broke `router.test.tsx` (3 tests): pin the `future` flags back off, or update the two redirect assertions.\n- **typescript 5.4 → 5.5** broke `api-client.test.ts` (2 tests): loosen the mock's `parseAsync` return type to `Promise<unknown>`.\n\nEverything else (react 18.3, vite 5.4, vitest, tailwind, eslint, zod, framer-motion) passed without changes."
+        }
+      ]
+    }
+  }
+]

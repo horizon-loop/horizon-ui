@@ -1,0 +1,217 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhookForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "webhookForm",
+      "path": "/",
+      "value": {
+        "url": "",
+        "events": [
+          "push"
+        ],
+        "secret": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhookForm",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "formTitle",
+            "urlField",
+            "eventsField",
+            "secretField",
+            "submitButton"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "formTitle",
+          "component": "Text",
+          "text": "Add webhook",
+          "variant": "body"
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Endpoint URL",
+          "child": "urlInput",
+          "hint": "Must be an HTTPS URL",
+          "required": true
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/url"
+          },
+          "placeholder": "https://api.example.com/hooks/github",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/url"
+                  }
+                }
+              },
+              "message": "A URL is required"
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/url"
+                  },
+                  "pattern": "^https://"
+                }
+              },
+              "message": "The URL must start with https://"
+            }
+          ]
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events to send",
+          "child": "eventsPicker",
+          "hint": "Choose the events that trigger this webhook"
+        },
+        {
+          "id": "eventsPicker",
+          "component": "ChoicePicker",
+          "label": "Events",
+          "variant": "multipleSelection",
+          "options": [
+            {
+              "label": "push",
+              "value": "push"
+            },
+            {
+              "label": "pull_request",
+              "value": "pull_request"
+            },
+            {
+              "label": "issues",
+              "value": "issues"
+            },
+            {
+              "label": "issue_comment",
+              "value": "issue_comment"
+            },
+            {
+              "label": "repository",
+              "value": "repository"
+            },
+            {
+              "label": "release",
+              "value": "release"
+            },
+            {
+              "label": "workflow_run",
+              "value": "workflow_run"
+            },
+            {
+              "label": "check_run",
+              "value": "check_run"
+            },
+            {
+              "label": "pull_request_review",
+              "value": "pull_request_review"
+            },
+            {
+              "label": "milestone",
+              "value": "milestone"
+            }
+          ],
+          "value": {
+            "@path": "/events"
+          },
+          "displayStyle": "checkbox",
+          "filterable": true
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "child": "secretInput",
+          "hint": "Used to compute the HMAC-SHA256 signature for each payload. Recommended: 32+ random characters."
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/secret"
+          },
+          "placeholder": "whsec_xxxxxxxxxxxxxxxxxxxxxxxx",
+          "variant": "obscured",
+          "mono": true,
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/secret"
+                  }
+                }
+              },
+              "message": "A secret is required"
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/secret"
+                  },
+                  "min": 8
+                }
+              },
+              "message": "Use at least 8 characters"
+            }
+          ]
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "Create webhook",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "createWebhook",
+              "context": {
+                "url": {
+                  "@path": "/url"
+                },
+                "events": {
+                  "@path": "/events"
+                },
+                "secret": {
+                  "@path": "/secret"
+                }
+              }
+            }
+          },
+          "fullWidth": true
+        }
+      ]
+    }
+  }
+]

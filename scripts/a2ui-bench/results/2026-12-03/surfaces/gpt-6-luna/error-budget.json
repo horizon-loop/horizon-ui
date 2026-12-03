@@ -1,0 +1,81 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "budget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "budget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "status",
+            "remaining",
+            "details",
+            "note"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Search service · error budget",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy",
+          "detail": "Current month"
+        },
+        {
+          "id": "remaining",
+          "component": "Stat",
+          "label": "Error budget remaining",
+          "value": "99.2%",
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "details",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Monthly SLO",
+              "value": "99.9% availability",
+              "mono": false,
+              "group": "This month"
+            },
+            {
+              "key": "Budget consumed",
+              "value": "0.8% (3m 27s of downtime)",
+              "mono": false,
+              "group": "This month"
+            },
+            {
+              "key": "Time remaining",
+              "value": "30 days",
+              "mono": false,
+              "group": "This month"
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Based on a 99.9% monthly availability SLO; roughly 6m 33s of the 10-minute error budget has been used.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

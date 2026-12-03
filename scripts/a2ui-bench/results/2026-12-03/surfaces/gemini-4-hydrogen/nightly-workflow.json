@@ -1,0 +1,274 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync_wf",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "sync_wf",
+      "value": {
+        "workflow": {
+          "nodes": [
+            {
+              "id": "cron_trigger",
+              "label": "02:00 UTC Cron",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "Triggered on schedule"
+            },
+            {
+              "id": "extract_pg",
+              "label": "Extract Postgres",
+              "kind": "tool",
+              "status": "done",
+              "detail": "1.42M rows (4m 12s)"
+            },
+            {
+              "id": "extract_stripe",
+              "label": "Extract Stripe API",
+              "kind": "tool",
+              "status": "done",
+              "detail": "84.2k events (2m 08s)"
+            },
+            {
+              "id": "stage_s3",
+              "label": "Stage to S3",
+              "kind": "tool",
+              "status": "done",
+              "detail": "Parquet written (1m 45s)"
+            },
+            {
+              "id": "transform_dbt",
+              "label": "Transform (dbt)",
+              "kind": "tool",
+              "status": "error",
+              "detail": "Stuck: lock timeout after 30m"
+            },
+            {
+              "id": "quality_check",
+              "label": "Data Quality Gate",
+              "kind": "condition",
+              "status": "idle",
+              "detail": "Waiting on transform"
+            },
+            {
+              "id": "publish_bi",
+              "label": "Publish to BI",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Waiting on quality gate"
+            }
+          ],
+          "edges": [
+            {
+              "from": "cron_trigger",
+              "to": "extract_pg",
+              "label": "orders, users"
+            },
+            {
+              "from": "cron_trigger",
+              "to": "extract_stripe",
+              "label": "charges, invoices"
+            },
+            {
+              "from": "extract_pg",
+              "to": "stage_s3",
+              "label": ""
+            },
+            {
+              "from": "extract_stripe",
+              "to": "stage_s3",
+              "label": ""
+            },
+            {
+              "from": "stage_s3",
+              "to": "transform_dbt",
+              "label": "raw_events"
+            },
+            {
+              "from": "transform_dbt",
+              "to": "quality_check",
+              "label": "fct_orders_daily"
+            },
+            {
+              "from": "quality_check",
+              "to": "publish_bi",
+              "label": "pass"
+            }
+          ]
+        },
+        "run": {
+          "meta": [
+            {
+              "key": "Run ID",
+              "value": "sync_20250514_0200",
+              "mono": true,
+              "group": "Execution"
+            },
+            {
+              "key": "Started At",
+              "value": "2025-05-14 02:00:03 UTC",
+              "mono": true,
+              "group": "Execution"
+            },
+            {
+              "key": "Elapsed",
+              "value": "42m 18s",
+              "mono": true,
+              "group": "Execution"
+            },
+            {
+              "key": "Stuck Step",
+              "value": "transform_dbt",
+              "mono": true,
+              "group": "Failure"
+            },
+            {
+              "key": "Blocking Job",
+              "value": "backfill_orders #8812",
+              "mono": true,
+              "group": "Failure"
+            },
+            {
+              "key": "Rows Staged",
+              "value": "1,504,210",
+              "mono": true,
+              "group": "Metrics"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "sync_wf",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header_row",
+            "workflow_card",
+            "details_row"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header_row",
+          "component": "Row",
+          "children": [
+            "title_col",
+            "status_pill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "title_col",
+          "component": "Column",
+          "children": [
+            "title_text",
+            "subtitle_text"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title_text",
+          "component": "Text",
+          "text": "Nightly Data Sync Workflow",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle_text",
+          "component": "Text",
+          "text": "Run #2025-05-14 • Scheduled 02:00 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "status_pill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "Stuck at Transform",
+          "detail": "42m elapsed"
+        },
+        {
+          "id": "workflow_card",
+          "component": "Card",
+          "title": "Pipeline Topology",
+          "description": "Click a node to inspect its execution status and output",
+          "child": "workflow_graph",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "workflow_graph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/workflow/nodes"
+          },
+          "edges": {
+            "@path": "/workflow/edges"
+          },
+          "direction": "horizontal",
+          "onNodeClick": {
+            "event": {
+              "name": "inspect_node",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "details_row",
+          "component": "Row",
+          "children": [
+            "error_card",
+            "run_meta_card"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "error_card",
+          "component": "ErrorCard",
+          "weight": 2,
+          "title": "Stuck: Transform (dbt)",
+          "message": "Lock wait timeout exceeded on table analytics.fct_orders_daily. Upstream job backfill_orders #8812 holds an AccessExclusiveLock.",
+          "stack": "psycopg2.errors.LockNotAvailable: canceling statement due to lock timeout | dbt/adapters/postgres/connections.py:214 | models/marts/fct_orders_daily.sql:48 | Query ID: q_99481a7f",
+          "onRetry": {
+            "event": {
+              "name": "retry_step",
+              "context": {
+                "step": "transform_dbt"
+              }
+            }
+          }
+        },
+        {
+          "id": "run_meta_card",
+          "component": "Card",
+          "weight": 1,
+          "title": "Run Summary",
+          "child": "run_meta_grid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "run_meta_grid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/run/meta"
+          },
+          "collapsibleGroups": true
+        }
+      ]
+    }
+  }
+]

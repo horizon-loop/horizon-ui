@@ -1,0 +1,365 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "reqpath",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "reqpath",
+      "path": "/",
+      "value": {
+        "flow": "read",
+        "step": 0,
+        "level": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "reqpath",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "diagram",
+            "budgetCard"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "Every API request goes through the **edge** first, then the **application** tier, then the **data** tier. Writes also start **async** work through an outbox. Choose a flow in the diagram and step through it one hop at a time."
+        },
+        {
+          "id": "diagram",
+          "component": "Blueprint",
+          "title": "Request path: load balancer → database",
+          "height": 520,
+          "flow": {
+            "@path": "/flow"
+          },
+          "step": {
+            "@path": "/step"
+          },
+          "level": {
+            "@path": "/level"
+          },
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "app",
+              "label": "Application tier"
+            },
+            {
+              "id": "data",
+              "label": "Data tier"
+            },
+            {
+              "id": "async",
+              "label": "Async processing"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client",
+              "detail": "web / mobile · HTTPS",
+              "kind": "external"
+            },
+            {
+              "id": "lb",
+              "label": "Load balancer",
+              "detail": "AWS ALB · TLS termination",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "gateway",
+              "label": "API gateway",
+              "detail": "Envoy · rate limit, routing",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "auth",
+              "label": "Auth service",
+              "detail": "JWT verify · 3 pods",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "orders",
+              "label": "Orders API",
+              "detail": "Go · 12 pods",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "redis",
+              "label": "Redis cache",
+              "detail": "read-through · TTL 60s",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "pgbouncer",
+              "label": "PgBouncer",
+              "detail": "transaction pooling · 200 conns",
+              "kind": "service",
+              "group": "data"
+            },
+            {
+              "id": "pgPrimary",
+              "label": "Postgres primary",
+              "detail": "writes · v15",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "pgReplica",
+              "label": "Postgres replica",
+              "detail": "reads · streaming replication",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "kafka",
+              "label": "Kafka",
+              "detail": "topic: orders.events",
+              "kind": "stream",
+              "group": "async"
+            },
+            {
+              "id": "outbox",
+              "label": "Outbox relay",
+              "detail": "polls outbox table",
+              "kind": "function",
+              "group": "async"
+            }
+          ],
+          "edges": [
+            {
+              "from": "client",
+              "to": "lb",
+              "label": "HTTPS",
+              "kind": "data"
+            },
+            {
+              "from": "lb",
+              "to": "gateway",
+              "label": "HTTP/2",
+              "kind": "data"
+            },
+            {
+              "from": "gateway",
+              "to": "auth",
+              "label": "verify token",
+              "kind": "data"
+            },
+            {
+              "from": "gateway",
+              "to": "orders",
+              "label": "route /orders",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "redis",
+              "label": "GET / SET",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "pgbouncer",
+              "label": "SQL",
+              "kind": "data"
+            },
+            {
+              "from": "pgbouncer",
+              "to": "pgPrimary",
+              "label": "writes",
+              "kind": "data"
+            },
+            {
+              "from": "pgbouncer",
+              "to": "pgReplica",
+              "label": "reads",
+              "kind": "data"
+            },
+            {
+              "from": "pgPrimary",
+              "to": "pgReplica",
+              "label": "WAL stream",
+              "kind": "async"
+            },
+            {
+              "from": "outbox",
+              "to": "pgPrimary",
+              "label": "read outbox",
+              "kind": "dependency"
+            },
+            {
+              "from": "outbox",
+              "to": "kafka",
+              "label": "publish event",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read",
+              "label": "Read: GET /orders/{id}",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "The client sends HTTPS to the ALB, which terminates TLS and picks a healthy gateway instance."
+                },
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "Envoy applies per-tenant rate limits and matches the /orders route."
+                },
+                {
+                  "from": "gateway",
+                  "to": "auth",
+                  "text": "The gateway sends the bearer token to the auth service, which checks the JWT signature and scopes (~2 ms, cached)."
+                },
+                {
+                  "from": "gateway",
+                  "to": "orders",
+                  "text": "Envoy forwards the request to an Orders API pod, with the user id in the x-user-id header."
+                },
+                {
+                  "from": "orders",
+                  "to": "redis",
+                  "text": "Orders API looks in Redis first; on a hit it returns at once (p50 ≈ 4 ms)."
+                },
+                {
+                  "from": "orders",
+                  "to": "pgbouncer",
+                  "text": "On a miss it runs a SELECT through PgBouncer, which lends it a pooled connection."
+                },
+                {
+                  "from": "pgbouncer",
+                  "to": "pgReplica",
+                  "text": "The read goes to a replica; the result is written back to Redis with a 60s TTL and returned."
+                }
+              ]
+            },
+            {
+              "id": "write",
+              "label": "Write: POST /orders",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "The client POSTs the order with an Idempotency-Key header."
+                },
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "The ALB forwards to Envoy, which enforces the stricter write rate limit."
+                },
+                {
+                  "from": "gateway",
+                  "to": "auth",
+                  "text": "The token is verified and the orders:write scope is checked."
+                },
+                {
+                  "from": "gateway",
+                  "to": "orders",
+                  "text": "Orders API validates the payload and checks the idempotency key."
+                },
+                {
+                  "from": "orders",
+                  "to": "pgbouncer",
+                  "text": "In one transaction it inserts the order row and an outbox row."
+                },
+                {
+                  "from": "pgbouncer",
+                  "to": "pgPrimary",
+                  "text": "Writes always go to the primary; the transaction commits and the API returns 201."
+                },
+                {
+                  "from": "orders",
+                  "to": "redis",
+                  "text": "The API removes the stale cache key so the next read is fresh."
+                },
+                {
+                  "from": "outbox",
+                  "to": "pgPrimary",
+                  "text": "The outbox relay picks up the new outbox row on its next poll."
+                },
+                {
+                  "from": "outbox",
+                  "to": "kafka",
+                  "text": "It publishes order.created to Kafka for downstream consumers such as billing and email."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Latency budget (p95, read path)",
+          "description": "Sample production numbers",
+          "child": "budgetGrid"
+        },
+        {
+          "id": "budgetGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Load balancer + TLS",
+              "value": "3 ms",
+              "mono": true
+            },
+            {
+              "key": "API gateway",
+              "value": "2 ms",
+              "mono": true
+            },
+            {
+              "key": "Auth check (cached)",
+              "value": "2 ms",
+              "mono": true
+            },
+            {
+              "key": "Orders API logic",
+              "value": "6 ms",
+              "mono": true
+            },
+            {
+              "key": "Redis hit",
+              "value": "1 ms",
+              "mono": true
+            },
+            {
+              "key": "Postgres replica query (on miss)",
+              "value": "18 ms",
+              "mono": true
+            },
+            {
+              "key": "Total, cache hit / miss",
+              "value": "14 ms / 31 ms",
+              "mono": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

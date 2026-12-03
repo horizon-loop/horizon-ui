@@ -1,0 +1,290 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "p1": {
+          "email": "",
+          "role": "member"
+        },
+        "p2": {
+          "email": "",
+          "role": "member"
+        },
+        "p3": {
+          "email": "",
+          "role": "member"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Invite people",
+          "description": "Add three teammates and choose a role for each.",
+          "child": "form",
+          "footer": "actions"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "r1",
+          "component": "Row",
+          "gap": 3,
+          "align": "end",
+          "children": [
+            "f1e",
+            "f1r"
+          ]
+        },
+        {
+          "id": "r2",
+          "component": "Row",
+          "gap": 3,
+          "align": "end",
+          "children": [
+            "f2e",
+            "f2r"
+          ]
+        },
+        {
+          "id": "r3",
+          "component": "Row",
+          "gap": 3,
+          "align": "end",
+          "children": [
+            "f3e",
+            "f3r"
+          ]
+        },
+        {
+          "id": "f1e",
+          "component": "FormField",
+          "label": "Person 1 email",
+          "child": "e1",
+          "weight": 2
+        },
+        {
+          "id": "e1",
+          "component": "TextField",
+          "value": {
+            "@path": "/p1/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/p1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email"
+            }
+          ]
+        },
+        {
+          "id": "f1r",
+          "component": "FormField",
+          "label": "Role",
+          "child": "s1",
+          "weight": 1
+        },
+        {
+          "id": "s1",
+          "component": "Select",
+          "value": {
+            "@path": "/p1/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin"
+            },
+            {
+              "value": "member",
+              "label": "Member"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer"
+            }
+          ]
+        },
+        {
+          "id": "f2e",
+          "component": "FormField",
+          "label": "Person 2 email",
+          "child": "e2",
+          "weight": 2
+        },
+        {
+          "id": "e2",
+          "component": "TextField",
+          "value": {
+            "@path": "/p2/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/p2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email"
+            }
+          ]
+        },
+        {
+          "id": "f2r",
+          "component": "FormField",
+          "label": "Role",
+          "child": "s2",
+          "weight": 1
+        },
+        {
+          "id": "s2",
+          "component": "Select",
+          "value": {
+            "@path": "/p2/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin"
+            },
+            {
+              "value": "member",
+              "label": "Member"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer"
+            }
+          ]
+        },
+        {
+          "id": "f3e",
+          "component": "FormField",
+          "label": "Person 3 email",
+          "child": "e3",
+          "weight": 2
+        },
+        {
+          "id": "e3",
+          "component": "TextField",
+          "value": {
+            "@path": "/p3/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/p3/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email"
+            }
+          ]
+        },
+        {
+          "id": "f3r",
+          "component": "FormField",
+          "label": "Role",
+          "child": "s3",
+          "weight": 1
+        },
+        {
+          "id": "s3",
+          "component": "Select",
+          "value": {
+            "@path": "/p3/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin"
+            },
+            {
+              "value": "member",
+              "label": "Member"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer"
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "send"
+          ]
+        },
+        {
+          "id": "send",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Send invites",
+          "leading": "Send",
+          "action": {
+            "event": {
+              "name": "send_invites",
+              "context": {
+                "person1": {
+                  "@path": "/p1"
+                },
+                "person2": {
+                  "@path": "/p2"
+                },
+                "person3": {
+                  "@path": "/p3"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

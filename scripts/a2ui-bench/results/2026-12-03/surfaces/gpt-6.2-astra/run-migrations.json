@@ -1,0 +1,272 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "migrate",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "status": "syncing",
+        "label": "Running simulation",
+        "events": []
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Staging database migrations",
+          "description": "Simulated run. No changes were made to staging.",
+          "actions": "status",
+          "child": "log"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/status"
+          },
+          "label": {
+            "@path": "/label"
+          }
+        },
+        {
+          "id": "log",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/events",
+      "value": [
+        {
+          "id": "target",
+          "time": "14:32:00",
+          "title": "Confirmed staging target",
+          "description": "Connected to app_staging and acquired the migration lock.",
+          "status": "done"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/events",
+      "value": [
+        {
+          "id": "target",
+          "time": "14:32:00",
+          "title": "Confirmed staging target",
+          "description": "Connected to app_staging and acquired the migration lock.",
+          "status": "done"
+        },
+        {
+          "id": "discover",
+          "time": "14:32:01",
+          "title": "Found 2 pending migrations",
+          "description": "0042_add_last_seen_at, then 0043_index_last_seen_at.",
+          "status": "done"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/events",
+      "value": [
+        {
+          "id": "target",
+          "time": "14:32:00",
+          "title": "Confirmed staging target",
+          "description": "Connected to app_staging and acquired the migration lock.",
+          "status": "done"
+        },
+        {
+          "id": "discover",
+          "time": "14:32:01",
+          "title": "Found 2 pending migrations",
+          "description": "0042_add_last_seen_at, then 0043_index_last_seen_at.",
+          "status": "done"
+        },
+        {
+          "id": "column",
+          "time": "14:32:01",
+          "title": "0042 · Adding users.last_seen_at",
+          "status": "active"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/events",
+      "value": [
+        {
+          "id": "target",
+          "time": "14:32:00",
+          "title": "Confirmed staging target",
+          "description": "Connected to app_staging and acquired the migration lock.",
+          "status": "done"
+        },
+        {
+          "id": "discover",
+          "time": "14:32:01",
+          "title": "Found 2 pending migrations",
+          "description": "0042_add_last_seen_at, then 0043_index_last_seen_at.",
+          "status": "done"
+        },
+        {
+          "id": "column",
+          "time": "14:32:02",
+          "title": "0042 · Added users.last_seen_at",
+          "description": "Committed the nullable timestamp column.",
+          "status": "done"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/events",
+      "value": [
+        {
+          "id": "target",
+          "time": "14:32:00",
+          "title": "Confirmed staging target",
+          "description": "Connected to app_staging and acquired the migration lock.",
+          "status": "done"
+        },
+        {
+          "id": "discover",
+          "time": "14:32:01",
+          "title": "Found 2 pending migrations",
+          "description": "0042_add_last_seen_at, then 0043_index_last_seen_at.",
+          "status": "done"
+        },
+        {
+          "id": "column",
+          "time": "14:32:02",
+          "title": "0042 · Added users.last_seen_at",
+          "description": "Committed the nullable timestamp column.",
+          "status": "done"
+        },
+        {
+          "id": "index",
+          "time": "14:32:02",
+          "title": "0043 · Building the last_seen_at index",
+          "status": "active"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/events",
+      "value": [
+        {
+          "id": "target",
+          "time": "14:32:00",
+          "title": "Confirmed staging target",
+          "description": "Connected to app_staging and acquired the migration lock.",
+          "status": "done"
+        },
+        {
+          "id": "discover",
+          "time": "14:32:01",
+          "title": "Found 2 pending migrations",
+          "description": "0042_add_last_seen_at, then 0043_index_last_seen_at.",
+          "status": "done"
+        },
+        {
+          "id": "column",
+          "time": "14:32:02",
+          "title": "0042 · Added users.last_seen_at",
+          "description": "Committed the nullable timestamp column.",
+          "status": "done"
+        },
+        {
+          "id": "index",
+          "time": "14:32:05",
+          "title": "0043 · Created the last_seen_at index",
+          "description": "Created idx_users_last_seen_at on users.last_seen_at.",
+          "status": "done"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/events",
+      "value": [
+        {
+          "id": "target",
+          "time": "14:32:00",
+          "title": "Confirmed staging target",
+          "description": "Connected to app_staging and acquired the migration lock.",
+          "status": "done"
+        },
+        {
+          "id": "discover",
+          "time": "14:32:01",
+          "title": "Found 2 pending migrations",
+          "description": "0042_add_last_seen_at, then 0043_index_last_seen_at.",
+          "status": "done"
+        },
+        {
+          "id": "column",
+          "time": "14:32:02",
+          "title": "0042 · Added users.last_seen_at",
+          "description": "Committed the nullable timestamp column.",
+          "status": "done"
+        },
+        {
+          "id": "index",
+          "time": "14:32:05",
+          "title": "0043 · Created the last_seen_at index",
+          "description": "Created idx_users_last_seen_at on users.last_seen_at.",
+          "status": "done"
+        },
+        {
+          "id": "verify",
+          "time": "14:32:06",
+          "title": "Verified both migrations",
+          "description": "Confirmed the column exists and the index is valid. No migrations remain pending. Released the migration lock.",
+          "status": "done"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/label",
+      "value": "Simulation complete · 2 of 2 applied"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/status",
+      "value": "ok"
+    }
+  }
+]

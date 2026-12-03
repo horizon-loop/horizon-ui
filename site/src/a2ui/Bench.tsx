@@ -8,6 +8,9 @@ interface ModelResult {
   provider: string;
   endpoint?: string;
   weights?: string | null;
+  billing?: "api" | "subscription" | "self-hosted";
+  /** The upstream providers that served this model's answers, when a router reports them. */
+  servedBy?: string[];
   tier: string;
   openWeight: boolean;
   mode: string;
@@ -18,7 +21,7 @@ interface ModelResult {
   medianLatencyMs: number;
   avgInputTokens: number;
   avgOutputTokens: number;
-  costUsd: number;
+  costUsd: number | null;
   coverage: { used: number; of: number; rate: number };
   expectHit: number;
 }
@@ -26,7 +29,7 @@ interface Row { model: string; kind: string; firstTry: { valid: boolean }; repai
 interface Results {
   date: string;
   dryRun: boolean;
-  method: { summary: string };
+  method: { summary: string; anthropic?: string; openaiCodex?: string; openaiCompatible?: string; google?: string; cerebras?: string; openrouter?: string };
   versions: { kit: string; protocol: string; systemPromptTokens: number };
   kinds: string[];
   prompts: { id: string }[];
@@ -42,7 +45,18 @@ function isResults(v: unknown): v is Results {
 
 /** Where a model ran, in readers' words: the lab's API, or our own GPU box for open-weight models. */
 const where = (m: ModelResult) =>
-  m.provider === "anthropic" ? "Anthropic API" : m.endpoint === "titan" ? `${m.weights ?? "open weights"} · self-hosted (vLLM, 2× RTX 3090)` : m.provider;
+  m.provider === "anthropic" ? "Anthropic API"
+    : m.provider === "openai-codex" ? "OpenAI, through a ChatGPT subscription"
+      : m.provider === "google" ? "Google Gemini API"
+        : m.endpoint === "cerebras" ? `${m.weights ?? "open weights"} · Cerebras API`
+          : m.endpoint === "openrouter" ? `${m.weights ? `${m.weights} · ` : ""}through OpenRouter${servedBy(m.servedBy)}`
+            : m.endpoint === "titan" ? `${m.weights ?? "open weights"} · self-hosted (vLLM, 2× RTX 3090)` : m.provider;
+/** OpenRouter spreads a model over many providers; name the first few. */
+const servedBy = (list: string[] | undefined) =>
+  !list?.length ? "" : ` (${list.slice(0, 3).join(", ")}${list.length > 3 ? ` +${list.length - 3} more` : ""})`;
+/** Cost per answer, or how the answers were paid for when there is no per-token price. */
+const cost = (m: ModelResult) =>
+  m.billing === "subscription" ? "subscription" : m.billing === "self-hosted" || m.costUsd === null ? "self-hosted" : usd(m.runs ? m.costUsd / m.runs : 0);
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const usd = (n: number) => (n === 0 ? "free" : n < 0.01 ? "<$0.01" : `$${n.toFixed(2)}`);
@@ -103,7 +117,7 @@ export function Bench() {
                           <td><Bar value={m.validRate} /></td>
                           <td className="mono">{m.coverage.used} of {m.coverage.of}</td>
                           <td className="mono">{secs(m.medianLatencyMs)}</td>
-                          <td className="mono">{usd(m.runs ? m.costUsd / m.runs : 0)}</td>
+                          <td className="mono">{cost(m)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -124,6 +138,7 @@ export function Bench() {
 
                 <h2 className="bn-h2">Method</h2>
                 <p className="bn-method">{data.method.summary}</p>
+                {[data.method.anthropic, data.method.openaiCodex, data.method.google, data.method.cerebras, data.method.openrouter, data.method.openaiCompatible].filter(Boolean).map((t) => <p key={t} className="bn-method">{t}</p>)}
                 <p className="bn-meta mono">
                   {data.date} · kit {data.versions.kit} · A2UI {data.versions.protocol} · system prompt ≈ {data.versions.systemPromptTokens.toLocaleString("en")} tokens ·{" "}
                   <a href="results.json">results.json</a> · <a href="https://github.com/horizon-loop/horizon-ui/tree/main/scripts/a2ui-bench">prompts and harness</a> ·{" "}

@@ -1,0 +1,114 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "email": "",
+        "role": "member",
+        "inviteeCount": 0
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "inviteForm",
+            "roleHint",
+            "separator",
+            "inviteButton"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Invite people to your workspace",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Add up to three teammates and choose a role for each. They will receive an email invitation.",
+          "variant": "caption"
+        },
+        {
+          "id": "inviteForm",
+          "component": "FormField",
+          "label": "Email address",
+          "child": "emailField",
+          "hint": "Use a company email to invite a teammate."
+        },
+        {
+          "id": "emailField",
+          "component": "TextField",
+          "value": "",
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/email"
+                  }
+                }
+              },
+              "message": "Enter an email address."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleHint",
+          "component": "Text",
+          "text": "Choose a role for each invite below.",
+          "variant": "caption"
+        },
+        {
+          "id": "separator",
+          "component": "Divider",
+          "label": "Invites",
+          "variant": "solid"
+        },
+        {
+          "id": "inviteButton",
+          "component": "Button",
+          "label": "Send invitation",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "invite",
+              "context": {
+                "email": {
+                  "@path": "/email"
+                },
+                "role": {
+                  "@path": "/role"
+                },
+                "inviteeCount": {
+                  "@path": "/inviteeCount"
+                }
+              }
+            }
+          },
+          "disabled": false
+        }
+      ]
+    }
+  }
+]

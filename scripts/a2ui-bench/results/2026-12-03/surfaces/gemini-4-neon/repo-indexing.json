@@ -1,0 +1,575 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "repoIndex",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "repoIndex",
+      "value": {
+        "agent": {
+          "state": "acting"
+        },
+        "progress": {
+          "value": 74
+        },
+        "steps": [
+          {
+            "id": "scan",
+            "label": "Scan workspace",
+            "description": "2,004 files across 7 packages",
+            "status": "done"
+          },
+          {
+            "id": "ast",
+            "label": "Parse AST & symbols",
+            "description": "18,412 symbols extracted",
+            "status": "done"
+          },
+          {
+            "id": "embed",
+            "label": "Generate embeddings",
+            "description": "Embedding packages/api (74%)",
+            "status": "active"
+          },
+          {
+            "id": "graph",
+            "label": "Build dependency graph",
+            "description": "Cross-package call links",
+            "status": "pending"
+          }
+        ],
+        "packages": [
+          {
+            "id": "pkg_core",
+            "name": "packages/core",
+            "type": "TypeScript Library",
+            "status": "ok",
+            "updated": "28s ago",
+            "size": "312 files"
+          },
+          {
+            "id": "pkg_ui",
+            "name": "packages/ui",
+            "type": "React Component Kit",
+            "status": "ok",
+            "updated": "21s ago",
+            "size": "428 files"
+          },
+          {
+            "id": "pkg_sdk",
+            "name": "packages/sdk",
+            "type": "Client SDK",
+            "status": "ok",
+            "updated": "15s ago",
+            "size": "196 files"
+          },
+          {
+            "id": "apps_web",
+            "name": "apps/web",
+            "type": "Next.js Web App",
+            "status": "ok",
+            "updated": "9s ago",
+            "size": "384 files"
+          },
+          {
+            "id": "apps_cli",
+            "name": "apps/cli",
+            "type": "Node CLI",
+            "status": "ok",
+            "updated": "4s ago",
+            "size": "162 files"
+          },
+          {
+            "id": "pkg_api",
+            "name": "packages/api",
+            "type": "GraphQL & REST API",
+            "status": "syncing",
+            "updated": "Indexing now",
+            "size": "348 files"
+          },
+          {
+            "id": "infra_tf",
+            "name": "infra/terraform",
+            "type": "Infrastructure",
+            "status": "warning",
+            "updated": "Queued",
+            "size": "174 files"
+          }
+        ],
+        "tree": {
+          "selected": "pkg_api",
+          "expanded": [
+            "root_packages",
+            "root_apps",
+            "pkg_api"
+          ],
+          "nodes": [
+            {
+              "id": "root_packages",
+              "label": "packages",
+              "kind": "folder-open",
+              "meta": "4 packages",
+              "children": [
+                {
+                  "id": "pkg_core",
+                  "label": "core",
+                  "kind": "module",
+                  "badge": "Indexed",
+                  "meta": "312 files",
+                  "children": [
+                    {
+                      "id": "core_src",
+                      "label": "src",
+                      "kind": "source-folder",
+                      "meta": "240 files"
+                    },
+                    {
+                      "id": "core_tests",
+                      "label": "tests",
+                      "kind": "test-folder",
+                      "meta": "72 files"
+                    }
+                  ]
+                },
+                {
+                  "id": "pkg_ui",
+                  "label": "ui",
+                  "kind": "module",
+                  "badge": "Indexed",
+                  "meta": "428 files"
+                },
+                {
+                  "id": "pkg_sdk",
+                  "label": "sdk",
+                  "kind": "module",
+                  "badge": "Indexed",
+                  "meta": "196 files"
+                },
+                {
+                  "id": "pkg_api",
+                  "label": "api",
+                  "kind": "module",
+                  "badge": "Syncing 64%",
+                  "status": "modified",
+                  "meta": "348 files",
+                  "children": [
+                    {
+                      "id": "api_routes",
+                      "label": "src/routes",
+                      "kind": "source-folder",
+                      "meta": "142 files"
+                    },
+                    {
+                      "id": "api_schema",
+                      "label": "schema.graphql",
+                      "kind": "file",
+                      "meta": "1,840 lines"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "root_apps",
+              "label": "apps",
+              "kind": "folder-open",
+              "meta": "2 apps",
+              "children": [
+                {
+                  "id": "apps_web",
+                  "label": "web",
+                  "kind": "module",
+                  "badge": "Indexed",
+                  "meta": "384 files"
+                },
+                {
+                  "id": "apps_cli",
+                  "label": "cli",
+                  "kind": "module",
+                  "badge": "Indexed",
+                  "meta": "162 files"
+                }
+              ]
+            },
+            {
+              "id": "root_infra",
+              "label": "infra/terraform",
+              "kind": "folder",
+              "badge": "Queued",
+              "meta": "174 files"
+            },
+            {
+              "id": "root_ignored",
+              "label": "node_modules & dist",
+              "kind": "folder",
+              "status": "ignored",
+              "badge": "Skipped",
+              "meta": "312 files"
+            }
+          ]
+        },
+        "tools": {
+          "scan": {
+            "id": "call_scan",
+            "tool": "scan_workspace",
+            "title": "Scan monorepo manifests and gitignore rules",
+            "args": {
+              "root": ".",
+              "respectGitignore": true
+            },
+            "result": "{\"packages\": 7, \"eligibleFiles\": 2004, \"ignoredFiles\": 312}",
+            "resultKind": "json",
+            "status": "success",
+            "durationMs": 1420
+          },
+          "ast": {
+            "id": "call_ast",
+            "tool": "parse_ast",
+            "title": "Extract TypeScript, TSX, and GraphQL symbols",
+            "args": {
+              "languages": [
+                "ts",
+                "tsx",
+                "graphql"
+              ],
+              "concurrency": 8
+            },
+            "result": "Extracted 18,412 symbols (3,104 exported functions, 1,240 types, 612 React components)",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 11850
+          },
+          "embed": {
+            "id": "call_embed",
+            "tool": "embed_chunks",
+            "title": "Generate semantic embeddings for packages/api",
+            "args": {
+              "package": "packages/api",
+              "batchSize": 64
+            },
+            "result": "Processed 223 / 348 files in packages/api...",
+            "resultKind": "text",
+            "status": "running",
+            "durationMs": 29530
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "repoIndex",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "progressCard",
+            "statsRow",
+            "coverageCard",
+            "actionTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "agentStatus",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agent/state"
+          },
+          "name": "Repo Indexer",
+          "detail": "Embedding packages/api and building cross-package symbol graph",
+          "model": "apollo-deep",
+          "elapsedMs": 42800
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Indexing",
+          "detail": "74% complete"
+        },
+        {
+          "id": "progressCard",
+          "component": "Card",
+          "title": "Indexing Pipeline",
+          "description": "Scanning workspace, extracting AST symbols, and building semantic embeddings.",
+          "child": "progressContent",
+          "padding": "md"
+        },
+        {
+          "id": "progressContent",
+          "component": "Column",
+          "children": [
+            "overallProgress",
+            "pipelineSteps",
+            "ignoredAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "overallProgress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/progress/value"
+          },
+          "max": 100,
+          "tone": "ai",
+          "size": "md",
+          "label": "Monorepo index (1,482 / 2,004 files)",
+          "showValue": true
+        },
+        {
+          "id": "pipelineSteps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "ignoredAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "312 files skipped",
+          "text": "Excluded node_modules, dist, .next, and binary assets per .gitignore and .cursorignore.",
+          "icon": "Info"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statFiles",
+            "statPackages",
+            "statSymbols",
+            "statChunks"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "label": "Files Indexed",
+          "value": "1,482",
+          "unit": "/ 2,004",
+          "tone": "ai",
+          "icon": "File",
+          "spark": [
+            120,
+            340,
+            610,
+            890,
+            1150,
+            1320,
+            1482
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statPackages",
+          "component": "Stat",
+          "label": "Packages Covered",
+          "value": "5 / 7",
+          "tone": "success",
+          "icon": "Folder",
+          "weight": 1
+        },
+        {
+          "id": "statSymbols",
+          "component": "Stat",
+          "label": "Symbols Extracted",
+          "value": "18.4k",
+          "delta": 12.4,
+          "tone": "info",
+          "icon": "Sparkles",
+          "weight": 1
+        },
+        {
+          "id": "statChunks",
+          "component": "Stat",
+          "label": "Vector Chunks",
+          "value": "6,910",
+          "tone": "neutral",
+          "icon": "Database",
+          "weight": 1
+        },
+        {
+          "id": "coverageCard",
+          "component": "Card",
+          "title": "Monorepo Coverage",
+          "description": "Indexed workspaces, file tree, and recent tool activity.",
+          "child": "coverageTabs",
+          "padding": "md"
+        },
+        {
+          "id": "coverageTabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Packages (7)",
+              "child": "packagesTable"
+            },
+            {
+              "title": "File Tree",
+              "child": "repoTree"
+            },
+            {
+              "title": "Tool Activity",
+              "child": "toolRunsCol"
+            }
+          ],
+          "variant": "pill",
+          "size": "md"
+        },
+        {
+          "id": "packagesTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/packages"
+          }
+        },
+        {
+          "id": "repoTree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree/nodes"
+          },
+          "selected": {
+            "@path": "/tree/selected"
+          },
+          "expanded": {
+            "@path": "/tree/expanded"
+          },
+          "indentGuides": true,
+          "onActivate": {
+            "event": {
+              "name": "openNode",
+              "context": {
+                "selected": {
+                  "@path": "/tree/selected"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "toolRunsCol",
+          "component": "Column",
+          "children": [
+            "toolScan",
+            "toolAst",
+            "toolEmbed"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "toolScan",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/scan"
+          }
+        },
+        {
+          "id": "toolAst",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/ast"
+          }
+        },
+        {
+          "id": "toolEmbed",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/embed"
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "actionHint",
+            "actionButtons"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "actionHint",
+          "component": "Text",
+          "text": "You can already query the 5 indexed packages while embedding finishes.",
+          "variant": "caption"
+        },
+        {
+          "id": "actionButtons",
+          "component": "Row",
+          "children": [
+            "pauseBtn",
+            "askBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "pauseBtn",
+          "component": "Button",
+          "label": "Pause Indexing",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "pauseIndexing",
+              "context": {
+                "progress": {
+                  "@path": "/progress/value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "askBtn",
+          "component": "Button",
+          "label": "Ask About Codebase",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "askCodebase",
+              "context": {
+                "selectedNode": {
+                  "@path": "/tree/selected"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

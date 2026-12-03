@@ -1,0 +1,240 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agentSettings",
+      "path": "/",
+      "value": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.3,
+          "tools": [
+            "read_file",
+            "write_file",
+            "run_tests",
+            "search_code"
+          ],
+          "gitPush": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "settingsCard"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "AgentStatus",
+          "name": "Code Assistant",
+          "model": {
+            "@path": "/settings/model"
+          },
+          "state": "idle",
+          "detail": "Settings for this agent",
+          "compact": true
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Agent settings",
+          "description": "Model, sampling, tool access and git permissions.",
+          "child": "form",
+          "footer": "footerTray"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "modelField",
+            "tempField",
+            "toolsField",
+            "gitField",
+            "gitAlert"
+          ]
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "hint": "The model that runs this agent.",
+          "child": "modelSelect"
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/settings/model"
+          },
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep",
+              "description": "Best reasoning, slower"
+            },
+            {
+              "value": "apollo-fast",
+              "label": "apollo-fast",
+              "description": "Lower latency, cheaper"
+            },
+            {
+              "value": "apollo-mini",
+              "label": "apollo-mini",
+              "description": "Lightweight tasks"
+            }
+          ]
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "hint": "Lower is more deterministic; higher is more creative.",
+          "child": "tempSlider"
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "min": 0,
+          "max": 1,
+          "steps": 20,
+          "marks": [
+            0,
+            0.5,
+            1
+          ]
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed tools",
+          "hint": "The agent may only call the tools selected here.",
+          "child": "toolsPicker"
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/settings/tools"
+          },
+          "options": [
+            {
+              "label": "read_file",
+              "value": "read_file"
+            },
+            {
+              "label": "write_file",
+              "value": "write_file"
+            },
+            {
+              "label": "run_tests",
+              "value": "run_tests"
+            },
+            {
+              "label": "search_code",
+              "value": "search_code"
+            },
+            {
+              "label": "shell",
+              "value": "shell"
+            },
+            {
+              "label": "web_fetch",
+              "value": "web_fetch"
+            }
+          ]
+        },
+        {
+          "id": "gitField",
+          "component": "FormField",
+          "label": "Git",
+          "orientation": "horizontal",
+          "child": "gitSwitch"
+        },
+        {
+          "id": "gitSwitch",
+          "component": "Switch",
+          "label": "Allow push to remote",
+          "checked": {
+            "@path": "/settings/gitPush"
+          }
+        },
+        {
+          "id": "gitAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "text": "When push is off, the agent commits locally and asks you before anything leaves your machine."
+        },
+        {
+          "id": "footerTray",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "resetBtn",
+            "saveBtn"
+          ]
+        },
+        {
+          "id": "resetBtn",
+          "component": "Button",
+          "label": "Reset",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "reset_settings"
+            }
+          }
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "save_settings",
+              "context": {
+                "model": {
+                  "@path": "/settings/model"
+                },
+                "temperature": {
+                  "@path": "/settings/temperature"
+                },
+                "tools": {
+                  "@path": "/settings/tools"
+                },
+                "gitPush": {
+                  "@path": "/settings/gitPush"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,446 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth_tests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "auth_tests",
+      "value": {
+        "toolCall": {
+          "id": "run_auth_tests_1",
+          "tool": "bash",
+          "title": "pnpm --filter @horizon/auth test --reporter=verbose",
+          "args": {
+            "command": "pnpm --filter @horizon/auth test",
+            "cwd": "packages/auth"
+          },
+          "result": "Test Files  2 failed | 4 passed (6)\nTests       3 failed | 39 passed (42)\nDuration    1.84s",
+          "resultKind": "text",
+          "status": "error",
+          "durationMs": 1840,
+          "error": "Process exited with code 1 (3 failing tests)"
+        },
+        "suites": [
+          {
+            "id": "s1",
+            "suite": "token/verifyJwt.test.ts",
+            "test": "rejects tokens within clock-skew window after rotation",
+            "status": "FAIL",
+            "duration": "48ms",
+            "reason": "Clock skew tolerance (300s) overrode explicit key revocation"
+          },
+          {
+            "id": "s2",
+            "suite": "token/verifyJwt.test.ts",
+            "test": "throws TokenExpiredError when exp equals current timestamp",
+            "status": "FAIL",
+            "duration": "19ms",
+            "reason": "Used < instead of <= on exp boundary check"
+          },
+          {
+            "id": "s3",
+            "suite": "session/refreshSession.test.ts",
+            "test": "invalidates entire token family on refresh token reuse",
+            "status": "FAIL",
+            "duration": "112ms",
+            "reason": "Redis DEL key used sessionId instead of familyId"
+          },
+          {
+            "id": "s4",
+            "suite": "oauth/pkce.test.ts",
+            "test": "verifies S256 code_challenge against verifier (12 tests)",
+            "status": "PASS",
+            "duration": "94ms",
+            "reason": "All assertions passed"
+          },
+          {
+            "id": "s5",
+            "suite": "mfa/totp.test.ts",
+            "test": "validates 6-digit RFC 6238 TOTP codes (9 tests)",
+            "status": "PASS",
+            "duration": "63ms",
+            "reason": "All assertions passed"
+          },
+          {
+            "id": "s6",
+            "suite": "rbac/permissions.test.ts",
+            "test": "evaluates scoped wildcard roles (18 tests)",
+            "status": "PASS",
+            "duration": "71ms",
+            "reason": "All assertions passed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "auth_tests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "toolRunCmd",
+            "statsRow",
+            "failuresCard",
+            "suitesCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "children": [
+            "pkgChip",
+            "failStatusPill"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "pkgChip",
+          "component": "ResourceChip",
+          "name": "@horizon/auth",
+          "monogram": "AU",
+          "color": "cat-4"
+        },
+        {
+          "id": "failStatusPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "3 of 42 tests failed",
+          "detail": "2 suites affected"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "rerunAllBtn",
+            "fixFailingBtn"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "rerunAllBtn",
+          "component": "Button",
+          "label": "Re-run suite",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "RefreshCw",
+          "action": {
+            "event": {
+              "name": "rerun_tests",
+              "context": {
+                "package": "@horizon/auth",
+                "scope": "all"
+              }
+            }
+          }
+        },
+        {
+          "id": "fixFailingBtn",
+          "component": "Button",
+          "label": "Apply fixes for 3 failures",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "fix_failing_tests",
+              "context": {
+                "package": "@horizon/auth",
+                "failedIds": [
+                  "s1",
+                  "s2",
+                  "s3"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "toolRunCmd",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statFailed",
+            "statPassed",
+            "statDuration"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed Tests",
+          "value": "3",
+          "unit": "across 2 files",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Passed Tests",
+          "value": "39",
+          "unit": "92.9% pass rate",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Run Duration",
+          "value": "1.84",
+          "unit": "seconds",
+          "tone": "neutral",
+          "icon": "Terminal",
+          "weight": 1
+        },
+        {
+          "id": "failuresCard",
+          "component": "Card",
+          "title": "Failing Tests & Root Causes",
+          "description": "3 assertions failed in packages/auth/src/token/verifyJwt.ts and packages/auth/src/session/refreshSession.ts",
+          "child": "failuresCol",
+          "padding": "md"
+        },
+        {
+          "id": "failuresCol",
+          "component": "Column",
+          "children": [
+            "rootCauseNote",
+            "failureAccordion"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "rootCauseNote",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Summary of why tests failed",
+          "text": "Two failures in verifyJwt.ts come from recent clock-skew handling changes (revoked keys are skipped before checking kid blacklist, and exp uses strict < comparison). The third failure in refreshSession.ts deletes session:<sessionId> rather than session_family:<familyId> when detecting replay."
+        },
+        {
+          "id": "failureAccordion",
+          "component": "Accordion",
+          "type": "multiple",
+          "variant": "card",
+          "value": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "items": [
+            {
+              "value": "f1",
+              "title": "verifyJwt > rejects tokens within clock-skew window after rotation",
+              "meta": "token/verifyJwt.test.ts:84",
+              "icon": "Warning",
+              "content": "fail1Col"
+            },
+            {
+              "value": "f2",
+              "title": "verifyJwt > throws TokenExpiredError when exp equals current timestamp",
+              "meta": "token/verifyJwt.test.ts:129",
+              "icon": "Warning",
+              "content": "fail2Col"
+            },
+            {
+              "value": "f3",
+              "title": "refreshSession > invalidates entire token family on refresh token reuse",
+              "meta": "session/refreshSession.test.ts:62",
+              "icon": "Warning",
+              "content": "fail3Col"
+            }
+          ]
+        },
+        {
+          "id": "fail1Col",
+          "component": "Column",
+          "children": [
+            "fail1Why",
+            "fail1Err"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "fail1Why",
+          "component": "Markdown",
+          "source": "**Why it failed:** In `src/token/verifyJwt.ts:47`, `isKeyRevoked(header.kid)` is only checked when the token signature fails or exceeds `clockToleranceSec` (300s). A token signed with a rotated-and-revoked key 30s ago still passes verification.\n\n**Expected:** Reject immediately with `KeyRevokedError` before validating claims."
+        },
+        {
+          "id": "fail1Err",
+          "component": "ErrorCard",
+          "title": "AssertionError: expected promise to be rejected with 'KeyRevokedError' but resolved",
+          "message": "Resolved value: { sub: 'usr_91ka', kid: 'key_2025_01_revoked', iat: 1741092000 }",
+          "stack": "AssertionError: expected promise to be rejected with 'KeyRevokedError'\n    at packages/auth/src/token/__tests__/verifyJwt.test.ts:84:31\n    at verifyJwt (packages/auth/src/token/verifyJwt.ts:47:12)",
+          "onRetry": {
+            "event": {
+              "name": "rerun_single_test",
+              "context": {
+                "file": "packages/auth/src/token/__tests__/verifyJwt.test.ts",
+                "line": 84
+              }
+            }
+          }
+        },
+        {
+          "id": "fail2Col",
+          "component": "Column",
+          "children": [
+            "fail2Why",
+            "fail2Err"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "fail2Why",
+          "component": "Markdown",
+          "source": "**Why it failed:** Off-by-one boundary in `src/token/verifyJwt.ts:63`: `if (payload.exp + skew < nowSec)` allows a token where `exp === nowSec` (with `skew = 0`) to be treated as valid, violating RFC 7519 §4.1.4 (`now` MUST be strictly before `exp`)."
+        },
+        {
+          "id": "fail2Err",
+          "component": "ErrorCard",
+          "title": "AssertionError: expected [Function] to throw 'TokenExpiredError'",
+          "message": "Token with exp=1741092300 accepted at now=1741092300 (clockToleranceSec: 0)",
+          "stack": "AssertionError: expected [Function] to throw 'TokenExpiredError'\n    at packages/auth/src/token/__tests__/verifyJwt.test.ts:129:24\n    at assertNotExpired (packages/auth/src/token/verifyJwt.ts:63:9)",
+          "onRetry": {
+            "event": {
+              "name": "rerun_single_test",
+              "context": {
+                "file": "packages/auth/src/token/__tests__/verifyJwt.test.ts",
+                "line": 129
+              }
+            }
+          }
+        },
+        {
+          "id": "fail3Col",
+          "component": "Column",
+          "children": [
+            "fail3Why",
+            "fail3Err"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "fail3Why",
+          "component": "Markdown",
+          "source": "**Why it failed:** When a consumed refresh token is presented a second time, `src/session/refreshSession.ts:98` calls `redis.del(\"session:\" + token.sessionId)` instead of revoking all active tokens indexed under `session_family:${token.familyId}`. Descendant tokens remained active in the mock store."
+        },
+        {
+          "id": "fail3Err",
+          "component": "ErrorCard",
+          "title": "AssertionError: expected activeFamilyTokens to have length 0 but got 2",
+          "message": "Expected: [] | Received: ['rt_child_01', 'rt_child_02']",
+          "stack": "AssertionError: expected [ 'rt_child_01', 'rt_child_02' ] to have a length of 0 but got 2\n    at packages/auth/src/session/__tests__/refreshSession.test.ts:62:40\n    at handleReuseDetection (packages/auth/src/session/refreshSession.ts:98:15)",
+          "onRetry": {
+            "event": {
+              "name": "rerun_single_test",
+              "context": {
+                "file": "packages/auth/src/session/__tests__/refreshSession.test.ts",
+                "line": 62
+              }
+            }
+          }
+        },
+        {
+          "id": "suitesCard",
+          "component": "Card",
+          "title": "All Test Results (@horizon/auth)",
+          "description": "6 test files, 42 total test cases",
+          "child": "suitesGrid",
+          "padding": "none"
+        },
+        {
+          "id": "suitesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 90,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "suite",
+              "header": "File",
+              "width": 220,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "test",
+              "header": "Test / Suite Summary",
+              "minWidth": 260,
+              "sortable": true
+            },
+            {
+              "key": "reason",
+              "header": "Diagnostic",
+              "minWidth": 240
+            },
+            {
+              "key": "duration",
+              "header": "Time",
+              "width": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/suites"
+          },
+          "sort": {
+            "key": "status",
+            "dir": "asc"
+          },
+          "density": "compact",
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "maxHeight": 280
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,125 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agpl",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agpl",
+      "path": "/",
+      "value": {
+        "decision": {
+          "choice": [],
+          "status": "open"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agpl",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "licenseAlert",
+            "licenseQuestion"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "licenseAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL-3.0-only detected in @acme/export-kit 4.2.0",
+          "text": "The older 3.8.2 release is MIT licensed. Keeping the AGPL version may impose source-offer and licensing obligations, including for network use; confirm your legal and distribution requirements before proceeding.",
+          "icon": "Warning"
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "Should I keep, replace, or vendor the dependency?",
+          "description": "I recommend replacing it with an actively maintained MIT-licensed alternative. This avoids AGPL obligations without freezing the project on an older release.",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep the AGPL version",
+              "description": "Continue using @acme/export-kit 4.2.0 and address its compliance requirements.",
+              "pros": [
+                "No code changes or migration work",
+                "Retains the latest features and fixes"
+              ],
+              "cons": [
+                "May require offering corresponding source to network users",
+                "Needs legal review and ongoing compliance work"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "Record the decision and complete a license review before shipping."
+            },
+            {
+              "id": "replace",
+              "label": "Replace with an MIT alternative",
+              "description": "Swap in an actively maintained MIT-licensed library and adapt the integration.",
+              "pros": [
+                "Avoids AGPL obligations",
+                "Keeps the replacement on a maintained release line"
+              ],
+              "cons": [
+                "Requires code changes and regression testing",
+                "The alternative may not match every feature"
+              ],
+              "recommended": true,
+              "effort": "medium",
+              "detail": "I can identify candidates, compare feature coverage, and prepare the migration."
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor the older MIT version",
+              "description": "Copy @acme/export-kit 3.8.2 into the repository under its MIT license and maintain it locally.",
+              "pros": [
+                "Preserves the existing API under MIT",
+                "Avoids an immediate replacement search"
+              ],
+              "cons": [
+                "You own security patches and ongoing maintenance",
+                "The older release may lack current fixes and features"
+              ],
+              "recommended": false,
+              "effort": "high",
+              "detail": "Preserve the MIT license and copyright notices, then establish a process for tracking upstream fixes."
+            }
+          ],
+          "multiple": false,
+          "allowOther": false,
+          "allowMore": false,
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "status": {
+            "@path": "/decision/status"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "agpl_dependency_decision",
+              "context": {
+                "decision": {
+                  "@path": "/decision/choice"
+                },
+                "package": "@acme/export-kit",
+                "currentVersion": "4.2.0"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

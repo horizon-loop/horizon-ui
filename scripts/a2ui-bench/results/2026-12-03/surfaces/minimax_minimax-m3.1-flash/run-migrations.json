@@ -1,0 +1,619 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dbmig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "environment": "staging",
+        "target": "payments-prod-staging",
+        "startedAt": "2025-01-24T14:32:00Z",
+        "state": "running",
+        "migrationCount": 6,
+        "completedCount": 2,
+        "currentStep": 2,
+        "durationMs": 18400,
+        "steps": [
+          {
+            "id": "step_01",
+            "label": "Check database connectivity",
+            "description": "Verifying PostgreSQL 15 endpoint and credentials",
+            "status": "done",
+            "startedAt": "2025-01-24T14:32:02Z",
+            "durationMs": 420,
+            "detail": "Connected to db-stg.internal:5432"
+          },
+          {
+            "id": "step_02",
+            "label": "Acquire advisory lock",
+            "description": "Taking migration lock to prevent concurrent runs",
+            "status": "done",
+            "startedAt": "2025-01-24T14:32:03Z",
+            "durationMs": 186,
+            "detail": "Lock acquired (key 481920166)"
+          },
+          {
+            "id": "step_03",
+            "label": "Create schema versioning table",
+            "description": "Ensuring schema_migrations table exists",
+            "status": "active",
+            "startedAt": "2025-01-24T14:32:05Z",
+            "durationMs": 2410,
+            "detail": "CREATE TABLE IF NOT EXISTS schema_migrations"
+          },
+          {
+            "id": "step_04",
+            "label": "Apply migration 20250124_01",
+            "description": "Adding composite index on payment_events",
+            "status": "pending",
+            "startedAt": "",
+            "durationMs": 0,
+            "detail": ""
+          },
+          {
+            "id": "step_05",
+            "label": "Apply migration 20250124_02",
+            "description": "Backfilling currency_code column",
+            "status": "pending",
+            "startedAt": "",
+            "durationMs": 0,
+            "detail": ""
+          },
+          {
+            "id": "step_06",
+            "label": "Verify schema and release lock",
+            "description": "Running schema checks and releasing advisory lock",
+            "status": "pending",
+            "startedAt": "",
+            "durationMs": 0,
+            "detail": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dbmig",
+      "path": "/",
+      "value": {
+        "environment": "staging",
+        "target": "payments-prod-staging",
+        "startedAt": "2025-01-24T14:32:00Z",
+        "state": "running",
+        "migrationCount": 6,
+        "completedCount": 2,
+        "currentStep": 2,
+        "durationMs": 18400,
+        "steps": [
+          {
+            "id": "step_01",
+            "label": "Check database connectivity",
+            "description": "Verifying PostgreSQL 15 endpoint and credentials",
+            "status": "done",
+            "startedAt": "2025-01-24T14:32:02Z",
+            "durationMs": 420,
+            "detail": "Connected to db-stg.internal:5432"
+          },
+          {
+            "id": "step_02",
+            "label": "Acquire advisory lock",
+            "description": "Taking migration lock to prevent concurrent runs",
+            "status": "done",
+            "startedAt": "2025-01-24T14:32:03Z",
+            "durationMs": 186,
+            "detail": "Lock acquired (key 481920166)"
+          },
+          {
+            "id": "step_03",
+            "label": "Create schema versioning table",
+            "description": "Ensuring schema_migrations table exists",
+            "status": "active",
+            "startedAt": "2025-01-24T14:32:05Z",
+            "durationMs": 2410,
+            "detail": "CREATE TABLE IF NOT EXISTS schema_migrations"
+          },
+          {
+            "id": "step_04",
+            "label": "Apply migration 20250124_01",
+            "description": "Adding composite index on payment_events",
+            "status": "pending",
+            "startedAt": "",
+            "durationMs": 0,
+            "detail": ""
+          },
+          {
+            "id": "step_05",
+            "label": "Apply migration 20250124_02",
+            "description": "Backfilling currency_code column",
+            "status": "pending",
+            "startedAt": "",
+            "durationMs": 0,
+            "detail": ""
+          },
+          {
+            "id": "step_06",
+            "label": "Verify schema and release lock",
+            "description": "Running schema checks and releasing advisory lock",
+            "status": "pending",
+            "startedAt": "",
+            "durationMs": 0,
+            "detail": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dbmig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summaryRow",
+            "progress",
+            "stepsCard",
+            "toolRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "envBadge",
+            "spacer",
+            "statusPill"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Database migrations — staging",
+          "variant": "body"
+        },
+        {
+          "id": "envBadge",
+          "component": "Badge",
+          "label": "STAGING",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "spacer",
+          "component": "Column",
+          "children": [],
+          "gap": 0,
+          "weight": 1
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Running",
+          "detail": "Step 3 of 6"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Target: payments-prod-staging • PostgreSQL 15 • Started 14:32:00 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "statProgress",
+            "statElapsed",
+            "statDb"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statProgress",
+          "component": "Stat",
+          "label": "Steps completed",
+          "value": "2 / 6",
+          "tone": "accent",
+          "icon": "Check"
+        },
+        {
+          "id": "statElapsed",
+          "component": "Stat",
+          "label": "Elapsed",
+          "value": "18.4 s",
+          "tone": "neutral",
+          "icon": "calendarToday"
+        },
+        {
+          "id": "statDb",
+          "component": "Stat",
+          "label": "Database",
+          "value": "payments-stg",
+          "tone": "info",
+          "icon": "lock"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": 33,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "label": "Migration progress",
+          "showValue": true
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "child": "stepsContent",
+          "title": "Migration steps",
+          "description": "Live status of each step as it executes",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stepsContent",
+          "component": "Column",
+          "children": [
+            "step_01",
+            "step_02",
+            "step_03",
+            "step_04",
+            "step_05",
+            "step_06"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "step_01",
+          "component": "Row",
+          "children": [
+            "icon_01",
+            "stepText_01",
+            "time_01"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "icon_01",
+          "component": "Icon",
+          "name": "check"
+        },
+        {
+          "id": "stepText_01",
+          "component": "Column",
+          "children": [
+            "label_01",
+            "desc_01",
+            "detail_01"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "label_01",
+          "component": "Text",
+          "text": "Check database connectivity",
+          "variant": "body"
+        },
+        {
+          "id": "desc_01",
+          "component": "Text",
+          "text": "Verifying PostgreSQL 15 endpoint and credentials",
+          "variant": "caption"
+        },
+        {
+          "id": "detail_01",
+          "component": "Text",
+          "text": "Connected to db-stg.internal:5432 • 420 ms",
+          "variant": "caption"
+        },
+        {
+          "id": "time_01",
+          "component": "Text",
+          "text": "done",
+          "variant": "caption"
+        },
+        {
+          "id": "step_02",
+          "component": "Row",
+          "children": [
+            "icon_02",
+            "stepText_02",
+            "time_02"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "icon_02",
+          "component": "Icon",
+          "name": "check"
+        },
+        {
+          "id": "stepText_02",
+          "component": "Column",
+          "children": [
+            "label_02",
+            "desc_02",
+            "detail_02"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "label_02",
+          "component": "Text",
+          "text": "Acquire advisory lock",
+          "variant": "body"
+        },
+        {
+          "id": "desc_02",
+          "component": "Text",
+          "text": "Taking migration lock to prevent concurrent runs",
+          "variant": "caption"
+        },
+        {
+          "id": "detail_02",
+          "component": "Text",
+          "text": "Lock acquired (key 481920166) • 186 ms",
+          "variant": "caption"
+        },
+        {
+          "id": "time_02",
+          "component": "Text",
+          "text": "done",
+          "variant": "caption"
+        },
+        {
+          "id": "step_03",
+          "component": "Row",
+          "children": [
+            "icon_03",
+            "stepText_03",
+            "time_03"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "icon_03",
+          "component": "Icon",
+          "name": "refresh"
+        },
+        {
+          "id": "stepText_03",
+          "component": "Column",
+          "children": [
+            "label_03",
+            "desc_03",
+            "detail_03"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "label_03",
+          "component": "Text",
+          "text": "Create schema versioning table",
+          "variant": "body"
+        },
+        {
+          "id": "desc_03",
+          "component": "Text",
+          "text": "Ensuring schema_migrations table exists",
+          "variant": "caption"
+        },
+        {
+          "id": "detail_03",
+          "component": "Text",
+          "text": "CREATE TABLE IF NOT EXISTS schema_migrations",
+          "variant": "caption"
+        },
+        {
+          "id": "time_03",
+          "component": "Text",
+          "text": "running",
+          "variant": "caption"
+        },
+        {
+          "id": "step_04",
+          "component": "Row",
+          "children": [
+            "icon_04",
+            "stepText_04",
+            "time_04"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "icon_04",
+          "component": "Icon",
+          "name": "calendarToday"
+        },
+        {
+          "id": "stepText_04",
+          "component": "Column",
+          "children": [
+            "label_04",
+            "desc_04"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "label_04",
+          "component": "Text",
+          "text": "Apply migration 20250124_01",
+          "variant": "body"
+        },
+        {
+          "id": "desc_04",
+          "component": "Text",
+          "text": "Adding composite index on payment_events",
+          "variant": "caption"
+        },
+        {
+          "id": "time_04",
+          "component": "Text",
+          "text": "pending",
+          "variant": "caption"
+        },
+        {
+          "id": "step_05",
+          "component": "Row",
+          "children": [
+            "icon_05",
+            "stepText_05",
+            "time_05"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "icon_05",
+          "component": "Icon",
+          "name": "calendarToday"
+        },
+        {
+          "id": "stepText_05",
+          "component": "Column",
+          "children": [
+            "label_05",
+            "desc_05"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "label_05",
+          "component": "Text",
+          "text": "Apply migration 20250124_02",
+          "variant": "body"
+        },
+        {
+          "id": "desc_05",
+          "component": "Text",
+          "text": "Backfilling currency_code column",
+          "variant": "caption"
+        },
+        {
+          "id": "time_05",
+          "component": "Text",
+          "text": "pending",
+          "variant": "caption"
+        },
+        {
+          "id": "step_06",
+          "component": "Row",
+          "children": [
+            "icon_06",
+            "stepText_06",
+            "time_06"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "icon_06",
+          "component": "Icon",
+          "name": "calendarToday"
+        },
+        {
+          "id": "stepText_06",
+          "component": "Column",
+          "children": [
+            "label_06",
+            "desc_06"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "label_06",
+          "component": "Text",
+          "text": "Verify schema and release lock",
+          "variant": "body"
+        },
+        {
+          "id": "desc_06",
+          "component": "Text",
+          "text": "Running schema checks and releasing advisory lock",
+          "variant": "caption"
+        },
+        {
+          "id": "time_06",
+          "component": "Text",
+          "text": "pending",
+          "variant": "caption"
+        },
+        {
+          "id": "toolRow",
+          "component": "Row",
+          "children": [
+            "tool_01",
+            "tool_02"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "tool_01",
+          "component": "ToolRun",
+          "call": {
+            "id": "call_01",
+            "tool": "psql",
+            "title": "psql — apply migrations",
+            "args": {
+              "host": "db-stg.internal",
+              "database": "payments-stg",
+              "command": "make db-migrate staging"
+            },
+            "result": "Migration runner started; streaming step output",
+            "resultKind": "text",
+            "status": "running",
+            "durationMs": 18400
+          }
+        },
+        {
+          "id": "tool_02",
+          "component": "Button",
+          "child": "btnText",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "cancel-migration",
+              "context": {
+                "target": "payments-prod-staging"
+              }
+            }
+          },
+          "label": "Cancel run",
+          "size": "sm"
+        },
+        {
+          "id": "btnText",
+          "component": "Text",
+          "text": "Cancel run",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

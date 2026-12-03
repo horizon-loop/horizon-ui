@@ -1,0 +1,206 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bug",
+      "path": "/",
+      "value": {
+        "title": "",
+        "severity": "",
+        "steps": "",
+        "screenshot": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bug",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "formTitle",
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField",
+            "submitButton"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "formTitle",
+          "component": "Text",
+          "text": "File a bug",
+          "variant": "body"
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "child": "titleInput",
+          "required": true
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/title"
+          },
+          "placeholder": "Brief summary of the bug",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/title"
+                  }
+                }
+              },
+              "message": "Title is required"
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "severitySelect",
+          "required": true
+        },
+        {
+          "id": "severitySelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "high",
+              "label": "High"
+            },
+            {
+              "value": "critical",
+              "label": "Critical"
+            }
+          ],
+          "value": {
+            "@path": "/severity"
+          },
+          "placeholder": "Select severity",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/severity"
+                  }
+                }
+              },
+              "message": "Severity is required"
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "child": "stepsInput",
+          "hint": "List the exact steps that consistently trigger the bug."
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/steps"
+          },
+          "placeholder": "Step 1, step 2, step 3...",
+          "autoGrow": true,
+          "minRows": 4,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/steps"
+                  }
+                }
+              },
+              "message": "Steps to reproduce are required"
+            }
+          ]
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "screenshotDrop",
+          "hint": "PNG, JPG, GIF up to 10 MB"
+        },
+        {
+          "id": "screenshotDrop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here",
+          "hint": "or click to browse",
+          "accept": "image/*",
+          "multiple": false,
+          "onFiles": {
+            "event": {
+              "name": "screenshotAttached",
+              "context": {
+                "screenshot": {
+                  "@path": "/screenshot"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "File bug",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "submitBug",
+              "context": {
+                "title": {
+                  "@path": "/title"
+                },
+                "severity": {
+                  "@path": "/severity"
+                },
+                "steps": {
+                  "@path": "/steps"
+                },
+                "screenshot": {
+                  "@path": "/screenshot"
+                }
+              }
+            }
+          },
+          "leading": "send",
+          "fullWidth": true
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,490 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "req_journey",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "req_journey",
+      "path": "/",
+      "value": {
+        "bp": {
+          "flow": "read",
+          "step": 0,
+          "level": "",
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "app",
+              "label": "Application"
+            },
+            {
+              "id": "data",
+              "label": "Data"
+            },
+            {
+              "id": "obs",
+              "label": "Observability"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "req_journey",
+      "path": "/bp/nodes",
+      "value": [
+        {
+          "id": "lb",
+          "label": "Load balancer",
+          "kind": "service",
+          "group": "edge",
+          "detail": "L7, TLS termination, round-robin, 5s health checks per pod"
+        },
+        {
+          "id": "gw",
+          "label": "API gateway",
+          "kind": "service",
+          "group": "edge",
+          "detail": "Path routing, 100 rps per key, JWT forwarded"
+        },
+        {
+          "id": "auth",
+          "label": "Auth service",
+          "kind": "function",
+          "group": "app",
+          "detail": "JWT verification, RBAC policy evaluation, about 3 ms"
+        },
+        {
+          "id": "disp",
+          "label": "Dispatcher",
+          "kind": "function",
+          "group": "app",
+          "detail": "Maps /v1/{resource} prefixes to business services"
+        },
+        {
+          "id": "orders",
+          "label": "Orders service",
+          "kind": "service",
+          "group": "app",
+          "detail": "Business rules, transaction boundaries"
+        },
+        {
+          "id": "redis",
+          "label": "Redis cache",
+          "kind": "store",
+          "group": "data",
+          "detail": "Cache-aside, 60s TTL, 40% hit rate"
+        },
+        {
+          "id": "primary",
+          "label": "Postgres primary",
+          "kind": "store",
+          "group": "data",
+          "detail": "All writes, WAL, PITR restore every 5 min"
+        },
+        {
+          "id": "replica",
+          "label": "Read replicas x2",
+          "kind": "store",
+          "group": "data",
+          "detail": "Streaming replication, about 30 ms lag"
+        },
+        {
+          "id": "kafka",
+          "label": "Kafka bus",
+          "kind": "stream",
+          "group": "data",
+          "detail": "order.created, transactional producer"
+        },
+        {
+          "id": "workers",
+          "label": "Async workers",
+          "kind": "service",
+          "group": "app",
+          "detail": "Email, search re-index, analytics sink"
+        },
+        {
+          "id": "otel",
+          "label": "Metrics and traces",
+          "kind": "external",
+          "group": "obs",
+          "detail": "OpenTelemetry spans, Prometheus histograms"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "req_journey",
+      "path": "/bp/edges",
+      "value": [
+        {
+          "from": "lb",
+          "to": "gw",
+          "label": "HTTPS :443",
+          "kind": "data"
+        },
+        {
+          "from": "gw",
+          "to": "auth",
+          "label": "verify token",
+          "kind": "dependency"
+        },
+        {
+          "from": "gw",
+          "to": "disp",
+          "label": "if allowed",
+          "kind": "data"
+        },
+        {
+          "from": "disp",
+          "to": "orders",
+          "label": "dispatch and trace id",
+          "kind": "data"
+        },
+        {
+          "from": "orders",
+          "to": "redis",
+          "label": "cache-aside GET",
+          "kind": "data"
+        },
+        {
+          "from": "orders",
+          "to": "replica",
+          "label": "reads on miss",
+          "kind": "data"
+        },
+        {
+          "from": "orders",
+          "to": "primary",
+          "label": "writes, one txn",
+          "kind": "data"
+        },
+        {
+          "from": "orders",
+          "to": "kafka",
+          "label": "publish after commit",
+          "kind": "async"
+        },
+        {
+          "from": "primary",
+          "to": "replica",
+          "label": "WAL stream",
+          "kind": "async"
+        },
+        {
+          "from": "kafka",
+          "to": "workers",
+          "label": "consume by group",
+          "kind": "async"
+        },
+        {
+          "from": "orders",
+          "to": "otel",
+          "label": "spans and metrics",
+          "kind": "data"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "req_journey",
+      "path": "/bp/flows",
+      "value": [
+        {
+          "id": "read",
+          "label": "GET /v1/orders/4821: read path",
+          "steps": [
+            {
+              "from": "lb",
+              "to": "gw",
+              "text": "TLS terminates at the load balancer, which forwards to a gateway pod that just passed a 5s health check. Round-robin with slow-start for fresh depays."
+            },
+            {
+              "from": "gw",
+              "to": "auth",
+              "text": "The gateway sends the Authorization header to the auth service. A missing or expired JWT becomes a 401 and stops there; on success RBAC grants the orders:read role in about 3 ms."
+            },
+            {
+              "from": "gw",
+              "to": "disp",
+              "text": "The rate limiter books the request against the key budget of 100 rps, then the dispatcher takes over."
+            },
+            {
+              "from": "disp",
+              "to": "orders",
+              "text": "The /v1/orders prefix routes to the Orders service. A trace id and the resolved principal are added, and a span opens."
+            },
+            {
+              "from": "orders",
+              "to": "redis",
+              "text": "Cache-aside: the service checks Redis for orders:{id}. About 40% of reads hit here and end in roughly 6 ms end to end."
+            },
+            {
+              "from": "orders",
+              "to": "replica",
+              "text": "On a miss, a read-referenced SELECT hits one of two read replicas. The 30 ms replication lag is fine because the row is already committed."
+            },
+            {
+              "from": "orders",
+              "to": "redis",
+              "text": "The row is repopulated in Redis with a 60 s TTL so the next call is a hit; the response then returns via dispatcher, gateway and load balancer."
+            },
+            {
+              "from": "orders",
+              "to": "otel",
+              "text": "Each hop closes its span; status codes and latency histograms are scraped by Prometheus."
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "label": "POST /v1/orders: write and async fan-out",
+          "steps": [
+            {
+              "from": "lb",
+              "to": "gw",
+              "text": "The POST arrives over a keep-alive connection, so the edge hop adds no new handshake."
+            },
+            {
+              "from": "gw",
+              "to": "auth",
+              "text": "The order:write scope is required; the principal is resolved the same way as on the read path."
+            },
+            {
+              "from": "gw",
+              "to": "disp",
+              "text": "The key still has rate-limit budget left, and dispatch follows the same /v1/orders prefix."
+            },
+            {
+              "from": "disp",
+              "to": "orders",
+              "text": "The service takes a lock on the customer row before touching the database, so two duplicate orders cannot both win."
+            },
+            {
+              "from": "orders",
+              "to": "primary",
+              "text": "BEGIN, then INSERT into orders and order_items on the primary in one transaction. The commit is the moment the order becomes real."
+            },
+            {
+              "from": "primary",
+              "to": "replica",
+              "text": "WAL streams to both replicas; within about 20 ms the new order is visible on the read path as well."
+            },
+            {
+              "from": "orders",
+              "to": "kafka",
+              "text": "After the commit, a transactional producer publishes order.created. The event is tied to the commit, so it lands exactly once."
+            },
+            {
+              "from": "kafka",
+              "to": "workers",
+              "text": "Three consumer groups fan out: confirmation email, search re-index and analytics. None of them sits on the response path."
+            },
+            {
+              "from": "orders",
+              "to": "redis",
+              "text": "Before responding, the service invalidates any stale orders:{id} key so the next GET repopulates it from the fresh committed row."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "req_journey",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "archCard",
+            "statsRow",
+            "journey"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "leftRow",
+            "healthPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "leftRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "envTag"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "How a request travels: LB to database",
+          "variant": "body"
+        },
+        {
+          "id": "envTag",
+          "component": "Tag",
+          "label": "orders-platform v2.3",
+          "color": "cat-2"
+        },
+        {
+          "id": "healthPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "topology healthy",
+          "detail": "11 nodes, 0 alerts"
+        },
+        {
+          "id": "archCard",
+          "component": "Card",
+          "title": "Request path, edge to data tier",
+          "description": "Pick a flow under the map and step through it; click a node to open its group.",
+          "child": "bp",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "bp",
+          "component": "Blueprint",
+          "title": "orders-backend",
+          "nodes": {
+            "@path": "/bp/nodes"
+          },
+          "groups": {
+            "@path": "/bp/groups"
+          },
+          "edges": {
+            "@path": "/bp/edges"
+          },
+          "flows": {
+            "@path": "/bp/flows"
+          },
+          "flow": {
+            "@path": "/bp/flow"
+          },
+          "step": {
+            "@path": "/bp/step"
+          },
+          "level": {
+            "@path": "/bp/level"
+          },
+          "height": 460,
+          "onNodeClick": {
+            "event": {
+              "name": "nodeClick",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statP50",
+            "statErr",
+            "statLag"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statP50",
+          "component": "Stat",
+          "label": "p50 GET /v1/orders",
+          "value": "48 ms",
+          "delta": -6.2,
+          "tone": "success",
+          "icon": "Terminal",
+          "spark": [
+            56,
+            54,
+            55,
+            52,
+            53,
+            50,
+            51,
+            48,
+            49,
+            48
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statErr",
+          "component": "Stat",
+          "label": "5xx rate, 7d",
+          "value": "0.42 %",
+          "delta": -1.1,
+          "tone": "success",
+          "icon": "Warning",
+          "spark": [
+            0.9,
+            0.8,
+            0.85,
+            0.7,
+            0.6,
+            0.65,
+            0.5,
+            0.45,
+            0.42,
+            0.42
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statLag",
+          "component": "Stat",
+          "label": "replication lag",
+          "value": "32 ms",
+          "delta": -2.1,
+          "tone": "info",
+          "icon": "GitBranch",
+          "spark": [
+            41,
+            44,
+            39,
+            42,
+            38,
+            35,
+            36,
+            33,
+            34,
+            32
+          ],
+          "weight": 1
+        },
+        {
+          "id": "journey",
+          "component": "Markdown",
+          "source": "## A GET, hop by hop\n\n1. **Load balancer** - L7 with TLS terminated at the edge; it hands the request to a gateway pod that just passed a 5 s health check (round-robin, slow-start for fresh deploys).\n2. **API gateway** - verifies the JWT with the auth service (about 3 ms), enforces 100 rps per key, then maps the path prefix.\n3. **Dispatcher to Orders service** - adds the trace id and the resolved principal, opens a span.\n4. **Redis** - cache-aside check; about 40% of reads end here in roughly 6 ms.\n5. **Read replica** - on a miss, a read-referenced SELECT; the 30 ms replication lag is acceptable because the row is committed.\n6. **Unwind** - the response travels back the same way, and a miss repopulates the key with a 60 s TTL.\n\n## A write differs in two places\n\n- Always to the **primary**: order plus line items land in one transaction; the commit is the moment the order exists.\n- Everything else is **deferred**: after the commit, order.created goes to Kafka, and the email, search and analytics workers consume it in separate consumer groups. None of that is on the response path.\n\n| Stage | p50 | Budget |\n| --- | --- | --- |\n| LB, gateway, auth | 5 ms | 10 ms |\n| Dispatch | 1 ms | 2 ms |\n| Redis hit or replica read | 8 ms | 25 ms |\n| Total response | 48 ms | 90 ms |\n| Fan-out (async, post-commit) | 180 ms | - |"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,178 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "renderCompare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "renderCompare",
+      "value": {
+        "decision": {
+          "choice": "ssg"
+        },
+        "comparisonRows": [
+          {
+            "id": "ttfb",
+            "dimension": "Time to First Byte (TTFB)",
+            "ssg": "Instant (20-50ms from CDN edge)",
+            "ssr": "Slower (150-500ms server compute + DB/CMS fetch)"
+          },
+          {
+            "id": "freshness",
+            "dimension": "Content Freshness",
+            "ssg": "Updated on build or webhook revalidation",
+            "ssr": "Always live on every request"
+          },
+          {
+            "id": "scalability",
+            "dimension": "Traffic Spikes",
+            "ssg": "Effortless; served as static assets from CDN",
+            "ssr": "Requires autoscaling origin servers & caching"
+          },
+          {
+            "id": "cost",
+            "dimension": "Hosting Cost",
+            "ssg": "Very low (static storage + CDN bandwidth)",
+            "ssr": "Higher (always-on compute or serverless invocations)"
+          },
+          {
+            "id": "seo",
+            "dimension": "SEO & Core Web Vitals",
+            "ssg": "Excellent; pre-rendered HTML with top LCP scores",
+            "ssr": "Good; full HTML for crawlers, but slower TTFB"
+          },
+          {
+            "id": "personalization",
+            "dimension": "Per-User Personalization",
+            "ssg": "Requires client-side hydration or edge middleware",
+            "ssr": "Native on first render using request headers/cookies"
+          },
+          {
+            "id": "build_time",
+            "dimension": "Build & Deploy Speed",
+            "ssg": "Scales with page count (can slow down at 10k+ pages)",
+            "ssr": "Constant and fast regardless of page count"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "renderCompare",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "strategyDecision",
+            "comparisonCard",
+            "recommendationAlert"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "strategyDecision",
+          "component": "DecisionCard",
+          "title": "Choose a rendering strategy for your marketing site",
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "selectRenderingStrategy",
+              "context": {
+                "strategy": {
+                  "@path": "/decision/choice"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static Generation (SSG)",
+              "description": "Pre-renders every page into static HTML, CSS, and JS at build time and distributes them to CDN edge nodes worldwide.",
+              "recommended": true,
+              "effort": "low",
+              "pros": [
+                "Sub-50ms TTFB and top Core Web Vitals from global CDN caching",
+                "Handles viral traffic spikes effortlessly with near-zero origin load",
+                "Lowest hosting cost and minimal operational complexity",
+                "Reduced attack surface since no origin server runs per request"
+              ],
+              "cons": [
+                "Content updates require a rebuild or on-demand revalidation",
+                "Build times grow as page counts reach thousands of landing pages",
+                "User-specific personalization must happen client-side or at the edge"
+              ]
+            },
+            {
+              "id": "ssr",
+              "title": "Server-Side Rendering (SSR)",
+              "description": "Generates HTML dynamically on the server for each incoming request, fetching live CMS or API data on the fly.",
+              "recommended": false,
+              "effort": "medium",
+              "pros": [
+                "Always serves real-time content with zero build-to-publish delay",
+                "Native per-request personalization (geo-pricing, A/B tests, auth state)",
+                "Fast CI/CD build times even with tens of thousands of dynamic pages"
+              ],
+              "cons": [
+                "Higher TTFB due to server execution and upstream CMS/API latency",
+                "Higher infrastructure cost and scaling overhead during traffic spikes",
+                "Requires careful cache-control tuning (stale-while-revalidate) to stay fast"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "comparisonCard",
+          "component": "Card",
+          "title": "Side-by-side comparison",
+          "description": "Key trade-offs between Static Generation and Server-Side Rendering for a marketing site.",
+          "padding": "md",
+          "child": "comparisonGrid"
+        },
+        {
+          "id": "comparisonGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dimension",
+              "header": "Dimension",
+              "sortable": true
+            },
+            {
+              "key": "ssg",
+              "header": "Static Generation (SSG)"
+            },
+            {
+              "key": "ssr",
+              "header": "Server-Side Rendering (SSR)"
+            }
+          ],
+          "rows": {
+            "@path": "/comparisonRows"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "recommendationAlert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Recommendation for marketing sites",
+          "icon": "Sparkles",
+          "text": "Start with Static Generation (SSG) for core marketing pages to maximize speed, SEO, and reliability. If editors publish frequently or you run localized A/B tests, combine SSG with on-demand revalidation (ISR) and lightweight edge middleware rather than moving the entire site to SSR."
+        }
+      ]
+    }
+  }
+]

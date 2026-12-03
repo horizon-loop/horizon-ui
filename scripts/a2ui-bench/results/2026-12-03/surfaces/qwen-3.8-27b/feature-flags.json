@@ -1,0 +1,294 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flagAudit",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flagAudit",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "fl_checkout_v3",
+            "name": "checkout-v3-ui",
+            "rollout": "100% · v3",
+            "since": "2024-11-08",
+            "days": 430,
+            "owner": "payments",
+            "note": "Old UI fully dead; flag removable"
+          },
+          {
+            "id": "fl_search_vec",
+            "name": "search-vector-index",
+            "rollout": "100% · vector",
+            "since": "2025-03-14",
+            "days": 304,
+            "owner": "search",
+            "note": "HNSW index is the only path now"
+          },
+          {
+            "id": "fl_onboard_v2",
+            "name": "onboarding-v2-flow",
+            "rollout": "100% · v2",
+            "since": "2025-05-02",
+            "days": 255,
+            "owner": "growth",
+            "note": "V1 funnel retired in Q2"
+          },
+          {
+            "id": "fl_billing_hooks",
+            "name": "billing-webhooks-v2",
+            "rollout": "100% · v2",
+            "since": "2025-05-27",
+            "days": 230,
+            "owner": "payments",
+            "note": "Stripe v1 webhooks decommissioned"
+          },
+          {
+            "id": "fl_push_v2",
+            "name": "mobile-push-v2",
+            "rollout": "100% · v2",
+            "since": "2025-07-10",
+            "days": 186,
+            "owner": "mobile",
+            "note": "FCM v1 endpoint removed"
+          },
+          {
+            "id": "fl_analytics_batch",
+            "name": "analytics-event-batching",
+            "rollout": "100% · batch=50",
+            "since": "2025-08-02",
+            "days": 163,
+            "owner": "data",
+            "note": "Per-event path disabled"
+          },
+          {
+            "id": "fl_pdf_invoice",
+            "name": "pdf-invoice-pipeline",
+            "rollout": "100% · pdf-core",
+            "since": "2025-08-30",
+            "days": 135,
+            "owner": "billing",
+            "note": "Legacy renderer out of deploy"
+          },
+          {
+            "id": "fl_rate_redis",
+            "name": "rate-limit-redis",
+            "rollout": "100% · redis",
+            "since": "2025-10-02",
+            "days": 102,
+            "owner": "platform",
+            "note": "In-memory limiter fully off"
+          },
+          {
+            "id": "fl_ssr_fallback",
+            "name": "ssr-hydration-fallback",
+            "rollout": "100% · fallback",
+            "since": "2025-10-10",
+            "days": 94,
+            "owner": "web",
+            "note": "SPA hydration is the default"
+          }
+        ],
+        "selected": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flagAudit",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "alert",
+            "gridCard",
+            "nearMiss"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "countBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Feature flags fully rolled out for 90+ days",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Scanned 128 flags in the flags service · 9 match · computed 2026-01-12",
+          "variant": "caption"
+        },
+        {
+          "id": "countBadge",
+          "component": "Badge",
+          "label": "9 flags",
+          "tone": "warning",
+          "size": "md"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Candidates for removal",
+          "text": "Every flag below has been at 100% rollout for more than 90 days. Select rows to archive a subset, or archive all and start the code cleanup."
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Stable for 90+ days",
+          "description": "Sorted by days stable, descending",
+          "child": "grid",
+          "footer": "actionTray",
+          "elevation": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Flag",
+              "width": 240,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "rollout",
+              "header": "Rollout",
+              "width": 150,
+              "mono": true
+            },
+            {
+              "key": "since",
+              "header": "Stable since",
+              "width": 130,
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days stable",
+              "width": 110,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 120,
+              "mono": true
+            },
+            {
+              "key": "note",
+              "header": "Note",
+              "minWidth": 220
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "archiveBtn",
+            "exportBtn",
+            "allBtn"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "archiveBtn",
+          "component": "Button",
+          "label": "Archive flags",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "archiveStaleFlags",
+              "context": {
+                "scope": "stable_90d_plus",
+                "selected": {
+                  "@path": "/selected"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "exportStaleFlags",
+              "context": {
+                "format": "csv"
+              }
+            }
+          }
+        },
+        {
+          "id": "allBtn",
+          "component": "Button",
+          "label": "All flags",
+          "variant": "ghost",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "openFlagBoard",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "nearMiss",
+          "component": "Text",
+          "text": "Just under 90 days: theme-token-migration (87d) · lazy-hydration-243 (74d) · invoice-pdf-v2 (61d)",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

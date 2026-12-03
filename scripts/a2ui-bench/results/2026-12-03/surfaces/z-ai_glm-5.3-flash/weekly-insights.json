@@ -1,0 +1,183 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "productInsights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "productInsights",
+      "path": "/",
+      "value": {
+        "insights": [
+          {
+            "id": "wau",
+            "title": "Weekly active users",
+            "value": "48.2k",
+            "delta": 6.2,
+            "body": "Third straight week of growth, led by team workspaces in the EU region.",
+            "series": [
+              41,
+              42,
+              43,
+              42,
+              44,
+              45,
+              46,
+              47,
+              48
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "activation",
+            "title": "Activation rate",
+            "value": "34.8%",
+            "delta": -1.9,
+            "body": "Signups stall at the connect-repo step — 38% drop-off there this week.",
+            "series": [
+              37,
+              37,
+              36,
+              36,
+              35,
+              35,
+              35,
+              34,
+              34
+            ],
+            "tone": "warning"
+          },
+          {
+            "id": "sessionLength",
+            "title": "Median session length",
+            "value": "12m 24s",
+            "delta": 4.1,
+            "body": "Longer sessions on dashboards; new saved views appear to be sticky.",
+            "series": [
+              11.2,
+              11.4,
+              11.3,
+              11.8,
+              11.9,
+              12,
+              12.1,
+              12.2,
+              12.4
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "d7",
+            "title": "D7 retention",
+            "value": "41.3%",
+            "delta": -0.8,
+            "body": "The Oct 28 release cohort is retaining slightly below the 12-week average.",
+            "series": [
+              42.5,
+              42.3,
+              42.4,
+              42,
+              41.9,
+              41.8,
+              41.6,
+              41.5,
+              41.3
+            ],
+            "tone": "warning"
+          },
+          {
+            "id": "apiErrors",
+            "title": "API error rate",
+            "value": "0.42%",
+            "delta": 0.4,
+            "body": "429s from the export endpoint spiked Tuesday during the batch-job rollout.",
+            "series": [
+              0.2,
+              0.21,
+              0.2,
+              0.24,
+              0.23,
+              0.28,
+              0.35,
+              0.4,
+              0.42
+            ],
+            "tone": "danger"
+          },
+          {
+            "id": "savedViews",
+            "title": "Saved views adoption",
+            "value": "22%",
+            "delta": 9.4,
+            "body": "Week two after launch; teams with 3+ members adopt twice as fast.",
+            "series": [
+              0,
+              2,
+              5,
+              8,
+              11,
+              13,
+              16,
+              19,
+              22
+            ],
+            "tone": "accent"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "productInsights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "insightsCarousel"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headingText",
+            "weekBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "headingText",
+          "component": "Text",
+          "text": "This week's product insights",
+          "variant": "body"
+        },
+        {
+          "id": "weekBadge",
+          "component": "Badge",
+          "label": "Nov 3 – 9",
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "insightsCarousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 2
+        }
+      ]
+    }
+  }
+]

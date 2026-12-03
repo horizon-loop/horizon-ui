@@ -2,50 +2,53 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "bug_report",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {
+      "surfaceId": "bugReport",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bugReport",
+      "path": "/",
+      "value": {
         "bug": {
           "title": "",
-          "severity": "major",
+          "severity": "medium",
           "steps": ""
         }
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bugReport",
       "components": [
         {
           "id": "root",
-          "component": "Column",
-          "gap": 3,
-          "children": [
-            "bugCard"
-          ]
-        },
-        {
-          "id": "bugCard",
           "component": "Card",
           "title": "File a bug",
-          "description": "Describe what went wrong, how to reproduce it, and attach a screenshot.",
-          "child": "formCol",
+          "padding": "lg",
+          "child": "form",
           "footer": "submitRow"
         },
         {
-          "id": "formCol",
+          "id": "form",
           "component": "Column",
-          "gap": 4,
           "children": [
             "titleField",
             "severityField",
             "stepsField",
-            "shotField"
-          ]
+            "screenshotField"
+          ],
+          "gap": 4
         },
         {
           "id": "titleField",
           "component": "FormField",
           "label": "Title",
           "required": true,
-          "hint": "A short summary of the problem",
           "child": "titleInput"
         },
         {
@@ -54,7 +57,7 @@
           "value": {
             "@path": "/bug/title"
           },
-          "placeholder": "Checkout fails when the cart has more than 10 items",
+          "placeholder": "Short summary of the problem",
           "@checks": [
             {
               "condition": {
@@ -65,7 +68,7 @@
                   }
                 }
               },
-              "message": "Add a title"
+              "message": "A title is required"
             }
           ]
         },
@@ -77,40 +80,35 @@
         },
         {
           "id": "severityInput",
-          "component": "RadioGroup",
-          "value": {
-            "@path": "/bug/severity"
-          },
-          "orientation": "horizontal",
+          "component": "SegmentedControl",
           "options": [
             {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "high",
+              "label": "High"
+            },
+            {
               "value": "critical",
-              "label": "Critical",
-              "description": "Data loss or total outage"
-            },
-            {
-              "value": "major",
-              "label": "Major",
-              "description": "Core flow broken"
-            },
-            {
-              "value": "minor",
-              "label": "Minor",
-              "description": "Workaround exists"
-            },
-            {
-              "value": "trivial",
-              "label": "Trivial",
-              "description": "Cosmetic"
+              "label": "Critical"
             }
-          ]
+          ],
+          "value": {
+            "@path": "/bug/severity"
+          }
         },
         {
           "id": "stepsField",
           "component": "FormField",
           "label": "Steps to reproduce",
+          "hint": "Numbered steps, starting from a clean state",
           "required": true,
-          "hint": "Numbered steps, then expected and actual results",
           "child": "stepsInput"
         },
         {
@@ -119,9 +117,9 @@
           "value": {
             "@path": "/bug/steps"
           },
-          "placeholder": "1. Open the cart\n2. Add 11 items\n3. Press Checkout",
+          "placeholder": "1. Open the dashboard 2. Click Deploy 3. Observe the error",
+          "autoGrow": true,
           "minRows": 4,
-          "mono": false,
           "@checks": [
             {
               "condition": {
@@ -132,49 +130,47 @@
                   }
                 }
               },
-              "message": "Describe the steps"
+              "message": "Steps to reproduce are required"
             }
           ]
         },
         {
-          "id": "shotField",
+          "id": "screenshotField",
           "component": "FormField",
           "label": "Screenshot",
-          "hint": "Optional, but it helps a lot",
-          "child": "shotInput"
+          "child": "screenshotDrop"
         },
         {
-          "id": "shotInput",
+          "id": "screenshotDrop",
           "component": "FileDrop",
           "title": "Drop a screenshot here",
-          "hint": "PNG, JPG or GIF, up to 10 MB",
+          "hint": "PNG or JPG, up to 10 MB",
           "accept": "image/*",
+          "multiple": false,
           "status": "idle",
           "onFiles": {
             "event": {
-              "name": "bug_screenshot_added",
-              "userMessage": "Attach screenshot"
+              "name": "screenshotAdded",
+              "context": {}
             }
           }
         },
         {
           "id": "submitRow",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
-            "submitBtn"
-          ]
+            "submitButton"
+          ],
+          "justify": "end"
         },
         {
-          "id": "submitBtn",
+          "id": "submitButton",
           "component": "Button",
-          "label": "File bug",
+          "label": "Submit bug",
           "variant": "primary",
           "action": {
             "event": {
-              "name": "file_bug",
-              "userMessage": "File this bug",
+              "name": "submitBug",
               "context": {
                 "title": {
                   "@path": "/bug/title"

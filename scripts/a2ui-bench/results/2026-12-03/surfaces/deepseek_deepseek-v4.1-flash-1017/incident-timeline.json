@@ -1,0 +1,337 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "incident",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "incident",
+      "path": "/",
+      "value": {
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "Alert: p99 latency above 2s on orders-db",
+            "time": "01:02",
+            "description": "Synthetic checkout probe failing in three regions. PagerDuty fires to the primary on-call.",
+            "status": "error",
+            "icon": "warning"
+          },
+          {
+            "id": "t2",
+            "title": "Incident declared SEV-1",
+            "time": "01:05",
+            "description": "On-call acknowledges; #inc-2025-11-13-db created and the database guild paged.",
+            "status": "error",
+            "icon": "notifications"
+          },
+          {
+            "id": "t3",
+            "title": "Replica lag crosses 90s",
+            "time": "01:11",
+            "description": "All three read replicas fall behind the primary; client retries amplify load on the write pool.",
+            "status": "error",
+            "icon": "refresh"
+          },
+          {
+            "id": "t4",
+            "title": "Connection pool saturates",
+            "time": "01:17",
+            "description": "orders-api pool at 100%. Checkout returns 503 after 30s of waiting for a connection.",
+            "status": "error",
+            "icon": "error"
+          },
+          {
+            "id": "t5",
+            "title": "Root cause identified",
+            "time": "01:24",
+            "description": "Migration 20251113_add_index_orders_status holds an ACCESS EXCLUSIVE lock on orders; every write is queued behind it.",
+            "status": "error",
+            "icon": "search"
+          },
+          {
+            "id": "t6",
+            "title": "Migration cancelled",
+            "time": "01:29",
+            "description": "Lock released via pg_cancel_backend from a psql session on the admin port. Write queue starts draining.",
+            "status": "active",
+            "icon": "check"
+          },
+          {
+            "id": "t7",
+            "title": "Failover to orders-db-2",
+            "time": "01:38",
+            "description": "Replica promoted once lag dropped under 10s; DNS cut over completes at 01:44.",
+            "status": "active",
+            "icon": "refresh"
+          },
+          {
+            "id": "t8",
+            "title": "Mitigated",
+            "time": "01:44",
+            "description": "Checkout success rate back above 99%, error budget burn halted, SEV-1 downgraded to SEV-2.",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "t9",
+            "title": "Backlog drained",
+            "time": "02:05",
+            "description": "340k queued order events processed by the worker fleet at 4x concurrency; lag on the event bus at zero.",
+            "status": "done",
+            "icon": "fastForward"
+          },
+          {
+            "id": "t10",
+            "title": "Recovery confirmed",
+            "time": "02:47",
+            "description": "Burn-in clean for an hour, no data loss, replicas caught up. Incident closed.",
+            "status": "done",
+            "icon": "check"
+          }
+        ],
+        "services": [
+          {
+            "id": "s1",
+            "name": "orders-db",
+            "type": "PostgreSQL 16 · primary",
+            "status": "warning",
+            "updated": "02:47",
+            "size": "1.4 TB"
+          },
+          {
+            "id": "s2",
+            "name": "orders-db-2",
+            "type": "PostgreSQL 16 · replica → primary",
+            "status": "ok",
+            "updated": "01:44",
+            "size": "1.4 TB"
+          },
+          {
+            "id": "s3",
+            "name": "checkout-api",
+            "type": "Service · 24 pods",
+            "status": "ok",
+            "updated": "01:52",
+            "size": "—"
+          },
+          {
+            "id": "s4",
+            "name": "order-worker",
+            "type": "Service · 12 pods",
+            "status": "syncing",
+            "updated": "02:05",
+            "size": "backlog 0"
+          },
+          {
+            "id": "s5",
+            "name": "ledger-db",
+            "type": "PostgreSQL 16 · primary",
+            "status": "ok",
+            "updated": "01:03",
+            "size": "820 GB"
+          }
+        ],
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Add lock_timeout to every migration path",
+            "status": "done",
+            "detail": "Shipped in 2025.11.13.2 — 5s ceiling, migration fails instead of blocking writes."
+          },
+          {
+            "id": "p2",
+            "label": "Alert on replica lag above 30s",
+            "status": "active",
+            "detail": "Owned by @dana, due Friday."
+          },
+          {
+            "id": "p3",
+            "label": "Require CONCURRENTLY for indexes on tables over 10M rows",
+            "status": "active",
+            "detail": "CI lint rule drafted, needs review."
+          },
+          {
+            "id": "p4",
+            "label": "Raise orders-api pool ceiling to 400",
+            "status": "pending",
+            "detail": "Blocked on load test."
+          },
+          {
+            "id": "p5",
+            "label": "Surface long-running locks in the DB dashboard",
+            "status": "pending"
+          },
+          {
+            "id": "p6",
+            "label": "Automate the read-only failover runbook",
+            "status": "pending",
+            "detail": "Currently 6 manual steps."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "incident",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "cardTimeline",
+            "cardImpact",
+            "cardSummary",
+            "cardActions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "SEV-1 · Primary database outage",
+          "text": "13 Nov 2025, 01:02–02:47 UTC · 105 minutes · 12.8k failed requests · checkout and order history degraded"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statDetect",
+            "statMitigate",
+            "statError",
+            "statFailed"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statDetect",
+          "component": "Stat",
+          "label": "Detected",
+          "value": "01:02",
+          "unit": "UTC",
+          "icon": "notifications",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statMitigate",
+          "component": "Stat",
+          "label": "Time to mitigate",
+          "value": "42",
+          "unit": "min",
+          "icon": "refresh",
+          "tone": "accent",
+          "weight": 1
+        },
+        {
+          "id": "statError",
+          "component": "Stat",
+          "label": "Peak error rate",
+          "value": "38.4",
+          "unit": "%",
+          "delta": -2.1,
+          "icon": "warning",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed requests",
+          "value": "12.8k",
+          "icon": "error",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "cardTimeline",
+          "component": "Card",
+          "title": "Timeline",
+          "description": "All times UTC, 13 November 2025",
+          "child": "timeline"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "cardImpact",
+          "component": "Card",
+          "title": "Impacted services",
+          "child": "services"
+        },
+        {
+          "id": "services",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/services"
+          }
+        },
+        {
+          "id": "cardSummary",
+          "component": "Card",
+          "title": "What happened",
+          "child": "summary"
+        },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "## Root cause\n\nMigration `20251113_add_index_orders_status` ran `CREATE INDEX` without `CONCURRENTLY` on the 210M-row `orders` table. It took an `ACCESS EXCLUSIVE` lock at **01:01** and held it for six minutes. Every write to `orders` queued behind the lock, the `orders-api` connection pool saturated within 90 seconds, and checkout began failing closed.\n\n## Why mitigation took 40 minutes\n\n- The lock was invisible on our dashboards — `pg_stat_activity` is sampled every 60s and the migration reported as `idle in transaction`.\n- The failover runbook assumes the primary is reachable; with the pool saturated we couldn't open a session to cancel the query until 01:29.\n- Replica lag of 90s meant we couldn't promote immediately without risking recent writes.\n\n## What went right\n\n- Paging fired on the first synthetic failure, 47 seconds after the first 503.\n- **No data loss.** Every queued write committed after the lock released, before the failover cut over.\n- The worker fleet drained the 340k-event backlog in 21 minutes."
+        },
+        {
+          "id": "cardActions",
+          "component": "Card",
+          "title": "Action items",
+          "description": "Six follow-ups tracked in the incident doc",
+          "child": "actions",
+          "footer": "actionsFooter"
+        },
+        {
+          "id": "actions",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "actionsFooter",
+          "component": "Tray",
+          "children": [
+            "exportBtn"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export postmortem",
+          "variant": "primary",
+          "leading": "download",
+          "action": {
+            "event": {
+              "name": "export_postmortem",
+              "context": {
+                "incident": "db-outage-2025-11-13"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

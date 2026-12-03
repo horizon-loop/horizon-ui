@@ -1,0 +1,90 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "backend": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "choice",
+            "sendNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "choice",
+          "component": "DecisionCard",
+          "title": "Choose a queue for the email worker",
+          "value": {
+            "@path": "/backend"
+          },
+          "options": [
+            {
+              "id": "postgres",
+              "title": "Postgres table",
+              "description": "My first pick if the app already uses Postgres and email volume is modest.",
+              "recommended": true,
+              "pros": [
+                "Insert the job in the same transaction as the change that triggers the email: both commit or neither does.",
+                "Inspect failed jobs and schedule retries with SQL; no separate queue service."
+              ],
+              "cons": [
+                "Your worker must claim jobs, recover abandoned claims, and cap retries.",
+                "Polling and frequent row updates compete with application queries."
+              ]
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Pick SQS if you run on AWS and want to absorb bursts without managing queue capacity.",
+              "pros": [
+                "If a worker crashes, its message becomes available again after the visibility timeout.",
+                "A dead-letter queue can isolate jobs after repeated failures."
+              ],
+              "cons": [
+                "Adds an AWS dependency and per-request charges.",
+                "If email must follow a database commit, use a transactional outbox to avoid losing the job between commit and publish."
+              ]
+            },
+            {
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "Pick Streams if you already operate durable Redis and need low-latency pickup.",
+              "pros": [
+                "Consumers can wait for new jobs without repeatedly polling the database.",
+                "Consumer groups share work, and workers can reclaim unacknowledged jobs."
+              ],
+              "cons": [
+                "You implement reclaiming, retry delays, and handling for permanently failed jobs.",
+                "Backlogs consume memory; persistence, eviction, and trimming settings determine what survives."
+              ]
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "choose_email_queue",
+              "context": {
+                "backend": {
+                  "@path": "/backend"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "sendNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Any of the three can retry an email that was already sent",
+          "text": "A worker can crash after the email provider accepts a send but before the job is marked complete. If the provider supports idempotency keys, reuse the same key for every attempt at that email."
+        }
+      ]
+    }
+  }
+]

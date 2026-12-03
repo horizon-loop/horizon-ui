@@ -1,0 +1,393 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci_builds",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci_builds",
+      "value": {
+        "trend": {
+          "medianHistory": [
+            11.8,
+            12,
+            11.9,
+            12.1,
+            12.3,
+            12.2,
+            12,
+            12.4,
+            12.5,
+            12.7,
+            12.6,
+            12.8,
+            13.1,
+            13,
+            13.4,
+            13.6,
+            13.9,
+            13.8,
+            14,
+            14.2,
+            14.1,
+            14.3,
+            14.5,
+            14.4,
+            14.6,
+            14.5,
+            14.7,
+            14.4,
+            14.3,
+            14.4
+          ],
+          "p95History": [
+            20.5,
+            21,
+            20.8,
+            21.2,
+            21.5,
+            21.1,
+            21.4,
+            21.9,
+            22,
+            22.4,
+            22.3,
+            22.8,
+            23.1,
+            23.5,
+            24,
+            24.2,
+            24.6,
+            24.5,
+            25,
+            25.3,
+            25.1,
+            25.6,
+            25.8,
+            25.7,
+            26,
+            25.9,
+            26.2,
+            26,
+            26.1,
+            26.2
+          ],
+          "cacheHistory": [
+            74,
+            73,
+            74,
+            73,
+            72,
+            72,
+            71,
+            71,
+            70,
+            70,
+            69,
+            69,
+            68,
+            68,
+            67,
+            67,
+            66,
+            66,
+            65,
+            65,
+            66,
+            65,
+            64,
+            65,
+            64,
+            64,
+            63,
+            64,
+            64,
+            64
+          ],
+          "runsHistory": [
+            285,
+            290,
+            288,
+            295,
+            292,
+            270,
+            265,
+            298,
+            302,
+            305,
+            301,
+            308,
+            280,
+            275,
+            304,
+            310,
+            312,
+            309,
+            315,
+            285,
+            282,
+            314,
+            318,
+            316,
+            320,
+            315,
+            290,
+            288,
+            310,
+            312
+          ]
+        },
+        "slowestJobs": [
+          {
+            "id": "job_1",
+            "job": "e2e-playwright-chromium",
+            "pipeline": "web-app",
+            "avgDuration": "11m 42s",
+            "p95Duration": "18m 05s",
+            "change": "+34.2%",
+            "runs": 420
+          },
+          {
+            "id": "job_2",
+            "job": "docker-multiarch-build",
+            "pipeline": "platform-core",
+            "avgDuration": "09m 18s",
+            "p95Duration": "14m 50s",
+            "change": "+22.8%",
+            "runs": 385
+          },
+          {
+            "id": "job_3",
+            "job": "rust-workspace-test",
+            "pipeline": "search-engine",
+            "avgDuration": "08m 04s",
+            "p95Duration": "12m 12s",
+            "change": "+15.1%",
+            "runs": 512
+          },
+          {
+            "id": "job_4",
+            "job": "android-gradle-assemble",
+            "pipeline": "mobile-client",
+            "avgDuration": "06m 52s",
+            "p95Duration": "10m 44s",
+            "change": "+8.4%",
+            "runs": 290
+          },
+          {
+            "id": "job_5",
+            "job": "ios-xctest-unit",
+            "pipeline": "mobile-client",
+            "avgDuration": "05m 31s",
+            "p95Duration": "08m 19s",
+            "change": "+4.2%",
+            "runs": 294
+          },
+          {
+            "id": "job_6",
+            "job": "ts-monorepo-typecheck",
+            "pipeline": "web-app",
+            "avgDuration": "04m 15s",
+            "p95Duration": "06m 02s",
+            "change": "+11.6%",
+            "runs": 640
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci_builds",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summaryAlert",
+            "kpiRow",
+            "trendCard",
+            "jobsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summaryAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "CI build times are up 18.4% over the past 30 days",
+          "text": "Median duration climbed from 11m 48s to 14m 22s, driven primarily by expanded Playwright E2E coverage and lower Docker layer cache hit rates.",
+          "icon": "Warning"
+        },
+        {
+          "id": "kpiRow",
+          "component": "Row",
+          "children": [
+            "medianStat",
+            "p95Stat",
+            "cacheStat",
+            "runsStat"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "medianStat",
+          "component": "Stat",
+          "label": "Median Build Time",
+          "value": "14m 22s",
+          "delta": 18.4,
+          "tone": "warning",
+          "icon": "Terminal",
+          "spark": {
+            "@path": "/trend/medianHistory"
+          },
+          "weight": 1
+        },
+        {
+          "id": "p95Stat",
+          "component": "Stat",
+          "label": "P95 Build Time",
+          "value": "26m 10s",
+          "delta": 24.1,
+          "tone": "danger",
+          "icon": "Warning",
+          "spark": {
+            "@path": "/trend/p95History"
+          },
+          "weight": 1
+        },
+        {
+          "id": "cacheStat",
+          "component": "Stat",
+          "label": "Cache Hit Rate",
+          "value": "64%",
+          "delta": -9.2,
+          "tone": "warning",
+          "icon": "Folder",
+          "spark": {
+            "@path": "/trend/cacheHistory"
+          },
+          "weight": 1
+        },
+        {
+          "id": "runsStat",
+          "component": "Stat",
+          "label": "Daily CI Runs",
+          "value": "312",
+          "delta": 6.5,
+          "tone": "info",
+          "icon": "GitBranch",
+          "spark": {
+            "@path": "/trend/runsHistory"
+          },
+          "weight": 1
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "30-Day Median Duration Trend (Minutes)",
+          "description": "Daily median build time across all pipelines from 30 days ago to today",
+          "child": "trendCardBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "trendCardBody",
+          "component": "Column",
+          "children": [
+            "trendSparkline",
+            "trendNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "trendSparkline",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend/medianHistory"
+          },
+          "height": 96,
+          "tone": "warning",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "trendNote",
+          "component": "Text",
+          "text": "Inflection point occurred 16 days ago when 14 new browser integration specs were added to the default PR check.",
+          "variant": "caption"
+        },
+        {
+          "id": "jobsCard",
+          "component": "Card",
+          "title": "Slowest CI Jobs",
+          "description": "Top 6 jobs ranked by 30-day average duration",
+          "child": "jobsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "pipeline",
+              "header": "Pipeline",
+              "sortable": true
+            },
+            {
+              "key": "avgDuration",
+              "header": "Avg Duration",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p95Duration",
+              "header": "P95 Duration",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "30d Change",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/slowestJobs"
+          },
+          "sort": {
+            "key": "avgDuration",
+            "dir": "desc"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

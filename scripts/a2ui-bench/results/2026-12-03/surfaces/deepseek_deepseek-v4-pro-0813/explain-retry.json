@@ -1,0 +1,55 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "title",
+            "body",
+            "code",
+            "tip"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Exponential Backoff with Jitter",
+          "variant": "body"
+        },
+        {
+          "id": "body",
+          "component": "Markdown",
+          "source": "Exponential backoff is a **retry strategy** for transient failures (rate limits, network timeouts, 5xx errors). After each failed attempt, the delay to the next attempt **doubles**: 1s, 2s, 4s, 8s, 16s...\n\nThe problem: if many clients retry on the *same* schedule, they can synchronize and stampede the server (the **thundering herd**). **Jitter** fixes this by adding randomness to each delay.\n\nThere are two common forms:\n\n- **Full jitter** — pick a random delay between 0 and `base * 2^attempt`. Simple and spreads retries well.\n- **Equal jitter** — split the delay into a fixed half plus a random half: `base * 2^attempt / 2 + random(base * 2^attempt / 2)`. Bounded and predictable.\n\nAimed at systems running against a shared, potentially overloaded service. The exponential part gives fast retries for quick blips but backs off for longer outages; the jitter decor relates the herd."
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "code": "function backoffDelay(attempt: number, baseMs = 1000, jitter = 'full'): number {\n  const exp = baseMs * Math.pow(2, attempt);\n  if (jitter === 'full') return Math.random() * exp;\n  if (jitter === 'equal') return exp / 2 + Math.random() * (exp / 2);\n  return exp; // no jitter\n}\n\nasync function requestWithRetry(fn, maxAttempts = 5) {\n  for (let attempt = 0; attempt < maxAttempts; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === maxAttempts - 1) throw err;\n      const delay = backoffDelay(attempt);\n      await new Promise(r => setTimeout(r, delay));\n    }\n  }\n}",
+          "language": "typescript",
+          "filename": "backoff.ts",
+          "showLineNumbers": true
+        },
+        {
+          "id": "tip",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "When to use it",
+          "text": "Use exponential backoff with jitter for idempotent operations against shared services: API rate limits (429), transient 5xx errors, network timeouts, and distributed locks. Avoid it when retries aren't safe (non-idempotent writes) or when latency matters more than success (user-facing requests).",
+          "icon": "info"
+        }
+      ]
+    }
+  }
+]

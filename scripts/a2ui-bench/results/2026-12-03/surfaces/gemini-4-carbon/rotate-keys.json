@@ -1,0 +1,214 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripe_rotation",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripe_rotation",
+      "path": "/",
+      "value": {
+        "agentState": "waiting",
+        "inspectCall": {
+          "id": "call_1",
+          "tool": "secrets.inspect",
+          "title": "Inspect Stripe API key metadata in Staging & Production",
+          "args": {
+            "service": "billing-api",
+            "provider": "stripe",
+            "environments": [
+              "staging",
+              "production"
+            ]
+          },
+          "result": "{\"staging\": {\"keyId\": \"rk_test_91aF...38xK\", \"ageDays\": 94, \"secretPath\": \"kv/staging/billing/stripe\"}, \"production\": {\"keyId\": \"rk_live_44cP...09mZ\", \"ageDays\": 182, \"secretPath\": \"kv/prod/billing/stripe\"}}",
+          "resultKind": "json",
+          "status": "success",
+          "durationMs": 420
+        },
+        "plan": [
+          {
+            "id": "step_1",
+            "label": "Inspect active Stripe restricted keys and Vault secret paths",
+            "status": "done",
+            "detail": "Verified rk_test_91aF...38xK (94d old) and rk_live_44cP...09mZ (182d old)."
+          },
+          {
+            "id": "step_2",
+            "label": "Rotate Stripe API key in Staging",
+            "status": "active",
+            "detail": "Awaiting approval to roll rk_test_91aF...38xK with a 1-hour grace window and restart billing-api."
+          },
+          {
+            "id": "step_3",
+            "label": "Run synthetic checkout & webhook smoke tests in Staging",
+            "status": "pending",
+            "detail": "Verify PaymentIntent creation and signature verification before touching production."
+          },
+          {
+            "id": "step_4",
+            "label": "Rotate Stripe API key in Production",
+            "status": "pending",
+            "detail": "Awaiting separate approval to roll rk_live_44cP...09mZ with a 24-hour grace window and rolling restart."
+          },
+          {
+            "id": "step_5",
+            "label": "Verify live payment telemetry & revoke old keys after grace window",
+            "status": "pending",
+            "detail": "Monitor error rates on billing-api for 15 minutes."
+          }
+        ],
+        "stagingAction": {
+          "tool": "secrets.rotate_stripe_key",
+          "summary": "Roll restricted key rk_test_91aF...38xK in Staging (1h grace window) and update Vault",
+          "command": "vault-ctl stripe rotate --env staging --key rk_test_91aF...38xK --grace 1h && kubectl -n billing-staging rollout restart deploy/billing-api",
+          "files": [
+            "kv/staging/billing/stripe",
+            "k8s/overlays/staging/billing-api.yaml"
+          ],
+          "risk": "medium"
+        },
+        "prodAction": {
+          "tool": "secrets.rotate_stripe_key",
+          "summary": "Roll live restricted key rk_live_44cP...09mZ in Production (24h grace window) and update Vault",
+          "command": "vault-ctl stripe rotate --env production --key rk_live_44cP...09mZ --grace 24h && kubectl -n billing-prod rollout restart deploy/billing-api",
+          "files": [
+            "kv/prod/billing/stripe",
+            "k8s/overlays/production/billing-api.yaml"
+          ],
+          "risk": "high"
+        },
+        "approvals": {
+          "staging": {
+            "decided": "",
+            "note": ""
+          },
+          "production": {
+            "decided": "",
+            "note": ""
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripe_rotation",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "agent_status",
+            "inspect_run",
+            "rotation_plan",
+            "safety_note",
+            "staging_prompt",
+            "prod_prompt"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "agent_status",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agentState"
+          },
+          "name": "Release & Secrets Agent",
+          "detail": "Waiting for environment-level approvals to rotate Stripe keys",
+          "model": "apollo-deep"
+        },
+        {
+          "id": "inspect_run",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/inspectCall"
+          }
+        },
+        {
+          "id": "rotation_plan",
+          "component": "PlanChecklist",
+          "title": "Stripe Key Rotation Plan",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "safety_note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "info",
+          "title": "Staged rollout with grace windows",
+          "text": "Production rotation will only execute after Staging passes synthetic checkout smoke tests, even if you pre-approve both environments now."
+        },
+        {
+          "id": "staging_prompt",
+          "component": "PermissionPrompt",
+          "title": "1. Approve Staging Key Rotation",
+          "description": "Creates a new test restricted key, writes it to Vault (kv/staging/billing/stripe), restarts billing-api in staging, and schedules old key expiration in 1 hour.",
+          "assistantName": "Release & Secrets Agent",
+          "action": {
+            "@path": "/stagingAction"
+          },
+          "decided": {
+            "@path": "/approvals/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "decision_staging",
+              "context": {
+                "environment": "staging",
+                "decided": {
+                  "@path": "/approvals/staging/decided"
+                },
+                "note": {
+                  "@path": "/approvals/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prod_prompt",
+          "component": "PermissionPrompt",
+          "title": "2. Approve Production Key Rotation",
+          "description": "Creates a new live restricted key, writes it to Vault (kv/prod/billing/stripe), triggers a zero-downtime rolling restart of billing-api, and keeps the previous key valid for 24 hours.",
+          "assistantName": "Release & Secrets Agent",
+          "action": {
+            "@path": "/prodAction"
+          },
+          "decided": {
+            "@path": "/approvals/production/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/production/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "decision_production",
+              "context": {
+                "environment": "production",
+                "decided": {
+                  "@path": "/approvals/production/decided"
+                },
+                "note": {
+                  "@path": "/approvals/production/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

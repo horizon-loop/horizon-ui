@@ -1,0 +1,287 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tls",
+      "path": "/",
+      "value": {
+        "selected": [],
+        "certs": [
+          {
+            "id": "c1",
+            "name": "*.acme-corp.io",
+            "env": "Production",
+            "issuer": "Let's Encrypt R3",
+            "expires": "2025-11-17",
+            "days": 3,
+            "renew": "auto"
+          },
+          {
+            "id": "c2",
+            "name": "api.acme-corp.io",
+            "env": "Production",
+            "issuer": "DigiCert TLS RSA SHA256 2020 CA1",
+            "expires": "2025-11-26",
+            "days": 12,
+            "renew": "auto"
+          },
+          {
+            "id": "c3",
+            "name": "checkout.acme-corp.io",
+            "env": "Production",
+            "issuer": "Amazon RSA 2048 M02",
+            "expires": "2025-12-02",
+            "days": 18,
+            "renew": "auto"
+          },
+          {
+            "id": "c4",
+            "name": "staging.acme-corp.io",
+            "env": "Staging",
+            "issuer": "Let's Encrypt R3",
+            "expires": "2025-12-05",
+            "days": 21,
+            "renew": "manual"
+          },
+          {
+            "id": "c5",
+            "name": "grafana.internal.acme-corp.io",
+            "env": "Internal",
+            "issuer": "Acme Internal CA",
+            "expires": "2025-12-09",
+            "days": 25,
+            "renew": "manual"
+          },
+          {
+            "id": "c6",
+            "name": "cdn.acme-corp.io",
+            "env": "Production",
+            "issuer": "Cloudflare Inc ECC CA-3",
+            "expires": "2025-12-13",
+            "days": 29,
+            "renew": "auto"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "riskAlert",
+            "certsCard",
+            "footnote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "actionsRow"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 4
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "TLS certificates expiring in the next 30 days",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "6 of 118 monitored certificates expire before 14 Dec 2025 · scanned 14 Nov 2025 09:42 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "refreshBtn",
+            "renewBtn"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "refresh",
+          "label": "Re-scan certificates",
+          "variant": "secondary",
+          "onClick": {
+            "event": {
+              "name": "rescan"
+            }
+          }
+        },
+        {
+          "id": "renewBtn",
+          "component": "Button",
+          "label": "Renew 6 certificates",
+          "variant": "primary",
+          "leading": "lock",
+          "action": {
+            "event": {
+              "name": "renew-all",
+              "context": {
+                "count": 6
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "stat30",
+            "stat7",
+            "statExpired",
+            "statTotal"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "stat30",
+          "component": "Stat",
+          "label": "Expiring ≤ 30 days",
+          "value": "6",
+          "tone": "warning",
+          "icon": "warning",
+          "unit": "certs"
+        },
+        {
+          "id": "stat7",
+          "component": "Stat",
+          "label": "Expiring ≤ 7 days",
+          "value": "1",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "statExpired",
+          "component": "Stat",
+          "label": "Expired",
+          "value": "0",
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Monitored",
+          "value": "118",
+          "tone": "neutral",
+          "icon": "lock"
+        },
+        {
+          "id": "riskAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "*.acme-corp.io expires in 3 days",
+          "text": "Serves 12 production hostnames behind the edge load balancer. The last two Let's Encrypt renewals failed on the DNS-01 challenge — the _acme-challenge TXT record was not propagated to the secondary zone.",
+          "icon": "warning"
+        },
+        {
+          "id": "certsCard",
+          "component": "Card",
+          "title": "Certificates",
+          "description": "Sorted by soonest expiry · select rows to renew in bulk",
+          "padding": "md",
+          "child": "certsGrid"
+        },
+        {
+          "id": "certsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Certificate",
+              "minWidth": 220,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "env",
+              "header": "Env",
+              "width": 110
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "minWidth": 220
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "width": 120,
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days left",
+              "width": 104,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "renew",
+              "header": "Renewal",
+              "width": 110
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 340
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "Days left is computed from notAfter at 00:00 UTC. Auto-renewal is managed by cert-manager for 4 of the 6; staging and grafana.internal require a manual issue via the platform Vault role.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

@@ -2,37 +2,44 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "dau_query",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "dauQuery",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dauQuery",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "intro",
-            "sql",
-            "notes"
+            "title",
+            "explain",
+            "sqlBlock"
           ],
           "gap": 3
         },
         {
-          "id": "intro",
-          "component": "Markdown",
-          "source": "Counts distinct users with at least one event per day, for the 30 full days before today. It assumes an `events` table with `user_id` and `created_at` (UTC)."
+          "id": "title",
+          "component": "Text",
+          "text": "Daily active users, last 30 days",
+          "variant": "body"
         },
         {
-          "id": "sql",
+          "id": "explain",
+          "component": "Markdown",
+          "source": "Groups events by calendar day and counts distinct user_id values, so a user who is active several times in a day counts once. The window covers the 30 full days before today. Swap in your own events table and timestamp column."
+        },
+        {
+          "id": "sqlBlock",
           "component": "CodeBlock",
+          "code": "SELECT DATE_TRUNC('day', event_at) AS day, COUNT(DISTINCT user_id) AS daily_active_users FROM events WHERE event_at >= CURRENT_DATE - INTERVAL '30 days' AND event_at < CURRENT_DATE GROUP BY 1 ORDER BY 1;",
           "language": "plain",
-          "filename": "dau_last_30_days.sql",
-          "label": "DAU query",
-          "showLineNumbers": false,
-          "code": "SELECT\n  DATE_TRUNC('day', created_at) AS day,\n  COUNT(DISTINCT user_id)       AS daily_active_users\nFROM events\nWHERE created_at >= CURRENT_DATE - INTERVAL '30 days'\n  AND created_at <  CURRENT_DATE\nGROUP BY 1\nORDER BY 1;"
-        },
-        {
-          "id": "notes",
-          "component": "Markdown",
-          "source": "- `COUNT(DISTINCT user_id)` counts each user once per day, however many events they fire.\n- The range excludes today, so partial-day numbers do not skew the trend.\n- Days with no activity are omitted; join against a generated date series if you need zeros."
+          "filename": "dau_30d.sql",
+          "showLineNumbers": true,
+          "wrap": true
         }
       ]
     }

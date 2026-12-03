@@ -2,96 +2,83 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "migrate",
+      "surfaceId": "mig",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "migrate",
+      "surfaceId": "mig",
       "path": "/",
       "value": {
-        "status": {
-          "state": "acting",
-          "detail": "Applying 20240611_add_invoice_status_index on staging-db",
-          "elapsedMs": 8400
-        },
-        "progress": 2,
         "steps": [
           {
-            "id": "lock",
-            "label": "Acquire migration lock",
-            "description": "pg_advisory_lock(72031) on staging-db",
+            "id": "s1",
+            "label": "Pre-flight & snapshot",
+            "description": "Connected to staging-db-1, snapshot snap-0612a taken",
             "status": "done"
           },
           {
-            "id": "snapshot",
-            "label": "Snapshot database",
-            "description": "snap-staging-20240621-1412 (14.2 GB)",
+            "id": "s2",
+            "label": "20240611_add_orders_customer_idx",
+            "description": "Applied in 1.8s",
             "status": "done"
           },
           {
-            "id": "m1",
-            "label": "20240611_add_invoice_status_index",
-            "description": "CREATE INDEX CONCURRENTLY on invoices(status)",
+            "id": "s3",
+            "label": "20240614_create_audit_log",
+            "description": "Running…",
             "status": "active"
           },
           {
-            "id": "m2",
-            "label": "20240614_create_payment_methods",
-            "description": "New table payment_methods + FK to customers",
+            "id": "s4",
+            "label": "20240618_backfill_users_timezone",
+            "description": "~412k rows to update",
             "status": "pending"
           },
           {
-            "id": "m3",
-            "label": "20240618_backfill_customer_region",
-            "description": "Backfill region for ~412k customers in batches",
-            "status": "pending"
-          },
-          {
-            "id": "m4",
-            "label": "20240620_drop_legacy_sessions",
-            "description": "DROP TABLE legacy_sessions",
-            "status": "pending"
-          },
-          {
-            "id": "verify",
-            "label": "Verify schema",
-            "description": "Compare schema hash with expected",
-            "status": "pending"
-          },
-          {
-            "id": "unlock",
-            "label": "Release lock",
+            "id": "s5",
+            "label": "Verify schema & smoke tests",
             "status": "pending"
           }
         ],
-        "current": {
-          "id": "run_m1",
-          "tool": "db.migrate",
-          "title": "Applying 20240611_add_invoice_status_index",
-          "args": {
-            "env": "staging",
-            "migration": "20240611_add_invoice_status_index",
-            "direction": "up"
-          },
-          "status": "running"
-        },
-        "log": [
+        "runs": [
           {
-            "id": "l2",
-            "title": "Snapshot created",
-            "time": "14:12:06",
-            "description": "snap-staging-20240621-1412",
-            "status": "done"
+            "id": "r1",
+            "tool": "db.snapshot",
+            "title": "Snapshot staging database",
+            "args": {
+              "env": "staging",
+              "host": "staging-db-1"
+            },
+            "result": "Snapshot snap-0612a created (18.4 GB)",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 42310
           },
           {
-            "id": "l1",
-            "title": "Migration lock acquired",
-            "time": "14:12:01",
-            "description": "4 pending migrations found",
-            "status": "done"
+            "id": "r2",
+            "tool": "migrate.up",
+            "title": "20240611_add_orders_customer_idx",
+            "args": {
+              "env": "staging",
+              "target": "20240611_add_orders_customer_idx"
+            },
+            "result": "CREATE INDEX CONCURRENTLY orders_customer_id_idx ON orders (customer_id);\n-- OK",
+            "resultKind": "code",
+            "status": "success",
+            "durationMs": 1820
+          },
+          {
+            "id": "r3",
+            "tool": "migrate.up",
+            "title": "20240614_create_audit_log",
+            "args": {
+              "env": "staging",
+              "target": "20240614_create_audit_log"
+            },
+            "status": "running"
           }
         ]
       }
@@ -100,133 +87,126 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "migrate",
+      "surfaceId": "mig",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "header",
-            "status",
-            "bar",
-            "mainRow"
-          ]
-        },
-        {
-          "id": "header",
-          "component": "Row",
-          "gap": 2,
-          "align": "center",
-          "children": [
-            "envChip",
-            "envBadge",
-            "countBadge"
-          ]
-        },
-        {
-          "id": "envChip",
-          "component": "ResourceChip",
-          "name": "staging-db",
-          "color": "cat-3"
-        },
-        {
-          "id": "envBadge",
-          "component": "Badge",
-          "label": "staging",
-          "tone": "warning",
-          "icon": "Database"
-        },
-        {
-          "id": "countBadge",
-          "component": "Badge",
-          "label": "4 pending migrations",
-          "tone": "neutral"
-        },
-        {
-          "id": "status",
-          "component": "AgentStatus",
-          "name": "Migration runner",
-          "state": {
-            "@path": "/status/state"
-          },
-          "detail": {
-            "@path": "/status/detail"
-          },
-          "elapsedMs": {
-            "@path": "/status/elapsedMs"
-          }
-        },
-        {
-          "id": "bar",
-          "component": "ProgressBar",
-          "label": "Steps completed",
-          "value": {
-            "@path": "/progress"
-          },
-          "max": 8,
-          "tone": "accent",
-          "size": "md"
-        },
-        {
-          "id": "mainRow",
-          "component": "Row",
-          "gap": 4,
-          "align": "start",
-          "children": [
+            "agent",
+            "progress",
             "stepsCard",
-            "sideCol"
-          ]
+            "runsCard",
+            "actions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "agent",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Migration runner",
+          "detail": "Applying 20240614_create_audit_log on staging",
+          "elapsedMs": 51200
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": 2,
+          "max": 5,
+          "label": "2 of 5 steps complete",
+          "showValue": true,
+          "tone": "accent"
         },
         {
           "id": "stepsCard",
           "component": "Card",
-          "title": "Steps",
-          "weight": 1,
+          "title": "Migration plan",
+          "description": "staging · 3 pending migrations",
           "child": "steps"
         },
         {
           "id": "steps",
           "component": "ProgressSteps",
-          "orientation": "vertical",
           "steps": {
             "@path": "/steps"
-          }
+          },
+          "orientation": "vertical"
         },
         {
-          "id": "sideCol",
-          "component": "Column",
-          "gap": 4,
-          "weight": 1,
-          "children": [
-            "currentCard",
-            "logCard"
-          ]
-        },
-        {
-          "id": "currentCard",
+          "id": "runsCard",
           "component": "Card",
-          "title": "Current step",
-          "child": "current"
+          "title": "Tool calls",
+          "child": "runs"
         },
         {
-          "id": "current",
+          "id": "runs",
+          "component": "Column",
+          "children": [
+            "run1",
+            "run2",
+            "run3"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "run1",
           "component": "ToolRun",
           "call": {
-            "@path": "/current"
+            "@path": "/runs/0"
           }
         },
         {
-          "id": "logCard",
-          "component": "Card",
-          "title": "Activity log",
-          "child": "log"
+          "id": "run2",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/runs/1"
+          }
         },
         {
-          "id": "log",
-          "component": "Timeline",
-          "items": {
-            "@path": "/log"
+          "id": "run3",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/runs/2"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "children": [
+            "stopBtn",
+            "logsBtn"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "stopBtn",
+          "component": "Button",
+          "label": "Stop after current step",
+          "variant": "danger",
+          "leading": "Stop",
+          "action": {
+            "event": {
+              "name": "stop_migrations",
+              "context": {
+                "env": "staging"
+              }
+            }
+          }
+        },
+        {
+          "id": "logsBtn",
+          "component": "Button",
+          "label": "View full log",
+          "variant": "ghost",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "view_migration_log",
+              "context": {
+                "env": "staging"
+              }
+            }
           }
         }
       ]

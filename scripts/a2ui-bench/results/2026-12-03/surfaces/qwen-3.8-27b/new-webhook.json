@@ -1,0 +1,216 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "webhook",
+      "path": "/",
+      "value": {
+        "webhook": {
+          "url": "",
+          "events": [],
+          "secret": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhook",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "webhookCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "webhookCard",
+          "component": "Card",
+          "title": "Add webhook",
+          "description": "Sends a signed JSON payload to your endpoint whenever a selected event occurs.",
+          "child": "formCol",
+          "footer": "createBtn",
+          "elevation": 1
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "signingNote",
+            "urlField",
+            "eventsField",
+            "secretField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "signingNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Secret shown once",
+          "text": "The signing secret is only displayed now — copy it before continuing."
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "URL",
+          "required": true,
+          "child": "urlInput",
+          "hint": "Endpoint that will receive the event payloads"
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/url"
+          },
+          "placeholder": "https://example.com/hooks/registry",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  },
+                  "pattern": "^https?://.+"
+                }
+              },
+              "message": "Enter a valid http(s) URL"
+            }
+          ]
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events",
+          "required": true,
+          "child": "eventsPicker",
+          "hint": "Pick every event type you want delivered"
+        },
+        {
+          "id": "eventsPicker",
+          "component": "ChoicePicker",
+          "label": "Events to send",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/webhook/events"
+          },
+          "options": [
+            {
+              "label": "push",
+              "value": "push"
+            },
+            {
+              "label": "pull_request",
+              "value": "pull_request"
+            },
+            {
+              "label": "issues",
+              "value": "issues"
+            },
+            {
+              "label": "issue_comment",
+              "value": "issue_comment"
+            },
+            {
+              "label": "release",
+              "value": "release"
+            },
+            {
+              "label": "deploy",
+              "value": "deploy"
+            },
+            {
+              "label": "schedule",
+              "value": "schedule"
+            },
+            {
+              "label": "workflow_run",
+              "value": "workflow_run"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/events"
+                  }
+                }
+              },
+              "message": "Pick at least one event"
+            }
+          ]
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "required": true,
+          "child": "secretInput",
+          "hint": "Payloads are signed with HMAC-SHA256; the digest arrives in the X-Signature-256 header"
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/secret"
+          },
+          "placeholder": "whsec_...",
+          "variant": "obscured",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/secret"
+                  },
+                  "min": 8
+                }
+              },
+              "message": "Use at least 8 characters"
+            }
+          ]
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Create webhook",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "create_webhook",
+              "context": {
+                "url": {
+                  "@path": "/webhook/url"
+                },
+                "events": {
+                  "@path": "/webhook/events"
+                },
+                "secret": {
+                  "@path": "/webhook/secret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

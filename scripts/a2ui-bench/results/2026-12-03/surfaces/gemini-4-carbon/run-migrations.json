@@ -1,0 +1,509 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stg_migrations",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stg_migrations",
+      "value": null
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stg_migrations",
+      "path": "/",
+      "value": {
+        "batchId": "mig-batch-48",
+        "snapshotId": "snap-stg-20260415-pre48",
+        "currentStepId": "20260414_03",
+        "statusPill": {
+          "status": "syncing",
+          "label": "Migrating",
+          "detail": "Step 3 of 4 running"
+        },
+        "agent": {
+          "state": "acting",
+          "detail": "Applying 20260414_03_backfill_ledger_currency.sql (chunk 13/19 — 325k/480k rows)",
+          "elapsedMs": 18420
+        },
+        "progress": {
+          "percent": 64,
+          "label": "Migration 3 of 4 in progress — 20260414_03_backfill_ledger_currency.sql (64%)"
+        },
+        "pipelineSteps": [
+          {
+            "id": "preflight",
+            "label": "Preflight & Locks",
+            "description": "0 blocking PIDs, schema drift clean",
+            "status": "done"
+          },
+          {
+            "id": "snapshot",
+            "label": "RDS Snapshot",
+            "description": "snap-stg-20260415-pre48 ready",
+            "status": "done"
+          },
+          {
+            "id": "apply",
+            "label": "Apply Migrations",
+            "description": "Running 3 of 4 SQL files",
+            "status": "active"
+          },
+          {
+            "id": "verify",
+            "label": "Verify & Smoke Check",
+            "description": "Awaiting migration completion",
+            "status": "pending"
+          }
+        ],
+        "migrations": [
+          {
+            "id": "20260411_01",
+            "label": "20260411_01_add_org_sso_domains.sql",
+            "status": "done",
+            "detail": "Created table org_sso_domains + foreign key to organizations (490ms)"
+          },
+          {
+            "id": "20260412_02",
+            "label": "20260412_02_idx_webhooks_delivery_state.sql",
+            "status": "done",
+            "detail": "Built index CONCURRENTLY idx_webhooks_state_next_retry (2.84s)"
+          },
+          {
+            "id": "20260414_03",
+            "label": "20260414_03_backfill_ledger_currency.sql",
+            "status": "active",
+            "detail": "Backfilling default ISO currency on ledger_entries in 25,000-row batches (325,000 / 480,000 rows)"
+          },
+          {
+            "id": "20260415_04",
+            "label": "20260415_04_enforce_ledger_currency_not_null.sql",
+            "status": "pending",
+            "detail": "Validates CHECK constraint NOT VALID and promotes column constraint without full table scan"
+          }
+        ],
+        "sessionProps": [
+          {
+            "key": "Environment",
+            "value": "staging (eu-west-1)",
+            "mono": false,
+            "group": "Target"
+          },
+          {
+            "key": "Cluster",
+            "value": "staging-db-primary.internal:5432",
+            "mono": true,
+            "group": "Target"
+          },
+          {
+            "key": "Pre-run Snapshot",
+            "value": "snap-stg-20260415-pre48",
+            "mono": true,
+            "group": "Target"
+          },
+          {
+            "key": "Current Version",
+            "value": "20260412_02 -> 20260415_04",
+            "mono": true,
+            "group": "Safety"
+          },
+          {
+            "key": "lock_timeout",
+            "value": "3000ms",
+            "mono": true,
+            "group": "Safety"
+          },
+          {
+            "key": "statement_timeout",
+            "value": "60000ms",
+            "mono": true,
+            "group": "Safety"
+          },
+          {
+            "key": "Active Connections",
+            "value": "42 idle, 3 active, 0 waiting",
+            "mono": false,
+            "group": "Safety"
+          }
+        ],
+        "calls": [
+          {
+            "id": "c0",
+            "tool": "pg_migrate.preflight",
+            "title": "Check pending migrations and active table locks on staging",
+            "args": {
+              "env": "staging",
+              "database": "app_core",
+              "checkLocks": true
+            },
+            "result": "{\"currentVersion\":\"20260410_09\",\"pendingCount\":4,\"blockingQueries\":0,\"replicationLagMs\":14}",
+            "resultKind": "json",
+            "status": "success",
+            "durationMs": 340
+          },
+          {
+            "id": "c1",
+            "tool": "rds.create_snapshot",
+            "title": "Create pre-migration snapshot snap-stg-20260415-pre48",
+            "args": {
+              "cluster": "staging-db-primary",
+              "snapshotId": "snap-stg-20260415-pre48"
+            },
+            "result": "Snapshot snap-stg-20260415-pre48 completed (incremental 1.8 GB, status: available)",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 6120
+          },
+          {
+            "id": "c2",
+            "tool": "pg_migrate.up",
+            "title": "Apply 20260411_01_add_org_sso_domains.sql",
+            "args": {
+              "version": "20260411_01",
+              "lockTimeoutMs": 3000,
+              "transactional": true
+            },
+            "result": "CREATE TABLE org_sso_domains; CREATE UNIQUE INDEX uq_org_sso_domain; COMMIT; — 0 warnings",
+            "resultKind": "code",
+            "status": "success",
+            "durationMs": 490
+          },
+          {
+            "id": "c3",
+            "tool": "pg_migrate.up",
+            "title": "Apply 20260412_02_idx_webhooks_delivery_state.sql",
+            "args": {
+              "version": "20260412_02",
+              "concurrent": true
+            },
+            "result": "CREATE INDEX CONCURRENTLY idx_webhooks_state_next_retry ON webhook_deliveries (state, next_retry_at); — valid: true",
+            "resultKind": "code",
+            "status": "success",
+            "durationMs": 2840
+          },
+          {
+            "id": "c4",
+            "tool": "pg_migrate.up",
+            "title": "Apply 20260414_03_backfill_ledger_currency.sql",
+            "args": {
+              "version": "20260414_03",
+              "batchSize": 25000,
+              "sleepMs": 50
+            },
+            "result": "Batch 13/19 committed: UPDATE 25000 rows (total updated: 325000 / 480000, max lock wait: 4ms)...",
+            "resultKind": "text",
+            "status": "running",
+            "durationMs": 8630
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stg_migrations",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "topBar",
+            "agentBanner",
+            "pipelineCard",
+            "mainGrid",
+            "toolRunsCard"
+          ]
+        },
+        {
+          "id": "topBar",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true,
+          "children": [
+            "targetGroup",
+            "statusGroup"
+          ]
+        },
+        {
+          "id": "targetGroup",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "dbChip",
+            "envBadge",
+            "pgBadge"
+          ]
+        },
+        {
+          "id": "dbChip",
+          "component": "ResourceChip",
+          "name": "staging-db-primary",
+          "monogram": "DB",
+          "color": "cat-3"
+        },
+        {
+          "id": "envBadge",
+          "component": "Badge",
+          "label": "staging",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "pgBadge",
+          "component": "Badge",
+          "label": "PostgreSQL 16.2",
+          "tone": "neutral",
+          "variant": "outline"
+        },
+        {
+          "id": "statusGroup",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "migStatusPill",
+            "pauseBtn",
+            "abortBtn"
+          ]
+        },
+        {
+          "id": "migStatusPill",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/statusPill/status"
+          },
+          "label": {
+            "@path": "/statusPill/label"
+          },
+          "detail": {
+            "@path": "/statusPill/detail"
+          }
+        },
+        {
+          "id": "pauseBtn",
+          "component": "Button",
+          "label": "Pause After Step 3",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "pause_migration",
+              "context": {
+                "batchId": {
+                  "@path": "/batchId"
+                },
+                "afterStep": {
+                  "@path": "/currentStepId"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "abortBtn",
+          "component": "Button",
+          "label": "Abort Run",
+          "variant": "danger",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "abort_migration",
+              "context": {
+                "batchId": {
+                  "@path": "/batchId"
+                },
+                "snapshotId": {
+                  "@path": "/snapshotId"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "agentBanner",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agent/state"
+          },
+          "name": "Staging Migration Runner",
+          "detail": {
+            "@path": "/agent/detail"
+          },
+          "model": "apollo-deep",
+          "elapsedMs": {
+            "@path": "/agent/elapsedMs"
+          }
+        },
+        {
+          "id": "pipelineCard",
+          "component": "Card",
+          "title": "Staging Migration Pipeline — Batch #48",
+          "description": "Executing pending migrations with lock_timeout guards and pre-run snapshot",
+          "padding": "md",
+          "child": "pipelineBody"
+        },
+        {
+          "id": "pipelineBody",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "pipelineSteps",
+            "overallProgress"
+          ]
+        },
+        {
+          "id": "pipelineSteps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/pipelineSteps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "overallProgress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/progress/percent"
+          },
+          "max": 100,
+          "tone": "ai",
+          "size": "sm",
+          "label": {
+            "@path": "/progress/label"
+          },
+          "showValue": true
+        },
+        {
+          "id": "mainGrid",
+          "component": "Row",
+          "gap": 4,
+          "align": "stretch",
+          "wrap": true,
+          "children": [
+            "checklistCard",
+            "configCard"
+          ]
+        },
+        {
+          "id": "checklistCard",
+          "component": "Card",
+          "weight": 2,
+          "title": "Migration Queue (4 Files)",
+          "description": "Sequential execution in schema public",
+          "padding": "md",
+          "child": "checklistCol"
+        },
+        {
+          "id": "checklistCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "migrationChecklist",
+            "lockAlert"
+          ]
+        },
+        {
+          "id": "migrationChecklist",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/migrations"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "lockAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "Terminal",
+          "title": "Chunked backfill running without table locks",
+          "text": "Step 3 commits in 25,000-row batches with a 50ms throttle so staging API traffic experiences zero lock contention."
+        },
+        {
+          "id": "configCard",
+          "component": "Card",
+          "weight": 1,
+          "title": "Session & Safety Guards",
+          "description": "Active connection and rollback context",
+          "padding": "md",
+          "child": "sessionProps"
+        },
+        {
+          "id": "sessionProps",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/sessionProps"
+          },
+          "collapsibleGroups": false
+        },
+        {
+          "id": "toolRunsCard",
+          "component": "Card",
+          "title": "Step-by-Step Execution Log",
+          "description": "Live tool calls and SQL statements as they run",
+          "padding": "md",
+          "child": "toolRunsList"
+        },
+        {
+          "id": "toolRunsList",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "call0",
+            "call1",
+            "call2",
+            "call3",
+            "call4"
+          ]
+        },
+        {
+          "id": "call0",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/0"
+          }
+        },
+        {
+          "id": "call1",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/1"
+          }
+        },
+        {
+          "id": "call2",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/2"
+          }
+        },
+        {
+          "id": "call3",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/3"
+          }
+        },
+        {
+          "id": "call4",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/4"
+          }
+        }
+      ]
+    }
+  }
+]

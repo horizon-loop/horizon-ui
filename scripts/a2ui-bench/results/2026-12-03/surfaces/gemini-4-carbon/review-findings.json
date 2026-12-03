@@ -1,0 +1,276 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lru_review",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lru_review",
+      "path": "/",
+      "value": {
+        "toolCall": {
+          "id": "call_diff_lru",
+          "tool": "git_diff",
+          "title": "Inspect changes in src/cache/lru.ts (+84 -19)",
+          "args": {
+            "path": "src/cache/lru.ts"
+          },
+          "result": "Reviewed 3 hunks across get(), getOrLoad(), set(), and delete().",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 38
+        },
+        "review": {
+          "active": "f_blocker",
+          "findings": [
+            {
+              "id": "f_blocker",
+              "severity": "blocker",
+              "title": "Rejected in-flight promises stay cached forever, poisoning subsequent reads",
+              "file": "src/cache/lru.ts",
+              "line": 68,
+              "endLine": 76,
+              "reviewer": "Horizon Review",
+              "category": "Concurrency & Reliability",
+              "code": "const pending = this.inflight.get(key);\nif (pending) return pending;\nconst loadPromise = loader(key).then((val) => {\n  this.set(key, val, ttlMs);\n  this.inflight.delete(key);\n  return val;\n});\nthis.inflight.set(key, loadPromise);\nreturn loadPromise;",
+              "codeStart": 68,
+              "reasoning": "When loader(key) rejects (for example on a transient upstream timeout), the .then() handler is skipped and this.inflight.delete(key) never runs. Every subsequent getOrLoad(key) receives the same rejected Promise until the process restarts.",
+              "fix": [
+                "const pending = this.inflight.get(key);",
+                "if (pending) return pending;",
+                "const loadPromise = loader(key)",
+                "  .then((val) => {",
+                "    this.set(key, val, ttlMs);",
+                "    return val;",
+                "  })",
+                "  .finally(() => {",
+                "    this.inflight.delete(key);",
+                "  });",
+                "this.inflight.set(key, loadPromise);",
+                "return loadPromise;"
+              ],
+              "fixStart": 68,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f_major",
+              "severity": "major",
+              "title": "delete() and lazy TTL expiry leak currentBytes accounting, starving cache capacity",
+              "file": "src/cache/lru.ts",
+              "line": 112,
+              "endLine": 116,
+              "reviewer": "Horizon Review",
+              "category": "Memory Accounting",
+              "code": "delete(key: string): boolean {\n  this.inflight.delete(key);\n  return this.entries.delete(key);\n}",
+              "codeStart": 112,
+              "reasoning": "set() increments this.currentBytes by entry.byteSize, but explicit delete() (also called during lazy TTL eviction in get()) removes the Map entry without subtracting entry.byteSize. Over time currentBytes drifts past maxBytes, causing every new write to evict all remaining live entries.",
+              "fix": [
+                "delete(key: string): boolean {",
+                "  this.inflight.delete(key);",
+                "  const existing = this.entries.get(key);",
+                "  if (!existing) return false;",
+                "  this.currentBytes = Math.max(0, this.currentBytes - existing.byteSize);",
+                "  return this.entries.delete(key);",
+                "}"
+              ],
+              "fixStart": 112,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f_minor",
+              "severity": "minor",
+              "title": "ttlMs = 0 falls back to defaultTtlMs instead of expiring immediately",
+              "file": "src/cache/lru.ts",
+              "line": 91,
+              "endLine": 93,
+              "reviewer": "Horizon Review",
+              "category": "Edge Case",
+              "code": "const effectiveTtl = ttlMs || this.defaultTtlMs;\nconst expiresAt = Date.now() + effectiveTtl;",
+              "codeStart": 91,
+              "reasoning": "Logical OR treats 0 as falsy, so callers passing ttlMs = 0 (e.g. parsed from Cache-Control: max-age=0) silently cache responses for defaultTtlMs. Use nullish coalescing and skip storing non-positive TTLs.",
+              "fix": [
+                "const effectiveTtl = ttlMs ?? this.defaultTtlMs;",
+                "if (effectiveTtl <= 0) {",
+                "  this.delete(key);",
+                "  return;",
+                "}",
+                "const expiresAt = Date.now() + effectiveTtl;"
+              ],
+              "fixStart": 91,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f_nit",
+              "severity": "nit",
+              "title": "Redundant Map.has() before Map.get() doubles hash lookups on every hit",
+              "file": "src/cache/lru.ts",
+              "line": 44,
+              "endLine": 49,
+              "reviewer": "Horizon Review",
+              "category": "Performance",
+              "code": "if (!this.entries.has(key)) {\n  this.misses++;\n  return undefined;\n}\nconst entry = this.entries.get(key)!;",
+              "codeStart": 44,
+              "reasoning": "Calling has(key) immediately before get(key) probes the Map twice on the hot path. Because stored CacheEntry wrappers are always defined objects, a single get(key) check suffices and removes the non-null assertion.",
+              "fix": [
+                "const entry = this.entries.get(key);",
+                "if (entry === undefined) {",
+                "  this.misses++;",
+                "  return undefined;",
+                "}"
+              ],
+              "fixStart": 44,
+              "status": "open",
+              "replies": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lru_review",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "toolCallDiff",
+            "summaryCard",
+            "findingsView"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "toolCallDiff",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Review: src/cache/lru.ts",
+          "description": "4 issues found in the bounded async LRU cache change, ordered worst first.",
+          "actions": "severityBadges",
+          "child": "summaryAlert",
+          "padding": "md"
+        },
+        {
+          "id": "severityBadges",
+          "component": "Row",
+          "children": [
+            "badgeBlocker",
+            "badgeMajor",
+            "badgeMinor",
+            "badgeNit"
+          ],
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "badgeBlocker",
+          "component": "Badge",
+          "label": "1 Blocker",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "badgeMajor",
+          "component": "Badge",
+          "label": "1 Major",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "badgeMinor",
+          "component": "Badge",
+          "label": "1 Minor",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "badgeNit",
+          "component": "Badge",
+          "label": "1 Nit",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "summaryAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "icon": "Warning",
+          "title": "Block merge until rejection cleanup and byte accounting are fixed",
+          "text": "A single rejected loader permanently poisons its key in inflight, and delete() leaks currentBytes until the cache evicts every entry on write."
+        },
+        {
+          "id": "findingsView",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/review/findings"
+          },
+          "active": {
+            "@path": "/review/active"
+          },
+          "applyHint": "Applies patch directly to src/cache/lru.ts",
+          "onApplyFix": {
+            "event": {
+              "name": "applyFix",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "replyFinding",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismissFinding",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopenFinding",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

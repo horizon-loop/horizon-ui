@@ -1,0 +1,300 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "index",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "index",
+      "path": "/",
+      "value": {
+        "steps": [
+          {
+            "id": "scan",
+            "label": "Scan files",
+            "description": "Enumerate workspace packages",
+            "status": "done"
+          },
+          {
+            "id": "parse",
+            "label": "Parse ASTs",
+            "description": "TypeScript parser for ts/tsx",
+            "status": "done"
+          },
+          {
+            "id": "embed",
+            "label": "Generate embeddings",
+            "description": "apollo-deep, batch 3 of 8",
+            "status": "active"
+          },
+          {
+            "id": "index",
+            "label": "Build index",
+            "description": "HNSW graph + metadata store",
+            "status": "pending"
+          }
+        ],
+        "treeNodes": [
+          {
+            "id": "apps",
+            "label": "apps",
+            "kind": "folder",
+            "children": [
+              {
+                "id": "apps.web",
+                "label": "web",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "apps.web.src",
+                    "label": "src",
+                    "kind": "source-folder",
+                    "children": [
+                      {
+                        "id": "apps.web.src.app",
+                        "label": "App.tsx",
+                        "kind": "tsx",
+                        "status": "modified"
+                      },
+                      {
+                        "id": "apps.web.src.index",
+                        "label": "index.tsx",
+                        "kind": "tsx",
+                        "status": "none"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "apps.web.pkg",
+                    "label": "package.json",
+                    "kind": "json",
+                    "status": "none"
+                  }
+                ]
+              },
+              {
+                "id": "apps.api",
+                "label": "api",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "apps.api.src",
+                    "label": "src",
+                    "kind": "source-folder",
+                    "children": [
+                      {
+                        "id": "apps.api.src.server",
+                        "label": "server.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      },
+                      {
+                        "id": "apps.api.src.routes",
+                        "label": "routes.ts",
+                        "kind": "ts",
+                        "status": "modified"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "apps.api.pkg",
+                    "label": "package.json",
+                    "kind": "json",
+                    "status": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "packages",
+            "label": "packages",
+            "kind": "folder",
+            "children": [
+              {
+                "id": "packages.ui",
+                "label": "ui",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "packages.ui.src",
+                    "label": "src",
+                    "kind": "source-folder",
+                    "children": [
+                      {
+                        "id": "packages.ui.src.button",
+                        "label": "Button.tsx",
+                        "kind": "tsx",
+                        "status": "none"
+                      },
+                      {
+                        "id": "packages.ui.src.modal",
+                        "label": "Modal.tsx",
+                        "kind": "tsx",
+                        "status": "added"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "packages.shared",
+                "label": "shared",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "packages.shared.src",
+                    "label": "src",
+                    "kind": "source-folder",
+                    "children": [
+                      {
+                        "id": "packages.shared.src.utils",
+                        "label": "utils.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "workspace",
+            "label": "pnpm-workspace.yaml",
+            "kind": "yaml",
+            "status": "none"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "index",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "stepsCard",
+            "treeCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "ai",
+          "title": "Indexing monorepo",
+          "text": "The agent is scanning files, parsing ASTs, and building the search index."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statFiles",
+            "statCoverage",
+            "statPackages"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "label": "Files indexed",
+          "value": "1,284",
+          "icon": "File",
+          "tone": "accent",
+          "spark": [
+            40,
+            120,
+            220,
+            410,
+            640,
+            900,
+            1284
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statCoverage",
+          "component": "Stat",
+          "label": "Coverage",
+          "value": "87%",
+          "delta": 12.4,
+          "icon": "Check",
+          "tone": "success",
+          "spark": [
+            30,
+            41,
+            55,
+            60,
+            72,
+            79,
+            87
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statPackages",
+          "component": "Stat",
+          "label": "Packages",
+          "value": "6",
+          "icon": "Folder",
+          "tone": "info",
+          "spark": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            6
+          ],
+          "weight": 1
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Index progress",
+          "child": "steps"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "title": "Coverage by package",
+          "description": "Files discovered and indexed so far",
+          "child": "tree"
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/treeNodes"
+          },
+          "expanded": [
+            "apps",
+            "packages"
+          ],
+          "indentGuides": true
+        }
+      ]
+    }
+  }
+]

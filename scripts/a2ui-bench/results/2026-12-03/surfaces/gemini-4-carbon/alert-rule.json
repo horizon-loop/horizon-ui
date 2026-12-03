@@ -1,0 +1,390 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "error_rate_alert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "error_rate_alert",
+      "path": "/",
+      "value": {
+        "alert": {
+          "name": "High 5xx Error Rate",
+          "service": "api-gateway",
+          "threshold": 2.5,
+          "durationMinutes": 5,
+          "channel": "PagerDuty (Primary On-Call)",
+          "autoResolve": true
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "error_rate_alert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "alertCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "alertCard",
+          "component": "Card",
+          "title": "Create Error Rate Pager Alert",
+          "description": "Trigger an immediate page when HTTP 5xx responses remain elevated over a sustained window.",
+          "actions": "headerChip",
+          "child": "cardBody",
+          "footer": "cardFooter",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "headerChip",
+          "component": "ResourceChip",
+          "name": "prod-us-east",
+          "color": "cat-1"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "liveRow",
+            "condDivider",
+            "nameField",
+            "serviceField",
+            "paramsRow",
+            "rulePreview",
+            "routeDivider",
+            "channelField",
+            "autoResolveField"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "liveRow",
+          "component": "Row",
+          "children": [
+            "liveStatPill",
+            "liveSpark"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "liveStatPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Current error rate",
+          "detail": "0.24% (last 15m)"
+        },
+        {
+          "id": "liveSpark",
+          "component": "Sparkline",
+          "data": [
+            0.19,
+            0.22,
+            0.18,
+            0.35,
+            0.29,
+            0.21,
+            0.25,
+            0.22,
+            0.24
+          ],
+          "height": 24,
+          "tone": "success",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "condDivider",
+          "component": "Divider",
+          "label": "Trigger Condition"
+        },
+        {
+          "id": "nameField",
+          "component": "FormField",
+          "label": "Alert name",
+          "required": true,
+          "child": "nameInput"
+        },
+        {
+          "id": "nameInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/alert/name"
+          },
+          "placeholder": "e.g. High 5xx Error Rate",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/name"
+                  }
+                }
+              },
+              "message": "Enter a name for this alert"
+            }
+          ]
+        },
+        {
+          "id": "serviceField",
+          "component": "FormField",
+          "label": "Service",
+          "child": "serviceSelect"
+        },
+        {
+          "id": "serviceSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/alert/service"
+          },
+          "options": [
+            {
+              "value": "api-gateway",
+              "label": "api-gateway",
+              "description": "Edge HTTP ingress"
+            },
+            {
+              "value": "checkout-service",
+              "label": "checkout-service",
+              "description": "Payments & order pipeline"
+            },
+            {
+              "value": "auth-service",
+              "label": "auth-service",
+              "description": "OAuth & session tokens"
+            },
+            {
+              "value": "all-services",
+              "label": "all-services",
+              "description": "Global cluster aggregate"
+            }
+          ]
+        },
+        {
+          "id": "paramsRow",
+          "component": "Row",
+          "children": [
+            "thresholdField",
+            "durationField"
+          ],
+          "gap": 4,
+          "align": "start",
+          "wrap": true
+        },
+        {
+          "id": "thresholdField",
+          "component": "FormField",
+          "weight": 1,
+          "label": "Error rate threshold",
+          "hint": "5xx responses as % of requests",
+          "required": true,
+          "child": "thresholdInput"
+        },
+        {
+          "id": "thresholdInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/threshold"
+          },
+          "min": 0.1,
+          "max": 100,
+          "step": 0.5,
+          "unit": "%",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0.1,
+                  "max": 100
+                }
+              },
+              "message": "Threshold must be between 0.1% and 100%"
+            }
+          ]
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "weight": 1,
+          "label": "Sustained duration",
+          "hint": "Minutes above threshold before paging",
+          "required": true,
+          "child": "durationInput"
+        },
+        {
+          "id": "durationInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/durationMinutes"
+          },
+          "min": 1,
+          "max": 120,
+          "step": 1,
+          "unit": "min",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/durationMinutes"
+                  },
+                  "min": 1,
+                  "max": 120
+                }
+              },
+              "message": "Duration must be between 1 and 120 minutes"
+            }
+          ]
+        },
+        {
+          "id": "rulePreview",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Notifications",
+          "title": "Rule summary",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page me via ${/alert/channel} when ${/alert/service} error rate stays above ${/alert/threshold}% for ${/alert/durationMinutes} consecutive minutes."
+            }
+          }
+        },
+        {
+          "id": "routeDivider",
+          "component": "Divider",
+          "label": "Paging & Recovery"
+        },
+        {
+          "id": "channelField",
+          "component": "FormField",
+          "label": "Page delivery method",
+          "child": "channelSelect"
+        },
+        {
+          "id": "channelSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/alert/channel"
+          },
+          "options": [
+            {
+              "value": "PagerDuty (Primary On-Call)",
+              "label": "PagerDuty (Primary On-Call)",
+              "description": "Push + phone escalation after 2m"
+            },
+            {
+              "value": "Direct Phone + SMS",
+              "label": "Direct Phone + SMS",
+              "description": "Immediate voice call & SMS to your mobile"
+            },
+            {
+              "value": "Mobile Critical Push",
+              "label": "Mobile Critical Push",
+              "description": "Bypasses Do Not Disturb on Horizon mobile"
+            }
+          ]
+        },
+        {
+          "id": "autoResolveField",
+          "component": "FormField",
+          "label": "Recovery behavior",
+          "child": "autoResolveSwitch"
+        },
+        {
+          "id": "autoResolveSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/alert/autoResolve"
+          },
+          "label": "Auto-resolve incident when error rate returns below threshold"
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "testBtn",
+            "createBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "testBtn",
+          "component": "Button",
+          "label": "Send test page",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "send_test_page",
+              "context": {
+                "channel": {
+                  "@path": "/alert/channel"
+                },
+                "service": {
+                  "@path": "/alert/service"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "label": "Create alert",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "create_error_rate_alert",
+              "context": {
+                "name": {
+                  "@path": "/alert/name"
+                },
+                "service": {
+                  "@path": "/alert/service"
+                },
+                "threshold": {
+                  "@path": "/alert/threshold"
+                },
+                "durationMinutes": {
+                  "@path": "/alert/durationMinutes"
+                },
+                "channel": {
+                  "@path": "/alert/channel"
+                },
+                "autoResolve": {
+                  "@path": "/alert/autoResolve"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

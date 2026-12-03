@@ -1,0 +1,141 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agent",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agent",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "settingsCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Agent settings",
+          "description": "Effective configuration for this developer agent.",
+          "child": "settingsBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "settingsBody",
+          "component": "Column",
+          "children": [
+            "properties",
+            "toolsDivider",
+            "toolsGrid",
+            "pushAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "properties",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Model",
+              "value": "kimi-k2.5",
+              "mono": true
+            },
+            {
+              "key": "Temperature",
+              "value": "0.3",
+              "mono": true
+            },
+            {
+              "key": "Allowed tools",
+              "value": "5 tools"
+            },
+            {
+              "key": "Git push",
+              "value": "Not allowed"
+            }
+          ]
+        },
+        {
+          "id": "toolsDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Allowed tools",
+          "variant": "solid"
+        },
+        {
+          "id": "toolsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "tool",
+              "header": "Tool",
+              "mono": true,
+              "sortable": false
+            },
+            {
+              "key": "purpose",
+              "header": "What it can do",
+              "sortable": false
+            },
+            {
+              "key": "access",
+              "header": "Access",
+              "sortable": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "read_files",
+              "tool": "read_files",
+              "purpose": "Read files in the workspace",
+              "access": "Allowed"
+            },
+            {
+              "id": "search_code",
+              "tool": "search_code",
+              "purpose": "Search the repository and symbols",
+              "access": "Allowed"
+            },
+            {
+              "id": "run_tests",
+              "tool": "run_tests",
+              "purpose": "Run test suites and inspect results",
+              "access": "Allowed"
+            },
+            {
+              "id": "git_diff",
+              "tool": "git_diff",
+              "purpose": "Inspect local changes and history",
+              "access": "Allowed"
+            },
+            {
+              "id": "git_commit",
+              "tool": "git_commit",
+              "purpose": "Create local commits",
+              "access": "Allowed"
+            }
+          ],
+          "density": "compact",
+          "selectable": false,
+          "stickyHeader": false
+        },
+        {
+          "id": "pushAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Git push is disabled",
+          "text": "The agent can inspect changes and create local commits, but it cannot push branches or tags to a remote repository.",
+          "icon": "GitBranch"
+        }
+      ]
+    }
+  }
+]

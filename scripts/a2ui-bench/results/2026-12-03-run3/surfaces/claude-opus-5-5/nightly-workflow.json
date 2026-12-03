@@ -1,0 +1,347 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "nightly_sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "nightly_sync",
+      "path": "/",
+      "value": {
+        "run": {
+          "id": "run_20240611_0200",
+          "stuckNode": "load"
+        },
+        "nodes": [
+          {
+            "id": "cron",
+            "label": "Nightly cron",
+            "kind": "trigger",
+            "status": "done",
+            "detail": "02:00 UTC · started 02:00:03"
+          },
+          {
+            "id": "extract_pg",
+            "label": "Extract Postgres",
+            "kind": "tool",
+            "status": "done",
+            "detail": "4.2M rows · 3m 41s"
+          },
+          {
+            "id": "extract_sf",
+            "label": "Extract Salesforce",
+            "kind": "tool",
+            "status": "done",
+            "detail": "182k records · 5m 12s"
+          },
+          {
+            "id": "transform",
+            "label": "Transform (dbt)",
+            "kind": "agent",
+            "status": "done",
+            "detail": "64 models · 8m 05s"
+          },
+          {
+            "id": "validate",
+            "label": "Row-count check",
+            "kind": "condition",
+            "status": "done",
+            "detail": "Passed · drift 0.3%"
+          },
+          {
+            "id": "load",
+            "label": "Load to Snowflake",
+            "kind": "tool",
+            "status": "running",
+            "detail": "Stuck · 1h 14m (p50 6m)"
+          },
+          {
+            "id": "refresh",
+            "label": "Refresh dashboards",
+            "kind": "tool",
+            "status": "idle",
+            "detail": "Waiting"
+          },
+          {
+            "id": "notify",
+            "label": "Notify #data-ops",
+            "kind": "output",
+            "status": "idle",
+            "detail": "Waiting"
+          }
+        ],
+        "edges": [
+          {
+            "from": "cron",
+            "to": "extract_pg"
+          },
+          {
+            "from": "cron",
+            "to": "extract_sf"
+          },
+          {
+            "from": "extract_pg",
+            "to": "transform"
+          },
+          {
+            "from": "extract_sf",
+            "to": "transform"
+          },
+          {
+            "from": "transform",
+            "to": "validate"
+          },
+          {
+            "from": "validate",
+            "to": "load",
+            "label": "pass"
+          },
+          {
+            "from": "load",
+            "to": "refresh"
+          },
+          {
+            "from": "refresh",
+            "to": "notify"
+          }
+        ],
+        "stuckCall": {
+          "id": "call_load_01",
+          "tool": "snowflake.copy_into",
+          "title": "COPY INTO analytics.fact_orders",
+          "status": "running",
+          "args": {
+            "warehouse": "LOAD_WH",
+            "table": "analytics.fact_orders",
+            "stage": "@sync_stage/2024-06-11/",
+            "file_format": "parquet"
+          },
+          "durationMs": 4440000,
+          "result": "Files staged: 128 · Loaded: 97 / 128 · No progress since 02:31:52 UTC\nWaiting on lock: TABLE analytics.fact_orders held by txn 01b4-7f2a (ad-hoc backfill, user m.okafor)"
+        },
+        "details": [
+          {
+            "key": "Run",
+            "value": "run_20240611_0200",
+            "mono": true
+          },
+          {
+            "key": "Started",
+            "value": "02:00:03 UTC"
+          },
+          {
+            "key": "Stuck since",
+            "value": "02:31:52 UTC (last progress)"
+          },
+          {
+            "key": "Blocking txn",
+            "value": "01b4-7f2a · m.okafor · BACKFILL_WH",
+            "mono": true
+          },
+          {
+            "key": "Lock held",
+            "value": "1h 22m on analytics.fact_orders"
+          },
+          {
+            "key": "SLA",
+            "value": "Dashboards due 06:00 UTC"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "nightly_sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "alert",
+            "graphCard",
+            "detailRow",
+            "actions"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "titleText",
+            "runPill"
+          ]
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "**Nightly data sync** · tonight's run"
+        },
+        {
+          "id": "runPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Stalled",
+          "detail": "5 of 8 steps done"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "Stuck at Load to Snowflake",
+          "text": "COPY INTO analytics.fact_orders has made no progress for 1h 14m (97 of 128 files). It is waiting on a table lock held by an ad-hoc backfill transaction 01b4-7f2a."
+        },
+        {
+          "id": "graphCard",
+          "component": "Card",
+          "title": "Workflow",
+          "description": "Cron → extract → transform → validate → load → refresh → notify",
+          "child": "graph"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "direction": "horizontal",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "edges": {
+            "@path": "/edges"
+          },
+          "onNodeClick": {
+            "event": {
+              "name": "open_step",
+              "context": {
+                "runId": {
+                  "@path": "/run/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "detailRow",
+          "component": "Row",
+          "gap": 4,
+          "align": "start",
+          "children": [
+            "callCard",
+            "infoCard"
+          ]
+        },
+        {
+          "id": "callCard",
+          "component": "Card",
+          "title": "Stuck step",
+          "weight": 3,
+          "child": "stuckRun"
+        },
+        {
+          "id": "stuckRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/stuckCall"
+          }
+        },
+        {
+          "id": "infoCard",
+          "component": "Card",
+          "title": "Run details",
+          "weight": 2,
+          "child": "infoGrid"
+        },
+        {
+          "id": "infoGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/details"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ]
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "logsBtn",
+            "cancelBtn",
+            "retryBtn"
+          ]
+        },
+        {
+          "id": "logsBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "leading": "Terminal",
+          "label": "View logs",
+          "action": {
+            "event": {
+              "name": "view_logs",
+              "context": {
+                "runId": {
+                  "@path": "/run/id"
+                },
+                "step": {
+                  "@path": "/run/stuckNode"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "variant": "danger",
+          "label": "Cancel run",
+          "action": {
+            "event": {
+              "name": "cancel_run",
+              "context": {
+                "runId": {
+                  "@path": "/run/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "retryBtn",
+          "component": "Button",
+          "variant": "primary",
+          "leading": "Refresh",
+          "label": "Retry load step",
+          "action": {
+            "event": {
+              "name": "retry_step",
+              "context": {
+                "runId": {
+                  "@path": "/run/id"
+                },
+                "step": {
+                  "@path": "/run/stuckNode"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

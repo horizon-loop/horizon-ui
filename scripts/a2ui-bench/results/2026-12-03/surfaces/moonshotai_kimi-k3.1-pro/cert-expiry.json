@@ -1,0 +1,207 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tls",
+      "path": "/",
+      "value": {
+        "certificateIds": [
+          "api_acme_io",
+          "login_acme_io",
+          "staging_acme_io",
+          "files_acme_io"
+        ],
+        "certificates": [
+          {
+            "id": "api_acme_io",
+            "certificate": "api.acme.io",
+            "environment": "Production",
+            "expires": "Jun 24, 2025 23:59",
+            "daysLeft": 6,
+            "issuer": "Let's Encrypt",
+            "renewal": "Manual"
+          },
+          {
+            "id": "login_acme_io",
+            "certificate": "login.acme.io",
+            "environment": "Production",
+            "expires": "Jul 1, 2025 23:59",
+            "daysLeft": 13,
+            "issuer": "DigiCert",
+            "renewal": "Automatic"
+          },
+          {
+            "id": "staging_acme_io",
+            "certificate": "staging.acme.io",
+            "environment": "Staging",
+            "expires": "Jul 9, 2025 23:59",
+            "daysLeft": 21,
+            "issuer": "Let's Encrypt",
+            "renewal": "Automatic"
+          },
+          {
+            "id": "files_acme_io",
+            "certificate": "files.acme.io",
+            "environment": "Production",
+            "expires": "Jul 16, 2025 23:59",
+            "daysLeft": 28,
+            "issuer": "GlobalSign",
+            "renewal": "Manual"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "scanMeta",
+            "certCard",
+            "manualAlert"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "countBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "TLS certificates expiring in the next 30 days",
+          "variant": "body"
+        },
+        {
+          "id": "countBadge",
+          "component": "Badge",
+          "label": "4 expiring",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "Warning"
+        },
+        {
+          "id": "scanMeta",
+          "component": "Text",
+          "text": "Checked 42 certificates on Jun 18, 2025 • Window ends Jul 18, 2025",
+          "variant": "caption"
+        },
+        {
+          "id": "certCard",
+          "component": "Card",
+          "title": "Expiring certificates",
+          "description": "Sorted by days remaining • Expiration times shown in UTC",
+          "child": "certGrid",
+          "actions": "exportButton",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "certGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "certificate",
+              "header": "Certificate",
+              "sortable": true,
+              "mono": true,
+              "minWidth": 170
+            },
+            {
+              "key": "environment",
+              "header": "Environment",
+              "sortable": true,
+              "minWidth": 110
+            },
+            {
+              "key": "expires",
+              "header": "Expires (UTC)",
+              "sortable": true,
+              "minWidth": 160
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days left",
+              "sortable": true,
+              "align": "right",
+              "mono": true,
+              "width": 90
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "sortable": true,
+              "minWidth": 120
+            },
+            {
+              "key": "renewal",
+              "header": "Renewal",
+              "sortable": true,
+              "minWidth": 100
+            }
+          ],
+          "rows": {
+            "@path": "/certificates"
+          },
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 360
+        },
+        {
+          "id": "exportButton",
+          "component": "Button",
+          "label": "Export list",
+          "variant": "default",
+          "size": "sm",
+          "leading": "download",
+          "action": {
+            "event": {
+              "name": "export_tls_certificates",
+              "context": {
+                "windowDays": 30,
+                "certificateIds": {
+                  "@path": "/certificateIds"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "manualAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Manual renewal required",
+          "text": "api.acme.io expires in 6 days and files.acme.io in 28 days. Both require manual renewal.",
+          "icon": "Warning"
+        }
+      ]
+    }
+  }
+]

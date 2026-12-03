@@ -1,0 +1,115 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhookForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "url": "",
+        "events": [],
+        "secret": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhookForm",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "urlField",
+            "eventsField",
+            "secretField",
+            "submitBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Webhook URL",
+          "child": "urlInput"
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "placeholder": "https://example.com/webhook",
+          "value": {
+            "@path": "/url"
+          },
+          "variant": "shortText"
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events",
+          "child": "eventsPicker"
+        },
+        {
+          "id": "eventsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "options": [
+            {
+              "label": "push",
+              "value": "push"
+            },
+            {
+              "label": "pull_request",
+              "value": "pull_request"
+            },
+            {
+              "label": "issues",
+              "value": "issues"
+            }
+          ],
+          "value": {
+            "@path": "/events"
+          }
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing Secret",
+          "child": "secretInput",
+          "hint": "Optional secret to sign payloads"
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "variant": "obscured",
+          "placeholder": "secret",
+          "value": {
+            "@path": "/secret"
+          }
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "Add Webhook",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "approve",
+              "context": {
+                "url": {
+                  "@path": "/url"
+                },
+                "events": {
+                  "@path": "/events"
+                },
+                "secret": {
+                  "@path": "/secret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

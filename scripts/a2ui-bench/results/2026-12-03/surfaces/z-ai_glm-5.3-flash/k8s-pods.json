@@ -1,0 +1,108 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "podCard",
+            "apiAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statPods",
+            "statRestarts"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statPods",
+          "component": "Stat",
+          "label": "Pods restarted · 1h",
+          "value": "5",
+          "tone": "warning",
+          "icon": "refresh"
+        },
+        {
+          "id": "statRestarts",
+          "component": "Stat",
+          "label": "Total restarts",
+          "value": "10",
+          "tone": "neutral"
+        },
+        {
+          "id": "podCard",
+          "component": "Card",
+          "title": "Pods restarted in the last hour",
+          "description": "namespace checkout · 5 of 14 pods · window 13:32–14:32 UTC",
+          "child": "podTable",
+          "padding": "md"
+        },
+        {
+          "id": "podTable",
+          "component": "ResourceTable",
+          "rows": [
+            {
+              "id": "pod_m2n4q",
+              "name": "checkout-api-5c6d8e7f8-m2n4q",
+              "type": "checkout-api",
+              "status": "error",
+              "updated": "6m ago · CrashLoopBackOff",
+              "size": "5 restarts"
+            },
+            {
+              "id": "pod_xk2p9",
+              "name": "checkout-web-7d9f8b6c4-xk2p9",
+              "type": "checkout-web",
+              "status": "warning",
+              "updated": "18m ago · OOMKilled",
+              "size": "2 restarts"
+            },
+            {
+              "id": "pod_p8q3r",
+              "name": "checkout-worker-6b7c8d9e4-p8q3r",
+              "type": "checkout-worker",
+              "status": "ok",
+              "updated": "34m ago · node drain",
+              "size": "1 restart"
+            },
+            {
+              "id": "pod_t1w2y",
+              "name": "checkout-payments-5f6a7b8c9-t1w2y",
+              "type": "checkout-payments",
+              "status": "syncing",
+              "updated": "47m ago · liveness probe fail",
+              "size": "1 restart"
+            },
+            {
+              "id": "pod_k9l3z",
+              "name": "checkout-web-7d9f8b6c4-k9l3z",
+              "type": "checkout-web",
+              "status": "ok",
+              "updated": "52m ago · rolling update",
+              "size": "1 restart"
+            }
+          ]
+        },
+        {
+          "id": "apiAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "checkout-api is crash-looping",
+          "text": "checkout-api-5c6d8e7f8-m2n4q has restarted 5 times in the last 12 minutes, right after the 14:20 deploy of v2.11.3. Check pod logs before rolling back.",
+          "icon": "warning"
+        }
+      ]
+    }
+  }
+]

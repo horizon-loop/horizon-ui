@@ -1,21 +1,29 @@
 {
   "date": "2026-12-03",
-  "generatedAt": "2026-12-03T19:45:44.177Z",
+  "generatedAt": "2026-12-03T22:47:13.605Z",
   "dryRun": true,
   "method": {
     "summary": "Dry run: the 24 scripted scenarios, each sent as one answer (createSurface, the data model, every component), scored like a model's answer. No model was called.",
-    "anthropic": "Messages API (anthropic-version 2026-10-21) with the kit's send_surface tool, tool_choice auto, effort as listed per model, adaptive thinking on (the default), the system prompt and tool cached. The tool schema is not enforced: Anthropic's structured outputs allow 24 optional and 16 union-typed parameters and no recursive schemas, far below this catalog, and the 5.5 models reject forced tool choice. A text reply instead of a tool call is parsed and scored. The repair turn answers the tool call with an error tool_result. Cost is computed from the API's usage at the listed prices.",
-    "openaiCompatible": "Chat completions on titan (GPUStack over vLLM 0.33, one GPU box, concurrency 2) with response_format json_schema strictSchema({ descriptions: false }), which vLLM enforces with constrained decoding; thinking off (chat_template_kwargs.enable_thinking false); answers decoded with fromStrict(). Self-hosted: no per-token cost.",
+    "anthropic": "Messages API (anthropic-version 2026-10-21) with native structured outputs: output_config.format json_schema with the kit's compactSchema(), which the API enforces with constrained decoding. Each message is a flat object with every field present and each component's props as JSON text; answers are decoded with fromCompact() and then validated, so a bad prop inside the JSON text still fails. Effort as listed per model, adaptive thinking on (the default), the system prompt cached. The full catalog schema cannot be used here: Anthropic's structured outputs allow no recursive definitions and at most 24 optional and 16 union-typed parameters. Cost is computed from the API's usage at the listed prices.",
+    "openaiCompatible": "Chat completions on titan (GPUStack over vLLM 0.33, one GPU box, concurrency 2) with response_format json_schema strictSchema({ descriptions: false }), which vLLM is asked to enforce with constrained decoding; thinking off (chat_template_kwargs.enable_thinking false); answers decoded with fromStrict(). Self-hosted: no per-token cost. With compactSchema() instead, Qwen3.8 27B scored 16/40 first try and 28/40 after repair, so titan uses the full strict schema.",
+    "openaiCodex": "GPT models through a ChatGPT subscription login (omp's openai-codex OAuth token) on the Codex Responses backend, the way omp calls it, at concurrency 2: structured outputs with text.format json_schema compactSchema() (strict), effort as listed, decoded with fromCompact(). Billed by the subscription, so no cost is recorded (billing: subscription). Latency is the subscription backend's, including its queueing, not the public API's.",
+    "google": "Gemini API (generativelanguage.googleapis.com v1beta generateContent) with responseMimeType application/json and responseJsonSchema compactSchema(), thinkingLevel as listed per model, concurrency 4, decoded with fromCompact(). Cost is computed from usageMetadata (thinking tokens at the output price) at the listed prices.",
+    "cerebras": "Cerebras API (api.cerebras.ai, OpenAI-compatible chat completions, concurrency 2) with response_format json_schema compactSchema(), decoded with fromCompact(); gpt-oss-120b at reasoning_effort medium, Qwen3.8 27B with its default thinking. Cerebras rejects the full strict schema (more than 500 object properties, recursive definitions), so both use the compact one. Qwen3.8 27B here is the unquantized counterpart of titan's INT4 model. Cost is computed from the API's usage at the listed prices.",
+    "openrouter": "OpenRouter (openrouter.ai, OpenAI-compatible chat completions, concurrency 8) for open-weight models, a family with no direct route here, with provider.require_parameters so only providers that honor response_format serve the request, and response_format json_schema compactSchema() (a 4-prompt smoke found it at least as good as strictSchema() for every model tried), decoded with fromCompact(). The provider that served each answer is recorded. Cost is OpenRouter's reported usage.cost.",
     "context": "## Context\nYou are the assistant in a developer console demo. When a request needs data, files or results you do not have, make up realistic sample values and build the surface with them, as if your tools had returned them. Answer with a surface only.",
-    "firstTry": "valid on the first answer",
+    "firstTry": "valid on the first answer, exactly as sent",
+    "normalizedFirstTry": "valid on the first answer once the validator unwrapped a messages field sent as JSON text instead of an array (a known way large tool arguments arrive); such answers need no repair turn",
     "valid": "valid after at most one repair turn",
     "latency": "of the first answer",
     "coverage": "distinct catalog components in the model's valid answers",
     "expectHit": "share of the prompt's expected components the answer used",
+    "carriedOver": null,
     "modelsChecked": "2026-12-03",
     "maxTokens": {
       "anthropic": 32000,
-      "openai-compatible": 16000
+      "openai-compatible": 16000,
+      "openai-codex": 32000,
+      "google": 32000
     }
   },
   "versions": {
@@ -25,6 +33,7 @@
     "protocol": "1.0",
     "node": "v26.7.0",
     "systemPromptTokens": 8489,
+    "compactSchemaBytes": 2315,
     "toolSchemaBytes": 90397,
     "strictSchemaBytes": 70763
   },
@@ -388,6 +397,7 @@
       "weights": null,
       "effort": null,
       "price": null,
+      "billing": null,
       "mode": "replay",
       "schemaFallback": false,
       "fallbackReason": null,
@@ -395,11 +405,14 @@
       "failures": 0,
       "firstTryValid": 24,
       "firstTryRate": 1,
+      "normalizedFirstTryValid": 24,
+      "normalizedFirstTryRate": 1,
       "valid": 24,
       "validRate": 1,
       "repaired": 0,
       "answeredWithText": 0,
-      "meanLatencyMs": 2,
+      "servedBy": [],
+      "meanLatencyMs": 3,
       "medianLatencyMs": 1,
       "avgInputTokens": 0,
       "avgOutputTokens": 0,
@@ -488,8 +501,10 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
-        "latencyMs": 26,
+        "latencyMs": 29,
         "usage": null,
         "answeredWith": "tool",
         "stopReason": null
@@ -497,7 +512,7 @@
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 26,
+      "latencyMs": 29,
       "usage": null,
       "components": [
         "AgentStatus",
@@ -517,6 +532,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 2,
         "usage": null,
@@ -548,6 +565,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -577,6 +596,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 2,
         "usage": null,
@@ -608,6 +629,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -641,6 +664,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 3,
         "usage": null,
@@ -680,6 +705,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -711,6 +738,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -738,6 +767,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 2,
         "usage": null,
@@ -771,8 +802,10 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
-        "latencyMs": 1,
+        "latencyMs": 2,
         "usage": null,
         "answeredWith": "tool",
         "stopReason": null
@@ -780,7 +813,7 @@
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 1,
+      "latencyMs": 2,
       "usage": null,
       "components": [
         "Badge",
@@ -802,6 +835,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -833,6 +868,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -862,6 +899,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -891,6 +930,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -920,6 +961,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 2,
         "usage": null,
@@ -955,6 +998,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -984,6 +1029,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -1015,6 +1062,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -1045,8 +1094,10 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
-        "latencyMs": 1,
+        "latencyMs": 2,
         "usage": null,
         "answeredWith": "tool",
         "stopReason": null
@@ -1054,7 +1105,7 @@
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 1,
+      "latencyMs": 2,
       "usage": null,
       "components": [
         "Button",
@@ -1076,6 +1127,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 2,
         "usage": null,
@@ -1111,6 +1164,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -1142,8 +1197,10 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
-        "latencyMs": 4,
+        "latencyMs": 3,
         "usage": null,
         "answeredWith": "tool",
         "stopReason": null
@@ -1151,7 +1208,7 @@
       "repair": null,
       "valid": true,
       "repaired": false,
-      "latencyMs": 4,
+      "latencyMs": 3,
       "usage": null,
       "components": [
         "Badge",
@@ -1174,6 +1231,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,
@@ -1205,6 +1264,8 @@
       "mode": "replay",
       "firstTry": {
         "valid": true,
+        "normalizedValid": true,
+        "normalized": [],
         "errors": [],
         "latencyMs": 1,
         "usage": null,

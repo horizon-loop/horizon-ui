@@ -1,0 +1,58 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau30",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau30",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "queryCard",
+            "explanation"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Daily active users · last 30 days",
+          "variant": "body"
+        },
+        {
+          "id": "queryCard",
+          "component": "Card",
+          "title": "SQL query",
+          "description": "PostgreSQL example — replace table and column names to match your schema.",
+          "child": "query",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "query",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "daily_active_users.sql",
+          "variant": "code",
+          "showLineNumbers": true,
+          "wrap": true,
+          "code": "SELECT\n  DATE_TRUNC('day', event_timestamp)::date AS activity_date,\n  COUNT(DISTINCT user_id) AS daily_active_users\nFROM events\nWHERE event_timestamp >= CURRENT_DATE - INTERVAL '29 days'\n  AND event_timestamp < CURRENT_DATE + INTERVAL '1 day'\n  AND user_id IS NOT NULL\nGROUP BY 1\nORDER BY 1;"
+        },
+        {
+          "id": "explanation",
+          "component": "Markdown",
+          "source": "**How it works:** Filters events to the last 30 calendar days (including today), groups them by date, and counts distinct users per day. Change `events`, `event_timestamp`, and `user_id` to your schema; add an event-type filter if only certain activity should qualify."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "week",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "welcome",
+            "days",
+            "contacts",
+            "blocked"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "welcome",
+          "component": "Markdown",
+          "source": "# Your first week on the engineering team\nWelcome! Start with **Maya Chen, your manager**. Ask her for the onboarding guide, an introduction to your buddy, and one small task you can work through together this week."
+        },
+        {
+          "id": "days",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "mon",
+              "time": "Day 1",
+              "title": "Get signed in and meet your buddy",
+              "description": "Follow IT’s setup guide to enroll your laptop and activate single sign-on and multi-factor authentication. Test email, calendar, and chat by sending your buddy a hello and booking a setup session."
+            },
+            {
+              "id": "tue",
+              "time": "Day 2",
+              "title": "Request and test the access you need",
+              "description": "With your buddy, open the team wiki, issue tracker, and code repository. Request missing permissions through the IT portal, naming the project and task. Follow the repository README and run its smoke test locally; production access isn’t needed for this."
+            },
+            {
+              "id": "wed",
+              "time": "Day 3",
+              "title": "Follow one change from request to release",
+              "description": "Ask your buddy to walk you through a recently shipped ticket and its pull request. Meet the project lead to learn who the change helped and what matters next. Pick a small documentation fix, test, or bug, and agree on what “done” means."
+            },
+            {
+              "id": "thu",
+              "time": "Day 4",
+              "title": "Try the workflow with a small change",
+              "description": "Make the change, run the relevant checks, and open a draft pull request. Ask your buddy for feedback on both the change and how you tested it."
+            },
+            {
+              "id": "fri",
+              "time": "Day 5",
+              "title": "Close the loop with your manager",
+              "description": "Show Maya what you tried, even if it hasn’t merged. Review any access gaps, assign someone to follow up on each one, and agree on your first priority for next week."
+            }
+          ]
+        },
+        {
+          "id": "contacts",
+          "component": "Card",
+          "title": "Who to talk to",
+          "child": "directory"
+        },
+        {
+          "id": "directory",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Maya Chen · Manager",
+              "value": "Priorities, introductions, and approvals. Ask: “What would make this a useful first week?”"
+            },
+            {
+              "key": "Sam Patel · Onboarding buddy",
+              "value": "Local setup and everyday questions. Ask in #team-platform or message Sam for a pairing session."
+            },
+            {
+              "key": "IT help desk",
+              "value": "Device enrollment, sign-in, and tool access. Use the IT portal; if you can’t sign in, ask Maya to contact IT for you."
+            },
+            {
+              "key": "Nora Ellis · Project lead",
+              "value": "Project context and first-task scope. Ask which recent ticket is a good example to follow."
+            }
+          ]
+        },
+        {
+          "id": "blocked",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "If setup stalls",
+          "text": "Tell Sam which step failed, the exact error, and what you already tried. Include the access request number if you have one, but leave out passwords, tokens, and recovery codes."
+        }
+      ]
+    }
+  }
+]

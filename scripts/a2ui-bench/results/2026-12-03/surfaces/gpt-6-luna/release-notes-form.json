@@ -1,0 +1,180 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "release42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "version": "4.2",
+        "date": "2025-03-08",
+        "highlights": "",
+        "breakingChanges": false
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "release42",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "formCard",
+            "submitButton"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Draft release notes",
+          "variant": "body"
+        },
+        {
+          "id": "formCard",
+          "component": "Card",
+          "title": "Release 4.2",
+          "description": "Add the details for this release.",
+          "child": "form",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "children": [
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "child": "versionInput",
+          "required": true
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/version"
+          },
+          "placeholder": "e.g. 4.2",
+          "variant": "shortText",
+          "size": "md",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/version"
+                  }
+                }
+              },
+              "message": "Enter a version."
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "child": "dateInput",
+          "required": true
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "label": "",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/date"
+                  }
+                }
+              },
+              "message": "Choose a release date."
+            }
+          ]
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "child": "highlightsInput",
+          "hint": "Summarize the most notable improvements and fixes."
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/highlights"
+          },
+          "placeholder": "What’s new in 4.2?",
+          "minRows": 4,
+          "maxRows": 8,
+          "autoGrow": true
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "child": "breakingToggle",
+          "hint": "Turn on if this release includes changes requiring user action."
+        },
+        {
+          "id": "breakingToggle",
+          "component": "Switch",
+          "checked": {
+            "@path": "/breakingChanges"
+          },
+          "label": "This release includes breaking changes",
+          "size": "md"
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "Save draft",
+          "variant": "primary",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "saveReleaseNotes",
+              "context": {
+                "version": {
+                  "@path": "/version"
+                },
+                "date": {
+                  "@path": "/date"
+                },
+                "highlights": {
+                  "@path": "/highlights"
+                },
+                "breakingChanges": {
+                  "@path": "/breakingChanges"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

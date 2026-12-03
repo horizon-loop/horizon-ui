@@ -1,0 +1,333 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls_certs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tls_certs",
+      "path": "/",
+      "value": {
+        "toolCall": {
+          "id": "call_tls_scan_01",
+          "tool": "cert_inventory.list_expiring",
+          "title": "Scanned TLS certificates expiring within 30 days",
+          "args": {
+            "windowDays": 30,
+            "clusters": [
+              "prod-us-east",
+              "prod-eu-west",
+              "staging"
+            ]
+          },
+          "result": "Found 5 expiring certificates out of 42 active endpoints (2 critical <= 7d, 3 upcoming 8-30d).",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 380
+        },
+        "selectedCerts": [
+          "cert_legacy_vpn",
+          "cert_payments_webhook"
+        ],
+        "certs": [
+          {
+            "id": "cert_legacy_vpn",
+            "domain": "vpn-gw.corp.acme.io",
+            "issuer": "DigiCert SHA2",
+            "expiresAt": "2025-05-19",
+            "daysLeft": 4,
+            "autoRenew": "Disabled (Manual)",
+            "service": "corp-vpn-gateway",
+            "status": "Critical"
+          },
+          {
+            "id": "cert_payments_webhook",
+            "domain": "webhooks.pay.acme.io",
+            "issuer": "Let's Encrypt R3",
+            "expiresAt": "2025-05-21",
+            "daysLeft": 6,
+            "autoRenew": "Failed (DNS-01)",
+            "service": "payments-ingress",
+            "status": "Critical"
+          },
+          {
+            "id": "cert_api_eu",
+            "domain": "api.eu.acme.io",
+            "issuer": "Let's Encrypt R3",
+            "expiresAt": "2025-05-29",
+            "daysLeft": 14,
+            "autoRenew": "Enabled (ACME)",
+            "service": "eu-edge-proxy",
+            "status": "Scheduled"
+          },
+          {
+            "id": "cert_staging_wildcard",
+            "domain": "*.staging.acme.io",
+            "issuer": "ZeroSSL",
+            "expiresAt": "2025-06-04",
+            "daysLeft": 20,
+            "autoRenew": "Enabled (ACME)",
+            "service": "staging-alb",
+            "status": "Scheduled"
+          },
+          {
+            "id": "cert_docs_portal",
+            "domain": "docs.acme.io",
+            "issuer": "Cloudflare Inc ECC",
+            "expiresAt": "2025-06-11",
+            "daysLeft": 27,
+            "autoRenew": "Enabled (Managed)",
+            "service": "docs-cdn",
+            "status": "Scheduled"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls_certs",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "toolRun",
+            "statsRow",
+            "manualAlert",
+            "certsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statCritical",
+            "statWarning",
+            "statTotal"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statCritical",
+          "component": "Stat",
+          "label": "Expiring in <= 7 Days",
+          "value": "2",
+          "unit": "certs",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statWarning",
+          "component": "Stat",
+          "label": "Expiring in 8-30 Days",
+          "value": "3",
+          "unit": "certs",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Auto-Renewal Healthy",
+          "value": "3 / 5",
+          "unit": "active",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "manualAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "icon": "Warning",
+          "title": "Immediate attention required for 2 certificates",
+          "text": "vpn-gw.corp.acme.io (4 days left) uses a manual DigiCert CSR, and webhooks.pay.acme.io (6 days left) failed its last ACME DNS-01 challenge."
+        },
+        {
+          "id": "certsCard",
+          "component": "Card",
+          "title": "TLS Certificates Expiring Within 30 Days",
+          "description": "5 of 42 monitored certificates expire before June 14, 2025",
+          "actions": "cardActions",
+          "child": "certsGrid",
+          "footer": "cardFooter"
+        },
+        {
+          "id": "cardActions",
+          "component": "Row",
+          "children": [
+            "actionBadge",
+            "refreshBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "actionBadge",
+          "component": "Badge",
+          "label": "2 Need Intervention",
+          "tone": "danger",
+          "variant": "soft",
+          "icon": "Warning"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "Refresh",
+          "label": "Rescan TLS endpoints",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "rescan_tls",
+              "context": {
+                "windowDays": 30
+              }
+            }
+          }
+        },
+        {
+          "id": "certsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "domain",
+              "header": "Common Name / SAN",
+              "minWidth": 190,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days Left",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "expiresAt",
+              "header": "Expires On",
+              "width": 120,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "autoRenew",
+              "header": "Renewal Mode",
+              "minWidth": 150,
+              "sortable": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "minWidth": 140,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Target Service",
+              "minWidth": 140,
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedCerts"
+          },
+          "resizableColumns": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_certificate",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "footerNote",
+            "footerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "footerNote",
+          "component": "Text",
+          "text": "Certificates requiring manual CSR rotation or ACME retry are pre-selected.",
+          "variant": "caption"
+        },
+        {
+          "id": "footerActions",
+          "component": "Row",
+          "children": [
+            "exportBtn",
+            "renewBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export Report",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "export_tls_report",
+              "context": {
+                "windowDays": 30
+              }
+            }
+          }
+        },
+        {
+          "id": "renewBtn",
+          "component": "Button",
+          "label": "Trigger Renewal for Selected",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "renew_selected_certs",
+              "context": {
+                "certificateIds": {
+                  "@path": "/selectedCerts"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

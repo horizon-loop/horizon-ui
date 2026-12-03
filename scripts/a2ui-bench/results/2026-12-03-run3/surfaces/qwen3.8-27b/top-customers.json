@@ -1,0 +1,357 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "top_ten_customers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "grid",
+            "footer"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 0,
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue",
+          "variant": "body",
+          "weight": 0
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Current month, with change vs. last month",
+          "variant": "caption",
+          "weight": 0
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 48,
+              "minWidth": 32,
+              "align": "center",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Customer",
+              "width": 240,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "revenue",
+              "header": "This month",
+              "width": 160,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "Δ vs. last month",
+              "width": 180,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "rank": 1,
+              "name": "Northwind Traders",
+              "revenue": "$482,300",
+              "change": "+12.4%"
+            },
+            {
+              "id": "r2",
+              "rank": 2,
+              "name": "Vertex Logistics",
+              "revenue": "$391,250",
+              "change": "+3.1%"
+            },
+            {
+              "id": "r3",
+              "rank": 3,
+              "name": "Halcyon Health",
+              "revenue": "$358,900",
+              "change": "-4.7%"
+            },
+            {
+              "id": "r4",
+              "rank": 4,
+              "name": "Orion Bank",
+              "revenue": "$312,400",
+              "change": "+8.9%"
+            },
+            {
+              "id": "r5",
+              "rank": 5,
+              "name": "Pulse Media Group",
+              "revenue": "$277,800",
+              "change": "+22.6%"
+            },
+            {
+              "id": "r6",
+              "rank": 6,
+              "name": "Ferroline Manufacturing",
+              "revenue": "$245,100",
+              "change": "-1.2%"
+            },
+            {
+              "id": "r7",
+              "rank": 7,
+              "name": "Cascade Retail",
+              "revenue": "$208,600",
+              "change": "+5.4%"
+            },
+            {
+              "id": "r8",
+              "rank": 8,
+              "name": "Meridian Aerospace",
+              "revenue": "$184,300",
+              "change": "+15.8%"
+            },
+            {
+              "id": "r9",
+              "rank": 9,
+              "name": "BlueRiver Insurance",
+              "revenue": "$156,900",
+              "change": "-6.3%"
+            },
+            {
+              "id": "r10",
+              "rank": 10,
+              "name": "Sable Analytics",
+              "revenue": "$121,450",
+              "change": "+31.2%"
+            }
+          ],
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "selected": [],
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 560,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "openCustomer",
+              "userMessage": "openCustomer",
+              "context": {}
+            }
+          },
+          "weight": 0
+        },
+        {
+          "id": "footer",
+          "component": "Text",
+          "text": "Revenue figures are in USD, MTD. Change compares like-for-like days elapsed last month.",
+          "variant": "caption",
+          "weight": 0
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "top_ten_customers",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "grid",
+            "footer"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 0,
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue",
+          "variant": "body",
+          "weight": 0
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Current month, with change vs. last month",
+          "variant": "caption",
+          "weight": 0
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 48,
+              "minWidth": 32,
+              "align": "center",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Customer",
+              "width": 240,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "revenue",
+              "header": "This month",
+              "width": 160,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "Δ vs. last month",
+              "width": 180,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "rank": 1,
+              "name": "Northwind Traders",
+              "revenue": "$482,300",
+              "change": "+12.4%"
+            },
+            {
+              "id": "r2",
+              "rank": 2,
+              "name": "Vertex Logistics",
+              "revenue": "$391,250",
+              "change": "+3.1%"
+            },
+            {
+              "id": "r3",
+              "rank": 3,
+              "name": "Halcyon Health",
+              "revenue": "$358,900",
+              "change": "-4.7%"
+            },
+            {
+              "id": "r4",
+              "rank": 4,
+              "name": "Orion Bank",
+              "revenue": "$312,400",
+              "change": "+8.9%"
+            },
+            {
+              "id": "r5",
+              "rank": 5,
+              "name": "Pulse Media Group",
+              "revenue": "$277,800",
+              "change": "+22.6%"
+            },
+            {
+              "id": "r6",
+              "rank": 6,
+              "name": "Ferroline Manufacturing",
+              "revenue": "$245,100",
+              "change": "-1.2%"
+            },
+            {
+              "id": "r7",
+              "rank": 7,
+              "name": "Cascade Retail",
+              "revenue": "$208,600",
+              "change": "+5.4%"
+            },
+            {
+              "id": "r8",
+              "rank": 8,
+              "name": "Meridian Aerospace",
+              "revenue": "$184,300",
+              "change": "+15.8%"
+            },
+            {
+              "id": "r9",
+              "rank": 9,
+              "name": "BlueRiver Insurance",
+              "revenue": "$156,900",
+              "change": "-6.3%"
+            },
+            {
+              "id": "r10",
+              "rank": 10,
+              "name": "Sable Analytics",
+              "revenue": "$121,450",
+              "change": "+31.2%"
+            }
+          ],
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "selected": [],
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 560,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "openCustomer",
+              "userMessage": "openCustomer",
+              "context": {}
+            }
+          },
+          "weight": 0
+        },
+        {
+          "id": "footer",
+          "component": "Text",
+          "text": "Revenue figures are in USD, MTD. Change compares like-for-like days elapsed last month.",
+          "variant": "caption",
+          "weight": 0
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,421 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "plan_split",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "plan_split",
+      "value": {
+        "architecture": {
+          "groups": [
+            {
+              "id": "api",
+              "label": "Public Boundary",
+              "parent": ""
+            },
+            {
+              "id": "domain",
+              "label": "Core Domain Modules",
+              "parent": ""
+            },
+            {
+              "id": "infra",
+              "label": "Infrastructure",
+              "parent": ""
+            }
+          ],
+          "nodes": [
+            {
+              "id": "facade",
+              "label": "UserService (Facade)",
+              "detail": "Thin backwards-compatible entry point delegating to domain modules",
+              "kind": "service",
+              "group": "api"
+            },
+            {
+              "id": "profile",
+              "label": "UserProfileService",
+              "detail": "Profile CRUD, avatar handling, preferences (~350 lines)",
+              "kind": "service",
+              "group": "domain"
+            },
+            {
+              "id": "auth",
+              "label": "UserAuthService",
+              "detail": "Credentials, MFA, token & session lifecycle (~400 lines)",
+              "kind": "service",
+              "group": "domain"
+            },
+            {
+              "id": "notify",
+              "label": "UserNotificationService",
+              "detail": "Welcome emails, password reset & alert dispatch (~250 lines)",
+              "kind": "service",
+              "group": "domain"
+            },
+            {
+              "id": "validator",
+              "label": "UserValidation",
+              "detail": "Pure validation rules, schemas & normalization (~200 lines)",
+              "kind": "library",
+              "group": "domain"
+            },
+            {
+              "id": "repo",
+              "label": "UserRepository",
+              "detail": "SQL/ORM queries, caching & row mapping (~420 lines)",
+              "kind": "store",
+              "group": "infra"
+            },
+            {
+              "id": "events",
+              "label": "DomainEventBus",
+              "detail": "Async user.created / user.updated events",
+              "kind": "stream",
+              "group": "infra"
+            }
+          ],
+          "edges": [
+            {
+              "from": "facade",
+              "to": "profile",
+              "label": "delegates profile ops",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "auth",
+              "label": "delegates auth ops",
+              "kind": "dependency"
+            },
+            {
+              "from": "profile",
+              "to": "validator",
+              "label": "validates input",
+              "kind": "dependency"
+            },
+            {
+              "from": "auth",
+              "to": "validator",
+              "label": "validates credentials",
+              "kind": "dependency"
+            },
+            {
+              "from": "profile",
+              "to": "repo",
+              "label": "reads/writes user",
+              "kind": "data"
+            },
+            {
+              "from": "auth",
+              "to": "repo",
+              "label": "reads/writes tokens",
+              "kind": "data"
+            },
+            {
+              "from": "profile",
+              "to": "events",
+              "label": "emits UserUpdated",
+              "kind": "async"
+            },
+            {
+              "from": "auth",
+              "to": "events",
+              "label": "emits PasswordReset",
+              "kind": "async"
+            },
+            {
+              "from": "events",
+              "to": "notify",
+              "label": "triggers email/alert",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "updateProfile",
+              "label": "Update User Profile",
+              "steps": [
+                {
+                  "from": "facade",
+                  "to": "profile",
+                  "text": "Caller invokes UserService.updateProfile(); facade delegates to UserProfileService"
+                },
+                {
+                  "from": "profile",
+                  "to": "validator",
+                  "text": "UserProfileService validates fields and normalizes input using pure UserValidation helpers"
+                },
+                {
+                  "from": "profile",
+                  "to": "repo",
+                  "text": "UserProfileService persists changes via UserRepository and invalidates cache"
+                },
+                {
+                  "from": "profile",
+                  "to": "events",
+                  "text": "UserProfileService publishes UserUpdated event asynchronously"
+                },
+                {
+                  "from": "events",
+                  "to": "notify",
+                  "text": "UserNotificationService consumes event to send confirmation if email changed"
+                }
+              ]
+            },
+            {
+              "id": "resetPassword",
+              "label": "Password Reset Flow",
+              "steps": [
+                {
+                  "from": "facade",
+                  "to": "auth",
+                  "text": "UserService delegates resetPassword() to UserAuthService"
+                },
+                {
+                  "from": "auth",
+                  "to": "repo",
+                  "text": "UserAuthService stores hashed reset token in UserRepository"
+                },
+                {
+                  "from": "auth",
+                  "to": "events",
+                  "text": "UserAuthService emits PasswordResetRequested event"
+                },
+                {
+                  "from": "events",
+                  "to": "notify",
+                  "text": "UserNotificationService dispatches reset email without blocking auth"
+                }
+              ]
+            }
+          ],
+          "flow": "updateProfile",
+          "step": 0,
+          "level": ""
+        },
+        "plan": [
+          {
+            "id": "p1",
+            "label": "1. Audit callers & map internal dependencies",
+            "status": "active",
+            "detail": "Identify all public methods, shared private helpers, and direct DB/cache calls across the 2,040 lines.",
+            "children": [
+              {
+                "id": "p1a",
+                "label": "Generate call graph of UserService methods",
+                "status": "pending",
+                "detail": "Group methods by cohesion: profile, auth, notifications, persistence."
+              },
+              {
+                "id": "p1b",
+                "label": "Add characterization tests for public API",
+                "status": "pending",
+                "detail": "Lock in current behavior before moving any code."
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "label": "2. Extract pure validation & domain types",
+            "status": "pending",
+            "detail": "Move stateless field validation, DTOs, and error types into UserValidation (~200 lines) with zero I/O dependencies."
+          },
+          {
+            "id": "p3",
+            "label": "3. Extract UserRepository (persistence & cache)",
+            "status": "pending",
+            "detail": "Isolate all SQL/ORM queries, transaction wrappers, and Redis caching (~420 lines) behind a repository interface."
+          },
+          {
+            "id": "p4",
+            "label": "4. Split Auth, Profile, and Notification services",
+            "status": "pending",
+            "detail": "Move business logic into UserAuthService, UserProfileService, and UserNotificationService decoupled via DomainEventBus."
+          },
+          {
+            "id": "p5",
+            "label": "5. Convert UserService into a thin Facade",
+            "status": "pending",
+            "detail": "Keep existing public signatures delegating to the new modules, then incrementally migrate callers."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "plan_split",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerAlert",
+            "statsRow",
+            "archCard",
+            "planCard",
+            "actionTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Dry-Run Refactoring Plan",
+          "text": "No files have been modified. Review the target module boundaries and execution steps below before starting.",
+          "icon": "Info"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statLines",
+            "statModules",
+            "statAvg"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statLines",
+          "component": "Stat",
+          "label": "Current UserService",
+          "value": "2,040",
+          "unit": "lines",
+          "tone": "warning",
+          "icon": "File",
+          "weight": 1
+        },
+        {
+          "id": "statModules",
+          "component": "Stat",
+          "label": "Target Modules",
+          "value": "5",
+          "unit": "modules",
+          "tone": "accent",
+          "icon": "Folder",
+          "weight": 1
+        },
+        {
+          "id": "statAvg",
+          "component": "Stat",
+          "label": "Est. Avg Size",
+          "value": "~340",
+          "unit": "lines/mod",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "archCard",
+          "component": "Card",
+          "title": "Proposed Module Architecture",
+          "description": "Decomposing UserService into focused, single-responsibility modules behind a thin facade.",
+          "child": "archBlueprint",
+          "padding": "md"
+        },
+        {
+          "id": "archBlueprint",
+          "component": "Blueprint",
+          "title": "UserService Split",
+          "nodes": {
+            "@path": "/architecture/nodes"
+          },
+          "groups": {
+            "@path": "/architecture/groups"
+          },
+          "edges": {
+            "@path": "/architecture/edges"
+          },
+          "flows": {
+            "@path": "/architecture/flows"
+          },
+          "flow": {
+            "@path": "/architecture/flow"
+          },
+          "step": {
+            "@path": "/architecture/step"
+          },
+          "level": {
+            "@path": "/architecture/level"
+          },
+          "height": 340
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Step-by-Step Migration Plan",
+          "description": "Incremental extraction keeping all existing public callers working until the final cutover.",
+          "child": "migrationChecklist",
+          "padding": "md"
+        },
+        {
+          "id": "migrationChecklist",
+          "component": "PlanChecklist",
+          "title": "Execution Phases",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "adjustBtn",
+            "startBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "adjustBtn",
+          "component": "Button",
+          "label": "Request Changes",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "adjust_plan",
+              "context": {
+                "flow": {
+                  "@path": "/architecture/flow"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "startBtn",
+          "component": "Button",
+          "label": "Approve & Start Phase 1",
+          "variant": "primary",
+          "leading": "Play",
+          "action": {
+            "event": {
+              "name": "start_refactoring",
+              "context": {
+                "approved": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

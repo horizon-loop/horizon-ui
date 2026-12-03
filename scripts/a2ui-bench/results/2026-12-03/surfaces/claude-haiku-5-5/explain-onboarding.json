@@ -2,157 +2,115 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "first_week",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "week1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "week1",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "heading",
+            "intro",
             "plan",
-            "setupDivider",
-            "setup",
-            "accessDivider",
-            "access",
-            "contactsDivider",
-            "contacts",
-            "requestButton"
-          ]
+            "contacts"
+          ],
+          "gap": 4
         },
         {
-          "id": "heading",
-          "component": "Markdown",
-          "source": "# Your first week\nHere is the order to work in, what to set up and who to ask."
+          "id": "intro",
+          "component": "Text",
+          "text": "Welcome to the team. Here is your first week: set up your machine, get access, and know who to ask.",
+          "variant": "body"
         },
         {
           "id": "plan",
           "component": "PlanChecklist",
-          "title": "Week plan",
+          "title": "Week one",
+          "variant": "list",
           "items": [
             {
-              "id": "d1",
-              "label": "Day 1: laptop, accounts and dev environment",
+              "id": "setup",
+              "label": "Set up your laptop",
               "status": "active",
-              "detail": "Mon"
+              "detail": "Day 1. Install the toolchain and run the bootstrap script.",
+              "children": [
+                {
+                  "id": "toolchain",
+                  "label": "Install JDK 21, Node 20 and Docker",
+                  "status": "pending",
+                  "detail": "",
+                  "children": []
+                },
+                {
+                  "id": "clone",
+                  "label": "Clone the monorepo and run the tests",
+                  "status": "pending",
+                  "detail": "",
+                  "children": []
+                }
+              ]
             },
             {
-              "id": "d2",
-              "label": "Day 2: access requests approved and repos cloned",
+              "id": "access",
+              "label": "Get access",
               "status": "pending",
-              "detail": "Tue"
+              "detail": "Ask IT for these on day 1. Most arrive within a few hours.",
+              "children": [
+                {
+                  "id": "sso",
+                  "label": "Log in with company SSO",
+                  "status": "pending",
+                  "detail": "",
+                  "children": []
+                },
+                {
+                  "id": "github",
+                  "label": "Join the GitHub org and team",
+                  "status": "pending",
+                  "detail": "",
+                  "children": []
+                },
+                {
+                  "id": "vpn",
+                  "label": "Connect to the staging VPN",
+                  "status": "pending",
+                  "detail": "",
+                  "children": []
+                }
+              ]
             },
             {
-              "id": "d3",
-              "label": "Day 3: build and run the app locally",
+              "id": "people",
+              "label": "Meet your team",
               "status": "pending",
-              "detail": "Wed"
+              "detail": "Book 1:1s with your manager and tech lead this week.",
+              "children": []
             },
             {
-              "id": "d4",
-              "label": "Day 4: pick up a starter ticket",
+              "id": "ship",
+              "label": "Ship a first change",
               "status": "pending",
-              "detail": "Thu"
-            },
-            {
-              "id": "d5",
-              "label": "Day 5: first code review and team retro",
-              "status": "pending",
-              "detail": "Fri"
+              "detail": "Pick a good-first-issue and open a draft PR by Friday.",
+              "children": []
             }
           ]
-        },
-        {
-          "id": "setupDivider",
-          "component": "Divider",
-          "label": "Setup"
-        },
-        {
-          "id": "setup",
-          "component": "Markdown",
-          "source": "1. Run `./bootstrap.sh` from the `platform/onboarding` repo. It installs Node 20, JDK 17 and Docker.\n2. Sign in to company SSO and turn on MFA before anything else.\n3. Clone `platform/console` and `platform/api`, then run `make dev`.\n4. If bootstrap fails, check `docs/getting-started.md`, then post the error in #new-joiners."
-        },
-        {
-          "id": "accessDivider",
-          "component": "Divider",
-          "label": "Access"
-        },
-        {
-          "id": "access",
-          "component": "Markdown",
-          "source": "Request these in the IT portal on day 1. Most are approved within one business day.\n\n- GitHub org membership, team `console-core`\n- Staging Kubernetes read access\n- Grafana, plus a shadow seat on the on-call rota (no paging in week 1)\n- Secrets vault, `dev` scope only (read)"
-        },
-        {
-          "id": "contactsDivider",
-          "component": "Divider",
-          "label": "Who to talk to"
         },
         {
           "id": "contacts",
-          "component": "DataGrid",
-          "density": "comfortable",
-          "columns": [
-            {
-              "key": "name",
-              "header": "Name",
-              "sortable": true
-            },
-            {
-              "key": "role",
-              "header": "Role",
-              "sortable": true
-            },
-            {
-              "key": "askAbout",
-              "header": "Ask about"
-            }
-          ],
-          "rows": [
-            {
-              "id": "c1",
-              "name": "Dana Okafor",
-              "role": "Engineering manager",
-              "askAbout": "Priorities, team norms, 1:1 scheduling"
-            },
-            {
-              "id": "c2",
-              "name": "Marco Ruiz",
-              "role": "Tech lead",
-              "askAbout": "Architecture, code review standards"
-            },
-            {
-              "id": "c3",
-              "name": "Priya Nair",
-              "role": "Platform",
-              "askAbout": "Access requests, CI pipeline"
-            },
-            {
-              "id": "c4",
-              "name": "Sam Chen",
-              "role": "IT",
-              "askAbout": "SSO, laptop, accounts"
-            },
-            {
-              "id": "c5",
-              "name": "Lee Park",
-              "role": "Onboarding buddy",
-              "askAbout": "Anything you feel silly asking"
-            }
-          ]
+          "component": "Card",
+          "title": "Who to talk to",
+          "description": "Start here. Ask in #eng-onboarding for anything else.",
+          "child": "contactList"
         },
         {
-          "id": "requestButton",
-          "component": "Button",
-          "label": "Request my access now",
-          "variant": "primary",
-          "leading": "Key",
-          "action": {
-            "event": {
-              "name": "request_access",
-              "userMessage": "Request my first-week access"
-            }
-          }
+          "id": "contactList",
+          "component": "Markdown",
+          "source": "- **Priya Raman**, engineering manager: priorities and 1:1s\n- **Marco Silva**, tech lead: architecture and code review\n- **Hana Kim**, IT: accounts, SSO and VPN\n- **Dev Patel**, your buddy: any question, any day"
         }
       ]
     }

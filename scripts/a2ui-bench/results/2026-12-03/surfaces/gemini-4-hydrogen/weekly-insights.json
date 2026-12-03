@@ -1,0 +1,152 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "weekly_insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "weekly_insights",
+      "path": "/insights",
+      "value": [
+        {
+          "id": "activation",
+          "title": "Onboarding Activation",
+          "value": "68.4%",
+          "delta": 6.2,
+          "tone": "success",
+          "body": "Guided template selection lifted day-1 workspace activation compared to last week's baseline.",
+          "series": [
+            61.2,
+            62,
+            63.5,
+            64.8,
+            66.1,
+            67.9,
+            68.4
+          ]
+        },
+        {
+          "id": "latency",
+          "title": "API P95 Latency",
+          "value": "142ms",
+          "delta": -18.5,
+          "tone": "success",
+          "body": "Edge caching on /v1/query reduced tail latency across US and EU regions after Tuesday's rollout.",
+          "series": [
+            178,
+            174,
+            169,
+            152,
+            148,
+            145,
+            142
+          ]
+        },
+        {
+          "id": "checkout_dropoff",
+          "title": "Trial Drop-off at Billing",
+          "value": "24.1%",
+          "delta": 4.3,
+          "tone": "warning",
+          "body": "More users exited on the seat-selection step following the new annual-default pricing toggle.",
+          "series": [
+            19.5,
+            19.8,
+            20.1,
+            21.4,
+            22.9,
+            23.6,
+            24.1
+          ]
+        },
+        {
+          "id": "ai_copilot",
+          "title": "AI Copilot Acceptance",
+          "value": "41.8%",
+          "delta": 9.7,
+          "tone": "ai",
+          "body": "Inline SQL autocomplete suggestions saw higher acceptance after adding schema context to prompts.",
+          "series": [
+            31,
+            33.2,
+            35.4,
+            37.1,
+            39,
+            40.5,
+            41.8
+          ]
+        },
+        {
+          "id": "webhook_errors",
+          "title": "Webhook Delivery Failures",
+          "value": "0.92%",
+          "delta": 0.45,
+          "tone": "danger",
+          "body": "Retry queue saturation during peak batch exports caused transient 502 responses for 14 workspaces.",
+          "series": [
+            0.42,
+            0.45,
+            0.48,
+            0.51,
+            0.78,
+            0.89,
+            0.92
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "weekly_insights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header_row",
+            "insights_carousel"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header_row",
+          "component": "Row",
+          "children": [
+            "title_text",
+            "period_badge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "title_text",
+          "component": "Text",
+          "text": "This Week's Product Insights",
+          "variant": "body"
+        },
+        {
+          "id": "period_badge",
+          "component": "Badge",
+          "label": "Last 7 days",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "insights_carousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 1
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,312 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "search_budget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "search_budget",
+      "path": "/",
+      "value": {
+        "service": "search-service",
+        "period": "March 2025",
+        "budget": {
+          "remainingLabel": "12.3 min",
+          "remainingPercent": 28.5,
+          "consumedLabel": "71.5%",
+          "consumedMinutes": 30.9,
+          "totalMinutes": 43.2,
+          "burnLabel": "1.4×",
+          "availLabel": "99.91%",
+          "spark": [
+            43.2,
+            41.1,
+            38.7,
+            33.5,
+            28.4,
+            19.3,
+            12.3
+          ]
+        },
+        "incidents": [
+          {
+            "id": "inc1",
+            "title": "Elasticsearch shard rebalance overload",
+            "time": "Mar 24 · 09:12–09:26",
+            "description": "14.2 min of elevated 5xx in us-east-1 (4.9% of requests); autoscaling lagged the rebalance.",
+            "status": "done",
+            "icon": "warning"
+          },
+          {
+            "id": "inc2",
+            "title": "Indexing pipeline backlog",
+            "time": "Mar 17 · 21:40–21:52",
+            "description": "11.4 min of partial degradation; p99 latency SLO breach, no hard errors.",
+            "status": "done",
+            "icon": "warning"
+          },
+          {
+            "id": "inc3",
+            "title": "Config rollout regression",
+            "time": "Mar 8 · 03:05–03:10",
+            "description": "5.3 min of 500s on /v2/search; rolled back within 6 minutes.",
+            "status": "done",
+            "icon": "error"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "search_budget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "budgetBanner",
+            "budgetCard",
+            "incidentsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "budgetBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "12.3 min (28.5%) of the error budget is left",
+          "text": "71.5% consumed with 6 days left in March — tracking just ahead of even pace, but the 7-day burn rate of 1.4× would spend the rest right around Mar 31."
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "search-service · availability SLO 99.9%",
+          "description": "March 2025 · rolling 30-day window · 24 of 30 days elapsed",
+          "child": "budgetBody",
+          "actions": "headerActions",
+          "footer": "cardFooter",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "headerActions",
+          "component": "ButtonGroup",
+          "children": [
+            "refreshBtn"
+          ]
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "refresh",
+          "label": "Refresh error budget",
+          "variant": "secondary",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refresh_budget",
+              "context": {
+                "service": {
+                  "@path": "/service"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "budgetBody",
+          "component": "Column",
+          "children": [
+            "statRow",
+            "budgetProgress",
+            "detailsGrid"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "statRemaining",
+            "statConsumed",
+            "statBurn",
+            "statAvail"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statRemaining",
+          "component": "Stat",
+          "label": "Error budget remaining",
+          "value": {
+            "@path": "/budget/remainingLabel"
+          },
+          "delta": -8.4,
+          "tone": "warning",
+          "icon": "warning",
+          "spark": {
+            "@path": "/budget/spark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statConsumed",
+          "component": "Stat",
+          "label": "Budget consumed",
+          "value": {
+            "@path": "/budget/consumedLabel"
+          },
+          "tone": "warning",
+          "icon": "error",
+          "weight": 1
+        },
+        {
+          "id": "statBurn",
+          "component": "Stat",
+          "label": "7-day burn rate",
+          "value": {
+            "@path": "/budget/burnLabel"
+          },
+          "tone": "warning",
+          "icon": "fastForward",
+          "weight": 1
+        },
+        {
+          "id": "statAvail",
+          "component": "Stat",
+          "label": "Availability so far",
+          "value": {
+            "@path": "/budget/availLabel"
+          },
+          "tone": "success",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "budgetProgress",
+          "component": "ProgressBar",
+          "label": "Error budget consumed (30.9 of 43.2 min)",
+          "value": {
+            "@path": "/budget/consumedMinutes"
+          },
+          "max": {
+            "@path": "/budget/totalMinutes"
+          },
+          "showValue": false,
+          "tone": "warning",
+          "size": "md"
+        },
+        {
+          "id": "detailsGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "SLO target",
+              "value": "99.9% availability (30-day window)"
+            },
+            {
+              "key": "Total budget",
+              "value": "43.2 min (0.1% of 30 days)",
+              "mono": true
+            },
+            {
+              "key": "Consumed",
+              "value": "30.9 min · 71.5%",
+              "mono": true
+            },
+            {
+              "key": "Remaining",
+              "value": "12.3 min · 28.5%",
+              "mono": true
+            },
+            {
+              "key": "Even-pace consumed by day 24",
+              "value": "34.6 min (80%)",
+              "mono": true
+            },
+            {
+              "key": "Projected exhaustion",
+              "value": "~Mar 31 at current burn",
+              "mono": true
+            },
+            {
+              "key": "Fast-burn page fired",
+              "value": "Mar 24 · 6h burn 12.6× (2.5% of budget)"
+            }
+          ]
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "alertsBtn",
+            "dashboardBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "alertsBtn",
+          "component": "Button",
+          "label": "Tune burn-rate alerts",
+          "variant": "secondary",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "tune_burn_alerts",
+              "context": {
+                "service": {
+                  "@path": "/service"
+                },
+                "burnRate": {
+                  "@path": "/budget/burnLabel"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dashboardBtn",
+          "component": "Button",
+          "label": "Open SLO dashboard",
+          "variant": "primary",
+          "size": "md",
+          "leading": "arrowForward",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://grafana.acme.internal/slo/search-service"
+              }
+            }
+          }
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "What consumed the budget",
+          "description": "Three incidents account for all 30.9 minutes spent this month.",
+          "child": "incidentsTimeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentsTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/incidents"
+          }
+        }
+      ]
+    }
+  }
+]

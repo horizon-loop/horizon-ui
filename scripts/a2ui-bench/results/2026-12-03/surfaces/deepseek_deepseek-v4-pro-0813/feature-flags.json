@@ -1,0 +1,152 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flags",
+      "path": "/",
+      "value": {
+        "flags": [
+          {
+            "id": "flag_dark_mode",
+            "name": "Dark mode",
+            "description": "Dark theme across console",
+            "owner": "UX",
+            "rolledOutDate": "2024-10-14",
+            "daysSince": 219,
+            "status": "Fully rolled out"
+          },
+          {
+            "id": "flag_checkpointing",
+            "name": "Checkpointing",
+            "description": "Automatic task checkpoint recovery",
+            "owner": "Runtime",
+            "rolledOutDate": "2024-11-02",
+            "daysSince": 200,
+            "status": "Fully rolled out"
+          },
+          {
+            "id": "flag_inline_help",
+            "name": "Inline help",
+            "description": "Contextual help panels",
+            "owner": "Support",
+            "rolledOutDate": "2024-12-01",
+            "daysSince": 171,
+            "status": "Fully rolled out"
+          },
+          {
+            "id": "flag_api_v2",
+            "name": "API v2",
+            "description": "Versioned public API",
+            "owner": "Platform",
+            "rolledOutDate": "2025-01-15",
+            "daysSince": 126,
+            "status": "Fully rolled out"
+          },
+          {
+            "id": "flag_billing_retention",
+            "name": "Billing retention",
+            "description": "Extended billing retention to 90 days",
+            "owner": "Billing",
+            "rolledOutDate": "2025-01-28",
+            "daysSince": 113,
+            "status": "Fully rolled out"
+          },
+          {
+            "id": "flag_bulk_actions",
+            "name": "Bulk actions",
+            "description": "Batch issue and PR actions",
+            "owner": "Workflows",
+            "rolledOutDate": "2025-02-10",
+            "daysSince": 100,
+            "status": "Fully rolled out"
+          },
+          {
+            "id": "flag_export_v2",
+            "name": "Export v2",
+            "description": "CSV and JSON export engine",
+            "owner": "Data",
+            "rolledOutDate": "2025-02-18",
+            "daysSince": 92,
+            "status": "Fully rolled out"
+          },
+          {
+            "id": "flag_usage_dashboard",
+            "name": "Usage dashboard",
+            "description": "Real-time usage dashboard",
+            "owner": "Analytics",
+            "rolledOutDate": "2025-02-20",
+            "daysSince": 91,
+            "status": "Fully rolled out"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "flagsGrid",
+          "description": "8 flags have been fully rolled out for more than 90 days.",
+          "padding": "md",
+          "title": "Feature flags fully rolled out > 90 days"
+        },
+        {
+          "id": "flagsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "header": "Flag",
+              "key": "name",
+              "sortable": true
+            },
+            {
+              "header": "Description",
+              "key": "description"
+            },
+            {
+              "header": "Owner",
+              "key": "owner"
+            },
+            {
+              "header": "Rolled out",
+              "key": "rolledOutDate",
+              "sortable": true
+            },
+            {
+              "align": "right",
+              "header": "Days",
+              "key": "daysSince",
+              "sortable": true
+            },
+            {
+              "header": "Status",
+              "key": "status"
+            }
+          ],
+          "density": "comfortable",
+          "resizableColumns": true,
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "dir": "desc",
+            "key": "daysSince"
+          },
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

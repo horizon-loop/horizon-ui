@@ -1,0 +1,180 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci_trend",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci_trend",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "summary",
+            "trendCard",
+            "slowCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "CI build times · past month",
+          "variant": "body"
+        },
+        {
+          "id": "summary",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Builds are taking longer",
+          "text": "Average duration rose 18% month over month, from 8m 12s to 9m 41s."
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "Average build time",
+          "description": "Weekly average across successful CI runs",
+          "child": "trendContent",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "trendContent",
+          "component": "Column",
+          "children": [
+            "trendStat",
+            "trendLine",
+            "trendNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "trendStat",
+          "component": "Stat",
+          "label": "Month-over-month",
+          "value": "9m 41s",
+          "delta": 18,
+          "tone": "warning",
+          "icon": "Clock"
+        },
+        {
+          "id": "trendLine",
+          "component": "Sparkline",
+          "data": [
+            8.1,
+            8,
+            8.4,
+            8.7,
+            8.5,
+            9,
+            9.2,
+            9.1,
+            9.5,
+            9.8,
+            9.6,
+            10.1,
+            9.7,
+            9.9
+          ],
+          "height": 64,
+          "tone": "warning",
+          "area": true
+        },
+        {
+          "id": "trendNote",
+          "component": "Text",
+          "text": "Weekly averages: 8m 12s → 8m 35s → 9m 02s → 9m 41s",
+          "variant": "caption"
+        },
+        {
+          "id": "slowCard",
+          "component": "Card",
+          "title": "Slowest jobs",
+          "description": "Average duration over the last 30 days",
+          "child": "jobs",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "jobs",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "width": 220,
+              "minWidth": 150,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "duration",
+              "header": "Avg time",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "vs prior month",
+              "width": 140,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "integration",
+              "job": "Integration tests",
+              "duration": "18m 42s",
+              "change": "+24%"
+            },
+            {
+              "id": "e2e",
+              "job": "E2E browser suite",
+              "duration": "16m 08s",
+              "change": "+31%"
+            },
+            {
+              "id": "docker",
+              "job": "Docker image build",
+              "duration": "12m 36s",
+              "change": "+14%"
+            },
+            {
+              "id": "typecheck",
+              "job": "Typecheck & lint",
+              "duration": "8m 11s",
+              "change": "+9%"
+            },
+            {
+              "id": "unit",
+              "job": "Unit tests",
+              "duration": "6m 54s",
+              "change": "+6%"
+            }
+          ],
+          "sort": {
+            "key": "duration",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 340
+        }
+      ]
+    }
+  }
+]

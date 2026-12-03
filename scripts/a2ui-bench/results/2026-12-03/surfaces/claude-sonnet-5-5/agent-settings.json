@@ -11,8 +11,7 @@
           "tools": [
             "read_file",
             "write_file",
-            "run_tests",
-            "search"
+            "run_tests"
           ],
           "canPush": false
         }
@@ -27,39 +26,38 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "card"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "card",
           "component": "Card",
           "title": "Agent settings",
-          "description": "Configure how this agent behaves",
-          "footer": "footerRow",
-          "child": "form"
+          "description": "Configure model, behavior and permissions",
+          "child": "form",
+          "footer": "footerRow"
         },
         {
           "id": "form",
           "component": "Column",
-          "gap": 4,
           "children": [
             "modelField",
             "tempField",
             "toolsField",
-            "pushField",
-            "pushAlert"
-          ]
+            "pushField"
+          ],
+          "gap": 4
         },
         {
           "id": "modelField",
           "component": "FormField",
           "label": "Model",
-          "child": "model"
+          "child": "modelSelect"
         },
         {
-          "id": "model",
+          "id": "modelSelect",
           "component": "Select",
           "value": {
             "@path": "/settings/model"
@@ -68,7 +66,7 @@
             {
               "value": "apollo-deep",
               "label": "apollo-deep",
-              "description": "Best reasoning, slower"
+              "description": "Best reasoning"
             },
             {
               "value": "apollo-fast",
@@ -78,7 +76,7 @@
             {
               "value": "apollo-mini",
               "label": "apollo-mini",
-              "description": "Cheapest"
+              "description": "Lowest cost"
             }
           ]
         },
@@ -86,28 +84,28 @@
           "id": "tempField",
           "component": "FormField",
           "label": "Temperature",
-          "hint": "Lower is more deterministic, higher is more creative",
-          "child": "temp"
+          "hint": "Lower is more deterministic",
+          "child": "tempSlider"
         },
         {
-          "id": "temp",
+          "id": "tempSlider",
           "component": "Slider",
-          "value": {
-            "@path": "/settings/temperature"
-          },
           "min": 0,
           "max": 1,
           "steps": 20,
+          "value": {
+            "@path": "/settings/temperature"
+          },
           "showValue": true
         },
         {
           "id": "toolsField",
           "component": "FormField",
           "label": "Allowed tools",
-          "child": "tools"
+          "child": "toolsPicker"
         },
         {
-          "id": "tools",
+          "id": "toolsPicker",
           "component": "ChoicePicker",
           "variant": "multipleSelection",
           "displayStyle": "chips",
@@ -128,16 +126,12 @@
               "value": "run_tests"
             },
             {
-              "label": "Search",
-              "value": "search"
+              "label": "Web search",
+              "value": "web_search"
             },
             {
               "label": "Shell",
               "value": "shell"
-            },
-            {
-              "label": "Web fetch",
-              "value": "web_fetch"
             }
           ]
         },
@@ -145,52 +139,33 @@
           "id": "pushField",
           "component": "FormField",
           "label": "Git",
-          "child": "push"
+          "hint": "Allow the agent to push commits to remote branches",
+          "child": "pushSwitch"
         },
         {
-          "id": "push",
+          "id": "pushSwitch",
           "component": "Switch",
-          "label": "Allow pushing to git",
+          "label": "Can push to git",
           "checked": {
             "@path": "/settings/canPush"
           }
         },
         {
-          "id": "pushAlert",
-          "component": "InlineAlert",
-          "tone": "warning",
-          "text": "When enabled, the agent can push commits to remote branches without further review."
-        },
-        {
           "id": "footerRow",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
-            "reset",
-            "save"
-          ]
+            "saveBtn"
+          ],
+          "justify": "end"
         },
         {
-          "id": "reset",
-          "component": "Button",
-          "label": "Reset",
-          "variant": "ghost",
-          "action": {
-            "event": {
-              "name": "reset_settings"
-            }
-          }
-        },
-        {
-          "id": "save",
+          "id": "saveBtn",
           "component": "Button",
           "label": "Save settings",
           "variant": "primary",
-          "leading": "Check",
           "action": {
             "event": {
-              "name": "save_settings",
+              "name": "saveSettings",
               "context": {
                 "model": {
                   "@path": "/settings/model"

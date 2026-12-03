@@ -1,0 +1,64 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "3 TLS certificates expire in the next 30 days",
+          "description": "Demo inventory as of June 1, 2026 at 12:00 UTC. The API certificate expires first, in 4 days.",
+          "child": "certificates"
+        },
+        {
+          "id": "certificates",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "hostname",
+              "header": "Certificate hostname",
+              "mono": true
+            },
+            {
+              "key": "expires",
+              "header": "Expires (UTC)",
+              "sortable": true
+            },
+            {
+              "key": "remaining",
+              "header": "Days left",
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "api",
+              "hostname": "api.example.com",
+              "expires": "2026-06-05 12:00",
+              "remaining": 4
+            },
+            {
+              "id": "auth",
+              "hostname": "auth.example.com",
+              "expires": "2026-06-13 12:00",
+              "remaining": 12
+            },
+            {
+              "id": "assets",
+              "hostname": "assets.example.com",
+              "expires": "2026-06-28 12:00",
+              "remaining": 27
+            }
+          ],
+          "sort": {
+            "key": "remaining",
+            "dir": "asc"
+          }
+        }
+      ]
+    }
+  }
+]

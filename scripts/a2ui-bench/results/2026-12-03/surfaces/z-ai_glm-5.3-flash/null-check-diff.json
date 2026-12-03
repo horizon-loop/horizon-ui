@@ -1,0 +1,133 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "diff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "diff",
+      "path": "/",
+      "value": {
+        "change": {
+          "summary": "Add null check to parseInvoice",
+          "files": [
+            {
+              "path": "src/billing/parseInvoice.ts",
+              "added": 5,
+              "removed": 1,
+              "hunks": [
+                {
+                  "id": "hunk-1",
+                  "header": "@@ -11,9 +11,13 @@",
+                  "status": "pending",
+                  "lines": [
+                    " /** Parses a raw invoice payload into an Invoice record. */",
+                    "-export function parseInvoice(raw: string): Invoice {",
+                    "+export function parseInvoice(raw: string | null | undefined): Invoice {",
+                    "+  if (raw == null) {",
+                    "+    throw new InvoiceParseError('Invoice payload is null or undefined');",
+                    "+  }",
+                    "+",
+                    "   const lines = parseLines(raw);",
+                    "   const total = sumLines(lines);",
+                    "   if (total <= 0) {",
+                    "     throw new InvoiceParseError('Invoice total must be positive');",
+                    "   }",
+                    "   return { lines, total };"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "diff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "badgesRow",
+            "summary",
+            "diffReview"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "badgesRow",
+          "component": "Row",
+          "children": [
+            "badgeAi",
+            "badgeFile",
+            "badgeDelta"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "badgeAi",
+          "component": "Badge",
+          "label": "Agent edit",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "badgeFile",
+          "component": "Badge",
+          "label": "src/billing/parseInvoice.ts",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm",
+          "icon": "File"
+        },
+        {
+          "id": "badgeDelta",
+          "component": "Badge",
+          "label": "+5 -1",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "Added a null check to **parseInvoice**: the signature now accepts `string | null | undefined` and throws `InvoiceParseError('Invoice payload is null or undefined')` instead of crashing on `raw.trim()` when callers pass a missing payload. Review the hunk below — nothing is applied until you accept it."
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/change/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunkDecision"
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptAll"
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectAll"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

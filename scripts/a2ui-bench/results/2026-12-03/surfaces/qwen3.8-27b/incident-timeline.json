@@ -1,0 +1,243 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "outage",
+      "path": "/timeline",
+      "value": [
+        {
+          "id": "t1",
+          "title": "First alert: primary disk I/O saturation",
+          "time": "2025-06-05T02:14:00Z",
+          "status": "error",
+          "icon": "warning",
+          "description": "Datadog p99 write latency crossed 2s on primary. No user-facing impact yet."
+        },
+        {
+          "id": "t2",
+          "title": "Page: on-call paged",
+          "time": "2025-06-05T02:16:00Z",
+          "status": "pending",
+          "icon": "person",
+          "description": "PagerDuty escalated to the data on-call, Priya S."
+        },
+        {
+          "id": "t3",
+          "title": "Incident opened",
+          "time": "2025-06-05T02:19:00Z",
+          "status": "active",
+          "icon": "event",
+          "description": "INC-2417 opened; incident channel #inc-2417 created."
+        },
+        {
+          "id": "t4",
+          "title": "Read replicas start failing over",
+          "time": "2025-06-05T02:23:00Z",
+          "status": "error",
+          "icon": "error",
+          "description": "Replication lag exceeds 30s on rr-1 and rr-3; read traffic drops ~40%."
+        },
+        {
+          "id": "t5",
+          "title": "First user-visible errors",
+          "time": "2025-06-05T02:27:00Z",
+          "status": "error",
+          "icon": "error",
+          "description": "5xx spike on /api/orders. Status page updated: “Elevated errors on checkout”."
+        },
+        {
+          "id": "t6",
+          "title": "Hypothesis: runaway compaction",
+          "time": "2025-06-05T02:34:00Z",
+          "status": "pending",
+          "icon": "search",
+          "description": "WAL replay backlog growing; suspects a compaction job on the hot shard."
+        },
+        {
+          "id": "t7",
+          "title": "Compaction killed on hot shard",
+          "time": "2025-06-05T02:41:00Z",
+          "status": "done",
+          "icon": "stop",
+          "description": "WAL replay still lagging; primary still saturating."
+        },
+        {
+          "id": "t8",
+          "title": "Failover: promote rr-2",
+          "time": "2025-06-05T02:52:00Z",
+          "status": "active",
+          "icon": "play",
+          "description": "rr-2 promoted to primary after confirming zero lost transactions (zero-data-loss check passed)."
+        },
+        {
+          "id": "t9",
+          "title": "Read traffic recovers",
+          "time": "2025-06-05T03:05:00Z",
+          "status": "done",
+          "icon": "check",
+          "description": "5xx back to baseline. Status page: “Recovered”."
+        },
+        {
+          "id": "t10",
+          "title": "rr-2 re-synced as replica of new primary",
+          "time": "2025-06-05T03:48:00Z",
+          "status": "done",
+          "icon": "refresh",
+          "description": "Topology back to 1 primary + 3 replicas."
+        },
+        {
+          "id": "t11",
+          "title": "Old primary decommissioned",
+          "time": "2025-06-05T04:02:00Z",
+          "status": "done",
+          "icon": "delete",
+          "description": "Hot shard snapshot archived for root-cause analysis."
+        },
+        {
+          "id": "t12",
+          "title": "Incident closed",
+          "time": "2025-06-05T04:10:00Z",
+          "status": "done",
+          "icon": "check",
+          "description": "INC-2417 closed. Postmortem scheduled 2025-06-12T15:00Z."
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "meta",
+            "timeline",
+            "footer"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "titleWrap",
+            "sev"
+          ]
+        },
+        {
+          "id": "titleWrap",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "title",
+            "subtitle"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Database Outage — 2025-06-05",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "INC-2417 · primary I/O saturation → failover · ~55 min user impact",
+          "variant": "caption"
+        },
+        {
+          "id": "sev",
+          "component": "Badge",
+          "label": "SEV-1",
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "meta",
+          "component": "Row",
+          "gap": 4,
+          "children": [
+            "meta1",
+            "meta2",
+            "meta3",
+            "meta4"
+          ]
+        },
+        {
+          "id": "meta1",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Detected",
+              "value": "02:14 UTC"
+            }
+          ]
+        },
+        {
+          "id": "meta2",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Recovery",
+              "value": "03:05 UTC"
+            }
+          ]
+        },
+        {
+          "id": "meta3",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "User impact",
+              "value": "51 min"
+            }
+          ]
+        },
+        {
+          "id": "meta4",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Data loss",
+              "value": "None"
+            }
+          ]
+        },
+        {
+          "id": "timeline",
+          "component": "Card",
+          "title": "Timeline (UTC)",
+          "description": "From first alert to full recovery.",
+          "child": "tl"
+        },
+        {
+          "id": "tl",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "footer",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Root-cause pending",
+          "text": "Working hypothesis: a compaction storm on the hot shard saturated the primary's disk. Postmortem 2025-06-12 15:00 UTC."
+        }
+      ]
+    }
+  }
+]

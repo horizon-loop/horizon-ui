@@ -1,0 +1,230 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "refund",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "refund",
+      "path": "/",
+      "value": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "refund",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "incidentCard",
+            "optionsCard",
+            "decisionCard",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Payments v3.2 refund failures",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Roll back the release or ship a targeted hotfix. Both paths restore refund processing; the key trade-off is recovery speed versus regression risk.",
+          "variant": "caption"
+        },
+        {
+          "id": "incidentCard",
+          "component": "Card",
+          "child": "incidentBody",
+          "title": "Incident snapshot",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentBody",
+          "component": "Column",
+          "children": [
+            "incidentStats",
+            "incidentAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "incidentStats",
+          "component": "Row",
+          "children": [
+            "errorStat",
+            "affectedStat",
+            "volumeStat"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "errorStat",
+          "component": "Stat",
+          "label": "Refund 500s",
+          "value": "18.4%",
+          "delta": 12.4,
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "affectedStat",
+          "component": "Stat",
+          "label": "Affected merchants",
+          "value": "1,260",
+          "tone": "warning",
+          "icon": "accountCircle"
+        },
+        {
+          "id": "volumeStat",
+          "component": "Stat",
+          "label": "Failed refunds (24h)",
+          "value": "3,412",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "incidentAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Payment processor timeout on refund capture",
+          "text": "Errors began 42 minutes after the v3.2 rollout. 62% of failures are full refunds over $200; the v3.1 release path is healthy and has no matching regression.",
+          "icon": "warning"
+        },
+        {
+          "id": "optionsCard",
+          "component": "Card",
+          "child": "optionsBody",
+          "title": "Option A — Roll back to v3.1",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "optionsBody",
+          "component": "Column",
+          "children": [
+            "rollbackSummary",
+            "rollbackPros",
+            "rollbackCons",
+            "rollbackEffort",
+            "rollbackRisk"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "rollbackSummary",
+          "component": "Text",
+          "text": "Redeploy the last known-good v3.1 artifact, drain refund workers, and replay the failed refund queue.",
+          "variant": "body"
+        },
+        {
+          "id": "rollbackPros",
+          "component": "Text",
+          "text": "Pros: fastest recovery (~15–25 min); lowest functional risk because v3.1 is already proven in production.",
+          "variant": "body"
+        },
+        {
+          "id": "rollbackCons",
+          "component": "Text",
+          "text": "Cons: gives up v3.2 features and any bug fixes; may re-trigger rollback alerts and require another rollout later.",
+          "variant": "body"
+        },
+        {
+          "id": "rollbackEffort",
+          "component": "Badge",
+          "label": "Effort: Low",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "check"
+        },
+        {
+          "id": "rollbackRisk",
+          "component": "Badge",
+          "label": "Risk: Low–Medium",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "shield"
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Choose a recovery path",
+          "value": {
+            "@path": "/decision"
+          },
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Option A — Roll back to v3.1",
+              "description": "Redeploy the last known-good release and replay failed refunds.",
+              "pros": [
+                "Fastest recovery (~15–25 min)",
+                "Lowest code risk",
+                "Proven release path"
+              ],
+              "cons": [
+                "Defers v3.2 improvements",
+                "Rollback and replay overhead",
+                "v3.2 must be re-shipped later"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Option B — Ship a v3.2.1 hotfix",
+              "description": "Patch the timeout handling in v3.2 and release as a canary before full rollout.",
+              "pros": [
+                "Keeps v3.2 features",
+                "Targets the failing refund path only",
+                "Avoids a second rollback cycle"
+              ],
+              "cons": [
+                "Longer time to stable (~60–120 min)",
+                "Requires code review, tests, and canary validation",
+                "Some risk of a second incident if the fix is incomplete"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "confirm_recovery_path",
+              "context": {
+                "decision": {
+                  "@path": "/decision"
+                },
+                "rollbackEffort": "Low",
+                "rollbackRisk": "Low–Medium",
+                "hotfixEffort": "Medium",
+                "hotfixRisk": "Medium–High"
+              }
+            }
+          }
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Recommendation: ship the hotfix if refunds are already queued for retry and no merchant contract depends on v3.2-only behavior. Otherwise roll back first, stabilize, and re-release v3.2.1 behind a feature flag.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

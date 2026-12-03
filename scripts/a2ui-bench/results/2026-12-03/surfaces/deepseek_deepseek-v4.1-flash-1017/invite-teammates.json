@@ -1,0 +1,415 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "invites": [
+          {
+            "email": "",
+            "role": "editor"
+          },
+          {
+            "email": "",
+            "role": "viewer"
+          },
+          {
+            "email": "",
+            "role": "editor"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invite",
+      "path": "/",
+      "value": {
+        "invites": [
+          {
+            "email": "",
+            "role": "editor"
+          },
+          {
+            "email": "",
+            "role": "viewer"
+          },
+          {
+            "email": "",
+            "role": "editor"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "inviteCard"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "mail",
+          "title": "Three invites",
+          "text": "Add an email for each person and pick the role they get when they join the workspace. Roles can be changed later from Settings → Members."
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invite teammates",
+          "description": "workspace: acme-platform",
+          "padding": "md",
+          "elevation": 1,
+          "child": "cardBody"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "invitee0",
+            "invitee1",
+            "invitee2",
+            "tray"
+          ]
+        },
+        {
+          "id": "invitee0",
+          "component": "Row",
+          "gap": 3,
+          "align": "start",
+          "children": [
+            "emailField0",
+            "roleField0"
+          ]
+        },
+        {
+          "id": "emailField0",
+          "component": "FormField",
+          "label": "Person 1 — email",
+          "child": "emailInput0",
+          "required": true
+        },
+        {
+          "id": "emailInput0",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "weight": 3,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "An email is required."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "That is not a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleField0",
+          "component": "FormField",
+          "label": "Role",
+          "child": "roleSelect0",
+          "weight": 2
+        },
+        {
+          "id": "roleSelect0",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "options": [
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read only",
+              "icon": "visibility"
+            },
+            {
+              "value": "commenter",
+              "label": "Commenter",
+              "description": "Read and comment",
+              "icon": "mail"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Push to branches",
+              "icon": "edit"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members and settings",
+              "icon": "settings"
+            }
+          ]
+        },
+        {
+          "id": "invitee1",
+          "component": "Row",
+          "gap": 3,
+          "align": "start",
+          "children": [
+            "emailField1",
+            "roleField1"
+          ]
+        },
+        {
+          "id": "emailField1",
+          "component": "FormField",
+          "label": "Person 2 — email",
+          "child": "emailInput1",
+          "required": true
+        },
+        {
+          "id": "emailInput1",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "weight": 3,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "An email is required."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "That is not a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleField1",
+          "component": "FormField",
+          "label": "Role",
+          "child": "roleSelect1",
+          "weight": 2
+        },
+        {
+          "id": "roleSelect1",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "options": [
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read only",
+              "icon": "visibility"
+            },
+            {
+              "value": "commenter",
+              "label": "Commenter",
+              "description": "Read and comment",
+              "icon": "mail"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Push to branches",
+              "icon": "edit"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members and settings",
+              "icon": "settings"
+            }
+          ]
+        },
+        {
+          "id": "invitee2",
+          "component": "Row",
+          "gap": 3,
+          "align": "start",
+          "children": [
+            "emailField2",
+            "roleField2"
+          ]
+        },
+        {
+          "id": "emailField2",
+          "component": "FormField",
+          "label": "Person 3 — email",
+          "child": "emailInput2",
+          "required": true
+        },
+        {
+          "id": "emailInput2",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "weight": 3,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "An email is required."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "That is not a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleField2",
+          "component": "FormField",
+          "label": "Role",
+          "child": "roleSelect2",
+          "weight": 2
+        },
+        {
+          "id": "roleSelect2",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "options": [
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read only",
+              "icon": "visibility"
+            },
+            {
+              "value": "commenter",
+              "label": "Commenter",
+              "description": "Read and comment",
+              "icon": "mail"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Push to branches",
+              "icon": "edit"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members and settings",
+              "icon": "settings"
+            }
+          ]
+        },
+        {
+          "id": "tray",
+          "component": "Tray",
+          "padding": "sm",
+          "radius": "tray",
+          "children": [
+            "trayRow"
+          ]
+        },
+        {
+          "id": "trayRow",
+          "component": "Row",
+          "gap": 3,
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "trayHint",
+            "sendBtn"
+          ]
+        },
+        {
+          "id": "trayHint",
+          "component": "Text",
+          "text": "Invites expire after 7 days.",
+          "variant": "caption"
+        },
+        {
+          "id": "sendBtn",
+          "component": "Button",
+          "label": "Send 3 invites",
+          "variant": "primary",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "sendInvites",
+              "context": {
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

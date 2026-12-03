@@ -1,0 +1,132 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pods",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "p1",
+            "pod": "checkout-api-7d9f8b6c5-x2k4q",
+            "status": "CrashLoopBackOff",
+            "restarts": 7,
+            "last": "4m ago",
+            "reason": "OOMKilled",
+            "node": "node-3"
+          },
+          {
+            "id": "p2",
+            "pod": "checkout-worker-5c7d4f9b8-m8wzr",
+            "status": "Running",
+            "restarts": 3,
+            "last": "18m ago",
+            "reason": "Error (exit 1)",
+            "node": "node-1"
+          },
+          {
+            "id": "p3",
+            "pod": "payment-gateway-6b8c7d5f4-t9plh",
+            "status": "Running",
+            "restarts": 2,
+            "last": "31m ago",
+            "reason": "Liveness probe failed",
+            "node": "node-2"
+          },
+          {
+            "id": "p4",
+            "pod": "cart-cache-0",
+            "status": "Running",
+            "restarts": 1,
+            "last": "52m ago",
+            "reason": "Completed",
+            "node": "node-3"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "alert",
+            "card"
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "checkout-api is crash looping",
+          "text": "7 restarts in the last hour, last terminated with OOMKilled. Consider raising its memory limit."
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Restarted pods in checkout",
+          "description": "Last 1 hour · 4 pods",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "compact",
+          "resizableColumns": true,
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod",
+              "mono": true,
+              "minWidth": 240
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "sortable": true,
+              "align": "right"
+            },
+            {
+              "key": "last",
+              "header": "Last restart"
+            },
+            {
+              "key": "reason",
+              "header": "Last reason"
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          }
+        }
+      ]
+    }
+  }
+]

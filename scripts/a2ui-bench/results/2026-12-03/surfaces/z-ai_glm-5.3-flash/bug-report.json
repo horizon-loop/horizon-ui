@@ -1,0 +1,295 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bugReport",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bugReport",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "",
+          "steps": ""
+        },
+        "upload": {
+          "status": "idle",
+          "progress": 0
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bugReport",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "bugCard"
+          ],
+          "gap": 6
+        },
+        {
+          "id": "bugCard",
+          "component": "Card",
+          "title": "File a bug",
+          "description": "Title, severity, steps and a screenshot — everything the team needs to reproduce it.",
+          "child": "formColumn",
+          "footer": "footerRow",
+          "padding": "md",
+          "elevation": 2
+        },
+        {
+          "id": "formColumn",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "dropField",
+            "inlineNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "child": "titleInput",
+          "hint": "One line: what broke and where.",
+          "required": true
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Dashboard charts render blank after refresh",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "A title is required."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  },
+                  "min": 10
+                }
+              },
+              "message": "Use at least 10 characters so the report is searchable."
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "severityPicker",
+          "hint": "How badly does this block work?",
+          "required": true
+        },
+        {
+          "id": "severityPicker",
+          "component": "RadioGroup",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "orientation": "vertical",
+          "options": [
+            {
+              "value": "blocker",
+              "label": "Blocker",
+              "description": "Work is stopped; no workaround."
+            },
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "Major feature broken; painful workaround."
+            },
+            {
+              "value": "major",
+              "label": "Major",
+              "description": "Feature impaired; a workaround exists."
+            },
+            {
+              "value": "minor",
+              "label": "Minor",
+              "description": "Cosmetic issue or rare edge case."
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/severity"
+                  }
+                }
+              },
+              "message": "Pick a severity."
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "child": "stepsArea",
+          "hint": "Numbered steps, one per line. End with expected vs. actual behaviour."
+        },
+        {
+          "id": "stepsArea",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Open the analytics dashboard\n2. Set the date range to Last 7 days\n3. Click Refresh\n\nExpected: the chart updates\nActual: the chart area stays blank",
+          "minRows": 5,
+          "maxRows": 12,
+          "autoGrow": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Steps to reproduce are required."
+            }
+          ]
+        },
+        {
+          "id": "dropField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "shotDrop",
+          "hint": "PNG, JPEG or WebP, up to 10 MB. Drag it in or browse."
+        },
+        {
+          "id": "shotDrop",
+          "component": "FileDrop",
+          "title": "Drop your screenshot",
+          "hint": "PNG, JPEG or WebP · up to 10 MB",
+          "accept": "image/png,image/jpeg,image/webp",
+          "multiple": false,
+          "status": {
+            "@path": "/upload/status"
+          },
+          "progress": {
+            "@path": "/upload/progress"
+          },
+          "onFiles": {
+            "event": {
+              "name": "attachScreenshot"
+            }
+          }
+        },
+        {
+          "id": "inlineNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "After you submit",
+          "text": "The console attaches your session log and environment (Chrome 131 · macOS 15) and files the report in #bugs-frontend."
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "submitBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "Submit bug report",
+          "variant": "primary",
+          "size": "md",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "fileBug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                },
+                "screenshot": {
+                  "@path": "/upload/status"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/title"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/severity"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/steps"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Add a title, severity and steps to reproduce before submitting."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,238 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agentSettings",
+      "value": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.2,
+          "tools": [
+            "read_file",
+            "edit_file",
+            "run_terminal",
+            "search_code"
+          ],
+          "allowGitPush": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "settingsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Agent Settings",
+          "description": "Configure the model, sampling temperature, enabled tools, and git permissions for this agent.",
+          "child": "formCol",
+          "footer": "footerRow"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField",
+            "toolsField",
+            "gitDivider",
+            "gitPushField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "hint": "Choose the underlying model used for reasoning and code generation.",
+          "required": true,
+          "child": "modelSelect"
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/settings/model"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "Apollo Deep",
+              "description": "Best for complex architecture and multi-file edits"
+            },
+            {
+              "value": "apollo-fast",
+              "label": "Apollo Fast",
+              "description": "Low-latency model for quick refactors and queries"
+            },
+            {
+              "value": "hermes-code",
+              "label": "Hermes Code",
+              "description": "Specialized for code generation and test writing"
+            },
+            {
+              "value": "orion-mini",
+              "label": "Orion Mini",
+              "description": "Lightweight model for simple tasks"
+            }
+          ]
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "hint": "Lower values are more deterministic; higher values increase output diversity.",
+          "child": "tempSlider"
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "min": 0,
+          "max": 1,
+          "steps": 10,
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "showValue": true,
+          "marks": [
+            0,
+            0.2,
+            0.5,
+            0.8,
+            1
+          ],
+          "tone": "ai"
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed Tools",
+          "hint": "Select the tools this agent is permitted to invoke during a session.",
+          "child": "toolsPicker"
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/settings/tools"
+          },
+          "options": [
+            {
+              "label": "Read files",
+              "value": "read_file"
+            },
+            {
+              "label": "Edit files",
+              "value": "edit_file"
+            },
+            {
+              "label": "Run terminal",
+              "value": "run_terminal"
+            },
+            {
+              "label": "Search codebase",
+              "value": "search_code"
+            },
+            {
+              "label": "Web search",
+              "value": "web_search"
+            },
+            {
+              "label": "Create pull requests",
+              "value": "create_pr"
+            }
+          ]
+        },
+        {
+          "id": "gitDivider",
+          "component": "Divider",
+          "label": "Repository Permissions"
+        },
+        {
+          "id": "gitPushField",
+          "component": "FormField",
+          "label": "Git Push",
+          "hint": "When enabled, the agent can push commits directly to remote branches.",
+          "child": "gitPushSwitch"
+        },
+        {
+          "id": "gitPushSwitch",
+          "component": "Switch",
+          "label": "Allow agent to push to git",
+          "checked": {
+            "@path": "/settings/allowGitPush"
+          }
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "resetBtn",
+            "saveBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "resetBtn",
+          "component": "Button",
+          "label": "Reset defaults",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "reset_settings",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "save_settings",
+              "context": {
+                "model": {
+                  "@path": "/settings/model"
+                },
+                "temperature": {
+                  "@path": "/settings/temperature"
+                },
+                "tools": {
+                  "@path": "/settings/tools"
+                },
+                "allowGitPush": {
+                  "@path": "/settings/allowGitPush"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

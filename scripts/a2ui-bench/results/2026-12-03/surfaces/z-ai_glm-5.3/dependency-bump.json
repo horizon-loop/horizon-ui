@@ -1,0 +1,394 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "depbump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "depbump",
+      "path": "/",
+      "value": null
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "depbump",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "steps",
+            "testRun",
+            "bumpCard",
+            "brokeCard",
+            "actionTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "9 of 248 tests broke",
+          "text": "8 minor packages bumped and tests run. Five packages are clean; framer-motion broke 4 tests, @tanstack/react-query broke 3, zod broke 2 plus 2 TypeScript errors.",
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_summary",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "testRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/testRun"
+          }
+        },
+        {
+          "id": "bumpCard",
+          "component": "Card",
+          "title": "Minor bumps applied",
+          "description": "ncu --minor on web-app, then clean install. No peer conflicts.",
+          "child": "depGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "depGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Package",
+              "width": 220,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "width": 110,
+              "align": "left",
+              "mono": true
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "width": 110,
+              "align": "left",
+              "mono": true
+            },
+            {
+              "key": "bump",
+              "header": "Bump",
+              "width": 70,
+              "align": "left"
+            },
+            {
+              "key": "broken",
+              "header": "Tests broken",
+              "width": 140,
+              "align": "left",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/packages"
+          },
+          "sort": {
+            "key": "name",
+            "dir": "asc"
+          },
+          "density": "compact",
+          "maxHeight": 300,
+          "stickyHeader": true
+        },
+        {
+          "id": "brokeCard",
+          "component": "Card",
+          "title": "What broke",
+          "description": "All 9 failures trace to three packages. Open at first.",
+          "child": "failures",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "failures",
+          "component": "Accordion",
+          "items": [
+            {
+              "value": "framer",
+              "title": "framer-motion 11.0.28 → 11.11.17 — 4 tests broke",
+              "meta": "motion",
+              "content": "fmContent"
+            },
+            {
+              "value": "query",
+              "title": "@tanstack/react-query 5.28.14 → 5.59.16 — 3 tests broke",
+              "meta": "data",
+              "content": "rqContent"
+            },
+            {
+              "value": "zod",
+              "title": "zod 3.22.4 → 3.23.8 — 2 tests + 2 type errors",
+              "meta": "schema",
+              "content": "zodContent"
+            }
+          ],
+          "type": "multiple",
+          "variant": "card",
+          "value": [
+            "framer",
+            "query",
+            "zod"
+          ]
+        },
+        {
+          "id": "fmContent",
+          "component": "Column",
+          "children": [
+            "fmCause",
+            "fmTests",
+            "fmDiff"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "fmCause",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Cause",
+          "text": "AnimatePresence now keeps children mounted until exit animations finish, so these tests fail when they assert the element is gone synchronously after close."
+        },
+        {
+          "id": "fmTests",
+          "component": "List",
+          "children": [
+            "fmTest1",
+            "fmTest2",
+            "fmTest3",
+            "fmTest4"
+          ],
+          "direction": "vertical"
+        },
+        {
+          "id": "fmTest1",
+          "component": "Text",
+          "text": "Modal.test.tsx › closes on Escape",
+          "variant": "body"
+        },
+        {
+          "id": "fmTest2",
+          "component": "Text",
+          "text": "Modal.test.tsx › removes backdrop on close",
+          "variant": "body"
+        },
+        {
+          "id": "fmTest3",
+          "component": "Text",
+          "text": "Reveal.test.tsx › unmounts when open is false",
+          "variant": "body"
+        },
+        {
+          "id": "fmTest4",
+          "component": "Text",
+          "text": "Drawer.test.tsx › plays exit then unmounts",
+          "variant": "body"
+        },
+        {
+          "id": "fmDiff",
+          "component": "CodeBlock",
+          "code": "- expect(screen.queryByTestId(\"modal\")).toBeNull();\n+ await waitForElementToBeRemoved(() => screen.getByTestId(\"modal\"));",
+          "language": "diff",
+          "variant": "diff",
+          "filename": "src/components/motion/Modal.test.tsx",
+          "wrap": true
+        },
+        {
+          "id": "rqContent",
+          "component": "Column",
+          "children": [
+            "rqCause",
+            "rqTests",
+            "rqDiff"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "rqCause",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Cause",
+          "text": "Tracked-properties behaviour changed in 5.51: useQuery re-renders on more result updates, so tests asserting an exact render count now see 3 renders instead of 1."
+        },
+        {
+          "id": "rqTests",
+          "component": "List",
+          "children": [
+            "rqTest1",
+            "rqTest2",
+            "rqTest3"
+          ],
+          "direction": "vertical"
+        },
+        {
+          "id": "rqTest1",
+          "component": "Text",
+          "text": "hooks.test.tsx › useUser › renders once per fetch cycle",
+          "variant": "body"
+        },
+        {
+          "id": "rqTest2",
+          "component": "Text",
+          "text": "hooks.test.tsx › useDashboard › skips re-render on cache hit",
+          "variant": "body"
+        },
+        {
+          "id": "rqTest3",
+          "component": "Text",
+          "text": "hooks.test.tsx › invalidateDashboard › triggers a single refetch render",
+          "variant": "body"
+        },
+        {
+          "id": "rqDiff",
+          "component": "CodeBlock",
+          "code": "- expect(rerenders).toBe(1);\n+ // renders are no longer 1:1 with fetches; assert data instead\n+ expect(result.current.data).toEqual(dashboardFixture);",
+          "language": "diff",
+          "variant": "diff",
+          "filename": "src/api/hooks.test.tsx",
+          "wrap": true
+        },
+        {
+          "id": "zodContent",
+          "component": "Column",
+          "children": [
+            "zodCause",
+            "zodTests",
+            "zodTs"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "zodCause",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Cause",
+          "text": "Tighter inference on .transform() schemas in 3.23 changed two default error messages and broke type inference in two app files."
+        },
+        {
+          "id": "zodTests",
+          "component": "List",
+          "children": [
+            "zodTest1",
+            "zodTest2"
+          ],
+          "direction": "vertical"
+        },
+        {
+          "id": "zodTest1",
+          "component": "Text",
+          "text": "user.test.ts › userSchema › rejects short display names",
+          "variant": "body"
+        },
+        {
+          "id": "zodTest2",
+          "component": "Text",
+          "text": "user.test.ts › userSchema › reports the field path",
+          "variant": "body"
+        },
+        {
+          "id": "zodTs",
+          "component": "CodeBlock",
+          "code": "src/schemas/order.ts:14:7\n  error TS2344: Type 'ZodEffects<ZodString, string, string>' does not\n  satisfy the constraint 'ZodType<Order[\"status\"], ZodTypeDef, unknown>'\n\nsrc/api/client.ts:82:34\n  error TS2322: Type 'string | undefined' is not assignable to type 'string'",
+          "language": "plain",
+          "variant": "code",
+          "showLineNumbers": false,
+          "maxHeight": 200,
+          "wrap": true
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "fixBtn",
+            "rollbackBtn",
+            "logBtn"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "fixBtn",
+          "component": "Button",
+          "label": "Fix the 9 tests",
+          "variant": "primary",
+          "leading": "edit",
+          "action": {
+            "event": {
+              "name": "fix_tests",
+              "context": {
+                "packages": {
+                  "@path": "/breakingPackages"
+                },
+                "failed": {
+                  "@path": "/failed"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "rollbackBtn",
+          "component": "Button",
+          "label": "Roll back the 3 breaking packages",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "rollback_breaking",
+              "context": {
+                "packages": {
+                  "@path": "/breakingPackages"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "logBtn",
+          "component": "Button",
+          "label": "Full test log",
+          "variant": "borderless",
+          "leading": "print",
+          "action": {
+            "event": {
+              "name": "show_log",
+              "context": {
+                "failed": {
+                  "@path": "/failed"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

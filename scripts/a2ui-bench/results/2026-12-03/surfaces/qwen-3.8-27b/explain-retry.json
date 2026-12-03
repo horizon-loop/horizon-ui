@@ -1,0 +1,227 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "concept",
+            "shape",
+            "useIt",
+            "skipIt",
+            "code",
+            "tuning",
+            "ref"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Exponential backoff with jitter",
+          "variant": "body"
+        },
+        {
+          "id": "badge",
+          "component": "Badge",
+          "label": "retry strategy",
+          "tone": "accent",
+          "variant": "soft"
+        },
+        {
+          "id": "concept",
+          "component": "Markdown",
+          "source": "Exponential backoff with jitter is a retry strategy for **transient** failures. Each failed attempt waits longer than the last — typically `base × 2^n`, capped at a ceiling — and a random amount of variation (**jitter**) is mixed into the delay so a fleet of failing clients does not all retry at the same instant.\n\n**Why jitter at all:** without it, one blip makes every client retry together at 250 ms, then 500 ms, then 1 s — a synchronized \"thundering herd\" that can prolong the outage.\n\n**Common modes** (n = attempt number, 0-indexed):\n- No jitter — `delay = min(cap, base × 2^n)` — predictable, but clients stay in sync\n- **Full jitter** — `delay = random(0, min(cap, base × 2^n))` — the recommended default (AWS)\n- Equal jitter — `ceiling/2 + random(0, ceiling/2)` — a compromise with less variance"
+        },
+        {
+          "id": "shape",
+          "component": "Card",
+          "child": "shapeBody",
+          "title": "Delay shape over 6 attempts",
+          "description": "base 100 ms · cap 4 s — the ceiling doubles each attempt, jitter scatters samples below it",
+          "padding": "md"
+        },
+        {
+          "id": "shapeBody",
+          "component": "Column",
+          "children": [
+            "detRow",
+            "jitRow",
+            "shapeNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "detRow",
+          "component": "Row",
+          "children": [
+            "detLabel",
+            "detSpark"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "detLabel",
+          "component": "Text",
+          "text": "No jitter",
+          "variant": "body"
+        },
+        {
+          "id": "detSpark",
+          "component": "Sparkline",
+          "data": [
+            100,
+            200,
+            400,
+            800,
+            1600,
+            3200
+          ],
+          "tone": "info",
+          "height": 32,
+          "weight": 1
+        },
+        {
+          "id": "jitRow",
+          "component": "Row",
+          "children": [
+            "jitLabel",
+            "jitSpark"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "jitLabel",
+          "component": "Text",
+          "text": "With jitter",
+          "variant": "body"
+        },
+        {
+          "id": "jitSpark",
+          "component": "Sparkline",
+          "data": [
+            120,
+            730,
+            410,
+            2500,
+            1240,
+            3600
+          ],
+          "tone": "accent",
+          "height": 32,
+          "area": true,
+          "weight": 1
+        },
+        {
+          "id": "shapeNote",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Log-ish scale: every retry must sleep somewhere between 0 and the doubled ceiling, so clients naturally spread out."
+        },
+        {
+          "id": "useIt",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Use it when",
+          "text": "failures are transient — HTTP 5xx / 429 / 408, timeouts, connection resets, DNS blips — especially across third-party APIs, shared infrastructure, and retrying workloads: queue consumers, background workers, service-to-service calls.",
+          "icon": "Check"
+        },
+        {
+          "id": "skipIt",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Skip it when",
+          "text": "the failure is permanent (4xx validation — fail fast), the call is not idempotent unless you send an idempotency key, or a hard deadline leaves room for one retry at most. Also respect Retry-After when a server sends it.",
+          "icon": "Warning"
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "code": "type BackoffOptions = { baseMs?: number; capMs?: number; maxAttempts?: number };\n\nconst sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));\n\nexport async function withBackoff<T>(fn: () => Promise<T>, opts: BackoffOptions = {}): Promise<T> {\n  const { baseMs = 250, capMs = 30_000, maxAttempts = 6 } = opts;\n  let lastError: unknown;\n\n  for (let attempt = 0; attempt < maxAttempts; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      lastError = err;\n      if (attempt === maxAttempts - 1) break;\n\n      // exponential ceiling, with full jitter applied on top\n      const ceiling = Math.min(capMs, baseMs * 2 ** attempt);\n      await sleep(Math.floor(Math.random() * (ceiling + 1)));\n    }\n  }\n  throw lastError;\n}",
+          "language": "typescript",
+          "filename": "backoff.ts",
+          "showLineNumbers": true
+        },
+        {
+          "id": "tuning",
+          "component": "Card",
+          "child": "tuningGrid",
+          "title": "Sane defaults",
+          "description": "tune per dependency — measure the p99 latency and error budget before raising anything",
+          "padding": "md"
+        },
+        {
+          "id": "tuningGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "base delay",
+              "value": "250 ms",
+              "mono": true,
+              "group": "Timing"
+            },
+            {
+              "key": "multiplier",
+              "value": "×2 per attempt",
+              "mono": true,
+              "group": "Timing"
+            },
+            {
+              "key": "cap",
+              "value": "10–30 s",
+              "mono": true,
+              "group": "Timing"
+            },
+            {
+              "key": "max attempts",
+              "value": "5–6",
+              "mono": true,
+              "group": "Timing"
+            },
+            {
+              "key": "jitter mode",
+              "value": "full: random(0, min(cap, base·2ⁿ))",
+              "mono": true,
+              "group": "Jitter"
+            },
+            {
+              "key": "Retry-After",
+              "value": "prefer it when the server sends one (e.g. 429)",
+              "group": "Jitter"
+            }
+          ],
+          "collapsibleGroups": true
+        },
+        {
+          "id": "ref",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Reference: AWS Architecture Blog — “Exponential Backoff And Jitter” (2015)."
+        }
+      ]
+    }
+  }
+]

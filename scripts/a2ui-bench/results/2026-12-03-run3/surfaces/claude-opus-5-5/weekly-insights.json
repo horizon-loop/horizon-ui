@@ -1,0 +1,153 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "insights",
+      "path": "/",
+      "value": {
+        "insights": [
+          {
+            "id": "activation",
+            "title": "Activation rate",
+            "value": "42.8%",
+            "delta": 6.3,
+            "tone": "success",
+            "body": "New workspaces reaching first deploy within 24h rose after the onboarding checklist shipped Tuesday.",
+            "series": [
+              36.1,
+              37,
+              38.4,
+              39.2,
+              40.5,
+              41.9,
+              42.8
+            ]
+          },
+          {
+            "id": "wau",
+            "title": "Weekly active users",
+            "value": "18.4k",
+            "delta": 3.1,
+            "tone": "accent",
+            "body": "Growth driven mainly by teams on the Pro plan; free-tier WAU is flat.",
+            "series": [
+              17.2,
+              17.5,
+              17.6,
+              17.9,
+              18,
+              18.2,
+              18.4
+            ]
+          },
+          {
+            "id": "churn",
+            "title": "Trial-to-paid drop-off",
+            "value": "61%",
+            "delta": 4.7,
+            "tone": "danger",
+            "body": "More trials ended without converting; exit surveys cite unclear pricing on usage limits.",
+            "series": [
+              56,
+              57,
+              58,
+              58,
+              59,
+              60,
+              61
+            ]
+          },
+          {
+            "id": "ai_assist",
+            "title": "AI assist adoption",
+            "value": "27%",
+            "delta": 11.2,
+            "tone": "ai",
+            "body": "Share of sessions using the inline assistant; strongest uptake in code review flows.",
+            "series": [
+              19,
+              21,
+              22,
+              24,
+              25,
+              26,
+              27
+            ]
+          },
+          {
+            "id": "latency",
+            "title": "Dashboard p95 load",
+            "value": "1.9s",
+            "delta": -8.4,
+            "tone": "success",
+            "body": "Query caching on the metrics service cut p95 load time below the 2s target.",
+            "series": [
+              2.4,
+              2.3,
+              2.2,
+              2.1,
+              2,
+              1.95,
+              1.9
+            ]
+          },
+          {
+            "id": "tickets",
+            "title": "Billing support tickets",
+            "value": "312",
+            "delta": 18.5,
+            "tone": "warning",
+            "body": "Spike follows the invoice format change; 40% of tickets ask about tax line items.",
+            "series": [
+              240,
+              251,
+              263,
+              270,
+              288,
+              301,
+              312
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "insights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Product insights",
+          "description": "Week of Jun 9 – Jun 15 · 6 findings",
+          "child": "carousel"
+        },
+        {
+          "id": "carousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 3
+        }
+      ]
+    }
+  }
+]

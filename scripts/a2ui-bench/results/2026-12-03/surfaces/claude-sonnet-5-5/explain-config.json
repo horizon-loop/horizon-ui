@@ -5,102 +5,90 @@
       "surfaceId": "tsconfig",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "rows": [
+        "settings": [
           {
-            "group": "Language",
             "key": "target",
-            "value": "ES2022 – JS version emitted",
-            "mono": false
+            "value": "ES2022 - JS version the compiler emits",
+            "mono": false,
+            "group": "Output"
           },
           {
-            "group": "Language",
-            "key": "lib",
-            "value": "[\"ES2022\", \"DOM\"] – built-in type definitions available",
-            "mono": false
-          },
-          {
-            "group": "Language",
-            "key": "jsx",
-            "value": "react-jsx – how JSX is compiled",
-            "mono": false
-          },
-          {
-            "group": "Modules",
             "key": "module",
-            "value": "ESNext – output module format",
-            "mono": false
+            "value": "ESNext - module system used in the output",
+            "mono": false,
+            "group": "Output"
           },
           {
-            "group": "Modules",
+            "key": "outDir",
+            "value": "dist - where compiled files are written",
+            "mono": false,
+            "group": "Output"
+          },
+          {
+            "key": "sourceMap",
+            "value": "true - emits .map files for debugging",
+            "mono": false,
+            "group": "Output"
+          },
+          {
             "key": "moduleResolution",
-            "value": "bundler – resolves imports like a bundler",
-            "mono": false
+            "value": "bundler - how imports are looked up",
+            "mono": false,
+            "group": "Modules"
           },
           {
-            "group": "Modules",
-            "key": "resolveJsonModule",
-            "value": "true – allows importing .json files",
-            "mono": false
+            "key": "baseUrl",
+            "value": ". - root for non-relative imports",
+            "mono": false,
+            "group": "Modules"
           },
           {
-            "group": "Modules",
-            "key": "esModuleInterop",
-            "value": "true – smoother default imports from CommonJS",
-            "mono": false
-          },
-          {
-            "group": "Modules",
-            "key": "isolatedModules",
-            "value": "true – each file must compile on its own (needed by Vite/Babel/esbuild)",
-            "mono": false
-          },
-          {
-            "group": "Strictness",
-            "key": "strict",
-            "value": "true – enables all strict checks (null checks, noImplicitAny, etc.)",
-            "mono": false
-          },
-          {
-            "group": "Strictness",
-            "key": "noUncheckedIndexedAccess",
-            "value": "true – array/index reads may be undefined",
-            "mono": false
-          },
-          {
-            "group": "Strictness",
-            "key": "noUnusedLocals",
-            "value": "true – errors on unused variables",
-            "mono": false
-          },
-          {
-            "group": "Strictness",
-            "key": "noFallthroughCasesInSwitch",
-            "value": "true – errors on switch cases missing break",
-            "mono": false
-          },
-          {
-            "group": "Output",
-            "key": "noEmit",
-            "value": "true – type-check only; bundler produces output",
-            "mono": false
-          },
-          {
-            "group": "Output",
-            "key": "skipLibCheck",
-            "value": "true – skips checking .d.ts files for faster builds",
-            "mono": false
-          },
-          {
-            "group": "Output",
             "key": "paths",
-            "value": "{ \"@/*\": [\"src/*\"] } – import aliases",
-            "mono": false
+            "value": "alias map such as @/* to src/*",
+            "mono": false,
+            "group": "Modules"
           },
           {
-            "group": "Output",
+            "key": "esModuleInterop",
+            "value": "true - smoother default imports from CommonJS",
+            "mono": false,
+            "group": "Modules"
+          },
+          {
+            "key": "strict",
+            "value": "true - turns on all strict type checks",
+            "mono": false,
+            "group": "Type checking"
+          },
+          {
+            "key": "noUnusedLocals",
+            "value": "true - errors on unused variables",
+            "mono": false,
+            "group": "Type checking"
+          },
+          {
+            "key": "skipLibCheck",
+            "value": "true - skips type checking .d.ts files, faster builds",
+            "mono": false,
+            "group": "Type checking"
+          },
+          {
+            "key": "jsx",
+            "value": "react-jsx - how JSX is compiled",
+            "mono": false,
+            "group": "Language"
+          },
+          {
+            "key": "lib",
+            "value": "ES2022, DOM - built-in type definitions available",
+            "mono": false,
+            "group": "Language"
+          },
+          {
             "key": "include",
-            "value": "[\"src\"] – files the compiler looks at",
-            "mono": false
+            "value": "src - files the project compiles",
+            "mono": false,
+            "group": "Language"
           }
         ]
       }
@@ -114,31 +102,25 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "note",
             "card"
-          ]
-        },
-        {
-          "id": "note",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Sample tsconfig.json – settings grouped by purpose."
+          ],
+          "gap": 3
         },
         {
           "id": "card",
           "component": "Card",
-          "title": "tsconfig.json",
+          "title": "tsconfig.json settings",
+          "description": "What each option does",
           "child": "grid"
         },
         {
           "id": "grid",
           "component": "PropertyGrid",
-          "collapsibleGroups": true,
           "rows": {
-            "@path": "/rows"
-          }
+            "@path": "/settings"
+          },
+          "collapsibleGroups": true
         }
       ]
     }

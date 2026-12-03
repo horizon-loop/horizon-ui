@@ -1,0 +1,104 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "choice": "sqs"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "decision"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Three options for the email worker's job queue. I recommend SQS: email is low-volume, retry-tolerant work, so managed durability and a dead-letter queue beat running more infrastructure."
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Pick a queue for the email worker",
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "queue_chosen",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Managed queue with visibility timeouts, retries and a dead-letter queue built in.",
+              "recommended": true,
+              "effort": "low",
+              "pros": [
+                "No servers to run or patch",
+                "Built-in retries and DLQ",
+                "Scales to any volume",
+                "Pay per request, cheap at email volumes"
+              ],
+              "cons": [
+                "AWS lock-in",
+                "At-least-once delivery, so handlers must be idempotent",
+                "Standard queues don't guarantee ordering"
+              ]
+            },
+            {
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "Consumer groups on a Redis stream, with acknowledgements and pending-entry reclaim.",
+              "effort": "medium",
+              "pros": [
+                "Very low latency",
+                "Ordering within a stream",
+                "Good fit if Redis is already deployed"
+              ],
+              "cons": [
+                "Durability depends on persistence config",
+                "You build retry, backoff and DLQ logic yourself",
+                "Memory-bound, so backlogs cost RAM"
+              ]
+            },
+            {
+              "id": "postgres",
+              "title": "Postgres table",
+              "description": "A jobs table polled with SELECT ... FOR UPDATE SKIP LOCKED.",
+              "effort": "medium",
+              "pros": [
+                "No new infrastructure",
+                "Enqueue in the same transaction as your data",
+                "Easy to inspect and query with SQL"
+              ],
+              "cons": [
+                "Polling adds load and latency",
+                "Table bloat needs vacuum tuning",
+                "Throughput ceiling at high volume"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

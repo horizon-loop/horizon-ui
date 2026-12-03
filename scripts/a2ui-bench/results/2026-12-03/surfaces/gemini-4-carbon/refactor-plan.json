@@ -1,0 +1,828 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "user_svc_plan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "user_svc_plan",
+      "path": "/",
+      "value": {
+        "blueprint": {
+          "flow": "signup_flow",
+          "step": 0,
+          "level": ""
+        },
+        "selectedTreeId": "auth_svc",
+        "migrationStrategy": "facade",
+        "notes": "",
+        "modules": [
+          {
+            "id": "m1",
+            "module": "UserFacade",
+            "file": "src/users/UserService.ts",
+            "lines": 145,
+            "methods": 18,
+            "responsibility": "Thin backward-compatible delegator for 42 existing callers",
+            "risk": "Low"
+          },
+          {
+            "id": "m2",
+            "module": "UserRepository",
+            "file": "src/users/data/UserRepository.ts",
+            "lines": 310,
+            "methods": 14,
+            "responsibility": "Prisma queries, transactions, caching & row mapping",
+            "risk": "Low"
+          },
+          {
+            "id": "m3",
+            "module": "UserAuthService",
+            "file": "src/users/domain/UserAuthService.ts",
+            "lines": 390,
+            "methods": 11,
+            "responsibility": "Password hashing, MFA, session tokens, OAuth linking",
+            "risk": "High"
+          },
+          {
+            "id": "m4",
+            "module": "UserProfileService",
+            "file": "src/users/domain/UserProfileService.ts",
+            "lines": 285,
+            "methods": 9,
+            "responsibility": "Avatar uploads, preferences, handle validation, GDPR export",
+            "risk": "Low"
+          },
+          {
+            "id": "m5",
+            "module": "PermissionsPolicy",
+            "file": "src/users/domain/PermissionsPolicy.ts",
+            "lines": 240,
+            "methods": 8,
+            "responsibility": "RBAC evaluation, org membership & team scopes",
+            "risk": "Medium"
+          },
+          {
+            "id": "m6",
+            "module": "BillingSyncService",
+            "file": "src/users/integrations/BillingSyncService.ts",
+            "lines": 338,
+            "methods": 7,
+            "responsibility": "Stripe customer lifecycle, seat count webhooks & plan sync",
+            "risk": "Medium"
+          },
+          {
+            "id": "m7",
+            "module": "UserLifecycleEvents",
+            "file": "src/users/events/UserLifecycleEvents.ts",
+            "lines": 195,
+            "methods": 6,
+            "responsibility": "Outbox event emission for welcome emails & audit logs",
+            "risk": "Low"
+          },
+          {
+            "id": "m8",
+            "module": "userValidators",
+            "file": "src/users/utils/userValidators.ts",
+            "lines": 145,
+            "methods": 12,
+            "responsibility": "Pure schema checks, email normalization & slug builders",
+            "risk": "Low"
+          }
+        ],
+        "treeNodes": [
+          {
+            "id": "users_dir",
+            "label": "src/users",
+            "kind": "source-folder",
+            "meta": "2,048 LOC split",
+            "children": [
+              {
+                "id": "facade_file",
+                "label": "UserService.ts",
+                "kind": "ts",
+                "status": "modified",
+                "badge": "145 LOC",
+                "meta": "Facade"
+              },
+              {
+                "id": "index_file",
+                "label": "index.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "Public exports"
+              },
+              {
+                "id": "domain_dir",
+                "label": "domain",
+                "kind": "folder-open",
+                "children": [
+                  {
+                    "id": "auth_svc",
+                    "label": "UserAuthService.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "390 LOC"
+                  },
+                  {
+                    "id": "profile_svc",
+                    "label": "UserProfileService.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "285 LOC"
+                  },
+                  {
+                    "id": "perm_svc",
+                    "label": "PermissionsPolicy.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "240 LOC"
+                  }
+                ]
+              },
+              {
+                "id": "data_dir",
+                "label": "data",
+                "kind": "folder-open",
+                "children": [
+                  {
+                    "id": "repo_file",
+                    "label": "UserRepository.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "310 LOC"
+                  }
+                ]
+              },
+              {
+                "id": "integ_dir",
+                "label": "integrations",
+                "kind": "folder-open",
+                "children": [
+                  {
+                    "id": "billing_svc",
+                    "label": "BillingSyncService.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "338 LOC"
+                  }
+                ]
+              },
+              {
+                "id": "events_dir",
+                "label": "events",
+                "kind": "folder-open",
+                "children": [
+                  {
+                    "id": "events_svc",
+                    "label": "UserLifecycleEvents.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "195 LOC"
+                  }
+                ]
+              },
+              {
+                "id": "utils_dir",
+                "label": "utils",
+                "kind": "folder-open",
+                "children": [
+                  {
+                    "id": "validators_file",
+                    "label": "userValidators.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "145 LOC"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "planItems": [
+          {
+            "id": "p1",
+            "label": "Phase 1: Static analysis & characterization tests",
+            "status": "done",
+            "detail": "Mapped 75 methods, 14 injected dependencies, and 42 import sites across src/UserService.ts (2,048 lines).",
+            "children": [
+              {
+                "id": "p1_1",
+                "label": "Parse AST call graph and identify circular method clusters",
+                "status": "done"
+              },
+              {
+                "id": "p1_2",
+                "label": "Pin existing behavior with integration snapshot tests before moving lines",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "label": "Phase 2: Extract leaf utilities & data access layer",
+            "status": "pending",
+            "detail": "Zero-dependency helpers and database queries move first so domain services never share raw ORM state.",
+            "children": [
+              {
+                "id": "p2_1",
+                "label": "Move pure normalizers and schema checks to utils/userValidators.ts",
+                "status": "pending"
+              },
+              {
+                "id": "p2_2",
+                "label": "Consolidate 29 scattered Prisma calls into data/UserRepository.ts",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p3",
+            "label": "Phase 3: Carve out side-effect & integration seams",
+            "status": "pending",
+            "detail": "Isolate network I/O (Stripe, mailer, audit outbox) from core user state mutations.",
+            "children": [
+              {
+                "id": "p3_1",
+                "label": "Extract events/UserLifecycleEvents.ts for async welcome emails and audit trails",
+                "status": "pending"
+              },
+              {
+                "id": "p3_2",
+                "label": "Extract integrations/BillingSyncService.ts for Stripe customer & seat sync",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p4",
+            "label": "Phase 4: Split core domain services behind UserService facade",
+            "status": "pending",
+            "detail": "Extract cohesive domain slices one PR-sized commit at a time while keeping UserService method signatures intact.",
+            "children": [
+              {
+                "id": "p4_1",
+                "label": "Extract domain/PermissionsPolicy.ts (RBAC & org scope checks)",
+                "status": "pending"
+              },
+              {
+                "id": "p4_2",
+                "label": "Extract domain/UserProfileService.ts (preferences, avatars, GDPR export)",
+                "status": "pending"
+              },
+              {
+                "id": "p4_3",
+                "label": "Extract domain/UserAuthService.ts (credentials, MFA, OAuth tokens)",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p5",
+            "label": "Phase 5: Caller migration & cleanup",
+            "status": "pending",
+            "detail": "Verify test suite, mark legacy facade pass-throughs @deprecated, or codemod callers per chosen strategy."
+          }
+        ],
+        "bpNodes": [
+          {
+            "id": "facade",
+            "label": "UserService (Facade)",
+            "detail": "145 LOC • Public entrypoint",
+            "kind": "service",
+            "group": "api_grp"
+          },
+          {
+            "id": "validators",
+            "label": "userValidators",
+            "detail": "145 LOC • Pure functions",
+            "kind": "library",
+            "group": "core_grp"
+          },
+          {
+            "id": "auth",
+            "label": "UserAuthService",
+            "detail": "390 LOC • Credentials & MFA",
+            "kind": "service",
+            "group": "core_grp"
+          },
+          {
+            "id": "profile",
+            "label": "UserProfileService",
+            "detail": "285 LOC • Profile & GDPR",
+            "kind": "service",
+            "group": "core_grp"
+          },
+          {
+            "id": "perms",
+            "label": "PermissionsPolicy",
+            "detail": "240 LOC • RBAC & Scopes",
+            "kind": "function",
+            "group": "core_grp"
+          },
+          {
+            "id": "repo",
+            "label": "UserRepository",
+            "detail": "310 LOC • Queries & Cache",
+            "kind": "store",
+            "group": "infra_grp"
+          },
+          {
+            "id": "events",
+            "label": "UserLifecycleEvents",
+            "detail": "195 LOC • Domain Outbox",
+            "kind": "stream",
+            "group": "infra_grp"
+          },
+          {
+            "id": "billing",
+            "label": "BillingSyncService",
+            "detail": "338 LOC • Stripe Sync",
+            "kind": "external",
+            "group": "infra_grp"
+          }
+        ],
+        "bpGroups": [
+          {
+            "id": "api_grp",
+            "label": "Compatibility Surface",
+            "parent": ""
+          },
+          {
+            "id": "core_grp",
+            "label": "Domain Modules",
+            "parent": ""
+          },
+          {
+            "id": "infra_grp",
+            "label": "Data & Integrations",
+            "parent": ""
+          }
+        ],
+        "bpEdges": [
+          {
+            "from": "facade",
+            "to": "auth",
+            "label": "delegates auth",
+            "kind": "dependency"
+          },
+          {
+            "from": "facade",
+            "to": "profile",
+            "label": "delegates profile",
+            "kind": "dependency"
+          },
+          {
+            "from": "facade",
+            "to": "perms",
+            "label": "checks access",
+            "kind": "dependency"
+          },
+          {
+            "from": "auth",
+            "to": "validators",
+            "label": "normalizes input",
+            "kind": "data"
+          },
+          {
+            "from": "profile",
+            "to": "validators",
+            "label": "validates fields",
+            "kind": "data"
+          },
+          {
+            "from": "auth",
+            "to": "repo",
+            "label": "reads/writes credentials",
+            "kind": "data"
+          },
+          {
+            "from": "profile",
+            "to": "repo",
+            "label": "persists profile",
+            "kind": "data"
+          },
+          {
+            "from": "perms",
+            "to": "repo",
+            "label": "loads roles",
+            "kind": "data"
+          },
+          {
+            "from": "auth",
+            "to": "events",
+            "label": "user.registered",
+            "kind": "async"
+          },
+          {
+            "from": "profile",
+            "to": "events",
+            "label": "user.updated",
+            "kind": "async"
+          },
+          {
+            "from": "events",
+            "to": "billing",
+            "label": "syncs Stripe seat",
+            "kind": "async"
+          }
+        ],
+        "bpFlows": [
+          {
+            "id": "signup_flow",
+            "label": "User Signup Flow",
+            "steps": [
+              {
+                "from": "facade",
+                "to": "auth",
+                "text": "1. Existing controller calls UserService.register(), which delegates to UserAuthService."
+              },
+              {
+                "from": "auth",
+                "to": "validators",
+                "text": "2. Email normalization and password policy run as pure functions."
+              },
+              {
+                "from": "auth",
+                "to": "repo",
+                "text": "3. UserRepository persists the user record and initial credential hash in one transaction."
+              },
+              {
+                "from": "auth",
+                "to": "events",
+                "text": "4. UserLifecycleEvents records user.registered in the transactional outbox."
+              },
+              {
+                "from": "events",
+                "to": "billing",
+                "text": "5. BillingSyncService asynchronously provisions the Stripe customer outside the auth transaction."
+              }
+            ]
+          },
+          {
+            "id": "profile_flow",
+            "label": "Profile Update Flow",
+            "steps": [
+              {
+                "from": "facade",
+                "to": "perms",
+                "text": "1. PermissionsPolicy verifies caller can edit the target user or org member."
+              },
+              {
+                "from": "facade",
+                "to": "profile",
+                "text": "2. UserProfileService handles handle uniqueness and avatar metadata."
+              },
+              {
+                "from": "profile",
+                "to": "repo",
+                "text": "3. UserRepository updates the row and invalidates the Redis user cache key."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "user_svc_plan",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "readOnlyAlert",
+            "statsRow",
+            "archCard",
+            "structureRow",
+            "planCard",
+            "approvalCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "readOnlyAlert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Read-Only Refactoring Plan — Zero Files Modified",
+          "text": "Analyzed src/UserService.ts (2,048 lines, 75 methods, 42 import sites). Found 6 distinct responsibility clusters tangled through shared Prisma calls and inline Stripe/email side effects."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statLoc",
+            "statMaxFile",
+            "statDeps",
+            "statCallers"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statLoc",
+          "component": "Stat",
+          "label": "Target Module Count",
+          "value": "8 modules",
+          "unit": "from 1 monolith",
+          "tone": "ai",
+          "icon": "Folder",
+          "weight": 1
+        },
+        {
+          "id": "statMaxFile",
+          "component": "Stat",
+          "label": "Largest Resulting File",
+          "value": "390",
+          "unit": "lines",
+          "delta": -80.9,
+          "tone": "success",
+          "icon": "File",
+          "weight": 1
+        },
+        {
+          "id": "statDeps",
+          "component": "Stat",
+          "label": "Constructor Dependencies",
+          "value": "3 avg",
+          "unit": "down from 14",
+          "delta": -78.5,
+          "tone": "success",
+          "icon": "GitBranch",
+          "weight": 1
+        },
+        {
+          "id": "statCallers",
+          "component": "Stat",
+          "label": "Broken Import Sites",
+          "value": "0",
+          "unit": "of 42 callers",
+          "tone": "info",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "archCard",
+          "component": "Card",
+          "title": "Proposed Module Boundaries & Call Flows",
+          "description": "Step through the flows to verify unidirectional dependencies: Compatibility -> Domain -> Data & Async Integrations.",
+          "child": "archBlueprint"
+        },
+        {
+          "id": "archBlueprint",
+          "component": "Blueprint",
+          "title": "src/users Modular Architecture",
+          "nodes": {
+            "@path": "/bpNodes"
+          },
+          "groups": {
+            "@path": "/bpGroups"
+          },
+          "edges": {
+            "@path": "/bpEdges"
+          },
+          "flows": {
+            "@path": "/bpFlows"
+          },
+          "flow": {
+            "@path": "/blueprint/flow"
+          },
+          "step": {
+            "@path": "/blueprint/step"
+          },
+          "level": {
+            "@path": "/blueprint/level"
+          },
+          "height": 380
+        },
+        {
+          "id": "structureRow",
+          "component": "Row",
+          "children": [
+            "treeCard",
+            "gridCard"
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "title": "Target Directory Layout",
+          "description": "Proposed file tree under src/users/",
+          "child": "fileTree",
+          "weight": 1
+        },
+        {
+          "id": "fileTree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/treeNodes"
+          },
+          "selected": {
+            "@path": "/selectedTreeId"
+          },
+          "expanded": [
+            "users_dir",
+            "domain_dir",
+            "data_dir",
+            "integ_dir",
+            "events_dir",
+            "utils_dir"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Module Breakdown & Risk Profile",
+          "description": "Estimated line counts, method distribution, and extraction risk",
+          "child": "modulesGrid",
+          "weight": 2
+        },
+        {
+          "id": "modulesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "module",
+              "header": "Module",
+              "width": 165,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lines",
+              "header": "Est. LOC",
+              "width": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "methods",
+              "header": "Methods",
+              "width": 85,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "risk",
+              "header": "Risk",
+              "width": 85,
+              "sortable": true
+            },
+            {
+              "key": "responsibility",
+              "header": "Primary Responsibility",
+              "minWidth": 240
+            }
+          ],
+          "rows": {
+            "@path": "/modules"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Staged Execution Sequence",
+          "description": "Ordered bottom-up (utilities & data first, domain slices second) so every intermediate step compiles and passes tests.",
+          "child": "planChecklist"
+        },
+        {
+          "id": "planChecklist",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/planItems"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "approvalCard",
+          "component": "Card",
+          "title": "Confirm Migration Strategy Before Touching Code",
+          "description": "Choose how the 42 existing UserService callers should be handled once the internal modules are extracted.",
+          "child": "approvalFormCol",
+          "footer": "actionTray"
+        },
+        {
+          "id": "approvalFormCol",
+          "component": "Column",
+          "children": [
+            "strategyField",
+            "notesField"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "strategyField",
+          "component": "FormField",
+          "label": "Caller Compatibility Strategy",
+          "hint": "Keeping UserService as a thin facade avoids a 42-file diff during extraction.",
+          "required": true,
+          "child": "strategyRadio"
+        },
+        {
+          "id": "strategyRadio",
+          "component": "RadioGroup",
+          "value": {
+            "@path": "/migrationStrategy"
+          },
+          "options": [
+            {
+              "value": "facade",
+              "label": "Keep thin UserService facade (Recommended)",
+              "description": "Zero caller changes now; mark pass-through methods @deprecated for gradual adoption."
+            },
+            {
+              "value": "codemod",
+              "label": "Rewrite all 42 callers in Phase 5",
+              "description": "Delete UserService facade at the end and rewire controllers directly to domain services."
+            },
+            {
+              "value": "reexport",
+              "label": "Barrel exports + interface segregation",
+              "description": "Keep UserService class for DI containers, but expose narrow TypeScript interfaces per domain."
+            }
+          ]
+        },
+        {
+          "id": "notesField",
+          "component": "FormField",
+          "label": "Boundary Adjustments or Constraints (Optional)",
+          "hint": "E.g., keep PermissionsPolicy in src/auth, or skip Stripe outbox extraction for now.",
+          "child": "notesInput"
+        },
+        {
+          "id": "notesInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/notes"
+          },
+          "placeholder": "Add any naming preferences, directory conventions, or methods to leave untouched...",
+          "minRows": 2,
+          "autoGrow": true
+        },
+        {
+          "id": "actionTray",
+          "component": "Row",
+          "children": [
+            "reviseBtn",
+            "startPhase1Btn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "reviseBtn",
+          "component": "Button",
+          "label": "Inspect Method Mapping",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "inspect_methods",
+              "context": {
+                "selectedTreeId": {
+                  "@path": "/selectedTreeId"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "startPhase1Btn",
+          "component": "Button",
+          "label": "Approve Plan & Start Phase 1",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "approve_refactor_plan",
+              "context": {
+                "migrationStrategy": {
+                  "@path": "/migrationStrategy"
+                },
+                "notes": {
+                  "@path": "/notes"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

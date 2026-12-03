@@ -1,0 +1,49 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Triage agent · Today so far",
+          "description": "Sample usage data",
+          "actions": "status",
+          "child": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Within budget"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "summary",
+            "usage"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "The triage agent used **384,000 tokens** today. It spent **$1.44 of its $5.00 daily budget**, leaving **$3.56**."
+        },
+        {
+          "id": "usage",
+          "component": "TokenUsage",
+          "input": 320000,
+          "output": 64000,
+          "cost": 1.44,
+          "currency": "USD",
+          "budget": 5,
+          "period": "Today"
+        }
+      ]
+    }
+  }
+]

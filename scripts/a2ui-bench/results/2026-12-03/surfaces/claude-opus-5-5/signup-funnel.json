@@ -12,60 +12,54 @@
       "surfaceId": "funnel",
       "path": "/",
       "value": {
-        "stages": [
+        "steps": [
           {
             "id": "s1",
-            "stage": "1. Landing page visit",
-            "users": "48,210",
-            "ofTotal": "100%",
+            "step": "1. Visited signup page",
+            "users": "12,480",
             "stepConv": "—",
-            "dropOff": "—",
-            "wow": "+4.1%"
+            "dropoff": "—",
+            "overall": "100%"
           },
           {
             "id": "s2",
-            "stage": "2. Signup form started",
-            "users": "12,870",
-            "ofTotal": "26.7%",
-            "stepConv": "26.7%",
-            "dropOff": "73.3%",
-            "wow": "+2.3%"
+            "step": "2. Started signup form",
+            "users": "7,920",
+            "stepConv": "63.5%",
+            "dropoff": "4,560 (36.5%)",
+            "overall": "63.5%"
           },
           {
             "id": "s3",
-            "stage": "3. Account details submitted",
-            "users": "9,420",
-            "ofTotal": "19.5%",
-            "stepConv": "73.2%",
-            "dropOff": "26.8%",
-            "wow": "+1.8%"
+            "step": "3. Submitted form",
+            "users": "6,310",
+            "stepConv": "79.7%",
+            "dropoff": "1,610 (20.3%)",
+            "overall": "50.6%"
           },
           {
             "id": "s4",
-            "stage": "4. Email verified",
-            "users": "5,180",
-            "ofTotal": "10.7%",
-            "stepConv": "55.0%",
-            "dropOff": "45.0%",
-            "wow": "-9.6%"
+            "step": "4. Verified email",
+            "users": "3,540",
+            "stepConv": "56.1%",
+            "dropoff": "2,770 (43.9%)",
+            "overall": "28.4%"
           },
           {
             "id": "s5",
-            "stage": "5. Workspace created",
-            "users": "4,430",
-            "ofTotal": "9.2%",
-            "stepConv": "85.5%",
-            "dropOff": "14.5%",
-            "wow": "-8.9%"
+            "step": "5. Completed onboarding",
+            "users": "3,020",
+            "stepConv": "85.3%",
+            "dropoff": "520 (14.7%)",
+            "overall": "24.2%"
           },
           {
             "id": "s6",
-            "stage": "6. First project created",
-            "users": "3,050",
-            "ofTotal": "6.3%",
-            "stepConv": "68.8%",
-            "dropOff": "31.2%",
-            "wow": "-7.4%"
+            "step": "6. Created first project",
+            "users": "2,150",
+            "stepConv": "71.2%",
+            "dropoff": "870 (28.8%)",
+            "overall": "17.2%"
           }
         ]
       }
@@ -79,208 +73,194 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
-          "children": [
-            "header",
-            "statsRow",
-            "alert",
-            "funnelCard",
-            "tableCard",
-            "actions"
-          ]
-        },
-        {
-          "id": "header",
-          "component": "Row",
-          "justify": "spaceBetween",
-          "align": "center",
           "children": [
             "title",
-            "period"
-          ]
+            "subtitle",
+            "statsRow",
+            "barsCard",
+            "alert",
+            "tableCard",
+            "actions"
+          ],
+          "gap": 4
         },
         {
           "id": "title",
           "component": "Text",
-          "text": "**Signup funnel** — where new users drop off"
+          "text": "Signup funnel — last week",
+          "variant": "body"
         },
         {
-          "id": "period",
-          "component": "StatusPill",
-          "status": "ok",
-          "label": "Last week",
-          "detail": "Mon 3 – Sun 9"
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Mon Jun 2 – Sun Jun 8 · all channels · compared with the previous week",
+          "variant": "caption"
         },
         {
           "id": "statsRow",
           "component": "Row",
-          "gap": 3,
           "children": [
             "statVisitors",
-            "statSignups",
+            "statActivated",
             "statConv",
             "statDrop"
-          ]
+          ],
+          "gap": 3,
+          "wrap": true
         },
         {
           "id": "statVisitors",
           "component": "Stat",
-          "weight": 1,
-          "label": "Landing visitors",
-          "value": "48,210",
-          "delta": 4.1,
-          "tone": "success",
+          "label": "Signup page visitors",
+          "value": "12,480",
+          "delta": 6.2,
+          "tone": "accent",
           "spark": [
-            6420,
-            6810,
-            7150,
-            7300,
-            7020,
-            6880,
-            6630
-          ]
+            1620,
+            1710,
+            1890,
+            1940,
+            1830,
+            1650,
+            1840
+          ],
+          "weight": 1
         },
         {
-          "id": "statSignups",
+          "id": "statActivated",
           "component": "Stat",
-          "weight": 1,
-          "label": "Activated (first project)",
-          "value": "3,050",
-          "delta": -7.4,
+          "label": "Activated users",
+          "value": "2,150",
+          "delta": -4.1,
           "tone": "danger",
           "spark": [
-            480,
-            505,
-            470,
-            430,
-            410,
-            395,
-            360
-          ]
+            330,
+            325,
+            312,
+            301,
+            298,
+            290,
+            294
+          ],
+          "weight": 1
         },
         {
           "id": "statConv",
           "component": "Stat",
-          "weight": 1,
-          "label": "End-to-end conversion",
-          "value": "6.3",
+          "label": "Overall conversion",
+          "value": "17.2",
           "unit": "%",
-          "delta": -11,
-          "tone": "warning",
-          "spark": [
-            7.4,
-            7.3,
-            6.8,
-            6.1,
-            5.9,
-            5.8,
-            5.6
-          ]
+          "delta": -9.7,
+          "tone": "danger",
+          "weight": 1
         },
         {
           "id": "statDrop",
           "component": "Stat",
-          "weight": 1,
-          "label": "Biggest mid-funnel drop",
-          "value": "45.0",
+          "label": "Biggest drop-off",
+          "value": "43.9",
           "unit": "%",
-          "tone": "danger",
-          "icon": "Warning"
+          "delta": 11.3,
+          "tone": "warning",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "barsCard",
+          "component": "Card",
+          "title": "Funnel",
+          "description": "Users reaching each step, relative to signup page visitors",
+          "child": "barsCol"
+        },
+        {
+          "id": "barsCol",
+          "component": "Column",
+          "children": [
+            "bar1",
+            "bar2",
+            "bar3",
+            "bar4",
+            "bar5",
+            "bar6"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "bar1",
+          "component": "ProgressBar",
+          "label": "Visited signup page · 12,480",
+          "value": 12480,
+          "max": 12480,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "bar2",
+          "component": "ProgressBar",
+          "label": "Started signup form · 7,920",
+          "value": 7920,
+          "max": 12480,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "bar3",
+          "component": "ProgressBar",
+          "label": "Submitted form · 6,310",
+          "value": 6310,
+          "max": 12480,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "bar4",
+          "component": "ProgressBar",
+          "label": "Verified email · 3,540 (−43.9% from previous step)",
+          "value": 3540,
+          "max": 12480,
+          "tone": "warning",
+          "showValue": true
+        },
+        {
+          "id": "bar5",
+          "component": "ProgressBar",
+          "label": "Completed onboarding · 3,020",
+          "value": 3020,
+          "max": 12480,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "bar6",
+          "component": "ProgressBar",
+          "label": "Created first project · 2,150",
+          "value": 2150,
+          "max": 12480,
+          "tone": "accent",
+          "showValue": true
         },
         {
           "id": "alert",
           "component": "InlineAlert",
-          "tone": "danger",
-          "title": "Email verification is the main leak",
-          "text": "45% of people who submit their details never verify their email, up from 36% the week before. The drop started Wednesday, the same day as the mailer provider switch. Verification emails to Outlook and Hotmail addresses have a 31% delivery delay."
-        },
-        {
-          "id": "funnelCard",
-          "component": "Card",
-          "title": "Funnel",
-          "description": "Share of landing visitors who reach each stage",
-          "child": "funnelCol"
-        },
-        {
-          "id": "funnelCol",
-          "component": "Column",
-          "gap": 3,
-          "children": [
-            "p1",
-            "p2",
-            "p3",
-            "p4",
-            "p5",
-            "p6"
-          ]
-        },
-        {
-          "id": "p1",
-          "component": "ProgressBar",
-          "label": "Landing page visit · 48,210",
-          "value": 100,
-          "size": "md",
-          "tone": "ink"
-        },
-        {
-          "id": "p2",
-          "component": "ProgressBar",
-          "label": "Signup form started · 12,870 (−73.3%)",
-          "value": 26.7,
-          "size": "md",
-          "tone": "accent"
-        },
-        {
-          "id": "p3",
-          "component": "ProgressBar",
-          "label": "Account details submitted · 9,420 (−26.8%)",
-          "value": 19.5,
-          "size": "md",
-          "tone": "accent"
-        },
-        {
-          "id": "p4",
-          "component": "ProgressBar",
-          "label": "Email verified · 5,180 (−45.0%, biggest drop)",
-          "value": 10.7,
-          "size": "md",
-          "tone": "danger"
-        },
-        {
-          "id": "p5",
-          "component": "ProgressBar",
-          "label": "Workspace created · 4,430 (−14.5%)",
-          "value": 9.2,
-          "size": "md",
-          "tone": "accent"
-        },
-        {
-          "id": "p6",
-          "component": "ProgressBar",
-          "label": "First project created · 3,050 (−31.2%)",
-          "value": 6.3,
-          "size": "md",
-          "tone": "warning"
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Most users drop off at email verification",
+          "text": "2,770 users (43.9%) submitted the form but never verified their email, up from 32.6% the week before. The rise started Wednesday, when verification emails moved to the new sending domain; Gmail recipients verify 38% less often than the previous week. The second largest loss is at the start of the form (36.5%), stable week over week."
         },
         {
           "id": "tableCard",
           "component": "Card",
-          "title": "Stage breakdown",
-          "description": "Step conversion is measured from the previous stage. WoW is the change in users from the week before.",
+          "title": "Step breakdown",
           "child": "grid"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "density": "compact",
-          "rows": {
-            "@path": "/stages"
-          },
           "columns": [
             {
-              "key": "stage",
-              "header": "Stage",
-              "minWidth": 220
+              "key": "step",
+              "header": "Step",
+              "minWidth": 200
             },
             {
               "key": "users",
@@ -289,57 +269,50 @@
               "mono": true
             },
             {
-              "key": "ofTotal",
-              "header": "% of visitors",
-              "align": "right",
-              "mono": true
-            },
-            {
               "key": "stepConv",
-              "header": "Step conv.",
+              "header": "Step conversion",
               "align": "right",
               "mono": true
             },
             {
-              "key": "dropOff",
-              "header": "Drop-off",
+              "key": "dropoff",
+              "header": "Dropped off",
               "align": "right",
               "mono": true
             },
             {
-              "key": "wow",
-              "header": "WoW",
+              "key": "overall",
+              "header": "Of visitors",
               "align": "right",
               "mono": true
             }
           ],
-          "onRowActivate": {
-            "event": {
-              "name": "openStage"
-            }
-          }
+          "rows": {
+            "@path": "/steps"
+          },
+          "density": "compact"
         },
         {
           "id": "actions",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
             "btnExport",
             "btnInvestigate"
-          ]
+          ],
+          "gap": 2,
+          "justify": "end"
         },
         {
           "id": "btnExport",
           "component": "Button",
-          "variant": "secondary",
           "label": "Export CSV",
+          "variant": "secondary",
           "leading": "Download",
           "action": {
             "event": {
-              "name": "exportFunnel",
+              "name": "export_funnel",
               "context": {
-                "period": "last_week"
+                "range": "last_week"
               }
             }
           }
@@ -347,15 +320,15 @@
         {
           "id": "btnInvestigate",
           "component": "Button",
-          "variant": "primary",
           "label": "Investigate email verification",
-          "leading": "Search",
+          "variant": "primary",
+          "leading": "Sparkles",
           "action": {
             "event": {
-              "name": "investigateStage",
+              "name": "investigate_dropoff",
               "context": {
-                "stage": "email_verified",
-                "period": "last_week"
+                "step": "verified_email",
+                "range": "last_week"
               }
             }
           }

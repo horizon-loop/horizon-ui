@@ -1,0 +1,230 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docsAgents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "docsAgents",
+      "value": {
+        "agents": {
+          "api": {
+            "state": "acting"
+          },
+          "guides": {
+            "state": "done"
+          },
+          "sdk": {
+            "state": "thinking"
+          },
+          "migration": {
+            "state": "waiting"
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docsAgents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "progressCard",
+            "agentsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Docs Rewrite — Sub-Agent Activity",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Four sub-agents running in parallel across documentation sections",
+          "variant": "caption"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "overallStatus",
+            "refreshBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "overallStatus",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "2 running",
+          "detail": "1 done · 1 waiting"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "Refresh",
+          "label": "Refresh agent status",
+          "variant": "secondary",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refresh_agents",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "progressCard",
+          "component": "Card",
+          "padding": "md",
+          "child": "overallProgress"
+        },
+        {
+          "id": "overallProgress",
+          "component": "ProgressBar",
+          "value": 62,
+          "max": 100,
+          "tone": "ai",
+          "size": "md",
+          "label": "Overall rewrite progress (25 / 40 pages)",
+          "showValue": true
+        },
+        {
+          "id": "agentsCard",
+          "component": "Card",
+          "title": "Sub-Agents",
+          "description": "Live status for each documentation workstream",
+          "padding": "md",
+          "child": "agentsList",
+          "footer": "cardFooter"
+        },
+        {
+          "id": "agentsList",
+          "component": "Column",
+          "children": [
+            "agentApi",
+            "agentGuides",
+            "agentSdk",
+            "agentMigration"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "agentApi",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/api/state"
+          },
+          "name": "API Reference Agent",
+          "detail": "Writing OpenAPI v3 examples and parameter tables for /v2/deployments",
+          "model": "apollo-deep",
+          "elapsedMs": 42300
+        },
+        {
+          "id": "agentGuides",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/guides/state"
+          },
+          "name": "Getting Started Agent",
+          "detail": "Completed quickstart.mdx, installation.mdx, and auth.mdx (6 files written)",
+          "model": "apollo-fast",
+          "elapsedMs": 38100
+        },
+        {
+          "id": "agentSdk",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/sdk/state"
+          },
+          "name": "SDK Examples Agent",
+          "detail": "Verifying TypeScript and Python code snippets against v4.2 type definitions",
+          "model": "apollo-deep",
+          "elapsedMs": 51900
+        },
+        {
+          "id": "agentMigration",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/migration/state"
+          },
+          "name": "Migration Guide Agent",
+          "detail": "Waiting on API Reference Agent for finalized breaking-change summary",
+          "model": "apollo-fast",
+          "elapsedMs": 14600
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "pauseBtn",
+            "inspectBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "pauseBtn",
+          "component": "Button",
+          "label": "Pause All",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "Pause",
+          "action": {
+            "event": {
+              "name": "pause_all",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "inspectBtn",
+          "component": "Button",
+          "label": "Inspect Diffs",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "GitBranch",
+          "action": {
+            "event": {
+              "name": "inspect_diffs",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

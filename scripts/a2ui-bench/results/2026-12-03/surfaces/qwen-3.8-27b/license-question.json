@@ -1,0 +1,169 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep_license",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep_license",
+      "path": "/",
+      "value": {
+        "decision": {
+          "value": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dep_license",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "bannerAlert",
+            "licenseCard",
+            "noteMd"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "bannerAlert",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "License change detected",
+          "text": "New dependency grid-sync@2.3.1 ships under AGPL-3.0 only — the previous major (1.x) was MIT. A decision is needed before it is merged."
+        },
+        {
+          "id": "licenseCard",
+          "component": "Card",
+          "title": "grid-sync — dependency license",
+          "description": "Copyleft license with a network clause. Recommendation: vendor the last MIT release now and scope a permissive replacement next sprint.",
+          "child": "cardBody",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "pkgGrid",
+            "decisionCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "pkgGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Name",
+              "value": "grid-sync",
+              "mono": true
+            },
+            {
+              "key": "New version",
+              "value": "2.3.1",
+              "mono": true
+            },
+            {
+              "key": "New license",
+              "value": "AGPL-3.0 only",
+              "mono": true
+            },
+            {
+              "key": "Last MIT release",
+              "value": "1.9.4 (2023-11-02)"
+            },
+            {
+              "key": "Imported by",
+              "value": "4 files under src/services/sync/",
+              "mono": true
+            },
+            {
+              "key": "Detected by",
+              "value": "license-scanner during dependency-audit",
+              "mono": true
+            }
+          ]
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "How should we handle the new AGPL dependency?",
+          "options": [
+            {
+              "id": "keep",
+              "title": "Keep grid-sync 2.3.1 (AGPL-3.0)",
+              "description": "Ship it as-is and accept the AGPL terms.",
+              "pros": [
+                "No migration work; keeps the latest features and upstream fixes",
+                "Smallest immediate diff"
+              ],
+              "cons": [
+                "AGPL copyleft with network clause: serving the service counts as distribution — this module would need to be open-sourced or dual-licensed",
+                "Blocks some commercial hosting and customer deployments",
+                "May require a legal review or a dual-license negotiation"
+              ],
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "title": "Replace with a permissive alternative",
+              "description": "Swap in litesync (Apache-2.0) or a thin in-house adapter.",
+              "pros": [
+                "No copyleft exposure; keeps the license audit clean long-term",
+                "Stays on an actively maintained permissive lineage"
+              ],
+              "cons": [
+                "API mismatch — roughly a week of rework across the 4 importers",
+                "The alternative lacks incremental snapshots today"
+              ],
+              "effort": "high"
+            },
+            {
+              "id": "vendor_mit",
+              "title": "Vendor the last MIT release (1.9.4)",
+              "description": "Pin and vendor the release under its original MIT license; we backport fixes ourselves.",
+              "pros": [
+                "Permissive MIT terms; no deploy or distribution changes",
+                "Keeps the codebase stable while we evaluate a replacement"
+              ],
+              "cons": [
+                "We maintain the fork and backport security fixes ourselves",
+                "Drifts from upstream over time"
+              ],
+              "effort": "medium",
+              "recommended": true
+            }
+          ],
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "license_decision",
+              "context": {
+                "choice": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "noteMd",
+          "component": "Markdown",
+          "source": "### Why AGPL-3.0 matters here\n\n- The **network clause (§13)** means *serving* the service to users counts as distribution, even if no binaries ship.\n- The copyleft applies to the whole combined work of the module that hosts this dependency.\n- Our commercial terms of service prohibit copyleft components in customer-facing paths.\n- **Recommendation:** vendor 1.9.4 (MIT) to keep terms permissive with minimal immediate work, then scope the permissive replacement next sprint so the vendored copy has a deadline.",
+          "streaming": false
+        }
+      ]
+    }
+  }
+]

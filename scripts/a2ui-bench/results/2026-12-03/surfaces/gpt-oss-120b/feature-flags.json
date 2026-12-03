@@ -1,0 +1,92 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "surface1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "flags": [
+          {
+            "id": "ff1",
+            "name": "NewDashboard",
+            "rolloutDate": "2024-08-01",
+            "status": "rolled_out"
+          },
+          {
+            "id": "ff2",
+            "name": "EnhancedSearch",
+            "rolloutDate": "2024-07-15",
+            "status": "rolled_out"
+          },
+          {
+            "id": "ff3",
+            "name": "BetaFeatureX",
+            "rolloutDate": "2024-06-20",
+            "status": "rolled_out"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "flagsGrid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Feature Flags Fully Rolled Out (>90 days)",
+          "variant": "body"
+        },
+        {
+          "id": "flagsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Feature Flag",
+              "width": 200,
+              "minWidth": 150,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "rolloutDate",
+              "header": "Rollout Date",
+              "width": 120,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 100,
+              "minWidth": 80,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "rolloutDate",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "density": "compact",
+          "maxHeight": 400,
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

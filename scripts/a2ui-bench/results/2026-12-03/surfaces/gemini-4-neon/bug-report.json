@@ -1,0 +1,226 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bugReport",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bugReport",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "medium",
+          "steps": "",
+          "screenshotStatus": "idle"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bugReport",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "bugCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "bugCard",
+          "component": "Card",
+          "title": "File a Bug",
+          "description": "Provide details to help us reproduce and resolve the issue.",
+          "child": "formBody",
+          "footer": "formActions"
+        },
+        {
+          "id": "formBody",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "hint": "A short summary of the bug",
+          "required": true,
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Crash when exporting CSV with empty rows",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Title is required"
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "required": true,
+          "child": "severityInput"
+        },
+        {
+          "id": "severityInput",
+          "component": "Select",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "low",
+              "label": "Low",
+              "description": "Minor visual or cosmetic issue"
+            },
+            {
+              "value": "medium",
+              "label": "Medium",
+              "description": "Feature partially impaired with workaround"
+            },
+            {
+              "value": "high",
+              "label": "High",
+              "description": "Major functionality broken"
+            },
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "System crash, data loss, or blocker"
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "hint": "Describe the exact steps needed to trigger the bug",
+          "required": true,
+          "child": "stepsInput"
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Navigate to the dashboard. 2. Click Export CSV. 3. Observe the error dialog.",
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 10,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Steps to reproduce are required"
+            }
+          ]
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "hint": "Optional. Attach an image showing the issue",
+          "child": "screenshotInput"
+        },
+        {
+          "id": "screenshotInput",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here or click to browse",
+          "hint": "PNG, JPG, or WebP",
+          "accept": "image/png,image/jpeg,image/webp",
+          "multiple": false,
+          "status": {
+            "@path": "/bug/screenshotStatus"
+          },
+          "onFiles": {
+            "event": {
+              "name": "upload_screenshot",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "formActions",
+          "component": "Row",
+          "children": [
+            "cancelBtn",
+            "submitBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_bug_report",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "Submit Bug",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "submit_bug_report",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

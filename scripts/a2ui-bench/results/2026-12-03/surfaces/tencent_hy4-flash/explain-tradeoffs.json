@@ -1,0 +1,118 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "render",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "render",
+      "path": "/",
+      "value": {
+        "decision": {
+          "choice": "static"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "render",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "compareCard",
+            "details"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "ai",
+          "title": "Recommendation: static generation",
+          "text": "For a public marketing site, pre-rendered pages served from the CDN are the best default. Use SSR only where the HTML must reflect per-request or per-user data."
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "child": "strategy",
+          "title": "Rendering strategy comparison",
+          "description": "Pros, cons, and the recommended default for the marketing site.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "strategy",
+          "component": "DecisionCard",
+          "title": "Static generation vs SSR",
+          "options": [
+            {
+              "id": "static",
+              "title": "Static generation (SSG/ISR)",
+              "description": "Build HTML ahead of time and serve it from the edge/CDN.",
+              "pros": [
+                "Fastest TTFB and predictable Core Web Vitals",
+                "Strong SEO with complete HTML for crawlers",
+                "Low origin cost and excellent traffic-spike resilience",
+                "Simple caching and global delivery"
+              ],
+              "cons": [
+                "New content needs a rebuild, webhook, or timed revalidation",
+                "Not ideal for per-user or per-request HTML",
+                "Large sites need build and revalidation planning"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "ssr",
+              "title": "Server-side rendering (SSR)",
+              "description": "Render HTML on the server for each request.",
+              "pros": [
+                "Fresh data and personalization can be reflected in the initial HTML",
+                "Useful for geo, locale, campaign, or logged-in variations",
+                "Strong SEO when server responses are reliable"
+              ],
+              "cons": [
+                "Higher TTFB because a server render happens per request",
+                "More infrastructure, caching, and observability complexity",
+                "Cost and capacity scale with traffic",
+                "Slower preview and publish loops under heavy rendering"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "renderingChoiceConfirmed",
+              "context": {
+                "choice": {
+                  "@path": "/decision/choice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "details",
+          "component": "Markdown",
+          "source": "### When to use each\n\n**Static generation** is ideal for homepage, product and feature pages, pricing, blog, docs, and campaign landing pages where content is public and changes through a CMS. Use webhook rebuilds or incremental revalidation so edits go live quickly.\n\n**SSR** is worth the extra cost for landing pages with per-visitor personalization, geo or locale HTML changes, live pricing or inventory, preview and draft rendering, or any page where the initial HTML must reflect request-specific state.\n\n**Suggested hybrid:** keep the marketing site mostly static, isolate dynamic routes under SSR, and measure TTFB, LCP, build time, and editorial publish latency before expanding SSR."
+        }
+      ]
+    }
+  }
+]

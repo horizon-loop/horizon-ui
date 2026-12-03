@@ -1,0 +1,219 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rev",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rev",
+      "path": "/",
+      "value": {
+        "findings": [
+          {
+            "id": "f1",
+            "severity": "blocker",
+            "title": "touch() leaves tail.prev pointing at a moved node",
+            "file": "src/cache/lru.ts",
+            "line": 63,
+            "endLine": 71,
+            "reviewer": "A2UI reviewer",
+            "category": "correctness",
+            "code": "private touch(node: Node<K, V>) { node.prev!.next = node.next; node.next!.prev = node.prev; node.prev = this.head; node.next = this.head.next; this.head.next!.prev = node; this.head.next = node; }",
+            "codeStart": 63,
+            "reasoning": "When get() or set() touches the tail entry, tail.prev is never updated. Eviction then picks the just-used node while an older node remains in the list. Repeated access can corrupt the list and return stale values, so it should block the change.",
+            "fix": [
+              "private touch(node: Node<K, V>) {",
+              "  if (node.prev === this.head) return;",
+              "  node.prev!.next = node.next;",
+              "  node.next!.prev = node.prev;",
+              "  if (this.tail.prev === node) this.tail.prev = node.prev!;",
+              "  node.prev = this.head;",
+              "  node.next = this.head.next;",
+              "  this.head.next!.prev = node;",
+              "  this.head.next = node;",
+              "}"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f2",
+            "severity": "major",
+            "title": "get() serves expired entries",
+            "file": "src/cache/lru.ts",
+            "line": 44,
+            "endLine": 49,
+            "reviewer": "A2UI reviewer",
+            "category": "ttl",
+            "code": "get(key: K): V | undefined { const node = this.nodes.get(this.keyOf(key)); if (!node) return undefined; this.touch(node); return node.value; }",
+            "codeStart": 44,
+            "reasoning": "The fast read path no longer checks expiresAt, so cached values remain visible after their TTL until some unrelated cleanup runs. For auth or session data this is a correctness and security issue, not just staleness.",
+            "fix": [
+              "get(key: K): V | undefined {",
+              "  const id = this.keyOf(key);",
+              "  const node = this.nodes.get(id);",
+              "  if (!node) return undefined;",
+              "  if (node.expiresAt !== undefined && node.expiresAt <= Date.now()) {",
+              "    this.removeNode(id, node);",
+              "    return undefined;",
+              "  }",
+              "  this.touch(node);",
+              "  return node.value;",
+              "}"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f3",
+            "severity": "major",
+            "title": "Overwrites keep the original expiration deadline",
+            "file": "src/cache/lru.ts",
+            "line": 54,
+            "endLine": 65,
+            "reviewer": "A2UI reviewer",
+            "category": "ttl",
+            "code": "set(key: K, value: V): this { const id = this.keyOf(key); const previous = this.nodes.get(id); const ttl = this.options.ttlMs; const expiresAt = previous?.expiresAt ?? (ttl ? Date.now() + ttl : undefined); const node = previous ?? { id, key, value, expiresAt }; node.value = value; this.nodes.set(id, node); this.touch(node); return this; }",
+            "codeStart": 54,
+            "reasoning": "The nullish coalescing operator only fills missing deadlines. Refreshing an existing hot key keeps the TTL from its first write, so an actively used entry can expire underneath the caller.",
+            "fix": [
+              "set(key: K, value: V): this {",
+              "  const id = this.keyOf(key);",
+              "  const previous = this.nodes.get(id);",
+              "  const expiresAt = this.options.ttlMs ? Date.now() + this.options.ttlMs : undefined;",
+              "  const node = previous ?? { id, key, value };",
+              "  node.value = value;",
+              "  node.expiresAt = expiresAt;",
+              "  this.nodes.set(id, node);",
+              "  this.touch(node);",
+              "  return this;",
+              "}"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f4",
+            "severity": "major",
+            "title": "JSON.stringify is not a safe generic key encoder",
+            "file": "src/cache/lru.ts",
+            "line": 31,
+            "endLine": 35,
+            "reviewer": "A2UI reviewer",
+            "category": "api",
+            "code": "private keyOf(key: K): string { return JSON.stringify(key); }",
+            "codeStart": 31,
+            "reasoning": "Dates collapse to strings, undefined or function properties disappear from object keys, and Map or Set inputs become {}. Since the class is generic, callers cannot rely on stable identities and may silently read another key's value.",
+            "fix": [
+              "private keyOf(key: K): string {",
+              "  if (typeof key === 'string' || typeof key === 'number') return String(key);",
+              "  if (this.options.keyOf) return this.options.keyOf(key);",
+              "  throw new TypeError('Provide keyOf for non-primitive cache keys');",
+              "}"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f5",
+            "severity": "minor",
+            "title": "Non-finite capacity disables eviction",
+            "file": "src/cache/lru.ts",
+            "line": 20,
+            "endLine": 25,
+            "reviewer": "A2UI reviewer",
+            "category": "configuration",
+            "code": "constructor(capacity: number) { this.capacity = Math.floor(capacity); this.nodes = new Map(); }",
+            "codeStart": 20,
+            "reasoning": "Math.floor(NaN) stays NaN and size > NaN is always false, so an omitted or malformed numeric env value silently creates an unbounded cache. Validate finite, non-negative capacity.",
+            "fix": [
+              "constructor(capacity: number) {",
+              "  if (!Number.isFinite(capacity) || capacity < 0) throw new RangeError('capacity must be finite and non-negative');",
+              "  this.capacity = Math.floor(capacity);",
+              "  this.nodes = new Map();",
+              "}"
+            ],
+            "status": "open"
+          }
+        ],
+        "activeFinding": "f1"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rev",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "listTitle",
+            "p1",
+            "p2",
+            "p3",
+            "p4",
+            "p5",
+            "findings"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Review: src/cache/lru.ts",
+          "variant": "body"
+        },
+        {
+          "id": "listTitle",
+          "component": "Text",
+          "text": "Problems, worst first",
+          "variant": "caption"
+        },
+        {
+          "id": "p1",
+          "component": "Text",
+          "text": "1. BLOCKER - touch() leaves tail.prev stale; eviction can remove the just-read entry (L63).",
+          "variant": "caption"
+        },
+        {
+          "id": "p2",
+          "component": "Text",
+          "text": "2. MAJOR - get() serves expired values; expiresAt is not checked (L44).",
+          "variant": "caption"
+        },
+        {
+          "id": "p3",
+          "component": "Text",
+          "text": "3. MAJOR - overwrites keep the first TTL deadline (L54).",
+          "variant": "caption"
+        },
+        {
+          "id": "p4",
+          "component": "Text",
+          "text": "4. MAJOR - JSON.stringify is unsafe as a generic key encoder (L31).",
+          "variant": "caption"
+        },
+        {
+          "id": "p5",
+          "component": "Text",
+          "text": "5. MINOR - malformed capacity disables eviction (L20).",
+          "variant": "caption"
+        },
+        {
+          "id": "findings",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/findings"
+          },
+          "active": {
+            "@path": "/activeFinding"
+          }
+        }
+      ]
+    }
+  }
+]

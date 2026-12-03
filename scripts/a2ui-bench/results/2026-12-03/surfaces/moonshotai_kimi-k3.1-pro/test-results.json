@@ -1,0 +1,305 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "authTests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "authTests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "run",
+            "summary",
+            "failuresCard",
+            "actions"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "heading",
+            "status"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "heading",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Auth package unit tests",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "@acme/auth · commit 8f3c2a1 · Node 20.19.1 · completed just now",
+          "variant": "caption"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "3 failed",
+          "detail": "Exit code 1"
+        },
+        {
+          "id": "run",
+          "component": "ToolRun",
+          "call": {
+            "id": "auth_unit_01",
+            "tool": "terminal",
+            "title": "Run @acme/auth unit tests",
+            "args": {
+              "command": "pnpm --filter @acme/auth test -- --runInBand",
+              "cwd": "/workspace"
+            },
+            "result": "Test Suites: 3 failed, 9 passed, 12 total\nTests:       3 failed, 60 passed, 1 skipped, 64 total\nTime:        18.42 s",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 18420,
+            "error": "Process exited with code 1: 3 unit tests failed."
+          }
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "children": [
+            "passedStat",
+            "failedStat",
+            "skippedStat",
+            "durationStat"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "passedStat",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "60",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "failedStat",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "3",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "skippedStat",
+          "component": "Stat",
+          "label": "Skipped",
+          "value": "1",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "18.42",
+          "unit": "s",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "failuresCard",
+          "component": "Card",
+          "title": "Failed tests",
+          "description": "3 failures across 3 files. Expand each test for its assertion output and root cause.",
+          "child": "failures",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "failures",
+          "component": "Accordion",
+          "items": [
+            {
+              "value": "expired",
+              "title": "verifyAccessToken › rejects an expired token",
+              "content": "expiredDetail",
+              "icon": "Warning",
+              "meta": "src/token/verify.test.ts:47"
+            },
+            {
+              "value": "refresh",
+              "title": "refreshSession › rotates a refresh token once under concurrency",
+              "content": "refreshDetail",
+              "icon": "Warning",
+              "meta": "src/session/refresh.test.ts:91"
+            },
+            {
+              "value": "reset",
+              "title": "requestPasswordReset › hides whether an email is registered",
+              "content": "resetDetail",
+              "icon": "Warning",
+              "meta": "src/password/reset.test.ts:128"
+            }
+          ],
+          "type": "single",
+          "variant": "card",
+          "value": [
+            "expired"
+          ]
+        },
+        {
+          "id": "expiredDetail",
+          "component": "Column",
+          "children": [
+            "expiredCause",
+            "expiredOutput"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "expiredCause",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Why it failed",
+          "text": "The expired-token error is swallowed by the generic invalid-token catch block in verifyAccessToken. The test expected TOKEN_EXPIRED, but the public error code was TOKEN_INVALID, so callers cannot distinguish expiry from a malformed token.",
+          "icon": "Warning"
+        },
+        {
+          "id": "expiredOutput",
+          "component": "CodeBlock",
+          "code": "AssertionError: expected 'TOKEN_INVALID' to be 'TOKEN_EXPIRED'\n\nExpected: TOKEN_EXPIRED\nReceived: TOKEN_INVALID\n\n  at verifyAccessToken (src/token/verify.ts:63:15)\n  at src/token/verify.test.ts:47:23",
+          "language": "plain",
+          "filename": "src/token/verify.test.ts",
+          "variant": "code",
+          "wrap": true,
+          "maxHeight": 190,
+          "label": "Expired-token test failure output"
+        },
+        {
+          "id": "refreshDetail",
+          "component": "Column",
+          "children": [
+            "refreshCause",
+            "refreshOutput"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "refreshCause",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Why it failed",
+          "text": "Both concurrent requests pass the in-flight check before either stores its rotation promise. Each request therefore rotates the same refresh token; the second request should have reused the first request's promise.",
+          "icon": "Warning"
+        },
+        {
+          "id": "refreshOutput",
+          "component": "CodeBlock",
+          "code": "AssertionError: expected rotateRefreshToken to have been called once\n\nExpected calls: 1\nReceived calls: 2\n\n  at src/session/refresh.test.ts:91:48",
+          "language": "plain",
+          "filename": "src/session/refresh.test.ts",
+          "variant": "code",
+          "wrap": true,
+          "maxHeight": 170,
+          "label": "Concurrent-refresh test failure output"
+        },
+        {
+          "id": "resetDetail",
+          "component": "Column",
+          "children": [
+            "resetCause",
+            "resetOutput"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "resetCause",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Why it failed",
+          "text": "UserNotFoundError escapes before the controller reaches its generic-response path. Unknown emails return 404 instead of the same 202 response as registered emails, leaking whether an account exists.",
+          "icon": "Warning"
+        },
+        {
+          "id": "resetOutput",
+          "component": "CodeBlock",
+          "code": "AssertionError: expected response status 404 to be 202\n\nExpected: 202\nReceived: 404\nResponse body: {\"error\":\"USER_NOT_FOUND\"}\n\n  at src/password/reset.test.ts:128:29",
+          "language": "plain",
+          "filename": "src/password/reset.test.ts",
+          "variant": "code",
+          "wrap": true,
+          "maxHeight": 190,
+          "label": "Password-reset privacy test failure output"
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "copyButton",
+            "rerunButton"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "copyButton",
+          "component": "Button",
+          "label": "Copy failure report",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "copy_auth_failure_report",
+              "context": {
+                "package": "@acme/auth",
+                "failed": 3
+              }
+            }
+          }
+        },
+        {
+          "id": "rerunButton",
+          "component": "Button",
+          "label": "Re-run failed tests",
+          "variant": "primary",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "rerun_auth_tests",
+              "context": {
+                "package": "@acme/auth",
+                "onlyFailed": true,
+                "runInBand": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

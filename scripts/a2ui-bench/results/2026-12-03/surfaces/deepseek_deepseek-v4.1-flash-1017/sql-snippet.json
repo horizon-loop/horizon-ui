@@ -1,0 +1,137 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "sample": [
+          {
+            "id": "r1",
+            "day": "2024-06-01",
+            "dau": "12,481",
+            "new_users": "1,204"
+          },
+          {
+            "id": "r2",
+            "day": "2024-06-02",
+            "dau": "12,930",
+            "new_users": "1,118"
+          },
+          {
+            "id": "r3",
+            "day": "2024-06-03",
+            "dau": "13,402",
+            "new_users": "1,377"
+          },
+          {
+            "id": "r4",
+            "day": "2024-06-04",
+            "dau": "13,015",
+            "new_users": "982"
+          },
+          {
+            "id": "r5",
+            "day": "2024-06-05",
+            "dau": "13,764",
+            "new_users": "1,460"
+          },
+          {
+            "id": "r6",
+            "day": "2024-06-06",
+            "dau": "14,208",
+            "new_users": "1,512"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "sqlCard",
+            "sampleCard",
+            "notesCard"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "**Daily active users (DAU)** is the number of distinct users that fire at least one event on a given calendar day. Group events by day, then `COUNT(DISTINCT user_id)` inside each day — a user with 200 events counts once."
+        },
+        {
+          "id": "sqlCard",
+          "component": "Card",
+          "title": "DAU — last 30 days",
+          "description": "PostgreSQL",
+          "padding": "md",
+          "child": "sqlCode"
+        },
+        {
+          "id": "sqlCode",
+          "component": "CodeBlock",
+          "language": "plain",
+          "showLineNumbers": true,
+          "code": "SELECT\n  DATE_TRUNC('day', occurred_at)::date AS day,\n  COUNT(DISTINCT user_id)             AS dau\nFROM events\nWHERE occurred_at >= NOW() - INTERVAL '30 days'\n  AND occurred_at <  NOW()\nGROUP BY 1\nORDER BY 1;"
+        },
+        {
+          "id": "sampleCard",
+          "component": "Card",
+          "title": "Sample result",
+          "description": "Excerpt — last 6 of 30 rows",
+          "padding": "none",
+          "child": "sampleGrid"
+        },
+        {
+          "id": "sampleGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "day",
+              "header": "day",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "dau",
+              "header": "dau",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "new_users",
+              "header": "new_users",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/sample"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        },
+        {
+          "id": "notesCard",
+          "component": "Card",
+          "title": "Notes",
+          "padding": "md",
+          "child": "notesMd"
+        },
+        {
+          "id": "notesMd",
+          "component": "Markdown",
+          "source": "- The window is half-open (`>=` 30 days ago, `<` now): exactly 30×24h, no boundary day counted twice. Today's row is partial — that dip is expected.\n- `DATE_TRUNC` uses the session time zone. For a fixed reporting zone use `DATE_TRUNC('day', occurred_at AT TIME ZONE 'UTC')::date`.\n- Add a covering index so the range scan stays cheap: `CREATE INDEX ON events (occurred_at, user_id);`\n- To keep days with zero activity, left join a calendar:\n\n```sql\nWITH days AS (\n  SELECT generate_series(\n    CURRENT_DATE - 29, CURRENT_DATE, INTERVAL '1 day'\n  )::date AS day\n)\nSELECT d.day, COUNT(DISTINCT e.user_id) AS dau\nFROM days d\nLEFT JOIN events e\n  ON e.occurred_at >= d.day\n AND e.occurred_at <  d.day + INTERVAL '1 day'\nGROUP BY d.day\nORDER BY d.day;\n```"
+        }
+      ]
+    }
+  }
+]

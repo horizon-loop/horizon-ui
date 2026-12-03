@@ -1,0 +1,78 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "parseInvoiceNullCheck",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "heading",
+            "review"
+          ]
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "variant": "body",
+          "text": "**Add a null check to `parseInvoice`.** The function now throws `InvoiceParseError` with a clear message instead of failing inside `JSON.parse`."
+        },
+        {
+          "id": "review",
+          "component": "DiffReview",
+          "view": "unified",
+          "files": [
+            {
+              "path": "src/billing/parseInvoice.ts",
+              "added": 4,
+              "removed": 0,
+              "hunks": [
+                {
+                  "id": "imports",
+                  "header": "@@ -1,3 +1,4 @@",
+                  "lines": [
+                    " import { Invoice } from './types';",
+                    "+import { InvoiceParseError } from './errors';",
+                    " "
+                  ]
+                },
+                {
+                  "id": "nullCheck",
+                  "header": "@@ -14,4 +14,7 @@",
+                  "lines": [
+                    " export function parseInvoice(raw: string): Invoice {",
+                    "+  if (raw == null) {",
+                    "+    throw new InvoiceParseError('parseInvoice: input is null or undefined');",
+                    "+  }",
+                    "   const data = JSON.parse(raw);",
+                    "   return normalize(data);",
+                    " }"
+                  ]
+                }
+              ]
+            }
+          ],
+          "onHunkDecision": {
+            "event": {
+              "name": "hunkDecision",
+              "userMessage": "Hunk decision recorded"
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptAllHunks"
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectAllHunks"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

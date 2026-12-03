@@ -1,0 +1,264 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bug",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "medium",
+          "steps": "",
+          "screenshot": null
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bug",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "bugCard"
+          ],
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "bugCard",
+          "component": "Card",
+          "title": "File a bug",
+          "description": "Share enough detail for us to reproduce the issue and assess its impact.",
+          "child": "form",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField",
+            "actionTray"
+          ],
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "child": "titleInput",
+          "hint": "Use a short, specific summary of the problem.",
+          "required": true
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "For example: Export fails when filtering by date",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Enter a bug title."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  },
+                  "min": 5,
+                  "max": 120
+                }
+              },
+              "message": "Use between 5 and 120 characters."
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "severityInput",
+          "hint": "Choose the level that best describes the impact.",
+          "required": true
+        },
+        {
+          "id": "severityInput",
+          "component": "RadioGroup",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "orientation": "vertical",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low",
+              "description": "Minor issue with an easy workaround."
+            },
+            {
+              "value": "medium",
+              "label": "Medium",
+              "description": "A workflow is affected, but a workaround exists."
+            },
+            {
+              "value": "high",
+              "label": "High",
+              "description": "Major functionality is blocked or degraded."
+            },
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "Data loss, security exposure, or service outage."
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/severity"
+                  }
+                }
+              },
+              "message": "Select a severity."
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "child": "stepsInput",
+          "hint": "List each step, then include what you expected and what actually happened.",
+          "required": true
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Open the project dashboard.\n2. Set the date filter.\n3. Click Export.\n\nExpected: The CSV downloads.\nActual: An error appears and no file downloads.",
+          "autoGrow": true,
+          "minRows": 7,
+          "maxRows": 14,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Add steps to reproduce the bug."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  },
+                  "min": 10,
+                  "max": 4000
+                }
+              },
+              "message": "Provide at least 10 characters and no more than 4,000."
+            }
+          ]
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "screenshotDrop",
+          "hint": "Attach one PNG or JPG image, up to 10 MB.",
+          "required": true
+        },
+        {
+          "id": "screenshotDrop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here",
+          "hint": "or click to browse your files",
+          "accept": "image/png,image/jpeg",
+          "multiple": false,
+          "status": "idle",
+          "onFiles": {
+            "event": {
+              "name": "screenshotAttached",
+              "context": {
+                "field": "screenshot"
+              }
+            }
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "submitBug"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "submitBug",
+          "component": "Button",
+          "label": "Submit bug",
+          "variant": "primary",
+          "leading": "send",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "submitBug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                },
+                "screenshot": {
+                  "@path": "/bug/screenshot"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

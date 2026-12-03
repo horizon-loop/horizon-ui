@@ -1,0 +1,392 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lat",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lat",
+      "path": "/",
+      "value": {
+        "week": "Jun 9 – 15",
+        "series": {
+          "use1": [
+            152,
+            149,
+            155,
+            160,
+            157,
+            154,
+            158
+          ],
+          "euw1": [
+            206,
+            209,
+            214,
+            226,
+            228,
+            224,
+            231
+          ],
+          "apse1": [
+            392,
+            399,
+            404,
+            417,
+            410,
+            406,
+            412
+          ]
+        },
+        "rows": [
+          {
+            "id": "apse1",
+            "region": "ap-southeast-1",
+            "p50": "87 ms",
+            "p99": "412 ms",
+            "spread": "4.7×",
+            "delta": "+3.1%",
+            "traffic": "21%",
+            "errors": "0.09%"
+          },
+          {
+            "id": "euw1",
+            "region": "eu-west-1",
+            "p50": "58 ms",
+            "p99": "231 ms",
+            "spread": "4.0×",
+            "delta": "+12.4%",
+            "traffic": "28%",
+            "errors": "0.03%"
+          },
+          {
+            "id": "use1",
+            "region": "us-east-1",
+            "p50": "42 ms",
+            "p99": "158 ms",
+            "spread": "3.8×",
+            "delta": "−3.1%",
+            "traffic": "51%",
+            "errors": "0.02%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lat",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "note",
+            "regionRow",
+            "comparisonCard",
+            "findingsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "windowBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "weekText"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "API latency — p50 vs p99",
+          "variant": "body"
+        },
+        {
+          "id": "weekText",
+          "component": "Text",
+          "text": "Jun 9 – 15 · edge measurements in 5-minute buckets",
+          "variant": "caption"
+        },
+        {
+          "id": "windowBadge",
+          "component": "Badge",
+          "label": "This week",
+          "tone": "neutral",
+          "variant": "soft",
+          "icon": "calendarToday"
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "The gap is in the tail, not the median",
+          "text": "ap-southeast-1 p99 is 2.6× us-east-1 while its p50 is only 2.1×. Figures below are sample data for this demo.",
+          "icon": "info"
+        },
+        {
+          "id": "regionRow",
+          "component": "Row",
+          "children": [
+            "cardUse1",
+            "cardEuw1",
+            "cardApse1"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "cardUse1",
+          "component": "Card",
+          "title": "us-east-1",
+          "description": "51% of traffic · baseline",
+          "child": "colUse1",
+          "weight": 1
+        },
+        {
+          "id": "colUse1",
+          "component": "Column",
+          "children": [
+            "use1P50",
+            "use1P99",
+            "use1Spark"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "use1P50",
+          "component": "Stat",
+          "label": "p50 latency",
+          "value": "42 ms",
+          "delta": -2.4,
+          "tone": "success"
+        },
+        {
+          "id": "use1P99",
+          "component": "Stat",
+          "label": "p99 latency",
+          "value": "158 ms",
+          "delta": -3.1,
+          "tone": "success"
+        },
+        {
+          "id": "use1Spark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/series/use1"
+          },
+          "height": 40,
+          "tone": "success",
+          "area": true
+        },
+        {
+          "id": "cardEuw1",
+          "component": "Card",
+          "title": "eu-west-1",
+          "description": "28% of traffic · regressed",
+          "child": "colEuw1",
+          "weight": 1
+        },
+        {
+          "id": "colEuw1",
+          "component": "Column",
+          "children": [
+            "euwP50",
+            "euwP99",
+            "euwSpark"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "euwP50",
+          "component": "Stat",
+          "label": "p50 latency",
+          "value": "58 ms",
+          "delta": 1.2,
+          "tone": "warning"
+        },
+        {
+          "id": "euwP99",
+          "component": "Stat",
+          "label": "p99 latency",
+          "value": "231 ms",
+          "delta": 12.4,
+          "tone": "warning"
+        },
+        {
+          "id": "euwSpark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/series/euw1"
+          },
+          "height": 40,
+          "tone": "warning",
+          "area": true
+        },
+        {
+          "id": "cardApse1",
+          "component": "Card",
+          "title": "ap-southeast-1",
+          "description": "21% of traffic · heaviest tail",
+          "child": "colApse1",
+          "weight": 1
+        },
+        {
+          "id": "colApse1",
+          "component": "Column",
+          "children": [
+            "apseP50",
+            "apseP99",
+            "apseSpark"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "apseP50",
+          "component": "Stat",
+          "label": "p50 latency",
+          "value": "87 ms",
+          "delta": 0.8,
+          "tone": "info"
+        },
+        {
+          "id": "apseP99",
+          "component": "Stat",
+          "label": "p99 latency",
+          "value": "412 ms",
+          "delta": 3.1,
+          "tone": "info"
+        },
+        {
+          "id": "apseSpark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/series/apse1"
+          },
+          "height": 40,
+          "tone": "info",
+          "area": true
+        },
+        {
+          "id": "comparisonCard",
+          "component": "Card",
+          "title": "Region comparison",
+          "description": "Sorted by p99, worst first",
+          "child": "compCol"
+        },
+        {
+          "id": "compCol",
+          "component": "Column",
+          "children": [
+            "compGrid",
+            "compNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "compGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 190,
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50",
+              "width": 90,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p99",
+              "header": "p99",
+              "width": 90,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "spread",
+              "header": "p99 / p50",
+              "width": 110,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "delta",
+              "header": "p99 Δ w/w",
+              "width": 110,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "traffic",
+              "header": "Traffic",
+              "width": 90,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "errors",
+              "header": "5xx rate",
+              "width": 100,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "selectable": false
+        },
+        {
+          "id": "compNote",
+          "component": "Text",
+          "text": "p99 / p50 shows how heavy the tail is relative to the median — a wider ratio means longer stalls on the slowest 1% of requests.",
+          "variant": "caption"
+        },
+        {
+          "id": "findingsCard",
+          "component": "Card",
+          "title": "What stands out",
+          "child": "findingsMd"
+        },
+        {
+          "id": "findingsMd",
+          "component": "Markdown",
+          "source": "**eu-west-1 regressed the most.** p99 climbed 12.4% week over week (206 → 231 ms), starting Wednesday around 14:00 UTC — the same window the connection pool was cut from 10 to 4. p50 is flat at 58 ms, so only queued requests are affected.\n\n**ap-southeast-1 has the heaviest tail.** p99 of 412 ms and a 4.7× p99/p50 ratio. Cache misses rose from 6.1% to 9.4% after Tuesday's deploy, and p99 tracks the miss rate closely.\n\n**us-east-1 is the baseline, and improving.** 42 ms / 158 ms, both slightly better than last week, on 51% of traffic with the lowest 5xx rate.\n\n- Revert the eu-west-1 pool size to 10 and watch p99 for 24h.\n- For APAC, raise the regional cache TTL from 60s to 300s and re-measure p99."
+        }
+      ]
+    }
+  }
+]

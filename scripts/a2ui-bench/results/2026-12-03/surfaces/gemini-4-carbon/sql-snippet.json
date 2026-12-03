@@ -1,0 +1,71 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau_sql",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau_sql",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "dauCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "dauCard",
+          "component": "Card",
+          "title": "Daily Active Users (Last 30 Days)",
+          "description": "Standard PostgreSQL query counting unique active users per UTC day",
+          "child": "cardContent",
+          "padding": "md"
+        },
+        {
+          "id": "cardContent",
+          "component": "Column",
+          "children": [
+            "sqlCode",
+            "explanationMd",
+            "indexTip"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "sqlCode",
+          "component": "CodeBlock",
+          "filename": "dau_last_30_days.sql",
+          "language": "plain",
+          "showLineNumbers": true,
+          "code": "SELECT\n  DATE_TRUNC('day', occurred_at)::date AS activity_date,\n  COUNT(DISTINCT user_id)              AS daily_active_users\nFROM user_events\nWHERE occurred_at >= CURRENT_DATE - INTERVAL '30 days'\n  AND occurred_at <  CURRENT_DATE + INTERVAL '1 day'\n  AND user_id IS NOT NULL\nGROUP BY 1\nORDER BY 1 ASC;",
+          "onInsert": {
+            "event": {
+              "name": "insert_sql",
+              "context": {
+                "filename": "dau_last_30_days.sql"
+              }
+            }
+          }
+        },
+        {
+          "id": "explanationMd",
+          "component": "Markdown",
+          "source": "### How it works\n- **`DATE_TRUNC('day', occurred_at)::date`** buckets event timestamps into calendar days.\n- **`COUNT(DISTINCT user_id)`** counts each user at most once per day, regardless of how many events they triggered.\n- **Sargable date filter**: comparing `occurred_at` directly against `CURRENT_DATE - INTERVAL '30 days'` avoids wrapping the column in a function so database indexes remain usable."
+        },
+        {
+          "id": "indexTip",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Dialect & Performance Note",
+          "text": "Add a composite index on (occurred_at, user_id) for an index-only scan. For MySQL or BigQuery, use DATE(occurred_at) and DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY)."
+        }
+      ]
+    }
+  }
+]

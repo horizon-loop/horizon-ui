@@ -1,5 +1,6 @@
 /* The agent side of HorizonUI's A2UI catalog: what to tell the model (systemPrompt), how to constrain its output
- * (messageSchema, strictSchema, tools) and how to check what it sent (validate). */
+ * (messageSchema, strictSchema, compactSchema, tools) and how to check what it sent (validate). */
+import { compactSchema } from "./compact";
 import { envelopeSchema, strictSchema, type Schema, type SchemaOptions } from "./schema";
 
 export { catalog, catalogId, componentNames } from "./catalog";
@@ -8,6 +9,8 @@ export { systemPrompt, typeOf } from "./prompt";
 export type { PromptOptions } from "./prompt";
 export { envelopeSchema, fromStrict, messageSchema, strictSchema } from "./schema";
 export type { SchemaOptions, StrictSchemaOptions } from "./schema";
+export { compactSchema, fromCompact } from "./compact";
+export type { CompactSchemaOptions } from "./compact";
 export { parseMessages, validate } from "./validate";
 export type { ValidateOptions, ValidationError, ValidationResult } from "./validate";
 
@@ -28,11 +31,14 @@ export const tools = {
     const fn = { name: TOOL_NAME, description: TOOL_DESCRIPTION, parameters, strict };
     return api === "responses" ? { type: "function" as const, ...fn } : { type: "function" as const, function: fn };
   },
-  /** The `send_surface` tool for the Anthropic Messages API. Its input is `{ "messages": [...] }`. The schema guides the
-   * model without `strict: true`: Anthropic's strict mode allows far fewer optional and union-typed parameters than the
-   * catalog has. Validate the input with `validate()`. */
-  anthropic(schema: SchemaOptions = {}) {
-    return { name: TOOL_NAME, description: TOOL_DESCRIPTION, input_schema: toolSchema(envelopeSchema(schema)) };
+  /** The `send_surface` tool for the Anthropic Messages API. Its input is `{ "messages": [...] }`. By default the full
+   * schema guides the model without `strict: true`: Anthropic's strict mode allows far fewer optional and union-typed
+   * parameters than the catalog has; check the input with `validate()`. `compact: true` sends `compactSchema()` with
+   * `strict: true`, which Anthropic enforces; decode the input with `fromCompact()`. */
+  anthropic({ compact = false, ...schema }: SchemaOptions & { compact?: boolean } = {}) {
+    return compact
+      ? { name: TOOL_NAME, description: TOOL_DESCRIPTION, input_schema: compactSchema(schema), strict: true }
+      : { name: TOOL_NAME, description: TOOL_DESCRIPTION, input_schema: toolSchema(envelopeSchema(schema)) };
   },
 };
 

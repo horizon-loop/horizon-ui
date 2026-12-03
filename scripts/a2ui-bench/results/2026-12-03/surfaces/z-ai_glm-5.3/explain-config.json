@@ -1,0 +1,211 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tsconfig",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "target",
+            "option": "target",
+            "value": "ES2022",
+            "does": "Compiles to ES2022 — class fields and top-level await pass through untouched."
+          },
+          {
+            "id": "lib",
+            "option": "lib",
+            "value": "ES2022, DOM",
+            "does": "Type definitions in scope; the DOM entry adds browser APIs like fetch and document."
+          },
+          {
+            "id": "module",
+            "option": "module",
+            "value": "ESNext",
+            "does": "Keeps modern ES module syntax; the bundler handles the rest."
+          },
+          {
+            "id": "moduleResolution",
+            "option": "moduleResolution",
+            "value": "bundler",
+            "does": "Resolves imports like a bundler — extensionless paths just work."
+          },
+          {
+            "id": "jsx",
+            "option": "jsx",
+            "value": "react-jsx",
+            "does": "Automatic JSX runtime — components need no React import."
+          },
+          {
+            "id": "strict",
+            "option": "strict",
+            "value": "true",
+            "does": "Master switch for the strict family: noImplicitAny, strictNullChecks and friends."
+          },
+          {
+            "id": "noUncheckedIndexedAccess",
+            "option": "noUncheckedIndexedAccess",
+            "value": "true",
+            "does": "Indexing an array yields T | undefined, because the index might not exist."
+          },
+          {
+            "id": "noImplicitOverride",
+            "option": "noImplicitOverride",
+            "value": "true",
+            "does": "Overriding a parent member requires the override keyword."
+          },
+          {
+            "id": "verbatimModuleSyntax",
+            "option": "verbatimModuleSyntax",
+            "value": "true",
+            "does": "Type-only imports must use 'import type'; imports emit exactly as written."
+          },
+          {
+            "id": "isolatedModules",
+            "option": "isolatedModules",
+            "value": "true",
+            "does": "Every file must compile on its own — what esbuild and SWC require."
+          },
+          {
+            "id": "noEmit",
+            "option": "noEmit",
+            "value": "true",
+            "does": "tsc type-checks only; your bundler produces the JavaScript."
+          },
+          {
+            "id": "resolveJsonModule",
+            "option": "resolveJsonModule",
+            "value": "true",
+            "does": "Lets you import .json files with inferred types."
+          },
+          {
+            "id": "esModuleInterop",
+            "option": "esModuleInterop",
+            "value": "true",
+            "does": "Default-import CommonJS packages without the '* as' dance."
+          },
+          {
+            "id": "skipLibCheck",
+            "option": "skipLibCheck",
+            "value": "true",
+            "does": "Skips type-checking dependency .d.ts files — faster builds, silences broken third-party types."
+          },
+          {
+            "id": "forceConsistentCasingInFileNames",
+            "option": "forceConsistentCasingInFileNames",
+            "value": "true",
+            "does": "Rejects imports that differ only by letter case — a lifesaver on case-insensitive filesystems."
+          },
+          {
+            "id": "baseUrl",
+            "option": "baseUrl",
+            "value": ".",
+            "does": "Root for module resolution; here, the project folder."
+          },
+          {
+            "id": "paths",
+            "option": "paths",
+            "value": "@/* → src/*",
+            "does": "Import alias: '@/lib/x' resolves to 'src/lib/x'."
+          },
+          {
+            "id": "include",
+            "option": "include",
+            "value": "src",
+            "does": "Only files under src/ belong to the program."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "configCard",
+            "tableCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "configCard",
+          "component": "Card",
+          "title": "tsconfig.json",
+          "description": "Your compiler settings, in config order",
+          "child": "codeBlock"
+        },
+        {
+          "id": "codeBlock",
+          "component": "CodeBlock",
+          "code": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"lib\": [\"ES2022\", \"DOM\"],\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"jsx\": \"react-jsx\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"noImplicitOverride\": true,\n    \"verbatimModuleSyntax\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"resolveJsonModule\": true,\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true,\n    \"forceConsistentCasingInFileNames\": true,\n    \"baseUrl\": \".\",\n    \"paths\": { \"@/*\": [\"src/*\"] }\n  },\n  \"include\": [\"src\"]\n}",
+          "language": "json",
+          "filename": "tsconfig.json"
+        },
+        {
+          "id": "tableCard",
+          "component": "Card",
+          "title": "What each setting does",
+          "child": "tableBody"
+        },
+        {
+          "id": "tableBody",
+          "component": "Column",
+          "children": [
+            "dataGrid",
+            "aliasNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "dataGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "option",
+              "header": "Option",
+              "minWidth": 220,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "value",
+              "header": "Value",
+              "minWidth": 130,
+              "mono": true
+            },
+            {
+              "key": "does",
+              "header": "What it does",
+              "minWidth": 260
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "stickyHeader": true,
+          "maxHeight": 520,
+          "density": "comfortable"
+        },
+        {
+          "id": "aliasNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "One caveat",
+          "text": "paths only teaches TypeScript the alias — mirror it in your bundler config (e.g. vite.config.ts) so imports resolve at runtime too."
+        }
+      ]
+    }
+  }
+]

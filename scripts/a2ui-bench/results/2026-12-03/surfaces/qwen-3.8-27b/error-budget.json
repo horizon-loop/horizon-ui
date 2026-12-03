@@ -1,0 +1,316 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "errbudget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "service": {
+          "name": "search-api",
+          "region": "us-east-1",
+          "slo": "search-error-rate"
+        },
+        "budget": {
+          "totalMin": 43.2,
+          "usedMin": 20.4,
+          "leftMin": 22.8,
+          "usedPct": 47.2
+        },
+        "window": {
+          "start": "Jun 1",
+          "end": "Jun 30",
+          "day": 21,
+          "days": 30
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "errbudget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "hdr",
+            "statsRow",
+            "burnBar",
+            "sloCard",
+            "burnCard",
+            "onTrack",
+            "footnote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "hdr",
+          "component": "Row",
+          "children": [
+            "hdrTexts",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "hdrTexts",
+          "component": "Column",
+          "children": [
+            "title",
+            "sub"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Search service — error budget",
+          "variant": "body"
+        },
+        {
+          "id": "sub",
+          "component": "Text",
+          "text": "search-api · us-east-1 · SLO search-error-rate",
+          "variant": "caption"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Within budget",
+          "detail": "day 21 of 30"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statLeft",
+            "statUsed",
+            "statTarget"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statLeft",
+          "component": "Stat",
+          "label": "Left this month",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/budget/leftMin"
+              },
+              "decimals": 1
+            }
+          },
+          "unit": "min",
+          "tone": "success",
+          "icon": "Check",
+          "spark": [
+            43.2,
+            38.1,
+            35,
+            30.2,
+            24.9,
+            22.8
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statUsed",
+          "component": "Stat",
+          "label": "Used",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/budget/usedMin"
+              },
+              "decimals": 1
+            }
+          },
+          "unit": "min",
+          "tone": "neutral",
+          "spark": [
+            0,
+            5.1,
+            9.1,
+            14.2,
+            18.6,
+            20.4
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statTarget",
+          "component": "Stat",
+          "label": "SLO target",
+          "value": "99.9",
+          "unit": "%",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "burnBar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/budget/usedPct"
+          },
+          "max": 100,
+          "tone": "success",
+          "showValue": false,
+          "size": "md",
+          "label": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/budget/usedPct}% of ${/budget/totalMin} min of allowed error time used"
+            }
+          }
+        },
+        {
+          "id": "sloCard",
+          "component": "Card",
+          "title": "SLO details",
+          "description": "search-error-rate",
+          "child": "sloGrid",
+          "actions": "dashLink",
+          "elevation": 1
+        },
+        {
+          "id": "dashLink",
+          "component": "Link",
+          "label": "View on dashboard",
+          "href": "https://grafana.internal/d/search-slo",
+          "muted": true
+        },
+        {
+          "id": "sloGrid",
+          "component": "PropertyGrid",
+          "collapsibleGroups": true,
+          "rows": [
+            {
+              "key": "Service",
+              "value": "search-api",
+              "group": "SLO"
+            },
+            {
+              "key": "Objective",
+              "value": "99.9% request success",
+              "mono": true,
+              "group": "SLO"
+            },
+            {
+              "key": "Window",
+              "value": "Jun 1 – Jun 30 (day 21 of 30)",
+              "group": "SLO"
+            },
+            {
+              "key": "Errors count as",
+              "value": "5xx or p99 > 800 ms",
+              "group": "SLO"
+            },
+            {
+              "key": "Allowed error time",
+              "value": "43.2 min",
+              "mono": true,
+              "group": "Budget"
+            },
+            {
+              "key": "Consumed",
+              "value": "20.4 min",
+              "mono": true,
+              "group": "Budget"
+            },
+            {
+              "key": "Remaining",
+              "value": "22.8 min",
+              "mono": true,
+              "group": "Budget"
+            },
+            {
+              "key": "1-day burn rate",
+              "value": "1.4×",
+              "mono": true,
+              "group": "Burn"
+            },
+            {
+              "key": "Overall burn rate",
+              "value": "0.7×",
+              "mono": true,
+              "group": "Burn"
+            },
+            {
+              "key": "Projected month-end",
+              "value": "29.1 min (67%)",
+              "mono": true,
+              "group": "Burn"
+            }
+          ]
+        },
+        {
+          "id": "burnCard",
+          "component": "Card",
+          "title": "What burned the budget",
+          "description": "Error time consumed this month",
+          "child": "burnTimeline",
+          "elevation": 1
+        },
+        {
+          "id": "burnTimeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "inc1",
+              "title": "INC-4812 · Query fan-out timeout storm",
+              "time": "Jun 12",
+              "description": "8.4 min of 5xx from a surge of oversized filter queries; fixed with a query size cap.",
+              "status": "done",
+              "icon": "warning"
+            },
+            {
+              "id": "inc2",
+              "title": "INC-4790 · Shard re-election",
+              "time": "Jun 8",
+              "description": "5.1 min of errors after a node loss on index rs-3; auto-recovered.",
+              "status": "done",
+              "icon": "warning"
+            },
+            {
+              "id": "inc3",
+              "title": "INC-4755 · Node loss during reindex",
+              "time": "Jun 3",
+              "description": "4.0 min of degraded reads during reindex; runbook updated.",
+              "status": "done",
+              "icon": "warning"
+            },
+            {
+              "id": "base1",
+              "title": "Baseline 5xx · crawl backlog",
+              "time": "Jun 1–30",
+              "description": "2.9 min scattered across the month; under review with the crawler team.",
+              "status": "active",
+              "icon": "event"
+            }
+          ]
+        },
+        {
+          "id": "onTrack",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "On track",
+          "text": "Overall burn is 0.7× — 47.2% of the budget used at 70% of the window. At this pace the budget survives to ~Jul 13; no SLO actions are due this month.",
+          "icon": "Check"
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "Allowed error time = 0.1% of 43,200 minutes = 43.2 min. Spend data: monitoring.slo.search-error-rate, updated 14:32 UTC.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,126 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "revenue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "customers": [
+          {
+            "id": "acme",
+            "customer": "Acme Industrial",
+            "revenue": 284500,
+            "change": "+12.4%"
+          },
+          {
+            "id": "northwind",
+            "customer": "Northwind Traders",
+            "revenue": 261200,
+            "change": "-3.1%"
+          },
+          {
+            "id": "globex",
+            "customer": "Globex Corp",
+            "revenue": 238900,
+            "change": "+8.7%"
+          },
+          {
+            "id": "initech",
+            "customer": "Initech Solutions",
+            "revenue": 215600,
+            "change": "+2.3%"
+          },
+          {
+            "id": "umbrella",
+            "customer": "Umbrella Holdings",
+            "revenue": 198300,
+            "change": "-1.8%"
+          },
+          {
+            "id": "stark",
+            "customer": "Stark Industries",
+            "revenue": 182100,
+            "change": "+15.2%"
+          },
+          {
+            "id": "wayne",
+            "customer": "Wayne Enterprises",
+            "revenue": 169400,
+            "change": "+0.9%"
+          },
+          {
+            "id": "hooli",
+            "customer": "Hooli Inc",
+            "revenue": 154800,
+            "change": "-6.4%"
+          },
+          {
+            "id": "soylent",
+            "customer": "Soylent Corp",
+            "revenue": 142300,
+            "change": "+4.6%"
+          },
+          {
+            "id": "oscorp",
+            "customer": "Oscorp Labs",
+            "revenue": 131700,
+            "change": "-2.2%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "revenue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "title",
+            "grid"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Ten Biggest Customers by Monthly Revenue",
+          "variant": "body"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "customer",
+              "header": "Customer"
+            },
+            {
+              "key": "revenue",
+              "header": "Monthly Revenue",
+              "align": "right"
+            },
+            {
+              "key": "change",
+              "header": "Change vs Last Month",
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "revenue",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "density": "comfortable",
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

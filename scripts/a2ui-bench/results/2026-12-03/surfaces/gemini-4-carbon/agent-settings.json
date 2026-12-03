@@ -1,0 +1,252 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agent_settings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agent_settings",
+      "value": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.2,
+          "tools": [
+            "fs_read",
+            "fs_write",
+            "code_search",
+            "test_runner"
+          ],
+          "canPushGit": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agent_settings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "settingsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Agent Settings",
+          "description": "Configure model parameters, workspace tools, and repository push permissions.",
+          "actions": "headerBadge",
+          "child": "formCol",
+          "footer": "footerRow",
+          "padding": "md"
+        },
+        {
+          "id": "headerBadge",
+          "component": "Badge",
+          "label": "Active Agent",
+          "tone": "ai",
+          "variant": "soft",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField",
+            "permDivider",
+            "toolsField",
+            "gitPushField",
+            "gitNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "hint": "Controls reasoning depth, context capacity, and response latency.",
+          "required": true,
+          "child": "modelSelect"
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/settings/model"
+          },
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "Apollo Deep",
+              "description": "Extended reasoning for multi-file changes and architecture"
+            },
+            {
+              "value": "apollo-fast",
+              "label": "Apollo Fast",
+              "description": "Balanced speed and accuracy for everyday coding"
+            },
+            {
+              "value": "apollo-mini",
+              "label": "Apollo Mini",
+              "description": "Low-latency edits, formatting, and quick lookups"
+            }
+          ]
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "hint": "Lower values keep code generation deterministic (0.2 recommended for coding).",
+          "child": "tempSlider"
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "min": 0,
+          "max": 1,
+          "steps": 20,
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "showValue": true,
+          "marks": [
+            0,
+            0.2,
+            0.5,
+            1
+          ],
+          "tone": "ai"
+        },
+        {
+          "id": "permDivider",
+          "component": "Divider",
+          "label": "Tools & Repository Access"
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed Tools",
+          "hint": "Choose which tools this agent may run in your workspace.",
+          "child": "toolsPicker"
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/settings/tools"
+          },
+          "options": [
+            {
+              "label": "Read Files",
+              "value": "fs_read"
+            },
+            {
+              "label": "Write & Patch Files",
+              "value": "fs_write"
+            },
+            {
+              "label": "Codebase Search",
+              "value": "code_search"
+            },
+            {
+              "label": "Terminal Commands",
+              "value": "bash"
+            },
+            {
+              "label": "Test Runner",
+              "value": "test_runner"
+            },
+            {
+              "label": "Web Fetch",
+              "value": "web_fetch"
+            }
+          ]
+        },
+        {
+          "id": "gitPushField",
+          "component": "FormField",
+          "label": "Git Push Permission",
+          "hint": "Allow the agent to push commits and feature branches to remote origin.",
+          "orientation": "horizontal",
+          "child": "gitPushSwitch"
+        },
+        {
+          "id": "gitPushSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/settings/canPushGit"
+          },
+          "label": "Allow git push"
+        },
+        {
+          "id": "gitNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "GitBranch",
+          "title": "Branch safeguards active",
+          "text": "Protected branches (main, release/*) and force-pushes always require manual confirmation even when Git push is enabled."
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "justify": "end",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "resetBtn",
+            "saveBtn"
+          ]
+        },
+        {
+          "id": "resetBtn",
+          "component": "Button",
+          "label": "Reset Defaults",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "reset_agent_settings",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "label": "Save Settings",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "save_agent_settings",
+              "context": {
+                "model": {
+                  "@path": "/settings/model"
+                },
+                "temperature": {
+                  "@path": "/settings/temperature"
+                },
+                "tools": {
+                  "@path": "/settings/tools"
+                },
+                "canPushGit": {
+                  "@path": "/settings/canPushGit"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

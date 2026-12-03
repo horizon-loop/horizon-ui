@@ -1,0 +1,305 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cacheReview",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "cacheReview",
+      "path": "/",
+      "value": {
+        "active": "f1",
+        "summary": "## Review — `src/cache/lru.ts`\n\nI read the full diff against `main` and re-ran the eviction and throughput benchmarks (`cache.bench.ts`, `cache.soak.ts`). **1 blocker, 2 majors, 1 minor, 1 nit** — worst first in the findings below the diff.\n\nThe headline problem: the rewrite of `set()` to a copy-on-write map broke both the eviction bound and LRU ordering — `get()` no longer refreshes recency, so the cache is effectively FIFO with an unbounded leak on top. Everything else is secondary to those two.",
+        "diff": "--- a/src/cache/lru.ts\n+++ b/src/cache/lru.ts\n@@ -38,18 +38,34 @@ export class LRUCache<K, V> {\n-  private map = new Map<K, Entry<V>>();\n+  private map = new Map<K, Entry<V>>();\n+  private maxEntries: number;\n+  private ttlMs?: number;\n \n   constructor(maxEntries = 1000) {\n-    if (maxEntries <= 0) throw new RangeError(\"maxEntries must be > 0\");\n+    this.maxEntries = maxEntries;\n   }\n \n   set(key: K, value: V): void {\n-    if (this.map.size >= this.maxEntries) {\n-      this.map.delete(this.map.keys().next().value as K);\n-    }\n-    this.map.set(key, { value, expiresAt: undefined });\n+    const next = new Map(this.map);\n+    next.set(key, { value, expiresAt: this.ttlMs ? Date.now() + this.ttlMs : undefined });\n+    this.map = next;\n+    if (this.map.size > this.maxEntries) {\n+      const oldest = this.map.keys().next().value;\n+      if (oldest !== undefined && oldest !== key) {\n+        this.map.delete(oldest);\n+      }\n+    }\n   }\n \n   get(key: K): V | undefined {\n     const entry = this.map.get(key);\n-    if (!entry) return undefined;\n-    this.map.delete(key);\n-    this.map.set(key, entry);\n-    return entry.value;\n+    return entry === undefined ? undefined : entry.value;\n   }",
+        "findings": [
+          {
+            "id": "f1",
+            "severity": "blocker",
+            "title": "Eviction is skipped whenever the oldest key is the one just set — the cache grows without bound",
+            "file": "src/cache/lru.ts",
+            "line": 48,
+            "endLine": 54,
+            "reviewer": "aether",
+            "category": "correctness",
+            "code": "this.map = next;\nif (this.map.size > this.maxEntries) {\n  // evict least-recently-used\n  const oldest = this.map.keys().next().value;\n  if (oldest !== undefined && oldest !== key) {\n    this.map.delete(oldest);\n  }\n}",
+            "codeStart": 47,
+            "reasoning": "The `oldest !== key` guard silently skips eviction when the overflow window lands on the key that was just written. Combined with the copy-then-insert in `set()` (which can leave `size` at `maxEntries + 1` with the fresh key as the iteration head), the cache exceeds its bound on every write cycle and never shrinks. In the soak test (10M puts, maxEntries = 1,000) the map ended at 48,113 entries and RSS grew ~260 MB — an unbounded leak in the hot path.",
+            "fix": [
+              "this.map = next;",
+              "if (this.map.size > this.maxEntries) {",
+              "  const oldest = this.map.keys().next().value;",
+              "  if (oldest !== undefined) {",
+              "    this.map.delete(oldest);",
+              "  }",
+              "}"
+            ],
+            "fixStart": 47,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f2",
+            "severity": "major",
+            "title": "get() no longer refreshes recency — the cache degrades to FIFO",
+            "file": "src/cache/lru.ts",
+            "line": 63,
+            "endLine": 66,
+            "reviewer": "aether",
+            "category": "correctness",
+            "code": "get(key: K): V | undefined {\n  const entry = this.map.get(key);\n  return entry === undefined ? undefined : entry.value;\n}",
+            "codeStart": 63,
+            "reasoning": "The old delete-and-reinsert on read was removed, so reads stop moving entries to the back of `Map` iteration order. Eviction now picks the first-inserted key, not the least-recently-used one — this is FIFO, not LRU. Hit rate on the read-heavy workload (90/10 read/write) fell from 71.4% to 58.2%, which is worse than the naive cache it replaces.",
+            "fix": [
+              "get(key: K): V | undefined {",
+              "  const entry = this.map.get(key);",
+              "  if (entry === undefined) return undefined;",
+              "  this.map.delete(key);",
+              "  this.map.set(key, entry);",
+              "  return entry.value;",
+              "}"
+            ],
+            "fixStart": 63,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f3",
+            "severity": "major",
+            "title": "set() clones the entire map on every write — O(n) time and allocation per call",
+            "file": "src/cache/lru.ts",
+            "line": 44,
+            "endLine": 47,
+            "reviewer": "aether",
+            "category": "performance",
+            "code": "set(key: K, value: V): void {\n  const next = new Map(this.map);\n  next.set(key, { value, expiresAt: ... });\n  this.map = next;",
+            "codeStart": 44,
+            "reasoning": "`new Map(this.map)` copies every entry so the previous map object survives unchanged. Nothing in this change needs that: `Map` iteration order is spec-defined insertion order, so mutating in place preserves exactly the ordering the eviction logic relies on. With maxEntries = 50,000 each write allocates ~4 MB and throughput fell from 1.21M ops/s to 7.9k ops/s — a ~150× regression on the write path.",
+            "fix": [
+              "set(key: K, value: V): void {",
+              "  this.map.set(key, { value, expiresAt: this.ttlMs ? Date.now() + this.ttlMs : undefined });",
+              "  if (this.map.size > this.maxEntries) {",
+              "    this.map.delete(this.map.keys().next().value);",
+              "  }",
+              "}"
+            ],
+            "fixStart": 44,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f4",
+            "severity": "minor",
+            "title": "Expired entries only leave the cache when their own key is read",
+            "file": "src/cache/lru.ts",
+            "line": 101,
+            "endLine": 105,
+            "reviewer": "aether",
+            "category": "correctness",
+            "code": "private isExpired(entry: Entry<V>): boolean {\n  return entry.expiresAt !== undefined &&\n         entry.expiresAt <= Date.now();\n}",
+            "codeStart": 101,
+            "reasoning": "TTL is only enforced lazily in `get()`, so an expired entry that is never touched again still occupies one of the maxEntries slots and is evicted by age like a live entry. A write burst over a TTL'd cache can evict fresh, live entries while dead ones linger, and `has()` keeps reporting true for keys whose values are stale. Consider sweeping expired entries during eviction, or keeping a min-heap of expiry times.",
+            "fix": [
+              "private evictOldest(): void {",
+              "  const oldest = this.map.keys().next().value;",
+              "  const entry = this.map.get(oldest);",
+              "  if (entry && this.isExpired(entry)) {",
+              "    this.map.delete(oldest);",
+              "  }",
+              "}"
+            ],
+            "fixStart": 101,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f5",
+            "severity": "nit",
+            "title": "size getter counts expired-but-not-yet-evicted entries",
+            "file": "src/cache/lru.ts",
+            "line": 117,
+            "endLine": 119,
+            "reviewer": "aether",
+            "category": "api",
+            "code": "get size(): number {\n  return this.map.size;\n}",
+            "codeStart": 117,
+            "reasoning": "MetricsAgent uses `size` for the cache-pressure alert, and expired-but-unevicted entries inflate it. Not incorrect today, but worth a comment or a `liveSize()` that filters on `isExpired` so the metric matches reality.",
+            "fix": [
+              "get size(): number {",
+              "  return this.liveSize(); // excludes entries past their expiresAt",
+              "}"
+            ],
+            "fixStart": 117,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "cacheReview",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "summaryMd",
+            "diffCard",
+            "findingsComponent"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "branchBadge"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Code review — src/cache/lru.ts",
+          "variant": "body"
+        },
+        {
+          "id": "branchBadge",
+          "component": "Badge",
+          "label": "feat/lru-ttl → main",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statFindings",
+            "statBlockers",
+            "statThroughput"
+          ],
+          "align": "start",
+          "gap": 3
+        },
+        {
+          "id": "statFindings",
+          "component": "Stat",
+          "label": "Findings",
+          "value": "5",
+          "tone": "info"
+        },
+        {
+          "id": "statBlockers",
+          "component": "Stat",
+          "label": "Blockers",
+          "value": "1",
+          "tone": "danger"
+        },
+        {
+          "id": "statThroughput",
+          "component": "Stat",
+          "label": "Write throughput",
+          "value": "7.9k ops/s",
+          "delta": -99.3,
+          "tone": "danger"
+        },
+        {
+          "id": "summaryMd",
+          "component": "Markdown",
+          "source": {
+            "@path": "/summary"
+          }
+        },
+        {
+          "id": "diffCard",
+          "component": "Card",
+          "title": "The change",
+          "description": "src/cache/lru.ts · +19 −8",
+          "child": "diffBlock",
+          "padding": "none"
+        },
+        {
+          "id": "diffBlock",
+          "component": "CodeBlock",
+          "code": {
+            "@path": "/diff"
+          },
+          "language": "diff",
+          "variant": "diff",
+          "filename": "src/cache/lru.ts",
+          "maxHeight": 420,
+          "showLineNumbers": true,
+          "label": "Diff of the caching change"
+        },
+        {
+          "id": "findingsComponent",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/findings"
+          },
+          "active": {
+            "@path": "/active"
+          },
+          "applyHint": "Apply fix patches src/cache/lru.ts in place",
+          "onApplyFix": {
+            "event": {
+              "name": "reviewApplyFix",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reviewReply",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "reviewDismiss",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reviewReopen",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

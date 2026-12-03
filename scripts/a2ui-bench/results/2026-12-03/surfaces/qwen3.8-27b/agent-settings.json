@@ -4,298 +4,254 @@
     "createSurface": {
       "surfaceId": "agentSettings",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
       "dataModel": {
-        "settings": {
+        "agent": {
+          "name": "build-agent",
           "model": "apollo-deep",
-          "temperature": 0.4,
-          "canPush": true,
+          "temperature": 0.2,
           "tools": [
-            "runShell",
-            "readFile",
-            "writeFile",
-            "git",
-            "webSearch"
-          ]
+            "read_file",
+            "write_file",
+            "run_shell",
+            "git_commit",
+            "git_push"
+          ],
+          "canPushToGit": true,
+          "description": "Runs the CI build, fixes failures and pushes verified commits to main."
         }
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
       "components": [
         {
           "id": "root",
-          "component": "Column",
-          "children": [
-            "agentStatus",
-            "settingsCard",
-            "actions"
-          ],
-          "justify": "start",
-          "align": "stretch",
-          "weight": 1,
-          "gap": 4
-        },
-        {
-          "id": "agentStatus",
-          "component": "AgentStatus",
-          "state": "idle",
-          "name": "Apollo — deploy assistant",
-          "detail": "Ready for configuration changes",
-          "model": "apollo-deep",
-          "elapsedMs": 0,
-          "compact": true,
-          "weight": 0
-        },
-        {
-          "id": "settingsCard",
           "component": "Card",
-          "child": "cardBody",
-          "weight": 1,
+          "child": "body",
           "title": "Agent settings",
-          "description": "Model, sampling, tool access and git push permission for this agent.",
-          "padding": "md",
-          "elevation": 1,
-          "interactive": false,
-          "disabled": false
+          "description": "Model, sampling and capabilities for this agent",
+          "padding": "lg",
+          "elevation": 1
         },
         {
-          "id": "cardBody",
+          "id": "body",
           "component": "Column",
           "children": [
+            "identity",
+            "divider1",
             "modelField",
             "tempField",
+            "divider2",
+            "toolsHeading",
             "toolsField",
+            "divider3",
+            "pushHeading",
             "pushField"
           ],
+          "gap": 4,
           "justify": "start",
-          "align": "stretch",
-          "weight": 1,
-          "gap": 3
+          "align": "stretch"
+        },
+        {
+          "id": "identity",
+          "component": "Row",
+          "children": [
+            "avatar",
+            "nameCol"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "avatar",
+          "component": "Avatar",
+          "name": "build-agent",
+          "size": 32,
+          "bot": true
+        },
+        {
+          "id": "nameCol",
+          "component": "Column",
+          "children": [
+            "agentName",
+            "agentDesc"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "agentName",
+          "component": "Text",
+          "text": {
+            "@path": "/agent/name"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "agentDesc",
+          "component": "Text",
+          "text": {
+            "@path": "/agent/description"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "divider1",
+          "component": "Divider",
+          "axis": "horizontal"
         },
         {
           "id": "modelField",
           "component": "FormField",
           "label": "Model",
-          "child": "modelInput",
-          "hint": "The base model this agent runs on.",
-          "validation": "none",
-          "required": true,
-          "orientation": "vertical",
-          "weight": 1
+          "child": "modelSelect",
+          "hint": "Which model answers the agent's prompts."
         },
         {
-          "id": "modelInput",
+          "id": "modelSelect",
           "component": "Select",
+          "value": {
+            "@path": "/agent/model"
+          },
           "options": [
             {
               "value": "apollo-deep",
-              "label": "apollo-deep (reasoning, 128k)",
-              "description": "Deep reasoning model, best for multi-step tasks",
-              "disabled": false
+              "label": "apollo-deep",
+              "description": "Deep reasoning, slower"
             },
             {
               "value": "apollo-fast",
-              "label": "apollo-fast (low latency)",
-              "description": "Quick responses for simple commands",
-              "disabled": false
+              "label": "apollo-fast",
+              "description": "Fast, lower cost"
             },
             {
               "value": "apollo-mini",
-              "label": "apollo-mini (cheap)",
-              "description": "Smallest model, for classification and routing",
-              "disabled": false
+              "label": "apollo-mini",
+              "description": "Smallest model"
             }
           ],
-          "value": {
-            "@path": "/settings/model"
-          },
           "size": "md",
-          "disabled": false,
-          "required": false,
-          "weight": 1
+          "disabled": true
         },
         {
           "id": "tempField",
           "component": "FormField",
           "label": "Temperature",
-          "child": "tempInput",
-          "hint": "Sampling creativity: 0.0 deterministic, 2.0 wild.",
-          "validation": "none",
-          "required": false,
-          "orientation": "vertical",
-          "weight": 1
+          "child": "tempSlider",
+          "hint": "Sampling randomness: 0 deterministic, 1 more creative."
         },
         {
-          "id": "tempInput",
+          "id": "tempSlider",
           "component": "Slider",
-          "label": "temperature",
-          "min": 0,
-          "max": 2,
           "value": {
-            "@path": "/settings/temperature"
+            "@path": "/agent/temperature"
           },
-          "steps": 40,
-          "weight": 1,
+          "min": 0,
+          "max": 1,
+          "steps": 20,
           "showValue": true,
-          "marks": [
-            0,
-            0.5,
-            1,
-            1.5,
-            2
-          ],
           "tone": "accent",
-          "disabled": false,
+          "disabled": false
+        },
+        {
+          "id": "divider2",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Tools"
+        },
+        {
+          "id": "toolsHeading",
+          "component": "Text",
+          "text": "Tools this agent may use",
+          "variant": "body"
+        },
+        {
+          "id": "toolsField",
+          "component": "ChoicePicker",
+          "label": "Enabled tools",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "filterable": false,
+          "value": {
+            "@path": "/agent/tools"
+          },
+          "options": [
+            {
+              "label": "Read files",
+              "value": "read_file"
+            },
+            {
+              "label": "Write files",
+              "value": "write_file"
+            },
+            {
+              "label": "Run shell",
+              "value": "run_shell"
+            },
+            {
+              "label": "Git commit",
+              "value": "git_commit"
+            },
+            {
+              "label": "Git push",
+              "value": "git_push"
+            },
+            {
+              "label": "Open browser",
+              "value": "open_browser"
+            },
+            {
+              "label": "Send message",
+              "value": "send_message"
+            }
+          ],
           "@checks": [
             {
               "condition": {
-                "@call": "numeric",
+                "@call": "required",
                 "args": {
                   "value": {
-                    "@path": "/settings/temperature"
-                  },
-                  "min": 0,
-                  "max": 2
+                    "@path": "/agent/tools"
+                  }
                 }
               },
-              "message": "Temperature must be between 0 and 2."
+              "message": "Keep at least one tool enabled."
             }
           ]
         },
         {
-          "id": "toolsField",
-          "component": "FormField",
-          "label": "Tools",
-          "child": "toolsInput",
-          "hint": "Tools the agent may invoke. Remove a tool to deny it.",
-          "validation": "none",
-          "required": false,
-          "orientation": "vertical",
-          "weight": 1
+          "id": "divider3",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Git"
         },
         {
-          "id": "toolsInput",
-          "component": "ChoicePicker",
-          "label": "Allowed tools",
-          "variant": "multipleSelection",
-          "options": [
-            {
-              "label": "runShell",
-              "value": "runShell"
-            },
-            {
-              "label": "readFile",
-              "value": "readFile"
-            },
-            {
-              "label": "writeFile",
-              "value": "writeFile"
-            },
-            {
-              "label": "git",
-              "value": "git"
-            },
-            {
-              "label": "webSearch",
-              "value": "webSearch"
-            },
-            {
-              "label": "browser",
-              "value": "browser"
-            }
-          ],
-          "value": {
-            "@path": "/settings/tools"
-          },
-          "displayStyle": "chips",
-          "filterable": true,
-          "weight": 1
+          "id": "pushHeading",
+          "component": "Text",
+          "text": "Push to git",
+          "variant": "body"
         },
         {
           "id": "pushField",
           "component": "FormField",
-          "label": "Git push",
-          "child": "pushToggle",
-          "hint": "Allow the agent to push commits to the remote without asking.",
+          "label": "Allow push to git",
+          "child": "pushSwitch",
+          "hint": "When on, the agent may push verified commits to the branch set in its target.",
           "validation": "none",
-          "required": false,
-          "orientation": "horizontal",
-          "weight": 1
+          "required": false
         },
         {
-          "id": "pushToggle",
+          "id": "pushSwitch",
           "component": "Switch",
           "checked": {
-            "@path": "/settings/canPush"
+            "@path": "/agent/canPushToGit"
           },
-          "label": "Agent may push to git",
-          "size": "md",
-          "disabled": false,
-          "weight": 1
-        },
-        {
-          "id": "actions",
-          "component": "Row",
-          "children": [
-            "saveBtn"
-          ],
-          "justify": "end",
-          "align": "center",
-          "weight": 0,
-          "gap": 2,
-          "wrap": false
-        },
-        {
-          "id": "saveBtn",
-          "component": "Button",
-          "variant": "primary",
-          "action": {
-            "event": {
-              "name": "save_settings",
-              "context": {
-                "model": {
-                  "@path": "/settings/model"
-                },
-                "temperature": {
-                  "@path": "/settings/temperature"
-                },
-                "tools": {
-                  "@path": "/settings/tools"
-                },
-                "canPush": {
-                  "@path": "/settings/canPush"
-                }
-              }
-            }
-          },
-          "weight": 1,
-          "label": "Save settings",
-          "size": "md",
-          "loading": false,
-          "leading": "Check",
-          "fullWidth": false,
-          "disabled": false
+          "label": "Can push to git",
+          "size": "md"
         }
       ]
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "agentSettings",
-      "path": "/",
-      "value": {
-        "settings": {
-          "model": "apollo-deep",
-          "temperature": 0.4,
-          "canPush": true,
-          "tools": [
-            "runShell",
-            "readFile",
-            "writeFile",
-            "git",
-            "webSearch"
-          ]
-        }
-      }
     }
   }
 ]

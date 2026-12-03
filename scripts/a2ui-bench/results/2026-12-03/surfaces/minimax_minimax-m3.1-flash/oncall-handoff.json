@@ -1,0 +1,567 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "oncall-handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "handoffHeader",
+            "handoffBanner",
+            "statsRow",
+            "openIncidentsCard",
+            "noisyAlertsCard",
+            "watchCard",
+            "handoffNotes",
+            "footerTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "handoffHeader",
+          "component": "Row",
+          "children": [
+            "handoffTitle",
+            "handoffBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "handoffTitle",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "On-call handoff — payments-platform",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Mon 06:00 UTC → Tue 06:00 UTC · outgoing: Dana Okafor → you",
+          "variant": "caption"
+        },
+        {
+          "id": "handoffBadge",
+          "component": "Badge",
+          "label": "3 open incidents",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "handoffBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "One high-severity incident is still unacknowledged",
+          "text": "INC-2417 (card declines spiking) has had no owner for 42 minutes. Acknowledge it before you start triage.",
+          "action": "bannerAckButton"
+        },
+        {
+          "id": "bannerAckButton",
+          "component": "Button",
+          "child": "bannerAckLabel",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "acknowledge_incident",
+              "context": {
+                "incident": "INC-2417"
+              }
+            }
+          }
+        },
+        {
+          "id": "bannerAckLabel",
+          "component": "Text",
+          "text": "Acknowledge INC-2417",
+          "variant": "body"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statOpen",
+            "statNoisy",
+            "statMuted",
+            "statCoverage",
+            "statSpend"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statOpen",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "3",
+          "delta": -25,
+          "icon": "warning",
+          "tone": "warning",
+          "spark": [
+            5,
+            6,
+            6,
+            7,
+            6,
+            4,
+            3
+          ]
+        },
+        {
+          "id": "statNoisy",
+          "component": "Stat",
+          "label": "Noisy alerts",
+          "value": "17",
+          "delta": 8,
+          "icon": "notifications",
+          "tone": "danger",
+          "spark": [
+            9,
+            11,
+            10,
+            13,
+            12,
+            15,
+            17
+          ]
+        },
+        {
+          "id": "statMuted",
+          "component": "Stat",
+          "label": "Muted overnight",
+          "value": "9",
+          "delta": -40,
+          "icon": "volumeOff",
+          "tone": "success",
+          "spark": [
+            14,
+            13,
+            12,
+            12,
+            11,
+            10,
+            9
+          ]
+        },
+        {
+          "id": "statCoverage",
+          "component": "Stat",
+          "label": "On-call coverage",
+          "value": "24/7",
+          "icon": "check",
+          "tone": "success",
+          "spark": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "statSpend",
+          "component": "Stat",
+          "label": "Spend vs budget",
+          "value": "$412",
+          "delta": 6,
+          "icon": "payment",
+          "tone": "warning",
+          "spark": [
+            300,
+            330,
+            350,
+            372,
+            390,
+            400,
+            412
+          ]
+        },
+        {
+          "id": "openIncidentsCard",
+          "component": "Card",
+          "child": "incidentsBody",
+          "title": "Open incidents",
+          "description": "Ranked by severity and time-to-stale",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentsBody",
+          "component": "Column",
+          "children": [
+            "incidentTable"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "incidentTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "id",
+              "header": "ID",
+              "width": 110,
+              "mono": true
+            },
+            {
+              "key": "title",
+              "header": "Summary",
+              "minWidth": 240
+            },
+            {
+              "key": "severity",
+              "header": "Sev",
+              "width": 90
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 140
+            },
+            {
+              "key": "age",
+              "header": "Age",
+              "width": 90
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 130
+            }
+          ],
+          "rows": [
+            {
+              "id": "INC-2417",
+              "title": "Card declines spiking — acquirer error rate 18%",
+              "severity": "SEV-1",
+              "owner": "unassigned",
+              "age": "42m",
+              "status": "investigating"
+            },
+            {
+              "id": "INC-2412",
+              "title": "Webhook delivery lag p99 > 9m on settlements topic",
+              "severity": "SEV-2",
+              "owner": "Dana Okafor",
+              "age": "3h 20m",
+              "status": "mitigated"
+            },
+            {
+              "id": "INC-2409",
+              "title": "Ledger reconciliation drift, 3 accounts",
+              "severity": "SEV-3",
+              "owner": "Priya Raman",
+              "age": "19h",
+              "status": "monitoring"
+            }
+          ],
+          "selectable": true,
+          "density": "compact",
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "maxHeight": 260
+        },
+        {
+          "id": "noisyAlertsCard",
+          "component": "Card",
+          "child": "noisyBody",
+          "title": "Noisy alerts",
+          "description": "Fired > 20 times overnight with no correlated action",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "noisyBody",
+          "component": "Column",
+          "children": [
+            "noisyTable"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "noisyTable",
+          "component": "ResourceTable",
+          "rows": [
+            {
+              "id": "AL-88",
+              "name": "HighCPU on payments-api-7",
+              "type": "kubernetes",
+              "status": "warning",
+              "updated": "11m ago",
+              "size": "214 fires"
+            },
+            {
+              "id": "AL-91",
+              "name": "PodCrashLoopBackOff (checkout-worker)",
+              "type": "kubernetes",
+              "status": "error",
+              "updated": "24m ago",
+              "size": "163 fires"
+            },
+            {
+              "id": "AL-73",
+              "name": "DiskUsage>85% on ledger-db-2",
+              "type": "infra",
+              "status": "warning",
+              "updated": "1h ago",
+              "size": "96 fires"
+            },
+            {
+              "id": "AL-95",
+              "name": "AuthTokenExpiry in staging-eu",
+              "type": "security",
+              "status": "ok",
+              "updated": "2h ago",
+              "size": "61 fires"
+            }
+          ]
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "child": "watchBody",
+          "title": "Watch list",
+          "description": "Trending before they page you",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "watchBody",
+          "component": "Column",
+          "children": [
+            "watchGrid",
+            "watchAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "watchGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Signal",
+              "minWidth": 220
+            },
+            {
+              "key": "value",
+              "header": "Now",
+              "width": 100,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "trend",
+              "header": "24h",
+              "width": 90
+            },
+            {
+              "key": "owner",
+              "header": "Next step",
+              "minWidth": 220
+            }
+          ],
+          "rows": [
+            {
+              "id": "w1",
+              "name": "p99 auth latency",
+              "value": "840ms",
+              "trend": "+38%",
+              "owner": "Check token cache hit rate"
+            },
+            {
+              "id": "w2",
+              "name": "retry storm → gateway",
+              "value": "2.1k/s",
+              "trend": "+22%",
+              "owner": "Verify circuit breaker config"
+            },
+            {
+              "id": "w3",
+              "name": "DB connections in use",
+              "value": "181/200",
+              "trend": "+12%",
+              "owner": "Watch for pool exhaustion at 190"
+            },
+            {
+              "id": "w4",
+              "name": "queue depth: settlements",
+              "value": "12.4k",
+              "trend": "+61%",
+              "owner": "Drain before EU morning peak"
+            }
+          ],
+          "density": "compact",
+          "maxHeight": 220
+        },
+        {
+          "id": "watchAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Two pending deploys",
+          "text": "payments-api v2024.9.3 and ledger-service v3.14.0 land at 07:00 UTC — wait for INC-2417 to close before rolling payments-api."
+        },
+        {
+          "id": "handoffNotes",
+          "component": "Card",
+          "child": "notesBody",
+          "title": "Notes from Dana",
+          "description": "Written at 05:52 UTC",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "notesBody",
+          "component": "Column",
+          "children": [
+            "notesText",
+            "notesField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "notesText",
+          "component": "Markdown",
+          "source": "- **INC-2417** started 42 min ago; acquirer `stripe-eu` returning `card_declined` on 18% of retries. I rolled back `payments-api` to v2024.9.1 but the error rate held — suspect the acquirer side, not our code.\n- I **muted** `HighCPU on payments-api-7` overnight after the scaling fix landed; please unmute it, it will fire again.\n- Runbook: `RB-014` card decline triage. Escalation: Ana (Payments EM), then vendor support `acquirer-eu` ext. 4417.\n- Clean up: 2 expired PagerDuty rotations still point at me."
+        },
+        {
+          "id": "notesField",
+          "component": "FormField",
+          "label": "Add a handoff note",
+          "child": "notesInput",
+          "hint": "Shared with the next engineer on shift."
+        },
+        {
+          "id": "notesInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/notes/note"
+          },
+          "placeholder": "e.g. Vendor confirmed acquirer incident, ETA 30m",
+          "minRows": 2,
+          "maxRows": 5
+        },
+        {
+          "id": "footerTray",
+          "component": "Tray",
+          "children": [
+            "footerText",
+            "footerActions"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "footerText",
+          "component": "Text",
+          "text": "On-call window ends Tue 06:00 UTC · 2 alerts muted, 1 incident unowned",
+          "variant": "caption"
+        },
+        {
+          "id": "footerActions",
+          "component": "Row",
+          "children": [
+            "unmuteButton",
+            "muteButton",
+            "saveButton"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "unmuteButton",
+          "component": "Button",
+          "child": "unmuteLabel",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "unmute_alerts",
+              "context": {
+                "alerts": [
+                  "AL-88",
+                  "AL-73"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "unmuteLabel",
+          "component": "Text",
+          "text": "Unmute overnight alerts",
+          "variant": "body"
+        },
+        {
+          "id": "muteButton",
+          "component": "Button",
+          "child": "muteLabel",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "mute_alert",
+              "context": {
+                "alert": "AL-91"
+              }
+            }
+          }
+        },
+        {
+          "id": "muteLabel",
+          "component": "Text",
+          "text": "Mute AL-91",
+          "variant": "body"
+        },
+        {
+          "id": "saveButton",
+          "component": "Button",
+          "child": "saveLabel",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "save_handoff",
+              "context": {
+                "note": {
+                  "@path": "/notes/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "saveLabel",
+          "component": "Text",
+          "text": "Save handoff",
+          "variant": "body"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "oncall-handoff",
+      "path": "/notes",
+      "value": {
+        "note": ""
+      }
+    }
+  }
+]

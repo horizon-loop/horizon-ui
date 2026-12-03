@@ -2,119 +2,140 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "subagents",
+      "surfaceId": "docsRewriteStatus",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
       "dataModel": {
         "agents": [
           {
-            "id": "a1",
-            "name": "docs-structure",
+            "id": "guide",
+            "name": "Guide Writer",
             "state": "acting",
-            "detail": "Writing 14 TOC entries and migrating 32 slugs",
-            "elapsedMs": 48120
+            "model": "apollo-deep",
+            "detail": "Writing `getting-started.md` step 3 of 8",
+            "elapsedMs": 45200
           },
           {
-            "id": "a2",
-            "name": "docs-voice",
+            "id": "ref",
+            "name": "API Doc Writer",
             "state": "thinking",
-            "detail": "Revising Quickstart chapter 2 (setup) to active voice",
-            "elapsedMs": 22410
+            "model": "spark-mini",
+            "detail": "Analyzing schema for `api/reference.md`",
+            "elapsedMs": 12100
           },
           {
-            "id": "a3",
-            "name": "docs-links",
-            "state": "acting",
-            "detail": "Resolving 214 broken relative links across 61 files",
-            "elapsedMs": 61033
-          },
-          {
-            "id": "a4",
-            "name": "docs-screens",
+            "id": "example",
+            "name": "Examples Writer",
             "state": "waiting",
-            "detail": "Waiting on new CLI screenshot exports",
-            "elapsedMs": 12005
+            "model": "spark-mini",
+            "detail": "Blocked on API doc output to finalize snippets",
+            "elapsedMs": 60500
+          },
+          {
+            "id": "changelog",
+            "name": "Changelog Writer",
+            "state": "done",
+            "model": "spark-mini",
+            "detail": "Updated `changelog/2.0.0.md`",
+            "elapsedMs": 18400
           }
         ]
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docsRewriteStatus",
       "components": [
         {
           "id": "root",
           "component": "Column",
+          "gap": 3,
+          "align": "stretch",
           "children": [
-            "agentList"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 2
+            "header",
+            "guideCard",
+            "refCard",
+            "exampleCard",
+            "changelogCard"
+          ]
         },
         {
-          "id": "agentList",
-          "component": "List",
-          "children": {
-            "componentId": "agentRow",
-            "path": "/agents"
-          },
-          "direction": "vertical",
-          "align": "start",
-          "weight": 1
+          "id": "header",
+          "component": "Markdown",
+          "source": "### Docs Rewrite\nFour sub-agents are working on the documentation rewrite in parallel. Here is what each is doing right now:"
         },
         {
-          "id": "agentRow",
+          "id": "guideCard",
           "component": "Card",
-          "child": "agentContent",
-          "weight": 1,
-          "title": {
-            "@call": "formatString",
-            "args": {
-              "value": "${name}"
-            }
-          },
-          "description": {
-            "@call": "formatString",
-            "args": {
-              "value": "${detail}"
-            }
-          },
-          "actions": "agentStatus",
-          "footer": "elapsed",
+          "title": "Guide Writer",
+          "description": "Main getting-started flow",
+          "elevation": 1,
           "padding": "md",
-          "elevation": 0,
-          "interactive": false,
-          "disabled": false
+          "child": "guideStatus"
         },
         {
-          "id": "agentContent",
-          "component": "Column",
-          "children": [],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 0
+          "id": "guideStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Guide Writer",
+          "model": "apollo-deep",
+          "detail": "Writing `getting-started.md` — step 3 of 8: installation",
+          "elapsedMs": 45200
         },
         {
-          "id": "agentStatus",
-          "component": "StatusPill",
-          "status": {
-            "@path": "state"
-          },
-          "detail": {
-            "@path": "detail"
-          },
-          "weight": 1
+          "id": "refCard",
+          "component": "Card",
+          "title": "API Doc Writer",
+          "description": "API reference pages",
+          "elevation": 1,
+          "padding": "md",
+          "child": "refStatus"
         },
         {
-          "id": "elapsed",
-          "component": "Text",
-          "text": {
-            "@call": "formatString",
-            "args": {
-              "value": "${elapsedMs}ms elapsed"
-            }
-          },
-          "variant": "caption",
-          "weight": 1
+          "id": "refStatus",
+          "component": "AgentStatus",
+          "state": "thinking",
+          "name": "API Doc Writer",
+          "model": "spark-mini",
+          "detail": "Analyzing OpenAPI schema for `api/reference.md`",
+          "elapsedMs": 12100
+        },
+        {
+          "id": "exampleCard",
+          "component": "Card",
+          "title": "Examples Writer",
+          "description": "Runnable code examples",
+          "elevation": 1,
+          "padding": "md",
+          "child": "exampleStatus"
+        },
+        {
+          "id": "exampleStatus",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "Examples Writer",
+          "model": "spark-mini",
+          "detail": "Blocked on API Doc Writer output to finalize code snippets",
+          "elapsedMs": 60500
+        },
+        {
+          "id": "changelogCard",
+          "component": "Card",
+          "title": "Changelog Writer",
+          "description": "Release notes",
+          "elevation": 1,
+          "padding": "md",
+          "child": "changelogStatus"
+        },
+        {
+          "id": "changelogStatus",
+          "component": "AgentStatus",
+          "state": "done",
+          "name": "Changelog Writer",
+          "model": "spark-mini",
+          "detail": "Updated `changelog/2.0.0.md` — 14 entries",
+          "elapsedMs": 18400
         }
       ]
     }

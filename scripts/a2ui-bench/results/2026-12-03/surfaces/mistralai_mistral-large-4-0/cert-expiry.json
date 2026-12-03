@@ -1,0 +1,253 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "certs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "certs",
+      "path": "/",
+      "value": {
+        "asOf": "2026-01-25",
+        "summary": {
+          "total": 8,
+          "expiring30": 4,
+          "expiring7": 2
+        },
+        "certs": [
+          {
+            "id": "c1",
+            "name": "api.example.com",
+            "issuer": "Let's Encrypt R11",
+            "expires": "2026-01-28",
+            "daysLeft": 3,
+            "status": "critical"
+          },
+          {
+            "id": "c2",
+            "name": "auth.example.com",
+            "issuer": "DigiCert TLS RSA 2048",
+            "expires": "2026-01-31",
+            "daysLeft": 6,
+            "status": "critical"
+          },
+          {
+            "id": "c3",
+            "name": "cdn.example.com",
+            "issuer": "Let's Encrypt E5",
+            "expires": "2026-02-12",
+            "daysLeft": 18,
+            "status": "warning"
+          },
+          {
+            "id": "c4",
+            "name": "shop.example.com",
+            "issuer": "Amazon RSA 2048 M03",
+            "expires": "2026-02-20",
+            "daysLeft": 26,
+            "status": "warning"
+          },
+          {
+            "id": "c5",
+            "name": "mail.example.com",
+            "issuer": "Let's Encrypt R11",
+            "expires": "2026-03-05",
+            "daysLeft": 39,
+            "status": "ok"
+          },
+          {
+            "id": "c6",
+            "name": "vpn.example.com",
+            "issuer": "DigiCert Global G2",
+            "expires": "2026-03-22",
+            "daysLeft": 56,
+            "status": "ok"
+          },
+          {
+            "id": "c7",
+            "name": "internal.example.com",
+            "issuer": "Self-signed (internal CA)",
+            "expires": "2026-04-10",
+            "daysLeft": 75,
+            "status": "ok"
+          },
+          {
+            "id": "c8",
+            "name": "*.example.com",
+            "issuer": "Sectigo RSA Domain Validation",
+            "expires": "2026-05-18",
+            "daysLeft": 113,
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "certs",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "certCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "4 TLS certificates expire within 30 days",
+          "text": "2 of them expire within a week: api.example.com in 3 days and auth.example.com in 6 days. Renew them now to avoid an outage."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "stat30",
+            "stat7"
+          ],
+          "gap": 4,
+          "justify": "start"
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Certificates monitored",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/summary/total"
+              },
+              "decimals": 0,
+              "grouping": false
+            }
+          },
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "stat30",
+          "component": "Stat",
+          "label": "Expire within 30 days",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/summary/expiring30"
+              },
+              "decimals": 0,
+              "grouping": false
+            }
+          },
+          "tone": "warning",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "stat7",
+          "component": "Stat",
+          "label": "Expire within 7 days",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/summary/expiring7"
+              },
+              "decimals": 0,
+              "grouping": false
+            }
+          },
+          "tone": "danger",
+          "icon": "error",
+          "weight": 1
+        },
+        {
+          "id": "certCard",
+          "component": "Card",
+          "title": "TLS certificates",
+          "description": "Sorted by soonest expiry — as of 2026-01-25",
+          "child": "certGrid",
+          "footer": "renewBtn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "certGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Certificate",
+              "sortable": true,
+              "minWidth": 180
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "sortable": true,
+              "minWidth": 180
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days left",
+              "sortable": true,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 340,
+          "selectable": false
+        },
+        {
+          "id": "renewBtn",
+          "component": "Button",
+          "label": "Renew expiring certificates",
+          "variant": "accent",
+          "action": {
+            "event": {
+              "name": "renew_expiring",
+              "context": {
+                "count": {
+                  "@path": "/summary/expiring30"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,168 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ssrssg",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ssrssg",
+      "path": "/",
+      "value": {
+        "choice": "ssg"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ssrssg",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "decision",
+            "grid",
+            "note"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## SSR vs. static generation for the marketing site\nMarketing pages are mostly **public, cacheable and content-driven**, which favors static generation. SSR earns its cost only where content must be personalized or change per request."
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Which approach should the marketing site use?",
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "confirm_rendering",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static generation (SSG)",
+              "description": "Pages are built once at deploy time and served from a CDN.",
+              "recommended": true,
+              "effort": "low",
+              "pros": [
+                "Fastest TTFB, served from the edge",
+                "Cheapest hosting and trivial scaling",
+                "Strong SEO and Core Web Vitals",
+                "Very small attack surface"
+              ],
+              "cons": [
+                "Content changes require a rebuild or revalidation",
+                "Build time grows with page count",
+                "Per-visitor personalization needs client-side code"
+              ]
+            },
+            {
+              "id": "ssr",
+              "title": "Server-side rendering (SSR)",
+              "description": "Each request is rendered on a server, optionally cached.",
+              "effort": "medium",
+              "pros": [
+                "Always-fresh content without rebuilds",
+                "Per-request personalization, such as geo or A/B tests",
+                "No build-time growth with page count"
+              ],
+              "cons": [
+                "Slower TTFB unless cached well",
+                "Server cost and scaling to manage",
+                "More operational failure modes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "grid",
+          "component": "Card",
+          "title": "Side-by-side",
+          "child": "table"
+        },
+        {
+          "id": "table",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "criterion",
+              "header": "Criterion",
+              "width": 180
+            },
+            {
+              "key": "ssg",
+              "header": "SSG"
+            },
+            {
+              "key": "ssr",
+              "header": "SSR"
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "criterion": "Performance (TTFB)",
+              "ssg": "Excellent (CDN)",
+              "ssr": "Good, depends on server/cache"
+            },
+            {
+              "id": "r2",
+              "criterion": "Content freshness",
+              "ssg": "On rebuild / ISR",
+              "ssr": "Real time"
+            },
+            {
+              "id": "r3",
+              "criterion": "Personalization",
+              "ssg": "Client-side only",
+              "ssr": "Native"
+            },
+            {
+              "id": "r4",
+              "criterion": "Hosting cost",
+              "ssg": "Low",
+              "ssr": "Medium to high"
+            },
+            {
+              "id": "r5",
+              "criterion": "SEO",
+              "ssg": "Excellent",
+              "ssr": "Excellent"
+            },
+            {
+              "id": "r6",
+              "criterion": "Operational complexity",
+              "ssg": "Low",
+              "ssr": "Higher"
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Recommendation",
+          "text": "Use SSG with incremental revalidation for most pages. Reserve SSR for the few routes that need per-request data, such as localized pricing."
+        }
+      ]
+    }
+  }
+]

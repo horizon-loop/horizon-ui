@@ -1,0 +1,300 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backendFlow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "backendFlow",
+      "path": "/",
+      "value": {
+        "blueprint": {
+          "flow": "read",
+          "step": 0,
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load Balancer",
+              "kind": "external",
+              "group": "edge",
+              "detail": "AWS NLB · TLS termination · us-east-1"
+            },
+            {
+              "id": "gw",
+              "label": "API Gateway",
+              "kind": "service",
+              "group": "edge",
+              "detail": "Envoy · JWT verify, rate limits, routing"
+            },
+            {
+              "id": "api",
+              "label": "Orders API",
+              "kind": "function",
+              "group": "app",
+              "detail": "Go handlers · request context, business logic"
+            },
+            {
+              "id": "cache",
+              "label": "Redis",
+              "kind": "store",
+              "group": "data",
+              "detail": "Hot reads, 60 s TTL · 87% hit rate"
+            },
+            {
+              "id": "replica",
+              "label": "Read Replica",
+              "kind": "store",
+              "group": "data",
+              "detail": "Postgres replica · reads via PgBouncer"
+            },
+            {
+              "id": "db",
+              "label": "Postgres Primary",
+              "kind": "store",
+              "group": "data",
+              "detail": "Source of truth · writes and transactions"
+            },
+            {
+              "id": "queue",
+              "label": "Kafka",
+              "kind": "stream",
+              "group": "app",
+              "detail": "Outbox events · fulfilment and analytics"
+            }
+          ],
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "app",
+              "label": "Application"
+            },
+            {
+              "id": "data",
+              "label": "Data layer"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "gw",
+              "label": "HTTPS → mTLS",
+              "kind": "data"
+            },
+            {
+              "from": "gw",
+              "to": "api",
+              "label": "route /api/*",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "cache",
+              "label": "cache lookup",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "replica",
+              "label": "SELECT reads",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "db",
+              "label": "writes",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "queue",
+              "label": "publish",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read",
+              "label": "Read · GET /api/orders/123",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "The client's HTTPS request hits the NLB. TLS terminates here; inside the VPC it is forwarded over mTLS to the gateway."
+                },
+                {
+                  "from": "gw",
+                  "to": "api",
+                  "text": "Envoy verifies the JWT, checks the per-token rate-limit bucket, injects the trace-id, and routes /api/orders/* to a healthy orders-api pod."
+                },
+                {
+                  "from": "api",
+                  "to": "cache",
+                  "text": "The handler checks Redis for key orders:123 (60 s TTL). On a hit (~87% of reads) the response returns in about 1 ms and the database is never touched."
+                },
+                {
+                  "from": "api",
+                  "to": "replica",
+                  "text": "On a miss, the SELECT runs through PgBouncer against a read replica — an index lookup on orders.id, about 12 ms."
+                },
+                {
+                  "from": "api",
+                  "to": "queue",
+                  "text": "The handler publishes an order.viewed event to Kafka. Fire-and-forget: a queue outage never fails the request."
+                },
+                {
+                  "from": "api",
+                  "to": "gw",
+                  "text": "The JSON response is serialized and gzipped on the way back; the tracing span closes with the upstream hop."
+                },
+                {
+                  "from": "gw",
+                  "to": "lb",
+                  "text": "The gateway stamps rate-limit headers and the NLB returns the response to the client. Whole read path p50 ≈ 35 ms."
+                }
+              ]
+            },
+            {
+              "id": "write",
+              "label": "Write · POST /api/orders",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "Same edge path: TLS terminates at the NLB and is forwarded over mTLS."
+                },
+                {
+                  "from": "gw",
+                  "to": "api",
+                  "text": "Routed to the orders-api write pool — a separate deployment so heavy reads never starve writes."
+                },
+                {
+                  "from": "api",
+                  "to": "db",
+                  "text": "Payload is validated, then the orders row and its outbox event commit to the Postgres primary in one transaction, about 8 ms."
+                },
+                {
+                  "from": "api",
+                  "to": "cache",
+                  "text": "The handler invalidates orders:123 and the list caches, so the next read cannot serve stale data."
+                },
+                {
+                  "from": "api",
+                  "to": "queue",
+                  "text": "The outbox relay publishes order.created to Kafka; fulfilment and analytics workers pick it up asynchronously."
+                },
+                {
+                  "from": "gw",
+                  "to": "lb",
+                  "text": "201 Created returns with the new resource. Replication to the read replicas catches up within ~100 ms."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backendFlow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "hint",
+            "flowCanvas",
+            "metaRow",
+            "summaryCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Request path — load balancer to database",
+          "variant": "body"
+        },
+        {
+          "id": "hint",
+          "component": "Text",
+          "text": "Pick a flow on the canvas and step through each hop. Click a group to zoom into that tier.",
+          "variant": "caption"
+        },
+        {
+          "id": "flowCanvas",
+          "component": "Blueprint",
+          "title": "Backend topology",
+          "height": 460,
+          "nodes": {
+            "@path": "/blueprint/nodes"
+          },
+          "groups": {
+            "@path": "/blueprint/groups"
+          },
+          "edges": {
+            "@path": "/blueprint/edges"
+          },
+          "flows": {
+            "@path": "/blueprint/flows"
+          },
+          "flow": {
+            "@path": "/blueprint/flow"
+          },
+          "step": {
+            "@path": "/blueprint/step"
+          }
+        },
+        {
+          "id": "metaRow",
+          "component": "Row",
+          "children": [
+            "tagP50",
+            "tagP99",
+            "tagCache"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "tagP50",
+          "component": "Tag",
+          "label": "p50 ≈ 35 ms",
+          "color": "cat-2"
+        },
+        {
+          "id": "tagP99",
+          "component": "Tag",
+          "label": "p99 ≈ 180 ms",
+          "color": "cat-4"
+        },
+        {
+          "id": "tagCache",
+          "component": "Tag",
+          "label": "cache hit rate 87%",
+          "color": "cat-3"
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Stage by stage",
+          "child": "summaryMd",
+          "padding": "md"
+        },
+        {
+          "id": "summaryMd",
+          "component": "Markdown",
+          "source": "1. **Load balancer (NLB)** — TLS terminates here; inside the VPC the call continues over mTLS, and health checks drain unhealthy pods before they see traffic.\n2. **API gateway (Envoy)** — verifies the JWT, applies per-token rate limits, injects `trace-id`, and routes `/api/*` to the right service pool.\n3. **Service handler** — builds the request context (auth claims, tenant, tracing span) and runs the business logic.\n4. **Cache (Redis)** — the first stop for reads; about 87% of GETs finish here in ~1 ms.\n5. **Database** — read misses go to a **read replica** through PgBouncer; **writes** commit on the **primary** in a single transaction with an outbox row.\n6. **Kafka** — side effects (fulfilment, analytics, emails) travel asynchronously, so a queue hiccup can never fail the request.\n\nTypical latency: edge ~2 ms · auth ~3 ms · handler ~5 ms · cache hit ~1 ms · replica query ~12 ms."
+        }
+      ]
+    }
+  }
+]

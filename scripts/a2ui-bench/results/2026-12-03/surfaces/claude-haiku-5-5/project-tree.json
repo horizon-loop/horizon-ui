@@ -3,137 +3,102 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "payments_tree",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "payments_tree",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "heading",
-            "legend",
-            "tree"
-          ]
+            "intro",
+            "card"
+          ],
+          "gap": 3
         },
         {
-          "id": "heading",
+          "id": "intro",
           "component": "Text",
-          "text": "payments-service",
-          "variant": "body"
+          "text": "Folder structure of the payments service. Files you changed are marked as modified.",
+          "variant": "caption"
         },
         {
-          "id": "legend",
-          "component": "Row",
-          "gap": 2,
-          "align": "center",
-          "children": [
-            "legendModified",
-            "legendAdded"
-          ]
-        },
-        {
-          "id": "legendModified",
-          "component": "Badge",
-          "label": "Modified by you",
-          "tone": "warning",
-          "variant": "soft",
-          "icon": "Edit"
-        },
-        {
-          "id": "legendAdded",
-          "component": "Badge",
-          "label": "Added by you",
-          "tone": "success",
-          "variant": "soft",
-          "icon": "Check"
+          "id": "card",
+          "component": "Card",
+          "title": "payments-service",
+          "description": "3 modified, 1 added",
+          "child": "tree",
+          "padding": "md"
         },
         {
           "id": "tree",
           "component": "Tree",
-          "expanded": [
-            "src",
-            "src_api",
-            "src_services",
-            "test"
-          ],
-          "selected": "src_services_charge",
           "nodes": [
             {
               "id": "src",
               "label": "src",
-              "kind": "folder-open",
+              "kind": "source-folder",
               "children": [
                 {
-                  "id": "src_api",
+                  "id": "api",
                   "label": "api",
                   "kind": "folder-open",
                   "children": [
                     {
-                      "id": "src_api_routes",
-                      "label": "routes.ts",
+                      "id": "charges",
+                      "label": "charges.ts",
                       "kind": "ts",
                       "status": "modified",
-                      "meta": "+42 −7"
+                      "meta": "+12 -3"
                     },
                     {
-                      "id": "src_api_webhooks",
-                      "label": "webhooks.ts",
-                      "kind": "ts",
-                      "status": "none"
+                      "id": "refunds",
+                      "label": "refunds.ts",
+                      "kind": "ts"
                     }
                   ]
                 },
                 {
-                  "id": "src_services",
-                  "label": "services",
+                  "id": "domain",
+                  "label": "domain",
                   "kind": "folder-open",
                   "children": [
                     {
-                      "id": "src_services_charge",
-                      "label": "charge.ts",
+                      "id": "ledger",
+                      "label": "ledger.ts",
                       "kind": "ts",
                       "status": "modified",
-                      "meta": "+118 −23"
+                      "meta": "+38 -11"
                     },
                     {
-                      "id": "src_services_refund",
-                      "label": "refund.ts",
-                      "kind": "ts",
-                      "status": "none"
-                    },
-                    {
-                      "id": "src_services_retry",
-                      "label": "retry.ts",
-                      "kind": "ts",
-                      "status": "added",
-                      "meta": "+64"
+                      "id": "currency",
+                      "label": "currency.ts",
+                      "kind": "ts"
                     }
                   ]
                 },
                 {
-                  "id": "src_db",
-                  "label": "db",
+                  "id": "providers",
+                  "label": "providers",
                   "kind": "folder",
                   "children": [
                     {
-                      "id": "src_db_schema",
-                      "label": "schema.sql",
-                      "kind": "sql",
-                      "status": "none"
+                      "id": "stripe",
+                      "label": "stripe.ts",
+                      "kind": "ts",
+                      "status": "modified",
+                      "meta": "+6 -2"
                     },
                     {
-                      "id": "src_db_migrations",
-                      "label": "migrations",
-                      "kind": "folder",
-                      "children": []
+                      "id": "adyen",
+                      "label": "adyen.ts",
+                      "kind": "ts"
                     }
                   ]
-                },
-                {
-                  "id": "src_index",
-                  "label": "index.ts",
-                  "kind": "ts",
-                  "status": "none"
                 }
               ]
             },
@@ -143,45 +108,42 @@
               "kind": "test-folder",
               "children": [
                 {
-                  "id": "test_charge",
-                  "label": "charge.test.ts",
-                  "kind": "ts",
-                  "status": "modified",
-                  "meta": "+37 −2"
-                },
-                {
-                  "id": "test_retry",
-                  "label": "retry.test.ts",
+                  "id": "ledgerTest",
+                  "label": "ledger.test.ts",
                   "kind": "ts",
                   "status": "added",
-                  "meta": "+51"
+                  "meta": "new"
                 }
               ]
             },
             {
-              "id": "package_json",
+              "id": "pkg",
               "label": "package.json",
               "kind": "json",
               "status": "modified",
-              "meta": "+2 −1"
+              "meta": "+1 -1"
             },
             {
               "id": "readme",
               "label": "README.md",
-              "kind": "md",
-              "status": "none"
+              "kind": "md"
+            },
+            {
+              "id": "docker",
+              "label": "Dockerfile",
+              "kind": "docker"
             }
-          ]
+          ],
+          "expanded": [
+            "src",
+            "api",
+            "domain",
+            "providers",
+            "test"
+          ],
+          "indentGuides": true
         }
       ]
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "payments_tree",
-      "path": "/",
-      "value": {}
     }
   }
 ]

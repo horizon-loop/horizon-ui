@@ -2,39 +2,42 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "authtests",
+      "surfaceId": "authTests",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
         "run": {
           "id": "t1",
-          "tool": "bash",
+          "tool": "go test",
           "title": "go test ./auth/... -v",
           "status": "error",
           "durationMs": 4820,
-          "result": "ok   auth/token   0.412s\nFAIL auth/session 1.903s\nFAIL auth/oauth   2.311s\n\n21 passed, 3 failed, 1 skipped",
+          "args": {
+            "package": "./auth/..."
+          },
+          "result": "ok   auth/token    0.412s\nFAIL auth/session  1.904s\nFAIL auth/oauth    2.311s",
           "resultKind": "text"
         },
-        "rows": [
+        "failures": [
           {
-            "id": "1",
-            "suite": "auth/session",
+            "id": "f1",
             "test": "TestSessionExpiry",
-            "reason": "expected session expired after 30m, got active",
+            "pkg": "auth/session",
+            "reason": "expected session to expire after 30m, still valid at 31m",
             "location": "session_test.go:88"
           },
           {
-            "id": "2",
-            "suite": "auth/session",
-            "test": "TestRefreshRotatesToken",
-            "reason": "nil pointer dereference in Store.Rotate",
-            "location": "store.go:142"
+            "id": "f2",
+            "test": "TestRefreshRotation",
+            "pkg": "auth/session",
+            "reason": "refresh token reused: got old token a91f, want new",
+            "location": "session_test.go:142"
           },
           {
-            "id": "3",
-            "suite": "auth/oauth",
-            "test": "TestCallbackInvalidState",
-            "reason": "expected ErrInvalidState, got nil",
-            "location": "callback_test.go:57"
+            "id": "f3",
+            "test": "TestOAuthCallbackState",
+            "pkg": "auth/oauth",
+            "reason": "state mismatch error not returned for tampered state",
+            "location": "oauth_test.go:57"
           }
         ]
       }
@@ -43,92 +46,112 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "authtests",
+      "surfaceId": "authTests",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "run",
-            "summary",
-            "grid",
-            "cause"
-          ]
+            "banner",
+            "stats",
+            "runCard",
+            "failCard",
+            "analysis"
+          ],
+          "gap": 4
         },
         {
-          "id": "run",
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "3 tests failed",
+          "text": "auth/session and auth/oauth have failures; auth/token passed."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "passStat",
+            "failStat",
+            "timeStat"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "passStat",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "41",
+          "tone": "success"
+        },
+        {
+          "id": "failStat",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "3",
+          "tone": "danger"
+        },
+        {
+          "id": "timeStat",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "4.8",
+          "unit": "s",
+          "tone": "neutral"
+        },
+        {
+          "id": "runCard",
           "component": "ToolRun",
           "call": {
             "@path": "/run"
           }
         },
         {
-          "id": "summary",
-          "component": "Row",
-          "gap": 2,
-          "children": [
-            "b1",
-            "b2",
-            "b3"
-          ]
+          "id": "failCard",
+          "component": "Card",
+          "title": "Failed tests",
+          "description": "Why each one failed",
+          "child": "failGrid"
         },
         {
-          "id": "b1",
-          "component": "Badge",
-          "label": "21 passed",
-          "tone": "success"
-        },
-        {
-          "id": "b2",
-          "component": "Badge",
-          "label": "3 failed",
-          "tone": "danger"
-        },
-        {
-          "id": "b3",
-          "component": "Badge",
-          "label": "1 skipped",
-          "tone": "neutral"
-        },
-        {
-          "id": "grid",
+          "id": "failGrid",
           "component": "DataGrid",
-          "density": "compact",
           "columns": [
-            {
-              "key": "suite",
-              "header": "Suite",
-              "mono": true,
-              "width": 130
-            },
             {
               "key": "test",
               "header": "Test",
               "mono": true,
-              "width": 230
+              "width": 220
+            },
+            {
+              "key": "pkg",
+              "header": "Package",
+              "mono": true,
+              "width": 140
             },
             {
               "key": "reason",
-              "header": "Why it failed"
+              "header": "Reason"
             },
             {
               "key": "location",
               "header": "Location",
               "mono": true,
-              "width": 170
+              "width": 160
             }
           ],
           "rows": {
-            "@path": "/rows"
-          }
+            "@path": "/failures"
+          },
+          "density": "comfortable"
         },
         {
-          "id": "cause",
+          "id": "analysis",
           "component": "InlineAlert",
-          "tone": "warning",
+          "tone": "ai",
+          "icon": "Sparkles",
           "title": "Likely causes",
-          "text": "Session expiry uses a real clock rather than an injected one, Store.Rotate doesn't guard against a missing session, and the OAuth callback skips state validation when the cookie is absent."
+          "text": "Session expiry and refresh rotation both point to the session store not honoring the clock/rotation logic. The OAuth failure suggests the callback handler skips state validation."
         }
       ]
     }

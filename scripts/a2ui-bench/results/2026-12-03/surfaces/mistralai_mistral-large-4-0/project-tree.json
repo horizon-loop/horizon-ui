@@ -1,0 +1,310 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pay",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pay",
+      "path": "/",
+      "value": {
+        "tree": [
+          {
+            "id": "root",
+            "label": "payments-service",
+            "kind": "folder-open",
+            "children": [
+              {
+                "id": "src",
+                "label": "src",
+                "kind": "source-folder",
+                "children": [
+                  {
+                    "id": "api",
+                    "label": "api",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "routes",
+                        "label": "routes.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "M",
+                        "meta": "+42 -18"
+                      },
+                      {
+                        "id": "handlers",
+                        "label": "handlers.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "M",
+                        "meta": "+31 -7"
+                      },
+                      {
+                        "id": "middleware",
+                        "label": "authMiddleware.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "services",
+                    "label": "services",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "processor",
+                        "label": "paymentProcessor.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "M",
+                        "meta": "+87 -24"
+                      },
+                      {
+                        "id": "refunds",
+                        "label": "refundService.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      },
+                      {
+                        "id": "webhooks",
+                        "label": "webhookHandler.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "badge": "A",
+                        "meta": "+64"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "models",
+                    "label": "models",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "payment",
+                        "label": "payment.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      },
+                      {
+                        "id": "invoice",
+                        "label": "invoice.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "M",
+                        "meta": "+12 -5"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "utils",
+                    "label": "utils",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "currency",
+                        "label": "currency.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      },
+                      {
+                        "id": "validation",
+                        "label": "validation.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "tests",
+                "label": "tests",
+                "kind": "test-folder",
+                "children": [
+                  {
+                    "id": "procTest",
+                    "label": "paymentProcessor.test.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "badge": "M",
+                    "meta": "+38 -11"
+                  },
+                  {
+                    "id": "hookTest",
+                    "label": "webhookHandler.test.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "A",
+                    "meta": "+52"
+                  }
+                ]
+              },
+              {
+                "id": "config",
+                "label": "config",
+                "kind": "resources",
+                "children": [
+                  {
+                    "id": "payYaml",
+                    "label": "payments.yaml",
+                    "kind": "yaml",
+                    "status": "modified",
+                    "badge": "M",
+                    "meta": "+3 -2"
+                  },
+                  {
+                    "id": "env",
+                    "label": ".env.example",
+                    "kind": "env",
+                    "status": "ignored"
+                  }
+                ]
+              },
+              {
+                "id": "pkg",
+                "label": "package.json",
+                "kind": "json",
+                "status": "none"
+              },
+              {
+                "id": "tsconfig",
+                "label": "tsconfig.json",
+                "kind": "json",
+                "status": "none"
+              },
+              {
+                "id": "dockerfile",
+                "label": "Dockerfile",
+                "kind": "docker",
+                "status": "none"
+              },
+              {
+                "id": "readme",
+                "label": "README.md",
+                "kind": "md",
+                "status": "none"
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "modified": 6,
+          "added": 2,
+          "total": 17
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pay",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "legendRow",
+            "treeCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "summaryBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "payments-service — folder structure",
+          "variant": "body"
+        },
+        {
+          "id": "summaryBadge",
+          "component": "Badge",
+          "label": "6 modified · 2 added",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "legendRow",
+          "component": "Row",
+          "children": [
+            "legendMod",
+            "legendAdd",
+            "legendClean"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "legendMod",
+          "component": "Badge",
+          "label": "M modified",
+          "tone": "warning",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "legendAdd",
+          "component": "Badge",
+          "label": "A added",
+          "tone": "success",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "legendClean",
+          "component": "Badge",
+          "label": "unchanged",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "child": "tree",
+          "title": "Repository tree",
+          "description": "Your changes are marked with M (modified) and A (added) badges",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree"
+          },
+          "expanded": [
+            "root",
+            "src",
+            "api",
+            "services",
+            "models",
+            "utils",
+            "tests",
+            "config"
+          ],
+          "indentGuides": true
+        }
+      ]
+    }
+  }
+]

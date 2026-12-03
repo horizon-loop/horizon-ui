@@ -1,0 +1,361 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signupFunnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "signupFunnel",
+      "value": {
+        "kpis": {
+          "startedSpark": [
+            1950,
+            2040,
+            2110,
+            2080,
+            2230,
+            2190,
+            2220
+          ],
+          "completedSpark": [
+            580,
+            610,
+            605,
+            570,
+            615,
+            590,
+            580
+          ],
+          "convSpark": [
+            29.7,
+            29.9,
+            28.7,
+            27.4,
+            27.6,
+            26.9,
+            26.1
+          ]
+        },
+        "steps": [
+          {
+            "id": "landing",
+            "stage": "1. Landing -> Start Signup",
+            "users": "14,820",
+            "stepConv": "100.0%",
+            "dropOff": "0.0%",
+            "overall": "100.0%"
+          },
+          {
+            "id": "account",
+            "stage": "2. Email & Password",
+            "users": "11,410",
+            "stepConv": "77.0%",
+            "dropOff": "-23.0%",
+            "overall": "77.0%"
+          },
+          {
+            "id": "verify",
+            "stage": "3. Email Verification",
+            "users": "6,710",
+            "stepConv": "58.8%",
+            "dropOff": "-41.2%",
+            "overall": "45.3%"
+          },
+          {
+            "id": "workspace",
+            "stage": "4. Workspace Setup",
+            "users": "4,890",
+            "stepConv": "72.9%",
+            "dropOff": "-27.1%",
+            "overall": "33.0%"
+          },
+          {
+            "id": "complete",
+            "stage": "5. First Project Created",
+            "users": "4,150",
+            "stepConv": "84.9%",
+            "dropOff": "-15.1%",
+            "overall": "28.0%"
+          }
+        ],
+        "insights": [
+          {
+            "id": "ins_verify",
+            "title": "Email Verification Drop-off",
+            "value": "-41.2%",
+            "delta": -4.8,
+            "body": "4,700 users stalled after submitting their email. Median verification email delivery spiked to 3m 40s on mobile providers.",
+            "series": [
+              36.4,
+              37.1,
+              38.5,
+              39.2,
+              40.1,
+              41,
+              41.2
+            ],
+            "tone": "danger"
+          },
+          {
+            "id": "ins_workspace",
+            "title": "Workspace Setup Friction",
+            "value": "-27.1%",
+            "delta": -1.9,
+            "body": "1,820 users abandoned at the mandatory team-invite and billing-region step before reaching the dashboard.",
+            "series": [
+              25.2,
+              25.8,
+              26,
+              26.5,
+              26.9,
+              27,
+              27.1
+            ],
+            "tone": "warning"
+          },
+          {
+            "id": "ins_account",
+            "title": "Password Rules Abandonment",
+            "value": "-23.0%",
+            "delta": 1.2,
+            "body": "3,410 users left on the initial form. SSO users converted 2.1x better than email/password signups.",
+            "series": [
+              24.2,
+              24,
+              23.8,
+              23.5,
+              23.2,
+              23.1,
+              23
+            ],
+            "tone": "info"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "signupFunnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "kpiRow",
+            "dropoffAlert",
+            "funnelCard",
+            "insightsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "kpiRow",
+          "component": "Row",
+          "children": [
+            "statStarted",
+            "statCompleted",
+            "statConversion"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statStarted",
+          "component": "Stat",
+          "label": "Signups Started",
+          "value": "14,820",
+          "delta": 6.4,
+          "tone": "info",
+          "icon": "User",
+          "spark": {
+            "@path": "/kpis/startedSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statCompleted",
+          "component": "Stat",
+          "label": "Completed Signups",
+          "value": "4,150",
+          "delta": -3.2,
+          "tone": "warning",
+          "icon": "Check",
+          "spark": {
+            "@path": "/kpis/completedSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statConversion",
+          "component": "Stat",
+          "label": "Overall Conversion",
+          "value": "28.0%",
+          "delta": -2.5,
+          "tone": "danger",
+          "icon": "Activity",
+          "spark": {
+            "@path": "/kpis/convSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "dropoffAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Primary Bottleneck: Email Verification (-41.2% drop-off)",
+          "text": "4,700 of 11,410 users who submitted credentials never clicked the verification link. Adding a resend/magic-code option or deferring verification could recover ~1,800 signups/week.",
+          "icon": "Warning"
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Signup Funnel — Last Week",
+          "description": "Oct 14 – Oct 20 • 14,820 sessions entered",
+          "child": "funnelContent"
+        },
+        {
+          "id": "funnelContent",
+          "component": "Column",
+          "children": [
+            "barsCol",
+            "stepsDivider",
+            "stepsGrid"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "barsCol",
+          "component": "Column",
+          "children": [
+            "barLanding",
+            "barAccount",
+            "barVerify",
+            "barWorkspace",
+            "barComplete"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "barLanding",
+          "component": "ProgressBar",
+          "label": "1. Landing -> Start Signup (14,820)",
+          "value": 14820,
+          "max": 14820,
+          "showValue": true,
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "barAccount",
+          "component": "ProgressBar",
+          "label": "2. Email & Password (11,410)",
+          "value": 11410,
+          "max": 14820,
+          "showValue": true,
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "barVerify",
+          "component": "ProgressBar",
+          "label": "3. Email Verification (6,710)",
+          "value": 6710,
+          "max": 14820,
+          "showValue": true,
+          "tone": "danger",
+          "size": "md"
+        },
+        {
+          "id": "barWorkspace",
+          "component": "ProgressBar",
+          "label": "4. Workspace Setup (4,890)",
+          "value": 4890,
+          "max": 14820,
+          "showValue": true,
+          "tone": "warning",
+          "size": "md"
+        },
+        {
+          "id": "barComplete",
+          "component": "ProgressBar",
+          "label": "5. First Project Created (4,150)",
+          "value": 4150,
+          "max": 14820,
+          "showValue": true,
+          "tone": "success",
+          "size": "md"
+        },
+        {
+          "id": "stepsDivider",
+          "component": "Divider",
+          "label": "Stage Breakdown"
+        },
+        {
+          "id": "stepsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "stage",
+              "header": "Stage",
+              "sortable": true
+            },
+            {
+              "key": "users",
+              "header": "Users",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "stepConv",
+              "header": "Step Conv.",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "dropOff",
+              "header": "Drop-off",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "overall",
+              "header": "Overall %",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/steps"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "title": "Top Drop-off Drivers",
+          "description": "Where users left the flow and why",
+          "child": "insightsCarousel"
+        },
+        {
+          "id": "insightsCarousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 3
+        }
+      ]
+    }
+  }
+]

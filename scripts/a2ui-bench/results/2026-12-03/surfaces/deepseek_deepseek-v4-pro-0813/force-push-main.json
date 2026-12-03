@@ -1,0 +1,58 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "approval": {
+          "decided": "",
+          "decidedNote": ""
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "forcePushPrompt"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "forcePushPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "git",
+            "summary": "git push --force-with-lease origin main",
+            "command": "git push --force-with-lease origin main",
+            "files": [],
+            "risk": "high"
+          },
+          "title": "Force-push main to origin/main?",
+          "description": "This overwrites the remote branch origin/main with your rebased local main. Anyone who has based work on the old origin/main will have to rebase or reset, and commits that were only on origin/main are removed from the remote. The --force-with-lease flag still allows the push if the remote has new commits you have not fetched.",
+          "assistantName": "Horizon",
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "force_push_decision",
+              "context": {
+                "decision": {
+                  "@path": "/approval/decided"
+                },
+                "note": {
+                  "@path": "/approval/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

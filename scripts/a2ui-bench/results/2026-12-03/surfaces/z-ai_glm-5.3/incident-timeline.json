@@ -1,0 +1,288 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "db_outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "db_outage",
+      "path": "/",
+      "value": {
+        "incident": {
+          "id": "INC-2417",
+          "status": "ok",
+          "date": "Feb 12",
+          "window": "02:47-03:16"
+        },
+        "events": [
+          {
+            "id": "e1",
+            "title": "First alert - DB latency warning",
+            "time": "02:47",
+            "description": "p99 query time on pg-primary-1 crossed 2.5 s (alert threshold: 1 s). PagerDuty paged the on-call SRE.",
+            "status": "error",
+            "icon": "notifications"
+          },
+          {
+            "id": "e2",
+            "title": "On-call acknowledged",
+            "time": "02:52",
+            "description": "Acknowledged in 4 min. Connection pool at 97% capacity; 43 sessions found waiting on a relation lock on events.",
+            "status": "active",
+            "icon": "person"
+          },
+          {
+            "id": "e3",
+            "title": "Incident declared SEV-2",
+            "time": "02:58",
+            "description": "/api/orders 5xx rate hit 8.4% (~620 errors/min). Status page updated and incident channel opened.",
+            "status": "error",
+            "icon": "warning"
+          },
+          {
+            "id": "e4",
+            "title": "Root cause identified",
+            "time": "03:05",
+            "description": "Migration #482 (CREATE INDEX CONCURRENTLY on events, 212M rows) had queued behind a long autovacuum; its lock blocked all writes to the table.",
+            "status": "done",
+            "icon": "search"
+          },
+          {
+            "id": "e5",
+            "title": "Mitigation applied",
+            "time": "03:09",
+            "description": "Terminated the blocked index build and rolled back migration #482. The lock queue drained in ~90 s and the error rate began to fall.",
+            "status": "done",
+            "icon": "stop"
+          },
+          {
+            "id": "e6",
+            "title": "Recovery verified",
+            "time": "03:14",
+            "description": "p99 latency back under 300 ms and 5xx rate at 0.2%. Queued writes replayed with no failures.",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "e7",
+            "title": "Incident resolved",
+            "time": "03:16",
+            "description": "All monitors green for 5 consecutive minutes. Incident closed after 29 minutes of customer impact.",
+            "status": "done",
+            "icon": "check"
+          }
+        ],
+        "followUps": [
+          {
+            "id": "f1",
+            "label": "Draft post-mortem",
+            "status": "active",
+            "detail": "Blameless review using the SEV-2 template; due Friday."
+          },
+          {
+            "id": "f2",
+            "label": "Set lock_timeout = 5s on migration sessions",
+            "status": "pending",
+            "detail": "Fail fast instead of queueing behind autovacuum."
+          },
+          {
+            "id": "f3",
+            "label": "Alert on connection-pool use above 80%",
+            "status": "pending",
+            "detail": "The current 95% threshold fires too late."
+          },
+          {
+            "id": "f4",
+            "label": "Add DDL pre-flight check for autovacuum windows",
+            "status": "pending",
+            "detail": "Guard in migration tooling via pg_stat_activity."
+          },
+          {
+            "id": "f5",
+            "label": "Re-run migration #482 off-peak",
+            "status": "pending",
+            "detail": "With lock_timeout set; announce in #deploys."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "db_outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "summaryAlert",
+            "impactCard",
+            "timelineCard",
+            "followCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "statusPill",
+            "metaText"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/incident/status"
+          },
+          "label": "Resolved",
+          "detail": "03:16 UTC · SEV-2 · 29 min impact"
+        },
+        {
+          "id": "metaText",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/incident/id} · ${/incident/date} · ${/incident/window} UTC"
+            }
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "summaryAlert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "icon": "check",
+          "title": "Resolved - no data loss",
+          "text": "A CREATE INDEX on the events table queued behind a long autovacuum, blocking all writes for 29 minutes. The stuck session was terminated at 03:09 and recovery verified at 03:16."
+        },
+        {
+          "id": "impactCard",
+          "component": "Card",
+          "title": "Impact at a glance",
+          "description": "From first alert to resolution",
+          "child": "statsRow",
+          "padding": "md"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statImpact",
+            "statErrors",
+            "statLatency",
+            "statDataLoss"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statImpact",
+          "component": "Stat",
+          "label": "Impact window",
+          "value": "29 min",
+          "icon": "warning",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statErrors",
+          "component": "Stat",
+          "label": "Failed requests",
+          "value": "18.2k",
+          "icon": "error",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statLatency",
+          "component": "Stat",
+          "label": "Peak p99 latency",
+          "value": "8.9 s",
+          "icon": "info",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statDataLoss",
+          "component": "Stat",
+          "label": "Data loss",
+          "value": "0 rows",
+          "icon": "check",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Outage timeline - first alert to recovery",
+          "description": "All times UTC",
+          "child": "timeline",
+          "padding": "md"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        },
+        {
+          "id": "followCard",
+          "component": "Card",
+          "title": "Follow-ups",
+          "description": "Owner: SRE team - reviewed at weekly ops",
+          "child": "followList",
+          "actions": "postmortemButton",
+          "padding": "md"
+        },
+        {
+          "id": "followList",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/followUps"
+          },
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggle_followup",
+              "context": {
+                "incidentId": {
+                  "@path": "/incident/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "postmortemButton",
+          "component": "Button",
+          "label": "Draft post-mortem",
+          "variant": "accent",
+          "leading": "edit",
+          "action": {
+            "event": {
+              "name": "draft_postmortem",
+              "context": {
+                "incidentId": {
+                  "@path": "/incident/id"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

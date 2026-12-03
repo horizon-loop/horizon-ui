@@ -7,8 +7,9 @@ export interface PromptOptions {
   components?: readonly string[];
   /** The surface id the agent must use. */
   surfaceId?: string;
-  /** The output is constrained by `strictSchema()`: explain its `<prop>Json` and null conventions. */
-  strict?: boolean;
+  /** The schema the output is constrained by, when it changes the shape: "strict" for `strictSchema()` (`<prop>Json`
+   * and nulls), "compact" for `compactSchema()` (flat messages, props as JSON text). Default "a2ui": plain messages. */
+  encoding?: "a2ui" | "strict" | "compact";
 }
 
 // Common types by name, as the prompt writes them; the legend in RULES explains each.
@@ -94,15 +95,19 @@ function functionLine(name: string): string {
   return `- ${name}(${isObject(args) ? typeOf(args).slice(1, -1) : ""}) — ${brief(fn.description)}`;
 }
 
-function rules(surfaceId: string | undefined, strict: boolean): string {
+const ENCODING_NOTES = {
+  a2ui: "",
+  strict: "\nYour output schema is a strict encoding of these messages: give every prop the schema lists, null when you do not use it, and write free-form values (the data model, an updateDataModel value, an event context, open row objects) as JSON text in the prop named <prop>Json, for example \"valueJson\": \"{\\\"count\\\": 3}\".",
+  compact: "\nYour output schema is a compact encoding of these messages. Each message is {\"type\", \"surfaceId\", \"catalogId\", \"path\", \"value\", \"components\"} with every field present: \"type\" names the message (createSurface, updateDataModel, updateComponents, deleteSurface), unused strings are \"\" and unused components []. \"value\" is JSON text: the updateDataModel value, or createSurface's initial data model. Each component is {\"id\", \"component\", \"props\"}, where \"props\" is the JSON text of all its other props, children included, for example {\"id\": \"title\", \"component\": \"Text\", \"props\": \"{\\\"text\\\": \\\"Deploys\\\", \\\"variant\\\": \\\"body\\\"}\"}. Bindings, actions and checks go inside props as usual.",
+};
+
+function rules(surfaceId: string | undefined, encoding: keyof typeof ENCODING_NOTES): string {
   const sid = surfaceId ? `"${surfaceId}"` : "\"<surface id>\"";
-  const strictNote = strict
-    ? "\nYour output schema is a strict encoding of these messages: give every prop the schema lists, null when you do not use it, and write free-form values (the data model, an updateDataModel value, an event context, open row objects) as JSON text in the prop named <prop>Json, for example \"valueJson\": \"{\\\"count\\\": 3}\"."
-    : "";
+  const encodingNote = ENCODING_NOTES[encoding];
   return `You answer with a user interface: A2UI 1.0 messages drawn with the HorizonUI catalog.
 
 ## Output
-Reply with one JSON object {"messages": [...]}, nothing else. If you have a send_surface tool, call it with that object instead.${strictNote}
+Reply with one JSON object {"messages": [...]}, nothing else. If you have a send_surface tool, call it with that object instead.${encodingNote}
 ${surfaceId ? `Use the surface id ${sid}.` : "Pick one short surface id and use it in every message."}
 Each message is {"version": "1.0"} plus exactly one of:
 - "createSurface": {"surfaceId": ${sid}, "catalogId": "${catalogId}"} — first, once. It may also carry "dataModel": {...} and "components": [...] inline.
@@ -134,7 +139,7 @@ export function systemPrompt(options: PromptOptions = {}): string {
     .map(([name, schema]) => `- ${name} = ${typeOf(schema)}`);
   const guidance = catalog.instructions.split("\n").filter((line) => !line.startsWith("HorizonUI is a design system")).join("\n").trim();
   return [
-    rules(options.surfaceId, options.strict ?? false),
+    rules(options.surfaceId, options.encoding ?? "a2ui"),
     `## Functions\n${Object.keys(catalog.functions).map(functionLine).join("\n")}`,
     `## Choosing\n${guidance.replace(/^## /gm, "### ")}`,
     `## Catalog\n${types.length ? `Types:\n${types.join("\n")}\n\n` : ""}${names.map(componentBlock).join("\n\n")}`,

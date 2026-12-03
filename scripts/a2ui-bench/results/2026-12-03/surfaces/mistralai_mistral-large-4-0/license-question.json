@@ -1,0 +1,132 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "dependency": {
+          "name": "gridforge-core",
+          "version": "4.2.1",
+          "license": "AGPL-3.0",
+          "upstream": "MIT <= 3.8.0"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep",
+      "path": "/",
+      "value": {
+        "dependency": {
+          "name": "gridforge-core",
+          "version": "4.2.1",
+          "license": "AGPL-3.0",
+          "upstream": "MIT <= 3.8.0"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dep",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "decision"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "AGPL-licensed dependency detected",
+          "text": "gridforge-core 4.2.1 is licensed AGPL-3.0. Shipping it in a distributed product can trigger copyleft obligations for your own code. Versions up to 3.8.0 are MIT."
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "What should we do with gridforge-core 4.2.1 (AGPL-3.0)?",
+          "value": "",
+          "options": [
+            {
+              "id": "keep",
+              "title": "Keep the AGPL version",
+              "description": "Stay on gridforge-core 4.2.1 and accept AGPL-3.0 obligations.",
+              "pros": [
+                "No migration work",
+                "Keeps latest features and fixes",
+                "No API changes"
+              ],
+              "cons": [
+                "AGPL copyleft may extend to your distributed product",
+                "Requires source disclosure and license compliance review",
+                "Legal risk if shipped to users"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "title": "Replace with an alternative",
+              "description": "Swap gridforge-core for a permissively licensed equivalent (e.g. Apache-2.0 or MIT).",
+              "pros": [
+                "No copyleft obligations",
+                "Clean license posture long-term",
+                "Ecosystem support"
+              ],
+              "cons": [
+                "Migration and re-testing effort",
+                "May lose 4.x features",
+                "API surface differences"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            },
+            {
+              "id": "vendor",
+              "title": "Vendor the older MIT version",
+              "description": "Pin and vendor gridforge-core 3.8.0 (last MIT release) into your repo.",
+              "pros": [
+                "MIT license, no copyleft",
+                "Low effort, known-good API",
+                "No new dependency to evaluate"
+              ],
+              "cons": [
+                "Misses 4.x fixes and features",
+                "You maintain the vendored copy",
+                "Security fixes must be backported manually"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "dependencyDecision",
+              "context": {
+                "dependency": {
+                  "@path": "/dependency/name"
+                },
+                "license": {
+                  "@path": "/dependency/license"
+                },
+                "choice": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

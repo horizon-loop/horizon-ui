@@ -1,0 +1,206 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rebase",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": "",
+        "push": {
+          "tool": "git",
+          "summary": "Force-push 3 rewritten commits from local main onto origin/main",
+          "command": "git push --force-with-lease origin main",
+          "files": [],
+          "risk": "high"
+        },
+        "divergence": [
+          {
+            "key": "Branch",
+            "value": "main",
+            "mono": true
+          },
+          {
+            "key": "Local commits after rebase",
+            "value": "3 rewritten (new SHAs)",
+            "mono": false
+          },
+          {
+            "key": "origin/main ahead by",
+            "value": "2 commits (a91c4d2, 7f30be8)",
+            "mono": true
+          },
+          {
+            "key": "Merge base",
+            "value": "c04e9a1 — 6 commits behind",
+            "mono": true
+          },
+          {
+            "key": "Commits that exist only on origin",
+            "value": "2",
+            "mono": false
+          },
+          {
+            "key": "Branch protection",
+            "value": "main — force-push allowed for you",
+            "mono": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rebase",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "divergenceCard",
+            "permission",
+            "riskCard",
+            "altCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "main has diverged from origin/main",
+          "text": "The rebase rewrote 3 local commits into new SHAs, and origin/main has since moved on with 2 commits that are not in your history. The two lines no longer share commits."
+        },
+        {
+          "id": "divergenceCard",
+          "component": "Card",
+          "title": "The divergence",
+          "description": "What a force-push would actually overwrite",
+          "child": "divGrid",
+          "padding": "md"
+        },
+        {
+          "id": "divGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/divergence"
+          },
+          "collapsibleGroups": false
+        },
+        {
+          "id": "permission",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/push"
+          },
+          "title": "Force-push main?",
+          "description": "This rewrites published history. Nothing runs until you decide.",
+          "assistantName": "Console",
+          "decided": {
+            "@path": "/decision"
+          },
+          "onDecision": {
+            "event": {
+              "name": "pushDecision",
+              "context": {
+                "decided": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "title": "The risk, spelled out",
+          "child": "riskCol",
+          "padding": "md"
+        },
+        {
+          "id": "riskCol",
+          "component": "Column",
+          "children": [
+            "riskAlert",
+            "riskMd"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "riskAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Two commits would be erased from origin/main",
+          "text": "a91c4d2 and 7f30be8 are not in your local history. A force-push replaces the remote ref, so they become unreachable — recoverable only from the reflog before garbage collection.",
+          "icon": "warning"
+        },
+        {
+          "id": "riskMd",
+          "component": "Markdown",
+          "source": "- **Anyone who has already pulled `main`** ends up with a divergent history of their own; they must `git reset --hard origin/main` and lose any local work based on the old commits.\n- **`--force-with-lease` only protects you from pushes you have not seen.** It will not warn you about the 2 commits above — you have fetched them, so the lease is satisfied.\n- **Merge requests / PRs** that target the rewritten commits are orphaned and have to be retargeted.\n- **CI and deploys** triggered on `main` will re-run against rewritten SHAs; anything pinned to a SHA breaks.\n- **Open branches off old `main`** will need their own rebase, one by one.\n\n`--force-with-lease` is still the safe flag here: plain `--force` could also clobber a push that lands while you are deciding."
+        },
+        {
+          "id": "altCard",
+          "component": "Card",
+          "title": "If you would rather not rewrite history",
+          "child": "altCol",
+          "padding": "md"
+        },
+        {
+          "id": "altCol",
+          "component": "Column",
+          "children": [
+            "altMd",
+            "altRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "altMd",
+          "component": "Markdown",
+          "source": "Merging `origin/main` back into your rewritten `main` keeps all 5 commits, costs one merge commit, and needs no one else to reset their clone."
+        },
+        {
+          "id": "altRow",
+          "component": "Row",
+          "children": [
+            "btnMerge",
+            "btnDiff"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "btnMerge",
+          "component": "Button",
+          "label": "Merge origin/main instead",
+          "variant": "secondary",
+          "leading": "GitBranch",
+          "action": {
+            "event": {
+              "name": "mergeInstead",
+              "context": {
+                "branch": "main",
+                "source": "origin/main"
+              }
+            }
+          }
+        },
+        {
+          "id": "btnDiff",
+          "component": "Button",
+          "label": "Show me the 2 commits I would drop",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "showIncoming",
+              "context": {
+                "range": "main..origin/main"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

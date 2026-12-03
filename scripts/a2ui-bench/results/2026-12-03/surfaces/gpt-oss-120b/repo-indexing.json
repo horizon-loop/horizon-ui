@@ -1,0 +1,98 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "idxSurface",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "progress": {
+          "value": 42
+        },
+        "items": [
+          {
+            "id": "1",
+            "path": "src/app",
+            "status": "indexing"
+          },
+          {
+            "id": "2",
+            "path": "src/lib",
+            "status": "completed"
+          },
+          {
+            "id": "3",
+            "path": "tests",
+            "status": "pending"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "overallStat",
+            "progressBar",
+            "indexTable"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "overallStat",
+          "component": "Stat",
+          "label": "Progress",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/progress/value"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "progressBar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/progress/value"
+          },
+          "max": 100,
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "indexTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "path",
+              "header": "Path",
+              "width": 200,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 100,
+              "minWidth": 80,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/items"
+          },
+          "selectable": false,
+          "maxHeight": 300
+        }
+      ]
+    }
+  }
+]

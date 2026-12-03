@@ -3,58 +3,54 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "triage_usage",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage_usage",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
             "heading",
-            "caption",
-            "usage"
-          ]
+            "usage",
+            "note"
+          ],
+          "gap": 3
         },
         {
           "id": "heading",
           "component": "Text",
-          "variant": "body",
-          "text": "**Triage agent, today:** 1.50M tokens, $14.82 spent of a $25.00 budget, so you are within budget."
-        },
-        {
-          "id": "caption",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Sample figures for today's period. Budget warning starts at 80%; you are at 59%."
+          "text": "Triage agent, token usage today",
+          "variant": "body"
         },
         {
           "id": "usage",
           "component": "TokenUsage",
-          "input": 1284530,
-          "output": 218406,
-          "cached": 640112,
-          "cost": 14.82,
+          "input": 412000,
+          "output": 96500,
+          "cached": 150000,
+          "cost": 18.42,
           "currency": "USD",
           "budget": 25,
           "period": "Today",
           "history": [
-            38,
-            52,
-            61,
-            74,
-            69,
-            88,
-            95,
-            110,
-            102,
-            98,
-            121,
-            134,
-            127,
-            141,
-            118,
-            96
+            240000,
+            365000,
+            480000,
+            508500
           ]
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Within budget",
+          "text": "$18.42 of $25.00 spent today (74%).",
+          "icon": "Check"
         }
       ]
     }

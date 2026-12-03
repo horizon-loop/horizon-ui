@@ -2,52 +2,42 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "licq",
+      "surfaceId": "license",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
         "answer": [],
         "other": "",
-        "status": "open"
+        "thread": []
       }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "licq",
+      "surfaceId": "license",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
             "alert",
             "q"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "alert",
           "component": "InlineAlert",
           "tone": "warning",
           "title": "AGPL-3.0 dependency detected",
-          "text": "A newly added dependency is AGPL licensed. Its network-copyleft terms may require you to publish your source if you serve it to users."
+          "text": "The new package is licensed under AGPL-3.0. Using it in a network-served product may require releasing your source code under the same license.",
+          "icon": "Warning"
         },
         {
           "id": "q",
           "component": "Question",
           "title": "How should we handle the AGPL dependency?",
-          "description": "I recommend replacing it: it avoids copyleft risk without freezing you on an old, unpatched version.",
-          "status": {
-            "@path": "/status"
-          },
-          "value": {
-            "@path": "/answer"
-          },
-          "otherText": {
-            "@path": "/other"
-          },
-          "allowOther": true,
-          "allowMore": true,
+          "description": "I recommend replacing it: it avoids license risk without pinning to unmaintained code.",
           "options": [
             {
               "id": "keep",
@@ -58,54 +48,70 @@
                 "Latest features and fixes"
               ],
               "cons": [
-                "Network copyleft may require releasing your source",
-                "Needs legal sign-off",
-                "Can block enterprise customers"
+                "Source disclosure obligations for network use",
+                "Needs legal sign-off"
               ],
               "effort": "low"
             },
             {
               "id": "replace",
               "label": "Replace it",
-              "description": "Swap for a permissively licensed alternative.",
-              "recommended": true,
+              "description": "Swap to a permissively licensed alternative.",
               "pros": [
-                "Clean license position",
-                "Keeps receiving upstream security fixes"
+                "Clean license posture",
+                "Actively maintained options exist"
               ],
               "cons": [
                 "Migration and testing work",
-                "Possible behavior differences"
+                "API differences"
               ],
-              "effort": "medium"
+              "effort": "medium",
+              "recommended": true
             },
             {
               "id": "vendor",
-              "label": "Vendor an older MIT version",
+              "label": "Vendor older MIT version",
               "description": "Copy the last MIT-licensed release into the repo.",
               "pros": [
-                "Legal risk removed quickly",
-                "Familiar API"
+                "MIT terms, no legal risk",
+                "Minimal API change"
               ],
               "cons": [
-                "No upstream security patches",
-                "You maintain the fork",
-                "Falls behind over time"
+                "No upstream security fixes",
+                "You own maintenance"
               ],
               "effort": "medium"
             }
           ],
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/answer"
+          },
+          "otherText": {
+            "@path": "/other"
+          },
+          "thread": {
+            "@path": "/thread"
+          },
+          "status": "open",
           "onSubmit": {
             "event": {
-              "name": "license_decision",
+              "name": "licenseDecision",
               "context": {
-                "choice": {
+                "value": {
                   "@path": "/answer"
                 },
                 "otherText": {
                   "@path": "/other"
                 }
               }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "licenseReply",
+              "context": {}
             }
           }
         }

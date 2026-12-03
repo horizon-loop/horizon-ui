@@ -1,0 +1,432 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep_bump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep_bump",
+      "path": "/deps",
+      "value": [
+        {
+          "id": "react",
+          "pkg": "react",
+          "from": "18.2.0",
+          "to": "18.3.1",
+          "kind": "dependency",
+          "status": "ok"
+        },
+        {
+          "id": "react_dom",
+          "pkg": "react-dom",
+          "from": "18.2.0",
+          "to": "18.3.1",
+          "kind": "dependency",
+          "status": "ok"
+        },
+        {
+          "id": "react_router",
+          "pkg": "react-router-dom",
+          "from": "6.26.2",
+          "to": "6.28.1",
+          "kind": "dependency",
+          "status": "broke"
+        },
+        {
+          "id": "tanstack_query",
+          "pkg": "@tanstack/react-query",
+          "from": "5.59.0",
+          "to": "5.64.2",
+          "kind": "dependency",
+          "status": "broke"
+        },
+        {
+          "id": "zod",
+          "pkg": "zod",
+          "from": "3.23.8",
+          "to": "3.24.2",
+          "kind": "dependency",
+          "status": "broke"
+        },
+        {
+          "id": "lucide",
+          "pkg": "lucide-react",
+          "from": "0.445.0",
+          "to": "0.468.0",
+          "kind": "dependency",
+          "status": "ok"
+        },
+        {
+          "id": "clsx",
+          "pkg": "clsx",
+          "from": "2.1.0",
+          "to": "2.1.1",
+          "kind": "dependency",
+          "status": "ok"
+        },
+        {
+          "id": "zustand",
+          "pkg": "zustand",
+          "from": "5.0.0",
+          "to": "5.0.3",
+          "kind": "dependency",
+          "status": "ok"
+        },
+        {
+          "id": "vite",
+          "pkg": "vite",
+          "from": "5.4.8",
+          "to": "5.4.11",
+          "kind": "devDependency",
+          "status": "ok"
+        },
+        {
+          "id": "vitest",
+          "pkg": "vitest",
+          "from": "2.1.2",
+          "to": "2.1.8",
+          "kind": "devDependency",
+          "status": "ok"
+        },
+        {
+          "id": "tl_react",
+          "pkg": "@testing-library/react",
+          "from": "16.0.1",
+          "to": "16.1.0",
+          "kind": "devDependency",
+          "status": "ok"
+        },
+        {
+          "id": "types_react",
+          "pkg": "@types/react",
+          "from": "18.3.10",
+          "to": "18.3.18",
+          "kind": "devDependency",
+          "status": "ok"
+        },
+        {
+          "id": "eslint",
+          "pkg": "eslint",
+          "from": "9.12.0",
+          "to": "9.17.0",
+          "kind": "devDependency",
+          "status": "ok"
+        },
+        {
+          "id": "ts",
+          "pkg": "typescript",
+          "from": "5.6.3",
+          "to": "5.7.3",
+          "kind": "devDependency",
+          "status": "ok"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep_bump",
+      "path": "/tools",
+      "value": {
+        "update": {
+          "id": "call_update",
+          "tool": "shell",
+          "title": "pnpm --filter web update --latest-minor",
+          "args": {
+            "cwd": "apps/web"
+          },
+          "result": "Updated 14 packages in apps/web/package.json and pnpm-lock.yaml in 4.2s",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 4210
+        },
+        "test": {
+          "id": "call_test",
+          "tool": "shell",
+          "title": "pnpm --filter web test -- --run",
+          "args": {
+            "cwd": "apps/web"
+          },
+          "result": "Test Files  2 failed | 19 passed (21)\nTests       3 failed | 128 passed (131)\nDuration    6.84s",
+          "resultKind": "text",
+          "status": "error",
+          "durationMs": 6840,
+          "error": "3 tests failed across 2 test files"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dep_bump",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary_banner",
+            "stats_row",
+            "main_tabs",
+            "actions_tray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary_banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "3 tests failed after bumping 14 minor dependencies",
+          "text": "All 14 minor updates in apps/web succeeded, and 128 of 131 tests pass. Three tests broke due to stricter Zod URL validation, TanStack Query timer handling, and a React Router v6.28 navigate signature change."
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "children": [
+            "stat_bumped",
+            "stat_passed",
+            "stat_failed"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "stat_bumped",
+          "component": "Stat",
+          "label": "Minor Bumps",
+          "value": "14",
+          "tone": "info",
+          "icon": "Settings",
+          "weight": 1
+        },
+        {
+          "id": "stat_passed",
+          "component": "Stat",
+          "label": "Tests Passed",
+          "value": "128",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "stat_failed",
+          "component": "Stat",
+          "label": "Tests Failed",
+          "value": "3",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "main_tabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "What Broke (3)",
+              "child": "failures_col"
+            },
+            {
+              "title": "Bumped Packages (14)",
+              "child": "deps_card"
+            },
+            {
+              "title": "Tool Runs (2)",
+              "child": "tools_col"
+            }
+          ]
+        },
+        {
+          "id": "failures_col",
+          "component": "Column",
+          "children": [
+            "failure_summary",
+            "err_zod",
+            "err_query",
+            "err_router"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "failure_summary",
+          "component": "Markdown",
+          "source": "### Summary of Breakages\n1. **`zod` (3.23.8 -> 3.24.2):** `z.string().url()` now rejects custom schemes without `//` (`ws://` passes, `app:callback` fails), breaking `src/lib/env.test.ts`.\n2. **`@tanstack/react-query` (5.59.0 -> 5.64.2):** `notifyManager` batching schedules retry timers differently under Vitest fake timers, causing `useProjects.test.tsx` to time out.\n3. **`react-router-dom` (6.26.2 -> 6.28.1):** `useNavigate()` returns a stable function wrapped in `startTransition`, breaking the strict `toHaveBeenCalledWith('/login', { replace: true })` spy in `auth.test.tsx`."
+        },
+        {
+          "id": "err_zod",
+          "component": "ErrorCard",
+          "title": "src/lib/env.test.ts — parses custom oauth redirect scheme",
+          "message": "ZodError: Invalid url at redirectUri (expected valid URL with //)",
+          "stack": "AssertionError: expected [Function] not to throw\n    at src/lib/env.test.ts:42:18\n    at parseEnv (src/lib/env.ts:19:24)\n    at z.string().url() (node_modules/zod/lib/types.js:1184:19)",
+          "onRetry": {
+            "event": {
+              "name": "rerun_test",
+              "context": {
+                "file": "src/lib/env.test.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "err_query",
+          "component": "ErrorCard",
+          "title": "src/hooks/useProjects.test.tsx — retries failed fetch twice before error state",
+          "message": "Error: Test timed out in 5000ms while waiting for isError to become true",
+          "stack": "Error: Test timed out in 5000ms.\n    at src/hooks/useProjects.test.tsx:67:5\n    at waitFor (node_modules/@testing-library/dom/dist/wait-for.js:163:14)",
+          "onRetry": {
+            "event": {
+              "name": "rerun_test",
+              "context": {
+                "file": "src/hooks/useProjects.test.tsx"
+              }
+            }
+          }
+        },
+        {
+          "id": "err_router",
+          "component": "ErrorCard",
+          "title": "src/routes/auth.test.tsx — redirects unauthenticated user to /login",
+          "message": "AssertionError: expected spy to be called with ('/login', { replace: true }) but received ('/login', { replace: true, state: undefined })",
+          "stack": "AssertionError: expected \"navigate\" to be called with arguments: ['/login', { replace: true }]\n    at src/routes/auth.test.tsx:29:22",
+          "onRetry": {
+            "event": {
+              "name": "rerun_test",
+              "context": {
+                "file": "src/routes/auth.test.tsx"
+              }
+            }
+          }
+        },
+        {
+          "id": "deps_card",
+          "component": "Card",
+          "title": "apps/web/package.json",
+          "description": "14 minor dependencies bumped; 3 associated with test failures",
+          "child": "deps_grid"
+        },
+        {
+          "id": "deps_grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pkg",
+              "header": "Package",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "kind",
+              "header": "Type",
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Tests",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/deps"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 360
+        },
+        {
+          "id": "tools_col",
+          "component": "Column",
+          "children": [
+            "tool_update",
+            "tool_test"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "tool_update",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/update"
+          }
+        },
+        {
+          "id": "tool_test",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/test"
+          }
+        },
+        {
+          "id": "actions_tray",
+          "component": "Tray",
+          "children": [
+            "actions_row"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "actions_row",
+          "component": "Row",
+          "children": [
+            "btn_fix",
+            "btn_revert"
+          ],
+          "gap": 2,
+          "justify": "end"
+        },
+        {
+          "id": "btn_fix",
+          "component": "Button",
+          "label": "Fix failing tests",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "fix_failing_tests",
+              "context": {
+                "files": [
+                  "src/lib/env.test.ts",
+                  "src/hooks/useProjects.test.tsx",
+                  "src/routes/auth.test.tsx"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "btn_revert",
+          "component": "Button",
+          "label": "Revert breaking bumps",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "revert_breaking_bumps",
+              "context": {
+                "packages": [
+                  "zod",
+                  "@tanstack/react-query",
+                  "react-router-dom"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

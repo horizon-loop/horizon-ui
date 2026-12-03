@@ -1,0 +1,209 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "emailq",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "emailq",
+      "path": "/",
+      "value": {
+        "choice": {
+          "value": [],
+          "otherText": "",
+          "status": "open"
+        },
+        "rows": [
+          {
+            "id": "redis",
+            "option": "Redis Streams",
+            "delivery": "At-least-once (consumer groups + XACK)",
+            "retries": "Manual: XPENDING / XCLAIM",
+            "durability": "AOF fsync; can lose ~1s on crash",
+            "ops": "Existing Redis 7 cluster",
+            "cost": "~$0 extra",
+            "throughput": "50k+ msg/s"
+          },
+          {
+            "id": "sqs",
+            "option": "Amazon SQS",
+            "delivery": "At-least-once (visibility timeout)",
+            "retries": "Built-in + dead-letter queue",
+            "durability": "Managed, multi-AZ",
+            "ops": "New IAM + queue, no servers",
+            "cost": "~$4/mo at 10M req",
+            "throughput": "Near-unlimited (standard)"
+          },
+          {
+            "id": "pg",
+            "option": "Postgres table",
+            "delivery": "Exactly-once with transactional enqueue",
+            "retries": "Custom: attempts + run_at columns",
+            "durability": "Same as primary DB",
+            "ops": "Existing Postgres 15",
+            "cost": "~$0 extra",
+            "throughput": "~1–3k jobs/s (SKIP LOCKED)"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "emailq",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "compareCard",
+            "question"
+          ]
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "title": "Job queue options for email-worker",
+          "description": "Current load: ~180k emails/day, peaks of ~400/s during campaign sends",
+          "child": "compareGrid"
+        },
+        {
+          "id": "compareGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "resizableColumns": true,
+          "rows": {
+            "@path": "/rows"
+          },
+          "columns": [
+            {
+              "key": "option",
+              "header": "Option",
+              "width": 140
+            },
+            {
+              "key": "delivery",
+              "header": "Delivery",
+              "minWidth": 180
+            },
+            {
+              "key": "retries",
+              "header": "Retries / DLQ",
+              "minWidth": 170
+            },
+            {
+              "key": "durability",
+              "header": "Durability",
+              "minWidth": 170
+            },
+            {
+              "key": "ops",
+              "header": "Ops",
+              "minWidth": 160
+            },
+            {
+              "key": "cost",
+              "header": "Cost",
+              "width": 130
+            },
+            {
+              "key": "throughput",
+              "header": "Throughput",
+              "width": 170
+            }
+          ]
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "Which queue should back the email worker?",
+          "description": "I recommend the Postgres table: 400/s is well within SKIP LOCKED range, and enqueuing in the same transaction as the user action means no lost or phantom emails.",
+          "value": {
+            "@path": "/choice/value"
+          },
+          "otherText": {
+            "@path": "/choice/otherText"
+          },
+          "status": {
+            "@path": "/choice/status"
+          },
+          "allowOther": true,
+          "allowMore": true,
+          "options": [
+            {
+              "id": "pg",
+              "label": "Postgres table",
+              "description": "jobs table polled with FOR UPDATE SKIP LOCKED",
+              "recommended": true,
+              "effort": "low",
+              "pros": [
+                "Transactional enqueue with the signup/order write",
+                "No new infrastructure",
+                "Jobs are queryable with plain SQL for debugging"
+              ],
+              "cons": [
+                "Retry/backoff and DLQ logic are ours to write",
+                "Adds write load and vacuum churn on the primary",
+                "Tops out around a few thousand jobs/s"
+              ],
+              "detail": "1 migration + ~150 lines in worker/queue.ts"
+            },
+            {
+              "id": "redis",
+              "label": "Redis Streams",
+              "description": "XADD + consumer groups on the existing cluster",
+              "effort": "medium",
+              "pros": [
+                "Very high throughput, low latency",
+                "Already running Redis 7",
+                "Consumer groups give parallel workers for free"
+              ],
+              "cons": [
+                "Can lose recent jobs on crash depending on fsync",
+                "Pending-entry reclaim (XCLAIM) must be hand-rolled",
+                "Not transactional with Postgres writes"
+              ],
+              "detail": "~250 lines incl. reclaim loop"
+            },
+            {
+              "id": "sqs",
+              "label": "Amazon SQS",
+              "description": "Managed standard queue with a dead-letter queue",
+              "effort": "medium",
+              "pros": [
+                "Fully managed, durable, scales without tuning",
+                "Built-in visibility timeout, retries and DLQ",
+                "CloudWatch metrics out of the box"
+              ],
+              "cons": [
+                "New AWS dependency and IAM setup",
+                "Not transactional with Postgres (needs outbox)",
+                "Harder to run locally (LocalStack)"
+              ],
+              "detail": "Terraform module + SDK client"
+            }
+          ],
+          "onSubmit": {
+            "event": {
+              "name": "choose_email_queue",
+              "context": {
+                "choice": {
+                  "@path": "/choice/value"
+                },
+                "otherText": {
+                  "@path": "/choice/otherText"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

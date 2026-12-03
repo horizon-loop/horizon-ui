@@ -1,0 +1,167 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tsconfig",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "target",
+            "option": "target",
+            "value": "\"ES2022\"",
+            "effect": "Which JS syntax we emit — newer target means less downleveling."
+          },
+          {
+            "id": "module",
+            "option": "module",
+            "value": "\"ESNext\"",
+            "effect": "Module format of the output; ESNext leaves import/export untouched."
+          },
+          {
+            "id": "moduleresolution",
+            "option": "moduleResolution",
+            "value": "\"bundler\"",
+            "effect": "How imports are resolved — matches Vite/webpack, no file extensions needed."
+          },
+          {
+            "id": "lib",
+            "option": "lib",
+            "value": "[\"ES2022\", \"DOM\"]",
+            "effect": "Ambient types available: built-ins plus browser globals."
+          },
+          {
+            "id": "jsx",
+            "option": "jsx",
+            "value": "\"react-jsx\"",
+            "effect": "Modern JSX transform, so files don't need to import React."
+          },
+          {
+            "id": "strict",
+            "option": "strict",
+            "value": "true",
+            "effect": "Umbrella flag that turns on the whole strict family at once."
+          },
+          {
+            "id": "nounchecked",
+            "option": "noUncheckedIndexedAccess",
+            "value": "true",
+            "effect": "arr[0] and obj[key] get undefined added to their type."
+          },
+          {
+            "id": "esmoduleinterop",
+            "option": "esModuleInterop",
+            "value": "true",
+            "effect": "Lets us default-import CommonJS packages cleanly."
+          },
+          {
+            "id": "isolatedmodules",
+            "option": "isolatedModules",
+            "value": "true",
+            "effect": "Every file must compile alone — required by esbuild and swc."
+          },
+          {
+            "id": "resolvejson",
+            "option": "resolveJsonModule",
+            "value": "true",
+            "effect": "Allows import data from \"./data.json\"."
+          },
+          {
+            "id": "skiplibcheck",
+            "option": "skipLibCheck",
+            "value": "true",
+            "effect": "Skips checking .d.ts files; noticeably faster builds."
+          },
+          {
+            "id": "casing",
+            "option": "forceConsistentCasingInFileNames",
+            "value": "true",
+            "effect": "Errors on imports whose casing doesn't match the disk."
+          },
+          {
+            "id": "noemit",
+            "option": "noEmit",
+            "value": "true",
+            "effect": "Type-check only; the bundler writes the actual files."
+          },
+          {
+            "id": "paths",
+            "option": "paths",
+            "value": "{\"@/*\": [\"./src/*\"]}",
+            "effect": "Import alias for src, so imports aren't ../../../."
+          },
+          {
+            "id": "include",
+            "option": "include",
+            "value": "[\"src\"]",
+            "effect": "The files TypeScript looks at."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "head",
+            "grid",
+            "note"
+          ]
+        },
+        {
+          "id": "head",
+          "component": "Text",
+          "text": "tsconfig.json, setting by setting",
+          "variant": "body"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "option",
+              "header": "Option",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "value",
+              "header": "Set to",
+              "mono": true,
+              "width": 200
+            },
+            {
+              "key": "effect",
+              "header": "What it does"
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 540
+        },
+        {
+          "id": "note",
+          "component": "Markdown",
+          "source": "`strict` is the one to keep: it bundles `noImplicitAny`, `strictNullChecks`, `strictFunctionTypes` and friends. Turn it on, then opt out per-flag only where it really hurts."
+        }
+      ]
+    }
+  }
+]

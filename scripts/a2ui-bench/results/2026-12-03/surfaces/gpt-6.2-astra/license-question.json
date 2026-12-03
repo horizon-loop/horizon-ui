@@ -1,0 +1,50 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "license",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "choice": []
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Question",
+          "title": "How would you like to handle the new AGPL-licensed dependency?",
+          "multiple": false,
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep the AGPL version",
+              "description": "Stay on the current release and confirm which source-sharing obligations apply to your use."
+            },
+            {
+              "id": "replace",
+              "label": "Replace the dependency",
+              "description": "Choose an alternative with a compatible license and test it in your project."
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor the older MIT version",
+              "description": "Copy the MIT-licensed release into your repository, retain its license notice, and manage security fixes yourself."
+            }
+          ],
+          "value": {
+            "@path": "/choice"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "dependency_choice",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

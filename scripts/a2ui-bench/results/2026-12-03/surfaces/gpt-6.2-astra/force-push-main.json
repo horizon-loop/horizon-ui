@@ -1,0 +1,59 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "push",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": "",
+        "note": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "advice",
+            "approval"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "advice",
+          "component": "Markdown",
+          "source": "**Not yet.** Fetch from `origin` and compare `main` with `origin/main` first. If anyone relies on the current history, push the rebased work to a new branch and open a pull request instead."
+        },
+        {
+          "id": "approval",
+          "component": "PermissionPrompt",
+          "title": "Replace the history of origin/main?",
+          "description": "Approve only if you’ve reviewed the remote commits and coordinated with anyone using main. A force-push can remove teammates’ commits from main and leave their branches based on the old history. A lease rejects the push if the remote tip differs from the commit you reviewed; it does not protect work already missing from your rebased branch.",
+          "action": {
+            "tool": "git",
+            "summary": "Push local main to origin/main with a lease pinned to the reviewed remote commit.",
+            "risk": "high"
+          },
+          "decided": {
+            "@path": "/decision"
+          },
+          "decidedNote": {
+            "@path": "/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "reviewPushDecision",
+              "context": {
+                "decision": {
+                  "@path": "/decision"
+                },
+                "note": {
+                  "@path": "/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

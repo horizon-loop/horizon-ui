@@ -1,0 +1,200 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agentSettings",
+      "path": "/",
+      "value": {
+        "model": "apollo-deep",
+        "temperature": 0.4,
+        "tools": [
+          "read_files",
+          "run_tests"
+        ],
+        "canPush": false
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "settingsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Agent settings",
+          "variant": "body"
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Agent configuration",
+          "description": "Applies to new runs of this agent.",
+          "child": "settingsForm",
+          "footer": "actions"
+        },
+        {
+          "id": "settingsForm",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField",
+            "toolsField",
+            "pushField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "child": "modelSelect",
+          "hint": "Model used for new runs."
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep"
+            },
+            {
+              "value": "apollo-fast",
+              "label": "apollo-fast"
+            },
+            {
+              "value": "apollo-mini",
+              "label": "apollo-mini"
+            }
+          ],
+          "value": {
+            "@path": "/model"
+          }
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "child": "tempSlider",
+          "hint": "Lower is more focused, higher more varied."
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "label": "Temperature",
+          "min": 0,
+          "max": 1,
+          "value": {
+            "@path": "/temperature"
+          },
+          "steps": 10,
+          "showValue": true
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Tools",
+          "child": "toolsPicker",
+          "hint": "Tools the agent may call."
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "options": [
+            {
+              "label": "read_files",
+              "value": "read_files"
+            },
+            {
+              "label": "edit_files",
+              "value": "edit_files"
+            },
+            {
+              "label": "run_tests",
+              "value": "run_tests"
+            },
+            {
+              "label": "run_shell",
+              "value": "run_shell"
+            },
+            {
+              "label": "web_search",
+              "value": "web_search"
+            }
+          ],
+          "value": {
+            "@path": "/tools"
+          }
+        },
+        {
+          "id": "pushField",
+          "component": "FormField",
+          "label": "Git push",
+          "child": "pushSwitch",
+          "hint": "Lets the agent push commits to the remote."
+        },
+        {
+          "id": "pushSwitch",
+          "component": "Switch",
+          "label": "Allow pushing to git",
+          "checked": {
+            "@path": "/canPush"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "saveButton"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "saveButton",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "save_settings",
+              "context": {
+                "model": {
+                  "@path": "/model"
+                },
+                "temperature": {
+                  "@path": "/temperature"
+                },
+                "tools": {
+                  "@path": "/tools"
+                },
+                "canPush": {
+                  "@path": "/canPush"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

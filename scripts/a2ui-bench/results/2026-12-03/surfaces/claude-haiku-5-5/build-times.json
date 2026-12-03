@@ -2,86 +2,84 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "ci_build_trend",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
-        "dailyMedian": [
-          8.1,
-          8.3,
-          8,
-          8.4,
-          8.6,
-          8.5,
-          8.9,
-          9,
-          8.8,
-          9.2,
-          9.1,
-          9.4,
-          9.3,
-          9.6,
-          9.5,
-          9.8,
-          9.7,
-          9.9,
-          10.1,
-          10,
-          10.2,
-          10.4,
-          10.1,
-          10.3,
-          10.5,
-          10.4,
-          10.6,
-          10.3,
-          10.5,
-          10.4
+      "surfaceId": "ci_build_times",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci_build_times",
+      "path": "/",
+      "value": {
+        "trend": [
+          11,
+          11.2,
+          10.9,
+          11.4,
+          11.1,
+          11.6,
+          11.8,
+          11.5,
+          12,
+          12.3,
+          12.1,
+          12.6,
+          12.4,
+          12.9,
+          13.1,
+          12.8,
+          13.2,
+          13,
+          13.5,
+          13.7,
+          13.4,
+          13.9,
+          14.1,
+          13.8,
+          14,
+          14.4,
+          14.2,
+          14.6,
+          14.3,
+          14.5
         ],
-        "slowJobs": [
+        "jobs": [
           {
-            "id": "j1",
+            "id": "integration",
             "job": "integration-tests",
-            "workflow": "main-ci",
-            "p50": "14m 12s",
-            "p90": "23m 40s",
-            "change": "+41%",
-            "runs": 412
+            "stage": "test",
+            "minutes": 42.6
           },
           {
-            "id": "j2",
-            "job": "docker-build-api",
-            "workflow": "release",
-            "p50": "11m 05s",
-            "p90": "17m 22s",
-            "change": "+26%",
-            "runs": 388
+            "id": "docker",
+            "job": "docker-build",
+            "stage": "package",
+            "minutes": 18.9
           },
           {
-            "id": "j3",
+            "id": "e2e",
             "job": "e2e-browser",
-            "workflow": "main-ci",
-            "p50": "9m 48s",
-            "p90": "15m 10s",
-            "change": "+19%",
-            "runs": 402
+            "stage": "test",
+            "minutes": 16.4
           },
           {
-            "id": "j4",
+            "id": "lint",
             "job": "lint-and-typecheck",
-            "workflow": "pr-checks",
-            "p50": "6m 31s",
-            "p90": "9m 02s",
-            "change": "+4%",
-            "runs": 1120
+            "stage": "check",
+            "minutes": 9.1
           },
           {
-            "id": "j5",
-            "job": "unit-tests-web",
-            "workflow": "pr-checks",
-            "p50": "4m 47s",
-            "p90": "7m 15s",
-            "change": "-2%",
-            "runs": 1094
+            "id": "install",
+            "job": "dependency-install",
+            "stage": "setup",
+            "minutes": 7.8
+          },
+          {
+            "id": "bundle",
+            "job": "release-bundle",
+            "stage": "package",
+            "minutes": 6.2
           }
         ]
       }
@@ -90,92 +88,63 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "ci_build_trend",
+      "surfaceId": "ci_build_times",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "summary",
-            "statRow",
+            "stat",
             "trendCard",
             "jobsCard"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "summary",
           "component": "Markdown",
-          "source": "Yes. The median build went from **8.1 min** to **10.4 min** over the past 30 days, up about 28%. Most of the increase comes from `integration-tests` and `docker-build-api`, which both slowed after the dependency bump on the 3rd."
+          "source": "Build times have **risen steadily** over the past month. The daily average went from 11.0 min to 14.5 min. Most of the growth is in `integration-tests` and `docker-build`, the two slowest jobs in the pipeline."
         },
         {
-          "id": "statRow",
-          "component": "Row",
-          "gap": 3,
-          "wrap": true,
-          "children": [
-            "medianStat",
-            "p90Stat",
-            "countStat"
-          ]
-        },
-        {
-          "id": "medianStat",
+          "id": "stat",
           "component": "Stat",
-          "label": "Median build",
-          "value": "10m 24s",
-          "delta": 28.4,
-          "unit": "vs 30 days ago",
-          "tone": "warning",
+          "label": "Avg build time, 30 days",
+          "value": "14.3 min",
+          "delta": 30.1,
           "spark": {
-            "@path": "/dailyMedian"
+            "@path": "/trend"
           },
-          "icon": "Clock"
-        },
-        {
-          "id": "p90Stat",
-          "component": "Stat",
-          "label": "p90 build",
-          "value": "19m 50s",
-          "delta": 22.7,
           "tone": "warning",
-          "icon": "Warning"
-        },
-        {
-          "id": "countStat",
-          "component": "Stat",
-          "label": "Builds per day",
-          "value": "1,284",
-          "delta": -3.2,
-          "tone": "success",
-          "icon": "Check"
+          "icon": "Terminal"
         },
         {
           "id": "trendCard",
           "component": "Card",
-          "title": "Median build time, daily",
-          "description": "Last 30 days, minutes",
-          "child": "trendSpark"
+          "title": "Daily average build time",
+          "child": "trendChart",
+          "padding": "md"
         },
         {
-          "id": "trendSpark",
+          "id": "trendChart",
           "component": "Sparkline",
           "data": {
-            "@path": "/dailyMedian"
+            "@path": "/trend"
           },
-          "height": 96,
+          "height": 120,
+          "area": true,
           "tone": "warning",
-          "area": true
+          "animate": true
         },
         {
           "id": "jobsCard",
           "component": "Card",
-          "title": "Slowest jobs",
-          "description": "p50 and p90 duration over 30 days, sorted by p90",
-          "child": "jobsGrid"
+          "title": "Slowest jobs, p50 over 30 days",
+          "child": "jobsTable",
+          "padding": "md"
         },
         {
-          "id": "jobsGrid",
+          "id": "jobsTable",
           "component": "DataGrid",
           "columns": [
             {
@@ -184,48 +153,26 @@
               "sortable": true
             },
             {
-              "key": "workflow",
-              "header": "Workflow",
+              "key": "stage",
+              "header": "Stage",
               "sortable": true
             },
             {
-              "key": "p50",
-              "header": "p50",
-              "align": "right",
-              "mono": true,
-              "sortable": true
-            },
-            {
-              "key": "p90",
-              "header": "p90",
-              "align": "right",
-              "mono": true,
-              "sortable": true
-            },
-            {
-              "key": "change",
-              "header": "Change",
-              "align": "right",
-              "mono": true,
-              "sortable": true
-            },
-            {
-              "key": "runs",
-              "header": "Runs",
+              "key": "minutes",
+              "header": "p50 (min)",
               "align": "right",
               "mono": true,
               "sortable": true
             }
           ],
           "rows": {
-            "@path": "/slowJobs"
+            "@path": "/jobs"
           },
           "sort": {
-            "key": "p90",
+            "key": "minutes",
             "dir": "desc"
           },
-          "density": "compact",
-          "stickyHeader": true
+          "density": "compact"
         }
       ]
     }

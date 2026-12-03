@@ -1,0 +1,293 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lru",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lru",
+      "path": "/",
+      "value": {
+        "active": "expired_return",
+        "findings": [
+          {
+            "id": "expired_return",
+            "severity": "blocker",
+            "title": "Expired entries are still returned",
+            "file": "src/cache/lru.ts",
+            "line": 34,
+            "endLine": 42,
+            "reviewer": "Kimi",
+            "category": "Correctness · TTL",
+            "code": "  get(key: K): V | undefined {\n    const entry = this.entries.get(key);\n    if (!entry) return undefined;\n    if (entry.expiresAt > Date.now()) {\n      this.entries.delete(key);\n      this.entries.set(key, entry);\n    }\n    return entry.value;\n  }",
+            "codeStart": 34,
+            "reasoning": "When expiresAt <= Date.now(), the promotion branch is skipped but execution still returns entry.value. An expired item can therefore be served indefinitely while it remains in the map. This violates the TTL contract and can expose stale authorization, configuration, or user data.",
+            "fix": [
+              "  get(key: K): V | undefined {",
+              "    const entry = this.entries.get(key);",
+              "    if (!entry) return undefined;",
+              "    if (entry.expiresAt <= Date.now()) {",
+              "      this.entries.delete(key);",
+              "      this.dispose?.(entry.value);",
+              "      return undefined;",
+              "    }",
+              "    this.entries.delete(key);",
+              "    this.entries.set(key, entry);",
+              "    return entry.value;",
+              "  }"
+            ],
+            "fixStart": 34,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "update_evicts_live",
+            "severity": "major",
+            "title": "Updating an existing key evicts a live entry",
+            "file": "src/cache/lru.ts",
+            "line": 45,
+            "endLine": 54,
+            "reviewer": "Kimi",
+            "category": "Correctness · Eviction",
+            "code": "  set(key: K, value: V): void {\n    if (this.entries.size >= this.maxSize) {\n      this.evictOldest();\n    }\n    this.entries.delete(key);\n    this.entries.set(key, {\n      value,\n      expiresAt: Date.now() + this.ttlMs,\n    });\n  }",
+            "codeStart": 45,
+            "reasoning": "At maxSize, every write evicts before checking whether the key is already present. An overwrite does not increase the cache size, yet the current LRU entry is removed and disposed. Repeated updates can therefore churn unrelated live entries and trigger cleanup for values callers still expect to be cached.",
+            "fix": [
+              "  set(key: K, value: V): void {",
+              "    this.entries.delete(key);",
+              "    this.entries.set(key, {",
+              "      value,",
+              "      expiresAt: Date.now() + this.ttlMs,",
+              "    });",
+              "    while (this.entries.size > this.maxSize) {",
+              "      this.evictOldest();",
+              "    }",
+              "  }"
+            ],
+            "fixStart": 45,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "manual_dispose",
+            "severity": "major",
+            "title": "delete() and clear() skip resource disposal",
+            "file": "src/cache/lru.ts",
+            "line": 57,
+            "endLine": 63,
+            "reviewer": "Kimi",
+            "category": "Resource safety · Cleanup",
+            "code": "  delete(key: K): boolean {\n    return this.entries.delete(key);\n  }\n\n  clear(): void {\n    this.entries.clear();\n  }",
+            "codeStart": 57,
+            "reasoning": "The new dispose callback is called only by evictOldest(). delete() and clear() drop values without cleanup, so cached sockets, handles, subscriptions, or other owned resources leak on explicit removal and teardown. clear() is especially costly because it can drop the entire cache at once.",
+            "fix": [
+              "  delete(key: K): boolean {",
+              "    const entry = this.entries.get(key);",
+              "    if (!entry) return false;",
+              "    this.entries.delete(key);",
+              "    this.dispose?.(entry.value);",
+              "    return true;",
+              "  }",
+              "",
+              "  clear(): void {",
+              "    const entries = [...this.entries.values()];",
+              "    this.entries.clear();",
+              "    for (const entry of entries) {",
+              "      this.dispose?.(entry.value);",
+              "    }",
+              "  }"
+            ],
+            "fixStart": 57,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "invalid_limits",
+            "severity": "minor",
+            "title": "Invalid size and TTL limits are accepted",
+            "file": "src/cache/lru.ts",
+            "line": 20,
+            "endLine": 24,
+            "reviewer": "Kimi",
+            "category": "Validation · Configuration",
+            "code": "  constructor(\n    private readonly maxSize: number,\n    private readonly ttlMs: number,\n    private readonly dispose?: (value: V) => void,\n  ) {}",
+            "codeStart": 20,
+            "reasoning": "There is no constructor validation. With maxSize = NaN, every size comparison is false and the cache grows without a bound; zero or negative values also produce surprising eviction behavior. ttlMs = NaN creates expiresAt = NaN, which never compares as expired once the TTL guard is corrected. Reject invalid configuration at construction instead of failing silently at runtime.",
+            "fix": [
+              "  constructor(",
+              "    private readonly maxSize: number,",
+              "    private readonly ttlMs: number,",
+              "    private readonly dispose?: (value: V) => void,",
+              "  ) {",
+              "    if (!Number.isInteger(maxSize) || maxSize < 1) {",
+              "      throw new RangeError(\"maxSize must be a positive integer\");",
+              "    }",
+              "    if (!Number.isFinite(ttlMs) || ttlMs < 0) {",
+              "      throw new RangeError(\"ttlMs must be finite and non-negative\");",
+              "    }",
+              "  }"
+            ],
+            "fixStart": 20,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lru",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "mergeAlert",
+            "reviewFindings"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "heading",
+            "severity"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "heading",
+          "component": "Column",
+          "children": [
+            "reviewTitle",
+            "reviewSubtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "reviewTitle",
+          "component": "Text",
+          "text": "LRU cache review",
+          "variant": "body"
+        },
+        {
+          "id": "reviewSubtitle",
+          "component": "Text",
+          "text": "src/cache/lru.ts · 4 problems, worst first",
+          "variant": "caption"
+        },
+        {
+          "id": "severity",
+          "component": "Row",
+          "children": [
+            "blockerCount",
+            "majorCount",
+            "minorCount"
+          ],
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "blockerCount",
+          "component": "Badge",
+          "label": "1 blocker",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Warning"
+        },
+        {
+          "id": "majorCount",
+          "component": "Badge",
+          "label": "2 major",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "minorCount",
+          "component": "Badge",
+          "label": "1 minor",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "mergeAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Do not merge yet",
+          "text": "The TTL path returns expired values. The capacity and cleanup paths also evict live entries unnecessarily and skip resource disposal.",
+          "icon": "Warning"
+        },
+        {
+          "id": "reviewFindings",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/findings"
+          },
+          "active": {
+            "@path": "/active"
+          },
+          "applyHint": "Apply fix replaces only the flagged range; re-run the cache tests after each patch.",
+          "onApplyFix": {
+            "event": {
+              "name": "apply_lru_fix",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_lru_review",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_lru_finding",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopen_lru_finding",
+              "context": {
+                "findingId": {
+                  "@path": "/active"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

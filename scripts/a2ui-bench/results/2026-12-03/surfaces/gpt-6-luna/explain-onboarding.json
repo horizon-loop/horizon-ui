@@ -1,0 +1,186 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboard",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "week": "Your first week",
+        "note": "A practical onboarding path for your first five days. Confirm access with your manager or team lead as you go."
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboard",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "plan",
+            "peopleCard",
+            "accessCard",
+            "help"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "intro",
+          "component": "Column",
+          "children": [
+            "headline",
+            "subhead"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "headline",
+          "component": "Text",
+          "text": "Your first week",
+          "variant": "body"
+        },
+        {
+          "id": "subhead",
+          "component": "Text",
+          "text": "A calm, practical path to get set up, get access, and meet the right people.",
+          "variant": "body"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "First-week plan",
+          "variant": "list",
+          "items": [
+            {
+              "id": "day1",
+              "label": "Day 1 · Get oriented",
+              "status": "active",
+              "detail": "Meet your manager, confirm your role and priorities, and get your laptop, email, calendar, and password manager working.",
+              "children": []
+            },
+            {
+              "id": "day2",
+              "label": "Day 2 · Set up your workspace",
+              "status": "pending",
+              "detail": "Install the team’s required tools, join the relevant chat channels, and follow the local development or workflow setup guide.",
+              "children": []
+            },
+            {
+              "id": "day3",
+              "label": "Day 3 · Request access",
+              "status": "pending",
+              "detail": "Ask for access to source control, project boards, documentation, staging, and any role-specific systems. Use least privilege and follow approval steps.",
+              "children": []
+            },
+            {
+              "id": "day4",
+              "label": "Day 4 · Learn how work moves",
+              "status": "pending",
+              "detail": "Review the team roadmap, current projects, code or operating standards, and release process. Shadow a teammate on a normal task.",
+              "children": []
+            },
+            {
+              "id": "day5",
+              "label": "Day 5 · Align on next steps",
+              "status": "pending",
+              "detail": "Share what you learned, clarify open questions, and agree with your manager on a first small deliverable and goals for the next month.",
+              "children": []
+            }
+          ],
+          "onToggle": {
+            "event": {
+              "name": "toggle_step",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "Who to talk to",
+          "description": "Start with these roles; your manager can point you to the named owners.",
+          "padding": "md",
+          "child": "people"
+        },
+        {
+          "id": "people",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Manager / team lead",
+              "value": "Role, priorities, first project, and check-ins",
+              "mono": false,
+              "group": "People"
+            },
+            {
+              "key": "IT / Help Desk",
+              "value": "Device setup, account recovery, and access requests",
+              "mono": false,
+              "group": "People"
+            },
+            {
+              "key": "Onboarding buddy",
+              "value": "Day-to-day questions, team norms, and useful docs",
+              "mono": false,
+              "group": "People"
+            },
+            {
+              "key": "System owners",
+              "value": "Approvals for code, cloud, data, or production access",
+              "mono": false,
+              "group": "People"
+            },
+            {
+              "key": "People Ops",
+              "value": "Benefits, payroll, policies, and required training",
+              "mono": false,
+              "group": "People"
+            }
+          ],
+          "collapsibleGroups": false
+        },
+        {
+          "id": "accessCard",
+          "component": "Card",
+          "title": "Access checklist",
+          "description": "Request access through your organization’s approved process.",
+          "padding": "md",
+          "child": "access"
+        },
+        {
+          "id": "access",
+          "component": "Column",
+          "children": [
+            "accessList",
+            "accessNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "accessList",
+          "component": "Markdown",
+          "source": "- **Core:** email, calendar, chat, password manager, and MFA.\n- **Team:** source control, issue tracker, docs, and shared drives.\n- **Role-specific:** development environment, test data, design tools, or analytics.\n- **Sensitive systems:** request only when needed; include a business reason and approver.\n\nKeep credentials in the password manager, never in chat or code."
+        },
+        {
+          "id": "accessNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Avoid guessing",
+          "text": "Tool names and access rules differ by team. Ask your manager or buddy for the approved setup guide and request links.",
+          "icon": "Info"
+        },
+        {
+          "id": "help",
+          "component": "Banner",
+          "tone": "success",
+          "title": "You don’t need to know everything on day one",
+          "text": "Keep a running question list. A short daily check-in with your buddy or manager can unblock setup quickly."
+        }
+      ]
+    }
+  }
+]

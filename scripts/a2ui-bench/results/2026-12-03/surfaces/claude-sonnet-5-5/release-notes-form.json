@@ -5,12 +5,12 @@
       "surfaceId": "relnotes",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "form": {
+        "release": {
           "version": "4.2.0",
-          "date": "2025-07-15",
-          "highlights": "- Faster cold starts (up to 40%)\n- New streaming API for tool results\n- Improved diff review UI\n- 23 bug fixes",
+          "date": "2025-07-15T09:00:00",
+          "highlights": "- Faster cold starts (up to 40%)\n- New streaming API for agent runs\n- Improved diff review experience",
           "breaking": false,
-          "breakingNotes": ""
+          "breakingDetails": ""
         }
       }
     }
@@ -23,179 +23,189 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "card"
-          ]
+            "formCard"
+          ],
+          "gap": 4
         },
         {
-          "id": "card",
+          "id": "formCard",
           "component": "Card",
           "title": "Release notes: 4.2",
-          "description": "Draft the notes before publishing.",
-          "child": "form",
+          "description": "Draft the notes that ship with this release.",
+          "child": "formBody",
           "footer": "actions"
         },
         {
-          "id": "form",
+          "id": "formBody",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "fVersion",
-            "fDate",
-            "fHigh",
-            "fBreak",
-            "fBreakNotes"
-          ]
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingField",
+            "breakingAlert"
+          ],
+          "gap": 4
         },
         {
-          "id": "fVersion",
+          "id": "versionField",
           "component": "FormField",
           "label": "Version",
           "required": true,
-          "child": "version"
+          "child": "versionInput",
+          "hint": "Semantic version, for example 4.2.0"
         },
         {
-          "id": "version",
+          "id": "versionInput",
           "component": "TextField",
           "value": {
-            "@path": "/form/version"
+            "@path": "/release/version"
           },
-          "mono": true,
           "placeholder": "4.2.0",
+          "mono": true,
           "@checks": [
             {
               "condition": {
                 "@call": "regex",
                 "args": {
                   "value": {
-                    "@path": "/form/version"
+                    "@path": "/release/version"
                   },
                   "pattern": "^\\d+\\.\\d+\\.\\d+$"
                 }
               },
-              "message": "Use semantic version, e.g. 4.2.0"
+              "message": "Use the form MAJOR.MINOR.PATCH."
             }
           ]
         },
         {
-          "id": "fDate",
+          "id": "dateField",
           "component": "FormField",
           "label": "Release date",
           "required": true,
-          "child": "date"
+          "child": "dateInput"
         },
         {
-          "id": "date",
+          "id": "dateInput",
           "component": "DateTimeInput",
           "value": {
-            "@path": "/form/date"
+            "@path": "/release/date"
           },
-          "enableDate": true
+          "enableDate": true,
+          "enableTime": false
         },
         {
-          "id": "fHigh",
+          "id": "highlightsField",
           "component": "FormField",
           "label": "Highlights",
-          "hint": "One highlight per line; Markdown supported.",
-          "child": "highlights"
+          "required": true,
+          "child": "highlightsInput",
+          "hint": "Markdown is supported. One bullet per highlight."
         },
         {
-          "id": "highlights",
+          "id": "highlightsInput",
           "component": "TextArea",
           "value": {
-            "@path": "/form/highlights"
+            "@path": "/release/highlights"
           },
+          "autoGrow": true,
           "minRows": 5,
-          "placeholder": "What's new in this release?"
+          "maxRows": 12,
+          "placeholder": "- What's new...",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/highlights"
+                  }
+                }
+              },
+              "message": "Add at least one highlight."
+            }
+          ]
         },
         {
-          "id": "fBreak",
-          "component": "FormField",
-          "child": "breaking"
-        },
-        {
-          "id": "breaking",
-          "component": "Switch",
-          "label": "Contains breaking changes",
-          "checked": {
-            "@path": "/form/breaking"
-          }
-        },
-        {
-          "id": "fBreakNotes",
+          "id": "breakingField",
           "component": "FormField",
           "label": "Breaking changes",
-          "hint": "Describe what breaks and how to migrate. Only needed if the toggle is on.",
-          "child": "breakingNotes"
+          "child": "breakingSwitch",
+          "hint": "Turn on if this release contains changes that need user action.",
+          "orientation": "horizontal"
         },
         {
-          "id": "breakingNotes",
-          "component": "TextArea",
-          "value": {
-            "@path": "/form/breakingNotes"
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/release/breaking"
           },
-          "minRows": 3,
-          "disabled": {
-            "@call": "not",
-            "args": {
-              "value": {
-                "@path": "/form/breaking"
-              }
-            }
-          },
-          "placeholder": "Migration steps…"
+          "label": "Includes breaking changes"
+        },
+        {
+          "id": "breakingAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Breaking changes",
+          "text": "Describe what breaks and how to migrate in the highlights before publishing."
         },
         {
           "id": "actions",
           "component": "Row",
-          "gap": 2,
-          "justify": "end",
           "children": [
-            "saveBtn",
-            "publishBtn"
-          ]
+            "saveDraft",
+            "publish"
+          ],
+          "gap": 2,
+          "justify": "end"
         },
         {
-          "id": "saveBtn",
+          "id": "saveDraft",
           "component": "Button",
           "label": "Save draft",
           "variant": "secondary",
           "action": {
             "event": {
-              "name": "save_draft",
+              "name": "saveDraft",
               "context": {
-                "form": {
-                  "@path": "/form"
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breaking": {
+                  "@path": "/release/breaking"
                 }
               }
             }
           }
         },
         {
-          "id": "publishBtn",
+          "id": "publish",
           "component": "Button",
           "label": "Publish notes",
           "variant": "primary",
-          "leading": "Send",
+          "leading": "Check",
           "action": {
             "event": {
-              "name": "publish_release_notes",
+              "name": "publishNotes",
               "context": {
                 "version": {
-                  "@path": "/form/version"
+                  "@path": "/release/version"
                 },
                 "date": {
-                  "@path": "/form/date"
+                  "@path": "/release/date"
                 },
                 "highlights": {
-                  "@path": "/form/highlights"
+                  "@path": "/release/highlights"
                 },
                 "breaking": {
-                  "@path": "/form/breaking"
-                },
-                "breakingNotes": {
-                  "@path": "/form/breakingNotes"
+                  "@path": "/release/breaking"
                 }
               }
             }

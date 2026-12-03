@@ -1,0 +1,139 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "requestflow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "environment": "Typical production request path"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "requestflow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "diagram",
+            "details"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## Backend request lifecycle\nA typical synchronous API request moves through edge routing, application logic, and persistent storage. Exact components vary by service, but this is the common path."
+        },
+        {
+          "id": "diagram",
+          "component": "WorkflowGraph",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load balancer",
+              "kind": "tool",
+              "status": "done",
+              "detail": "Accepts or forwards the connection and distributes traffic across healthy instances."
+            },
+            {
+              "id": "gateway",
+              "label": "API gateway",
+              "kind": "tool",
+              "status": "done",
+              "detail": "Routes by host or path and may enforce TLS, authentication, rate limits, and request-size limits."
+            },
+            {
+              "id": "app",
+              "label": "Backend service",
+              "kind": "agent",
+              "status": "done",
+              "detail": "Validates input, authenticates and authorizes the caller, then runs business logic."
+            },
+            {
+              "id": "cache",
+              "label": "Cache (optional)",
+              "kind": "tool",
+              "status": "idle",
+              "detail": "A cache lookup may satisfy a read without contacting the database."
+            },
+            {
+              "id": "db",
+              "label": "Database",
+              "kind": "tool",
+              "status": "done",
+              "detail": "Executes parameterized queries, commits writes or returns read results, and handles transactions."
+            },
+            {
+              "id": "response",
+              "label": "Response",
+              "kind": "output",
+              "status": "done",
+              "detail": "The service serializes the result and sends it back through the gateway and load balancer to the client."
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "gateway",
+              "label": "forward request"
+            },
+            {
+              "from": "gateway",
+              "to": "app",
+              "label": "route + policy checks"
+            },
+            {
+              "from": "app",
+              "to": "cache",
+              "label": "optional lookup"
+            },
+            {
+              "from": "cache",
+              "to": "db",
+              "label": "cache miss / write"
+            },
+            {
+              "from": "db",
+              "to": "app",
+              "label": "rows / commit result"
+            },
+            {
+              "from": "app",
+              "to": "response",
+              "label": "serialize"
+            },
+            {
+              "from": "response",
+              "to": "gateway",
+              "label": "HTTP response"
+            },
+            {
+              "from": "gateway",
+              "to": "lb",
+              "label": "forward response"
+            }
+          ]
+        },
+        {
+          "id": "details",
+          "component": "Card",
+          "title": "What happens at each hop",
+          "child": "steps",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "steps",
+          "component": "Markdown",
+          "source": "1. **Load balancer:** accepts the incoming connection and selects a healthy backend target, often using health checks and a balancing policy.\n2. **Gateway / ingress (if present):** applies edge policies such as TLS handling, routing, authentication, and rate limiting.\n3. **Application service:** parses and validates the request, checks identity and permissions, then executes business logic.\n4. **Cache (optional):** the service may read a cache first; on a miss, or for a write, it proceeds to persistent storage.\n5. **Database:** the service obtains a connection, runs parameterized queries—often within a transaction—and reads rows or commits changes.\n6. **Return path:** results flow back to the service, which shapes and serializes the response; the gateway and load balancer relay it to the client. Errors, timeouts, and tracing/metrics may be recorded along the way."
+        }
+      ]
+    }
+  }
+]

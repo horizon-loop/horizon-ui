@@ -1,0 +1,201 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage_tokens",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "triage_tokens",
+      "path": "/",
+      "value": {
+        "usage": {
+          "input": 1280000,
+          "output": 542000,
+          "cached": 864000,
+          "cost": 12.48,
+          "budget": 25,
+          "currency": "USD",
+          "period": "Today",
+          "history": [
+            0.42,
+            0.71,
+            0.95,
+            1.18,
+            1.32,
+            1.12,
+            1.48,
+            1.36,
+            1.24,
+            1.05,
+            0.92,
+            0.73
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage_tokens",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "topRow",
+            "answerMk",
+            "usageCard",
+            "budgetNote"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "topRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "budgetPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Triage agent · token usage today",
+          "variant": "body"
+        },
+        {
+          "id": "budgetPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Within budget",
+          "detail": "$12.48 of $25.00 used"
+        },
+        {
+          "id": "answerMk",
+          "component": "Markdown",
+          "source": "The triage agent has used **1.82M tokens** today across 128 runs — 1.28M input (864K cached) plus 542K output. That costs **$12.48 of the $25.00** daily budget, so **yes: within budget**, with 50% used."
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "title": "Spend & tokens",
+          "child": "usageColumn",
+          "footer": "cardFooterRow",
+          "padding": "md"
+        },
+        {
+          "id": "usageColumn",
+          "component": "Column",
+          "children": [
+            "tokenUsage",
+            "statsRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "tokenUsage",
+          "component": "TokenUsage",
+          "input": {
+            "@path": "/usage/input"
+          },
+          "output": {
+            "@path": "/usage/output"
+          },
+          "cached": {
+            "@path": "/usage/cached"
+          },
+          "cost": {
+            "@path": "/usage/cost"
+          },
+          "currency": {
+            "@path": "/usage/currency"
+          },
+          "budget": {
+            "@path": "/usage/budget"
+          },
+          "period": {
+            "@path": "/usage/period"
+          },
+          "history": {
+            "@path": "/usage/history"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "totalStat",
+            "avgStat",
+            "runsStat"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Total tokens",
+          "value": "1.82M",
+          "delta": 12.4,
+          "tone": "accent",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "avgStat",
+          "component": "Stat",
+          "label": "Avg tokens per run",
+          "value": "14.2k",
+          "tone": "neutral"
+        },
+        {
+          "id": "runsStat",
+          "component": "Stat",
+          "label": "Runs today",
+          "value": "128",
+          "delta": 4.2,
+          "tone": "accent"
+        },
+        {
+          "id": "cardFooterRow",
+          "component": "Row",
+          "children": [
+            "alertButton"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "alertButton",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Set spend alert at $22",
+          "leading": "Notifications",
+          "action": {
+            "event": {
+              "name": "set_spend_alert",
+              "context": {
+                "threshold": 22
+              }
+            }
+          }
+        },
+        {
+          "id": "budgetNote",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Within budget",
+          "text": "Spend is at 50% of the daily cap and tracking to close near $24 — under the $25.00 limit.",
+          "icon": "Check"
+        }
+      ]
+    }
+  }
+]

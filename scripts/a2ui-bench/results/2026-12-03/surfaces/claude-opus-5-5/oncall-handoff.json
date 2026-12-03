@@ -15,57 +15,64 @@
         "incidents": [
           {
             "id": "INC-4821",
-            "sev": "SEV2",
-            "title": "checkout-api p99 latency > 2s in eu-west-1",
-            "status": "Mitigating",
-            "owner": "You",
-            "age": "3h 12m"
+            "title": "checkout-api p99 latency > 2s",
+            "sev": "SEV-2",
+            "service": "checkout-api",
+            "owner": "you",
+            "age": "3h 12m",
+            "status": "Mitigating"
           },
           {
-            "id": "INC-4819",
-            "sev": "SEV3",
-            "title": "Delayed webhook delivery for ~4% of merchants",
-            "status": "Monitoring",
-            "owner": "Priya N.",
-            "age": "9h 40m"
+            "id": "INC-4817",
+            "title": "Intermittent 502s from edge-gateway (eu-west-1)",
+            "sev": "SEV-3",
+            "service": "edge-gateway",
+            "owner": "you",
+            "age": "9h 40m",
+            "status": "Monitoring"
           },
           {
-            "id": "INC-4815",
-            "sev": "SEV4",
-            "title": "Stale search index for catalog (lag ~25 min)",
-            "status": "Investigating",
-            "owner": "Unassigned",
-            "age": "1d 2h"
+            "id": "INC-4809",
+            "title": "Delayed invoice emails",
+            "sev": "SEV-4",
+            "service": "notify-worker",
+            "owner": "billing-team",
+            "age": "1d 4h",
+            "status": "Investigating"
           }
         ],
-        "noisy": [
+        "alerts": [
           {
             "id": "a1",
-            "alert": "DiskUsageHigh / log-shipper-*",
-            "fires": "47",
+            "name": "DiskUsageHigh / ingest-db-2",
+            "fired": 47,
+            "acked": 3,
             "actionable": "0%",
-            "suggestion": "Raise threshold to 90%, add 15m for:"
+            "suggestion": "Raise threshold to 90% for 15m"
           },
           {
             "id": "a2",
-            "alert": "PodCrashLooping / batch-reconciler",
-            "fires": "22",
-            "actionable": "5%",
-            "suggestion": "Known OOM on nightly job; route to ticket"
+            "name": "PodRestartLoop / search-indexer",
+            "fired": 31,
+            "acked": 31,
+            "actionable": "6%",
+            "suggestion": "Known OOM, fix in PR #2214"
           },
           {
             "id": "a3",
-            "alert": "5xxRate / auth-gateway",
-            "fires": "14",
-            "actionable": "14%",
-            "suggestion": "Flaps on deploys; add deploy silence"
+            "name": "SyntheticCheckFailed / status-page",
+            "fired": 18,
+            "acked": 2,
+            "actionable": "11%",
+            "suggestion": "Require 2 of 3 regions"
           },
           {
             "id": "a4",
-            "alert": "CertExpirySoon / internal-ca",
-            "fires": "9",
-            "actionable": "100%",
-            "suggestion": "Real — rotate before Fri"
+            "name": "KafkaConsumerLag / events-etl",
+            "fired": 12,
+            "acked": 12,
+            "actionable": "25%",
+            "suggestion": "Lag spikes during nightly batch"
           }
         ],
         "watch": [
@@ -73,32 +80,32 @@
             "id": "w1",
             "title": "checkout-api rollback holding",
             "time": "Now",
-            "description": "v2.41.3 rolled back to v2.41.2 at 14:05. Latency down to 900ms p99 but not yet at baseline (~450ms). Re-evaluate at 20:00.",
+            "description": "Rolled back to v3.18.2 at 14:05. p99 down to 1.1s; confirm it stays under 800ms before closing INC-4821.",
             "status": "active"
           },
           {
             "id": "w2",
             "title": "Postgres primary failover drill",
-            "time": "Tonight 02:00 UTC",
-            "description": "Scheduled by DB team on orders-db. Expect a ~30s write blip and ReplicaLag alerts; they are pre-silenced.",
+            "time": "Tonight 22:00 UTC",
+            "description": "Platform team runs a planned failover of orders-db. Expect a ~30s write blip and a burst of replication alerts.",
             "status": "pending"
           },
           {
             "id": "w3",
-            "title": "Webhook queue backlog draining",
-            "time": "Since 09:30",
-            "description": "Backlog 180k → 22k. If it climbs above 50k again, page payments-integrations.",
-            "status": "active"
+            "title": "TLS cert expiry: api.internal",
+            "time": "In 4 days",
+            "description": "Auto-renew failed twice. Ticket SEC-982 open; renew manually if not fixed by Thursday.",
+            "status": "pending"
           },
           {
             "id": "w4",
-            "title": "internal-ca certificate expires",
-            "time": "Fri 12:00 UTC",
-            "description": "Rotation runbook RB-112. Ticket OPS-2290 is open, not yet scheduled.",
+            "title": "Feature freeze deploy window",
+            "time": "Tomorrow 09:00 UTC",
+            "description": "Last deploy train before freeze; 14 services queued.",
             "status": "pending"
           }
         ],
-        "notes": ""
+        "note": "INC-4821: rollback done, root cause suspected in new connection pool config (PR #2231). Keep INC-4817 open until eu-west-1 LB patch lands."
       }
     }
   },
@@ -110,91 +117,138 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
+            "header",
             "banner",
-            "stats",
-            "incCard",
-            "noisyCard",
+            "statsRow",
+            "incidentsCard",
+            "alertsCard",
             "watchCard",
-            "notesCard"
-          ]
+            "noteCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "shiftPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "On-call handoff",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Primary rotation · Shift ending today 18:00 UTC · Handing off to Priya Nair",
+          "variant": "caption"
+        },
+        {
+          "id": "shiftPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Degraded",
+          "detail": "1 SEV-2 open"
         },
         {
           "id": "banner",
           "component": "Banner",
-          "tone": "warning",
-          "title": "Handoff: 3 open incidents, 1 SEV2 still mitigating",
-          "text": "Shift ends 18:00 UTC. You are listed as incident commander on INC-4821 — reassign it before you hand off."
+          "tone": "danger",
+          "title": "SEV-2 still open: checkout-api latency",
+          "text": "Mitigated by rollback; root cause not yet confirmed. Incoming on-call owns follow-up."
         },
         {
-          "id": "stats",
+          "id": "statsRow",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "s1",
-            "s2",
-            "s3",
-            "s4"
-          ]
+            "statIncidents",
+            "statPages",
+            "statAlerts",
+            "statMttr"
+          ],
+          "gap": 3
         },
         {
-          "id": "s1",
+          "id": "statIncidents",
           "component": "Stat",
-          "weight": 1,
           "label": "Open incidents",
           "value": "3",
-          "icon": "Warning",
-          "tone": "warning"
-        },
-        {
-          "id": "s2",
-          "component": "Stat",
-          "weight": 1,
-          "label": "Pages this shift",
-          "value": "31",
-          "delta": 42,
           "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statPages",
+          "component": "Stat",
+          "label": "Pages this shift",
+          "value": "11",
+          "delta": 37.5,
+          "tone": "warning",
           "spark": [
-            12,
+            2,
+            1,
+            3,
+            0,
+            1,
+            2,
+            2
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statAlerts",
+          "component": "Stat",
+          "label": "Alerts fired",
+          "value": "142",
+          "delta": 22.4,
+          "tone": "warning",
+          "spark": [
+            14,
             18,
-            15,
+            21,
+            17,
+            25,
             22,
-            19,
-            26,
-            31
-          ]
+            25
+          ],
+          "weight": 1
         },
         {
-          "id": "s3",
+          "id": "statMttr",
           "component": "Stat",
-          "weight": 1,
-          "label": "Non-actionable pages",
-          "value": "68",
-          "unit": "%",
-          "delta": 11,
-          "tone": "danger"
+          "label": "Mean time to ack",
+          "value": "4.2",
+          "unit": "min",
+          "delta": -12.5,
+          "tone": "success",
+          "weight": 1
         },
         {
-          "id": "s4",
-          "component": "Stat",
-          "weight": 1,
-          "label": "Median time to ack",
-          "value": "3m 40s",
-          "delta": -18,
-          "tone": "success"
-        },
-        {
-          "id": "incCard",
+          "id": "incidentsCard",
           "component": "Card",
           "title": "Open incidents",
-          "description": "Double-click a row to open the incident",
-          "child": "incGrid"
+          "description": "Ownership transfers to the incoming on-call",
+          "child": "incidentsGrid"
         },
         {
-          "id": "incGrid",
+          "id": "incidentsGrid",
           "component": "DataGrid",
-          "density": "compact",
           "columns": [
             {
               "key": "id",
@@ -203,20 +257,20 @@
               "width": 100
             },
             {
-              "key": "sev",
-              "header": "Sev",
-              "width": 70,
-              "sortable": true
-            },
-            {
               "key": "title",
-              "header": "Summary",
-              "minWidth": 260
+              "header": "Title",
+              "minWidth": 240
             },
             {
-              "key": "status",
-              "header": "Status",
-              "sortable": true
+              "key": "sev",
+              "header": "Severity",
+              "sortable": true,
+              "width": 90
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "mono": true
             },
             {
               "key": "owner",
@@ -225,8 +279,11 @@
             {
               "key": "age",
               "header": "Age",
-              "align": "right",
-              "sortable": true
+              "align": "right"
+            },
+            {
+              "key": "status",
+              "header": "Status"
             }
           ],
           "rows": {
@@ -236,6 +293,7 @@
             "key": "sev",
             "dir": "asc"
           },
+          "density": "compact",
           "onRowActivate": {
             "event": {
               "name": "openIncident"
@@ -243,173 +301,157 @@
           }
         },
         {
-          "id": "noisyCard",
+          "id": "alertsCard",
           "component": "Card",
-          "title": "Noisy alerts (last 24h)",
-          "description": "Select alerts to tune or silence",
-          "child": "noisyCol"
+          "title": "Noisy alerts",
+          "description": "Top alerts by volume over the last 24h",
+          "child": "alertsCol"
         },
         {
-          "id": "noisyCol",
+          "id": "alertsCol",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "noisyGrid",
-            "noisyBtns"
-          ]
+            "alertsGrid",
+            "alertsTip"
+          ],
+          "gap": 3
         },
         {
-          "id": "noisyGrid",
+          "id": "alertsGrid",
           "component": "DataGrid",
-          "density": "compact",
-          "selectable": true,
-          "selected": {
-            "@path": "/selectedAlerts"
-          },
           "columns": [
             {
-              "key": "alert",
+              "key": "name",
               "header": "Alert",
               "mono": true,
               "minWidth": 240
             },
             {
-              "key": "fires",
-              "header": "Fires",
+              "key": "fired",
+              "header": "Fired",
               "align": "right",
-              "sortable": true,
-              "width": 80
+              "sortable": true
+            },
+            {
+              "key": "acked",
+              "header": "Acked",
+              "align": "right"
             },
             {
               "key": "actionable",
               "header": "Actionable",
-              "align": "right",
-              "width": 100
+              "align": "right"
             },
             {
               "key": "suggestion",
-              "header": "Suggestion",
-              "minWidth": 240
+              "header": "Suggested tuning"
             }
           ],
           "rows": {
-            "@path": "/noisy"
+            "@path": "/alerts"
           },
           "sort": {
-            "key": "fires",
+            "key": "fired",
             "dir": "desc"
-          }
+          },
+          "density": "compact"
         },
         {
-          "id": "noisyBtns",
-          "component": "Row",
-          "gap": 2,
-          "justify": "end",
-          "children": [
-            "tuneBtn",
-            "silenceBtn"
-          ]
-        },
-        {
-          "id": "tuneBtn",
-          "component": "Button",
-          "variant": "ai",
-          "leading": "Sparkles",
-          "label": "Draft tuning PR",
-          "action": {
-            "event": {
-              "name": "draftAlertTuning",
-              "context": {
-                "alerts": {
-                  "@path": "/selectedAlerts"
-                }
-              }
-            }
-          }
-        },
-        {
-          "id": "silenceBtn",
-          "component": "Button",
-          "variant": "secondary",
-          "label": "Silence 24h",
-          "action": {
-            "event": {
-              "name": "silenceAlerts",
-              "context": {
-                "alerts": {
-                  "@path": "/selectedAlerts"
-                },
-                "duration": "24h"
-              }
-            }
-          }
+          "id": "alertsTip",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "108 of 142 alerts came from these 4 rules",
+          "text": "DiskUsageHigh on ingest-db-2 has never led to action. Consider silencing it for the next shift while the threshold change is reviewed."
         },
         {
           "id": "watchCard",
           "component": "Card",
-          "title": "Watch list",
-          "description": "Things for the next on-call to keep an eye on",
-          "child": "watchTl"
+          "title": "Things to watch",
+          "description": "Upcoming events and risks for the next shift",
+          "child": "watchTimeline"
         },
         {
-          "id": "watchTl",
+          "id": "watchTimeline",
           "component": "Timeline",
           "items": {
             "@path": "/watch"
           }
         },
         {
-          "id": "notesCard",
+          "id": "noteCard",
           "component": "Card",
-          "title": "Handoff notes",
-          "child": "notesCol"
+          "title": "Handoff note",
+          "child": "noteField",
+          "footer": "actionsRow"
         },
         {
-          "id": "notesCol",
-          "component": "Column",
-          "gap": 3,
-          "children": [
-            "notesField",
-            "sendRow"
-          ]
-        },
-        {
-          "id": "notesField",
+          "id": "noteField",
           "component": "FormField",
-          "label": "Notes for next on-call",
-          "hint": "Added to the handoff with the incidents and watch list above",
-          "child": "notesArea"
+          "label": "Notes for Priya",
+          "hint": "Posted to #oncall-handoff and attached to the open incidents",
+          "child": "noteArea"
         },
         {
-          "id": "notesArea",
+          "id": "noteArea",
           "component": "TextArea",
           "value": {
-            "@path": "/notes"
+            "@path": "/note"
           },
-          "placeholder": "e.g. INC-4821 handed to Marco; checkout latency re-check at 20:00…",
-          "minRows": 3
+          "placeholder": "Context the next on-call needs…",
+          "autoGrow": true,
+          "minRows": 3,
+          "maxRows": 8,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/note"
+                  }
+                }
+              },
+              "message": "Add a short note before handing off"
+            }
+          ]
         },
         {
-          "id": "sendRow",
+          "id": "actionsRow",
           "component": "Row",
-          "justify": "end",
           "children": [
+            "copyBtn",
             "sendBtn"
-          ]
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "copyBtn",
+          "component": "Button",
+          "label": "Copy summary",
+          "variant": "secondary",
+          "leading": "Copy",
+          "action": {
+            "event": {
+              "name": "copyHandoff"
+            }
+          }
         },
         {
           "id": "sendBtn",
           "component": "Button",
+          "label": "Hand off to Priya",
           "variant": "primary",
-          "leading": "Send",
-          "label": "Send handoff to #oncall",
+          "leading": "Check",
           "action": {
             "event": {
               "name": "sendHandoff",
               "context": {
-                "notes": {
-                  "@path": "/notes"
-                }
+                "note": {
+                  "@path": "/note"
+                },
+                "to": "Priya Nair"
               }
             }
           }

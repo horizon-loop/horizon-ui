@@ -1,0 +1,181 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripe",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripe",
+      "path": "/",
+      "value": {
+        "staging": {
+          "decided": "",
+          "decidedNote": "",
+          "action": {
+            "tool": "stripe api_keys create",
+            "summary": "Mint a new restricted test key and roll it into the staging api + worker deployments",
+            "command": "stripe api_keys create --mode test --name staging-2025-06 && kubectl -n staging rollout restart deploy/api deploy/worker",
+            "files": [
+              "secrets/staging/stripe.key.enc",
+              "k8s/staging/api.yaml",
+              "k8s/staging/worker.yaml"
+            ],
+            "risk": "low"
+          }
+        },
+        "prod": {
+          "decided": "",
+          "decidedNote": "",
+          "action": {
+            "tool": "stripe api_keys create",
+            "summary": "Mint a new live key, update 6 workloads, then revoke sk_live_…9c71 after the 24h grace window",
+            "command": "stripe api_keys create --mode live --name prod-2025-06 && kubectl -n prod rollout restart deploy/api deploy/worker deploy/billing-cron",
+            "files": [
+              "secrets/prod/stripe.key.enc",
+              "k8s/prod/api.yaml",
+              "k8s/prod/worker.yaml",
+              "k8s/prod/billing-cron.yaml",
+              "k8s/prod/webhook.yaml"
+            ],
+            "risk": "high"
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripe",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "notice",
+            "stagingCard",
+            "prodCard",
+            "footer"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "title",
+            "subtitle"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Rotate Stripe API keys",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Two environments, two approvals. Staging rotates first; production waits for its own decision.",
+          "variant": "caption"
+        },
+        {
+          "id": "notice",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Approvals are per environment",
+          "text": "Approving staging does not approve production. Each tray records its own decision and note.",
+          "icon": "lock"
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "title": "Staging — sk_test_…4f2a",
+          "description": "Restricted test key · 3 workloads · last rotated 4 months ago. Small blast radius: rotate here first.",
+          "child": "stagingPrompt",
+          "elevation": 1
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/staging/action"
+          },
+          "title": "Rotate the staging Stripe key",
+          "description": "Apollo mints a new restricted test key, seals it into the staging secret store, and restarts the api and worker deployments.",
+          "assistantName": "Apollo",
+          "decided": {
+            "@path": "/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/staging/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripe_key_decision",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/staging/decided"
+                },
+                "note": {
+                  "@path": "/staging/decidedNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prodCard",
+          "component": "Card",
+          "title": "Production — sk_live_…9c71",
+          "description": "Live key · 6 workloads · old key revoked only after a 24h grace window. Needs a separate approval.",
+          "child": "prodPrompt",
+          "elevation": 1
+        },
+        {
+          "id": "prodPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/prod/action"
+          },
+          "title": "Rotate the production Stripe key",
+          "description": "Apollo mints a new live key, rolls it through api, worker, billing-cron and the webhook receiver, then revokes the old key after 24 hours. Any missed workload will fail charges until rollback.",
+          "assistantName": "Apollo",
+          "decided": {
+            "@path": "/prod/decided"
+          },
+          "decidedNote": {
+            "@path": "/prod/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripe_key_decision",
+              "context": {
+                "environment": "prod",
+                "decision": {
+                  "@path": "/prod/decided"
+                },
+                "note": {
+                  "@path": "/prod/decidedNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "footer",
+          "component": "Text",
+          "text": "Nothing is revoked until the new key is live in every workload; old keys stay valid for 24 hours so a rollback needs no new key.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

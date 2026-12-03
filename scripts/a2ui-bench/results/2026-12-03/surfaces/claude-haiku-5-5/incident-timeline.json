@@ -2,67 +2,43 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "db_outage_timeline",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "title",
+            "heading",
             "summary",
-            "timeline_card"
-          ]
+            "timelineCard"
+          ],
+          "gap": 4
         },
         {
-          "id": "title",
+          "id": "heading",
           "component": "Text",
-          "variant": "body",
-          "text": "**Orders database outage: timeline**"
+          "text": "Database outage, last night",
+          "variant": "body"
         },
         {
           "id": "summary",
-          "component": "Row",
-          "gap": 4,
-          "wrap": true,
-          "children": [
-            "stat_detect",
-            "stat_recover",
-            "stat_failed"
-          ]
+          "component": "Text",
+          "text": "The primary PostgreSQL cluster was unavailable from 02:31 to 03:02 UTC. Failover to a replica restored writes at 02:44 UTC.",
+          "variant": "caption"
         },
         {
-          "id": "stat_detect",
-          "component": "Stat",
-          "label": "Time to detect",
-          "value": "12 min",
-          "icon": "warning",
-          "tone": "warning"
-        },
-        {
-          "id": "stat_recover",
-          "component": "Stat",
-          "label": "Time to recover",
-          "value": "64 min",
-          "icon": "refresh",
-          "tone": "success"
-        },
-        {
-          "id": "stat_failed",
-          "component": "Stat",
-          "label": "Failed requests",
-          "value": "6,240",
-          "icon": "error",
-          "tone": "danger"
-        },
-        {
-          "id": "timeline_card",
+          "id": "timelineCard",
           "component": "Card",
-          "title": "Incident INC-4127",
-          "description": "Times in UTC, last night. Orders primary and replica 2.",
-          "padding": "md",
-          "child": "timeline"
+          "title": "Timeline",
+          "child": "timeline",
+          "padding": "md"
         },
         {
           "id": "timeline",
@@ -70,99 +46,59 @@
           "items": [
             {
               "id": "e1",
-              "time": "23:04",
-              "title": "Schema migration started",
-              "description": "Migration 2291_add_orders_index began on orders-primary. A plain ALTER TABLE was used, which takes an exclusive lock.",
+              "title": "Replication lag alert fired",
+              "time": "02:14 UTC",
+              "description": "pg-primary write latency above 2s for 5 minutes.",
               "status": "done",
-              "icon": "settings"
+              "icon": "Warning"
             },
             {
               "id": "e2",
-              "time": "23:11",
-              "title": "Replication lag rising",
-              "description": "Lag on orders-replica-2 climbed from 1s to 40s as the migration held back WAL replay.",
-              "status": "done",
-              "icon": "refresh"
+              "title": "Connection pool saturated",
+              "time": "02:21 UTC",
+              "description": "Application pools hit the 500-connection ceiling and new requests queued.",
+              "status": "error",
+              "icon": "Warning"
             },
             {
               "id": "e3",
-              "time": "23:14",
-              "title": "Connection pool saturated",
-              "description": "Queries against the orders table queued behind the lock. The pool reached 500 of 500 connections.",
-              "status": "error",
-              "icon": "warning"
+              "title": "On-call engineer paged",
+              "time": "02:23 UTC",
+              "description": "Alert escalated after no acknowledgement in 2 minutes.",
+              "status": "done",
+              "icon": "Call"
             },
             {
               "id": "e4",
-              "time": "23:16",
-              "title": "First alert fired",
-              "description": "PagerDuty: orders-api p99 above 5s and error rate at 38%. This is the first alert of the incident.",
+              "title": "Primary unresponsive",
+              "time": "02:31 UTC",
+              "description": "Health checks failed on pg-primary and writes returned errors.",
               "status": "error",
-              "icon": "error"
+              "icon": "Warning"
             },
             {
               "id": "e5",
-              "time": "23:18",
-              "title": "Incident opened",
-              "description": "Dana Okafor acknowledged the page and opened INC-4127. The #incidents channel was notified.",
+              "title": "Failover to replica started",
+              "time": "02:36 UTC",
+              "description": "Promoted pg-replica-2 after confirming its replay position.",
               "status": "done",
-              "icon": "person"
+              "icon": "Settings"
             },
             {
               "id": "e6",
-              "time": "23:24",
-              "title": "Blocking session identified",
-              "description": "pg_stat_activity showed PID 48213, the migration session, holding the lock that every orders query waited on.",
+              "title": "Writes restored",
+              "time": "02:44 UTC",
+              "description": "Applications reconnected to the new primary and the error rate returned to baseline.",
               "status": "done",
-              "icon": "search"
+              "icon": "Check"
             },
             {
               "id": "e7",
-              "time": "23:31",
-              "title": "Migration cancelled",
-              "description": "The migration was cancelled with pg_cancel_backend. Rollback of the partial index build took about seven minutes.",
+              "title": "Incident closed",
+              "time": "03:02 UTC",
+              "description": "Read replicas resynced and monitoring stayed stable for 15 minutes.",
               "status": "done",
-              "icon": "close"
-            },
-            {
-              "id": "e8",
-              "time": "23:38",
-              "title": "Locks released",
-              "description": "The exclusive lock was gone, but the pool stayed full of connections stuck in a waiting state.",
-              "status": "done",
-              "icon": "check"
-            },
-            {
-              "id": "e9",
-              "time": "23:44",
-              "title": "Rolling restart of orders-api",
-              "description": "The pods were restarted one at a time to flush the connection pools.",
-              "status": "done",
-              "icon": "refresh"
-            },
-            {
-              "id": "e10",
-              "time": "23:52",
-              "title": "Error rate back under 2%",
-              "description": "orders-api error rate fell from 38% to 1.8%. Latency returned close to baseline.",
-              "status": "done",
-              "icon": "check"
-            },
-            {
-              "id": "e11",
-              "time": "00:07",
-              "title": "Replica 2 caught up",
-              "description": "Replication lag on orders-replica-2 dropped below 1s. Reads from the replica were verified.",
-              "status": "done",
-              "icon": "check"
-            },
-            {
-              "id": "e12",
-              "time": "00:20",
-              "title": "Recovery declared",
-              "description": "INC-4127 was resolved. Follow-up: rerun the index with CREATE INDEX CONCURRENTLY in a low-traffic window.",
-              "status": "done",
-              "icon": "check"
+              "icon": "Check"
             }
           ]
         }

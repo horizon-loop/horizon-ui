@@ -1,0 +1,129 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "migrate",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "steps": [
+          {
+            "id": "connect",
+            "label": "Connect to staging-db-01",
+            "description": "Connected in 212 ms",
+            "status": "done"
+          },
+          {
+            "id": "m1",
+            "label": "20240611_add_orders_index",
+            "description": "CREATE INDEX on orders(customer_id) · 1.8s",
+            "status": "done"
+          },
+          {
+            "id": "m2",
+            "label": "20240618_create_invoices_table",
+            "description": "Created table invoices · 0.4s",
+            "status": "done"
+          },
+          {
+            "id": "m3",
+            "label": "20240625_backfill_invoice_totals",
+            "description": "Backfilling 1.2M rows · 62%",
+            "status": "active"
+          },
+          {
+            "id": "m4",
+            "label": "20240702_drop_legacy_sessions",
+            "description": "Waiting",
+            "status": "pending"
+          },
+          {
+            "id": "verify",
+            "label": "Verify schema version",
+            "description": "Waiting",
+            "status": "pending"
+          }
+        ],
+        "call": {
+          "id": "c1",
+          "tool": "db.migrate",
+          "title": "migrate up --env staging",
+          "status": "running",
+          "durationMs": 48200,
+          "args": {
+            "env": "staging",
+            "pending": 4,
+            "dryRun": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "migrate",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "status",
+            "banner",
+            "progress",
+            "stepsCard",
+            "toolRun"
+          ]
+        },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "name": "Migration runner",
+          "state": "acting",
+          "detail": "Applying migration 3 of 4 on staging",
+          "model": "apollo-deep",
+          "elapsedMs": 48200
+        },
+        {
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Staging only",
+          "text": "Production is untouched. 2 migrations applied, 1 running, 1 pending."
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "label": "Migrations",
+          "value": 2.62,
+          "max": 4,
+          "tone": "accent",
+          "size": "md",
+          "showValue": false
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Migration steps",
+          "description": "Live progress",
+          "child": "steps"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "orientation": "vertical",
+          "steps": {
+            "@path": "/steps"
+          }
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/call"
+          }
+        }
+      ]
+    }
+  }
+]

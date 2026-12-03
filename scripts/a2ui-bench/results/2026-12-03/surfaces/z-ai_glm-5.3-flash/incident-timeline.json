@@ -1,0 +1,217 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "outage",
+      "path": "/",
+      "value": {
+        "incident": {
+          "timeline": [
+            {
+              "id": "a1",
+              "title": "First alert — write latency spike",
+              "time": "01:14 UTC",
+              "status": "error",
+              "icon": "Warning",
+              "description": "Monitor orders-db.p99_write_latency fired at 1.9s (threshold 500ms). Checkout began failing order writes with 503s; latency climbing on every hot path."
+            },
+            {
+              "id": "a2",
+              "title": "Connection pool exhausted",
+              "time": "01:17 UTC",
+              "status": "error",
+              "icon": "Terminal",
+              "description": "Postgres hit max_connections (500) and the pgbouncer queue backed up. Ruled out an app-side leak; saturating queries all hit the orders table."
+            },
+            {
+              "id": "a3",
+              "title": "SEV-1 declared, on-call paged",
+              "time": "01:24 UTC",
+              "status": "done",
+              "description": "Primary DBA acknowledged in 4 minutes. Incident channel #inc-0611-db opened; first status-page update posted at 01:27."
+            },
+            {
+              "id": "a4",
+              "title": "Failover to replica attempted, aborted",
+              "time": "01:31 UTC",
+              "status": "error",
+              "icon": "GitBranch",
+              "description": "orders-db-replica-2 promoted, but replication lag was 22 minutes and stalling. Failover rolled back to avoid losing in-flight writes."
+            },
+            {
+              "id": "a5",
+              "title": "Root cause identified",
+              "time": "01:52 UTC",
+              "status": "done",
+              "icon": "Search",
+              "description": "A reporting transaction held the txid horizon for ~9 hours, starving autovacuum. Bloat on orders_pkey reached 3.1x, pushing hot queries to sequential scans."
+            },
+            {
+              "id": "a6",
+              "title": "Load shedding enabled",
+              "time": "02:05 UTC",
+              "status": "done",
+              "icon": "Settings",
+              "description": "Checkout writes rate-limited to 40% and read traffic shifted to replicas. Write error rate fell from 12.4% to 4.1%; latency stopped climbing."
+            },
+            {
+              "id": "a7",
+              "title": "Bloat reclaimed",
+              "time": "02:18 UTC",
+              "status": "done",
+              "icon": "Terminal",
+              "description": "Killed the stuck reporting transaction and ran pg_repack on orders and order_items. p99 write latency back under 120ms on the primary."
+            },
+            {
+              "id": "a8",
+              "title": "Failover completed",
+              "time": "02:41 UTC",
+              "status": "done",
+              "icon": "Check",
+              "description": "Replica lag under 1s; promoted replica-2 cleanly and cut DNS over to the new primary. Connection pools refilled without errors."
+            },
+            {
+              "id": "a9",
+              "title": "Recovered — incident closed",
+              "time": "03:02 UTC",
+              "status": "done",
+              "icon": "Check",
+              "description": "Error rate and p99 at baseline for 20 consecutive minutes. Status page marked resolved; monitoring confirmed stable through 06:00."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "timelineCard",
+            "causeAlert",
+            "followCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headline",
+            "resolvedPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headline",
+          "component": "Text",
+          "text": "Orders-db primary outage — June 11, 01:14–03:02 UTC",
+          "variant": "body"
+        },
+        {
+          "id": "resolvedPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Resolved",
+          "detail": "SEV-1 closed at 03:02 UTC"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statDuration",
+            "statPeakErrors",
+            "statImpacted",
+            "statLag"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Duration to recovery",
+          "value": "1h 48m",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statPeakErrors",
+          "component": "Stat",
+          "label": "Peak write error rate",
+          "value": "12.4%",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statImpacted",
+          "component": "Stat",
+          "label": "Requests impacted",
+          "value": "~38k",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statLag",
+          "component": "Stat",
+          "label": "Peak replica lag",
+          "value": "22 min",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Incident timeline",
+          "description": "orders-db primary (pg-prod-eu-1) · all times UTC",
+          "child": "timeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/incident/timeline"
+          }
+        },
+        {
+          "id": "causeAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Root cause",
+          "text": "A long-running reporting transaction held back the transaction-id horizon for ~9 hours, starving autovacuum. Bloat on orders_pkey reached 3.1x and pushed hot-path queries to sequential scans; write latency and connection saturation cascaded from there. Failover had to wait for bloat reclaim because the replica was 22 minutes behind."
+        },
+        {
+          "id": "followCard",
+          "component": "Card",
+          "title": "Follow-ups filed",
+          "description": "Tracked from the INC-0611 retro",
+          "child": "followList",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "followList",
+          "component": "Markdown",
+          "source": "- **Autovacuum alerting** — page when txid horizon age exceeds 2h or the autovacuum backlog grows (DBA team, due Jun 13)\n- **Isolate reporting load** — statement_timeout on the reporting role and move its reads to a dedicated replica (Data platform, due Jun 14)\n- **Lag-aware failover runbook** — document the <1s lag gate and a bloat pre-check before promotion (SRE, due Jun 17)"
+        }
+      ]
+    }
+  }
+]

@@ -5,34 +5,37 @@
       "surfaceId": "migrate",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
+        "agent": {
+          "state": "acting"
+        },
         "steps": [
           {
             "id": "connect",
             "label": "Connect to staging-db-01",
-            "description": "Connected in 212 ms",
+            "description": "Connection established in 120 ms",
+            "status": "done"
+          },
+          {
+            "id": "lock",
+            "label": "Acquire migration lock",
+            "description": "Advisory lock acquired",
             "status": "done"
           },
           {
             "id": "m1",
-            "label": "20240611_add_orders_index",
-            "description": "CREATE INDEX on orders(customer_id) · 1.8s",
+            "label": "20240612_add_orders_index",
+            "description": "CREATE INDEX on orders(customer_id) applied in 1.8 s",
             "status": "done"
           },
           {
             "id": "m2",
-            "label": "20240618_create_invoices_table",
-            "description": "Created table invoices · 0.4s",
-            "status": "done"
-          },
-          {
-            "id": "m3",
-            "label": "20240625_backfill_invoice_totals",
-            "description": "Backfilling 1.2M rows · 62%",
+            "label": "20240618_create_audit_log",
+            "description": "Creating audit_log table",
             "status": "active"
           },
           {
-            "id": "m4",
-            "label": "20240702_drop_legacy_sessions",
+            "id": "m3",
+            "label": "20240620_backfill_user_roles",
             "description": "Waiting",
             "status": "pending"
           },
@@ -44,16 +47,17 @@
           }
         ],
         "call": {
-          "id": "c1",
+          "id": "call1",
           "tool": "db.migrate",
           "title": "migrate up --env staging",
-          "status": "running",
-          "durationMs": 48200,
           "args": {
             "env": "staging",
-            "pending": 4,
-            "dryRun": false
-          }
+            "pending": 3
+          },
+          "status": "running",
+          "durationMs": 4200,
+          "result": "Applied 1 of 3 migrations",
+          "resultKind": "text"
         }
       }
     }
@@ -66,62 +70,70 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "status",
-            "banner",
-            "progress",
-            "stepsCard",
-            "toolRun"
-          ]
+            "header",
+            "warn",
+            "toolCard",
+            "stepsCard"
+          ],
+          "gap": 4
         },
         {
-          "id": "status",
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "agentStatus",
+            "envBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "agentStatus",
           "component": "AgentStatus",
-          "name": "Migration runner",
-          "state": "acting",
-          "detail": "Applying migration 3 of 4 on staging",
-          "model": "apollo-deep",
-          "elapsedMs": 48200
+          "state": {
+            "@path": "/agent/state"
+          },
+          "name": "Migration agent",
+          "detail": "Running migration 2 of 3 on staging",
+          "elapsedMs": 4200
         },
         {
-          "id": "banner",
+          "id": "envBadge",
+          "component": "Badge",
+          "label": "staging",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "Database"
+        },
+        {
+          "id": "warn",
           "component": "InlineAlert",
           "tone": "info",
-          "title": "Staging only",
-          "text": "Production is untouched. 2 migrations applied, 1 running, 1 pending."
+          "title": "3 pending migrations",
+          "text": "Running against staging-db-01 only. Production is not affected."
         },
         {
-          "id": "progress",
-          "component": "ProgressBar",
-          "label": "Migrations",
-          "value": 2.62,
-          "max": 4,
-          "tone": "accent",
-          "size": "md",
-          "showValue": false
-        },
-        {
-          "id": "stepsCard",
-          "component": "Card",
-          "title": "Migration steps",
-          "description": "Live progress",
-          "child": "steps"
-        },
-        {
-          "id": "steps",
-          "component": "ProgressSteps",
-          "orientation": "vertical",
-          "steps": {
-            "@path": "/steps"
-          }
-        },
-        {
-          "id": "toolRun",
+          "id": "toolCard",
           "component": "ToolRun",
           "call": {
             "@path": "/call"
           }
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Migration progress",
+          "description": "Each step as it runs",
+          "child": "progress"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
         }
       ]
     }

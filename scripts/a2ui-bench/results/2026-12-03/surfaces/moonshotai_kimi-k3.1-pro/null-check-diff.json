@@ -1,0 +1,86 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invoice",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invoice",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "diff"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "Added a null guard to `parseInvoice` so it throws a descriptive error before accessing payload properties. Review the hunk to accept or reject it."
+        },
+        {
+          "id": "diff",
+          "component": "DiffReview",
+          "files": [
+            {
+              "path": "src/billing/parseInvoice.ts",
+              "added": 4,
+              "removed": 0,
+              "hunks": [
+                {
+                  "id": "null_guard",
+                  "header": "@@ -1,5 +1,9 @@",
+                  "lines": [
+                    " export function parseInvoice(payload: InvoicePayload | null): Invoice {",
+                    "+  if (payload === null) {",
+                    "+    throw new Error('Cannot parse invoice: payload is null');",
+                    "+  }",
+                    "+",
+                    "   const lines = payload.lineItems.map((item) => ({",
+                    "     description: item.description,",
+                    "     amount: item.quantity * item.unitPrice,",
+                    "   }));"
+                  ],
+                  "status": "pending"
+                }
+              ]
+            }
+          ],
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "invoice_null_check_hunk_decision",
+              "context": {
+                "file": "src/billing/parseInvoice.ts"
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "accept_invoice_null_check",
+              "context": {
+                "file": "src/billing/parseInvoice.ts"
+              }
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "reject_invoice_null_check",
+              "context": {
+                "file": "src/billing/parseInvoice.ts"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

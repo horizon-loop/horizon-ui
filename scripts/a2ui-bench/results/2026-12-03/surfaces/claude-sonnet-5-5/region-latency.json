@@ -10,53 +10,80 @@
             "id": "use1",
             "region": "us-east-1",
             "p50": "42 ms",
-            "p99": "310 ms",
-            "ratio": "7.4x",
-            "reqs": "48.2M"
+            "p99": "318 ms",
+            "ratio": "7.6x",
+            "requests": "48.2M"
           },
           {
             "id": "euw1",
             "region": "eu-west-1",
             "p50": "51 ms",
-            "p99": "388 ms",
-            "ratio": "7.6x",
-            "reqs": "31.7M"
+            "p99": "402 ms",
+            "ratio": "7.9x",
+            "requests": "31.7M"
           },
           {
             "id": "apse1",
             "region": "ap-southeast-1",
-            "p50": "78 ms",
-            "p99": "642 ms",
-            "ratio": "8.2x",
-            "reqs": "14.9M"
+            "p50": "68 ms",
+            "p99": "655 ms",
+            "ratio": "9.6x",
+            "requests": "12.4M"
           }
         ],
+        "useP50": [
+          44,
+          41,
+          43,
+          42,
+          40,
+          42,
+          42
+        ],
+        "euP50": [
+          52,
+          50,
+          51,
+          53,
+          50,
+          51,
+          51
+        ],
+        "apP50": [
+          66,
+          67,
+          70,
+          68,
+          69,
+          67,
+          68
+        ],
         "useP99": [
-          290,
-          305,
-          298,
+          310,
+          325,
+          318,
           312,
-          320,
-          308,
-          310
+          330,
+          315,
+          318
         ],
         "euP99": [
-          370,
-          365,
-          380,
-          392,
-          401,
-          385,
-          388
+          395,
+          410,
+          398,
+          405,
+          420,
+          399,
+          402
         ],
         "apP99": [
-          580,
-          602,
-          615,
+          610,
           640,
+          690,
           655,
-          630,
-          642
+          720,
+          640,
+          655
         ]
       }
     }
@@ -69,91 +96,76 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
-          "children": [
-            "head",
-            "stats",
-            "grid",
-            "alert"
-          ]
-        },
-        {
-          "id": "head",
-          "component": "Row",
-          "justify": "spaceBetween",
-          "align": "center",
           "children": [
             "title",
-            "period"
-          ]
+            "stats",
+            "gridCard",
+            "alert"
+          ],
+          "gap": 4
         },
         {
           "id": "title",
           "component": "Text",
-          "text": "API latency by region: p50 vs p99"
-        },
-        {
-          "id": "period",
-          "component": "Badge",
-          "label": "This week (sample data)",
-          "tone": "neutral"
+          "text": "API latency by region, last 7 days"
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
             "s1",
             "s2",
             "s3"
-          ]
+          ],
+          "gap": 3,
+          "wrap": true
         },
         {
           "id": "s1",
           "component": "Stat",
-          "label": "us-east-1 p99",
-          "value": "310",
+          "label": "us-east-1 p50 / p99",
+          "value": "42 / 318",
           "unit": "ms",
-          "delta": 3.9,
-          "tone": "warning",
+          "delta": -1.8,
           "spark": {
             "@path": "/useP99"
           },
-          "weight": 1
+          "tone": "success"
         },
         {
           "id": "s2",
           "component": "Stat",
-          "label": "eu-west-1 p99",
-          "value": "388",
+          "label": "eu-west-1 p50 / p99",
+          "value": "51 / 402",
           "unit": "ms",
-          "delta": 4.9,
-          "tone": "warning",
+          "delta": 1.4,
           "spark": {
             "@path": "/euP99"
           },
-          "weight": 1
+          "tone": "info"
         },
         {
           "id": "s3",
           "component": "Stat",
-          "label": "ap-southeast-1 p99",
-          "value": "642",
+          "label": "ap-southeast-1 p50 / p99",
+          "value": "68 / 655",
           "unit": "ms",
-          "delta": 10.7,
-          "tone": "danger",
+          "delta": 7.9,
           "spark": {
             "@path": "/apP99"
           },
-          "weight": 1
+          "tone": "warning"
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "p50 vs p99",
+          "description": "Weekly average per region",
+          "child": "grid"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "density": "comfortable",
-          "rows": {
-            "@path": "/rows"
-          },
           "columns": [
             {
               "key": "region",
@@ -163,36 +175,39 @@
             {
               "key": "p50",
               "header": "p50",
-              "mono": true,
-              "align": "right"
+              "align": "right",
+              "mono": true
             },
             {
               "key": "p99",
               "header": "p99",
-              "mono": true,
               "align": "right",
+              "mono": true,
               "sortable": true
             },
             {
               "key": "ratio",
-              "header": "p99 / p50",
-              "mono": true,
-              "align": "right"
+              "header": "p99/p50",
+              "align": "right",
+              "mono": true
             },
             {
-              "key": "reqs",
+              "key": "requests",
               "header": "Requests",
-              "mono": true,
               "align": "right"
             }
-          ]
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "density": "comfortable"
         },
         {
           "id": "alert",
           "component": "InlineAlert",
           "tone": "warning",
-          "title": "ap-southeast-1 is the outlier",
-          "text": "Its p99 is about 2x us-east-1 and rose 10.7% over the week, with the widest tail (8.2x p50). Check cross-region database calls and cold starts there."
+          "title": "ap-southeast-1 has the heaviest tail",
+          "text": "Its p99 is 655 ms, about 2x us-east-1, and it climbed 7.9% this week. Median latency is stable, so the slowdown sits in the slowest requests."
         }
       ]
     }

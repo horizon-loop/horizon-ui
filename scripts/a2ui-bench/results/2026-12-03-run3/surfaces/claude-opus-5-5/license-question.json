@@ -1,0 +1,192 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agpl_dep",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agpl_dep",
+      "path": "/",
+      "value": {
+        "answer": [],
+        "otherText": "",
+        "status": "open",
+        "thread": [],
+        "dep": [
+          {
+            "key": "Package",
+            "value": "chartforge@4.1.0",
+            "mono": true,
+            "group": "Dependency"
+          },
+          {
+            "key": "License",
+            "value": "AGPL-3.0-only",
+            "group": "Dependency"
+          },
+          {
+            "key": "Added in",
+            "value": "PR #482 · feat/usage-dashboard",
+            "group": "Dependency"
+          },
+          {
+            "key": "Used by",
+            "value": "apps/console (server-rendered charts)",
+            "mono": true,
+            "group": "Dependency"
+          },
+          {
+            "key": "Last MIT release",
+            "value": "chartforge@3.9.4 (Aug 2023)",
+            "mono": true,
+            "group": "Alternatives"
+          },
+          {
+            "key": "MIT/Apache replacement",
+            "value": "echarts@5.5.0 (Apache-2.0)",
+            "mono": true,
+            "group": "Alternatives"
+          },
+          {
+            "key": "API calls to migrate",
+            "value": "14 call sites in 6 files",
+            "group": "Alternatives"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agpl_dep",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "alert",
+            "depCard",
+            "question"
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Copyleft license detected",
+          "text": "chartforge 4.x is AGPL-3.0. Because apps/console is served over a network, AGPL may require publishing the console's source to its users. Company policy flags AGPL as needing legal sign-off."
+        },
+        {
+          "id": "depCard",
+          "component": "Card",
+          "title": "chartforge",
+          "description": "Relicensed from MIT to AGPL-3.0 in 4.0.0",
+          "child": "depGrid"
+        },
+        {
+          "id": "depGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/dep"
+          }
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "How should we handle the AGPL-licensed chartforge dependency?",
+          "description": "I recommend replacing it with echarts: it removes the license risk for good and is actively maintained.",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep chartforge 4.1.0 (AGPL)",
+              "description": "Ship as-is and request legal approval.",
+              "pros": [
+                "No code changes",
+                "Latest features and fixes"
+              ],
+              "cons": [
+                "AGPL network clause may force source disclosure of apps/console",
+                "Blocked until legal signs off"
+              ],
+              "effort": "low",
+              "detail": "Needs a legal review ticket"
+            },
+            {
+              "id": "replace",
+              "label": "Replace with echarts 5.5.0 (Apache-2.0)",
+              "description": "Migrate the 14 chart call sites to echarts.",
+              "pros": [
+                "Permissive license, no disclosure obligations",
+                "Large community, active releases"
+              ],
+              "cons": [
+                "Rework of 6 files and chart styling",
+                "Visual regression tests needed"
+              ],
+              "effort": "medium",
+              "detail": "~14 call sites in apps/console/src/charts",
+              "recommended": true
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor chartforge 3.9.4 (MIT)",
+              "description": "Pin the last MIT release into vendor/chartforge.",
+              "pros": [
+                "Permissive license",
+                "Near-identical API, small diff"
+              ],
+              "cons": [
+                "No upstream security fixes; we own maintenance",
+                "Loses 4.x features used in PR #482 (stacked areas)"
+              ],
+              "effort": "low",
+              "detail": "Copy into vendor/, keep LICENSE and NOTICE"
+            }
+          ],
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/answer"
+          },
+          "otherText": {
+            "@path": "/otherText"
+          },
+          "status": {
+            "@path": "/status"
+          },
+          "thread": {
+            "@path": "/thread"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "resolve_agpl_dependency",
+              "context": {
+                "package": "chartforge",
+                "choice": {
+                  "@path": "/answer"
+                },
+                "otherText": {
+                  "@path": "/otherText"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "agpl_dependency_reply",
+              "context": {
+                "package": "chartforge"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

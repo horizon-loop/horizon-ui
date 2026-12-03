@@ -1,0 +1,453 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pi",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pi",
+      "path": "/",
+      "value": {
+        "findings": [
+          {
+            "title": "Guided setup lifted activation",
+            "summary": "Checklist completion rose to 71% from 58%, and finished users activated much faster.",
+            "metricLabel": "Activation rate",
+            "metricValue": "62.4%",
+            "delta": 8.1,
+            "unit": "WoW",
+            "spark": [
+              42,
+              44,
+              46,
+              49,
+              52,
+              57,
+              62
+            ],
+            "confidence": "High confidence",
+            "detail": "**Signal:** Guided setup reached 71% completion, up from 58% last week.\n\n**Why it matters:** Completed users are 1.7x more likely to return in 14 days.\n\n**Next step:** Roll the checklist out to all new workspaces and watch support load."
+          },
+          {
+            "title": "Payment step is the main checkout leak",
+            "summary": "Checkout conversion dipped as card-entry friction concentrated on mobile Safari.",
+            "metricLabel": "Checkout conversion",
+            "metricValue": "38.6%",
+            "delta": -3.2,
+            "unit": "WoW",
+            "spark": [
+              44,
+              43,
+              42,
+              41,
+              41,
+              40,
+              39
+            ],
+            "confidence": "High confidence",
+            "detail": "**Signal:** The payment method step accounted for 64% of checkout exits, mostly on mobile Safari.\n\n**Why it matters:** Card-entry errors are 2.3x the baseline after the new form.\n\n**Next step:** Put wallet payment first and add inline validation before the next release."
+          },
+          {
+            "title": "Team invites are compounding growth",
+            "summary": "Invites drove a second active seat in more workspaces, the strongest retention signal this week.",
+            "metricLabel": "Weekly active teams",
+            "metricValue": "12,480",
+            "delta": 14.6,
+            "unit": "teams",
+            "spark": [
+              8600,
+              9000,
+              9800,
+              10150,
+              10900,
+              11600,
+              12480
+            ],
+            "confidence": "Strong signal",
+            "detail": "**Signal:** Successful team invites grew 21%, with most growth from product-led workspaces.\n\n**Why it matters:** Workspaces with a second active seat retain 28% better.\n\n**Next step:** Add a 48-hour reminder for pending invites."
+          },
+          {
+            "title": "Saved views became a power habit",
+            "summary": "Saved views spread beyond admins and now anchor repeat report usage.",
+            "metricLabel": "Reports with saved views",
+            "metricValue": "31.2%",
+            "delta": 11.8,
+            "unit": "of reports",
+            "spark": [
+              19,
+              20,
+              22,
+              23,
+              26,
+              29,
+              31
+            ],
+            "confidence": "Emerging trend",
+            "detail": "**Signal:** Reports with saved views were opened 3.4x more often than unsaved reports.\n\n**Why it matters:** Teams that save a view generate 46% more weekly reports.\n\n**Next step:** Add a saved-view suggestion to the empty state."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pi",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "periodDivider",
+            "findingsList"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "This week's product insights",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Jul 7-13, 2026 · trailing 7 days · sample metrics",
+          "variant": "caption"
+        },
+        {
+          "id": "periodDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "4 findings",
+          "variant": "solid"
+        },
+        {
+          "id": "findingsList",
+          "component": "Column",
+          "children": [
+            "findingCard1",
+            "findingCard2",
+            "findingCard3",
+            "findingCard4"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "findingCard1",
+          "component": "Card",
+          "title": {
+            "@path": "/findings/0/title"
+          },
+          "description": {
+            "@path": "/findings/0/summary"
+          },
+          "child": "findingBody1",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "findingBody1",
+          "component": "Column",
+          "children": [
+            "metricRow1",
+            "findingDetail1"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "metricRow1",
+          "component": "Row",
+          "children": [
+            "findingStat1",
+            "confidenceBadge1"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "findingStat1",
+          "component": "Stat",
+          "label": {
+            "@path": "/findings/0/metricLabel"
+          },
+          "value": {
+            "@path": "/findings/0/metricValue"
+          },
+          "delta": {
+            "@path": "/findings/0/delta"
+          },
+          "unit": {
+            "@path": "/findings/0/unit"
+          },
+          "spark": {
+            "@path": "/findings/0/spark"
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "confidenceBadge1",
+          "component": "Badge",
+          "label": {
+            "@path": "/findings/0/confidence"
+          },
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Check"
+        },
+        {
+          "id": "findingDetail1",
+          "component": "Markdown",
+          "source": {
+            "@path": "/findings/0/detail"
+          },
+          "streaming": false
+        },
+        {
+          "id": "findingCard2",
+          "component": "Card",
+          "title": {
+            "@path": "/findings/1/title"
+          },
+          "description": {
+            "@path": "/findings/1/summary"
+          },
+          "child": "findingBody2",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "findingBody2",
+          "component": "Column",
+          "children": [
+            "metricRow2",
+            "findingDetail2"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "metricRow2",
+          "component": "Row",
+          "children": [
+            "findingStat2",
+            "confidenceBadge2"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "findingStat2",
+          "component": "Stat",
+          "label": {
+            "@path": "/findings/1/metricLabel"
+          },
+          "value": {
+            "@path": "/findings/1/metricValue"
+          },
+          "delta": {
+            "@path": "/findings/1/delta"
+          },
+          "unit": {
+            "@path": "/findings/1/unit"
+          },
+          "spark": {
+            "@path": "/findings/1/spark"
+          },
+          "tone": "danger"
+        },
+        {
+          "id": "confidenceBadge2",
+          "component": "Badge",
+          "label": {
+            "@path": "/findings/1/confidence"
+          },
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Check"
+        },
+        {
+          "id": "findingDetail2",
+          "component": "Markdown",
+          "source": {
+            "@path": "/findings/1/detail"
+          },
+          "streaming": false
+        },
+        {
+          "id": "findingCard3",
+          "component": "Card",
+          "title": {
+            "@path": "/findings/2/title"
+          },
+          "description": {
+            "@path": "/findings/2/summary"
+          },
+          "child": "findingBody3",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "findingBody3",
+          "component": "Column",
+          "children": [
+            "metricRow3",
+            "findingDetail3"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "metricRow3",
+          "component": "Row",
+          "children": [
+            "findingStat3",
+            "confidenceBadge3"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "findingStat3",
+          "component": "Stat",
+          "label": {
+            "@path": "/findings/2/metricLabel"
+          },
+          "value": {
+            "@path": "/findings/2/metricValue"
+          },
+          "delta": {
+            "@path": "/findings/2/delta"
+          },
+          "unit": {
+            "@path": "/findings/2/unit"
+          },
+          "spark": {
+            "@path": "/findings/2/spark"
+          },
+          "tone": "success"
+        },
+        {
+          "id": "confidenceBadge3",
+          "component": "Badge",
+          "label": {
+            "@path": "/findings/2/confidence"
+          },
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Check"
+        },
+        {
+          "id": "findingDetail3",
+          "component": "Markdown",
+          "source": {
+            "@path": "/findings/2/detail"
+          },
+          "streaming": false
+        },
+        {
+          "id": "findingCard4",
+          "component": "Card",
+          "title": {
+            "@path": "/findings/3/title"
+          },
+          "description": {
+            "@path": "/findings/3/summary"
+          },
+          "child": "findingBody4",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "findingBody4",
+          "component": "Column",
+          "children": [
+            "metricRow4",
+            "findingDetail4"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "metricRow4",
+          "component": "Row",
+          "children": [
+            "findingStat4",
+            "confidenceBadge4"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "findingStat4",
+          "component": "Stat",
+          "label": {
+            "@path": "/findings/3/metricLabel"
+          },
+          "value": {
+            "@path": "/findings/3/metricValue"
+          },
+          "delta": {
+            "@path": "/findings/3/delta"
+          },
+          "unit": {
+            "@path": "/findings/3/unit"
+          },
+          "spark": {
+            "@path": "/findings/3/spark"
+          },
+          "tone": "ai"
+        },
+        {
+          "id": "confidenceBadge4",
+          "component": "Badge",
+          "label": {
+            "@path": "/findings/3/confidence"
+          },
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Check"
+        },
+        {
+          "id": "findingDetail4",
+          "component": "Markdown",
+          "source": {
+            "@path": "/findings/3/detail"
+          },
+          "streaming": false
+        }
+      ]
+    }
+  }
+]

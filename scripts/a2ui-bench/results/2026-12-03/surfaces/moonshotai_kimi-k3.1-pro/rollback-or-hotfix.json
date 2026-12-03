@@ -1,0 +1,165 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "refunds",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "refunds",
+      "path": "/",
+      "value": {
+        "decision": "rollback"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "refunds",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "incidentBanner",
+            "recoveryDecision",
+            "comparisonCard",
+            "guardrails"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "incidentBanner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Payments v3.2: refunds returning HTTP 500",
+          "text": "Recommended: roll back to the last known-good release first to restore service, then diagnose v3.2 offline. Choose a hotfix only if rollback is blocked by schema or configuration compatibility."
+        },
+        {
+          "id": "recoveryDecision",
+          "component": "DecisionCard",
+          "title": "Choose the recovery path",
+          "value": {
+            "@path": "/decision"
+          },
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to last known-good (v3.1)",
+              "description": "Low effort · Medium risk · approximately 10–20 minutes. Restore the previously validated refund path, then investigate the v3.2 failure without incident-time pressure. Assumes a deployable v3.1 artifact, a standard release pipeline, and no mandatory v3.2-only schema change.",
+              "pros": [
+                "Fastest expected recovery",
+                "No new refund-code changes during the incident",
+                "Returns to a previously validated release"
+              ],
+              "cons": [
+                "Schema or configuration drift can make rollback unsafe",
+                "In-flight refunds require reconciliation before retries",
+                "Other v3.2 changes are temporarily removed"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship a targeted v3.2 hotfix",
+              "description": "Medium effort · High risk during the active incident · approximately 45–90 minutes. Isolate the refund exception, patch it narrowly, and release with regression coverage and a canary.",
+              "pros": [
+                "Keeps v3.2 features and fixes available",
+                "Directly addresses the underlying defect",
+                "Regression coverage reduces recurrence risk"
+              ],
+              "cons": [
+                "Longer time to recovery while customers still see 500s",
+                "Incomplete diagnosis or testing can extend the outage",
+                "Payment-state, timeout, and retry mistakes could cause incorrect or duplicate refunds"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "choose_refund_recovery",
+              "context": {
+                "option": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "comparisonCard",
+          "component": "Card",
+          "title": "Effort and risk comparison",
+          "description": "Operational estimates for the two recovery paths.",
+          "child": "comparisonGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "comparisonGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "option",
+              "header": "Option",
+              "width": 190,
+              "sortable": false
+            },
+            {
+              "key": "effort",
+              "header": "Effort / recovery time",
+              "width": 240,
+              "sortable": false
+            },
+            {
+              "key": "risk",
+              "header": "Risk",
+              "width": 150,
+              "sortable": false
+            },
+            {
+              "key": "exposure",
+              "header": "Primary exposure",
+              "width": 430,
+              "sortable": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "rollback_row",
+              "option": "Roll back to v3.1",
+              "effort": "Low · 10–20 min · 1 engineer",
+              "risk": "Medium",
+              "exposure": "Backward compatibility and in-flight refund reconciliation; v3.2 changes are temporarily withdrawn."
+            },
+            {
+              "id": "hotfix_row",
+              "option": "Ship v3.2 hotfix",
+              "effort": "Medium · 45–90 min · 2 engineers",
+              "risk": "High during incident",
+              "exposure": "Unverified root cause or rushed testing can prolong 500s or introduce refund-state errors."
+            }
+          ],
+          "density": "comfortable",
+          "selectable": false,
+          "stickyHeader": false
+        },
+        {
+          "id": "guardrails",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Required for either option",
+          "text": "Preserve failing traces, request IDs, and idempotency keys. Verify schema/config compatibility before rollback, and reconcile in-flight refunds before any retries. A hotfix requires a failing regression test, sandbox/staging validation, peer review, and a 5% canary with automatic rollback."
+        }
+      ]
+    }
+  }
+]

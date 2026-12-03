@@ -2,9 +2,16 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "payTree",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
+      "surfaceId": "paymentsTree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "paymentsTree",
+      "path": "/",
+      "value": {
         "nodes": [
           {
             "id": "src",
@@ -12,61 +19,56 @@
             "kind": "source-folder",
             "children": [
               {
-                "id": "payments",
-                "label": "payments",
+                "id": "api",
+                "label": "api",
                 "kind": "folder",
                 "children": [
                   {
-                    "id": "retry",
-                    "label": "retry.ts",
+                    "id": "charges",
+                    "label": "charges.ts",
                     "kind": "ts",
                     "status": "modified",
-                    "badge": "M"
+                    "meta": "+42 -8"
                   },
                   {
-                    "id": "charge",
-                    "label": "charge.ts",
-                    "kind": "ts",
-                    "status": "modified",
-                    "badge": "M"
-                  },
-                  {
-                    "id": "refund",
-                    "label": "refund.ts",
-                    "kind": "ts"
-                  },
-                  {
-                    "id": "idem",
-                    "label": "idempotency.ts",
+                    "id": "refunds",
+                    "label": "refunds.ts",
                     "kind": "ts",
                     "status": "added",
-                    "badge": "A"
+                    "meta": "+96"
                   },
                   {
-                    "id": "types",
-                    "label": "types.ts",
+                    "id": "webhooks",
+                    "label": "webhooks.ts",
                     "kind": "ts"
                   }
                 ]
               },
               {
-                "id": "webhooks",
-                "label": "webhooks",
+                "id": "domain",
+                "label": "domain",
                 "kind": "folder",
                 "children": [
                   {
-                    "id": "stripe",
-                    "label": "stripe.ts",
+                    "id": "ledger",
+                    "label": "ledger.ts",
                     "kind": "ts",
                     "status": "modified",
-                    "badge": "M"
+                    "meta": "+15 -3"
                   },
                   {
-                    "id": "verify",
-                    "label": "verify.ts",
+                    "id": "currency",
+                    "label": "currency.ts",
                     "kind": "ts"
                   }
                 ]
+              },
+              {
+                "id": "legacy",
+                "label": "legacyGateway.ts",
+                "kind": "ts",
+                "status": "deleted",
+                "meta": "-180"
               },
               {
                 "id": "index",
@@ -81,42 +83,32 @@
             "kind": "test-folder",
             "children": [
               {
-                "id": "retrytest",
-                "label": "retry.test.ts",
+                "id": "chargesTest",
+                "label": "charges.test.ts",
                 "kind": "ts",
                 "status": "modified",
-                "badge": "M"
+                "meta": "+30 -2"
               },
               {
-                "id": "chargetest",
-                "label": "charge.test.ts",
-                "kind": "ts"
-              },
-              {
-                "id": "idemtest",
-                "label": "idempotency.test.ts",
+                "id": "refundsTest",
+                "label": "refunds.test.ts",
                 "kind": "ts",
                 "status": "added",
-                "badge": "A"
+                "meta": "+74"
               }
             ]
+          },
+          {
+            "id": "dockerfile",
+            "label": "Dockerfile",
+            "kind": "docker"
           },
           {
             "id": "pkg",
             "label": "package.json",
             "kind": "json",
             "status": "modified",
-            "badge": "M"
-          },
-          {
-            "id": "tsconfig",
-            "label": "tsconfig.json",
-            "kind": "json"
-          },
-          {
-            "id": "docker",
-            "label": "Dockerfile",
-            "kind": "docker"
+            "meta": "+2 -1"
           },
           {
             "id": "readme",
@@ -124,52 +116,60 @@
             "kind": "md"
           }
         ]
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "paymentsTree",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
+            "legend",
             "card"
-          ]
+          ],
+          "gap": 3
+        },
+        {
+          "id": "legend",
+          "component": "Row",
+          "children": [
+            "bMod",
+            "bAdd",
+            "bDel"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "bMod",
+          "component": "Badge",
+          "label": "4 modified",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "bAdd",
+          "component": "Badge",
+          "label": "2 added",
+          "tone": "success",
+          "variant": "soft"
+        },
+        {
+          "id": "bDel",
+          "component": "Badge",
+          "label": "1 deleted",
+          "tone": "danger",
+          "variant": "soft"
         },
         {
           "id": "card",
           "component": "Card",
           "title": "payments-service",
-          "description": "7 files changed: 5 modified, 2 added",
-          "child": "colInner"
-        },
-        {
-          "id": "colInner",
-          "component": "Column",
-          "gap": 3,
-          "children": [
-            "badges",
-            "tree"
-          ]
-        },
-        {
-          "id": "badges",
-          "component": "Row",
-          "gap": 2,
-          "children": [
-            "b1",
-            "b2"
-          ]
-        },
-        {
-          "id": "b1",
-          "component": "Badge",
-          "label": "M Modified (5)",
-          "tone": "warning"
-        },
-        {
-          "id": "b2",
-          "component": "Badge",
-          "label": "A Added (2)",
-          "tone": "success"
+          "description": "Files you changed are marked",
+          "child": "tree"
         },
         {
           "id": "tree",
@@ -179,10 +179,11 @@
           },
           "expanded": [
             "src",
-            "payments",
-            "webhooks",
+            "api",
+            "domain",
             "tests"
-          ]
+          ],
+          "indentGuides": true
         }
       ]
     }

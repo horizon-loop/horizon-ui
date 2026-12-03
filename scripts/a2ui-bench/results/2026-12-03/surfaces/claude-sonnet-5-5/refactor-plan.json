@@ -2,124 +2,109 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "split",
+      "surfaceId": "split_plan",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
         "plan": [
           {
-            "id": "p1",
-            "label": "Map the current UserService",
+            "id": "s1",
+            "label": "Audit UserService",
             "status": "done",
-            "detail": "Inventory methods, dependencies and callers; group by responsibility",
-            "children": [
-              {
-                "id": "p1a",
-                "label": "List all public and private methods (about 85)",
-                "status": "done"
-              },
-              {
-                "id": "p1b",
-                "label": "Build a call graph and find shared state",
-                "status": "done"
-              },
-              {
-                "id": "p1c",
-                "label": "Record which callers use which methods",
-                "status": "done"
-              }
-            ]
+            "detail": "Map the 2,000 lines into responsibilities and list public methods, callers and shared state"
           },
           {
-            "id": "p2",
-            "label": "Lock in behavior with tests",
+            "id": "s2",
+            "label": "Define target modules",
             "status": "active",
-            "detail": "No code moves until characterization tests pass",
+            "detail": "Agree on boundaries and dependency direction before moving any code",
             "children": [
               {
-                "id": "p2a",
-                "label": "Measure coverage of the existing service",
+                "id": "s2a",
+                "label": "UserRepository: persistence and queries",
+                "status": "done"
+              },
+              {
+                "id": "s2b",
+                "label": "AuthService: login, sessions, tokens, password reset",
                 "status": "active"
               },
               {
-                "id": "p2b",
-                "label": "Add characterization tests for auth, profile and billing paths",
+                "id": "s2c",
+                "label": "ProfileService: profile, avatar, preferences",
+                "status": "pending"
+              },
+              {
+                "id": "s2d",
+                "label": "UserNotifications: emails and events",
+                "status": "pending"
+              },
+              {
+                "id": "s2e",
+                "label": "UserPermissions: roles and access checks",
                 "status": "pending"
               }
             ]
           },
           {
-            "id": "p3",
-            "label": "Define target module boundaries and interfaces",
+            "id": "s3",
+            "label": "Add characterization tests",
             "status": "pending",
-            "detail": "Write the interfaces first and keep UserService as a facade"
+            "detail": "Lock in current behavior for the riskiest flows (auth, permissions) before refactoring"
           },
           {
-            "id": "p4",
-            "label": "Extract modules one at a time, lowest coupling first",
+            "id": "s4",
+            "label": "Extract leaf modules first",
             "status": "pending",
-            "detail": "Each extraction is its own small PR and delegates from the facade"
+            "detail": "Start with modules that have no dependents: notifications, then repository"
           },
           {
-            "id": "p5",
+            "id": "s5",
+            "label": "Keep UserService as a facade",
+            "status": "pending",
+            "detail": "Delegate to new modules so callers do not change in the same PR"
+          },
+          {
+            "id": "s6",
             "label": "Migrate callers and remove the facade",
             "status": "pending",
-            "detail": "Switch imports module by module, then delete the delegates"
-          },
-          {
-            "id": "p6",
-            "label": "Verify and clean up",
-            "status": "pending",
-            "detail": "Full test run, dependency-cycle check, performance smoke test"
+            "detail": "One module per PR, then delete dead code"
           }
         ],
         "modules": [
           {
             "id": "m1",
             "name": "UserRepository",
-            "type": "data access",
+            "type": "Data access",
             "status": "ok",
-            "updated": "~350 lines",
-            "size": "Extract 1"
+            "updated": "~450 lines"
           },
           {
             "id": "m2",
-            "name": "ProfileService",
-            "type": "profile and settings",
-            "status": "ok",
-            "updated": "~300 lines",
-            "size": "Extract 2"
+            "name": "AuthService",
+            "type": "Auth",
+            "status": "warning",
+            "updated": "~500 lines"
           },
           {
             "id": "m3",
-            "name": "PermissionService",
-            "type": "roles and access",
+            "name": "ProfileService",
+            "type": "Domain",
             "status": "ok",
-            "updated": "~250 lines",
-            "size": "Extract 3"
+            "updated": "~400 lines"
           },
           {
             "id": "m4",
-            "name": "UserNotifier",
-            "type": "email and events",
-            "status": "ok",
-            "updated": "~200 lines",
-            "size": "Extract 4"
+            "name": "UserPermissions",
+            "type": "Authorization",
+            "status": "warning",
+            "updated": "~350 lines"
           },
           {
             "id": "m5",
-            "name": "AuthService",
-            "type": "login, sessions, tokens",
-            "status": "warning",
-            "updated": "~450 lines",
-            "size": "Extract 5 (riskiest)"
-          },
-          {
-            "id": "m6",
-            "name": "UserService (facade)",
-            "type": "orchestration",
-            "status": "syncing",
-            "updated": "~150 lines",
-            "size": "Remains"
+            "name": "UserNotifications",
+            "type": "Side effects",
+            "status": "ok",
+            "updated": "~300 lines"
           }
         ]
       }
@@ -128,65 +113,61 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "split",
+      "surfaceId": "split_plan",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "intro",
-            "modCard",
             "planCard",
-            "risks",
-            "decision"
-          ]
+            "modulesCard",
+            "risk"
+          ],
+          "gap": 4
         },
         {
           "id": "intro",
-          "component": "Markdown",
-          "source": "## Plan: splitting `UserService` (~2,000 lines)\nThe approach is **strangler-style**. `UserService` stays as a thin facade while responsibilities move into focused modules, so each step ships on its own and can be reverted. The module sizes below are estimates from a typical layout. I'll confirm them when I map the real file."
+          "component": "Banner",
+          "tone": "ai",
+          "title": "Refactor plan only",
+          "text": "No code is touched. Split UserService into 5 modules in 6 incremental steps, keeping behavior identical."
         },
         {
-          "id": "modCard",
+          "id": "planCard",
           "component": "Card",
-          "title": "Proposed target modules",
-          "description": "Ordered by extraction sequence, lowest coupling first",
-          "child": "modTable"
+          "title": "Step-by-step plan",
+          "description": "Order chosen to minimize risk",
+          "child": "plan"
         },
         {
-          "id": "modTable",
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "modulesCard",
+          "component": "Card",
+          "title": "Proposed modules",
+          "description": "Approximate line counts from the audit",
+          "child": "modules"
+        },
+        {
+          "id": "modules",
           "component": "ResourceTable",
           "rows": {
             "@path": "/modules"
           }
         },
         {
-          "id": "planCard",
-          "component": "Card",
-          "title": "Steps",
-          "child": "planList"
-        },
-        {
-          "id": "planList",
-          "component": "PlanChecklist",
-          "items": {
-            "@path": "/plan"
-          }
-        },
-        {
-          "id": "risks",
+          "id": "risk",
           "component": "InlineAlert",
           "tone": "warning",
-          "title": "Main risks",
-          "text": "Hidden shared state, such as in-memory caches and session maps, and circular dependencies between auth and permissions. Resolve both at step 3 by injecting shared state through interfaces."
-        },
-        {
-          "id": "decision",
-          "component": "InlineAlert",
-          "tone": "info",
-          "title": "Rule for each extraction",
-          "text": "Tests are green before the move and after it. Each PR touches one module only, with no behavior changes mixed in."
+          "title": "Watch for shared state",
+          "text": "Session caches and transaction handling are used across auth and profile code. Decide who owns them before extracting, to avoid circular dependencies."
         }
       ]
     }

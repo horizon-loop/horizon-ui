@@ -1,0 +1,179 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "license",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "license",
+      "path": "/",
+      "value": {
+        "question": {
+          "answer": [],
+          "otherText": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "license",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "contextCard",
+            "licenseQuestion"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "contextCard",
+          "component": "Card",
+          "title": "License scan",
+          "description": "license-scan · 2 minutes ago",
+          "child": "scanColumn",
+          "padding": "md"
+        },
+        {
+          "id": "scanColumn",
+          "component": "Column",
+          "children": [
+            "licenseAlert",
+            "scanProps"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "licenseAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL-3.0 dependency detected",
+          "text": "AGPL's network-copyleft clause can require releasing the source of any hosted service that uses it. Decide before this lands on main."
+        },
+        {
+          "id": "scanProps",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Package",
+              "value": "coloratlas",
+              "mono": true
+            },
+            {
+              "key": "Version",
+              "value": "2.4.0",
+              "mono": true
+            },
+            {
+              "key": "License",
+              "value": "AGPL-3.0",
+              "mono": true
+            },
+            {
+              "key": "Last MIT release",
+              "value": "1.9.2 · Feb 2024",
+              "mono": true
+            },
+            {
+              "key": "Added in",
+              "value": "PR #4821 (priya)",
+              "mono": true
+            },
+            {
+              "key": "Used by",
+              "value": "services/render, packages/export",
+              "mono": true
+            }
+          ]
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "How should we handle coloratlas 2.4.0?",
+          "description": "My recommendation: **replace it**. The last MIT release (1.9.2) is 20 months stale with two open CVEs, and keeping AGPL needs legal sign-off before any hosted rollout. Pick a direction and I'll open the follow-up PR.",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep it as-is (AGPL-3.0)",
+              "description": "Stay on coloratlas 2.4.0 and accept the AGPL obligations.",
+              "pros": [
+                "No code changes",
+                "Newest features and best performance",
+                "Upstream fixes keep arriving"
+              ],
+              "cons": [
+                "Network clause may require open-sourcing our hosted service",
+                "Needs legal review before any customer-facing rollout",
+                "Can block enterprise procurement"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "label": "Replace with a permissive library",
+              "description": "Swap in colormath (Apache-2.0); the API is ~90% compatible.",
+              "pros": [
+                "Clean license, zero compliance risk",
+                "Stays on a maintained, patched release",
+                "No fork to carry forward"
+              ],
+              "cons": [
+                "About a day of migration and test updates",
+                "Two helper APIs behave slightly differently"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor the older MIT version",
+              "description": "Copy coloratlas 1.9.2 (the last MIT release) into third_party/ and pin it.",
+              "pros": [
+                "Drop-in, zero API changes",
+                "Done in about an hour",
+                "License stays permissive"
+              ],
+              "cons": [
+                "1.9.2 misses two CVE fixes",
+                "We own every future patch ourselves",
+                "Diverges from upstream permanently"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "multiple": false,
+          "allowOther": true,
+          "value": {
+            "@path": "/question/answer"
+          },
+          "otherText": {
+            "@path": "/question/otherText"
+          },
+          "status": "open",
+          "onSubmit": {
+            "event": {
+              "name": "license_decision",
+              "context": {
+                "choice": {
+                  "@path": "/question/answer"
+                },
+                "note": {
+                  "@path": "/question/otherText"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,424 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "plan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "plan",
+      "path": "/",
+      "value": {
+        "plan": {
+          "items": [
+            {
+              "id": "inventory",
+              "label": "Inventory & map responsibilities",
+              "status": "active",
+              "detail": "Audit all public methods, private helpers, imports, and call sites before changing anything.",
+              "children": [
+                {
+                  "id": "inventory_methods",
+                  "label": "Group methods by lifecycle stage",
+                  "status": "done",
+                  "detail": "Create, read, update, delete, suspend, restore, and bulk operations."
+                },
+                {
+                  "id": "inventory_side_effects",
+                  "label": "Find side effects",
+                  "status": "pending",
+                  "detail": "Audit notification sends, audit logs, cache invalidation, and event publishing hidden in UserService."
+                },
+                {
+                  "id": "inventory_deps",
+                  "label": "Map dependencies",
+                  "status": "pending",
+                  "detail": "List repositories, validators, and external services UserService reaches through."
+                }
+              ]
+            },
+            {
+              "id": "boundaries",
+              "label": "Identify bounded contexts",
+              "status": "pending",
+              "detail": "Split responsibilities along lifecycle and capability boundaries.",
+              "children": [
+                {
+                  "id": "ctx_identity",
+                  "label": "Identity & profile",
+                  "status": "pending",
+                  "detail": "Profile fields, verification flags, and contact preferences."
+                },
+                {
+                  "id": "ctx_credentials",
+                  "label": "Credentials & auth",
+                  "status": "pending",
+                  "detail": "Password hashing, token management, MFA, and account recovery."
+                },
+                {
+                  "id": "ctx_access",
+                  "label": "Roles & permissions",
+                  "status": "pending",
+                  "detail": "Role assignment, permission queries, and policy guards."
+                },
+                {
+                  "id": "ctx_provisioning",
+                  "label": "Lifecycle & provisioning",
+                  "status": "pending",
+                  "detail": "Create, suspend, restore, delete, and downstream triggers."
+                }
+              ]
+            },
+            {
+              "id": "contracts",
+              "label": "Design module contracts",
+              "status": "pending",
+              "detail": "Define interfaces and dependency directions before any extraction.",
+              "children": [
+                {
+                  "id": "contract_repo",
+                  "label": "UserRepository contract",
+                  "status": "pending",
+                  "detail": "Read/write operations without business side effects."
+                },
+                {
+                  "id": "contract_events",
+                  "label": "Event publisher contract",
+                  "status": "pending",
+                  "detail": "Domain events for create, update, suspend, restore, delete."
+                },
+                {
+                  "id": "contract_policy",
+                  "label": "Policy boundary",
+                  "status": "pending",
+                  "detail": "Where access checks live so modules do not import UserService."
+                }
+              ]
+            },
+            {
+              "id": "read_path",
+              "label": "Extract read path",
+              "status": "pending",
+              "detail": "Move queries and projections into read-focused modules.",
+              "children": [
+                {
+                  "id": "read_repo",
+                  "label": "UserRepository",
+                  "status": "pending",
+                  "detail": "Persistence access for user rows."
+                },
+                {
+                  "id": "read_query",
+                  "label": "UserQueryService",
+                  "status": "pending",
+                  "detail": "Search, list, and projection use cases."
+                },
+                {
+                  "id": "read_profile",
+                  "label": "UserProfileService",
+                  "status": "pending",
+                  "detail": "Profile reads and field formatting."
+                }
+              ]
+            },
+            {
+              "id": "write_path",
+              "label": "Extract write path & events",
+              "status": "pending",
+              "detail": "Move commands and side effects into focused services.",
+              "children": [
+                {
+                  "id": "write_lifecycle",
+                  "label": "UserLifecycleService",
+                  "status": "pending",
+                  "detail": "Create, suspend, restore, and delete commands."
+                },
+                {
+                  "id": "write_credentials",
+                  "label": "CredentialService",
+                  "status": "pending",
+                  "detail": "Password and MFA updates."
+                },
+                {
+                  "id": "write_events",
+                  "label": "UserEventPublisher",
+                  "status": "pending",
+                  "detail": "Publishes events after successful writes."
+                }
+              ]
+            },
+            {
+              "id": "rewire",
+              "label": "Rewire UserService facade",
+              "status": "pending",
+              "detail": "Keep the existing public surface but delegate to modules.",
+              "children": [
+                {
+                  "id": "rewire_compat",
+                  "label": "Preserve signatures",
+                  "status": "pending",
+                  "detail": "No call-site breakage."
+                },
+                {
+                  "id": "rewire_bootstrap",
+                  "label": "Update composition root",
+                  "status": "pending",
+                  "detail": "Inject modules in constructors/factories."
+                }
+              ]
+            },
+            {
+              "id": "validate",
+              "label": "Move tests & validate",
+              "status": "pending",
+              "detail": "Prove parity before and after extraction.",
+              "children": [
+                {
+                  "id": "validate_unit",
+                  "label": "Split tests by module",
+                  "status": "pending",
+                  "detail": "Move each test near the module it covers."
+                },
+                {
+                  "id": "validate_contract",
+                  "label": "Add contract tests",
+                  "status": "pending",
+                  "detail": "Guard interfaces and event payloads."
+                },
+                {
+                  "id": "validate_regression",
+                  "label": "Run full regression",
+                  "status": "pending",
+                  "detail": "No behavior change before touching formatting or optimization."
+                }
+              ]
+            }
+          ]
+        },
+        "tree": {
+          "nodes": [
+            {
+              "id": "module_root",
+              "label": "user-service",
+              "kind": "folder",
+              "status": "none",
+              "children": [
+                {
+                  "id": "user_service_facade",
+                  "label": "UserService.ts",
+                  "kind": "ts",
+                  "status": "added"
+                },
+                {
+                  "id": "domain_folder",
+                  "label": "domain",
+                  "kind": "folder",
+                  "status": "none",
+                  "children": [
+                    {
+                      "id": "domain_user",
+                      "label": "user.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    }
+                  ]
+                },
+                {
+                  "id": "auth_folder",
+                  "label": "auth",
+                  "kind": "folder",
+                  "status": "none",
+                  "children": [
+                    {
+                      "id": "auth_credential",
+                      "label": "CredentialService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    },
+                    {
+                      "id": "auth_token",
+                      "label": "TokenService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    }
+                  ]
+                },
+                {
+                  "id": "users_folder",
+                  "label": "users",
+                  "kind": "folder",
+                  "status": "none",
+                  "children": [
+                    {
+                      "id": "users_repo",
+                      "label": "UserRepository.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    },
+                    {
+                      "id": "users_query",
+                      "label": "UserQueryService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    },
+                    {
+                      "id": "users_profile",
+                      "label": "UserProfileService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    }
+                  ]
+                },
+                {
+                  "id": "access_folder",
+                  "label": "access",
+                  "kind": "folder",
+                  "status": "none",
+                  "children": [
+                    {
+                      "id": "access_roles",
+                      "label": "RoleService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    },
+                    {
+                      "id": "access_permissions",
+                      "label": "PermissionService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    }
+                  ]
+                },
+                {
+                  "id": "lifecycle_folder",
+                  "label": "lifecycle",
+                  "kind": "folder",
+                  "status": "none",
+                  "children": [
+                    {
+                      "id": "lifecycle_provisioning",
+                      "label": "ProvisioningService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    },
+                    {
+                      "id": "lifecycle_service",
+                      "label": "UserLifecycleService.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    }
+                  ]
+                },
+                {
+                  "id": "events_folder",
+                  "label": "events",
+                  "kind": "folder",
+                  "status": "none",
+                  "children": [
+                    {
+                      "id": "events_user",
+                      "label": "UserEvents.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    }
+                  ]
+                },
+                {
+                  "id": "notifications_folder",
+                  "label": "notifications",
+                  "kind": "folder",
+                  "status": "none",
+                  "children": [
+                    {
+                      "id": "notifications_user",
+                      "label": "UserNotifier.ts",
+                      "kind": "ts",
+                      "status": "added"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "plan",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "warning",
+            "plan_card",
+            "divider",
+            "tree_card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "Here is the proposed split for the 2,000-line `UserService` before any code changes. The goal is to break it into small, single-responsibility modules without changing behavior."
+        },
+        {
+          "id": "warning",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Before touching code",
+          "text": "No edits until steps 1-5 are reviewed and the resulting contracts are agreed.",
+          "icon": "Warning"
+        },
+        {
+          "id": "plan_card",
+          "component": "Card",
+          "title": "Refactor plan",
+          "description": "A safe, reviewable sequence.",
+          "child": "plan_checklist"
+        },
+        {
+          "id": "plan_checklist",
+          "component": "PlanChecklist",
+          "title": "Execution order",
+          "variant": "list",
+          "items": {
+            "@path": "/plan/items"
+          }
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "label": "Proposed module layout",
+          "variant": "solid",
+          "axis": "horizontal"
+        },
+        {
+          "id": "tree_card",
+          "component": "Card",
+          "title": "Target module structure",
+          "description": "UserService becomes a thin facade over these modules.",
+          "child": "module_tree"
+        },
+        {
+          "id": "module_tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree/nodes"
+          },
+          "expanded": [
+            "module_root"
+          ],
+          "indentGuides": true
+        }
+      ]
+    }
+  }
+]

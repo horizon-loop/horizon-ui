@@ -1,0 +1,200 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "rows": [
+          {
+            "id": "use1",
+            "region": "us-east-1",
+            "p50": "42 ms",
+            "p99": "310 ms",
+            "ratio": "7.4x",
+            "reqs": "48.2M"
+          },
+          {
+            "id": "euw1",
+            "region": "eu-west-1",
+            "p50": "51 ms",
+            "p99": "388 ms",
+            "ratio": "7.6x",
+            "reqs": "31.7M"
+          },
+          {
+            "id": "apse1",
+            "region": "ap-southeast-1",
+            "p50": "78 ms",
+            "p99": "642 ms",
+            "ratio": "8.2x",
+            "reqs": "14.9M"
+          }
+        ],
+        "useP99": [
+          290,
+          305,
+          298,
+          312,
+          320,
+          308,
+          310
+        ],
+        "euP99": [
+          370,
+          365,
+          380,
+          392,
+          401,
+          385,
+          388
+        ],
+        "apP99": [
+          580,
+          602,
+          615,
+          640,
+          655,
+          630,
+          642
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "head",
+            "stats",
+            "grid",
+            "alert"
+          ]
+        },
+        {
+          "id": "head",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "title",
+            "period"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "API latency by region: p50 vs p99"
+        },
+        {
+          "id": "period",
+          "component": "Badge",
+          "label": "This week (sample data)",
+          "tone": "neutral"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        },
+        {
+          "id": "s1",
+          "component": "Stat",
+          "label": "us-east-1 p99",
+          "value": "310",
+          "unit": "ms",
+          "delta": 3.9,
+          "tone": "warning",
+          "spark": {
+            "@path": "/useP99"
+          },
+          "weight": 1
+        },
+        {
+          "id": "s2",
+          "component": "Stat",
+          "label": "eu-west-1 p99",
+          "value": "388",
+          "unit": "ms",
+          "delta": 4.9,
+          "tone": "warning",
+          "spark": {
+            "@path": "/euP99"
+          },
+          "weight": 1
+        },
+        {
+          "id": "s3",
+          "component": "Stat",
+          "label": "ap-southeast-1 p99",
+          "value": "642",
+          "unit": "ms",
+          "delta": 10.7,
+          "tone": "danger",
+          "spark": {
+            "@path": "/apP99"
+          },
+          "weight": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "comfortable",
+          "rows": {
+            "@path": "/rows"
+          },
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50",
+              "mono": true,
+              "align": "right"
+            },
+            {
+              "key": "p99",
+              "header": "p99",
+              "mono": true,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "ratio",
+              "header": "p99 / p50",
+              "mono": true,
+              "align": "right"
+            },
+            {
+              "key": "reqs",
+              "header": "Requests",
+              "mono": true,
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "ap-southeast-1 is the outlier",
+          "text": "Its p99 is about 2x us-east-1 and rose 10.7% over the week, with the widest tail (8.2x p50). Check cross-region database calls and cold starts there."
+        }
+      ]
+    }
+  }
+]

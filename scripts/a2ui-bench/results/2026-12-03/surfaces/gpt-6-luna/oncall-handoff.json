@@ -1,0 +1,226 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "asOf": "2025-03-08 09:00 UTC",
+        "openIncidents": 2,
+        "noisyAlerts": 3,
+        "watch": "Checkout latency is elevated during peak traffic. Keep an eye on the database connection pool and payment provider errors.",
+        "incidents": [
+          {
+            "id": "INC-4821",
+            "name": "Checkout API elevated latency",
+            "type": "Incident",
+            "status": "warning",
+            "updated": "08:42 UTC",
+            "size": "SEV-2 · owner: Maya"
+          },
+          {
+            "id": "INC-4817",
+            "name": "Payment webhook delivery delays",
+            "type": "Incident",
+            "status": "syncing",
+            "updated": "08:51 UTC",
+            "size": "SEV-3 · owner: Alex"
+          }
+        ],
+        "alerts": [
+          {
+            "id": "ALT-219",
+            "name": "checkout-p95-latency",
+            "type": "Alert",
+            "status": "warning",
+            "updated": "08:58 UTC",
+            "size": "87 triggers / 30m"
+          },
+          {
+            "id": "ALT-174",
+            "name": "db-pool-utilization",
+            "type": "Alert",
+            "status": "warning",
+            "updated": "08:55 UTC",
+            "size": "42 triggers / 30m"
+          },
+          {
+            "id": "ALT-301",
+            "name": "webhook-retry-backlog",
+            "type": "Alert",
+            "status": "syncing",
+            "updated": "08:49 UTC",
+            "size": "26 triggers / 30m"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "e1",
+            "title": "Checkout latency incident declared",
+            "time": "08:42 UTC",
+            "description": "p95 rose above 2.5s; mitigation in progress by reducing expensive recommendations queries.",
+            "status": "active",
+            "icon": "Warning"
+          },
+          {
+            "id": "e2",
+            "title": "Payment webhook backlog growing",
+            "time": "08:31 UTC",
+            "description": "Provider responses intermittently timing out; retries are catching up slowly.",
+            "status": "active",
+            "icon": "Refresh"
+          },
+          {
+            "id": "e3",
+            "title": "Database pool nearing saturation",
+            "time": "08:18 UTC",
+            "description": "Peak utilization reached 91%; watch for connection wait time and new checkout errors.",
+            "status": "pending",
+            "icon": "Database"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "statusRow",
+            "watchCard",
+            "incidentCard",
+            "alertCard",
+            "timelineCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "On-call handoff",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Shift snapshot · ${/asOf}",
+          "variant": "caption"
+        },
+        {
+          "id": "statusRow",
+          "component": "Row",
+          "children": [
+            "incStat",
+            "alertStat"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "incStat",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "${/openIncidents}",
+          "tone": "warning",
+          "icon": "Warning"
+        },
+        {
+          "id": "alertStat",
+          "component": "Stat",
+          "label": "Noisy alerts",
+          "value": "${/noisyAlerts}",
+          "tone": "danger",
+          "icon": "Notifications"
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "What to watch",
+          "child": "watchContent",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "watchContent",
+          "component": "Column",
+          "children": [
+            "watchText",
+            "watchAlert"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "watchText",
+          "component": "Text",
+          "text": "${/watch}",
+          "variant": "body"
+        },
+        {
+          "id": "watchAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Next checks",
+          "text": "Verify checkout p95 after the query mitigation; monitor DB pool utilization and payment provider timeout rate.",
+          "icon": "Warning"
+        },
+        {
+          "id": "incidentCard",
+          "component": "Card",
+          "title": "Open incidents",
+          "description": "Active response and current owners",
+          "child": "incidentTable",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/incidents"
+          }
+        },
+        {
+          "id": "alertCard",
+          "component": "Card",
+          "title": "Noisy alerts",
+          "description": "Highest repeat volume in the last 30 minutes",
+          "child": "alertTable",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "alertTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/alerts"
+          }
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Handoff watch list",
+          "description": "Recent events and operational context",
+          "child": "timeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

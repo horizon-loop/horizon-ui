@@ -14,106 +14,106 @@
       "value": {
         "insights": [
           {
-            "id": "activation",
-            "title": "Activation rate",
-            "value": "42.8%",
-            "delta": 6.3,
-            "tone": "success",
-            "body": "New workspaces reaching first deploy within 24h rose after the onboarding checklist shipped Tuesday.",
-            "series": [
-              36.1,
-              37,
-              38.4,
-              39.2,
-              40.5,
-              41.9,
-              42.8
-            ]
-          },
-          {
             "id": "wau",
             "title": "Weekly active users",
-            "value": "18.4k",
-            "delta": 3.1,
-            "tone": "accent",
-            "body": "Growth driven mainly by teams on the Pro plan; free-tier WAU is flat.",
+            "value": "48.2k",
+            "delta": 6.8,
+            "body": "Growth driven by the new onboarding checklist; day-7 retention for new signups rose from 31% to 36%.",
             "series": [
-              17.2,
-              17.5,
-              17.6,
-              17.9,
-              18,
-              18.2,
-              18.4
-            ]
+              41200,
+              42100,
+              43000,
+              44800,
+              45900,
+              47100,
+              48200
+            ],
+            "tone": "success"
           },
           {
-            "id": "churn",
-            "title": "Trial-to-paid drop-off",
-            "value": "61%",
-            "delta": 4.7,
-            "tone": "danger",
-            "body": "More trials ended without converting; exit surveys cite unclear pricing on usage limits.",
+            "id": "conversion",
+            "title": "Trial to paid conversion",
+            "value": "4.1%",
+            "delta": -0.9,
+            "body": "Slight dip after the pricing page redesign. Drop-off is concentrated on the plan comparison table on mobile.",
             "series": [
-              56,
-              57,
-              58,
-              58,
-              59,
-              60,
-              61
-            ]
+              4.6,
+              4.5,
+              4.4,
+              4.3,
+              4.2,
+              4.1,
+              4.1
+            ],
+            "tone": "warning"
           },
           {
-            "id": "ai_assist",
-            "title": "AI assist adoption",
+            "id": "ai_adoption",
+            "title": "AI assistant adoption",
             "value": "27%",
-            "delta": 11.2,
-            "tone": "ai",
-            "body": "Share of sessions using the inline assistant; strongest uptake in code review flows.",
+            "delta": 12.4,
+            "body": "More than a quarter of active users invoked the assistant this week. Code review summaries are the most used feature.",
             "series": [
+              18,
               19,
               21,
               22,
               24,
               25,
-              26,
               27
-            ]
+            ],
+            "tone": "ai"
           },
           {
             "id": "latency",
-            "title": "Dashboard p95 load",
-            "value": "1.9s",
-            "delta": -8.4,
-            "tone": "success",
-            "body": "Query caching on the metrics service cut p95 load time below the 2s target.",
+            "title": "p95 dashboard load time",
+            "value": "1.8s",
+            "delta": 22.5,
+            "body": "Regression since Tuesday's release; traced to an unindexed query on the activity feed. A fix is in review.",
             "series": [
-              2.4,
-              2.3,
-              2.2,
-              2.1,
-              2,
-              1.95,
-              1.9
-            ]
+              1.4,
+              1.4,
+              1.5,
+              1.9,
+              1.9,
+              1.8,
+              1.8
+            ],
+            "tone": "danger"
+          },
+          {
+            "id": "churn",
+            "title": "Monthly logo churn",
+            "value": "1.6%",
+            "delta": -3.2,
+            "body": "Churn keeps trending down, mostly among Team plan accounts that enabled SSO in the last 30 days.",
+            "series": [
+              1.9,
+              1.8,
+              1.8,
+              1.7,
+              1.7,
+              1.6,
+              1.6
+            ],
+            "tone": "success"
           },
           {
             "id": "tickets",
-            "title": "Billing support tickets",
+            "title": "Support tickets",
             "value": "312",
-            "delta": 18.5,
-            "tone": "warning",
-            "body": "Spike follows the invoice format change; 40% of tickets ask about tax line items.",
+            "delta": -8.1,
+            "body": "Fewer billing questions after the invoice page update; integration setup is now the top ticket category.",
             "series": [
-              240,
-              251,
-              263,
-              270,
-              288,
-              301,
+              360,
+              348,
+              340,
+              333,
+              325,
+              318,
               312
-            ]
+            ],
+            "tone": "info"
           }
         ]
       }
@@ -127,13 +127,13 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "card"
-          ]
+            "insightsCard"
+          ],
+          "gap": 4
         },
         {
-          "id": "card",
+          "id": "insightsCard",
           "component": "Card",
           "title": "Product insights",
           "description": "Week of Jun 9 – Jun 15 · 6 findings",

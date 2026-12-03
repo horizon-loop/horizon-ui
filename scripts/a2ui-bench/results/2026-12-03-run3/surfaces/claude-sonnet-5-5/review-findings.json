@@ -1,0 +1,190 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lruReview",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "active": "f1",
+        "findings": [
+          {
+            "id": "f1",
+            "severity": "blocker",
+            "title": "Eviction removes the most recently used entry",
+            "file": "src/cache/lru.ts",
+            "line": 42,
+            "endLine": 46,
+            "reviewer": "Reviewer",
+            "category": "correctness",
+            "codeStart": 38,
+            "code": "  private evict(): void {\n    if (this.map.size <= this.capacity) return;\n    // Map iterates in insertion order\n    const key = Array.from(this.map.keys()).pop()!;\n    this.map.delete(key);\n  }",
+            "reasoning": "`pop()` takes the last key, which is the newest entry, not the least recently used one. The cache drops hot items and keeps stale ones. The oldest key is the first in iteration order, so use `keys().next().value`. This also avoids copying every key into an array on each eviction.",
+            "fixStart": 41,
+            "fix": [
+              "-    const key = Array.from(this.map.keys()).pop()!;",
+              "+    const key = this.map.keys().next().value as K;",
+              "     this.map.delete(key);"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f2",
+            "severity": "major",
+            "title": "get() does not refresh recency",
+            "file": "src/cache/lru.ts",
+            "line": 27,
+            "endLine": 31,
+            "reviewer": "Reviewer",
+            "category": "correctness",
+            "codeStart": 25,
+            "code": "  get(key: K): V | undefined {\n    return this.map.get(key);\n  }",
+            "reasoning": "A read must move the entry to the most-recent position. Without it the cache is FIFO, not LRU. Delete and re-insert the key on a hit.",
+            "fixStart": 27,
+            "fix": [
+              "-    return this.map.get(key);",
+              "+    if (!this.map.has(key)) return undefined;",
+              "+    const value = this.map.get(key)!;",
+              "+    this.map.delete(key);",
+              "+    this.map.set(key, value);",
+              "+    return value;"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f3",
+            "severity": "major",
+            "title": "set() on an existing key can evict needlessly",
+            "file": "src/cache/lru.ts",
+            "line": 34,
+            "endLine": 37,
+            "reviewer": "Reviewer",
+            "category": "correctness",
+            "codeStart": 33,
+            "code": "  set(key: K, value: V): void {\n    this.map.set(key, value);\n    this.evict();\n  }",
+            "reasoning": "Updating an existing key does not reorder it, and `evict()` runs even though the size did not change. Delete the key first so it becomes most recent.",
+            "fixStart": 34,
+            "fix": [
+              "+    this.map.delete(key);",
+              "     this.map.set(key, value);",
+              "     this.evict();"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f4",
+            "severity": "minor",
+            "title": "No validation of capacity",
+            "file": "src/cache/lru.ts",
+            "line": 15,
+            "reviewer": "Reviewer",
+            "category": "robustness",
+            "codeStart": 13,
+            "code": "  constructor(private capacity: number) {\n    this.map = new Map();\n  }",
+            "reasoning": "A capacity of 0, a negative number or NaN gives a cache that never stores anything or that behaves unpredictably. Throw a `RangeError` for values below 1.",
+            "fixStart": 15,
+            "fix": [
+              "+    if (!Number.isInteger(capacity) || capacity < 1) throw new RangeError('capacity must be >= 1');",
+              "     this.map = new Map();"
+            ],
+            "status": "open"
+          },
+          {
+            "id": "f5",
+            "severity": "nit",
+            "title": "Missing tests for eviction order",
+            "file": "src/cache/lru.test.ts",
+            "line": 1,
+            "reviewer": "Reviewer",
+            "category": "style",
+            "reasoning": "None of the tests check which key is evicted. Add a test for get-then-evict ordering. It would have caught all three correctness problems above.",
+            "status": "open"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lruReview",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "summary",
+            "review"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "b1",
+            "b2",
+            "b3",
+            "t1"
+          ]
+        },
+        {
+          "id": "b1",
+          "component": "Badge",
+          "label": "1 blocker",
+          "tone": "danger"
+        },
+        {
+          "id": "b2",
+          "component": "Badge",
+          "label": "2 major",
+          "tone": "warning"
+        },
+        {
+          "id": "b3",
+          "component": "Badge",
+          "label": "1 minor, 1 nit",
+          "tone": "neutral"
+        },
+        {
+          "id": "t1",
+          "component": "Text",
+          "variant": "caption",
+          "text": "src/cache/lru.ts, worst first"
+        },
+        {
+          "id": "review",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/findings"
+          },
+          "active": {
+            "@path": "/active"
+          },
+          "applyHint": "Applies the suggested diff to the file",
+          "onApplyFix": {
+            "event": {
+              "name": "applyFix"
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismissFinding"
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopenFinding"
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "replyFinding"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

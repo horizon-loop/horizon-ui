@@ -1,0 +1,626 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "repo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "repo",
+      "path": "/",
+      "value": {
+        "index": {
+          "state": "done",
+          "percent": 100,
+          "detail": "Ready for questions — 18 workspaces and 1,284 files indexed.",
+          "elapsedMs": 12640,
+          "scope": "acme-platform monorepo @ trunk",
+          "updatedAt": "2026-06-24T09:41:18Z",
+          "toolRun": {
+            "id": "index_run_01",
+            "tool": "repo.index",
+            "title": "Index acme-platform monorepo",
+            "args": {
+              "include": [
+                "apps/*",
+                "packages/*",
+                "tools/*"
+              ],
+              "mode": "semantic+grep",
+              "followWorkspaceLinks": true
+            },
+            "result": "18 workspaces · 1,284 files · 9,412 symbols · 14,806 edges",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 12640
+          },
+          "steps": [
+            {
+              "id": "discover",
+              "label": "Discover workspaces",
+              "description": "pnpm-workspace.yaml + package manifests",
+              "status": "done"
+            },
+            {
+              "id": "parse",
+              "label": "Parse files",
+              "description": "TypeScript, TSX, JavaScript, JSON, YAML and Markdown",
+              "status": "done"
+            },
+            {
+              "id": "symbols",
+              "label": "Extract symbols",
+              "description": "exports, types, functions, classes and hooks",
+              "status": "done"
+            },
+            {
+              "id": "edges",
+              "label": "Resolve relationships",
+              "description": "imports, workspace deps, task graph and references",
+              "status": "done"
+            },
+            {
+              "id": "verify",
+              "label": "Verify index",
+              "description": "sample queries and freshness checks",
+              "status": "done"
+            }
+          ]
+        },
+        "stats": {
+          "files": "1,284",
+          "filesSpark": [
+            42,
+            88,
+            71,
+            132,
+            154,
+            208,
+            255,
+            312,
+            390,
+            510,
+            702,
+            1284
+          ],
+          "packages": "18/18",
+          "packagesSpark": [
+            6,
+            8,
+            10,
+            11,
+            12,
+            14,
+            15,
+            16,
+            17,
+            18,
+            18,
+            18
+          ],
+          "symbols": "9,412",
+          "symbolsSpark": [
+            120,
+            240,
+            410,
+            680,
+            910,
+            1350,
+            1820,
+            2440,
+            3180,
+            4260,
+            6210,
+            9412
+          ],
+          "edges": "14,806",
+          "edgesSpark": [
+            80,
+            190,
+            360,
+            650,
+            930,
+            1500,
+            2200,
+            3400,
+            5100,
+            7300,
+            10400,
+            14806
+          ]
+        },
+        "coverage": {
+          "summary": [
+            {
+              "key": "Scope",
+              "value": "18 of 18 workspaces",
+              "mono": false,
+              "group": "Index"
+            },
+            {
+              "key": "Languages",
+              "value": "TypeScript, TSX, JS, JSON, YAML, Markdown",
+              "mono": false,
+              "group": "Files"
+            },
+            {
+              "key": "Build graph",
+              "value": "pnpm tasks + Turborepo pipeline",
+              "mono": false,
+              "group": "Relationships"
+            },
+            {
+              "key": "Symbol graph",
+              "value": "functions, classes, types, exports, imports",
+              "mono": false,
+              "group": "Relationships"
+            },
+            {
+              "key": "Excluded",
+              "value": "node_modules, dist, build caches",
+              "mono": false,
+              "group": "Index"
+            }
+          ],
+          "workspaces": [
+            {
+              "id": "apps-web",
+              "name": "apps/web",
+              "type": "Next.js app",
+              "status": "ok",
+              "updated": "12s ago",
+              "size": "312 files"
+            },
+            {
+              "id": "apps-api",
+              "name": "apps/api",
+              "type": "Node service",
+              "status": "ok",
+              "updated": "13s ago",
+              "size": "184 files"
+            },
+            {
+              "id": "apps-docs",
+              "name": "apps/docs",
+              "type": "Docs site",
+              "status": "ok",
+              "updated": "14s ago",
+              "size": "96 files"
+            },
+            {
+              "id": "packages-ui",
+              "name": "packages/ui",
+              "type": "React library",
+              "status": "ok",
+              "updated": "11s ago",
+              "size": "221 files"
+            },
+            {
+              "id": "packages-core",
+              "name": "packages/core",
+              "type": "Shared library",
+              "status": "ok",
+              "updated": "11s ago",
+              "size": "173 files"
+            },
+            {
+              "id": "packages-config",
+              "name": "packages/config",
+              "type": "Config presets",
+              "status": "ok",
+              "updated": "10s ago",
+              "size": "42 files"
+            },
+            {
+              "id": "tools-cli",
+              "name": "tools/cli",
+              "type": "Developer CLI",
+              "status": "ok",
+              "updated": "13s ago",
+              "size": "88 files"
+            },
+            {
+              "id": "tools-scripts",
+              "name": "tools/scripts",
+              "type": "Build scripts",
+              "status": "ok",
+              "updated": "14s ago",
+              "size": "56 files"
+            }
+          ],
+          "languages": [
+            {
+              "id": "ts",
+              "language": "TypeScript",
+              "files": 642,
+              "symbols": 4920,
+              "refs": 7410,
+              "status": "Indexed"
+            },
+            {
+              "id": "tsx",
+              "language": "TSX",
+              "files": 318,
+              "symbols": 2510,
+              "refs": 3820,
+              "status": "Indexed"
+            },
+            {
+              "id": "js",
+              "language": "JavaScript",
+              "files": 146,
+              "symbols": 870,
+              "refs": 1490,
+              "status": "Indexed"
+            },
+            {
+              "id": "json",
+              "language": "JSON",
+              "files": 92,
+              "symbols": 612,
+              "refs": 780,
+              "status": "Indexed"
+            },
+            {
+              "id": "yaml",
+              "language": "YAML",
+              "files": 48,
+              "symbols": 210,
+              "refs": 642,
+              "status": "Indexed"
+            },
+            {
+              "id": "md",
+              "language": "Markdown",
+              "files": 38,
+              "symbols": 290,
+              "refs": 664,
+              "status": "Indexed"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "repo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "topBanner",
+            "statusRow",
+            "statsRow",
+            "progressCard",
+            "coverageCard",
+            "workspaceCard",
+            "toolCard",
+            "sectionDivider",
+            "actionTray"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "topBanner",
+          "component": "Banner",
+          "tone": "ai",
+          "title": "Monorepo indexed and ready for questions",
+          "text": "Indexing completed for the acme-platform monorepo. The searchable snapshot is up to date as of 09:41 UTC."
+        },
+        {
+          "id": "statusRow",
+          "component": "Row",
+          "children": [
+            "agentStatus",
+            "scopeBadge"
+          ],
+          "gap": 4,
+          "align": "center"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/index/state"
+          },
+          "name": "Repo indexer",
+          "detail": {
+            "@path": "/index/detail"
+          },
+          "model": "apollo-deep",
+          "elapsedMs": {
+            "@path": "/index/elapsedMs"
+          },
+          "compact": false
+        },
+        {
+          "id": "scopeBadge",
+          "component": "Badge",
+          "label": {
+            "@path": "/index/scope"
+          },
+          "tone": "ai",
+          "variant": "soft",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statFiles",
+            "statPackages",
+            "statSymbols",
+            "statEdges"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "label": "Files",
+          "value": {
+            "@path": "/stats/files"
+          },
+          "unit": "files",
+          "spark": {
+            "@path": "/stats/filesSpark"
+          },
+          "tone": "accent",
+          "icon": "File",
+          "weight": 1
+        },
+        {
+          "id": "statPackages",
+          "component": "Stat",
+          "label": "Workspaces",
+          "value": {
+            "@path": "/stats/packages"
+          },
+          "unit": "indexed",
+          "spark": {
+            "@path": "/stats/packagesSpark"
+          },
+          "tone": "success",
+          "icon": "Folder",
+          "weight": 1
+        },
+        {
+          "id": "statSymbols",
+          "component": "Stat",
+          "label": "Symbols",
+          "value": {
+            "@path": "/stats/symbols"
+          },
+          "unit": "extracted",
+          "spark": {
+            "@path": "/stats/symbolsSpark"
+          },
+          "tone": "ai",
+          "icon": "Sparkles",
+          "weight": 1
+        },
+        {
+          "id": "statEdges",
+          "component": "Stat",
+          "label": "Relationships",
+          "value": {
+            "@path": "/stats/edges"
+          },
+          "unit": "edges",
+          "spark": {
+            "@path": "/stats/edgesSpark"
+          },
+          "tone": "info",
+          "icon": "GitBranch",
+          "weight": 1
+        },
+        {
+          "id": "progressCard",
+          "component": "Card",
+          "child": "progressBody",
+          "title": "Indexing progress",
+          "description": "All stages completed in 12.6s",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "progressBody",
+          "component": "Column",
+          "children": [
+            "progressBar",
+            "progressSteps",
+            "progressNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "progressBar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/index/percent"
+          },
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "label": "Index completion",
+          "showValue": true
+        },
+        {
+          "id": "progressSteps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/index/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "progressNote",
+          "component": "Text",
+          "text": "All stages are complete. You can ask about file locations, symbols, imports, workspace boundaries, and build tasks.",
+          "variant": "body"
+        },
+        {
+          "id": "coverageCard",
+          "component": "Card",
+          "child": "coverageBody",
+          "title": "Coverage",
+          "description": "What the index can answer from",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "coverageBody",
+          "component": "Column",
+          "children": [
+            "coverageSummary",
+            "languagesGrid",
+            "coverageNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "coverageSummary",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/coverage/summary"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "languagesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "language",
+              "header": "Language",
+              "width": 140,
+              "sortable": true
+            },
+            {
+              "key": "files",
+              "header": "Files",
+              "width": 90,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "symbols",
+              "header": "Symbols",
+              "width": 100,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "refs",
+              "header": "References",
+              "width": 110,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 100
+            }
+          ],
+          "rows": {
+            "@path": "/coverage/languages"
+          },
+          "sort": {
+            "key": "files",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 280
+        },
+        {
+          "id": "coverageNote",
+          "component": "Text",
+          "text": "Covered paths: apps/*, packages/*, tools/*, config manifests, and docs. Generated output, dependencies, and build caches are excluded.",
+          "variant": "caption"
+        },
+        {
+          "id": "workspaceCard",
+          "component": "Card",
+          "child": "workspaceTable",
+          "title": "Workspaces covered",
+          "description": "18 workspaces discovered; sample shown",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "workspaceTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/coverage/workspaces"
+          }
+        },
+        {
+          "id": "toolCard",
+          "component": "Card",
+          "child": "toolRun",
+          "title": "Indexing run",
+          "description": "Tool call used to build the searchable index",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/index/toolRun"
+          }
+        },
+        {
+          "id": "sectionDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Next step",
+          "variant": "solid"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "askButton"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "askButton",
+          "component": "Button",
+          "label": "Ask a question about the repo",
+          "variant": "primary",
+          "size": "md",
+          "leading": "search",
+          "action": {
+            "event": {
+              "name": "askRepoQuestion",
+              "context": {
+                "scope": {
+                  "@path": "/index/scope"
+                },
+                "indexedAt": {
+                  "@path": "/index/updatedAt"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

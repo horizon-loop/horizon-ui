@@ -2,136 +2,235 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "backoff_guide",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {
-        "plan": [
+      "surfaceId": "backoff_explainer",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "backoff_explainer",
+      "path": "/",
+      "value": {
+        "title": "Exponential Backoff with Jitter",
+        "intro": "A retry strategy for handling transient errors in distributed systems. It combines exponential delay growth with randomization to prevent synchronization storms.",
+        "code": "function sleep_with_backoff_and_jitter(attempt) {\n  const exp  = 2 ** attempt              // 1, 2, 4, 8, 16...\n  const cap  = Math.min(exp, 60)         // cap at 60s\n  const full = Math.random()             // [0, 1)\n  const jitter = full * cap              // random in [0, cap)\n  return new Promise(r => setTimeout(r, jitter))\n}",
+        "uses": [
           {
-            "id": "step1",
-            "label": "Understand exponential backoff",
-            "status": "done"
+            "title": "Retrying failed HTTP requests",
+            "text": "When a service call fails transiently (5xx, 429, timeout), retry with increasing delays so you stop hammering a degraded endpoint."
           },
           {
-            "id": "step2",
-            "label": "Add jitter to prevent stampedes",
-            "status": "done"
+            "title": "Consuming or producing to flaky infrastructure",
+            "text": "Database connections, queue producers, DNS lookups and cloud APIs that fail occasionally and recover on their own."
           },
           {
-            "id": "step3",
-            "label": "Know when to apply it",
-            "status": "done"
+            "title": "Synchronizing distributed workers",
+            "text": "When many clients retry at once after a shared outage, jitter spreads their attempts so they do not stampede the server in a synchronized wave."
+          },
+          {
+            "title": "Circuit-breaker warm-up",
+            "text": "Use bounded backoff before deciding a dependency is permanently down and opening the circuit."
+          }
+        ],
+        "avoid": [
+          {
+            "title": "Idempotency is not guaranteed",
+            "text": "Retrying a non-idempotent write can double-charge, duplicate a record or corrupt state unless the operation carries a dedupe key."
+          },
+          {
+            "title": "Deterministic, immediate failures",
+            "text": "If the input is wrong (400, validation error), retrying only wastes time. Fail fast instead."
+          },
+          {
+            "title": "Latency-sensitive single requests",
+            "text": "User-facing paths with a tight deadline should not wait for backoff; surface the error or degrade gracefully."
+          },
+          {
+            "title": "As a substitute for capacity",
+            "text": "If the error rate is a structural problem, retry loops mask it. Fix the underlying capacity or contract."
           }
         ]
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff_explainer",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "title",
-            "subtitle",
-            "plan",
-            "explanation",
-            "example",
-            "usage"
+            "headerCard",
+            "codeCard",
+            "whenToUseCard",
+            "whenNotCard"
           ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 4
+          "gap": 3
         },
         {
-          "id": "title",
-          "component": "Text",
-          "text": "Exponential Backoff with Jitter",
-          "variant": "caption",
-          "weight": 1
-        },
-        {
-          "id": "subtitle",
-          "component": "Text",
-          "text": "A reliable pattern for retrying failed operations in distributed systems.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "plan",
-          "component": "PlanChecklist",
-          "items": {
-            "@path": "/plan"
-          },
-          "title": "Key Concepts",
-          "variant": "list",
-          "weight": 1
-        },
-        {
-          "id": "explanation",
+          "id": "headerCard",
           "component": "Card",
-          "child": "explanationText",
-          "weight": 1,
-          "title": "What is it?",
-          "padding": "md",
+          "title": "Exponential Backoff with Jitter",
+          "description": {
+            "@path": "/intro"
+          },
+          "child": "introBody",
           "elevation": 1,
-          "interactive": false,
-          "disabled": false
+          "padding": "md"
         },
         {
-          "id": "explanationText",
+          "id": "introBody",
           "component": "Markdown",
-          "source": "### Exponential Backoff with Jitter\n\n- **Exponential Backoff**: The retry delay increases by a factor (usually 2) after each failure. For example: 1s, 2s, 4s, 8s.\n- **Jitter**: A random amount of time is added to the delay to prevent multiple clients from retrying at the exact same moment, which can cause a thundering herd problem.\n\nThe formula is often:\n`delay = (base * (2 ^ attempt)) + random(0, jitter)`",
-          "streaming": false,
-          "weight": 1
+          "source": "Delay grows exponentially with each attempt, and a random offset is added on top. The two ideas solve different problems: **backoff** stops you from hammering a struggling service, and **jitter** stops many independent clients from retrying in lockstep and recreating the same overload."
         },
         {
-          "id": "example",
+          "id": "codeCard",
+          "component": "Card",
+          "title": "Pseudocode",
+          "child": "codeBlock",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "codeBlock",
           "component": "CodeBlock",
-          "code": "import random\nimport time\n\ndef retry_with_backoff(func, max_retries=5, base_delay=1.0, jitter=0.5):\n    for attempt in range(max_retries):\n        try:\n            return func()\n        except Exception as e:\n            if attempt == max_retries - 1:\n                raise e\n            \n            # Calculate exponential backoff with jitter\n            delay = base_delay * (2 ** attempt)\n            delay += random.uniform(0, jitter)\n            \n            print(f\"Attempt {attempt + 1} failed. Retrying in {delay:.2f}s...\")\n            time.sleep(delay)",
-          "language": "python",
-          "filename": "retry_utils.py",
-          "variant": "code",
+          "code": {
+            "@path": "/code"
+          },
+          "language": "typescript",
           "showLineNumbers": true,
-          "wrap": false,
-          "maxHeight": 300,
-          "label": "Python retry example",
-          "applied": false,
-          "weight": 1
+          "variant": "code"
         },
         {
-          "id": "usage",
-          "component": "Accordion",
-          "items": [
-            {
-              "value": "when",
-              "title": "When should I use it?",
-              "content": "usageWhen"
-            },
-            {
-              "value": "avoid",
-              "title": "When to avoid it",
-              "content": "usageAvoid"
-            }
+          "id": "whenToUseCard",
+          "component": "Card",
+          "title": "Use it when",
+          "description": "Transient faults where the target will recover, and where your clients could otherwise act in sync.",
+          "child": "usesBody",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "usesBody",
+          "component": "Column",
+          "children": [
+            "use1",
+            "use2",
+            "use3",
+            "use4"
           ],
-          "type": "single",
-          "variant": "card",
-          "value": [
-            "when"
+          "gap": 2
+        },
+        {
+          "id": "use1",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": {
+            "@path": "/uses/0/title"
+          },
+          "text": {
+            "@path": "/uses/0/text"
+          }
+        },
+        {
+          "id": "use2",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": {
+            "@path": "/uses/1/title"
+          },
+          "text": {
+            "@path": "/uses/1/text"
+          }
+        },
+        {
+          "id": "use3",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": {
+            "@path": "/uses/2/title"
+          },
+          "text": {
+            "@path": "/uses/2/text"
+          }
+        },
+        {
+          "id": "use4",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": {
+            "@path": "/uses/3/title"
+          },
+          "text": {
+            "@path": "/uses/3/text"
+          }
+        },
+        {
+          "id": "whenNotCard",
+          "component": "Card",
+          "title": "Do not use it when",
+          "description": "Retrying makes the situation worse, or hides a real problem.",
+          "child": "avoidBody",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "avoidBody",
+          "component": "Column",
+          "children": [
+            "avoid1",
+            "avoid2",
+            "avoid3",
+            "avoid4"
           ],
-          "weight": 1
+          "gap": 2
         },
         {
-          "id": "usageWhen",
-          "component": "Markdown",
-          "source": "- Transient network failures\n- Temporary resource exhaustion (rate limits)\n- API calls that might be temporarily unavailable\n- Database operations during brief maintenance windows",
-          "streaming": false,
-          "weight": 1
+          "id": "avoid1",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": {
+            "@path": "/avoid/0/title"
+          },
+          "text": {
+            "@path": "/avoid/0/text"
+          }
         },
         {
-          "id": "usageAvoid",
-          "component": "Markdown",
-          "source": "- Operations that are idempotent only with specific conditions\n- Critical paths where total delay exceeds user patience\n- Systems with very strict latency SLAs (consider circuit breakers instead)\n- Non-retryable errors (e.g., 4xx HTTP status codes that indicate bad requests)",
-          "streaming": false,
-          "weight": 1
+          "id": "avoid2",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": {
+            "@path": "/avoid/1/title"
+          },
+          "text": {
+            "@path": "/avoid/1/text"
+          }
+        },
+        {
+          "id": "avoid3",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": {
+            "@path": "/avoid/2/title"
+          },
+          "text": {
+            "@path": "/avoid/2/text"
+          }
+        },
+        {
+          "id": "avoid4",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": {
+            "@path": "/avoid/3/title"
+          },
+          "text": {
+            "@path": "/avoid/3/text"
+          }
         }
       ]
     }

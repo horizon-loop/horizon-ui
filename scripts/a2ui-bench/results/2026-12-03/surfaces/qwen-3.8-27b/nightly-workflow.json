@@ -1,0 +1,416 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "sync",
+      "path": "/",
+      "value": {
+        "run": {
+          "id": "night-7482",
+          "status": "stuck",
+          "stage": "load",
+          "progress": 68.2,
+          "stalledSince": "04:51 UTC",
+          "stalledFor": "6h 14m"
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "trigger",
+              "label": "Schedule 02:00 UTC",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "fired on time · 02:00"
+            },
+            {
+              "id": "extract",
+              "label": "Extract — Postgres CDC",
+              "kind": "tool",
+              "status": "done",
+              "detail": "2.41M rows · 4m"
+            },
+            {
+              "id": "drift",
+              "label": "Schema Drift Check",
+              "kind": "condition",
+              "status": "done",
+              "detail": "0 diffs / 142 tables"
+            },
+            {
+              "id": "transform",
+              "label": "Transform — dedupe + enrich",
+              "kind": "tool",
+              "status": "done",
+              "detail": "1.94M rows staged"
+            },
+            {
+              "id": "load",
+              "label": "Load — Iceberg warehouse",
+              "kind": "tool",
+              "status": "running",
+              "detail": "stuck 6h 14m · 68.2%"
+            },
+            {
+              "id": "quality",
+              "label": "Data Quality Gates",
+              "kind": "condition",
+              "status": "idle",
+              "detail": "not started"
+            },
+            {
+              "id": "notify",
+              "label": "Notify Consumers",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Slack + 3 downstream services"
+            }
+          ],
+          "edges": [
+            {
+              "from": "trigger",
+              "to": "extract",
+              "label": "fire"
+            },
+            {
+              "from": "extract",
+              "to": "drift",
+              "label": "2.41M rows"
+            },
+            {
+              "from": "drift",
+              "to": "transform",
+              "label": "pass"
+            },
+            {
+              "from": "transform",
+              "to": "load",
+              "label": "1.94M rows"
+            },
+            {
+              "from": "load",
+              "to": "quality",
+              "label": "1.94M rows"
+            },
+            {
+              "from": "quality",
+              "to": "notify",
+              "label": "gates pass"
+            }
+          ]
+        },
+        "stuck": {
+          "call": {
+            "id": "load_7482",
+            "tool": "iceberg-load",
+            "title": "Load analytics.iceberg.orders · batch 4096/6000",
+            "args": {
+              "target": "analytics.iceberg.orders",
+              "rows": 1942830,
+              "concurrency": 8,
+              "manifest": "g-0042"
+            },
+            "result": "Progress 68.2% — 1,325,815 / 1,942,830 rows committed, none since 04:51 UTC. Waiting 6h 14m for manifest lock g-0042, held by compaction compact_3319 (owner: batch-maint, started 04:49 UTC, 0 commits). Lock timeout is 12h, so the job blocks instead of failing until ~21:51 UTC.",
+            "resultKind": "text",
+            "status": "running",
+            "durationMs": 30540000
+          },
+          "diagnosis": "The load is blocked on manifest lock g-0042 of analytics.iceberg.orders. Background compaction compact_3319 has held it with zero commits since 04:49 UTC — almost certainly hung on the same cluster. The load's 12h lock timeout means it will not self-recover until ~21:51 UTC. Recommended: kill compact_3319, then resume — the load is idempotent and restarts from its last commit (1,325,815 rows)."
+        },
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "Schedule fired",
+            "time": "02:00",
+            "status": "done",
+            "description": "cron 0 2 * * * · 02:00 UTC"
+          },
+          {
+            "id": "t2",
+            "title": "Extract complete",
+            "time": "02:04",
+            "status": "done",
+            "description": "2,412,930 rows from Postgres CDC"
+          },
+          {
+            "id": "t3",
+            "title": "Schema drift check passed",
+            "time": "02:11",
+            "status": "done",
+            "description": "0 diffs across 142 tables"
+          },
+          {
+            "id": "t4",
+            "title": "Transform complete",
+            "time": "02:36",
+            "status": "done",
+            "description": "1,942,830 rows staged · 19.5% duplicates removed"
+          },
+          {
+            "id": "t5",
+            "title": "Load stalled at 68.2%",
+            "time": "04:51",
+            "status": "error",
+            "description": "No Iceberg commits since"
+          },
+          {
+            "id": "t6",
+            "title": "Lock conflict detected",
+            "time": "04:52",
+            "status": "active",
+            "description": "compact_3319 holds manifest lock g-0042 · #data-oncall alerted"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "stuckCard",
+            "pipelineCard",
+            "timelineCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "hdrCol",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "hdrCol",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "hdrTags"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Nightly Data Sync",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Pipeline nightly-data-sync · run #7482 · started 02:00 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "hdrTags",
+          "component": "Row",
+          "children": [
+            "tagPipeline",
+            "tagTarget"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "tagPipeline",
+          "component": "Tag",
+          "label": "nightly-data-sync",
+          "color": "cat-2"
+        },
+        {
+          "id": "tagTarget",
+          "component": "Tag",
+          "label": "target · analytics.iceberg.orders",
+          "color": "cat-3"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Stuck at Load",
+          "detail": {
+            "@call": "formatString",
+            "args": {
+              "value": "No progress since ${/run/stalledSince} · stuck for ${/run/stalledFor}"
+            }
+          }
+        },
+        {
+          "id": "stuckCard",
+          "component": "Card",
+          "title": "Where it's stuck",
+          "description": "Stage 4 of 6 · load → analytics.iceberg.orders",
+          "child": "stuckBody",
+          "footer": "stuckActions"
+        },
+        {
+          "id": "stuckBody",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "stuckRun",
+            "stuckAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statStaged",
+            "statProgress",
+            "statStalled"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statStaged",
+          "component": "Stat",
+          "label": "Rows staged",
+          "value": "1.94M",
+          "unit": "rows",
+          "tone": "neutral",
+          "icon": "File"
+        },
+        {
+          "id": "statProgress",
+          "component": "Stat",
+          "label": "Load progress",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/run/progress"
+              },
+              "decimals": 1,
+              "grouping": false
+            }
+          },
+          "unit": "%",
+          "tone": "warning"
+        },
+        {
+          "id": "statStalled",
+          "component": "Stat",
+          "label": "Stalled",
+          "value": {
+            "@path": "/run/stalledFor"
+          },
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "stuckRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/stuck/call"
+          }
+        },
+        {
+          "id": "stuckAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Diagnosis — partition lock conflict",
+          "text": {
+            "@path": "/stuck/diagnosis"
+          },
+          "icon": "Warning"
+        },
+        {
+          "id": "stuckActions",
+          "component": "Row",
+          "children": [
+            "resumeBtn",
+            "logBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "resumeBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Kill compaction & resume load",
+          "leading": "play",
+          "action": {
+            "event": {
+              "name": "resumeLoad",
+              "context": {
+                "run": {
+                  "@path": "/run/id"
+                },
+                "cancelJob": "compact_3319",
+                "stage": "load"
+              }
+            }
+          }
+        },
+        {
+          "id": "logBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Open run log",
+          "action": {
+            "event": {
+              "name": "viewRunLog",
+              "context": {
+                "run": {
+                  "@path": "/run/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "pipelineCard",
+          "component": "Card",
+          "title": "Workflow",
+          "description": "nightly-data-sync · 6 stages + scheduled trigger",
+          "child": "graph"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/graph/nodes"
+          },
+          "edges": {
+            "@path": "/graph/edges"
+          },
+          "direction": "vertical"
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Tonight's run",
+          "description": "run #7482 · 02:00 UTC → now (~11:05 UTC)",
+          "child": "timeline"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "subagents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "subagents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "agents",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerTitle",
+            "headerPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Docs rewrite · 4 sub-agents",
+          "variant": "body"
+        },
+        {
+          "id": "headerPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "3 of 4 active"
+        },
+        {
+          "id": "agents",
+          "component": "Column",
+          "children": [
+            "cardA",
+            "cardB",
+            "cardC",
+            "cardD"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "cardA",
+          "component": "Card",
+          "title": "1 · outline-agent",
+          "description": "Information architecture",
+          "child": "colA",
+          "padding": "sm",
+          "elevation": 1
+        },
+        {
+          "id": "colA",
+          "component": "Column",
+          "children": [
+            "a1"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "a1",
+          "component": "AgentStatus",
+          "state": "thinking",
+          "name": "outline-agent",
+          "detail": "Rebalancing the page tree — splitting Installation into 3 pages and demoting the legacy Tutorials section.",
+          "model": "apollo-deep",
+          "elapsedMs": 124000
+        },
+        {
+          "id": "cardB",
+          "component": "Card",
+          "title": "2 · content-agent",
+          "description": "Page rewrites",
+          "child": "colB",
+          "padding": "sm",
+          "elevation": 1
+        },
+        {
+          "id": "colB",
+          "component": "Column",
+          "children": [
+            "a2",
+            "pbB"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "a2",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "content-agent",
+          "detail": "Rewriting Getting Started · Auth — 38 of 96 lines diffed so far; next up is “Deploy behind a Runner”.",
+          "model": "apollo-fast",
+          "elapsedMs": 201000
+        },
+        {
+          "id": "pbB",
+          "component": "ProgressBar",
+          "value": 38,
+          "max": 96,
+          "label": "Getting Started · Auth",
+          "showValue": true,
+          "tone": "accent",
+          "size": "sm"
+        },
+        {
+          "id": "cardC",
+          "component": "Card",
+          "title": "3 · api-agent",
+          "description": "API reference",
+          "child": "colC",
+          "padding": "sm",
+          "elevation": 1
+        },
+        {
+          "id": "colC",
+          "component": "Column",
+          "children": [
+            "a3"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "a3",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "api-agent",
+          "detail": "Waiting on the OpenAPI 3.1 snapshot from the billing-svc pipeline before updating the /v2/billing reference pages.",
+          "model": "apollo-fast",
+          "elapsedMs": 45000
+        },
+        {
+          "id": "cardD",
+          "component": "Card",
+          "title": "4 · qa-agent",
+          "description": "Link & quality checks",
+          "child": "colD",
+          "padding": "sm",
+          "elevation": 1
+        },
+        {
+          "id": "colD",
+          "component": "Column",
+          "children": [
+            "a4"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "a4",
+          "component": "AgentStatus",
+          "state": "idle",
+          "name": "qa-agent",
+          "detail": "Queued — will scan migrated pages for broken internal links and alt-text gaps as soon as content-agent hands off the Auth pages.",
+          "model": "apollo-mini",
+          "elapsedMs": 0
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Shared branch",
+          "text": "All four agents are working on docs/rewrite; qa-agent's checks will run in place against the same branch."
+        }
+      ]
+    }
+  }
+]

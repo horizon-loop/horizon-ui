@@ -1,0 +1,528 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "handoff",
+      "path": "/",
+      "value": {
+        "incidents": [
+          {
+            "id": "INC-4821",
+            "name": "checkout-api p99 latency 2.4s",
+            "type": "SEV-2 · latency",
+            "status": "warning",
+            "updated": "12m ago",
+            "size": "4 alerts"
+          },
+          {
+            "id": "INC-4809",
+            "name": "payments-worker DLQ backlog",
+            "type": "SEV-3 · queue",
+            "status": "error",
+            "updated": "1h 05m ago",
+            "size": "1.2k msgs"
+          },
+          {
+            "id": "INC-4795",
+            "name": "card-vault TLS cert expires in 6d",
+            "type": "SEV-3 · cert",
+            "status": "syncing",
+            "updated": "3h ago",
+            "size": "auto-renew"
+          }
+        ],
+        "alerts": [
+          {
+            "id": "a1",
+            "alert": "HighHTTP5xxRate",
+            "service": "checkout-api",
+            "fires": "412",
+            "last": "2m ago"
+          },
+          {
+            "id": "a2",
+            "alert": "PodRestartLoop",
+            "service": "payments-worker",
+            "fires": "286",
+            "last": "7m ago"
+          },
+          {
+            "id": "a3",
+            "alert": "KafkaConsumerLag",
+            "service": "ledger-stream",
+            "fires": "203",
+            "last": "11m ago"
+          },
+          {
+            "id": "a4",
+            "alert": "NoisyNeighbourCPU",
+            "service": "fraud-scorer",
+            "fires": "151",
+            "last": "23m ago"
+          },
+          {
+            "id": "a5",
+            "alert": "DBConnPoolSaturation",
+            "service": "card-vault",
+            "fires": "98",
+            "last": "41m ago"
+          },
+          {
+            "id": "a6",
+            "alert": "SlowQueryP95",
+            "service": "reporting-db",
+            "fires": "64",
+            "last": "1h ago"
+          }
+        ],
+        "alertsSelected": [],
+        "watch": [
+          {
+            "id": "w1",
+            "title": "card-vault cert renewal",
+            "time": "in 6 days",
+            "description": "acme-tls auto-renew — verify the DNS-01 challenge succeeds.",
+            "status": "active",
+            "icon": "lock"
+          },
+          {
+            "id": "w2",
+            "title": "Black Friday load test",
+            "time": "Thu 09:00 UTC",
+            "description": "3x traffic replay on checkout; expect alert storms 09:00–11:00.",
+            "status": "pending",
+            "icon": "event"
+          },
+          {
+            "id": "w3",
+            "title": "Ledger partition rebalance",
+            "time": "Thu 22:00 UTC",
+            "description": "Planned by the data team; consumer lag will spike briefly.",
+            "status": "pending",
+            "icon": "settings"
+          },
+          {
+            "id": "w4",
+            "title": "payments-worker deploy freeze",
+            "time": "Fri 18:00 UTC",
+            "description": "No deploys until Monday — page the release captain for hotfixes.",
+            "status": "done",
+            "icon": "check"
+          }
+        ],
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Read open incidents and confirm severity",
+            "status": "done",
+            "detail": "3 open, 1 SEV-2 mitigated"
+          },
+          {
+            "id": "p2",
+            "label": "Silence the two noisiest alerts for the shift",
+            "status": "active",
+            "detail": "HighHTTP5xxRate, PodRestartLoop"
+          },
+          {
+            "id": "p3",
+            "label": "Check the DLQ backlog trend on payments-worker",
+            "status": "pending"
+          },
+          {
+            "id": "p4",
+            "label": "Confirm escalation path with secondary on-call",
+            "status": "pending"
+          }
+        ],
+        "notes": "13:10 checkout 5xx spike traced to a bad config rollout — rolled back at 13:34, watch for regression in the next hour. The DLQ drain job needs a manual kick once it passes 500 msgs; script is in runbooks/payments/dlq.md. Fraud-scorer CPU alerts are known-noisy on game days, ignore until the load test ends."
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "handoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "headerRow",
+            "statRow",
+            "tabs",
+            "checklistCard",
+            "notesCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Mid-shift handoff in progress",
+          "text": "Dana Okafor hands over payments-platform primary at 14:00 UTC. One SEV-2 is mitigated but not closed.",
+          "action": "bannerAction"
+        },
+        {
+          "id": "bannerAction",
+          "component": "Button",
+          "label": "Runbook",
+          "size": "sm",
+          "variant": "secondary",
+          "leading": "File",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://runbooks.internal/payments/oncall"
+              }
+            }
+          }
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerText",
+            "rotationPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 4
+        },
+        {
+          "id": "headerText",
+          "component": "Column",
+          "children": [
+            "titleMd",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleMd",
+          "component": "Markdown",
+          "source": "## On-call handoff · payments-platform"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Dana Okafor → You · Wed 14:00–18:00 UTC · Primary",
+          "variant": "caption"
+        },
+        {
+          "id": "rotationPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "3 open incidents",
+          "detail": "4h left in shift"
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "statOpen",
+            "statNoise",
+            "statAck",
+            "statBudget"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statOpen",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "3",
+          "delta": -25,
+          "tone": "warning",
+          "icon": "warning",
+          "spark": [
+            5,
+            5,
+            4,
+            4,
+            3,
+            4,
+            3,
+            3
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statNoise",
+          "component": "Stat",
+          "label": "Alerts fired · 24h",
+          "value": "1,284",
+          "delta": 18.4,
+          "tone": "danger",
+          "icon": "notifications",
+          "spark": [
+            40,
+            55,
+            62,
+            48,
+            90,
+            120,
+            150,
+            90
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statAck",
+          "component": "Stat",
+          "label": "Median ack time",
+          "value": "3m 12s",
+          "delta": -12,
+          "tone": "success",
+          "icon": "check",
+          "spark": [
+            9,
+            8,
+            7,
+            7,
+            6,
+            5,
+            4,
+            4
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statBudget",
+          "component": "Stat",
+          "label": "Checkout error budget",
+          "value": "42%",
+          "delta": -6.5,
+          "tone": "danger",
+          "icon": "error",
+          "spark": [
+            70,
+            66,
+            61,
+            58,
+            52,
+            47,
+            44,
+            42
+          ],
+          "weight": 1
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "size": "md",
+          "tabs": [
+            {
+              "title": "Open incidents",
+              "child": "incidentsCard"
+            },
+            {
+              "title": "Noisy alerts",
+              "child": "alertsCard"
+            },
+            {
+              "title": "Watchlist",
+              "child": "watchCard"
+            }
+          ]
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "Open incidents",
+          "description": "Newest first · owned by payments-platform",
+          "child": "incidentsTable",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentsTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/incidents"
+          }
+        },
+        {
+          "id": "alertsCard",
+          "component": "Card",
+          "title": "Noisiest alerts · last 7 days",
+          "description": "Select the ones to silence for your shift",
+          "child": "alertsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "alertsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert",
+              "sortable": true,
+              "minWidth": 180
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "sortable": true,
+              "minWidth": 150
+            },
+            {
+              "key": "fires",
+              "header": "Fires (7d)",
+              "align": "right",
+              "mono": true,
+              "sortable": true,
+              "width": 110
+            },
+            {
+              "key": "last",
+              "header": "Last fired",
+              "align": "right",
+              "sortable": false,
+              "width": 110
+            }
+          ],
+          "rows": {
+            "@path": "/alerts"
+          },
+          "selected": {
+            "@path": "/alertsSelected"
+          },
+          "selectable": true,
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 320,
+          "sort": {
+            "key": "fires",
+            "dir": "desc"
+          }
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "Watch items",
+          "description": "Things that will need attention this shift",
+          "child": "watchTimeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "watchTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/watch"
+          }
+        },
+        {
+          "id": "checklistCard",
+          "component": "Card",
+          "title": "Before you take over",
+          "description": "Auto-generated from the last shift",
+          "child": "handoffPlan",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "handoffPlan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "notesCard",
+          "component": "Card",
+          "title": "Handoff notes",
+          "description": "Left by Dana at 13:52 UTC",
+          "child": "notesCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "notesCol",
+          "component": "Column",
+          "children": [
+            "notesField",
+            "notesActions"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "notesField",
+          "component": "FormField",
+          "label": "Anything I should know?",
+          "child": "notesInput",
+          "hint": "Saved to the shift log when you acknowledge.",
+          "orientation": "vertical"
+        },
+        {
+          "id": "notesInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/notes"
+          },
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 8
+        },
+        {
+          "id": "notesActions",
+          "component": "Row",
+          "children": [
+            "snoozeButton",
+            "ackButton"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "snoozeButton",
+          "component": "Button",
+          "label": "Silence selected alerts",
+          "variant": "default",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "silence_alerts",
+              "context": {
+                "alerts": {
+                  "@path": "/alertsSelected"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "ackButton",
+          "component": "Button",
+          "label": "Acknowledge handoff",
+          "variant": "primary",
+          "size": "md",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "acknowledge_handoff",
+              "context": {
+                "notes": {
+                  "@path": "/notes"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

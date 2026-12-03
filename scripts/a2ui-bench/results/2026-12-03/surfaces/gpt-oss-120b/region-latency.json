@@ -1,0 +1,94 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "latency": [
+          {
+            "id": "us-east-1",
+            "region": "us-east-1",
+            "p50": 120,
+            "p99": 250
+          },
+          {
+            "id": "eu-west-1",
+            "region": "eu-west-1",
+            "p50": 140,
+            "p99": 300
+          },
+          {
+            "id": "ap-southeast-2",
+            "region": "ap-southeast-2",
+            "p50": 130,
+            "p99": 280
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card1"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "card1",
+          "component": "Card",
+          "title": "API Latency (This Week)",
+          "child": "latencyGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "latencyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 150,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "width": 100,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "width": 100,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/latency"
+          },
+          "density": "compact",
+          "maxHeight": 300,
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

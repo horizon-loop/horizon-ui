@@ -1,0 +1,204 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "errAlert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "threshold": 2,
+        "minutes": 5,
+        "enabled": true
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "errAlert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Error rate paging alert",
+          "description": "Get paged when the error rate stays above a threshold for a sustained period.",
+          "child": "formCol",
+          "padding": "lg",
+          "elevation": 2
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "statusRow",
+            "preview",
+            "ffThresh",
+            "ffMins",
+            "swEnable",
+            "saveBtn"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statusRow",
+          "component": "Row",
+          "children": [
+            "badgeArmed"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "badgeArmed",
+          "component": "Badge",
+          "label": "Armed — will page on breach",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "notifications"
+        },
+        {
+          "id": "preview",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Pages you when the error rate stays above ${/threshold}% for ${/minutes} consecutive minutes."
+            }
+          },
+          "variant": "body"
+        },
+        {
+          "id": "ffThresh",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "hint": "Percent of requests that may error before the alert fires.",
+          "child": "nfThresh",
+          "required": true
+        },
+        {
+          "id": "nfThresh",
+          "component": "NumberField",
+          "value": {
+            "@path": "/threshold"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 0.1,
+          "unit": "%",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/threshold"
+                  }
+                }
+              },
+              "message": "Enter a threshold."
+            },
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/threshold"
+                  },
+                  "min": 0,
+                  "max": 100
+                }
+              },
+              "message": "Threshold must be between 0 and 100%."
+            }
+          ]
+        },
+        {
+          "id": "ffMins",
+          "component": "FormField",
+          "label": "Sustained for",
+          "hint": "How long the rate must stay above the threshold before paging.",
+          "child": "nfMins",
+          "required": true
+        },
+        {
+          "id": "nfMins",
+          "component": "NumberField",
+          "value": {
+            "@path": "/minutes"
+          },
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "unit": "min",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/minutes"
+                  }
+                }
+              },
+              "message": "Enter a duration in minutes."
+            },
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/minutes"
+                  },
+                  "min": 1,
+                  "max": 1440
+                }
+              },
+              "message": "Duration must be between 1 and 1440 minutes."
+            }
+          ]
+        },
+        {
+          "id": "swEnable",
+          "component": "Switch",
+          "checked": {
+            "@path": "/enabled"
+          },
+          "label": "Paging enabled"
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "label": "Save alert",
+          "variant": "primary",
+          "leading": "notifications",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "saveAlert",
+              "context": {
+                "threshold": {
+                  "@path": "/threshold"
+                },
+                "minutes": {
+                  "@path": "/minutes"
+                },
+                "enabled": {
+                  "@path": "/enabled"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

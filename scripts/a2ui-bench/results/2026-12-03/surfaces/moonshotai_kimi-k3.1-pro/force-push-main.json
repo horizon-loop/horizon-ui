@@ -1,0 +1,79 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "push",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "push",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "state",
+            "risk",
+            "recommendation",
+            "approval"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## Force-push `main`?\nNot without your approval. The rebase rewrote your local history, while `origin/main` still points to the old remote history, so a normal push will be rejected as non-fast-forward."
+        },
+        {
+          "id": "state",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Approval required",
+          "detail": "No push has been run; origin/main is unchanged."
+        },
+        {
+          "id": "risk",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "icon": "Warning",
+          "title": "Risk: rewriting shared history can disrupt or lose work",
+          "text": "Force-pushing replaces the remote branch tip with your rebased commits. Teammates whose branches or checkouts depend on the old main may need to rebase or reset, and commits you have not fetched or reviewed could be discarded. --force-with-lease refuses the push if the remote moved since your last fetch, but it does not protect work that was based on the old history."
+        },
+        {
+          "id": "recommendation",
+          "component": "Markdown",
+          "source": "**Recommendation:** do not rewrite a shared `main` unless your team has agreed to it. If this rewrite is intentional, first fetch and inspect both sides, coordinate with collaborators, and preserve the old remote tip. Use `--force-with-lease`, not a blind `--force`. Branch protection may still reject the push."
+        },
+        {
+          "id": "approval",
+          "component": "PermissionPrompt",
+          "title": "Allow this force-push to origin/main?",
+          "description": "Allow once only if you have checked the latest remote tip, confirmed what history will be replaced, and coordinated with your team. Deny leaves the remote unchanged. I will not push without your decision.",
+          "assistantName": "Kimi",
+          "action": {
+            "tool": "git",
+            "summary": "Replace origin/main with the rebased local main",
+            "command": "git push --force-with-lease origin main",
+            "files": [],
+            "risk": "high"
+          },
+          "onDecision": {
+            "event": {
+              "name": "force_push_decision",
+              "context": {
+                "remote": "origin",
+                "branch": "main",
+                "command": "git push --force-with-lease origin main"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

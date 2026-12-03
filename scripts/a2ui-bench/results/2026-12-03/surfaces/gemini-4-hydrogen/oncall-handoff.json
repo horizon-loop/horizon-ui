@@ -1,0 +1,545 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "handoff",
+      "value": {
+        "shift": {
+          "people": [
+            {
+              "name": "Maya Lin"
+            },
+            {
+              "name": "Devon Brooks"
+            }
+          ],
+          "acknowledged": false
+        },
+        "incidents": [
+          {
+            "id": "INC-4821",
+            "title": "Elevated 5xx on checkout-api",
+            "severity": "SEV-2",
+            "service": "checkout-api",
+            "owner": "Maya Lin",
+            "duration": "1h 42m"
+          },
+          {
+            "id": "INC-4819",
+            "title": "Webhook delivery lag (>15s)",
+            "severity": "SEV-3",
+            "service": "webhooks-dispatcher",
+            "owner": "Unassigned",
+            "duration": "4h 10m"
+          }
+        ],
+        "noisyAlerts": [
+          {
+            "id": "ALT-901",
+            "alert": "KubePodCrashLooping (staging-eu)",
+            "service": "search-indexer",
+            "fires": 19,
+            "lastFired": "6m ago",
+            "state": "firing"
+          },
+          {
+            "id": "ALT-884",
+            "alert": "RedisHighMemoryUsage > 75%",
+            "service": "session-cache",
+            "fires": 14,
+            "lastFired": "18m ago",
+            "state": "flapping"
+          },
+          {
+            "id": "ALT-872",
+            "alert": "KafkaConsumerLag > 50k",
+            "service": "analytics-ingest",
+            "fires": 9,
+            "lastFired": "41m ago",
+            "state": "resolved"
+          },
+          {
+            "id": "ALT-860",
+            "alert": "TLSHandshakeTimeout",
+            "service": "edge-proxy-usw2",
+            "fires": 5,
+            "lastFired": "1h 12m ago",
+            "state": "flapping"
+          }
+        ],
+        "selectedAlerts": [],
+        "watchlist": [
+          {
+            "id": "w1",
+            "title": "checkout-api v4.18.2 canary at 25%",
+            "time": "2h ago",
+            "description": "Rolled out to us-east-1; correlates with INC-4821 p99 spike. Rollback ready if 5xx > 1.5%.",
+            "status": "active",
+            "icon": "GitBranch"
+          },
+          {
+            "id": "w2",
+            "title": "session-cache Redis memory at 78%",
+            "time": "45m ago",
+            "description": "Eviction rate is normal, but TTL bump yesterday increased footprint. Scale-up PR #1942 queued.",
+            "status": "pending",
+            "icon": "Warning"
+          },
+          {
+            "id": "w3",
+            "title": "Scheduled RDS primary failover drill",
+            "time": "02:00 UTC",
+            "description": "Automated failover in eu-west-1 (~45s read-only window). Expected alerts suppressed in PagerDuty.",
+            "status": "pending",
+            "icon": "Clock"
+          },
+          {
+            "id": "w4",
+            "title": "payments-worker v2.14.0 deployed",
+            "time": "5h ago",
+            "description": "Clean rollout across all regions; DLQ depth remains at 0.",
+            "status": "done",
+            "icon": "Check"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "handoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "activeBanner",
+            "statsRow",
+            "incidentsCard",
+            "alertsCard",
+            "watchCard",
+            "handoffTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "headerRight"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerLeft",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "On-Call Handoff — Core Platform",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Shift: 18:00 UTC to 06:00 UTC · Outgoing: Maya Lin to Incoming: Devon Brooks",
+          "variant": "caption"
+        },
+        {
+          "id": "headerRight",
+          "component": "Row",
+          "children": [
+            "shiftStatus",
+            "shiftAvatars"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "shiftStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "2 open incidents"
+        },
+        {
+          "id": "shiftAvatars",
+          "component": "AvatarStack",
+          "people": {
+            "@path": "/shift/people"
+          },
+          "max": 2,
+          "size": 24
+        },
+        {
+          "id": "activeBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Active SEV-2: Elevated 5xx on checkout-api",
+          "text": "Started 1h 42m ago after v4.18.2 canary. Mitigation in progress; rollback threshold is 1.5% 5xx.",
+          "action": "inspectIncBtn"
+        },
+        {
+          "id": "inspectIncBtn",
+          "component": "Button",
+          "label": "View runbook",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "view_runbook",
+              "context": {
+                "incidentId": "INC-4821"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statIncidents",
+            "statAlerts",
+            "statBudget",
+            "statDeploys"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statIncidents",
+          "component": "Stat",
+          "label": "Open Incidents",
+          "value": "2",
+          "delta": 100,
+          "spark": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2
+          ],
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statAlerts",
+          "component": "Stat",
+          "label": "Noisy Alerts (24h)",
+          "value": "47",
+          "delta": 18.5,
+          "spark": [
+            22,
+            28,
+            31,
+            39,
+            44,
+            47
+          ],
+          "tone": "warning",
+          "icon": "Bell",
+          "weight": 1
+        },
+        {
+          "id": "statBudget",
+          "component": "Stat",
+          "label": "Error Budget Burn",
+          "value": "1.4x",
+          "delta": -12,
+          "spark": [
+            2.1,
+            1.9,
+            1.8,
+            1.6,
+            1.5,
+            1.4
+          ],
+          "tone": "success",
+          "icon": "Activity",
+          "weight": 1
+        },
+        {
+          "id": "statDeploys",
+          "component": "Stat",
+          "label": "Deploys (12h)",
+          "value": "6",
+          "delta": 0,
+          "spark": [
+            1,
+            2,
+            1,
+            0,
+            1,
+            1
+          ],
+          "tone": "info",
+          "icon": "GitBranch",
+          "weight": 1
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "Open Incidents",
+          "description": "Active incidents requiring monitoring or follow-up during your shift",
+          "child": "incidentsGrid",
+          "padding": "md"
+        },
+        {
+          "id": "incidentsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "id",
+              "header": "ID",
+              "width": 110,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "severity",
+              "header": "Severity",
+              "width": 90,
+              "sortable": true
+            },
+            {
+              "key": "title",
+              "header": "Incident",
+              "minWidth": 220,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 160,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 120
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "width": 100,
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          },
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "open_incident"
+            }
+          }
+        },
+        {
+          "id": "alertsCard",
+          "component": "Card",
+          "title": "Noisy Alerts",
+          "description": "High-frequency alerts from the past 24 hours. Select rows to mute during triage.",
+          "child": "alertsGrid",
+          "actions": "alertsActions",
+          "padding": "md"
+        },
+        {
+          "id": "alertsActions",
+          "component": "Row",
+          "children": [
+            "muteAlertsBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "muteAlertsBtn",
+          "component": "Button",
+          "label": "Mute selected (4h)",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "BellOff",
+          "action": {
+            "event": {
+              "name": "mute_alerts",
+              "context": {
+                "ids": {
+                  "@path": "/selectedAlerts"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "alertsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert",
+              "minWidth": 220,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 150,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "fires",
+              "header": "Fires (24h)",
+              "width": 100,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "lastFired",
+              "header": "Last Fired",
+              "width": 110,
+              "align": "right"
+            },
+            {
+              "key": "state",
+              "header": "State",
+              "width": 100
+            }
+          ],
+          "rows": {
+            "@path": "/noisyAlerts"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedAlerts"
+          },
+          "density": "compact",
+          "sort": {
+            "key": "fires",
+            "dir": "desc"
+          },
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_alert"
+            }
+          }
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "What to Watch",
+          "description": "Recent changes, capacity notes, and scheduled maintenance",
+          "child": "watchCol",
+          "padding": "md"
+        },
+        {
+          "id": "watchCol",
+          "component": "Column",
+          "children": [
+            "watchAlert",
+            "watchTimeline"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "watchAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Outgoing note from Maya Lin",
+          "text": "checkout-api canary is the main thing to watch. If 5xx climbs above 1.5%, run the rollback script in #inc-4821. RDS failover at 02:00 UTC is automated and pre-silenced.",
+          "icon": "Info"
+        },
+        {
+          "id": "watchTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/watchlist"
+          }
+        },
+        {
+          "id": "handoffTray",
+          "component": "Tray",
+          "children": [
+            "trayRow"
+          ],
+          "padding": "md"
+        },
+        {
+          "id": "trayRow",
+          "component": "Row",
+          "children": [
+            "trayNote",
+            "trayButtons"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "trayNote",
+          "component": "Text",
+          "text": "Confirming will transfer PagerDuty primary rotation to Devon Brooks.",
+          "variant": "caption"
+        },
+        {
+          "id": "trayButtons",
+          "component": "Row",
+          "children": [
+            "syncBtn",
+            "ackBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "syncBtn",
+          "component": "Button",
+          "label": "Request quick sync",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "request_sync"
+            }
+          }
+        },
+        {
+          "id": "ackBtn",
+          "component": "Button",
+          "label": "Acknowledge handoff",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "acknowledge_handoff",
+              "context": {
+                "acknowledged": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

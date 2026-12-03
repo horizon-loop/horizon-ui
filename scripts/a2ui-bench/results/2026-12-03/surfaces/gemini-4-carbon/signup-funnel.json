@@ -1,0 +1,785 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signupFunnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "signupFunnel",
+      "path": "/",
+      "value": {
+        "filter": {
+          "segment": "all"
+        },
+        "funnelRows": [
+          {
+            "id": "step_1",
+            "stage": "1. Signup Form Viewed",
+            "entered": "28,450",
+            "completed": "28,450",
+            "stepConv": "100.0%",
+            "dropoff": "—",
+            "medianTime": "8s",
+            "topReason": "Baseline entry"
+          },
+          {
+            "id": "step_2",
+            "stage": "2. Credentials Submitted",
+            "entered": "28,450",
+            "completed": "19,630",
+            "stepConv": "69.0%",
+            "dropoff": "-8,820 (31.0%)",
+            "medianTime": "42s",
+            "topReason": "SSO redirect abandon / password rules"
+          },
+          {
+            "id": "step_3",
+            "stage": "3. Email Verified",
+            "entered": "19,630",
+            "completed": "11,190",
+            "stepConv": "57.0%",
+            "dropoff": "-8,440 (43.0%)",
+            "medianTime": "3m 18s",
+            "topReason": "OTP delivery delay (Gmail/Outlook) & tab switch"
+          },
+          {
+            "id": "step_4",
+            "stage": "4. Role & Team Survey",
+            "entered": "11,190",
+            "completed": "9,620",
+            "stepConv": "86.0%",
+            "dropoff": "-1,570 (14.0%)",
+            "medianTime": "29s",
+            "topReason": "Phone number field friction"
+          },
+          {
+            "id": "step_5",
+            "stage": "5. Workspace Created",
+            "entered": "9,620",
+            "completed": "8,465",
+            "stepConv": "88.0%",
+            "dropoff": "-1,155 (12.0%)",
+            "medianTime": "51s",
+            "topReason": "Skipped template selection"
+          }
+        ],
+        "insights": [
+          {
+            "id": "ins_email",
+            "title": "Email Verification Bottleneck",
+            "value": "43.0% drop",
+            "delta": 8.4,
+            "body": "8,440 users never clicked or entered their 6-digit code. SMTP queue latency spiked on Wednesday, pushing median delivery from 6s to 54s.",
+            "series": [
+              33,
+              34,
+              35,
+              49,
+              47,
+              42,
+              41
+            ],
+            "tone": "danger"
+          },
+          {
+            "id": "ins_cred",
+            "title": "Password & SSO Friction",
+            "value": "31.0% drop",
+            "delta": 1.9,
+            "body": "8,820 visitors abandoned on the initial form. 62% of mobile dropouts triggered inline password complexity errors twice before leaving.",
+            "series": [
+              29,
+              30,
+              29,
+              31,
+              32,
+              33,
+              31
+            ],
+            "tone": "warning"
+          },
+          {
+            "id": "ins_google",
+            "title": "Google OAuth Outperforms Email",
+            "value": "78.4% conv",
+            "delta": 4.2,
+            "body": "Users choosing 'Continue with Google' bypass Step 3 email OTP entirely and convert 2.9x higher end-to-end than email+password signups.",
+            "series": [
+              74,
+              75,
+              76,
+              78,
+              79,
+              78,
+              79
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "ins_survey",
+            "title": "Optional Phone Field Exit",
+            "value": "14.0% drop",
+            "delta": -1.1,
+            "body": "1,570 verified users dropped on Step 4; 71% focused the phone input before closing the tab despite it not being required for trial tiers.",
+            "series": [
+              16,
+              15,
+              15,
+              14,
+              14,
+              13,
+              14
+            ],
+            "tone": "info"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "signupFunnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "kpiRow",
+            "funnelCard",
+            "breakdownCard",
+            "insightsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "periodGroup",
+            "segmentField"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "periodGroup",
+          "component": "Row",
+          "children": [
+            "periodPill",
+            "cohortBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "periodPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Last Week",
+          "detail": "May 11 – May 17, 2026"
+        },
+        {
+          "id": "cohortBadge",
+          "component": "Badge",
+          "label": "First-time visitors · Unique cohorts",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "segmentField",
+          "component": "FormField",
+          "label": "Traffic",
+          "orientation": "horizontal",
+          "child": "segmentPicker"
+        },
+        {
+          "id": "segmentPicker",
+          "component": "SegmentedControl",
+          "options": [
+            {
+              "value": "all",
+              "label": "All (28.5k)"
+            },
+            {
+              "value": "web",
+              "label": "Desktop (19.1k)"
+            },
+            {
+              "value": "mobile",
+              "label": "Mobile (9.4k)"
+            }
+          ],
+          "value": {
+            "@path": "/filter/segment"
+          },
+          "size": "sm"
+        },
+        {
+          "id": "kpiRow",
+          "component": "Row",
+          "children": [
+            "statStarts",
+            "statCompleted",
+            "statConvRate",
+            "statTopDrop"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statStarts",
+          "component": "Stat",
+          "label": "Signup Starts",
+          "value": "28,450",
+          "delta": 6.2,
+          "spark": [
+            3820,
+            4110,
+            4290,
+            4450,
+            4310,
+            3790,
+            3680
+          ],
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "statCompleted",
+          "component": "Stat",
+          "label": "Activated Signups",
+          "value": "8,465",
+          "delta": -1.8,
+          "spark": [
+            1210,
+            1305,
+            1340,
+            1120,
+            1190,
+            1160,
+            1140
+          ],
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "statConvRate",
+          "component": "Stat",
+          "label": "End-to-End Conversion",
+          "value": "29.8%",
+          "delta": -2.4,
+          "spark": [
+            31.7,
+            31.8,
+            31.2,
+            25.2,
+            27.6,
+            30.6,
+            31
+          ],
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statTopDrop",
+          "component": "Stat",
+          "label": "Largest Step Drop-off",
+          "value": "43.0%",
+          "unit": "at Email OTP",
+          "delta": 8.4,
+          "spark": [
+            34,
+            35,
+            36,
+            49,
+            47,
+            42,
+            41
+          ],
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Signup Funnel Progression",
+          "description": "Share of initial 28,450 signup starts reaching each stage, with step-over-step retention",
+          "actions": "exportBtn",
+          "child": "funnelBody",
+          "footer": "funnelFooter",
+          "padding": "md"
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "Download",
+          "action": {
+            "event": {
+              "name": "export_funnel_csv",
+              "context": {
+                "segment": {
+                  "@path": "/filter/segment"
+                },
+                "period": "last_week"
+              }
+            }
+          }
+        },
+        {
+          "id": "funnelBody",
+          "component": "Column",
+          "children": [
+            "dropAlert",
+            "step1Col",
+            "step2Col",
+            "step3Col",
+            "step4Col",
+            "step5Col"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "dropAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "icon": "Warning",
+          "title": "Primary leak: Step 2 → Step 3 (Email Verification) lost 8,440 users (43.0% step drop-off)",
+          "text": "Combined with Step 1 → Step 2 form abandonment (8,820 users), 86.4% of all lost signups happen before a user ever reaches onboarding."
+        },
+        {
+          "id": "step1Col",
+          "component": "Column",
+          "children": [
+            "step1Header",
+            "step1Bar"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "step1Header",
+          "component": "Row",
+          "children": [
+            "step1Title",
+            "step1Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "step1Title",
+          "component": "Text",
+          "text": "1. Signup Form Viewed",
+          "variant": "body"
+        },
+        {
+          "id": "step1Right",
+          "component": "Row",
+          "children": [
+            "step1Users",
+            "step1Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "step1Users",
+          "component": "Text",
+          "text": "28,450 users (100.0%)",
+          "variant": "caption"
+        },
+        {
+          "id": "step1Badge",
+          "component": "Badge",
+          "label": "Entry",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "step1Bar",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "step2Col",
+          "component": "Column",
+          "children": [
+            "step2Header",
+            "step2Bar"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "step2Header",
+          "component": "Row",
+          "children": [
+            "step2Title",
+            "step2Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "step2Title",
+          "component": "Text",
+          "text": "2. Account Credentials Submitted",
+          "variant": "body"
+        },
+        {
+          "id": "step2Right",
+          "component": "Row",
+          "children": [
+            "step2Users",
+            "step2Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "step2Users",
+          "component": "Text",
+          "text": "19,630 users (69.0% of total)",
+          "variant": "caption"
+        },
+        {
+          "id": "step2Badge",
+          "component": "Badge",
+          "label": "-31.0% drop (-8,820)",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "step2Bar",
+          "component": "ProgressBar",
+          "value": 69,
+          "max": 100,
+          "tone": "warning",
+          "size": "md"
+        },
+        {
+          "id": "step3Col",
+          "component": "Column",
+          "children": [
+            "step3Header",
+            "step3Bar"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "step3Header",
+          "component": "Row",
+          "children": [
+            "step3Title",
+            "step3Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "step3Title",
+          "component": "Text",
+          "text": "3. Email Verification Confirmed",
+          "variant": "body"
+        },
+        {
+          "id": "step3Right",
+          "component": "Row",
+          "children": [
+            "step3Users",
+            "step3Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "step3Users",
+          "component": "Text",
+          "text": "11,190 users (39.3% of total)",
+          "variant": "caption"
+        },
+        {
+          "id": "step3Badge",
+          "component": "Badge",
+          "label": "-43.0% step drop (-8,440)",
+          "tone": "danger",
+          "variant": "solid",
+          "size": "sm"
+        },
+        {
+          "id": "step3Bar",
+          "component": "ProgressBar",
+          "value": 39.3,
+          "max": 100,
+          "tone": "danger",
+          "size": "md"
+        },
+        {
+          "id": "step4Col",
+          "component": "Column",
+          "children": [
+            "step4Header",
+            "step4Bar"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "step4Header",
+          "component": "Row",
+          "children": [
+            "step4Title",
+            "step4Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "step4Title",
+          "component": "Text",
+          "text": "4. Role & Team Survey Completed",
+          "variant": "body"
+        },
+        {
+          "id": "step4Right",
+          "component": "Row",
+          "children": [
+            "step4Users",
+            "step4Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "step4Users",
+          "component": "Text",
+          "text": "9,620 users (33.8% of total)",
+          "variant": "caption"
+        },
+        {
+          "id": "step4Badge",
+          "component": "Badge",
+          "label": "-14.0% step drop (-1,570)",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "step4Bar",
+          "component": "ProgressBar",
+          "value": 33.8,
+          "max": 100,
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "step5Col",
+          "component": "Column",
+          "children": [
+            "step5Header",
+            "step5Bar"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "step5Header",
+          "component": "Row",
+          "children": [
+            "step5Title",
+            "step5Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "step5Title",
+          "component": "Text",
+          "text": "5. Workspace Created (Activated)",
+          "variant": "body"
+        },
+        {
+          "id": "step5Right",
+          "component": "Row",
+          "children": [
+            "step5Users",
+            "step5Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "step5Users",
+          "component": "Text",
+          "text": "8,465 users (29.8% of total)",
+          "variant": "caption"
+        },
+        {
+          "id": "step5Badge",
+          "component": "Badge",
+          "label": "-12.0% step drop (-1,155)",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "step5Bar",
+          "component": "ProgressBar",
+          "value": 29.8,
+          "max": 100,
+          "tone": "success",
+          "size": "md"
+        },
+        {
+          "id": "funnelFooter",
+          "component": "Row",
+          "children": [
+            "footerCaption",
+            "investigateBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "footerCaption",
+          "component": "Text",
+          "text": "Attribution window: 24 hours from initial signup form view.",
+          "variant": "caption"
+        },
+        {
+          "id": "investigateBtn",
+          "component": "Button",
+          "label": "Inspect Email OTP Drop-off Logs",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "inspect_dropoff_step",
+              "context": {
+                "stepId": "step_3",
+                "segment": {
+                  "@path": "/filter/segment"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "breakdownCard",
+          "component": "Card",
+          "title": "Stage-by-Stage Drop-off & Timing",
+          "description": "Click or sort columns to compare conversion, drop-off volume, median dwell time, and primary exit signals",
+          "child": "stepsGrid",
+          "padding": "none"
+        },
+        {
+          "id": "stepsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "stage",
+              "header": "Funnel Stage",
+              "width": 230,
+              "sortable": true
+            },
+            {
+              "key": "entered",
+              "header": "Entered",
+              "width": 105,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "completed",
+              "header": "Completed",
+              "width": 110,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "stepConv",
+              "header": "Step Conv.",
+              "width": 105,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "dropoff",
+              "header": "Drop-off",
+              "width": 145,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "medianTime",
+              "header": "Median Time",
+              "width": 115,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "topReason",
+              "header": "Primary Exit Signal",
+              "minWidth": 240
+            }
+          ],
+          "rows": {
+            "@path": "/funnelRows"
+          },
+          "resizableColumns": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "insightsCard",
+          "component": "Card",
+          "title": "Drop-off Root Causes & Cohort Findings",
+          "description": "Key drivers identified from last week's telemetry and form error events",
+          "child": "dropoffInsights",
+          "padding": "md"
+        },
+        {
+          "id": "dropoffInsights",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 2
+        }
+      ]
+    }
+  }
+]

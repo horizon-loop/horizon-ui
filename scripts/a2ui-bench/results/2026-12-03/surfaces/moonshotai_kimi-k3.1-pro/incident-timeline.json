@@ -1,0 +1,247 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "outage",
+      "path": "/",
+      "value": {
+        "events": [
+          {
+            "id": "alert",
+            "title": "First alert fired",
+            "time": "02:13 UTC",
+            "description": "PagerDuty reported API p95 latency above 2 seconds for 5 minutes. The 5xx rate climbed from 0.2% to 4.1%.",
+            "status": "error",
+            "icon": "Warning"
+          },
+          {
+            "id": "ack",
+            "title": "On-call acknowledged",
+            "time": "02:16 UTC",
+            "description": "The incident channel was opened and database and API dashboards were linked. Error rates were still rising.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "sev1",
+            "title": "SEV-1 declared",
+            "time": "02:21 UTC",
+            "description": "The primary reached 500/500 connections and API 5xx peaked at 22%. Checkout and login began timing out; the status page was updated.",
+            "status": "error",
+            "icon": "Warning"
+          },
+          {
+            "id": "deploy",
+            "title": "Recent deploy correlated",
+            "time": "02:29 UTC",
+            "description": "Release 7f3a2c1, deployed at 02:08, included a non-concurrent index build on orders immediately before saturation began.",
+            "status": "done",
+            "icon": "Search"
+          },
+          {
+            "id": "cause",
+            "title": "Blocking migration confirmed",
+            "time": "02:36 UTC",
+            "description": "pg_stat_activity showed the migration blocking writes while application retries queued behind it and exhausted the connection pool.",
+            "status": "done",
+            "icon": "Search"
+          },
+          {
+            "id": "mitigation",
+            "title": "Migration terminated",
+            "time": "02:41 UTC",
+            "description": "The on-call DBA cancelled the blocking session. The lock cleared and the primary began accepting new work; API 5xx fell below 5% within four minutes.",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "surge",
+            "title": "Retry surge controlled",
+            "time": "02:57 UTC",
+            "description": "Retry workers were throttled and PgBouncer pools were drained in batches. Stale connections cleared without requiring a failover.",
+            "status": "done",
+            "icon": "Settings"
+          },
+          {
+            "id": "traffic",
+            "title": "Traffic fully restored",
+            "time": "03:12 UTC",
+            "description": "Writes, checkout and login passed synthetic checks. The 5xx rate returned below 0.5% and replication lag dropped under 2 seconds.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "baseline",
+            "title": "Service returned to baseline",
+            "time": "03:18 UTC",
+            "description": "API p95 latency returned below 300 ms and primary connections stabilized below 180. A 30-minute observation period began.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "recovery",
+            "title": "Recovery declared",
+            "time": "03:48 UTC",
+            "description": "No recurrence was observed during monitoring. Integrity checks found no data loss, and the incident moved to postmortem.",
+            "status": "done",
+            "icon": "Check"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summaryCard",
+            "statsRow",
+            "timelineCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headingBlock",
+            "statusGroup"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headingBlock",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Database outage: first alert to recovery",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Last night · 02:13–03:48 UTC · Production PostgreSQL",
+          "variant": "caption"
+        },
+        {
+          "id": "statusGroup",
+          "component": "Row",
+          "children": [
+            "severityBadge",
+            "recoveredPill"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "severityBadge",
+          "component": "Badge",
+          "label": "SEV-1",
+          "tone": "danger",
+          "variant": "soft",
+          "icon": "Warning"
+        },
+        {
+          "id": "recoveredPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Recovered",
+          "detail": "03:48 UTC"
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Incident summary",
+          "description": "Customer impact, root cause and resolution",
+          "child": "summaryMarkdown",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "summaryMarkdown",
+          "component": "Markdown",
+          "source": "**Impact.** Checkout, login and other write-heavy flows timed out intermittently. Read-heavy pages remained mostly available but slow.\n\n**Root cause.** Release `7f3a2c1` started a non-concurrent index build on `orders`. The migration blocked writes, and application retries exhausted the primary's 500-connection pool.\n\n**Resolution.** The migration was terminated at 02:41 UTC. Retry workers were throttled and connection poolers drained in batches; no failover was required. Recovery was declared after 30 minutes at baseline, and integrity checks found **no data loss**."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "durationStat",
+            "mitigationStat",
+            "errorStat"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "label": "Alert to recovery",
+          "value": "95",
+          "unit": "min",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "mitigationStat",
+          "component": "Stat",
+          "label": "Alert to mitigation",
+          "value": "28",
+          "unit": "min",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "errorStat",
+          "component": "Stat",
+          "label": "Peak API 5xx",
+          "value": "22",
+          "unit": "%",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Incident timeline",
+          "description": "All times UTC, from detection through verified recovery.",
+          "child": "timeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        }
+      ]
+    }
+  }
+]

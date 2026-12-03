@@ -1,0 +1,152 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "alert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "thresholdPct": 5,
+        "durationMin": 5
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "New error rate alert",
+          "description": "The timer resets whenever the error rate falls to or below the threshold.",
+          "child": "form",
+          "footer": "actions",
+          "padding": "lg"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "children": [
+            "fields",
+            "preview"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "fields",
+          "component": "Row",
+          "children": [
+            "thresholdField",
+            "durationField"
+          ],
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "thresholdField",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "child": "threshold",
+          "required": true,
+          "weight": 1
+        },
+        {
+          "id": "threshold",
+          "component": "NumberField",
+          "value": {
+            "@path": "/thresholdPct"
+          },
+          "min": 0,
+          "max": 99.99,
+          "step": 0.01,
+          "unit": "%",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/thresholdPct"
+                  },
+                  "min": 0,
+                  "max": 99.99
+                }
+              },
+              "message": "Enter a threshold from 0% to 99.99%."
+            }
+          ]
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "label": "Time above threshold",
+          "child": "duration",
+          "required": true,
+          "weight": 1
+        },
+        {
+          "id": "duration",
+          "component": "NumberField",
+          "value": {
+            "@path": "/durationMin"
+          },
+          "min": 1,
+          "step": 1,
+          "unit": "min",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/durationMin"
+                  },
+                  "min": 1
+                }
+              },
+              "message": "Enter a duration of at least one minute."
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "component": "InlineAlert",
+          "title": "Rule preview",
+          "tone": "info",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page me if the error rate stays above ${/thresholdPct}% for ${/durationMin} min without interruption."
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "create"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "create",
+          "component": "Button",
+          "label": "Create alert",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "createAlert",
+              "context": {
+                "metric": "error_rate_percent",
+                "comparison": "greater_than",
+                "thresholdPct": {
+                  "@path": "/thresholdPct"
+                },
+                "continuousMinutes": {
+                  "@path": "/durationMin"
+                },
+                "notification": "page",
+                "recipient": "current_user"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

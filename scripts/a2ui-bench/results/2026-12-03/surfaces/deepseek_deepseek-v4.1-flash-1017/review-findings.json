@@ -1,0 +1,272 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lru",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lru",
+      "path": "/",
+      "value": {
+        "review": {
+          "active": "f1",
+          "findings": [
+            {
+              "id": "f1",
+              "severity": "blocker",
+              "title": "evict() never removes the key from the backing map — unbounded growth",
+              "file": "src/cache/lru.ts",
+              "line": 44,
+              "endLine": 48,
+              "reviewer": "you",
+              "category": "memory",
+              "code": "private evict(): void {\n  const oldest = this.order.keys().next().value;\n  this.order.delete(oldest);\n}",
+              "codeStart": 44,
+              "reasoning": "evict() drops the key from the recency list but never calls this.map.delete(oldest), so each eviction leaves an orphaned entry in the backing Map. The cache retains every value it has ever stored while only the order list shrinks. It also keeps the eviction loop in set() true forever, because this.map.size never falls.",
+              "fix": [
+                "  private evict(): void {",
+                "    const oldest = this.order.keys().next().value;",
+                "    if (oldest === undefined) return;",
+                "    this.order.delete(oldest);",
+                "    this.map.delete(oldest);",
+                "  }"
+              ],
+              "fixStart": 44,
+              "status": "open",
+              "resolution": "",
+              "replies": []
+            },
+            {
+              "id": "f2",
+              "severity": "major",
+              "title": "capacity is unvalidated — capacity 0 hangs the first set() call",
+              "file": "src/cache/lru.ts",
+              "line": 28,
+              "endLine": 35,
+              "reviewer": "you",
+              "category": "correctness",
+              "code": "set(key: string, value: V): void {\n  this.map.set(key, value);\n  this.order.set(key, true);\n  while (this.map.size > this.capacity) {\n    this.evict();\n  }\n}",
+              "codeStart": 28,
+              "reasoning": "capacity comes from the constructor unchecked. At capacity 0 the loop condition holds for the entry that was just written and, since evict() never touches the map, it never becomes false — the first set() call hangs the event loop. NaN behaves the same way. Clamp with Math.max(1, capacity) or throw on non-finite input in the constructor.",
+              "fix": [
+                "  constructor(private readonly capacity: number) {",
+                "    if (!Number.isFinite(capacity) || capacity < 1) {",
+                "      throw new RangeError(`LRU capacity must be >= 1, got ${capacity}`);",
+                "    }",
+                "  }"
+              ],
+              "fixStart": 12,
+              "status": "open",
+              "resolution": "",
+              "replies": []
+            },
+            {
+              "id": "f3",
+              "severity": "major",
+              "title": "entries() hands out the live iterator that get() mutates",
+              "file": "src/cache/lru.ts",
+              "line": 66,
+              "endLine": 68,
+              "reviewer": "you",
+              "category": "concurrency",
+              "code": "entries(): IterableIterator<string> {\n  return this.order.keys();\n}",
+              "codeStart": 66,
+              "reasoning": "entries() returns this.order.keys(), a live iterator over the exact collection get() deletes from and re-inserts into on every read. renderCacheDebug() in src/devtools/panel.ts iterates it on each keystroke, so a read landing mid-iteration makes the debug panel silently skip a row. Return a snapshot, and document the order — today it is insertion order, which is LRU-first only by accident.",
+              "fix": [
+                "  /** Cached keys, least-recently-used first. */",
+                "  entries(): IterableIterator<string> {",
+                "    return [...this.order.keys()][Symbol.iterator]();",
+                "  }"
+              ],
+              "fixStart": 66,
+              "status": "open",
+              "resolution": "",
+              "replies": []
+            },
+            {
+              "id": "f4",
+              "severity": "minor",
+              "title": "delete() reports success but leaves the value in the map",
+              "file": "src/cache/lru.ts",
+              "line": 50,
+              "endLine": 56,
+              "reviewer": "you",
+              "category": "correctness",
+              "code": "delete(key: string): boolean {\n  return this.order.delete(key);\n}\n\nhas(key: string): boolean {\n  return this.order.has(key);\n}",
+              "codeStart": 50,
+              "reasoning": "delete() only clears the recency list; this.map.get(key) still returns the value afterwards. Callers that delete by hand get a cache that keeps growing, and has() and get() disagree about whether a key exists.",
+              "fix": [
+                "  delete(key: string): boolean {",
+                "    this.order.delete(key);",
+                "    return this.map.delete(key);",
+                "  }"
+              ],
+              "fixStart": 50,
+              "status": "open",
+              "resolution": "",
+              "replies": []
+            },
+            {
+              "id": "f5",
+              "severity": "nit",
+              "title": "A cached undefined reads as a miss",
+              "file": "src/cache/lru.ts",
+              "line": 18,
+              "endLine": 21,
+              "reviewer": "you",
+              "category": "style",
+              "code": "get(key: string): V | undefined {\n  const value = this.map.get(key);\n  if (value === undefined) return undefined;\n  ...\n}",
+              "codeStart": 18,
+              "reasoning": "set(k, undefined) writes an entry that get(k) reports as absent while it still occupies capacity. Test the key with this.map.has(key) instead of comparing the value.",
+              "fix": [
+                "    if (!this.map.has(key)) return undefined;",
+                "    const value = this.map.get(key)!;"
+              ],
+              "fixStart": 19,
+              "status": "open",
+              "resolution": "",
+              "replies": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lru",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headRow",
+            "summaryMd",
+            "review"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headRow",
+          "component": "Row",
+          "children": [
+            "titleMd",
+            "badgeRow"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleMd",
+          "component": "Markdown",
+          "source": "### Review — `src/cache/lru.ts`"
+        },
+        {
+          "id": "badgeRow",
+          "component": "Row",
+          "children": [
+            "b1",
+            "b2",
+            "b3",
+            "b4"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "b1",
+          "component": "Badge",
+          "label": "1 blocker",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "b2",
+          "component": "Badge",
+          "label": "2 major",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "b3",
+          "component": "Badge",
+          "label": "1 minor",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "b4",
+          "component": "Badge",
+          "label": "1 nit",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "summaryMd",
+          "component": "Markdown",
+          "source": "The recency list stays coherent, but the backing `Map` is never kept in step with it. Worst first — the blocker alone makes the cache grow without bound, and together with `capacity` it can hang the writer."
+        },
+        {
+          "id": "review",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/review/findings"
+          },
+          "active": {
+            "@path": "/review/active"
+          },
+          "applyHint": "Apply fix rewrites the hunk in place — nothing is written to disk until you accept.",
+          "onApplyFix": {
+            "event": {
+              "name": "apply_fix",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_finding",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_finding",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopen_finding",
+              "context": {
+                "findingId": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

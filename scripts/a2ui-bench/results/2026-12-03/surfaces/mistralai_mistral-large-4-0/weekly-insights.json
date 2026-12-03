@@ -1,0 +1,259 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "week": "Week of Mar 3 – Mar 9, 2025"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "insights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "sub",
+            "card1",
+            "card2",
+            "card3",
+            "card4",
+            "card5"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "This week's product insights",
+          "variant": "body"
+        },
+        {
+          "id": "sub",
+          "component": "Text",
+          "text": {
+            "@path": "/week"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "card1",
+          "component": "Card",
+          "title": "Weekly active users",
+          "description": "Unique users with at least one session this week",
+          "child": "body1",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "body1",
+          "component": "Column",
+          "children": [
+            "stat1",
+            "note1"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat1",
+          "component": "Stat",
+          "label": "WAU",
+          "value": "48.2k",
+          "delta": 12.4,
+          "tone": "success",
+          "icon": "person",
+          "spark": [
+            38.1,
+            40.2,
+            39.8,
+            44,
+            45.6,
+            46.1,
+            48.2
+          ]
+        },
+        {
+          "id": "note1",
+          "component": "Text",
+          "text": "Up 12.4% week over week, driven by the reworked onboarding flow and the referral push.",
+          "variant": "caption"
+        },
+        {
+          "id": "card2",
+          "component": "Card",
+          "title": "Checkout conversion",
+          "description": "Orders completed per checkout started",
+          "child": "body2",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "body2",
+          "component": "Column",
+          "children": [
+            "stat2",
+            "note2"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat2",
+          "component": "Stat",
+          "label": "Conversion",
+          "value": "3.8%",
+          "delta": -1.2,
+          "tone": "warning",
+          "icon": "shoppingCart",
+          "spark": [
+            4.6,
+            4.5,
+            4.4,
+            4.2,
+            4,
+            3.9,
+            3.8
+          ]
+        },
+        {
+          "id": "note2",
+          "component": "Text",
+          "text": "Down 1.2 pts; most drop-off now happens at the payment step since the new wallet options landed.",
+          "variant": "caption"
+        },
+        {
+          "id": "card3",
+          "component": "Card",
+          "title": "Average session length",
+          "description": "Mean time from app open to close",
+          "child": "body3",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "body3",
+          "component": "Column",
+          "children": [
+            "stat3",
+            "note3"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat3",
+          "component": "Stat",
+          "label": "Session",
+          "value": "6m 12s",
+          "delta": 4.1,
+          "tone": "accent",
+          "icon": "play",
+          "spark": [
+            5.1,
+            5.4,
+            5.2,
+            5.8,
+            6,
+            6.1,
+            6.2
+          ]
+        },
+        {
+          "id": "note3",
+          "component": "Text",
+          "text": "Sessions are 4.1% longer, led by the new reports dashboard and saved views.",
+          "variant": "caption"
+        },
+        {
+          "id": "card4",
+          "component": "Card",
+          "title": "Weekly churn",
+          "description": "Paid accounts cancelled in the week",
+          "child": "body4",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "body4",
+          "component": "Column",
+          "children": [
+            "stat4",
+            "note4"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat4",
+          "component": "Stat",
+          "label": "Churn",
+          "value": "1.9%",
+          "delta": -0.3,
+          "tone": "success",
+          "icon": "check",
+          "spark": [
+            2.4,
+            2.3,
+            2.2,
+            2.1,
+            2,
+            2,
+            1.9
+          ]
+        },
+        {
+          "id": "note4",
+          "component": "Text",
+          "text": "Churn improved 0.3 pts after the save-flow fixes shipped on Tuesday.",
+          "variant": "caption"
+        },
+        {
+          "id": "card5",
+          "component": "Card",
+          "title": "Net Promoter Score",
+          "description": "NPS from post-session surveys",
+          "child": "body5",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "body5",
+          "component": "Column",
+          "children": [
+            "stat5",
+            "note5"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat5",
+          "component": "Stat",
+          "label": "NPS",
+          "value": "52",
+          "delta": 3,
+          "tone": "info",
+          "icon": "star",
+          "spark": [
+            47,
+            48,
+            49,
+            50,
+            50,
+            51,
+            52
+          ]
+        },
+        {
+          "id": "note5",
+          "component": "Text",
+          "text": "NPS is up 3 points; the top verbatim theme is the faster search experience.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

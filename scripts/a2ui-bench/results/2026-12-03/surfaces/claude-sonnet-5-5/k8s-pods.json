@@ -12,42 +12,38 @@
       "surfaceId": "pods",
       "path": "/",
       "value": {
-        "rows": [
+        "pods": [
           {
             "id": "p1",
-            "pod": "checkout-api-7d9f8b6c5-x2k4q",
-            "status": "CrashLoopBackOff",
-            "restarts": 7,
-            "last": "4m ago",
-            "reason": "OOMKilled",
-            "node": "node-3"
+            "name": "checkout-api-7d9f8b6c5-x2kqp",
+            "type": "Deployment pod",
+            "status": "error",
+            "updated": "CrashLoopBackOff · 6 restarts · 4m ago",
+            "size": "checkout-api"
           },
           {
             "id": "p2",
-            "pod": "checkout-worker-5c7d4f9b8-m8wzr",
-            "status": "Running",
-            "restarts": 3,
-            "last": "18m ago",
-            "reason": "Error (exit 1)",
-            "node": "node-1"
+            "name": "payment-worker-5c7d4f9b8-m8wzt",
+            "type": "Deployment pod",
+            "status": "warning",
+            "updated": "Running · 3 restarts · 18m ago",
+            "size": "payment-worker"
           },
           {
             "id": "p3",
-            "pod": "payment-gateway-6b8c7d5f4-t9plh",
-            "status": "Running",
-            "restarts": 2,
-            "last": "31m ago",
-            "reason": "Liveness probe failed",
-            "node": "node-2"
+            "name": "cart-service-6b8c9d7f4-j5nrv",
+            "type": "Deployment pod",
+            "status": "syncing",
+            "updated": "Running · 1 restart · 37m ago",
+            "size": "cart-service"
           },
           {
             "id": "p4",
-            "pod": "cart-cache-0",
-            "status": "Running",
-            "restarts": 1,
-            "last": "52m ago",
-            "reason": "Completed",
-            "node": "node-3"
+            "name": "order-events-0",
+            "type": "StatefulSet pod",
+            "status": "ok",
+            "updated": "Running · 1 restart · 52m ago",
+            "size": "order-events"
           }
         ]
       }
@@ -61,69 +57,62 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
+            "summary",
             "alert",
             "card"
-          ]
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "children": [
+            "ns",
+            "count",
+            "window"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "ns",
+          "component": "ResourceChip",
+          "name": "checkout",
+          "color": "cat-2"
+        },
+        {
+          "id": "count",
+          "component": "Badge",
+          "label": "4 pods restarted",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "window",
+          "component": "Text",
+          "text": "Last 60 minutes",
+          "variant": "caption"
         },
         {
           "id": "alert",
           "component": "InlineAlert",
           "tone": "danger",
-          "title": "checkout-api is crash looping",
-          "text": "7 restarts in the last hour, last terminated with OOMKilled. Consider raising its memory limit."
+          "title": "checkout-api is crash-looping",
+          "text": "6 restarts in the last hour. Check its logs and recent config changes."
         },
         {
           "id": "card",
           "component": "Card",
-          "title": "Restarted pods in checkout",
-          "description": "Last 1 hour · 4 pods",
-          "child": "grid"
+          "title": "Restarted pods",
+          "description": "Namespace checkout",
+          "child": "table"
         },
         {
-          "id": "grid",
-          "component": "DataGrid",
-          "density": "compact",
-          "resizableColumns": true,
-          "sort": {
-            "key": "restarts",
-            "dir": "desc"
-          },
-          "columns": [
-            {
-              "key": "pod",
-              "header": "Pod",
-              "mono": true,
-              "minWidth": 240
-            },
-            {
-              "key": "status",
-              "header": "Status",
-              "sortable": true
-            },
-            {
-              "key": "restarts",
-              "header": "Restarts",
-              "sortable": true,
-              "align": "right"
-            },
-            {
-              "key": "last",
-              "header": "Last restart"
-            },
-            {
-              "key": "reason",
-              "header": "Last reason"
-            },
-            {
-              "key": "node",
-              "header": "Node",
-              "mono": true
-            }
-          ],
+          "id": "table",
+          "component": "ResourceTable",
           "rows": {
-            "@path": "/rows"
+            "@path": "/pods"
           }
         }
       ]

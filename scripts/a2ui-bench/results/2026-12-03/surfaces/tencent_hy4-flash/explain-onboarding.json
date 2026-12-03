@@ -1,0 +1,587 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onb",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onb",
+      "path": "/",
+      "value": {
+        "onboarding": {
+          "current": 0,
+          "setupTasks": [
+            {
+              "id": "sso",
+              "label": "Sign in with company SSO",
+              "status": "done",
+              "detail": "Okta + hardware key"
+            },
+            {
+              "id": "laptop",
+              "label": "Check laptop and VPN",
+              "status": "done",
+              "detail": "Settings → Network → VPN"
+            },
+            {
+              "id": "clone",
+              "label": "Clone platform-web and install dependencies",
+              "status": "active",
+              "detail": "pnpm install; Node 22"
+            },
+            {
+              "id": "run",
+              "label": "Run the app locally",
+              "status": "pending",
+              "detail": "http://localhost:3000"
+            },
+            {
+              "id": "hello",
+              "label": "Post a hello in #onboarding",
+              "status": "pending",
+              "detail": "Include your timezone and stack"
+            }
+          ],
+          "accessRows": [
+            {
+              "id": "github",
+              "name": "GitHub: platform-web",
+              "type": "Code repository",
+              "status": "ok",
+              "updated": "Active",
+              "size": "write"
+            },
+            {
+              "id": "sentry",
+              "name": "Sentry: platform-prod",
+              "type": "Error monitoring",
+              "status": "ok",
+              "updated": "Active",
+              "size": "member"
+            },
+            {
+              "id": "aws",
+              "name": "AWS: sandbox account",
+              "type": "Cloud access",
+              "status": "syncing",
+              "updated": "Provisioning",
+              "size": "dev"
+            },
+            {
+              "id": "staging",
+              "name": "Staging database",
+              "type": "Data access",
+              "status": "warning",
+              "updated": "Needs approval",
+              "size": "read-only"
+            },
+            {
+              "id": "slack",
+              "name": "Slack channels",
+              "type": "Team chat",
+              "status": "ok",
+              "updated": "Active",
+              "size": "12 channels"
+            }
+          ],
+          "readingRows": [
+            {
+              "id": "arch",
+              "name": "Architecture overview",
+              "type": "Doc",
+              "status": "ok",
+              "updated": "Updated Mon",
+              "size": "12 min"
+            },
+            {
+              "id": "runbook",
+              "name": "Local dev runbook",
+              "type": "Doc",
+              "status": "ok",
+              "updated": "Updated Tue",
+              "size": "8 min"
+            },
+            {
+              "id": "repo",
+              "name": "platform-web/README.md",
+              "type": "Repo",
+              "status": "ok",
+              "updated": "Updated today",
+              "size": "5 min"
+            }
+          ],
+          "prTasks": [
+            {
+              "id": "issue",
+              "label": "Pick a good-first-issue",
+              "status": "active",
+              "detail": "Label: onboarding"
+            },
+            {
+              "id": "branch",
+              "label": "Create a branch",
+              "status": "pending",
+              "detail": "git switch -c onboarding/<ticket>"
+            },
+            {
+              "id": "pr",
+              "label": "Open a draft PR",
+              "status": "pending",
+              "detail": "Link the ticket and include a screenshot"
+            },
+            {
+              "id": "review",
+              "label": "Request a review from Maya",
+              "status": "pending",
+              "detail": "Then address comments in one pass"
+            },
+            {
+              "id": "merge",
+              "label": "Merge after approval and CI",
+              "status": "pending",
+              "detail": "Deploy goes out on the next train"
+            }
+          ],
+          "contacts": [
+            {
+              "name": "Maya Chen"
+            },
+            {
+              "name": "Jordan Patel"
+            },
+            {
+              "name": "Alex Rivera"
+            },
+            {
+              "name": "Priya Shah"
+            }
+          ],
+          "peopleRows": [
+            {
+              "id": "maya",
+              "name": "Maya Chen",
+              "type": "Onboarding buddy • frontend",
+              "status": "ok",
+              "updated": "Slack DM",
+              "size": "Seattle"
+            },
+            {
+              "id": "jordan",
+              "name": "Jordan Patel",
+              "type": "Engineering manager",
+              "status": "ok",
+              "updated": "Fridays 15:00",
+              "size": "Remote"
+            },
+            {
+              "id": "alex",
+              "name": "Alex Rivera",
+              "type": "Platform lead / architecture",
+              "status": "ok",
+              "updated": "Slack #platform",
+              "size": "London"
+            },
+            {
+              "id": "priya",
+              "name": "Priya Shah",
+              "type": "IT & access",
+              "status": "ok",
+              "updated": "Access tickets",
+              "size": "Remote"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onb",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "welcomeBanner",
+            "overviewRow",
+            "weekStepper"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "welcomeBanner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Welcome to the Platform team",
+          "text": "Your first week is a guided checklist: set up your machine, get access, learn the codebase, ship a small change, and meet the people who can unblock you.",
+          "action": "askButton"
+        },
+        {
+          "id": "askButton",
+          "component": "Button",
+          "label": "Ask a question",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "mail",
+          "action": {
+            "event": {
+              "name": "askQuestion",
+              "context": {
+                "step": {
+                  "@path": "/onboarding/current"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "overviewRow",
+          "component": "Row",
+          "children": [
+            "setupCard",
+            "accessCard",
+            "peopleCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "setupCard",
+          "component": "Card",
+          "title": "Setup",
+          "description": "Day 1 • laptop, SSO, local app",
+          "child": "setupCardBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "setupCardBody",
+          "component": "Text",
+          "text": "Start with the setup checklist in the stepper.",
+          "variant": "body"
+        },
+        {
+          "id": "accessCard",
+          "component": "Card",
+          "title": "Access",
+          "description": "Day 2 • repos, cloud, staging",
+          "child": "accessCardBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "accessCardBody",
+          "component": "Text",
+          "text": "Access is pre-filled below; flag anything missing.",
+          "variant": "body"
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "People",
+          "description": "Day 3–5 • buddy, manager, reviewers",
+          "child": "peopleCardBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "peopleCardBody",
+          "component": "Text",
+          "text": "Your buddy is Maya; your manager is Jordan.",
+          "variant": "body"
+        },
+        {
+          "id": "weekStepper",
+          "component": "Stepper",
+          "steps": [
+            {
+              "id": "setup",
+              "label": "Day 1 • Setup",
+              "description": "Machine, SSO, local app"
+            },
+            {
+              "id": "access",
+              "label": "Day 2 • Access",
+              "description": "Repos, cloud, staging"
+            },
+            {
+              "id": "codebase",
+              "label": "Day 3 • Learn",
+              "description": "Architecture and codebase"
+            },
+            {
+              "id": "change",
+              "label": "Day 4 • Ship",
+              "description": "Small PR end-to-end"
+            },
+            {
+              "id": "people",
+              "label": "Day 5 • People",
+              "description": "Meet the team and check in"
+            }
+          ],
+          "current": {
+            "@path": "/onboarding/current"
+          },
+          "children": [
+            "setupPanel",
+            "accessPanel",
+            "codebasePanel",
+            "changePanel",
+            "peoplePanel"
+          ],
+          "onFinish": {
+            "event": {
+              "name": "onboardingFinished",
+              "context": {
+                "current": {
+                  "@path": "/onboarding/current"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "setupPanel",
+          "component": "Column",
+          "children": [
+            "setupHeading",
+            "setupChecklist",
+            "setupCommandCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "setupHeading",
+          "component": "Markdown",
+          "source": "### Day 1 — Get your machine ready\nUse company SSO first, then clone the platform monorepo. If any step fails, post in `#onboarding` with the exact error."
+        },
+        {
+          "id": "setupChecklist",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/onboarding/setupTasks"
+          },
+          "title": "Setup checklist",
+          "variant": "list"
+        },
+        {
+          "id": "setupCommandCard",
+          "component": "Card",
+          "title": "Run locally",
+          "child": "setupCommands",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "setupCommands",
+          "component": "CodeBlock",
+          "code": "git clone https://github.com/acme/platform-web.git\ncd platform-web\ncorepack enable\npnpm install\npnpm dev\nopen http://localhost:3000",
+          "language": "bash",
+          "filename": "terminal",
+          "variant": "code",
+          "showLineNumbers": false,
+          "wrap": true,
+          "maxHeight": 240,
+          "label": "Local setup commands"
+        },
+        {
+          "id": "accessPanel",
+          "component": "Column",
+          "children": [
+            "accessHeading",
+            "accessTableCard",
+            "accessHelp"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "accessHeading",
+          "component": "Markdown",
+          "source": "### Day 2 — Confirm access\nCheck every account below. The sandbox AWS account may still be provisioning, and staging database access is approval-gated."
+        },
+        {
+          "id": "accessTableCard",
+          "component": "Card",
+          "title": "Your access map",
+          "description": "All accounts should be active by Day 2.",
+          "child": "accessTable",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/onboarding/accessRows"
+          }
+        },
+        {
+          "id": "accessHelp",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "If something is missing",
+          "text": "File an IT access ticket and ping Maya Chen in #platform-help. Do not wait for approval to continue with local setup.",
+          "icon": "warning"
+        },
+        {
+          "id": "codebasePanel",
+          "component": "Column",
+          "children": [
+            "codeHeading",
+            "repoRow",
+            "codeMap"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "codeHeading",
+          "component": "Markdown",
+          "source": "### Day 3 — Learn the codebase\nStart with the basics:\n- Read the architecture overview and local runbook\n- Skim `platform-web/README.md` for folder layout\n- Trace one request from route to service to database\n- Shadow Maya on a small bug triage"
+        },
+        {
+          "id": "repoRow",
+          "component": "Row",
+          "children": [
+            "repoChip",
+            "architectureLink"
+          ],
+          "gap": 4,
+          "align": "center"
+        },
+        {
+          "id": "repoChip",
+          "component": "ResourceChip",
+          "name": "platform-web",
+          "monogram": "PW",
+          "color": "cat-2",
+          "onClick": {
+            "event": {
+              "name": "openRepo",
+              "context": {
+                "repo": "platform-web"
+              }
+            }
+          }
+        },
+        {
+          "id": "architectureLink",
+          "component": "Link",
+          "label": "Architecture overview",
+          "href": "https://intranet.example.com/platform/architecture",
+          "external": true,
+          "muted": true
+        },
+        {
+          "id": "codeMap",
+          "component": "Card",
+          "title": "Start here",
+          "description": "Three places worth reading before your first PR",
+          "child": "readingTable",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "readingTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/onboarding/readingRows"
+          }
+        },
+        {
+          "id": "changePanel",
+          "component": "Column",
+          "children": [
+            "changeHeading",
+            "changeSteps",
+            "changeTip"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "changeHeading",
+          "component": "Markdown",
+          "source": "### Day 4 — Ship a small change\nPick one good-first-issue and move it all the way through the pipeline:\n1. Branch from `main`\n2. Add or update a focused test\n3. Open a draft PR with a screenshot\n4. Request review from Maya"
+        },
+        {
+          "id": "changeSteps",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/onboarding/prTasks"
+          },
+          "title": "Your first PR",
+          "variant": "list"
+        },
+        {
+          "id": "changeTip",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Done when",
+          "text": "Your PR is merged, you have one review, and you can explain how to run the affected test locally.",
+          "icon": "check"
+        },
+        {
+          "id": "peoplePanel",
+          "component": "Column",
+          "children": [
+            "peopleHeading",
+            "peopleAvatars",
+            "peopleTableCard",
+            "peopleNote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "peopleHeading",
+          "component": "Markdown",
+          "source": "### Day 5 — Know who to talk to\nYour weekly check-in:\n- Maya Chen: onboarding buddy and first stop for frontend questions\n- Jordan Patel: manager, priorities, and week-one feedback\n- Alex Rivera: architecture and platform design\n- Priya Shah: IT, access, and device issues"
+        },
+        {
+          "id": "peopleAvatars",
+          "component": "AvatarStack",
+          "people": {
+            "@path": "/onboarding/contacts"
+          },
+          "max": 4,
+          "size": 32
+        },
+        {
+          "id": "peopleTableCard",
+          "component": "Card",
+          "title": "Go-to teammates",
+          "description": "Start with these people; they can route anything else.",
+          "child": "peopleTable",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "peopleTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/onboarding/peopleRows"
+          }
+        },
+        {
+          "id": "peopleNote",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Weekly rhythm",
+          "text": "Standup is daily at 09:30; onboarding check-in with Jordan is Friday at 15:00. Bring your PR link and one question.",
+          "icon": "info"
+        }
+      ]
+    }
+  }
+]

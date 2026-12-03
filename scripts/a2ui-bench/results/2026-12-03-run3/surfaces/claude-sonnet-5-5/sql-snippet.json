@@ -1,0 +1,45 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "code",
+            "notes"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "Here is a query that counts **distinct active users per day** for the last 30 days (PostgreSQL syntax)."
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "daily_active_users.sql",
+          "showLineNumbers": true,
+          "code": "SELECT\n  DATE_TRUNC('day', event_time)::date AS day,\n  COUNT(DISTINCT user_id)             AS daily_active_users\nFROM events\nWHERE event_time >= CURRENT_DATE - INTERVAL '29 days'\n  AND event_time <  CURRENT_DATE + INTERVAL '1 day'\nGROUP BY 1\nORDER BY 1;"
+        },
+        {
+          "id": "notes",
+          "component": "Markdown",
+          "source": "**How it works**\n\n- `DATE_TRUNC('day', event_time)` buckets each event into its calendar day.\n- `COUNT(DISTINCT user_id)` counts each user once per day, no matter how many events they generated.\n- The `WHERE` clause covers today plus the 29 days before it (30 days in total) and lets the database use an index on `event_time`.\n- Days with no activity won't appear. To include them, join against `generate_series(...)`.\n\n*Adjust the table and column names (`events`, `event_time`, `user_id`) to your schema. On MySQL, use `DATE(event_time)` and `CURDATE() - INTERVAL 29 DAY`.*"
+        }
+      ]
+    }
+  }
+]

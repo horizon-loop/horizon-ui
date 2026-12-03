@@ -1,0 +1,168 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summary",
+            "usageCard",
+            "breakdownCard",
+            "footnote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Triage agent usage",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Today · token consumption and daily spending budget",
+          "variant": "caption"
+        },
+        {
+          "id": "summary",
+          "component": "Banner",
+          "tone": "success",
+          "title": "Yes — you’re within budget",
+          "text": "The triage agent used 1,426,000 tokens today and spent $38.42 of its $50.00 daily budget. That leaves $11.58 remaining (23.2%)."
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "title": "Today’s token usage",
+          "description": "1.24M input + 186K output tokens",
+          "child": "usageLayout",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "usageLayout",
+          "component": "Column",
+          "children": [
+            "usage",
+            "budgetProgress"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "usage",
+          "component": "TokenUsage",
+          "input": 1240000,
+          "output": 186000,
+          "cached": 420000,
+          "cost": 38.42,
+          "currency": "USD",
+          "budget": 50,
+          "period": "Today · Triage agent",
+          "history": [
+            32.18,
+            36.44,
+            29.87,
+            41.26,
+            35.72,
+            44.08,
+            38.42
+          ]
+        },
+        {
+          "id": "budgetProgress",
+          "component": "ProgressBar",
+          "value": 76.84,
+          "max": 100,
+          "label": "Daily spend budget used",
+          "showValue": true,
+          "tone": "success",
+          "size": "sm"
+        },
+        {
+          "id": "breakdownCard",
+          "component": "Card",
+          "title": "Usage breakdown",
+          "child": "breakdown",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "breakdown",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Total tokens",
+              "value": "1,426,000",
+              "mono": true,
+              "group": "Tokens"
+            },
+            {
+              "key": "Input tokens",
+              "value": "1,240,000",
+              "mono": true,
+              "group": "Tokens"
+            },
+            {
+              "key": "Output tokens",
+              "value": "186,000",
+              "mono": true,
+              "group": "Tokens"
+            },
+            {
+              "key": "Cached input tokens",
+              "value": "420,000",
+              "mono": true,
+              "group": "Tokens"
+            },
+            {
+              "key": "Spent today",
+              "value": "$38.42 / $50.00",
+              "mono": true,
+              "group": "Budget"
+            },
+            {
+              "key": "Budget used",
+              "value": "76.8%",
+              "mono": true,
+              "group": "Budget"
+            },
+            {
+              "key": "Remaining",
+              "value": "$11.58",
+              "mono": true,
+              "group": "Budget"
+            }
+          ]
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "Total tokens are input plus output. Cached tokens are included in the input total. Usage and budget reset at midnight UTC.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

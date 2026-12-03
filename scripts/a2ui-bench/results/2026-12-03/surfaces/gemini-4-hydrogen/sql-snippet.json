@@ -1,0 +1,54 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau_query",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau_query",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "queryCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "queryCard",
+          "component": "Card",
+          "title": "Daily Active Users (Last 30 Days)",
+          "description": "Counts distinct active users per day from an events table",
+          "child": "cardBody"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "sqlCode",
+            "explanation"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "sqlCode",
+          "component": "CodeBlock",
+          "code": "SELECT\n  DATE_TRUNC('day', occurred_at)::date AS activity_date,\n  COUNT(DISTINCT user_id) AS daily_active_users\nFROM events\nWHERE occurred_at >= CURRENT_DATE - INTERVAL '30 days'\nGROUP BY 1\nORDER BY 1 ASC;",
+          "language": "plain",
+          "filename": "daily_active_users.sql",
+          "showLineNumbers": true
+        },
+        {
+          "id": "explanation",
+          "component": "Markdown",
+          "source": "This query counts unique users (`COUNT(DISTINCT user_id)`) who triggered at least one event per calendar day over the last 30 days.\n\n- **`DATE_TRUNC('day', occurred_at)::date`** normalizes timestamps to calendar dates.\n- **`WHERE occurred_at >= CURRENT_DATE - INTERVAL '30 days'`** restricts the scan to the trailing 30-day window.\n- **`GROUP BY 1` / `ORDER BY 1 ASC`** aggregates counts per day in chronological order."
+        }
+      ]
+    }
+  }
+]

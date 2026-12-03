@@ -1,0 +1,97 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rotateKeys",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rotateKeys",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "stagingCard",
+            "productionCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "child": "stagingPrompt",
+          "title": "Staging",
+          "description": "Rotate API keys in staging environment"
+        },
+        {
+          "id": "productionCard",
+          "component": "Card",
+          "child": "productionPrompt",
+          "title": "Production",
+          "description": "Rotate API keys in production environment"
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe-cli",
+            "summary": "Rotate API keys",
+            "command": "stripe keys rotate --env staging",
+            "files": [],
+            "risk": "medium"
+          },
+          "title": "Rotate Stripe API Keys - Staging",
+          "description": "This will rotate the API keys for the staging environment. Ensure you have updated any services using the old keys.",
+          "assistantName": "Assistant",
+          "decided": {
+            "@path": "/approval/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve",
+              "context": {
+                "environment": "staging"
+              }
+            }
+          }
+        },
+        {
+          "id": "productionPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe-cli",
+            "summary": "Rotate API keys",
+            "command": "stripe keys rotate --env production",
+            "files": [],
+            "risk": "high"
+          },
+          "title": "Rotate Stripe API Keys - Production",
+          "description": "This will rotate the API keys for the production environment. Ensure you have updated any services using the old keys.",
+          "assistantName": "Assistant",
+          "decided": {
+            "@path": "/approval/production/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/production/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve",
+              "context": {
+                "environment": "production"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,233 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "certs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "expiryAlert",
+            "certCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statSoon",
+            "statWeek",
+            "statExpired"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Certificates monitored",
+          "value": "87",
+          "tone": "neutral"
+        },
+        {
+          "id": "statSoon",
+          "component": "Stat",
+          "label": "Expiring in ≤ 30 days",
+          "value": "6",
+          "tone": "warning",
+          "spark": [
+            1,
+            0,
+            1,
+            2,
+            1,
+            0,
+            3,
+            1
+          ]
+        },
+        {
+          "id": "statWeek",
+          "component": "Stat",
+          "label": "Expiring in ≤ 7 days",
+          "value": "2",
+          "tone": "danger"
+        },
+        {
+          "id": "statExpired",
+          "component": "Stat",
+          "label": "Already expired",
+          "value": "1",
+          "tone": "danger"
+        },
+        {
+          "id": "expiryAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "6 certificates expire within 30 days",
+          "text": "vpn-gw.acme.io (3 days) and grafana.internal.acme.io (7 days) need action this week. legacy-vpn.acme.net expired 2 days ago and is failing TLS handshakes.",
+          "icon": "Warning"
+        },
+        {
+          "id": "certCard",
+          "component": "Card",
+          "title": "Certificates expiring in the next 30 days",
+          "description": "As of 15 Jun 2025 · synced from Cert Manager at 08:00 UTC · sorted by days remaining",
+          "child": "certGrid",
+          "footer": "footerRow"
+        },
+        {
+          "id": "certGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Certificate",
+              "align": "left",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "type",
+              "header": "Type",
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days left",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "align": "left",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "c1",
+              "name": "legacy-vpn.acme.net",
+              "issuer": "Self-signed",
+              "type": "leaf",
+              "expires": "2025-06-13",
+              "days": -2,
+              "status": "Expired"
+            },
+            {
+              "id": "c2",
+              "name": "vpn-gw.acme.io",
+              "issuer": "Let's Encrypt",
+              "type": "leaf",
+              "expires": "2025-06-18",
+              "days": 3,
+              "status": "Critical"
+            },
+            {
+              "id": "c3",
+              "name": "grafana.internal.acme.io",
+              "issuer": "Internal CA",
+              "type": "leaf",
+              "expires": "2025-06-22",
+              "days": 7,
+              "status": "Expiring soon"
+            },
+            {
+              "id": "c4",
+              "name": "api.acme.io",
+              "issuer": "Let's Encrypt",
+              "type": "leaf",
+              "expires": "2025-06-27",
+              "days": 12,
+              "status": "Expiring soon"
+            },
+            {
+              "id": "c5",
+              "name": "*.staging.acme.io",
+              "issuer": "Let's Encrypt",
+              "type": "wildcard",
+              "expires": "2025-07-04",
+              "days": 19,
+              "status": "Scheduled"
+            },
+            {
+              "id": "c6",
+              "name": "dashboard.acme.io",
+              "issuer": "DigiCert",
+              "type": "leaf",
+              "expires": "2025-07-11",
+              "days": 26,
+              "status": "Scheduled"
+            },
+            {
+              "id": "c7",
+              "name": "sso.acme.io",
+              "issuer": "DigiCert",
+              "type": "leaf",
+              "expires": "2025-07-14",
+              "days": 29,
+              "status": "Scheduled"
+            }
+          ],
+          "sort": {
+            "key": "days",
+            "dir": "asc"
+          },
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "openCert",
+              "context": {
+                "source": "certTable"
+              }
+            }
+          }
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "linkCertMgr",
+            "renewTag"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "linkCertMgr",
+          "component": "Link",
+          "label": "Open all 87 certificates in Cert Manager",
+          "href": "https://certmanager.internal.acme.dev/expiring",
+          "external": true
+        },
+        {
+          "id": "renewTag",
+          "component": "Tag",
+          "label": "2 require manual renewal",
+          "color": "cat-3",
+          "icon": "Warning"
+        }
+      ]
+    }
+  }
+]

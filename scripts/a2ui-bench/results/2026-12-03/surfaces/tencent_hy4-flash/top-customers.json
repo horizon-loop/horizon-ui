@@ -1,0 +1,265 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "custrev",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "custrev",
+      "path": "/",
+      "value": {
+        "customers": [
+          {
+            "id": "c1",
+            "rank": 1,
+            "customer": "Northwind Labs",
+            "mrr": "$482,000",
+            "lastMonth": "$455,000",
+            "changeAmount": "+$27,000",
+            "changePct": "+5.9%",
+            "trend": "Up"
+          },
+          {
+            "id": "c2",
+            "rank": 2,
+            "customer": "Globex Systems",
+            "mrr": "$415,500",
+            "lastMonth": "$398,000",
+            "changeAmount": "+$17,500",
+            "changePct": "+4.4%",
+            "trend": "Up"
+          },
+          {
+            "id": "c3",
+            "rank": 3,
+            "customer": "Acme Cloud Group",
+            "mrr": "$389,200",
+            "lastMonth": "$401,000",
+            "changeAmount": "-$11,800",
+            "changePct": "-2.9%",
+            "trend": "Down"
+          },
+          {
+            "id": "c4",
+            "rank": 4,
+            "customer": "Initech",
+            "mrr": "$342,750",
+            "lastMonth": "$318,500",
+            "changeAmount": "+$24,250",
+            "changePct": "+7.6%",
+            "trend": "Up"
+          },
+          {
+            "id": "c5",
+            "rank": 5,
+            "customer": "Hooli Platforms",
+            "mrr": "$310,400",
+            "lastMonth": "$295,200",
+            "changeAmount": "+$15,200",
+            "changePct": "+5.2%",
+            "trend": "Up"
+          },
+          {
+            "id": "c6",
+            "rank": 6,
+            "customer": "Massive Dynamic",
+            "mrr": "$276,800",
+            "lastMonth": "$280,100",
+            "changeAmount": "-$3,300",
+            "changePct": "-1.2%",
+            "trend": "Down"
+          },
+          {
+            "id": "c7",
+            "rank": 7,
+            "customer": "Soylent Corp",
+            "mrr": "$253,100",
+            "lastMonth": "$229,000",
+            "changeAmount": "+$24,100",
+            "changePct": "+10.5%",
+            "trend": "Up"
+          },
+          {
+            "id": "c8",
+            "rank": 8,
+            "customer": "Wayne Enterprises",
+            "mrr": "$238,900",
+            "lastMonth": "$241,500",
+            "changeAmount": "-$2,600",
+            "changePct": "-1.1%",
+            "trend": "Down"
+          },
+          {
+            "id": "c9",
+            "rank": 9,
+            "customer": "Umbrella Health",
+            "mrr": "$219,600",
+            "lastMonth": "$198,400",
+            "changeAmount": "+$21,200",
+            "changePct": "+10.7%",
+            "trend": "Up"
+          },
+          {
+            "id": "c10",
+            "rank": 10,
+            "customer": "Stark Industries",
+            "mrr": "$204,300",
+            "lastMonth": "$210,800",
+            "changeAmount": "-$6,500",
+            "changePct": "-3.1%",
+            "trend": "Down"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "custrev",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "statsRow",
+            "gridCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Markdown",
+          "source": "## Top 10 customers by monthly revenue"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "As of Jun 24, 2026. Ranked by current monthly revenue; change is month over month.",
+          "variant": "caption"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "totalStat",
+            "netStat",
+            "movementStat"
+          ],
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Top-10 MRR",
+          "value": "$3.13M",
+          "delta": 3.5,
+          "tone": "accent"
+        },
+        {
+          "id": "netStat",
+          "component": "Stat",
+          "label": "Net change vs last month",
+          "value": "+$105,050",
+          "delta": 3.5,
+          "tone": "success"
+        },
+        {
+          "id": "movementStat",
+          "component": "Stat",
+          "label": "Customer movement",
+          "value": "6 up / 4 down",
+          "tone": "info"
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Customer breakdown",
+          "description": "Monthly recurring revenue and month-over-month change",
+          "child": "grid",
+          "padding": "md"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 56,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "minWidth": 220,
+              "sortable": true
+            },
+            {
+              "key": "mrr",
+              "header": "MRR",
+              "width": 130,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastMonth",
+              "header": "Last month",
+              "width": 140,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changeAmount",
+              "header": "Change $",
+              "width": 130,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changePct",
+              "header": "Change %",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "trend",
+              "header": "Trend",
+              "width": 100,
+              "align": "center",
+              "sortable": false
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 520,
+          "loading": false
+        }
+      ]
+    }
+  }
+]

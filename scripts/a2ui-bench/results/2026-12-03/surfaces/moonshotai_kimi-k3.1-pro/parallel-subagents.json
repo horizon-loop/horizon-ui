@@ -1,0 +1,235 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docs",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "agents"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "heading",
+            "livePill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "heading",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Docs rewrite · sub-agent activity",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "What each of the four sub-agents is working on right now.",
+          "variant": "caption"
+        },
+        {
+          "id": "livePill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Live snapshot",
+          "detail": "2 editing · 1 planning · 1 waiting"
+        },
+        {
+          "id": "agents",
+          "component": "Column",
+          "children": [
+            "atlasCard",
+            "sageCard",
+            "novaCard",
+            "echoCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "atlasCard",
+          "component": "Card",
+          "title": "API reference",
+          "description": "Atlas owns reference regeneration and schema validation.",
+          "child": "atlasBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "atlasBody",
+          "component": "Column",
+          "children": [
+            "atlasStatus",
+            "atlasProgress"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "atlasStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Atlas",
+          "detail": "Validating generated parameter tables against openapi.yaml; fixing the pagination example for GET /projects before writing the next batch.",
+          "model": "apollo-deep",
+          "elapsedMs": 843000,
+          "compact": false
+        },
+        {
+          "id": "atlasProgress",
+          "component": "ProgressBar",
+          "label": "36 of 52 endpoint pages checked",
+          "value": 69,
+          "max": 100,
+          "showValue": true,
+          "tone": "ai",
+          "size": "sm"
+        },
+        {
+          "id": "sageCard",
+          "component": "Card",
+          "title": "Quickstarts & tutorials",
+          "description": "Sage owns the quickstart and tutorial rewrite.",
+          "child": "sageBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "sageBody",
+          "component": "Column",
+          "children": [
+            "sageStatus",
+            "sageProgress"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "sageStatus",
+          "component": "AgentStatus",
+          "state": "thinking",
+          "name": "Sage",
+          "detail": "Outlining the revised quickstart around the new CLI login flow and comparing the npm and Homebrew installation paths.",
+          "model": "apollo-deep",
+          "elapsedMs": 651000,
+          "compact": false
+        },
+        {
+          "id": "sageProgress",
+          "component": "ProgressBar",
+          "label": "5 of 11 tutorial sections drafted",
+          "value": 45,
+          "max": 100,
+          "showValue": true,
+          "tone": "ai",
+          "size": "sm"
+        },
+        {
+          "id": "novaCard",
+          "component": "Card",
+          "title": "Concepts & architecture",
+          "description": "Nova owns information architecture and concept pages.",
+          "child": "novaBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "novaBody",
+          "component": "Column",
+          "children": [
+            "novaStatus",
+            "novaProgress"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "novaStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Nova",
+          "detail": "Merging the overlapping authentication pages and adding cross-links to the new token-lifecycle section.",
+          "model": "apollo-deep",
+          "elapsedMs": 738000,
+          "compact": false
+        },
+        {
+          "id": "novaProgress",
+          "component": "ProgressBar",
+          "label": "8 of 13 concept pages consolidated",
+          "value": 62,
+          "max": 100,
+          "showValue": true,
+          "tone": "ai",
+          "size": "sm"
+        },
+        {
+          "id": "echoCard",
+          "component": "Card",
+          "title": "Migration guide & link QA",
+          "description": "Echo owns migration content, redirects, and link validation.",
+          "child": "echoBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "echoBody",
+          "component": "Column",
+          "children": [
+            "echoStatus",
+            "echoProgress"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "echoStatus",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "Echo",
+          "detail": "Paused on the final link and anchor sweep until Atlas’s API-reference batch lands; 118 of 146 redirects are already verified.",
+          "model": "apollo-deep",
+          "elapsedMs": 493000,
+          "compact": false
+        },
+        {
+          "id": "echoProgress",
+          "component": "ProgressBar",
+          "label": "118 of 146 redirects verified",
+          "value": 81,
+          "max": 100,
+          "showValue": true,
+          "tone": "accent",
+          "size": "sm"
+        }
+      ]
+    }
+  }
+]

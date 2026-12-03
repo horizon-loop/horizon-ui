@@ -1,0 +1,357 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "top_customers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "top_customers",
+      "path": "/",
+      "value": {
+        "selectedCustomerIds": [],
+        "mrrSpark": [
+          352.1,
+          361.4,
+          368.9,
+          376.2,
+          389.7,
+          418.5
+        ],
+        "expansionSpark": [
+          9.3,
+          7.5,
+          7.3,
+          13.5,
+          28.8
+        ],
+        "shareSpark": [
+          36.4,
+          36.8,
+          36.9,
+          37.1,
+          38.2
+        ],
+        "toolCall": {
+          "id": "call_mrr_top10",
+          "tool": "billing.query_mrr",
+          "title": "Fetched top 10 customers by March 2025 MRR vs. February 2025",
+          "args": {
+            "month": "2025-03",
+            "compareTo": "2025-02",
+            "limit": 10
+          },
+          "result": "Returned 10 enterprise accounts totaling $418,500 MRR (+7.4% MoM)",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 184
+        },
+        "customers": [
+          {
+            "id": "cust_meridian",
+            "rank": 1,
+            "customer": "Meridian Health Systems",
+            "tier": "Enterprise",
+            "prevMrr": "$64,000",
+            "currMrr": "$72,400",
+            "changeDollar": "+$8,400",
+            "changePct": "+13.1%"
+          },
+          {
+            "id": "cust_northstar",
+            "rank": 2,
+            "customer": "Northstar Logistics",
+            "tier": "Enterprise",
+            "prevMrr": "$55,200",
+            "currMrr": "$61,800",
+            "changeDollar": "+$6,600",
+            "changePct": "+12.0%"
+          },
+          {
+            "id": "cust_vanguard",
+            "rank": 3,
+            "customer": "Vanguard FinTech",
+            "tier": "Enterprise",
+            "prevMrr": "$52,000",
+            "currMrr": "$54,600",
+            "changeDollar": "+$2,600",
+            "changePct": "+5.0%"
+          },
+          {
+            "id": "cust_cobalt",
+            "rank": 4,
+            "customer": "Cobalt Cloud Corp",
+            "tier": "Enterprise",
+            "prevMrr": "$49,500",
+            "currMrr": "$47,100",
+            "changeDollar": "-$2,400",
+            "changePct": "-4.8%"
+          },
+          {
+            "id": "cust_helios",
+            "rank": 5,
+            "customer": "Helios Energy Group",
+            "tier": "Scale",
+            "prevMrr": "$38,000",
+            "currMrr": "$43,700",
+            "changeDollar": "+$5,700",
+            "changePct": "+15.0%"
+          },
+          {
+            "id": "cust_apex",
+            "rank": 6,
+            "customer": "Apex Retail Global",
+            "tier": "Scale",
+            "prevMrr": "$36,400",
+            "currMrr": "$38,200",
+            "changeDollar": "+$1,800",
+            "changePct": "+4.9%"
+          },
+          {
+            "id": "cust_stratos",
+            "rank": 7,
+            "customer": "Stratos Aerospace",
+            "tier": "Scale",
+            "prevMrr": "$31,000",
+            "currMrr": "$33,500",
+            "changeDollar": "+$2,500",
+            "changePct": "+8.1%"
+          },
+          {
+            "id": "cust_kinesis",
+            "rank": 8,
+            "customer": "Kinesis Robotics",
+            "tier": "Scale",
+            "prevMrr": "$24,500",
+            "currMrr": "$26,950",
+            "changeDollar": "+$2,450",
+            "changePct": "+10.0%"
+          },
+          {
+            "id": "cust_lumina",
+            "rank": 9,
+            "customer": "Lumina BioLabs",
+            "tier": "Growth",
+            "prevMrr": "$21,800",
+            "currMrr": "$21,800",
+            "changeDollar": "$0",
+            "changePct": "0.0%"
+          },
+          {
+            "id": "cust_harborview",
+            "rank": 10,
+            "customer": "Harborview Media",
+            "tier": "Growth",
+            "prevMrr": "$17,300",
+            "currMrr": "$18,450",
+            "changeDollar": "+$1,150",
+            "changePct": "+6.6%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "top_customers",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "queryRun",
+            "statsRow",
+            "customersCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "queryRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTop10Mrr",
+            "statNetChange",
+            "statShare"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statTop10Mrr",
+          "component": "Stat",
+          "label": "Top 10 Monthly Revenue",
+          "value": "$418.5k",
+          "delta": 7.4,
+          "spark": {
+            "@path": "/mrrSpark"
+          },
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "statNetChange",
+          "component": "Stat",
+          "label": "Net MoM Expansion",
+          "value": "+$28.8k",
+          "delta": 7.4,
+          "spark": {
+            "@path": "/expansionSpark"
+          },
+          "tone": "accent",
+          "weight": 1
+        },
+        {
+          "id": "statShare",
+          "component": "Stat",
+          "label": "Share of Total MRR",
+          "value": "38.2%",
+          "delta": 1.1,
+          "spark": {
+            "@path": "/shareSpark"
+          },
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "customersCard",
+          "component": "Card",
+          "title": "Top 10 Customers by Monthly Revenue",
+          "description": "March 2025 MRR vs. February 2025 across enterprise and scale accounts",
+          "actions": "exportBtn",
+          "child": "cardBody",
+          "padding": "md"
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "Download",
+          "action": {
+            "event": {
+              "name": "export_top_customers_csv",
+              "context": {
+                "month": "2025-03",
+                "selectedIds": {
+                  "@path": "/selectedCustomerIds"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "customersGrid",
+            "moversNote"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "customersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 56,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "minWidth": 200,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "tier",
+              "header": "Tier",
+              "width": 110,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "prevMrr",
+              "header": "Last Month",
+              "width": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "currMrr",
+              "header": "Current MRR",
+              "width": 130,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changeDollar",
+              "header": "MoM ($)",
+              "width": 115,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changePct",
+              "header": "MoM (%)",
+              "width": 105,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedCustomerIds"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_customer",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "moversNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "Sparkles",
+          "title": "Key MoM Highlights",
+          "text": "8 of the top 10 accounts expanded this month, led by Meridian Health (+$8,400 / +13.1%) and Helios Energy (+15.0% seat upgrade). Cobalt Cloud Corp was the only contraction (-$2,400 / -4.8%) following archived staging nodes, while Lumina BioLabs remained flat."
+        }
+      ]
+    }
+  }
+]

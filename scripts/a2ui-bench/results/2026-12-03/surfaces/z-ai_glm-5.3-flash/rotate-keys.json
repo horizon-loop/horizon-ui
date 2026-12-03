@@ -1,0 +1,155 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "keyrotate",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "keyrotate",
+      "path": "/",
+      "value": {
+        "approvals": {
+          "staging": {
+            "tool": "stripe.rotate_secret_key",
+            "summary": "Rotate the Stripe secret API key in staging: create a new key, write it to Vault at secret/payments-core/stripe/staging, and roll the staging services. The old key stays valid for 24h.",
+            "command": "stripe keys rotate --env staging --grace 24h",
+            "files": [
+              "vault:secret/payments-core/stripe/staging",
+              "infra/envs/staging/stripe.tfvars"
+            ],
+            "risk": "medium"
+          },
+          "production": {
+            "tool": "stripe.rotate_secret_key",
+            "summary": "Rotate the Stripe secret API key in production: create a new key, write it to Vault at secret/payments-core/stripe/production, and roll the production services. The old key stays valid for 24h.",
+            "command": "stripe keys rotate --env production --grace 24h",
+            "files": [
+              "vault:secret/payments-core/stripe/production",
+              "infra/envs/production/stripe.tfvars"
+            ],
+            "risk": "high"
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "keyrotate",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "stagingCard",
+            "divider1",
+            "prodCard"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "### Rotate Stripe API keys\n\nI'll rotate the secret key in each environment, write the new one to Vault, and roll the services. **Each environment gets its own approval below** — decide on staging first, then production. The old key stays valid for a 24-hour grace window."
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "title": "Staging",
+          "description": "Environment: staging · Project: payments-core",
+          "child": "stagingPrompt",
+          "actions": "stagingBadge",
+          "elevation": 1
+        },
+        {
+          "id": "stagingBadge",
+          "component": "Badge",
+          "label": "risk: medium",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/approvals/staging"
+          },
+          "assistantName": "Ops Agent",
+          "title": "Approve key rotation — staging",
+          "description": "Creates a new secret key, stores it in Vault and rolls the staging deployment.",
+          "decided": {
+            "@path": "/approvals/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/staging/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "rotate_key",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/approvals/staging/decided"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "divider1",
+          "component": "Divider",
+          "label": "Then production"
+        },
+        {
+          "id": "prodCard",
+          "component": "Card",
+          "title": "Production",
+          "description": "Environment: production · Project: payments-core",
+          "child": "prodPrompt",
+          "actions": "prodBadge",
+          "elevation": 1
+        },
+        {
+          "id": "prodBadge",
+          "component": "Badge",
+          "label": "risk: high",
+          "tone": "danger",
+          "variant": "soft"
+        },
+        {
+          "id": "prodPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/approvals/production"
+          },
+          "assistantName": "Ops Agent",
+          "title": "Approve key rotation — production",
+          "description": "Creates a new secret key, stores it in Vault and rolls the production deployment.",
+          "decided": {
+            "@path": "/approvals/production/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/production/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "rotate_key",
+              "context": {
+                "environment": "production",
+                "decision": {
+                  "@path": "/approvals/production/decided"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

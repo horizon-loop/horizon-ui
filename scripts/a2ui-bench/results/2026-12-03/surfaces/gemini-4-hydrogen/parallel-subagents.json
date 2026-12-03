@@ -1,0 +1,132 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docs_agents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "docs_agents",
+      "path": "/",
+      "value": {
+        "progress": 58,
+        "agents": [
+          {
+            "name": "API Reference Agent",
+            "state": "acting",
+            "detail": "Generating OpenAPI v3 examples for /v2/surfaces endpoints",
+            "model": "apollo-deep",
+            "elapsedMs": 42300
+          },
+          {
+            "name": "Quickstart & Guides Agent",
+            "state": "done",
+            "detail": "Completed 4 tutorial pages and verified code snippets",
+            "model": "apollo-fast",
+            "elapsedMs": 38100
+          },
+          {
+            "name": "Migration Guide Agent",
+            "state": "thinking",
+            "detail": "Comparing v0.9 and v1.0 schema breaking changes",
+            "model": "apollo-deep",
+            "elapsedMs": 19500
+          },
+          {
+            "name": "Interactive Examples Agent",
+            "state": "waiting",
+            "detail": "Waiting for API Reference Agent to finalize endpoint payloads",
+            "model": "apollo-fast",
+            "elapsedMs": 12400
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docs_agents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary_card",
+            "agents_card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary_card",
+          "component": "Card",
+          "title": "Docs Rewrite Orchestration",
+          "description": "4 sub-agents assigned across API reference, guides, migration, and examples",
+          "actions": "refresh_btn",
+          "child": "overall_progress"
+        },
+        {
+          "id": "refresh_btn",
+          "component": "Button",
+          "label": "Refresh",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "refresh_agents",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "overall_progress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/progress"
+          },
+          "max": 100,
+          "label": "Overall rewrite progress",
+          "showValue": true,
+          "tone": "ai"
+        },
+        {
+          "id": "agents_card",
+          "component": "Card",
+          "title": "Sub-Agents",
+          "child": "agents_list"
+        },
+        {
+          "id": "agents_list",
+          "component": "Column",
+          "children": {
+            "componentId": "agent_status_item",
+            "path": "/agents"
+          },
+          "gap": 3
+        },
+        {
+          "id": "agent_status_item",
+          "component": "AgentStatus",
+          "name": {
+            "@path": "name"
+          },
+          "state": {
+            "@path": "state"
+          },
+          "detail": {
+            "@path": "detail"
+          },
+          "model": {
+            "@path": "model"
+          },
+          "elapsedMs": {
+            "@path": "elapsedMs"
+          }
+        }
+      ]
+    }
+  }
+]

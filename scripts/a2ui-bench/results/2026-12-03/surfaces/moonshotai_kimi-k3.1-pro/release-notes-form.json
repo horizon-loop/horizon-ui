@@ -1,0 +1,234 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rel42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rel42",
+      "path": "/",
+      "value": {
+        "release": {
+          "version": "4.2",
+          "date": "",
+          "highlights": "",
+          "breakingChanges": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rel42",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "releaseCard"
+          ],
+          "gap": 0,
+          "align": "stretch"
+        },
+        {
+          "id": "releaseCard",
+          "component": "Card",
+          "title": "Release notes · 4.2",
+          "description": "Prepare the highlights and upgrade notice for this release.",
+          "child": "releaseForm",
+          "actions": "draftBadge",
+          "footer": "actionTray",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "draftBadge",
+          "component": "Badge",
+          "label": "Draft",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "releaseForm",
+          "component": "Column",
+          "children": [
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingField"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "hint": "Use the marketing version, without a leading v.",
+          "required": true,
+          "child": "versionInput"
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/release/version"
+          },
+          "placeholder": "4.2",
+          "variant": "shortText",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  }
+                }
+              },
+              "message": "Enter a release version."
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "hint": "The date these notes will be published.",
+          "required": true,
+          "child": "dateInput"
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/release/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/date"
+                  }
+                }
+              },
+              "message": "Choose a release date."
+            }
+          ]
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "hint": "Cover the most important additions, improvements and fixes. Use one highlight per line.",
+          "required": true,
+          "child": "highlightsInput"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/highlights"
+          },
+          "placeholder": "Improved export performance\nAdded scheduled reports\nFixed dashboard filter persistence",
+          "autoGrow": true,
+          "minRows": 6,
+          "maxRows": 14,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/highlights"
+                  }
+                }
+              },
+              "message": "Add at least one release highlight."
+            }
+          ]
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "hint": "Turn this on if upgrading requires migration or changes to existing integrations.",
+          "child": "breakingToggle"
+        },
+        {
+          "id": "breakingToggle",
+          "component": "Switch",
+          "checked": {
+            "@path": "/release/breakingChanges"
+          },
+          "label": "This release includes breaking changes",
+          "size": "md"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "previewButton",
+            "saveDraftButton"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "previewButton",
+          "component": "Button",
+          "label": "Preview",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "previewReleaseNotes",
+              "context": {
+                "release": {
+                  "@path": "/release"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "saveDraftButton",
+          "component": "Button",
+          "label": "Save draft",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "saveReleaseNotesDraft",
+              "context": {
+                "release": {
+                  "@path": "/release"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,198 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "db_outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "db_outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "timelineCard",
+            "causeCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerCol",
+            "resolvedPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerCol",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Database outage — incident timeline",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "INC-1042 · Sev-1 · 02:14 – 04:02 UTC · API + core services",
+          "variant": "caption"
+        },
+        {
+          "id": "resolvedPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Resolved",
+          "detail": "Stable 30+ min since 03:32"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "durationStat",
+            "fiveXxStat",
+            "servicesStat",
+            "pagesStat"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "label": "Total impact",
+          "value": "1 h 48 m",
+          "tone": "danger"
+        },
+        {
+          "id": "fiveXxStat",
+          "component": "Stat",
+          "label": "Peak 5xx rate",
+          "value": "34 %",
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "servicesStat",
+          "component": "Stat",
+          "label": "Services affected",
+          "value": "6",
+          "tone": "warning"
+        },
+        {
+          "id": "pagesStat",
+          "component": "Stat",
+          "label": "Pages sent",
+          "value": "9",
+          "tone": "neutral"
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Incident timeline",
+          "description": "First alert to recovery, all times UTC",
+          "child": "timeline"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "t1",
+              "title": "First alert — replica lag 34 s on db-primary-01 crosses 30 s threshold",
+              "time": "02:14",
+              "status": "error",
+              "icon": "Warning",
+              "description": "PagerDuty paged the on-call engineer; the pg-replication dashboard spiked."
+            },
+            {
+              "id": "t2",
+              "title": "On-call acknowledged, war-room opened",
+              "time": "02:19",
+              "status": "done",
+              "description": "Acknowledged in 5 min; SRE bridge and #incidents thread stood up."
+            },
+            {
+              "id": "t3",
+              "title": "Root cause narrowed — disk I/O saturated on primary",
+              "time": "02:28",
+              "status": "done",
+              "icon": "Terminal",
+              "description": "iostat queue depth pegged at 100 %; correlated to a 01:57 storage-controller failover event."
+            },
+            {
+              "id": "t4",
+              "title": "Sev-1 declared",
+              "time": "02:35",
+              "status": "error",
+              "description": "API 5xx reached 34 %; checkout and auth degraded. Status page moved to Major Outage, first customer comms sent."
+            },
+            {
+              "id": "t5",
+              "title": "Mitigation — read traffic shifted to standby cluster",
+              "time": "02:47",
+              "status": "done",
+              "icon": "GitBranch",
+              "description": "Router cut ~60 % of reads to the replicas; 5xx trend flattened, then fell to 18 %."
+            },
+            {
+              "id": "t6",
+              "title": "Primary rebuilt from hot-standby snapshot",
+              "time": "03:02",
+              "status": "done",
+              "description": "Degraded node drained; snapshot restore completed, new primary up read-only while lag drains."
+            },
+            {
+              "id": "t7",
+              "title": "Writes re-enabled",
+              "time": "03:26",
+              "status": "done",
+              "description": "Replication lag under 5 s; write smoke tests green; read routing returned to normal."
+            },
+            {
+              "id": "t8",
+              "title": "Error rates back to baseline",
+              "time": "03:41",
+              "status": "done",
+              "description": "5xx under 0.1 % for 10 consecutive minutes; second customer comms sent (monitoring)."
+            },
+            {
+              "id": "t9",
+              "title": "Incident resolved",
+              "time": "04:02",
+              "status": "done",
+              "icon": "Check",
+              "description": "Stable 30+ minutes, SLO burn stopped. Status page closed at 1 h 48 m impact; summary posted to #incidents."
+            }
+          ]
+        },
+        {
+          "id": "causeCard",
+          "component": "Card",
+          "title": "Root cause & follow-ups",
+          "child": "causeMd"
+        },
+        {
+          "id": "causeMd",
+          "component": "Markdown",
+          "source": "**Root cause**\n\nA 01:57 UTC storage-controller failover left a degraded I/O path on `db-primary-01`. By 02:14 write throughput exceeded what the degraded path could sustain, replication lag crossed the 30 s page threshold, and primary writes began queuing behind it.\n\n**How it was fixed**\n\nReads were shifted to the standby cluster at 02:47, the primary was rebuilt from a hot-standby snapshot at 03:02, and writes returned at 03:26 once lag drained below 5 s.\n\n**Follow-ups**\n\n- Page on storage-controller failover events and auto-open the war-room\n- Add a sustained-lag burn alert (lag > 10 s for 5 min) ahead of the 30 s page\n- Rehearse the read-failover runbook in the next game day\n- Blameless postmortem due within 48 h — draft in `#incidents/inc-1042`"
+        }
+      ]
+    }
+  }
+]

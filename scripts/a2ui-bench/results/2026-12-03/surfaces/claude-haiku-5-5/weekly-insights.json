@@ -2,146 +2,156 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "weekly_insights",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "insights",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "heading",
-            "card1",
-            "card2",
-            "card3",
-            "card4"
-          ]
+            "h",
+            "f1",
+            "f2",
+            "f3",
+            "f4"
+          ],
+          "gap": 4
         },
         {
-          "id": "heading",
+          "id": "h",
           "component": "Text",
-          "variant": "caption",
-          "text": "Product insights, week of 9 June"
+          "text": "Product insights this week",
+          "variant": "body"
         },
         {
-          "id": "card1",
+          "id": "f1",
           "component": "Card",
-          "title": "Setup wizard drops new workspaces at step 3",
-          "description": "Invite-team step",
-          "child": "body1"
+          "title": "Checkout drop-off fell",
+          "description": "Step 3 abandonment down after the address autofill release",
+          "child": "f1Body",
+          "padding": "md"
         },
         {
-          "id": "body1",
+          "id": "f1Body",
           "component": "Column",
-          "gap": 2,
           "children": [
-            "stat1",
-            "text1"
-          ]
+            "f1Stat",
+            "f1Text"
+          ],
+          "gap": 2
         },
         {
-          "id": "stat1",
+          "id": "f1Stat",
           "component": "Stat",
-          "label": "Completion at step 3",
-          "value": "62%",
-          "delta": -8.4,
-          "tone": "danger"
-        },
-        {
-          "id": "text1",
-          "component": "Text",
-          "variant": "body",
-          "text": "38% of new workspaces stop at the invite step. Most exits happen within 40 seconds of the screen loading, which suggests the email field is confusing rather than the task being too long."
-        },
-        {
-          "id": "card2",
-          "component": "Card",
-          "title": "Mobile export is now used as much as desktop",
-          "description": "Share sheet launched 2 June",
-          "child": "body2"
-        },
-        {
-          "id": "body2",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "stat2",
-            "text2"
-          ]
-        },
-        {
-          "id": "stat2",
-          "component": "Stat",
-          "label": "Mobile share of exports",
-          "value": "47%",
-          "delta": 12.1,
+          "label": "Checkout abandonment",
+          "value": "23.1%",
+          "delta": -4.2,
           "tone": "success"
         },
         {
-          "id": "text2",
+          "id": "f1Text",
           "component": "Text",
-          "variant": "body",
-          "text": "Exports from phones rose from 31% to 47% after the share sheet shipped. Most are PDFs of invoices, so the mobile layout matters more than we planned."
+          "text": "Autofill cut address-entry drop-off by about a fifth. Mobile users benefit most.",
+          "variant": "caption"
         },
         {
-          "id": "card3",
+          "id": "f2",
           "component": "Card",
-          "title": "Search returns nothing for 1 in 5 queries",
-          "description": "Zero-result searches, all workspaces",
-          "child": "body3"
+          "title": "Search usage up sharply",
+          "description": "Filtered queries are becoming the default",
+          "child": "f2Body",
+          "padding": "md"
         },
         {
-          "id": "body3",
+          "id": "f2Body",
           "component": "Column",
-          "gap": 2,
           "children": [
-            "stat3",
-            "text3"
-          ]
+            "f2Stat",
+            "f2Text"
+          ],
+          "gap": 2
         },
         {
-          "id": "stat3",
+          "id": "f2Stat",
           "component": "Stat",
-          "label": "Zero-result searches",
-          "value": "21%",
-          "delta": 3.5,
+          "label": "Search sessions",
+          "value": "41k",
+          "delta": 18.9,
+          "tone": "accent"
+        },
+        {
+          "id": "f2Text",
+          "component": "Text",
+          "text": "Queries with filters are now twice as common as last week.",
+          "variant": "caption"
+        },
+        {
+          "id": "f3",
+          "component": "Card",
+          "title": "Onboarding stalls at workspace setup",
+          "description": "The invite step is where new accounts stop",
+          "child": "f3Body",
+          "padding": "md"
+        },
+        {
+          "id": "f3Body",
+          "component": "Column",
+          "children": [
+            "f3Stat",
+            "f3Text"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "f3Stat",
+          "component": "Stat",
+          "label": "Stalled at invite step",
+          "value": "37%",
+          "delta": 6.3,
           "tone": "warning"
         },
         {
-          "id": "text3",
+          "id": "f3Text",
           "component": "Text",
-          "variant": "body",
-          "text": "Queries with a hyphen or a version number (\"api-v2\", \"node 20\") are the most common misses. A tokenizer fix could recover most of them."
+          "text": "Users who skip the invite step rarely return within seven days.",
+          "variant": "caption"
         },
         {
-          "id": "card4",
+          "id": "f4",
           "component": "Card",
-          "title": "Workspaces with SSO upgrade twice as often",
-          "description": "Early signal, small sample",
-          "child": "body4"
+          "title": "Export errors on large CSVs",
+          "description": "Failures cluster in exports above 50k rows",
+          "child": "f4Body",
+          "padding": "md"
         },
         {
-          "id": "body4",
+          "id": "f4Body",
           "component": "Column",
-          "gap": 2,
           "children": [
-            "stat4",
-            "text4"
-          ]
+            "f4Stat",
+            "f4Text"
+          ],
+          "gap": 2
         },
         {
-          "id": "stat4",
+          "id": "f4Stat",
           "component": "Stat",
-          "label": "Upgrade rate with SSO on",
-          "value": "9.8%",
-          "delta": 0.9,
-          "tone": "ai"
+          "label": "Export failure rate",
+          "value": "1.8%",
+          "delta": 2.1,
+          "tone": "danger"
         },
         {
-          "id": "text4",
+          "id": "f4Text",
           "component": "Text",
-          "variant": "body",
-          "text": "Workspaces with SSO switched on convert at 9.8%, against 4.6% for the rest. The sample is small (143 workspaces), so treat it as a signal to test, not a result."
+          "text": "Requests time out on large files. A fix is queued for the next sprint.",
+          "variant": "caption"
         }
       ]
     }

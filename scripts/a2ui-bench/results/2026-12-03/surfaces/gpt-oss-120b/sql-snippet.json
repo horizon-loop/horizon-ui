@@ -1,0 +1,32 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "explanation",
+            "codeBlock"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "explanation",
+          "component": "Markdown",
+          "source": "This query calculates the daily active users (DAU) for the last 30 days by counting distinct user IDs per day."
+        },
+        {
+          "id": "codeBlock",
+          "component": "CodeBlock",
+          "code": "SELECT\n    DATE(event_timestamp) AS date,\n    COUNT(DISTINCT user_id) AS daily_active_users\nFROM\n    events\nWHERE\n    event_timestamp >= CURRENT_DATE - INTERVAL '30' DAY\nGROUP BY\n    DATE(event_timestamp)\nORDER BY\n    date;",
+          "language": "plain",
+          "showLineNumbers": true
+        }
+      ]
+    }
+  }
+]

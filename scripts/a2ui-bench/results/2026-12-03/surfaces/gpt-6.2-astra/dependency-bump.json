@@ -1,0 +1,101 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "deps",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "failure",
+            "changes",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "4 minor updates · 1 new test failure",
+          "text": "The web app passed all 186 tests before the update. Afterward, 185 passed and the checkout summary test failed."
+        },
+        {
+          "id": "failure",
+          "component": "Card",
+          "title": "Checkout: the order total no longer matches the snapshot",
+          "description": "src/checkout/OrderSummary.test.tsx · renders a discounted total",
+          "child": "diagnosis"
+        },
+        {
+          "id": "diagnosis",
+          "component": "Markdown",
+          "source": "The snapshot expected `Total: $18.00` but received `Total:  $18.00` (two spaces). The amount is unchanged.\n\n**Isolated to Vitest 2.1.0:** reverting only Vitest to 2.0.5 made the test pass; restoring 2.1.0 reproduced the failure.\n\n**Suggested fix:** If spacing is not part of the checkout contract, assert the total with a whitespace-normalized text matcher instead of snapshotting the full string. The snapshot was left unchanged for review."
+        },
+        {
+          "id": "changes",
+          "component": "Card",
+          "title": "Dependency changes",
+          "description": "All available minor updates in apps/web, including dev dependencies. No major upgrades.",
+          "child": "versions"
+        },
+        {
+          "id": "versions",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Package"
+            },
+            {
+              "key": "before",
+              "header": "Before",
+              "mono": true
+            },
+            {
+              "key": "after",
+              "header": "After",
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "vitest",
+              "name": "vitest",
+              "before": "2.0.5",
+              "after": "2.1.0"
+            },
+            {
+              "id": "vite",
+              "name": "vite",
+              "before": "5.3.5",
+              "after": "5.4.0"
+            },
+            {
+              "id": "ts",
+              "name": "typescript",
+              "before": "5.5.4",
+              "after": "5.6.2"
+            },
+            {
+              "id": "router",
+              "name": "react-router-dom",
+              "before": "6.25.1",
+              "after": "6.26.0"
+            }
+          ],
+          "density": "compact"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Simulated console run. Versions and test results are sample data; no repository files were changed."
+        }
+      ]
+    }
+  }
+]

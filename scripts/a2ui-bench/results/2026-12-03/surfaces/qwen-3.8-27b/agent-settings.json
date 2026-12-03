@@ -1,0 +1,291 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agentSettings",
+      "path": "/",
+      "value": {
+        "model": "apollo-deep",
+        "temperature": 0.7,
+        "tools": [
+          "shell",
+          "file_edit",
+          "code_search",
+          "test_runner"
+        ],
+        "git_push": false
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "settingsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "avatar",
+            "titleCol"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "avatar",
+          "component": "Avatar",
+          "name": "Atlas",
+          "bot": true,
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "name",
+            "sub"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "name",
+          "component": "Text",
+          "text": "Atlas — code agent",
+          "variant": "body"
+        },
+        {
+          "id": "sub",
+          "component": "Text",
+          "text": "config · branch main · apollo-code-agent v2.4.1",
+          "variant": "caption"
+        },
+        {
+          "id": "pill",
+          "component": "StatusPill",
+          "status": "idle",
+          "label": "idle"
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Agent settings",
+          "description": "Runtime configuration for this agent",
+          "child": "body",
+          "actions": "pill",
+          "footer": "footerRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField",
+            "dividerTools",
+            "toolsField",
+            "pushField",
+            "pushNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "required": true,
+          "child": "modelSelect"
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "Apollo Deep — flagship reasoning, 1M context"
+            },
+            {
+              "value": "apollo-flash",
+              "label": "Apollo Flash — fast & cheap, 200k context"
+            },
+            {
+              "value": "apollo-mini",
+              "label": "Apollo Mini — lightweight, 32k context"
+            },
+            {
+              "value": "llama-4-70b",
+              "label": "Llama 4 70B — self-hosted"
+            }
+          ],
+          "value": {
+            "@path": "/model"
+          },
+          "size": "md"
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "hint": "Sampling creativity — lower is more deterministic",
+          "child": "tempSlider"
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "min": 0,
+          "max": 2,
+          "steps": 20,
+          "value": {
+            "@path": "/temperature"
+          },
+          "showValue": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/temperature"
+                  },
+                  "min": 0,
+                  "max": 2
+                }
+              },
+              "message": "Temperature must be between 0 and 2"
+            }
+          ]
+        },
+        {
+          "id": "dividerTools",
+          "component": "Divider",
+          "label": "Tools & permissions"
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed tools",
+          "hint": "Tools the agent may invoke during a run",
+          "child": "toolsPicker"
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "options": [
+            {
+              "label": "Shell — run commands",
+              "value": "shell"
+            },
+            {
+              "label": "File edit — read & write",
+              "value": "file_edit"
+            },
+            {
+              "label": "Code search",
+              "value": "code_search"
+            },
+            {
+              "label": "Test runner",
+              "value": "test_runner"
+            },
+            {
+              "label": "Web search",
+              "value": "web_search"
+            },
+            {
+              "label": "Git — local operations",
+              "value": "git_local"
+            }
+          ],
+          "value": {
+            "@path": "/tools"
+          }
+        },
+        {
+          "id": "pushField",
+          "component": "FormField",
+          "label": "Git push",
+          "hint": "Whether the agent may push commits to the remote",
+          "child": "pushSwitch"
+        },
+        {
+          "id": "pushSwitch",
+          "component": "Switch",
+          "label": "Push directly to origin",
+          "checked": {
+            "@path": "/git_push"
+          }
+        },
+        {
+          "id": "pushNote",
+          "component": "Text",
+          "text": "Off — the agent commits locally only; you push. Toggle on to allow direct pushes.",
+          "variant": "caption"
+        },
+        {
+          "id": "footerRow",
+          "component": "ButtonGroup",
+          "children": [
+            "resetBtn",
+            "saveBtn"
+          ]
+        },
+        {
+          "id": "resetBtn",
+          "component": "Button",
+          "label": "Reset",
+          "variant": "soft",
+          "action": {
+            "event": {
+              "name": "reset_settings"
+            }
+          }
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "save_settings",
+              "context": {
+                "model": {
+                  "@path": "/model"
+                },
+                "temperature": {
+                  "@path": "/temperature"
+                },
+                "tools": {
+                  "@path": "/tools"
+                },
+                "git_push": {
+                  "@path": "/git_push"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,226 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite_team",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invite_team",
+      "value": {
+        "invites": [
+          {
+            "email": "maya.chen@acme.dev",
+            "role": "admin"
+          },
+          {
+            "email": "liam.patel@acme.dev",
+            "role": "developer"
+          },
+          {
+            "email": "sofia.rossi@acme.dev",
+            "role": "viewer"
+          }
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite_team",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "inviteCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invite teammates",
+          "description": "Add three people to the workspace and choose each member's role.",
+          "child": "cardBody",
+          "footer": "cardFooter"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "inviteList",
+            "dividerNote",
+            "noteField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "inviteList",
+          "component": "Column",
+          "children": {
+            "componentId": "inviteRow",
+            "path": "/invites"
+          },
+          "gap": 3
+        },
+        {
+          "id": "inviteRow",
+          "component": "Row",
+          "children": [
+            "emailField",
+            "roleField"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "emailField",
+          "component": "FormField",
+          "label": "Email address",
+          "required": true,
+          "child": "emailInput",
+          "weight": 2
+        },
+        {
+          "id": "emailInput",
+          "component": "TextField",
+          "value": {
+            "@path": "email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "email"
+                  }
+                }
+              },
+              "message": "Email address is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "roleField",
+          "component": "FormField",
+          "label": "Role",
+          "required": true,
+          "child": "roleSelect",
+          "weight": 1
+        },
+        {
+          "id": "roleSelect",
+          "component": "Select",
+          "value": {
+            "@path": "role"
+          },
+          "placeholder": "Choose a role",
+          "required": true,
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage workspace settings, billing, and members"
+            },
+            {
+              "value": "developer",
+              "label": "Developer",
+              "description": "Deploy services, edit configs, and review changes"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to dashboards and logs"
+            }
+          ]
+        },
+        {
+          "id": "dividerNote",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "noteField",
+          "component": "FormField",
+          "label": "Personal note",
+          "hint": "Optional message included in the invitation email.",
+          "child": "noteInput"
+        },
+        {
+          "id": "noteInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/note"
+          },
+          "placeholder": "Welcome to the workspace!",
+          "minRows": 2,
+          "maxRows": 4,
+          "autoGrow": true
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "cancelBtn",
+            "sendBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_invites",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "sendBtn",
+          "component": "Button",
+          "label": "Send 3 invites",
+          "variant": "primary",
+          "leading": "Send",
+          "action": {
+            "event": {
+              "name": "send_invites",
+              "context": {
+                "invites": {
+                  "@path": "/invites"
+                },
+                "note": {
+                  "@path": "/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

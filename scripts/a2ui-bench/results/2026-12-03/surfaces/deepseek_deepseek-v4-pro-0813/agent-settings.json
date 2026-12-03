@@ -1,0 +1,206 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "settings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "settings",
+      "path": "/",
+      "value": {
+        "agent": {
+          "model": "apollo-deep",
+          "temperature": 0.7,
+          "tools": [
+            "read_file",
+            "write_file",
+            "search_web"
+          ],
+          "canPushToGit": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "settings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "settingsCard",
+            "actions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Agent Settings",
+          "variant": "body"
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "child": "settingsForm",
+          "title": "Configuration",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "settingsForm",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "temperatureField",
+            "toolsField",
+            "gitField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "child": "modelSelect",
+          "hint": "The model used for completions and tool calls."
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "Apollo Deep"
+            },
+            {
+              "value": "gemini-pro",
+              "label": "Gemini Pro"
+            },
+            {
+              "value": "claude-opus",
+              "label": "Claude Opus"
+            },
+            {
+              "value": "gpt-4o",
+              "label": "GPT-4o"
+            }
+          ],
+          "value": {
+            "@path": "/agent/model"
+          },
+          "placeholder": "Select a model"
+        },
+        {
+          "id": "temperatureField",
+          "component": "FormField",
+          "label": "Temperature",
+          "child": "temperatureSlider",
+          "hint": "Higher values make output more random."
+        },
+        {
+          "id": "temperatureSlider",
+          "component": "Slider",
+          "min": 0,
+          "max": 1,
+          "value": {
+            "@path": "/agent/temperature"
+          },
+          "steps": 10,
+          "showValue": true
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed tools",
+          "child": "toolsPicker",
+          "hint": "Tools the agent may call without further approval."
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "options": [
+            {
+              "label": "Read file",
+              "value": "read_file"
+            },
+            {
+              "label": "Write file",
+              "value": "write_file"
+            },
+            {
+              "label": "Search web",
+              "value": "search_web"
+            },
+            {
+              "label": "Run command",
+              "value": "run_command"
+            }
+          ],
+          "value": {
+            "@path": "/agent/tools"
+          },
+          "filterable": true
+        },
+        {
+          "id": "gitField",
+          "component": "FormField",
+          "label": "Git push",
+          "child": "gitSwitch",
+          "hint": "Allow the agent to push commits to remote repositories."
+        },
+        {
+          "id": "gitSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/agent/canPushToGit"
+          },
+          "label": "Allow pushing to git",
+          "size": "md"
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "children": [
+            "saveButton"
+          ],
+          "padding": "md"
+        },
+        {
+          "id": "saveButton",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "save_settings",
+              "context": {
+                "model": {
+                  "@path": "/agent/model"
+                },
+                "temperature": {
+                  "@path": "/agent/temperature"
+                },
+                "tools": {
+                  "@path": "/agent/tools"
+                },
+                "canPushToGit": {
+                  "@path": "/agent/canPushToGit"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

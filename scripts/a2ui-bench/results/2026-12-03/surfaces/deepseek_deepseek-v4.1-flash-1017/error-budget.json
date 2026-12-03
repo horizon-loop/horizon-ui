@@ -1,0 +1,477 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "searchSlo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "searchSlo",
+      "path": "/",
+      "value": {
+        "summary": {
+          "subtitle": "March 2026 · 99.9% availability SLO · 6 days left in the month",
+          "badge": "36.6% left · 2.4× burn"
+        },
+        "alert": {
+          "title": "On pace to exhaust the budget on Mar 27",
+          "text": "15.8 min of the 43.2 min allowance is left (36.6%) with 6 days to go. At the current 2.4× burn rate the budget runs out around Mar 27, 04:10 UTC — five days before month end. Capping /v1/search canary traffic at 10% and freezing query-parser deploys would land the month at ~90% consumed."
+        },
+        "stats": {
+          "remaining": "36.6%",
+          "used": "27.4 min",
+          "burn": "2.4×",
+          "availability": "99.937%"
+        },
+        "burn": {
+          "spark": [
+            0,
+            0,
+            0.4,
+            0.4,
+            1.1,
+            1.1,
+            1.1,
+            6.7,
+            6.7,
+            6.7,
+            7.1,
+            7.1,
+            11.8,
+            12.6,
+            20.4,
+            20.4,
+            20.9,
+            20.9,
+            21.3,
+            21.4,
+            27,
+            27.4
+          ]
+        },
+        "budget": {
+          "consumedPct": 63.4,
+          "rows": [
+            {
+              "key": "Days in month",
+              "value": "31",
+              "group": "Allowance"
+            },
+            {
+              "key": "Total request-minutes",
+              "value": "43,200",
+              "mono": true,
+              "group": "Allowance"
+            },
+            {
+              "key": "SLO target",
+              "value": "99.9% availability",
+              "group": "Allowance"
+            },
+            {
+              "key": "Allowed downtime",
+              "value": "43.2 min",
+              "mono": true,
+              "group": "Allowance"
+            },
+            {
+              "key": "Downtime used",
+              "value": "27.4 min",
+              "mono": true,
+              "group": "Consumption"
+            },
+            {
+              "key": "Budget left",
+              "value": "15.8 min (36.6%)",
+              "mono": true,
+              "group": "Consumption"
+            },
+            {
+              "key": "Avg burn (7d)",
+              "value": "1.24 min/day",
+              "mono": true,
+              "group": "Consumption"
+            },
+            {
+              "key": "Sustainable burn",
+              "value": "1.44 min/day",
+              "mono": true,
+              "group": "Consumption"
+            },
+            {
+              "key": "Projected exhaustion",
+              "value": "Mar 27, 2026 04:10 UTC",
+              "group": "Consumption"
+            },
+            {
+              "key": "Last month",
+              "value": "9.1 min used (78.9% left)",
+              "group": "Context"
+            }
+          ]
+        },
+        "endpoints": [
+          {
+            "id": "ep_search",
+            "endpoint": "/v1/search",
+            "requests": "18.4M",
+            "budgetMin": "21.6",
+            "usedMin": "17.0",
+            "left": "4.6 (21%)",
+            "status": "warning"
+          },
+          {
+            "id": "ep_facets",
+            "endpoint": "/v1/search/facets",
+            "requests": "6.2M",
+            "budgetMin": "9.6",
+            "usedMin": "6.3",
+            "left": "3.3 (34%)",
+            "status": "warning"
+          },
+          {
+            "id": "ep_suggest",
+            "endpoint": "/v1/suggest",
+            "requests": "42.1M",
+            "budgetMin": "12.0",
+            "usedMin": "4.1",
+            "left": "7.9 (66%)",
+            "status": "ok"
+          }
+        ],
+        "incidents": [
+          {
+            "id": "inc_1",
+            "title": "Elasticsearch shard rebalance",
+            "time": "Mar 21 · 02:14–02:41 UTC",
+            "description": "Replica promotion kept /v1/search at p99 1.9s for 27 min — 11.4 min of budget consumed.",
+            "status": "error",
+            "icon": "warning"
+          },
+          {
+            "id": "inc_2",
+            "title": "Cache eviction storm",
+            "time": "Mar 14 · 19:02–19:11 UTC",
+            "description": "Facet cache nodes hit OOM, 5xx on /v1/search/facets — 6.3 min consumed.",
+            "status": "error",
+            "icon": "warning"
+          },
+          {
+            "id": "inc_3",
+            "title": "Tokenizer rollout to /v1/suggest",
+            "time": "Mar 12 · 09:10–09:22 UTC",
+            "description": "New tokenizer pushed p99 up 180ms — 4.1 min consumed. Rolled back the same day.",
+            "status": "done",
+            "icon": "refresh"
+          },
+          {
+            "id": "inc_4",
+            "title": "Bad deploy 4f2c1a · query parser",
+            "time": "Mar 8 · 11:20–11:34 UTC",
+            "description": "Regex fault returned empty result sets on /v1/search — 5.6 min consumed.",
+            "status": "error",
+            "icon": "warning"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "searchSlo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "alert",
+            "statsRow",
+            "budgetCard",
+            "endpointsCard",
+            "incidentsCard",
+            "footer",
+            "sourceNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerText",
+            "badge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerText",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Search service error budget",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": {
+            "@path": "/summary/subtitle"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "badge",
+          "component": "Badge",
+          "label": {
+            "@path": "/summary/badge"
+          },
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "warning"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": {
+            "@path": "/alert/title"
+          },
+          "text": {
+            "@path": "/alert/text"
+          },
+          "icon": "warning"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statLeft",
+            "statUsed",
+            "statBurn",
+            "statAvail"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "statLeft",
+          "component": "Stat",
+          "label": "Error budget left",
+          "value": {
+            "@path": "/stats/remaining"
+          },
+          "unit": "of 43.2 min",
+          "tone": "warning",
+          "icon": "warning",
+          "spark": {
+            "@path": "/burn/spark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statUsed",
+          "component": "Stat",
+          "label": "Downtime used",
+          "value": {
+            "@path": "/stats/used"
+          },
+          "tone": "neutral",
+          "icon": "event",
+          "weight": 1
+        },
+        {
+          "id": "statBurn",
+          "component": "Stat",
+          "label": "Burn rate (7d)",
+          "value": {
+            "@path": "/stats/burn"
+          },
+          "unit": "vs 1× budget",
+          "tone": "danger",
+          "icon": "fastForward",
+          "weight": 1
+        },
+        {
+          "id": "statAvail",
+          "component": "Stat",
+          "label": "Availability MTD",
+          "value": {
+            "@path": "/stats/availability"
+          },
+          "unit": "SLO 99.9%",
+          "tone": "success",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Monthly allowance",
+          "description": "March 2026 · 99.9% availability SLO",
+          "child": "budgetBody"
+        },
+        {
+          "id": "budgetBody",
+          "component": "Column",
+          "children": [
+            "budgetBar",
+            "budgetGrid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/budget/consumedPct"
+          },
+          "max": 100,
+          "tone": "warning",
+          "size": "md",
+          "label": "Budget consumed",
+          "showValue": true
+        },
+        {
+          "id": "budgetGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/budget/rows"
+          },
+          "collapsibleGroups": false
+        },
+        {
+          "id": "endpointsCard",
+          "component": "Card",
+          "title": "Budget by endpoint",
+          "description": "Where this month's downtime went",
+          "child": "endpointsGrid"
+        },
+        {
+          "id": "endpointsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "endpoint",
+              "header": "Endpoint",
+              "mono": true,
+              "minWidth": 170,
+              "sortable": true
+            },
+            {
+              "key": "requests",
+              "header": "Requests",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "budgetMin",
+              "header": "Budget (min)",
+              "align": "right",
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "usedMin",
+              "header": "Used (min)",
+              "align": "right",
+              "mono": true,
+              "width": 110
+            },
+            {
+              "key": "left",
+              "header": "Left",
+              "align": "right",
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "align": "left",
+              "width": 110
+            }
+          ],
+          "rows": {
+            "@path": "/endpoints"
+          },
+          "density": "compact",
+          "resizableColumns": true,
+          "stickyHeader": true
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "Budget burners",
+          "description": "Incidents that consumed allowance this month",
+          "child": "incidentsTl"
+        },
+        {
+          "id": "incidentsTl",
+          "component": "Timeline",
+          "items": {
+            "@path": "/incidents"
+          }
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "children": [
+            "btnDashboard",
+            "btnAlert"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "btnDashboard",
+          "component": "Button",
+          "label": "Open SLO dashboard",
+          "variant": "primary",
+          "leading": "arrowForward",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://console.example.com/slo/search-api"
+              }
+            }
+          }
+        },
+        {
+          "id": "btnAlert",
+          "component": "Button",
+          "label": "Tune burn-rate alert",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "tune_alert",
+              "context": {
+                "service": "search-api",
+                "slo": "availability-99.9"
+              }
+            }
+          }
+        },
+        {
+          "id": "sourceNote",
+          "component": "Text",
+          "text": "Source: Datadog SLO monitor (search-api) · refreshed 2 min ago",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

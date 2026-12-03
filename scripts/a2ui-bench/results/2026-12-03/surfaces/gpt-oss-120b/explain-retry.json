@@ -1,0 +1,55 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "divider1",
+            "explanation",
+            "divider2",
+            "usage"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "header",
+          "component": "Text",
+          "text": "Exponential Backoff with Jitter",
+          "variant": "body"
+        },
+        {
+          "id": "divider1",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "",
+          "variant": "solid"
+        },
+        {
+          "id": "explanation",
+          "component": "Markdown",
+          "source": "Exponential backoff is a retry strategy that progressively increases the wait time between retries, typically doubling the delay after each failure. Adding jitter (random variation) to the delay helps to avoid thundering‑herd problems where many clients retry at the same moment, causing spikes in load. The combined approach spreads retries over time, improving system stability.",
+          "streaming": false
+        },
+        {
+          "id": "divider2",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "",
+          "variant": "solid"
+        },
+        {
+          "id": "usage",
+          "component": "Markdown",
+          "source": "**When to use:**\n- Network calls to external services that may temporarily fail.\n- Distributed systems where many clients might encounter the same transient error.\n- Rate‑limited APIs where you need to back off after receiving a 429 or similar response.\n\n**Avoid using** for immediate user‑visible actions where you need a fast failure response, or for operations that must succeed deterministically without delay.",
+          "streaming": false
+        }
+      ]
+    }
+  }
+]

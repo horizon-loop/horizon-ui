@@ -1,0 +1,660 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "svc",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "svc",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "inventory",
+            "label": "Inventory behavior and dependencies",
+            "status": "active",
+            "detail": "Tag public methods, DB calls, cache, mail, feature flags, and callers. Exit: a responsibility map explaining every public method."
+          },
+          {
+            "id": "tests",
+            "label": "Add characterization tests around current behavior",
+            "status": "pending",
+            "detail": "Cover create, update, delete, permission checks, email normalization, password reset, and error mapping. Exit: green tests against the monolith."
+          },
+          {
+            "id": "ports",
+            "label": "Define ports and shared types",
+            "status": "pending",
+            "detail": "Define interfaces for repository, cache, mailer, event bus, clock, and validator. Exit: domain modules import no concrete infrastructure."
+          },
+          {
+            "id": "domain",
+            "label": "Move pure domain rules",
+            "status": "pending",
+            "detail": "Move validation, normalization, password policy, and permission evaluation. Exit: deterministic unit tests with no DB or network."
+          },
+          {
+            "id": "adapters",
+            "label": "Move I/O into adapters",
+            "status": "pending",
+            "detail": "Move repository, cache, mailer, and event adapters. Exit: adapters are thin implementations of the ports."
+          },
+          {
+            "id": "facade",
+            "label": "Trim UserService to orchestration",
+            "status": "pending",
+            "detail": "Leave UserService as the public facade and delegate to feature services. Exit: the facade is under about 250 lines and has no SQL."
+          },
+          {
+            "id": "cutover",
+            "label": "Migrate callers gradually",
+            "status": "pending",
+            "detail": "Migrate callers gradually behind the facade and run contract tests after each step. Exit: no behavior change or duplicate implementations."
+          },
+          {
+            "id": "cleanup",
+            "label": "Clean up and document boundaries",
+            "status": "pending",
+            "detail": "Remove dead helpers, add module README files, and record ownership. Exit: the review checklist passes."
+          }
+        ],
+        "boundaries": [
+          {
+            "id": "b1",
+            "order": 1,
+            "area": "Create and activate user",
+            "newModule": "registration/UserRegistrationService.ts",
+            "currentLines": "280",
+            "risk": "High"
+          },
+          {
+            "id": "b2",
+            "order": 2,
+            "area": "Profile updates and normalization",
+            "newModule": "profile/UserProfileService.ts",
+            "currentLines": "260",
+            "risk": "High"
+          },
+          {
+            "id": "b3",
+            "order": 3,
+            "area": "Password policy, reset, and hashing",
+            "newModule": "credentials/PasswordService.ts",
+            "currentLines": "230",
+            "risk": "High"
+          },
+          {
+            "id": "b4",
+            "order": 4,
+            "area": "Permission and role checks",
+            "newModule": "permissions/UserPermissionService.ts",
+            "currentLines": "210",
+            "risk": "High"
+          },
+          {
+            "id": "b5",
+            "order": 5,
+            "area": "Preferences and settings",
+            "newModule": "preferences/UserPreferenceService.ts",
+            "currentLines": "150",
+            "risk": "Medium"
+          },
+          {
+            "id": "b6",
+            "order": 6,
+            "area": "Search, filtering, and listing",
+            "newModule": "search/UserSearchService.ts",
+            "currentLines": "190",
+            "risk": "Medium"
+          },
+          {
+            "id": "b7",
+            "order": 7,
+            "area": "Admin actions and audit events",
+            "newModule": "admin/UserAdminService.ts",
+            "currentLines": "220",
+            "risk": "High"
+          },
+          {
+            "id": "b8",
+            "order": 8,
+            "area": "Validation, mapping, and errors",
+            "newModule": "domain/userRules.ts + shared/userErrors.ts",
+            "currentLines": "260",
+            "risk": "Medium"
+          },
+          {
+            "id": "b9",
+            "order": 9,
+            "area": "Repositories, cache, mail, events",
+            "newModule": "adapters behind ports",
+            "currentLines": "300",
+            "risk": "Medium"
+          },
+          {
+            "id": "b10",
+            "order": 10,
+            "area": "Facade orchestration",
+            "newModule": "UserService.ts",
+            "currentLines": "180",
+            "risk": "Low"
+          }
+        ],
+        "tree": [
+          {
+            "id": "src",
+            "label": "src",
+            "kind": "source-folder",
+            "status": "none",
+            "children": [
+              {
+                "id": "services",
+                "label": "services",
+                "kind": "folder",
+                "status": "none",
+                "children": [
+                  {
+                    "id": "user",
+                    "label": "user",
+                    "kind": "folder",
+                    "status": "modified",
+                    "children": [
+                      {
+                        "id": "userCore",
+                        "label": "UserService.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "~180 LOC",
+                        "badge": "facade",
+                        "children": []
+                      },
+                      {
+                        "id": "registration",
+                        "label": "UserRegistrationService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "~220 LOC",
+                        "badge": "new",
+                        "children": []
+                      },
+                      {
+                        "id": "profile",
+                        "label": "UserProfileService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "~200 LOC",
+                        "badge": "new",
+                        "children": []
+                      },
+                      {
+                        "id": "password",
+                        "label": "PasswordService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "~180 LOC",
+                        "badge": "new",
+                        "children": []
+                      },
+                      {
+                        "id": "permission",
+                        "label": "UserPermissionService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "~160 LOC",
+                        "badge": "new",
+                        "children": []
+                      },
+                      {
+                        "id": "preference",
+                        "label": "UserPreferenceService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "~140 LOC",
+                        "badge": "new",
+                        "children": []
+                      },
+                      {
+                        "id": "search",
+                        "label": "UserSearchService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "~180 LOC",
+                        "badge": "new",
+                        "children": []
+                      },
+                      {
+                        "id": "admin",
+                        "label": "UserAdminService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "~200 LOC",
+                        "badge": "new",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "domain",
+                "label": "domain",
+                "kind": "source-folder",
+                "status": "added",
+                "children": [
+                  {
+                    "id": "userRules",
+                    "label": "userRules.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "~260 LOC",
+                    "badge": "pure",
+                    "children": []
+                  },
+                  {
+                    "id": "userErrors",
+                    "label": "userErrors.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "~70 LOC",
+                    "badge": "shared",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "ports",
+                "label": "ports",
+                "kind": "folder",
+                "status": "added",
+                "children": [
+                  {
+                    "id": "userRepositoryPort",
+                    "label": "UserRepository.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "interface",
+                    "children": []
+                  },
+                  {
+                    "id": "userCachePort",
+                    "label": "UserCache.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "interface",
+                    "children": []
+                  },
+                  {
+                    "id": "mailerPort",
+                    "label": "Mailer.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "interface",
+                    "children": []
+                  },
+                  {
+                    "id": "eventBusPort",
+                    "label": "EventBus.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "interface",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "adapters",
+                "label": "adapters",
+                "kind": "folder",
+                "status": "added",
+                "children": [
+                  {
+                    "id": "prismaUserRepository",
+                    "label": "PrismaUserRepository.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "DB adapter",
+                    "children": []
+                  },
+                  {
+                    "id": "redisUserCache",
+                    "label": "RedisUserCache.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "cache adapter",
+                    "children": []
+                  },
+                  {
+                    "id": "sesMailer",
+                    "label": "SesMailer.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "mail adapter",
+                    "children": []
+                  },
+                  {
+                    "id": "kafkaUserEvents",
+                    "label": "KafkaUserEvents.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "event adapter",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "shared",
+                "label": "shared",
+                "kind": "folder",
+                "status": "none",
+                "children": [
+                  {
+                    "id": "userTypes",
+                    "label": "UserTypes.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "types",
+                    "children": []
+                  },
+                  {
+                    "id": "userMappers",
+                    "label": "userMappers.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "mapping",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "milestones": [
+          {
+            "id": "m1",
+            "title": "Baseline captured",
+            "time": "Before edits",
+            "description": "Public API snapshot and characterization suite are green.",
+            "status": "active",
+            "icon": "Check"
+          },
+          {
+            "id": "m2",
+            "title": "Ports agreed",
+            "time": "Before extraction",
+            "description": "Review interfaces and dependency direction with the team.",
+            "status": "pending",
+            "icon": "Settings"
+          },
+          {
+            "id": "m3",
+            "title": "Pure rules moved",
+            "time": "Step 1",
+            "description": "Domain tests run without database, cache, or network.",
+            "status": "pending",
+            "icon": "Sparkles"
+          },
+          {
+            "id": "m4",
+            "title": "Adapters moved",
+            "time": "Step 2",
+            "description": "Infrastructure code is isolated behind ports.",
+            "status": "pending",
+            "icon": "Terminal"
+          },
+          {
+            "id": "m5",
+            "title": "Facade trimmed",
+            "time": "Step 3",
+            "description": "UserService only orchestrates use cases.",
+            "status": "pending",
+            "icon": "File"
+          },
+          {
+            "id": "m6",
+            "title": "Callers migrated",
+            "time": "Step 4",
+            "description": "No duplicate logic remains outside the new modules.",
+            "status": "pending",
+            "icon": "GitBranch"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "svc",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "topRow",
+            "overviewCard",
+            "planCard",
+            "moduleCard",
+            "boundaryCard",
+            "guardrailCard"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Plan only",
+          "text": "No files are edited in this step. The sequence below preserves the current UserService API while moving responsibilities behind explicit module boundaries."
+        },
+        {
+          "id": "topRow",
+          "component": "Row",
+          "children": [
+            "titleStack",
+            "scaleStat"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "titleStack",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Markdown",
+          "source": "# UserService decomposition plan"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Target: a 2,000-line monolith becomes a thin facade, pure domain rules, typed ports, and small I/O adapters.",
+          "variant": "caption"
+        },
+        {
+          "id": "scaleStat",
+          "component": "Stat",
+          "label": "Current file",
+          "value": "2,000",
+          "unit": "lines",
+          "tone": "info",
+          "icon": "File"
+        },
+        {
+          "id": "overviewCard",
+          "component": "Card",
+          "title": "Splitting principle",
+          "description": "Group by reason to change and dependency direction, not by convenient line counts.",
+          "child": "overview",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "overview",
+          "component": "Markdown",
+          "source": "**Primary seam:** `UserService` becomes a coordinator only.\n\n- Pure rules (what is valid) move to domain modules with no DB or network imports.\n- External systems (how we talk to them) move behind typed ports and adapter modules.\n- Coherent use cases (registration, profile, permissions, preferences, search, admin) become feature services.\n- Public methods stay on the facade until callers are migrated."
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Execution sequence",
+          "description": "Each step has an exit criterion; do not start the next step until it is green.",
+          "child": "plan",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "title": "Refactor checklist",
+          "variant": "list"
+        },
+        {
+          "id": "moduleCard",
+          "component": "Card",
+          "title": "Proposed module map",
+          "description": "Physical shape after extraction; `UserService.ts` remains as the facade.",
+          "child": "moduleTree",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "moduleTree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree"
+          },
+          "selected": "userCore",
+          "expanded": [
+            "src",
+            "services",
+            "user",
+            "domain",
+            "ports",
+            "adapters",
+            "shared"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "boundaryCard",
+          "component": "Card",
+          "title": "Responsibility to module",
+          "description": "Rough line estimates from the current file; these are seams, not a rewrite.",
+          "child": "boundaryGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "boundaryGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "order",
+              "header": "#",
+              "width": 48,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "area",
+              "header": "Current responsibility",
+              "width": 230,
+              "sortable": true
+            },
+            {
+              "key": "newModule",
+              "header": "New module",
+              "width": 240,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "currentLines",
+              "header": "Est. lines",
+              "width": 96,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "risk",
+              "header": "Risk",
+              "width": 120,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/boundaries"
+          },
+          "sort": {
+            "key": "order",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 420,
+          "loading": false
+        },
+        {
+          "id": "guardrailCard",
+          "component": "Card",
+          "title": "Guardrails before code moves",
+          "description": "Keep the refactor behavior-preserving and reviewable.",
+          "child": "guardrailStack",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "guardrailStack",
+          "component": "Column",
+          "children": [
+            "guardrailAlert",
+            "milestones",
+            "sequenceNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "guardrailAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Keep behavior fixed",
+          "text": "Freeze behavior with tests, avoid changing APIs and schema in the same change, and land one seam at a time.",
+          "icon": "Warning"
+        },
+        {
+          "id": "milestones",
+          "component": "Timeline",
+          "items": {
+            "@path": "/milestones"
+          }
+        },
+        {
+          "id": "sequenceNote",
+          "component": "Markdown",
+          "source": "**Definition of done:** the old `UserService` API still passes the characterization suite, each extracted module has one reason to change, and adapters depend on ports rather than the other way around."
+        }
+      ]
+    }
+  }
+]

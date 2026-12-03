@@ -1,0 +1,339 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "migrun",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "migrun",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "noteAlert",
+            "runCard",
+            "logCard",
+            "sqlCard",
+            "actionsTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "agentStatus",
+            "envChip"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Migration runner",
+          "detail": "Applying 005_add_audit_log — statement 1 of 2",
+          "elapsedMs": 9400
+        },
+        {
+          "id": "envChip",
+          "component": "ResourceChip",
+          "name": "acme/staging-db-1",
+          "monogram": "S1",
+          "color": "cat-3"
+        },
+        {
+          "id": "noteAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Maintenance mode",
+          "text": "Deploys to staging are paused while the run holds the advisory lock; they resume automatically when the run finishes.",
+          "icon": "Info"
+        },
+        {
+          "id": "runCard",
+          "component": "Card",
+          "title": "Migration run · staging",
+          "description": "dbmate up · run-8f3c · 4 pending migrations",
+          "child": "stepsColumn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stepsColumn",
+          "component": "Column",
+          "children": [
+            "runCommand",
+            "progressBar",
+            "runSteps"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "runCommand",
+          "component": "ToolRun",
+          "call": {
+            "id": "cmd-1",
+            "tool": "dbmate",
+            "title": "dbmate up",
+            "args": {
+              "url": "$STAGING_DATABASE_URL",
+              "target": "latest",
+              "dry-run": false
+            },
+            "status": "running",
+            "resultKind": "text",
+            "result": "2/4 migrations applied · executing 005_add_audit_log.sql …"
+          }
+        },
+        {
+          "id": "progressBar",
+          "component": "ProgressBar",
+          "value": 3,
+          "max": 6,
+          "label": "3 of 6 steps complete",
+          "showValue": true,
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "runSteps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s0",
+              "label": "Pre-flight checks",
+              "description": "connected · advisory lock held · backup ok",
+              "status": "done"
+            },
+            {
+              "id": "s1",
+              "label": "003_add_teams_table",
+              "description": "3 statements · 84 ms",
+              "status": "done"
+            },
+            {
+              "id": "s2",
+              "label": "004_add_team_members",
+              "description": "2 statements · 41 ms",
+              "status": "done"
+            },
+            {
+              "id": "s3",
+              "label": "005_add_audit_log",
+              "description": "running · CREATE TABLE audit_log",
+              "status": "active"
+            },
+            {
+              "id": "s4",
+              "label": "006_index_orders_created_at",
+              "description": "CONCURRENTLY · ~2 min estimated",
+              "status": "pending"
+            },
+            {
+              "id": "s5",
+              "label": "Verify & release lock",
+              "description": "row counts · schema hash · unlock",
+              "status": "pending"
+            }
+          ],
+          "orientation": "vertical"
+        },
+        {
+          "id": "logCard",
+          "component": "Card",
+          "title": "Live log",
+          "description": "events stream in as each step completes",
+          "child": "eventTimeline",
+          "padding": "md"
+        },
+        {
+          "id": "eventTimeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "e1",
+              "title": "Connected to staging",
+              "time": "14:02:02",
+              "description": "postgres 15.4 · acme-staging-db-1 (us-east-1)",
+              "status": "done"
+            },
+            {
+              "id": "e2",
+              "title": "Advisory lock acquired",
+              "time": "14:02:02",
+              "description": "pg_advisory_lock(842015) · no concurrent migrations",
+              "status": "done"
+            },
+            {
+              "id": "e3",
+              "title": "003_add_teams_table applied",
+              "time": "14:02:04",
+              "description": "3 statements · 84 ms · table public.teams created",
+              "status": "done"
+            },
+            {
+              "id": "e4",
+              "title": "004_add_team_members applied",
+              "time": "14:02:06",
+              "description": "2 statements · 41 ms · FK → teams(id) · role check added",
+              "status": "done"
+            },
+            {
+              "id": "e5",
+              "title": "Applying 005_add_audit_log",
+              "time": "14:02:08",
+              "description": "CREATE TABLE public.audit_log · statement 1 of 2",
+              "status": "active"
+            },
+            {
+              "id": "e6",
+              "title": "006_index_orders_created_at queued",
+              "time": "14:02:08",
+              "description": "CREATE INDEX CONCURRENTLY · ~2 min estimated",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "sqlCard",
+          "component": "Card",
+          "title": "Migration SQL",
+          "description": "what each step executes",
+          "child": "sqlAccordion"
+        },
+        {
+          "id": "sqlAccordion",
+          "component": "Accordion",
+          "items": [
+            {
+              "value": "m003",
+              "title": "003_add_teams_table",
+              "content": "sql003",
+              "icon": "File",
+              "meta": "3 statements · applied"
+            },
+            {
+              "value": "m004",
+              "title": "004_add_team_members",
+              "content": "sql004",
+              "icon": "File",
+              "meta": "2 statements · applied"
+            },
+            {
+              "value": "m005",
+              "title": "005_add_audit_log",
+              "content": "sql005",
+              "icon": "File",
+              "meta": "running"
+            },
+            {
+              "value": "m006",
+              "title": "006_index_orders_created_at",
+              "content": "sql006",
+              "icon": "File",
+              "meta": "queued · CONCURRENTLY"
+            }
+          ],
+          "type": "multiple",
+          "variant": "card"
+        },
+        {
+          "id": "sql003",
+          "component": "CodeBlock",
+          "code": "-- 003_add_teams_table.sql\nCREATE TABLE teams (\n  id         bigserial PRIMARY KEY,\n  name       text NOT NULL UNIQUE,\n  created_at timestamptz NOT NULL DEFAULT now()\n);",
+          "language": "plain",
+          "filename": "003_add_teams_table.sql",
+          "showLineNumbers": true,
+          "wrap": false,
+          "label": "SQL for 003_add_teams_table"
+        },
+        {
+          "id": "sql004",
+          "component": "CodeBlock",
+          "code": "-- 004_add_team_members.sql\nCREATE TABLE team_members (\n  team_id bigint NOT NULL REFERENCES teams(id) ON DELETE CASCADE,\n  user_id bigint NOT NULL,\n  role    text   NOT NULL DEFAULT 'member',\n  PRIMARY KEY (team_id, user_id)\n);\n\nALTER TABLE team_members\n  ADD CONSTRAINT role_allowed CHECK (role IN ('member','lead','admin'));",
+          "language": "plain",
+          "filename": "004_add_team_members.sql",
+          "showLineNumbers": true,
+          "wrap": false,
+          "label": "SQL for 004_add_team_members"
+        },
+        {
+          "id": "sql005",
+          "component": "CodeBlock",
+          "code": "-- 005_add_audit_log.sql\nCREATE TABLE audit_log (\n  id          bigserial PRIMARY KEY,\n  actor       text NOT NULL,\n  action      text NOT NULL,\n  entity      text NOT NULL,\n  payload     jsonb NOT NULL DEFAULT '{}',\n  occurred_at timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE INDEX idx_audit_log_occurred_at\n  ON audit_log (occurred_at DESC);",
+          "language": "plain",
+          "filename": "005_add_audit_log.sql",
+          "showLineNumbers": true,
+          "wrap": false,
+          "label": "SQL for 005_add_audit_log"
+        },
+        {
+          "id": "sql006",
+          "component": "CodeBlock",
+          "code": "-- 006_index_orders_created_at.sql\nCREATE INDEX CONCURRENTLY idx_orders_created_at\n  ON orders (created_at DESC);",
+          "language": "plain",
+          "filename": "006_index_orders_created_at.sql",
+          "showLineNumbers": true,
+          "wrap": false,
+          "label": "SQL for 006_index_orders_created_at"
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "buttonGroup"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "buttonGroup",
+          "component": "ButtonGroup",
+          "children": [
+            "abortButton",
+            "logButton"
+          ],
+          "attached": true
+        },
+        {
+          "id": "abortButton",
+          "component": "Button",
+          "label": "Abort run",
+          "variant": "danger",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "abort_migrations",
+              "context": {
+                "runId": "run-8f3c",
+                "environment": "staging"
+              }
+            }
+          }
+        },
+        {
+          "id": "logButton",
+          "component": "Button",
+          "label": "Open full log",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://console.acme.dev/staging/migrations/run-8f3c/logs"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

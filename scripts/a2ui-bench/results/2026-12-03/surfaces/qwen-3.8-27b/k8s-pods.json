@@ -1,0 +1,158 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "checkout_pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "checkout_pods",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "r1",
+            "pod": "checkout-api-7d9f4b6c8-m8rzd",
+            "status": "CrashLoopBackOff",
+            "restarts": 9,
+            "lastRestart": "12:58 UTC",
+            "container": "api",
+            "node": "ip-10-0-1-42"
+          },
+          {
+            "id": "r2",
+            "pod": "checkout-api-7d9f4b6c8-tnv7w",
+            "status": "Running",
+            "restarts": 5,
+            "lastRestart": "12:51 UTC",
+            "container": "api",
+            "node": "ip-10-0-3-17"
+          },
+          {
+            "id": "r3",
+            "pod": "checkout-api-7d9f4b6c8-x2kq4",
+            "status": "Running",
+            "restarts": 3,
+            "lastRestart": "12:41 UTC",
+            "container": "api",
+            "node": "ip-10-0-3-17"
+          },
+          {
+            "id": "r4",
+            "pod": "payments-bridge-5b8c9d-x4m2p",
+            "status": "Running",
+            "restarts": 2,
+            "lastRestart": "11:52 UTC",
+            "container": "bridge",
+            "node": "ip-10-0-1-30"
+          },
+          {
+            "id": "r5",
+            "pod": "checkout-worker-6c4d8f7b2-pq9lf",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "12:24 UTC",
+            "container": "worker",
+            "node": "ip-10-0-2-9"
+          },
+          {
+            "id": "r6",
+            "pod": "checkout-api-7d9f4b6c8-j5ghb",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "11:38 UTC",
+            "container": "api",
+            "node": "ip-10-0-4-5"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "checkout_pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "child": "grid",
+          "title": "Pods restarted in the last hour",
+          "description": "checkout namespace · 11:59–12:59 UTC · 6 pods · 21 restarts",
+          "actions": "badge",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "badge",
+          "component": "Badge",
+          "label": "1 in CrashLoopBackOff",
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod",
+              "width": 320,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 170
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 100,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "width": 140,
+              "mono": true
+            },
+            {
+              "key": "container",
+              "header": "Container",
+              "width": 110
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "width": 140,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

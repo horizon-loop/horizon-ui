@@ -1,0 +1,229 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lru_review",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lru_review",
+      "value": {
+        "review": {
+          "active": "f_eviction_order",
+          "findings": [
+            {
+              "id": "f_eviction_order",
+              "severity": "blocker",
+              "title": "Eviction removes newest entry instead of least recently used",
+              "file": "src/cache/lru.ts",
+              "line": 44,
+              "endLine": 48,
+              "reviewer": "Horizon Reviewer",
+              "category": "Correctness",
+              "code": "    if (this.store.size >= this.maxEntries) {\n      const keys = Array.from(this.store.keys());\n      const evictKey = keys[keys.length - 1];\n      this.store.delete(evictKey);\n    }",
+              "codeStart": 43,
+              "reasoning": "JavaScript Map iterates in insertion order, so the oldest entry is at the start (keys().next().value), not at the end. Deleting keys[keys.length - 1] evicts the most recently inserted key and allocates an O(n) array on every write at capacity.",
+              "fix": [
+                "    if (this.store.size >= this.maxEntries) {",
+                "      const oldestKey = this.store.keys().next().value;",
+                "      if (oldestKey !== undefined) {",
+                "        this.store.delete(oldestKey);",
+                "      }",
+                "    }"
+              ],
+              "fixStart": 43,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f_get_no_refresh",
+              "severity": "major",
+              "title": "Cache hits do not refresh recency order",
+              "file": "src/cache/lru.ts",
+              "line": 24,
+              "endLine": 31,
+              "reviewer": "Horizon Reviewer",
+              "category": "Correctness",
+              "code": "  get(key: K): V | undefined {\n    const entry = this.store.get(key);\n    if (!entry) return undefined;\n    if (entry.expiresAt <= Date.now()) {\n      this.store.delete(key);\n      return undefined;\n    }\n    return entry.value;\n  }",
+              "codeStart": 23,
+              "reasoning": "get() reads the entry without re-inserting it into the Map, turning the cache into FIFO rather than LRU. Frequently accessed keys will still be evicted once they reach the front of the Map.",
+              "fix": [
+                "    this.store.delete(key);",
+                "    this.store.set(key, entry);",
+                "    return entry.value;"
+              ],
+              "fixStart": 30,
+              "status": "open",
+              "replies": []
+            },
+            {
+              "id": "f_update_capacity",
+              "severity": "minor",
+              "title": "Overwriting an existing key evicts an unrelated entry when full",
+              "file": "src/cache/lru.ts",
+              "line": 38,
+              "endLine": 44,
+              "reviewer": "Horizon Reviewer",
+              "category": "Edge Case",
+              "code": "  set(key: K, value: V, ttlMs = this.defaultTtlMs): void {\n    if (this.store.size >= this.maxEntries) {\n      const oldestKey = this.store.keys().next().value;",
+              "codeStart": 37,
+              "reasoning": "When set() updates an existing key while the cache is at capacity, size >= maxEntries is true even though total size will not increase. Delete the existing key first so updates refresh recency without evicting another entry.",
+              "fix": [
+                "  set(key: K, value: V, ttlMs = this.defaultTtlMs): void {",
+                "    if (this.store.has(key)) {",
+                "      this.store.delete(key);",
+                "    } else if (this.store.size >= this.maxEntries) {"
+              ],
+              "fixStart": 37,
+              "status": "open",
+              "replies": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lru_review",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "reviewFindings"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "severitySummary"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "fileChip"
+          ],
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Code review findings",
+          "variant": "body"
+        },
+        {
+          "id": "fileChip",
+          "component": "ResourceChip",
+          "name": "src/cache/lru.ts",
+          "monogram": "TS",
+          "color": "cat-2"
+        },
+        {
+          "id": "severitySummary",
+          "component": "Row",
+          "children": [
+            "blockerBadge",
+            "majorBadge",
+            "minorBadge"
+          ],
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "blockerBadge",
+          "component": "Badge",
+          "label": "1 blocker",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "majorBadge",
+          "component": "Badge",
+          "label": "1 major",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "minorBadge",
+          "component": "Badge",
+          "label": "1 minor",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "reviewFindings",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/review/findings"
+          },
+          "active": {
+            "@path": "/review/active"
+          },
+          "applyHint": "Applies the suggested patch to src/cache/lru.ts",
+          "onApplyFix": {
+            "event": {
+              "name": "apply_fix",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_finding",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_finding",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopen_finding",
+              "context": {
+                "active": {
+                  "@path": "/review/active"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

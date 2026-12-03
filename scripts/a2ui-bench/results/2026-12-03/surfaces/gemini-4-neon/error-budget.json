@@ -1,0 +1,321 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "search_slo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "search_slo",
+      "value": {
+        "budgetSpark": [
+          98.2,
+          96.5,
+          94,
+          91.8,
+          84.1,
+          82.6,
+          79.5,
+          61.2,
+          48.9,
+          35,
+          31.4
+        ],
+        "availSpark": [
+          99.98,
+          99.97,
+          99.97,
+          99.96,
+          99.94,
+          99.95,
+          99.94,
+          99.91,
+          99.92,
+          99.93,
+          99.93
+        ],
+        "sloRows": [
+          {
+            "key": "SLO Target",
+            "value": "99.90% availability (non-5xx)",
+            "mono": false,
+            "group": "Budget Summary"
+          },
+          {
+            "key": "Window",
+            "value": "Apr 1 - Apr 30 (9 days remaining)",
+            "mono": false,
+            "group": "Budget Summary"
+          },
+          {
+            "key": "Total Allowance",
+            "value": "43.2 min (412,800 error requests)",
+            "mono": true,
+            "group": "Budget Summary"
+          },
+          {
+            "key": "Consumed",
+            "value": "29.6 min (283,104 error requests)",
+            "mono": true,
+            "group": "Budget Summary"
+          },
+          {
+            "key": "Remaining",
+            "value": "13.6 min (129,696 error requests)",
+            "mono": true,
+            "group": "Budget Summary"
+          },
+          {
+            "key": "Burn Rate (1h / 6h / 24h)",
+            "value": "1.1x / 1.8x / 2.4x",
+            "mono": true,
+            "group": "Burn Metrics"
+          },
+          {
+            "key": "Projected Exhaustion",
+            "value": "May 3 (safe if burn stays < 1.3x)",
+            "mono": false,
+            "group": "Burn Metrics"
+          }
+        ],
+        "events": [
+          {
+            "id": "ev1",
+            "title": "Index shard rebalance timeout",
+            "time": "Apr 21, 14:12 UTC",
+            "description": "Consumed 11.2 min (25.9% of monthly budget) during hot-shard migration in us-east-1.",
+            "status": "done",
+            "icon": "Warning"
+          },
+          {
+            "id": "ev2",
+            "title": "v2.14.3 query parser regression",
+            "time": "Apr 18, 09:40 UTC",
+            "description": "Consumed 14.8 min (34.3% of monthly budget) before automated rollback completed.",
+            "status": "done",
+            "icon": "GitBranch"
+          },
+          {
+            "id": "ev3",
+            "title": "Upstream cache eviction spike",
+            "time": "Apr 09, 21:05 UTC",
+            "description": "Consumed 3.6 min (8.3% of monthly budget) from elevated tail timeouts.",
+            "status": "done",
+            "icon": "Activity"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "search_slo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "burnAlert",
+            "statsRow",
+            "budgetCard",
+            "eventsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "serviceChip",
+            "budgetStatus",
+            "sloBadge"
+          ],
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "serviceChip",
+          "component": "ResourceChip",
+          "name": "search-service",
+          "monogram": "SS",
+          "color": "cat-2"
+        },
+        {
+          "id": "budgetStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "31.4% budget left",
+          "detail": "13.6 min remaining"
+        },
+        {
+          "id": "sloBadge",
+          "component": "Badge",
+          "label": "99.9% Monthly SLO",
+          "tone": "neutral",
+          "variant": "soft"
+        },
+        {
+          "id": "burnAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Elevated error budget consumption",
+          "text": "68.6% of April's error budget has been used with 9 days left. Two incidents (v2.14.3 parser regression and shard rebalance) accounted for 60.2% of total burn.",
+          "icon": "Warning"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statRemaining",
+            "statMinutes",
+            "statAvailability",
+            "statBurnRate"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statRemaining",
+          "component": "Stat",
+          "label": "Budget Remaining",
+          "value": "31.4%",
+          "delta": -18.6,
+          "spark": {
+            "@path": "/budgetSpark"
+          },
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statMinutes",
+          "component": "Stat",
+          "label": "Downtime Left",
+          "value": "13.6",
+          "unit": "min",
+          "delta": -4.2,
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statAvailability",
+          "component": "Stat",
+          "label": "MTD Availability",
+          "value": "99.93%",
+          "delta": -0.04,
+          "spark": {
+            "@path": "/availSpark"
+          },
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "statBurnRate",
+          "component": "Stat",
+          "label": "24h Burn Rate",
+          "value": "2.4x",
+          "delta": 140,
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Monthly Error Budget Breakdown",
+          "description": "43.2 min total allowance at 99.9% availability target",
+          "child": "budgetCardBody",
+          "footer": "budgetActions",
+          "padding": "md"
+        },
+        {
+          "id": "budgetCardBody",
+          "component": "Column",
+          "children": [
+            "budgetProgress",
+            "budgetGrid"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "budgetProgress",
+          "component": "ProgressBar",
+          "value": 68.6,
+          "max": 100,
+          "tone": "warning",
+          "size": "md",
+          "label": "Error budget consumed (29.6 / 43.2 min)",
+          "showValue": true
+        },
+        {
+          "id": "budgetGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/sloRows"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "budgetActions",
+          "component": "Row",
+          "children": [
+            "inspectLogsBtn",
+            "freezeDeploysBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "inspectLogsBtn",
+          "component": "Button",
+          "label": "Inspect 5xx logs",
+          "variant": "primary",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "inspect_logs",
+              "context": {
+                "service": "search-service",
+                "status": "5xx"
+              }
+            }
+          }
+        },
+        {
+          "id": "freezeDeploysBtn",
+          "component": "Button",
+          "label": "Enable deploy freeze",
+          "variant": "secondary",
+          "leading": "Lock",
+          "action": {
+            "event": {
+              "name": "freeze_deploys",
+              "context": {
+                "service": "search-service"
+              }
+            }
+          }
+        },
+        {
+          "id": "eventsCard",
+          "component": "Card",
+          "title": "Top Budget-Burning Events",
+          "description": "Incidents consuming error budget in April",
+          "child": "eventsTimeline",
+          "padding": "md"
+        },
+        {
+          "id": "eventsTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        }
+      ]
+    }
+  }
+]

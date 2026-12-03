@@ -1,0 +1,201 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bugreport",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "title": "",
+        "severity": "",
+        "steps": "",
+        "screenshot": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bugreport",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "form",
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField",
+            "submitButton"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## File a bug\nShare the details below so the team can reproduce and investigate the issue."
+        },
+        {
+          "id": "form",
+          "component": "Card",
+          "title": "Bug report",
+          "description": "Fields marked required must be completed.",
+          "child": "formContent",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "formContent",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField",
+            "submitButton"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "child": "titleInput",
+          "required": true
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/title"
+          },
+          "placeholder": "Briefly describe the issue",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/title"
+                  }
+                }
+              },
+              "message": "Enter a title."
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "severityInput",
+          "required": true,
+          "hint": "How much does this issue impact users?"
+        },
+        {
+          "id": "severityInput",
+          "component": "Select",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "high",
+              "label": "High"
+            },
+            {
+              "value": "critical",
+              "label": "Critical"
+            }
+          ],
+          "value": {
+            "@path": "/severity"
+          },
+          "placeholder": "Choose severity",
+          "required": true
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "child": "stepsInput",
+          "required": true,
+          "hint": "Include the expected and actual result if helpful."
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/steps"
+          },
+          "placeholder": "1. Go to…\n2. Click…\n3. Observe…",
+          "minRows": 4,
+          "maxRows": 8,
+          "autoGrow": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/steps"
+                  }
+                }
+              },
+              "message": "Add steps to reproduce."
+            }
+          ]
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "screenshotInput",
+          "hint": "Attach an image that shows the issue (optional)."
+        },
+        {
+          "id": "screenshotInput",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here or browse",
+          "hint": "PNG, JPG, or GIF",
+          "accept": "image/*",
+          "multiple": false,
+          "status": "idle"
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "Submit bug report",
+          "variant": "primary",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "submit_bug_report",
+              "context": {
+                "title": {
+                  "@path": "/title"
+                },
+                "severity": {
+                  "@path": "/severity"
+                },
+                "steps": {
+                  "@path": "/steps"
+                },
+                "screenshot": {
+                  "@path": "/screenshot"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

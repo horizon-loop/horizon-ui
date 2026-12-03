@@ -3,70 +3,62 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "ci",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci",
+      "path": "/",
+      "value": {
         "trend": [
           11.2,
           11.4,
           11.1,
           11.8,
-          12,
           12.3,
-          12.1,
-          13,
+          12.9,
           13.4,
-          13.9,
           14.2,
-          14.1,
           14.8,
-          15.3,
-          15.9,
-          16.2,
-          16,
-          16.8,
-          17.1,
-          17.5
+          15.1
         ],
         "jobs": [
           {
             "id": "j1",
             "job": "e2e-tests",
-            "p50": "14m 20s",
-            "prev": "9m 05s",
-            "change": "+58%",
-            "runs": 412
+            "avg": "9m 42s",
+            "prev": "6m 55s",
+            "change": "+40%"
           },
           {
             "id": "j2",
-            "job": "docker-build",
-            "p50": "8m 45s",
-            "prev": "6m 10s",
-            "change": "+42%",
-            "runs": 530
+            "job": "build-docker-image",
+            "avg": "6m 18s",
+            "prev": "4m 30s",
+            "change": "+40%"
           },
           {
             "id": "j3",
             "job": "integration-tests",
-            "p50": "7m 30s",
-            "prev": "6m 55s",
-            "change": "+8%",
-            "runs": 498
+            "avg": "5m 51s",
+            "prev": "5m 20s",
+            "change": "+10%"
           },
           {
             "id": "j4",
             "job": "lint-and-typecheck",
-            "p50": "4m 10s",
-            "prev": "3m 50s",
-            "change": "+9%",
-            "runs": 655
+            "avg": "3m 12s",
+            "prev": "3m 05s",
+            "change": "+4%"
           },
           {
             "id": "j5",
             "job": "unit-tests",
-            "p50": "3m 40s",
-            "prev": "3m 35s",
-            "change": "+2%",
-            "runs": 655
+            "avg": "2m 47s",
+            "prev": "2m 44s",
+            "change": "+2%"
           }
         ]
       }
@@ -80,65 +72,66 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "banner",
             "stats",
             "trendCard",
             "jobsCard"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "banner",
           "component": "InlineAlert",
           "tone": "warning",
-          "title": "Yes, build times are up about 56% over 30 days",
-          "text": "Median pipeline duration rose from 11.2m to 17.5m. Most of the increase comes from e2e-tests and docker-build."
+          "title": "Yes, CI is slower",
+          "text": "Median pipeline time rose from 11.2 to 15.1 minutes over the past 30 days (+35%). Most of the increase comes from e2e-tests and build-docker-image."
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
             "s1",
             "s2",
             "s3"
-          ]
+          ],
+          "gap": 3
         },
         {
           "id": "s1",
           "component": "Stat",
-          "label": "Median build time",
-          "value": "17.5",
+          "label": "Median pipeline time",
+          "value": "15.1",
           "unit": "min",
-          "delta": 56.3,
+          "delta": 34.8,
           "tone": "danger",
+          "icon": "Clock",
           "weight": 1
         },
         {
           "id": "s2",
           "component": "Stat",
-          "label": "p95 build time",
-          "value": "27.4",
+          "label": "Slowest job",
+          "value": "9.7",
           "unit": "min",
-          "delta": 41.2,
+          "delta": 40,
           "tone": "danger",
           "weight": 1
         },
         {
           "id": "s3",
           "component": "Stat",
-          "label": "Builds this month",
-          "value": "655",
-          "delta": 4.1,
-          "tone": "neutral",
+          "label": "Success rate",
+          "value": "94.2%",
+          "delta": -1.1,
+          "tone": "warning",
           "weight": 1
         },
         {
           "id": "trendCard",
           "component": "Card",
-          "title": "Median build time",
-          "description": "Last 20 days, minutes",
+          "title": "Build time trend",
+          "description": "Median pipeline minutes, last 30 days (3-day buckets)",
           "child": "spark"
         },
         {
@@ -147,20 +140,20 @@
           "data": {
             "@path": "/trend"
           },
-          "height": 80,
-          "tone": "danger"
+          "height": 72,
+          "tone": "danger",
+          "area": true
         },
         {
           "id": "jobsCard",
           "component": "Card",
           "title": "Slowest jobs",
-          "description": "Median duration vs. previous month",
+          "description": "Average duration now vs. the prior 30 days",
           "child": "grid"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "density": "compact",
           "columns": [
             {
               "key": "job",
@@ -168,8 +161,8 @@
               "mono": true
             },
             {
-              "key": "p50",
-              "header": "Median now",
+              "key": "avg",
+              "header": "Avg now",
               "align": "right",
               "sortable": true
             },
@@ -183,16 +176,12 @@
               "header": "Change",
               "align": "right",
               "sortable": true
-            },
-            {
-              "key": "runs",
-              "header": "Runs",
-              "align": "right"
             }
           ],
           "rows": {
             "@path": "/jobs"
-          }
+          },
+          "density": "compact"
         }
       ]
     }

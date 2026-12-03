@@ -1,0 +1,114 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "brief",
+            "incidents",
+            "noise",
+            "watch"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "brief",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "On-call handoff · 08:00 UTC",
+          "text": "Sample shift data · Check checkout first. Payment retries reduced failures, but the error rate is still above baseline. The next incident update is due at 08:15 UTC."
+        },
+        {
+          "id": "incidents",
+          "component": "Card",
+          "title": "Open incidents",
+          "description": "2 open at shift change · All times UTC",
+          "child": "incidentList"
+        },
+        {
+          "id": "incidentList",
+          "component": "Markdown",
+          "source": "**SEV-2 · INC-4821 · Checkout payment failures**  \nMaya Chen owns the incident in `#inc-4821`. A payment provider began timing out at 06:42. After retries were enabled at 07:25, failed checkout attempts fell from 3.2% to 0.6% (baseline 0.2%). **At 08:15**, report the latest failure rate in the incident channel. Page Payments immediately if it exceeds 1% for 5 minutes.\n\n**SEV-3 · INC-4824 · Search indexing lag**  \nLuis Ortiz owns the incident in `#inc-4824`. Search results still serve, but new listings can take 12 minutes to appear. Extra workers brought the lag down from 28 minutes. **At 08:30**, check the age of the oldest queued update. Page Search if it exceeds 15 minutes for 10 minutes."
+        },
+        {
+          "id": "noise",
+          "component": "Card",
+          "title": "Noisy alerts",
+          "description": "Repeat pages during the outgoing shift · 00:00–08:00 UTC",
+          "child": "alertGrid"
+        },
+        {
+          "id": "alertGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert"
+            },
+            {
+              "key": "pages",
+              "header": "Pages",
+              "align": "right"
+            },
+            {
+              "key": "pattern",
+              "header": "Observed pattern"
+            },
+            {
+              "key": "action",
+              "header": "If it fires again"
+            }
+          ],
+          "rows": [
+            {
+              "id": "cpu",
+              "alert": "Batch worker CPU",
+              "pages": 18,
+              "pattern": "Brief spikes at job startup; queue age stayed flat.",
+              "action": "Check queue age. Escalate if it exceeds 10 min, even if CPU recovers."
+            },
+            {
+              "id": "probe",
+              "alert": "EU edge probe",
+              "pages": 9,
+              "pattern": "One probe timed out; other regions stayed healthy.",
+              "action": "Check regional probes and edge errors. Page Edge if a second region fails or user errors rise."
+            }
+          ],
+          "density": "comfortable"
+        },
+        {
+          "id": "watch",
+          "component": "Card",
+          "title": "Watch next",
+          "child": "events"
+        },
+        {
+          "id": "events",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "expiry",
+              "time": "08:45 UTC",
+              "title": "Search alert silence expires",
+              "description": "Confirm indexing lag is below 5 minutes before calling recovery. If lag remains elevated, keep INC-4824 open and let paging resume.",
+              "status": "pending"
+            },
+            {
+              "id": "deploy",
+              "time": "09:00 UTC",
+              "title": "Checkout rollout decision",
+              "description": "The release is on hold. Keep it paused until payment failures are back at or below 0.2% for 30 minutes and Maya confirms recovery in #inc-4821.",
+              "status": "pending"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

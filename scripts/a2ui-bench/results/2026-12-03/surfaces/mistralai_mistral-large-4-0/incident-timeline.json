@@ -1,0 +1,208 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "incident": {
+          "title": "orders-db primary outage",
+          "severity": "SEV-2",
+          "date": "14 March 2025",
+          "start": "02:14",
+          "end": "02:41",
+          "duration": "27 min",
+          "peakErrorRate": "12.4%",
+          "failedRequests": "48,200",
+          "dataLoss": "None",
+          "errorSeries": [
+            0.2,
+            0.4,
+            1.1,
+            4.8,
+            12.4,
+            9.1,
+            2.2,
+            0.3
+          ],
+          "events": [
+            {
+              "id": "e1",
+              "title": "PagerDuty alert: p99 latency 5.2s on orders-db-primary",
+              "time": "02:14",
+              "description": "Automated monitor fired on the orders service. Error rate climbing past 1%.",
+              "status": "error",
+              "icon": "Warning"
+            },
+            {
+              "id": "e2",
+              "title": "SEV-2 declared, on-call acknowledged",
+              "time": "02:15",
+              "description": "Primary on-call paged and joined the incident bridge; status page updated.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "e3",
+              "title": "Root cause found: connection pool exhausted by deploy 8f3c1e",
+              "time": "02:18",
+              "description": "Deploy at 01:58 cut pool max from 400 to 40; pool saturation hit 100% under normal load.",
+              "status": "done",
+              "icon": "Search"
+            },
+            {
+              "id": "e4",
+              "title": "Rollback of deploy 8f3c1e started",
+              "time": "02:21",
+              "description": "Previous release redeployed to all app pods; config diff confirmed pool restored to 400.",
+              "status": "done",
+              "icon": "Refresh"
+            },
+            {
+              "id": "e5",
+              "title": "Pool draining, new connections accepted again",
+              "time": "02:26",
+              "description": "Queued requests began completing; p99 latency falling through 2s.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "e6",
+              "title": "Replica lag back under 1s, failover validated",
+              "time": "02:32",
+              "description": "Both replicas caught up; read failover test passed with zero errors.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "e7",
+              "title": "Incident resolved, all monitors green",
+              "time": "02:41",
+              "description": "Error rate back under 0.1% for 5 consecutive minutes; status page marked resolved.",
+              "status": "done",
+              "icon": "Check"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "timelineCard",
+            "causeCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "SEV-2: orders-db primary outage",
+          "text": "Database outage on 14 March, 02:14–02:41 UTC (27 min). ~48,200 requests failed; no data loss.",
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_banner"
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statDuration",
+            "statErrors",
+            "statFailed",
+            "statLoss"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Duration",
+          "value": {
+            "@path": "/incident/duration"
+          },
+          "tone": "warning",
+          "icon": "CalendarToday"
+        },
+        {
+          "id": "statErrors",
+          "component": "Stat",
+          "label": "Peak error rate",
+          "value": {
+            "@path": "/incident/peakErrorRate"
+          },
+          "delta": 12.4,
+          "spark": {
+            "@path": "/incident/errorSeries"
+          },
+          "tone": "danger",
+          "icon": "Error"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed requests",
+          "value": {
+            "@path": "/incident/failedRequests"
+          },
+          "tone": "accent",
+          "icon": "Warning"
+        },
+        {
+          "id": "statLoss",
+          "component": "Stat",
+          "label": "Data loss",
+          "value": {
+            "@path": "/incident/dataLoss"
+          },
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Incident timeline",
+          "description": "14 March 2025 · all times UTC · first alert to recovery",
+          "child": "timeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/incident/events"
+          }
+        },
+        {
+          "id": "causeCard",
+          "component": "Card",
+          "title": "Root cause & follow-ups",
+          "description": "Post-incident summary",
+          "child": "causeMarkdown",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "causeMarkdown",
+          "component": "Markdown",
+          "source": "## Root cause\nDeploy `8f3c1e` (01:58 UTC) reduced the app’s DB connection pool from 400 to 40. Under normal overnight load the pool saturated, requests queued, and p99 latency spiked to 5.2s. Rolling back the deploy restored the pool and drained the backlog within 20 minutes.\n\n## Impact\n- 27 minutes of elevated errors (02:14–02:41 UTC)\n- ~48,200 failed requests, mostly checkout and order-status calls\n- No data loss; replicas never lagged more than 8s\n\n## Follow-ups\n1. Add a pool-saturation alert at 70% (owner: @db-oncall)\n2. Canary all DB config changes on one pod for 15 min\n3. Add a runbook link to the latency monitor itself"
+        }
+      ]
+    }
+  }
+]

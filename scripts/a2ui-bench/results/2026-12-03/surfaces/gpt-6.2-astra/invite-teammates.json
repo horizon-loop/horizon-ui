@@ -1,0 +1,178 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invites",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "invitees": [
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Invite people to the workspace",
+          "description": "Enter three email addresses and choose a role for each person.",
+          "child": "rows",
+          "footer": "footer",
+          "padding": "lg"
+        },
+        {
+          "id": "rows",
+          "component": "Column",
+          "children": {
+            "componentId": "inviteRow",
+            "path": "/invitees"
+          },
+          "gap": 4
+        },
+        {
+          "id": "inviteRow",
+          "component": "Row",
+          "children": [
+            "emailField",
+            "roleField"
+          ],
+          "gap": 3,
+          "align": "start",
+          "wrap": true
+        },
+        {
+          "id": "emailField",
+          "component": "FormField",
+          "label": "Email address",
+          "required": true,
+          "child": "email",
+          "weight": 2
+        },
+        {
+          "id": "email",
+          "component": "TextField",
+          "value": {
+            "@path": "email"
+          },
+          "placeholder": "name@company.com",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "roleField",
+          "component": "FormField",
+          "label": "Workspace role",
+          "child": "role",
+          "weight": 1
+        },
+        {
+          "id": "role",
+          "component": "Select",
+          "options": [
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Can view workspace content."
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Can create and edit workspace content."
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Can manage members and workspace settings."
+            }
+          ],
+          "value": {
+            "@path": "role"
+          },
+          "required": true
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "children": [
+            "send"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "send",
+          "component": "Button",
+          "label": "Send 3 invitations",
+          "variant": "primary",
+          "leading": "Send",
+          "disabled": {
+            "@call": "not",
+            "args": {
+              "value": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invitees/0/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invitees/1/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invitees/2/email"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "action": {
+            "event": {
+              "name": "sendWorkspaceInvitations",
+              "context": {
+                "invitees": {
+                  "@path": "/invitees"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

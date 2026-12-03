@@ -1,0 +1,244 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rmorders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rmorders",
+      "path": "/",
+      "value": {
+        "approval": {
+          "decided": "",
+          "note": ""
+        },
+        "callers": [
+          {
+            "id": "c1",
+            "caller": "checkout-web",
+            "kind": "Browser / Next.js",
+            "calls": "48.2k",
+            "lastSeen": "2 min ago",
+            "impact": "Checkout flow (critical)"
+          },
+          {
+            "id": "c2",
+            "caller": "mobile-ios",
+            "kind": "iOS app 9.4",
+            "calls": "26.1k",
+            "lastSeen": "41 s ago",
+            "impact": "Order submit (critical)"
+          },
+          {
+            "id": "c3",
+            "caller": "mobile-android",
+            "kind": "Android app 9.3",
+            "calls": "22.4k",
+            "lastSeen": "18 s ago",
+            "impact": "Order submit (critical)"
+          },
+          {
+            "id": "c4",
+            "caller": "fulfillment-worker",
+            "kind": "Internal cron jobs",
+            "calls": "8.9k",
+            "lastSeen": "5 min ago",
+            "impact": "Retry queue"
+          },
+          {
+            "id": "c5",
+            "caller": "partner-b2b",
+            "kind": "External API key",
+            "calls": "3.1k",
+            "lastSeen": "1 h ago",
+            "impact": "Contract webhook"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rmorders",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "agentStatus",
+            "banner",
+            "statsRow",
+            "callersCard",
+            "removalCard",
+            "note",
+            "permission"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "Horizon",
+          "detail": "Approval requested - route deletion is paused until you decide.",
+          "model": "apollo-deep",
+          "elapsedMs": 4200,
+          "compact": true
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "5 active callers still hit /v1/orders",
+          "text": "Deleting now means checkout-web, both mobile apps, fulfillment retries and the B2B partner contract all start receiving 404s."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statCallers",
+            "statCalls",
+            "statCritical"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statCallers",
+          "component": "Stat",
+          "label": "Active callers",
+          "value": "5",
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "statCalls",
+          "component": "Stat",
+          "label": "Calls / last 24h",
+          "value": "108.7k",
+          "tone": "warning"
+        },
+        {
+          "id": "statCritical",
+          "component": "Stat",
+          "label": "Critical paths",
+          "value": "3",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "Still calling /v1/orders",
+          "description": "Rolling 24 hours, all environments",
+          "child": "callersGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "caller",
+              "header": "Caller",
+              "width": 200,
+              "sortable": true
+            },
+            {
+              "key": "kind",
+              "header": "Type",
+              "width": 170
+            },
+            {
+              "key": "calls",
+              "header": "Calls / 24h",
+              "width": 110,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last seen",
+              "width": 120
+            },
+            {
+              "key": "impact",
+              "header": "Impact"
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        },
+        {
+          "id": "removalCard",
+          "component": "Card",
+          "title": "What I will remove",
+          "description": "3 gateway routes and their handler wiring",
+          "child": "removalCode",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "removalCode",
+          "component": "CodeBlock",
+          "code": "index 3f9c2e1 100644\n--- a/api/gateway/routes/orders.ts\n+++ /dev/null\n@@ -1,7 +0,0 @@\n-router.get(\"/v1/orders\", orders.list)\n-router.post(\"/v1/orders\", orders.create)\n-router.delete(\"/v1/orders\", orders.remove)\n-router.use(\"/v1/orders\", auditLogger)",
+          "language": "diff",
+          "variant": "diff",
+          "filename": "api/gateway/routes/orders.ts",
+          "maxHeight": 220
+        },
+        {
+          "id": "note",
+          "component": "Markdown",
+          "source": "**Recommendation: deprecate first.**\n\n- Add `Deprecation` + `Sunset: 14 days` headers on all three routes\n- Move `checkout-web` to `/v2/orders` (already merged on `main`)\n- Freeze `partner-b2b` via the API contract before cut-over\n- Delete after 48h of zero traffic\n\nIf you approve below, I will delete immediately instead."
+        },
+        {
+          "id": "permission",
+          "component": "PermissionPrompt",
+          "title": "Delete /v1/orders?",
+          "description": "Removes GET, POST and DELETE on /v1/orders from the gateway. All 5 callers above receive 404s the moment it applies.",
+          "action": {
+            "tool": "gateway.route.delete",
+            "summary": "Delete /v1/orders (GET, POST, DELETE) from the API gateway",
+            "command": "gateway routes delete /v1/orders --all-methods",
+            "files": [
+              "api/gateway/routes/orders.ts",
+              "openapi/orders.yaml",
+              "services/orders/handlers.ts"
+            ],
+            "risk": "high"
+          },
+          "assistantName": "Horizon",
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "delete_endpoint_decision",
+              "context": {
+                "endpoint": "/v1/orders",
+                "decision": {
+                  "@path": "/approval/decided"
+                },
+                "note": {
+                  "@path": "/approval/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

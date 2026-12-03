@@ -1,0 +1,365 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci",
+      "path": "/",
+      "value": {
+        "trend": [
+          11.3,
+          11.1,
+          11.5,
+          11.8,
+          11.4,
+          11.9,
+          12.2,
+          12,
+          12.4,
+          12.1,
+          12.6,
+          12.9,
+          12.7,
+          13.1,
+          12.8,
+          13,
+          13.4,
+          13.2,
+          13.6,
+          13.9,
+          13.5,
+          13.8,
+          14.2,
+          14,
+          14.3,
+          14.1,
+          14.5,
+          14.7,
+          14.4,
+          14.6
+        ],
+        "jobs": [
+          {
+            "id": "e2e",
+            "job": "e2e-playwright-chromium",
+            "avg": "24m 12s",
+            "p95": "31m 05s",
+            "change": "+38%",
+            "budget": "20m"
+          },
+          {
+            "id": "android",
+            "job": "android-instrumented-tests",
+            "avg": "19m 45s",
+            "p95": "26m 40s",
+            "change": "+12%",
+            "budget": "25m"
+          },
+          {
+            "id": "webpack",
+            "job": "webpack-prod-build",
+            "avg": "14m 03s",
+            "p95": "17m 22s",
+            "change": "+22%",
+            "budget": "15m"
+          },
+          {
+            "id": "rust",
+            "job": "rust-workspace-test",
+            "avg": "11m 38s",
+            "p95": "14m 05s",
+            "change": "-4%",
+            "budget": "15m"
+          },
+          {
+            "id": "docker",
+            "job": "docker-image-multiarch",
+            "avg": "9m 51s",
+            "p95": "12m 30s",
+            "change": "+6%",
+            "budget": "12m"
+          },
+          {
+            "id": "api",
+            "job": "integration-api-suite",
+            "avg": "8m 24s",
+            "p95": "11m 02s",
+            "change": "+15%",
+            "budget": "10m"
+          },
+          {
+            "id": "lint",
+            "job": "lint-monorepo",
+            "avg": "6m 02s",
+            "p95": "6m 44s",
+            "change": "0%",
+            "budget": "8m"
+          },
+          {
+            "id": "ios",
+            "job": "ios-ui-snapshots",
+            "avg": "5m 47s",
+            "p95": "7m 18s",
+            "change": "-9%",
+            "budget": "8m"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "stats",
+            "trendCard",
+            "slowCard",
+            "causesCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Yes — build times are up 18% over the past 30 days",
+          "text": "Median CI build time climbed from 11m 20s to 13m 24s. Two jobs — e2e-playwright-chromium and android-instrumented-tests — are over their 20m budget and account for most of the increase.",
+          "icon": "warning"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "statMedian",
+            "statP95",
+            "statSuccess",
+            "statQueue"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statMedian",
+          "component": "Stat",
+          "label": "Median build",
+          "value": "13m 24s",
+          "delta": 18.2,
+          "tone": "warning",
+          "icon": "refresh",
+          "spark": [
+            11.3,
+            11.6,
+            11.4,
+            11.9,
+            12.2,
+            12.6,
+            13.1,
+            13.6,
+            14.1,
+            14.6
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statP95",
+          "component": "Stat",
+          "label": "p95 build",
+          "value": "29m 51s",
+          "delta": 31.5,
+          "tone": "danger",
+          "icon": "warning",
+          "spark": [
+            21.5,
+            22.1,
+            23.4,
+            24,
+            25.2,
+            26.8,
+            27.4,
+            28.9,
+            29.1,
+            29.9
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statSuccess",
+          "component": "Stat",
+          "label": "Success rate",
+          "value": "96.4%",
+          "delta": -0.8,
+          "tone": "neutral",
+          "icon": "check",
+          "spark": [
+            97.6,
+            97.4,
+            97.1,
+            96.9,
+            97,
+            96.6,
+            96.8,
+            96.5,
+            96.3,
+            96.4
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statQueue",
+          "component": "Stat",
+          "label": "Median queue wait",
+          "value": "2m 08s",
+          "delta": 42.1,
+          "tone": "warning",
+          "icon": "event",
+          "spark": [
+            1.4,
+            1.5,
+            1.4,
+            1.6,
+            1.7,
+            1.8,
+            1.7,
+            1.9,
+            2,
+            2.1
+          ],
+          "weight": 1
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "Daily median build time",
+          "description": "Minutes per build, last 30 days",
+          "child": "trendBody"
+        },
+        {
+          "id": "trendBody",
+          "component": "Column",
+          "children": [
+            "trendSpark",
+            "trendLegend"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "trendSpark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend"
+          },
+          "height": 120,
+          "tone": "warning",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "trendLegend",
+          "component": "Row",
+          "children": [
+            "trendStart",
+            "trendEnd"
+          ],
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "trendStart",
+          "component": "Text",
+          "text": "Jun 1 · 11m 20s",
+          "variant": "caption"
+        },
+        {
+          "id": "trendEnd",
+          "component": "Text",
+          "text": "Jun 30 · 14m 36s",
+          "variant": "caption"
+        },
+        {
+          "id": "slowCard",
+          "component": "Card",
+          "title": "Slowest jobs",
+          "description": "Average wall-clock duration, last 30 days",
+          "child": "jobsGrid"
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "width": 300,
+              "minWidth": 220,
+              "sortable": true
+            },
+            {
+              "key": "avg",
+              "header": "Avg",
+              "width": 110,
+              "align": "right",
+              "mono": true,
+              "sortable": false
+            },
+            {
+              "key": "p95",
+              "header": "p95",
+              "width": 110,
+              "align": "right",
+              "mono": true,
+              "sortable": false
+            },
+            {
+              "key": "change",
+              "header": "30d change",
+              "width": 120,
+              "align": "right",
+              "mono": true,
+              "sortable": false
+            },
+            {
+              "key": "budget",
+              "header": "Budget",
+              "width": 100,
+              "align": "right",
+              "mono": true,
+              "sortable": false
+            }
+          ],
+          "rows": {
+            "@path": "/jobs"
+          },
+          "sort": {
+            "key": "avg",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 360
+        },
+        {
+          "id": "causesCard",
+          "component": "Card",
+          "title": "What's driving it",
+          "child": "causesMd"
+        },
+        {
+          "id": "causesMd",
+          "component": "Markdown",
+          "source": "**Three changes account for most of the increase:**\n\n- `e2e-playwright-chromium` grew 38% after the suite went from 412 to 596 specs on May 18, still sharded to 4 workers.\n- `android-instrumented-tests` boots a cold AVD on every run — the snapshot restore step was disabled on May 22.\n- `webpack-prod-build` lost its persisted `node_modules` cache when the runner image moved to `ubuntu-24.04`.\n\n**Suggested next step:** shard Playwright to 8 workers and re-enable the AVD snapshot — together worth roughly 9 minutes of median build time."
+        }
+      ]
+    }
+  }
+]

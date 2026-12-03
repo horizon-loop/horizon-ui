@@ -14,9 +14,9 @@
       "value": {
         "bug": {
           "title": "",
-          "severity": "",
+          "severity": "major",
           "steps": "",
-          "screenshot": []
+          "screenshotStatus": "idle"
         }
       }
     }
@@ -29,10 +29,10 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "card"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "card",
@@ -45,20 +45,20 @@
         {
           "id": "form",
           "component": "Column",
-          "gap": 4,
           "children": [
             "titleField",
             "severityField",
             "stepsField",
             "shotField"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "titleField",
           "component": "FormField",
           "label": "Title",
           "required": true,
-          "hint": "A short summary of what went wrong.",
+          "hint": "A short summary of what goes wrong.",
           "child": "titleInput"
         },
         {
@@ -67,7 +67,7 @@
           "value": {
             "@path": "/bug/title"
           },
-          "placeholder": "e.g. Checkout button does nothing on Safari",
+          "placeholder": "e.g. Deploy button stays disabled after login",
           "@checks": [
             {
               "condition": {
@@ -78,7 +78,7 @@
                   }
                 }
               },
-              "message": "Add a title."
+              "message": "Enter a title."
             },
             {
               "condition": {
@@ -103,44 +103,26 @@
         },
         {
           "id": "severityInput",
-          "component": "RadioGroup",
-          "orientation": "horizontal",
+          "component": "SegmentedControl",
           "value": {
             "@path": "/bug/severity"
           },
           "options": [
             {
               "value": "critical",
-              "label": "Critical",
-              "description": "Outage or data loss"
+              "label": "Critical"
             },
             {
               "value": "major",
-              "label": "Major",
-              "description": "Feature broken, no workaround"
+              "label": "Major"
             },
             {
               "value": "minor",
-              "label": "Minor",
-              "description": "Has a workaround"
+              "label": "Minor"
             },
             {
               "value": "trivial",
-              "label": "Trivial",
-              "description": "Cosmetic"
-            }
-          ],
-          "@checks": [
-            {
-              "condition": {
-                "@call": "required",
-                "args": {
-                  "value": {
-                    "@path": "/bug/severity"
-                  }
-                }
-              },
-              "message": "Pick a severity."
+              "label": "Trivial"
             }
           ]
         },
@@ -149,7 +131,7 @@
           "component": "FormField",
           "label": "Steps to reproduce",
           "required": true,
-          "hint": "Number each step, then add the expected and actual result.",
+          "hint": "Number each step, then add expected and actual results.",
           "child": "stepsInput"
         },
         {
@@ -158,8 +140,10 @@
           "value": {
             "@path": "/bug/steps"
           },
+          "placeholder": "1. Open the dashboard\n2. Click Deploy\n3. ...\n\nExpected: ...\nActual: ...",
+          "autoGrow": true,
           "minRows": 5,
-          "placeholder": "1. Go to /checkout\n2. Click \"Pay now\"\n\nExpected: payment dialog opens\nActual: nothing happens",
+          "maxRows": 12,
           "@checks": [
             {
               "condition": {
@@ -170,7 +154,7 @@
                   }
                 }
               },
-              "message": "Add steps to reproduce."
+              "message": "Describe how to reproduce the bug."
             }
           ]
         },
@@ -185,45 +169,48 @@
           "id": "shotInput",
           "component": "FileDrop",
           "title": "Drop a screenshot or click to browse",
+          "hint": "PNG, JPG or GIF",
           "accept": "image/png,image/jpeg,image/gif",
           "multiple": false,
-          "status": "idle",
+          "status": {
+            "@path": "/bug/screenshotStatus"
+          },
           "onFiles": {
             "event": {
-              "name": "attach_screenshot"
+              "name": "uploadScreenshot"
             }
           }
         },
         {
           "id": "actions",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
             "cancelBtn",
             "submitBtn"
-          ]
+          ],
+          "justify": "end",
+          "gap": 2
         },
         {
           "id": "cancelBtn",
           "component": "Button",
-          "variant": "ghost",
           "label": "Cancel",
+          "variant": "ghost",
           "action": {
             "event": {
-              "name": "cancel_bug"
+              "name": "cancelBug"
             }
           }
         },
         {
           "id": "submitBtn",
           "component": "Button",
-          "variant": "primary",
           "label": "File bug",
-          "leading": "Bug",
+          "variant": "primary",
+          "leading": "Check",
           "action": {
             "event": {
-              "name": "submit_bug",
+              "name": "fileBug",
               "context": {
                 "title": {
                   "@path": "/bug/title"
@@ -255,14 +242,6 @@
                       "@call": "required",
                       "args": {
                         "value": {
-                          "@path": "/bug/severity"
-                        }
-                      }
-                    },
-                    {
-                      "@call": "required",
-                      "args": {
-                        "value": {
                           "@path": "/bug/steps"
                         }
                       }
@@ -270,7 +249,7 @@
                   ]
                 }
               },
-              "message": "Fill in the title, severity and steps."
+              "message": "Add a title and steps to reproduce."
             }
           ]
         }

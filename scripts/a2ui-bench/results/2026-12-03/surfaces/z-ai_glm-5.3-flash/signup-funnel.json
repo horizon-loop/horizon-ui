@@ -1,0 +1,590 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "funnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "funnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "funnelCard",
+            "findingsCard",
+            "winsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headLeft",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "headLeft",
+          "component": "Column",
+          "children": [
+            "headTitle",
+            "headSub"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "headTitle",
+          "component": "Text",
+          "text": "Signup funnel",
+          "variant": "body"
+        },
+        {
+          "id": "headSub",
+          "component": "Text",
+          "text": "Mar 3–9, 2025 · web signup · 18,420 visitors",
+          "variant": "caption"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "analyticsBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "analyticsBtn",
+          "component": "Button",
+          "label": "Open in Analytics",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://analytics.internal/funnels/signup?range=2025-03-03..2025-03-09"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statCard1",
+            "statCard2",
+            "statCard3"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "statCard1",
+          "component": "Card",
+          "child": "stat1",
+          "padding": "sm",
+          "elevation": 0
+        },
+        {
+          "id": "stat1",
+          "component": "Stat",
+          "label": "Completed signups",
+          "value": "3,120",
+          "delta": 8.4,
+          "tone": "success",
+          "spark": [
+            390,
+            412,
+            445,
+            401,
+            468,
+            510,
+            494
+          ]
+        },
+        {
+          "id": "statCard2",
+          "component": "Card",
+          "child": "stat2",
+          "padding": "sm",
+          "elevation": 0
+        },
+        {
+          "id": "stat2",
+          "component": "Stat",
+          "label": "Visitor → activated",
+          "value": "16.9%",
+          "delta": -1.2,
+          "tone": "warning"
+        },
+        {
+          "id": "statCard3",
+          "component": "Card",
+          "child": "stat3",
+          "padding": "sm",
+          "elevation": 0
+        },
+        {
+          "id": "stat3",
+          "component": "Stat",
+          "label": "Median time to complete",
+          "value": "6m 12s",
+          "delta": -14.6,
+          "tone": "accent"
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Step-by-step funnel",
+          "description": "Mar 3–9, 2025 · 18,420 unique visitors",
+          "child": "funnelCol",
+          "padding": "md"
+        },
+        {
+          "id": "funnelCol",
+          "component": "Column",
+          "children": [
+            "st1",
+            "st2",
+            "st3",
+            "st4",
+            "st5"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "st1",
+          "component": "Column",
+          "children": [
+            "st1Top",
+            "st1Bar",
+            "st1Cap"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "st1Top",
+          "component": "Row",
+          "children": [
+            "st1Left",
+            "st1Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "st1Left",
+          "component": "Text",
+          "text": "1 · Visited landing page",
+          "variant": "body"
+        },
+        {
+          "id": "st1Right",
+          "component": "Row",
+          "children": [
+            "st1Users",
+            "st1Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "st1Users",
+          "component": "Text",
+          "text": "18,420",
+          "variant": "body"
+        },
+        {
+          "id": "st1Badge",
+          "component": "Badge",
+          "label": "Entry point",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "st1Bar",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "st1Cap",
+          "component": "Text",
+          "text": "Unique visitors, all channels",
+          "variant": "caption"
+        },
+        {
+          "id": "st2",
+          "component": "Column",
+          "children": [
+            "st2Top",
+            "st2Bar",
+            "st2Cap"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "st2Top",
+          "component": "Row",
+          "children": [
+            "st2Left",
+            "st2Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "st2Left",
+          "component": "Text",
+          "text": "2 · Started signup",
+          "variant": "body"
+        },
+        {
+          "id": "st2Right",
+          "component": "Row",
+          "children": [
+            "st2Users",
+            "st2Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "st2Users",
+          "component": "Text",
+          "text": "9,860",
+          "variant": "body"
+        },
+        {
+          "id": "st2Badge",
+          "component": "Badge",
+          "label": "-46.5%",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "st2Bar",
+          "component": "ProgressBar",
+          "value": 53.5,
+          "max": 100,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "st2Cap",
+          "component": "Text",
+          "text": "8,560 lost at this step · 46.5% step conversion",
+          "variant": "caption"
+        },
+        {
+          "id": "st3",
+          "component": "Column",
+          "children": [
+            "st3Top",
+            "st3Bar",
+            "st3Cap"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "st3Top",
+          "component": "Row",
+          "children": [
+            "st3Left",
+            "st3Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "st3Left",
+          "component": "Text",
+          "text": "3 · Verified email",
+          "variant": "body"
+        },
+        {
+          "id": "st3Right",
+          "component": "Row",
+          "children": [
+            "st3Users",
+            "st3Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "st3Users",
+          "component": "Text",
+          "text": "6,410",
+          "variant": "body"
+        },
+        {
+          "id": "st3Badge",
+          "component": "Badge",
+          "label": "-35.0%",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "st3Bar",
+          "component": "ProgressBar",
+          "value": 34.8,
+          "max": 100,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "st3Cap",
+          "component": "Text",
+          "text": "3,450 lost at this step · 65.0% step conversion",
+          "variant": "caption"
+        },
+        {
+          "id": "st4",
+          "component": "Column",
+          "children": [
+            "st4Top",
+            "st4Bar",
+            "st4Cap"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "st4Top",
+          "component": "Row",
+          "children": [
+            "st4Left",
+            "st4Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "st4Left",
+          "component": "Text",
+          "text": "4 · Completed profile",
+          "variant": "body"
+        },
+        {
+          "id": "st4Right",
+          "component": "Row",
+          "children": [
+            "st4Users",
+            "st4Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "st4Users",
+          "component": "Text",
+          "text": "4,930",
+          "variant": "body"
+        },
+        {
+          "id": "st4Badge",
+          "component": "Badge",
+          "label": "-23.1%",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "st4Bar",
+          "component": "ProgressBar",
+          "value": 26.8,
+          "max": 100,
+          "tone": "accent",
+          "showValue": true
+        },
+        {
+          "id": "st4Cap",
+          "component": "Text",
+          "text": "1,480 lost at this step · 76.9% step conversion",
+          "variant": "caption"
+        },
+        {
+          "id": "st5",
+          "component": "Column",
+          "children": [
+            "st5Top",
+            "st5Bar",
+            "st5Cap"
+          ],
+          "gap": 1,
+          "align": "stretch"
+        },
+        {
+          "id": "st5Top",
+          "component": "Row",
+          "children": [
+            "st5Left",
+            "st5Right"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "st5Left",
+          "component": "Text",
+          "text": "5 · Created first project",
+          "variant": "body"
+        },
+        {
+          "id": "st5Right",
+          "component": "Row",
+          "children": [
+            "st5Users",
+            "st5Badge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "st5Users",
+          "component": "Text",
+          "text": "3,120",
+          "variant": "body"
+        },
+        {
+          "id": "st5Badge",
+          "component": "Badge",
+          "label": "-36.7%",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "st5Bar",
+          "component": "ProgressBar",
+          "value": 16.9,
+          "max": 100,
+          "tone": "success",
+          "showValue": true
+        },
+        {
+          "id": "st5Cap",
+          "component": "Text",
+          "text": "1,810 signed up but never created a project · 63.3% step conversion",
+          "variant": "caption"
+        },
+        {
+          "id": "findingsCard",
+          "component": "Card",
+          "title": "Where the drop-offs cluster",
+          "description": "Ranked by users lost last week",
+          "child": "carousel",
+          "padding": "md"
+        },
+        {
+          "id": "carousel",
+          "component": "InsightCarousel",
+          "pageSize": 2,
+          "insights": [
+            {
+              "id": "leak-landing",
+              "title": "Landing page leak",
+              "value": "8,560 lost",
+              "delta": 2.1,
+              "body": "46.5% of visitors never click Create account. Paid social drops at 61% vs 34% for organic — test a single-CTA hero with customer proof.",
+              "series": [
+                44,
+                47,
+                45,
+                49,
+                46,
+                48,
+                44
+              ],
+              "tone": "danger"
+            },
+            {
+              "id": "verify-stall",
+              "title": "Email verification stall",
+              "value": "3,450 lost",
+              "delta": 3.4,
+              "body": "35% of signups never verify; 61% never open the email (median open 42 min). Magic-link verify would reclaim about 2,000 users a week.",
+              "series": [
+                30,
+                36,
+                33,
+                38,
+                35,
+                40,
+                34
+              ],
+              "tone": "danger"
+            },
+            {
+              "id": "profile-friction",
+              "title": "Profile friction",
+              "value": "1,480 lost",
+              "delta": -1.8,
+              "body": "The profile form has 9 fields, 2 mandatory (avatar, role). Users who skip the avatar finish 2.3x more often.",
+              "series": [
+                25,
+                24,
+                23,
+                22,
+                24,
+                23,
+                22
+              ],
+              "tone": "warning"
+            },
+            {
+              "id": "invite-skip",
+              "title": "Invite step cost",
+              "value": "1,810 lost",
+              "delta": 0.6,
+              "body": "36.7% finish without inviting teammates. Inviters retain 2.1x better at day 30 — surface invites as a checklist item, not a wall.",
+              "series": [
+                34,
+                36,
+                35,
+                38,
+                37,
+                39,
+                37
+              ],
+              "tone": "warning"
+            }
+          ]
+        },
+        {
+          "id": "winsCard",
+          "component": "Card",
+          "title": "Recommended fixes",
+          "child": "winsMd",
+          "padding": "md"
+        },
+        {
+          "id": "winsMd",
+          "component": "Markdown",
+          "source": "- **Magic-link verification** — replaces the email round-trip, the biggest fixable leak (~2,000 users/week recoverable).\n- **Make the profile step skippable** — drop the mandatory avatar and role; users who skip finish 2.3x more often.\n- **Single-CTA hero test** — paid-social visitors drop 61% vs 34% organic at the landing step.\n- **Prompt invites after first project** — turn the invite wall into a checklist item; inviters retain 2.1x at day 30."
+        }
+      ]
+    }
+  }
+]

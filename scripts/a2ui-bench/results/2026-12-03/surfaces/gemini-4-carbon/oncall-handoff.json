@@ -1,0 +1,623 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "handoff",
+      "value": {
+        "incidents": [
+          {
+            "id": "INC-4821",
+            "severity": "SEV-2",
+            "service": "checkout-api",
+            "summary": "Elevated p99 latency on Stripe webhook confirmation in eu-west-1",
+            "status": "Mitigated — monitoring",
+            "age": "3h 14m"
+          },
+          {
+            "id": "INC-4819",
+            "severity": "SEV-3",
+            "service": "search-indexer",
+            "summary": "Kafka consumer lag spiking on catalog-updates partition 4",
+            "status": "Investigating",
+            "age": "6h 40m"
+          }
+        ],
+        "noisyAlerts": [
+          {
+            "id": "alrt_1",
+            "alert": "RedisMemoryFragmentationHigh",
+            "service": "session-cache",
+            "fires24h": 19,
+            "autoResolved": "95%",
+            "recommendation": "Raise ratio threshold from 1.4 to 1.65 (PR #1904 open)"
+          },
+          {
+            "id": "alrt_2",
+            "alert": "PodCpuThrottlingWarning",
+            "service": "image-resizer",
+            "fires24h": 14,
+            "autoResolved": "100%",
+            "recommendation": "Transient batch spikes every :00; safe to mute for 4h window"
+          },
+          {
+            "id": "alrt_3",
+            "alert": "WebhookRetryQueueDepth",
+            "service": "notifications-worker",
+            "fires24h": 9,
+            "autoResolved": "89%",
+            "recommendation": "Partner endpoint rate-limiting; actionable only if queue > 25k for 15m"
+          },
+          {
+            "id": "alrt_4",
+            "alert": "ReplicaLagOver5s",
+            "service": "analytics-pg-read",
+            "fires24h": 7,
+            "autoResolved": "100%",
+            "recommendation": "Triggered by hourly dbt materialization; route rule to #data-eng"
+          }
+        ],
+        "selectedAlerts": [
+          "alrt_1",
+          "alrt_2"
+        ],
+        "watchItems": [
+          {
+            "id": "w1",
+            "label": "Verify checkout-api p99 stays < 450ms through 18:00 UTC peak",
+            "status": "active",
+            "detail": "Rollback command staged if socket pool saturation returns on eu-west-1 pods."
+          },
+          {
+            "id": "w2",
+            "label": "Monitor Postgres backfill job (orders_2024_archive) finishing ~20:30 UTC",
+            "status": "pending",
+            "detail": "Throttled to 2,000 rows/s; pause via ops-cli job pause backfill-88 if write IOPS > 80%."
+          },
+          {
+            "id": "w3",
+            "label": "Confirm search-indexer consumer lag drains below 10k messages",
+            "status": "active",
+            "detail": "Scaled worker replicas from 6 to 10 at 14:20 UTC; steady downward trend."
+          },
+          {
+            "id": "w4",
+            "label": "Draft postmortem timeline stub for INC-4812",
+            "status": "done",
+            "detail": "Completed and linked in #incidents for tomorrow's review."
+          }
+        ],
+        "recentEvents": [
+          {
+            "id": "ev1",
+            "title": "Scaled search-indexer consumers 6 -> 10 replicas",
+            "time": "42m ago",
+            "description": "Mitigation for INC-4819 partition 4 lag; backlog dropped from 84k to 29k.",
+            "status": "active",
+            "icon": "Settings"
+          },
+          {
+            "id": "ev2",
+            "title": "Hotfix deploy checkout-api v2.41.3",
+            "time": "2h 15m ago",
+            "description": "Capped upstream HTTP keep-alive pool to resolve INC-4821 socket exhaustion.",
+            "status": "done",
+            "icon": "GitBranch"
+          },
+          {
+            "id": "ev3",
+            "title": "Started throttled schema backfill on primary-db",
+            "time": "4h ago",
+            "description": "Running steadily at 38% write IOPS; expected completion around 20:30 UTC.",
+            "status": "pending",
+            "icon": "Terminal"
+          }
+        ],
+        "handoff": {
+          "incoming": "maya_chen",
+          "notes": "Main priority is watching checkout-api in eu-west-1 during evening peak and making sure the orders backfill finishes cleanly around 20:30 UTC. Pre-selected the top two noisy alerts if you want to mute them for the start of your shift.",
+          "postToSlack": true
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "handoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "incidentsCard",
+            "noisyCard",
+            "watchCard",
+            "signoffCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "shiftStatus",
+            "shiftBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "shiftStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Primary Core On-Call Handoff",
+          "detail": "Shift 08:00-20:00 UTC · 2 active mitigations"
+        },
+        {
+          "id": "shiftBadge",
+          "component": "Badge",
+          "label": "Outgoing: Alex Rivera -> Maya Chen",
+          "tone": "info",
+          "variant": "soft",
+          "size": "md"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statIncidents",
+            "statAlerts",
+            "statMtta"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statIncidents",
+          "component": "Stat",
+          "label": "Open Incidents",
+          "value": "2",
+          "unit": "SEV-2, SEV-3",
+          "spark": [
+            1,
+            1,
+            3,
+            2,
+            2,
+            1,
+            2
+          ],
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statAlerts",
+          "component": "Stat",
+          "label": "Pages (Last 24h)",
+          "value": "54",
+          "delta": 28.5,
+          "spark": [
+            32,
+            29,
+            38,
+            41,
+            49,
+            52,
+            54
+          ],
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statMtta",
+          "component": "Stat",
+          "label": "Mean Time to Ack",
+          "value": "3m 12s",
+          "delta": -14.2,
+          "spark": [
+            5.1,
+            4.4,
+            3.9,
+            3.8,
+            3.5,
+            3.3,
+            3.2
+          ],
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "Open Incidents",
+          "description": "Active incidents requiring follow-through on the incoming shift",
+          "actions": "incidentsBadge",
+          "child": "incidentsBody",
+          "padding": "md"
+        },
+        {
+          "id": "incidentsBadge",
+          "component": "Badge",
+          "label": "0 SEV-1 · 1 SEV-2 · 1 SEV-3",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "incidentsBody",
+          "component": "Column",
+          "children": [
+            "incidentsGrid",
+            "incidentAlert"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "incidentsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "id",
+              "header": "Incident",
+              "width": 100,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "severity",
+              "header": "Sev",
+              "width": 80,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 150,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "summary",
+              "header": "Summary",
+              "minWidth": 240
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 175
+            },
+            {
+              "key": "age",
+              "header": "Age",
+              "width": 90,
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          },
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "openIncident",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "incidentAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "INC-4821 Escalation Guardrail",
+          "text": "checkout-api v2.41.3 mitigated socket exhaustion in eu-west-1. If p99 exceeds 600ms for 5m during 18:00 UTC peak, drain eu-west-1b via the traffic-director runbook."
+        },
+        {
+          "id": "noisyCard",
+          "component": "Card",
+          "title": "Noisy Alerts (Last 24h)",
+          "description": "High-frequency, mostly self-resolving rules — select rows to mute during handoff",
+          "actions": "silenceBtn",
+          "child": "noisyGrid",
+          "padding": "md"
+        },
+        {
+          "id": "silenceBtn",
+          "component": "Button",
+          "label": "Silence Selected (4h)",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "silenceAlerts",
+              "context": {
+                "alertIds": {
+                  "@path": "/selectedAlerts"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "noisyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert Rule",
+              "width": 220,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 160,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "fires24h",
+              "header": "Fires (24h)",
+              "width": 105,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "autoResolved",
+              "header": "Auto-Resolved",
+              "width": 120,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "recommendation",
+              "header": "Triage Guidance",
+              "minWidth": 260
+            }
+          ],
+          "rows": {
+            "@path": "/noisyAlerts"
+          },
+          "sort": {
+            "key": "fires24h",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedAlerts"
+          },
+          "density": "compact"
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "Things to Watch & Recent Changes",
+          "description": "In-flight operations, mitigations and risky deploys from this shift",
+          "child": "watchBody",
+          "padding": "md"
+        },
+        {
+          "id": "watchBody",
+          "component": "Column",
+          "children": [
+            "watchChecklist",
+            "watchDivider",
+            "recentTimeline"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "watchChecklist",
+          "component": "PlanChecklist",
+          "title": "Incoming Shift Watchlist",
+          "items": {
+            "@path": "/watchItems"
+          },
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggleWatchItem",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "watchDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Recent Deploys & Mitigations"
+        },
+        {
+          "id": "recentTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/recentEvents"
+          }
+        },
+        {
+          "id": "signoffCard",
+          "component": "Card",
+          "title": "Handoff Sign-Off",
+          "description": "Confirm incoming engineer and dispatch the shift packet",
+          "child": "signoffForm",
+          "footer": "signoffFooter",
+          "padding": "md"
+        },
+        {
+          "id": "signoffForm",
+          "component": "Column",
+          "children": [
+            "incomingField",
+            "notesField",
+            "slackField"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "incomingField",
+          "component": "FormField",
+          "label": "Incoming On-Call Engineer",
+          "required": true,
+          "child": "incomingSelect"
+        },
+        {
+          "id": "incomingSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/handoff/incoming"
+          },
+          "placeholder": "Select engineer",
+          "options": [
+            {
+              "value": "maya_chen",
+              "label": "Maya Chen",
+              "description": "Primary US-West · Schedule verified"
+            },
+            {
+              "value": "devon_patel",
+              "label": "Devon Patel",
+              "description": "Secondary backup · Available"
+            },
+            {
+              "value": "liam_obrien",
+              "label": "Liam O'Brien",
+              "description": "Shadow rotation"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/handoff/incoming"
+                  }
+                }
+              },
+              "message": "Select an incoming engineer"
+            }
+          ]
+        },
+        {
+          "id": "notesField",
+          "component": "FormField",
+          "label": "Handoff Summary Notes",
+          "hint": "Included in the PagerDuty override note and Slack digest",
+          "required": true,
+          "child": "notesInput"
+        },
+        {
+          "id": "notesInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/handoff/notes"
+          },
+          "placeholder": "Add context for the incoming engineer...",
+          "minRows": 3,
+          "autoGrow": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/handoff/notes"
+                  }
+                }
+              },
+              "message": "Add handoff notes before sending"
+            }
+          ]
+        },
+        {
+          "id": "slackField",
+          "component": "FormField",
+          "label": "Notifications",
+          "child": "slackCheck"
+        },
+        {
+          "id": "slackCheck",
+          "component": "CheckBox",
+          "label": "Post handoff digest to #core-oncall and transfer PagerDuty primary",
+          "value": {
+            "@path": "/handoff/postToSlack"
+          }
+        },
+        {
+          "id": "signoffFooter",
+          "component": "Row",
+          "children": [
+            "draftBtn",
+            "submitHandoffBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "draftBtn",
+          "component": "Button",
+          "label": "Save Draft",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "saveDraft",
+              "context": {
+                "incoming": {
+                  "@path": "/handoff/incoming"
+                },
+                "notes": {
+                  "@path": "/handoff/notes"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "submitHandoffBtn",
+          "component": "Button",
+          "label": "Send Handoff & Transfer Pager",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "completeHandoff",
+              "context": {
+                "incoming": {
+                  "@path": "/handoff/incoming"
+                },
+                "notes": {
+                  "@path": "/handoff/notes"
+                },
+                "postToSlack": {
+                  "@path": "/handoff/postToSlack"
+                },
+                "silencedAlerts": {
+                  "@path": "/selectedAlerts"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

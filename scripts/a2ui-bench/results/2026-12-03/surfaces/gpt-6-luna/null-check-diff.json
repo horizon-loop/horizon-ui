@@ -1,0 +1,95 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "review",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "review",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "summary",
+            "review"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Invoice parser null check",
+          "variant": "body"
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Proposed change",
+          "text": "Add a guard for null input before parsing the invoice. Review the diff and accept or reject the change."
+        },
+        {
+          "id": "review",
+          "component": "DiffReview",
+          "view": "unified",
+          "files": [
+            {
+              "path": "src/invoices/parseInvoice.ts",
+              "added": 3,
+              "removed": 0,
+              "hunks": [
+                {
+                  "id": "parse_invoice_null_guard",
+                  "header": "@@ parseInvoice(input) @@",
+                  "lines": [
+                    " export function parseInvoice(input: string): Invoice {",
+                    "+  if (input == null) {",
+                    "+    throw new TypeError(\"Invoice input cannot be null\");",
+                    "+  }",
+                    "   const data = JSON.parse(input);",
+                    "   return validateInvoice(data);",
+                    " }"
+                  ],
+                  "status": "pending"
+                }
+              ]
+            }
+          ],
+          "onHunkDecision": {
+            "event": {
+              "name": "hunkDecision",
+              "context": {
+                "file": {
+                  "@path": "/file"
+                },
+                "hunk": {
+                  "@path": "/hunk"
+                },
+                "decision": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptAll"
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectAll"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

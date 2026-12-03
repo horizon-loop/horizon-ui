@@ -1,0 +1,342 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "sync",
+      "path": "/",
+      "value": {
+        "run": {
+          "id": "sync-20260625",
+          "subtitle": "Run sync-20260625  •  started 22:00 UTC  •  SLA 23:30 UTC",
+          "stuckSummary": "Stage 4 of 7 has been waiting on the Snowflake ETL_M warehouse for 18 minutes. No data was lost; downstream checks have not started.",
+          "stuckDetail": "Snowflake query 01b9f7a2 is in RESOURCE_WAIT; ETL_M is suspended and queued behind a compaction job. Resume or resize ETL_M to unblock the load.",
+          "properties": [
+            {
+              "key": "Run ID",
+              "value": "sync-20260625",
+              "mono": true,
+              "group": "Run"
+            },
+            {
+              "key": "Started",
+              "value": "2026-06-25 22:00:14 UTC",
+              "mono": true,
+              "group": "Run"
+            },
+            {
+              "key": "Current step",
+              "value": "load_warehouse",
+              "mono": true,
+              "group": "Status"
+            },
+            {
+              "key": "Elapsed",
+              "value": "26m 31s",
+              "mono": false,
+              "group": "Status"
+            },
+            {
+              "key": "Wait reason",
+              "value": "ETL_M is suspended; query queued behind a compaction job",
+              "mono": false,
+              "group": "Blocker"
+            },
+            {
+              "key": "Last heartbeat",
+              "value": "22:26:45 UTC (18m ago)",
+              "mono": true,
+              "group": "Blocker"
+            },
+            {
+              "key": "Rows staged",
+              "value": "3,812,904 rows in s3://analytics-staging/nightly/dt=2026-06-25",
+              "mono": false,
+              "group": "Data"
+            },
+            {
+              "key": "SLA",
+              "value": "23:30 UTC - 63m remaining",
+              "mono": false,
+              "group": "Risk"
+            }
+          ],
+          "timeline": [
+            {
+              "id": "e1",
+              "title": "Run scheduled",
+              "time": "22:00",
+              "description": "Cron trigger fired; lock acquired",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "e2",
+              "title": "Source extract finished",
+              "time": "22:04",
+              "description": "3,812,904 rows from app-events and billing",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "e3",
+              "title": "S3 staging complete",
+              "time": "22:07",
+              "description": "Manifest written and checksum verified",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "e4",
+              "title": "Warehouse load started",
+              "time": "22:09",
+              "description": "COPY INTO analytics.events_nightly submitted",
+              "status": "active",
+              "icon": "warning"
+            },
+            {
+              "id": "e5",
+              "title": "Stall detected",
+              "time": "22:26",
+              "description": "18m without heartbeat; query waiting on ETL_M",
+              "status": "active",
+              "icon": "warning"
+            },
+            {
+              "id": "e6",
+              "title": "Reconcile counts",
+              "time": "--",
+              "description": "Blocked until load completes",
+              "status": "pending",
+              "icon": "info"
+            }
+          ]
+        },
+        "workflow": {
+          "nodes": [
+            {
+              "id": "trigger",
+              "label": "Nightly trigger",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "22:00 UTC - cron"
+            },
+            {
+              "id": "extract",
+              "label": "Extract source events",
+              "kind": "tool",
+              "status": "done",
+              "detail": "3.8M rows read"
+            },
+            {
+              "id": "stage",
+              "label": "Stage to S3",
+              "kind": "tool",
+              "status": "done",
+              "detail": "Manifest verified"
+            },
+            {
+              "id": "load",
+              "label": "Load warehouse",
+              "kind": "tool",
+              "status": "running",
+              "detail": "STUCK 18m - Snowflake ETL_M"
+            },
+            {
+              "id": "reconcile",
+              "label": "Reconcile counts",
+              "kind": "agent",
+              "status": "idle",
+              "detail": "Blocked by load"
+            },
+            {
+              "id": "freshness",
+              "label": "Freshness check",
+              "kind": "condition",
+              "status": "idle",
+              "detail": "Blocked by load"
+            },
+            {
+              "id": "notify",
+              "label": "Publish summary",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Blocked by load"
+            }
+          ],
+          "edges": [
+            {
+              "from": "trigger",
+              "to": "extract",
+              "label": "start"
+            },
+            {
+              "from": "extract",
+              "to": "stage",
+              "label": "files"
+            },
+            {
+              "from": "stage",
+              "to": "load",
+              "label": "manifest"
+            },
+            {
+              "from": "load",
+              "to": "reconcile",
+              "label": "rows loaded"
+            },
+            {
+              "from": "reconcile",
+              "to": "freshness",
+              "label": "counts ok"
+            },
+            {
+              "from": "freshness",
+              "to": "notify",
+              "label": "publish"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "banner",
+            "workflowCard",
+            "detailsCard",
+            "timelineCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Nightly data sync",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": {
+            "@path": "/run/subtitle"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Tonight's run is stuck at Load warehouse",
+          "text": {
+            "@path": "/run/stuckSummary"
+          },
+          "action": "logsButton"
+        },
+        {
+          "id": "logsButton",
+          "component": "Button",
+          "label": "View run logs",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "visibility",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://console.example.com/sync/runs/sync-20260625"
+              }
+            }
+          }
+        },
+        {
+          "id": "workflowCard",
+          "component": "Card",
+          "title": "Workflow",
+          "description": "Stages 1-3 completed. The active step is stalled; downstream stages are blocked.",
+          "child": "workflowGraph",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "workflowGraph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/workflow/nodes"
+          },
+          "edges": {
+            "@path": "/workflow/edges"
+          },
+          "direction": "horizontal"
+        },
+        {
+          "id": "detailsCard",
+          "component": "Card",
+          "title": "Stuck step",
+          "description": "Current blocker and run evidence",
+          "child": "detailsColumn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "detailsColumn",
+          "component": "Column",
+          "children": [
+            "stuckAlert",
+            "detailGrid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "stuckAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Load warehouse is stuck",
+          "text": {
+            "@path": "/run/stuckDetail"
+          },
+          "icon": "warning"
+        },
+        {
+          "id": "detailGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/run/properties"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Recent events",
+          "child": "timeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/run/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,150 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "repoindex",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "repo": "acme-platform",
+        "branch": "main",
+        "indexedAt": "2025-03-08T14:32:00Z",
+        "progress": 100,
+        "indexedFiles": 1248,
+        "totalFiles": 1248,
+        "packages": 8,
+        "coverage": [
+          {
+            "id": "apps",
+            "label": "apps/ — web dashboard, admin console, API service",
+            "status": "done",
+            "detail": "326 files · routes, UI, API handlers"
+          },
+          {
+            "id": "packages",
+            "label": "packages/ — shared libraries and SDKs",
+            "status": "done",
+            "detail": "612 files · core, auth, database, UI, client, config"
+          },
+          {
+            "id": "infra",
+            "label": "infra/ — deployment and CI",
+            "status": "done",
+            "detail": "143 files · Docker, Kubernetes, GitHub Actions, Terraform"
+          },
+          {
+            "id": "docs",
+            "label": "docs/ — architecture and contributor guides",
+            "status": "done",
+            "detail": "87 files · design docs, runbooks, API references"
+          },
+          {
+            "id": "tests",
+            "label": "tests/ — unit, integration, and e2e",
+            "status": "done",
+            "detail": "80 files · Vitest, Playwright, fixtures"
+          }
+        ],
+        "summary": "Repository map, package boundaries, key entry points, scripts, dependencies, and test locations are indexed. Ready to answer questions with file-level references."
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "status",
+            "progress",
+            "summary",
+            "coverageCard",
+            "next"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Monorepo index",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Index complete",
+          "detail": "acme-platform · main"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "label": "Files indexed",
+          "showValue": true,
+          "tone": "success",
+          "size": "md"
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Ready for questions",
+          "text": "Repository map, package boundaries, key entry points, scripts, dependencies, and test locations are indexed. I can help locate code and explain how components fit together.",
+          "icon": "Check"
+        },
+        {
+          "id": "coverageCard",
+          "component": "Card",
+          "title": "Coverage",
+          "description": "1,248 files across 8 packages · indexed just now",
+          "child": "coverage",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "coverage",
+          "component": "PlanChecklist",
+          "title": "Areas covered",
+          "variant": "list",
+          "items": [
+            {
+              "id": "apps",
+              "label": "apps/ — web dashboard, admin console, API service",
+              "status": "done",
+              "detail": "326 files · routes, UI, API handlers"
+            },
+            {
+              "id": "packages",
+              "label": "packages/ — shared libraries and SDKs",
+              "status": "done",
+              "detail": "612 files · core, auth, database, UI, client, config"
+            },
+            {
+              "id": "infra",
+              "label": "infra/ — deployment and CI",
+              "status": "done",
+              "detail": "143 files · Docker, Kubernetes, GitHub Actions, Terraform"
+            },
+            {
+              "id": "docs",
+              "label": "docs/ — architecture and contributor guides",
+              "status": "done",
+              "detail": "87 files · design docs, runbooks, API references"
+            },
+            {
+              "id": "tests",
+              "label": "tests/ — unit, integration, and e2e",
+              "status": "done",
+              "detail": "80 files · Vitest, Playwright, fixtures"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "component": "Text",
+          "text": "Ask about a package, feature, file location, test, or architecture flow.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,293 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "emailqueue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "emailqueue",
+      "path": "/",
+      "value": {
+        "stats": {
+          "volumeSpark": [
+            7400,
+            7650,
+            7580,
+            7980,
+            7920,
+            8240,
+            8400
+          ],
+          "peakSpark": [
+            240,
+            275,
+            310,
+            262,
+            296,
+            322,
+            310
+          ]
+        },
+        "comparison": {
+          "rows": [
+            {
+              "id": "r1",
+              "dimension": "Delivery guarantee",
+              "redis": "At-least-once (consumer groups + XACK)",
+              "sqs": "At-least-once; exactly-once with FIFO dedupe",
+              "postgres": "At-least-once (FOR UPDATE SKIP LOCKED claim)"
+            },
+            {
+              "id": "r2",
+              "dimension": "Retries + dead-letter",
+              "redis": "Hand-rolled: parked list + XPENDING sweep",
+              "sqs": "Built-in redrive policy to a DLQ",
+              "postgres": "status column + requeue sweep"
+            },
+            {
+              "id": "r3",
+              "dimension": "Scheduled / delayed sends",
+              "redis": "Sorted set scored by run-at",
+              "sqs": "DelaySeconds, max 15 min",
+              "postgres": "run_at column, trivial"
+            },
+            {
+              "id": "r4",
+              "dimension": "Per-recipient ordering",
+              "redis": "Order within each stream",
+              "sqs": "Message groups on FIFO queues",
+              "postgres": "Natural, by id"
+            },
+            {
+              "id": "r5",
+              "dimension": "Throughput headroom",
+              "redis": "100k+ jobs/s",
+              "sqs": "Effectively unlimited (distributed)",
+              "postgres": "~200–500 jobs/s sustained"
+            },
+            {
+              "id": "r6",
+              "dimension": "New infrastructure",
+              "redis": "Redis node with HA (Sentinel or managed)",
+              "sqs": "None — AWS-managed",
+              "postgres": "None — the database you already run"
+            },
+            {
+              "id": "r7",
+              "dimension": "Monthly cost at 8.4k/day",
+              "redis": "~$15 (smallest managed node)",
+              "sqs": "~$0.50 (2 requests per job)",
+              "postgres": "$0"
+            },
+            {
+              "id": "r8",
+              "dimension": "Debugging and ops",
+              "redis": "XPENDING / LLEN + custom tooling",
+              "sqs": "CloudWatch metrics; contents opaque",
+              "postgres": "Plain SQL, full visibility"
+            }
+          ]
+        },
+        "decision": {
+          "value": []
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "emailqueue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "compareCard",
+            "recAlert",
+            "decideCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statVolume",
+            "statPeak",
+            "statRetry"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statVolume",
+          "component": "Stat",
+          "label": "Daily send volume",
+          "value": "8,400",
+          "unit": "emails/day",
+          "spark": {
+            "@path": "/stats/volumeSpark"
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "statPeak",
+          "component": "Stat",
+          "label": "Peak burst rate",
+          "value": "310",
+          "unit": "sends/min",
+          "spark": {
+            "@path": "/stats/peakSpark"
+          },
+          "tone": "info"
+        },
+        {
+          "id": "statRetry",
+          "component": "Stat",
+          "label": "Retry budget",
+          "value": "72",
+          "unit": "hours",
+          "tone": "warning"
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "title": "Queue options at a glance",
+          "description": "Email worker: 8.4k sends/day, bursts to 310/min, needs retries with backoff, a DLQ, and scheduled sends.",
+          "child": "compareGrid",
+          "padding": "md"
+        },
+        {
+          "id": "compareGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dimension",
+              "header": "Concern",
+              "minWidth": 160
+            },
+            {
+              "key": "redis",
+              "header": "Redis Streams",
+              "minWidth": 210
+            },
+            {
+              "key": "sqs",
+              "header": "SQS",
+              "minWidth": 210
+            },
+            {
+              "key": "postgres",
+              "header": "Postgres + SKIP LOCKED",
+              "minWidth": 230
+            }
+          ],
+          "rows": {
+            "@path": "/comparison/rows"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 380
+        },
+        {
+          "id": "recAlert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Recommendation: Postgres + SKIP LOCKED",
+          "text": "At 8.4k sends/day you're roughly two orders of magnitude below where Redis or SQS start earning their keep. Enqueue joins the send transaction (no dual-write bugs), scheduled sends are just a run_at column, and there is nothing new to operate. Swapping in Redis or SQS later is a worker-side change, not a data migration."
+        },
+        {
+          "id": "decideCard",
+          "component": "Card",
+          "title": "Your pick",
+          "description": "I'll follow up with the implementation plan for whichever you choose.",
+          "child": "pickQuestion",
+          "padding": "md"
+        },
+        {
+          "id": "pickQuestion",
+          "component": "Question",
+          "title": "Which queue should back the email worker?",
+          "description": "My pick is the Postgres table — the simplest thing that works at this volume. Pick Redis Streams only if you expect ~10× growth soon; pick SQS if you'd rather never run queue infrastructure at all.",
+          "options": [
+            {
+              "id": "postgres",
+              "label": "Postgres table + SKIP LOCKED",
+              "description": "A jobs table polled by the worker; each worker claims a batch with FOR UPDATE SKIP LOCKED.",
+              "pros": [
+                "No new infrastructure — uses the DB you already run",
+                "Enqueue is transactional with app writes (no dual-write bugs)",
+                "Full SQL visibility; scheduled sends are a run_at column",
+                "Trivial ad-hoc ops: requeue, purge, inspect"
+              ],
+              "cons": [
+                "Retry/DLQ logic is yours (~100 lines + a requeue sweep)",
+                "Sustained ceiling roughly 200–500 jobs/s",
+                "Long polls need care not to eat the connection pool"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "redis-streams",
+              "label": "Redis Streams + consumer groups",
+              "description": "XADD one entry per job; workers XREADGROUP and XACK on success.",
+              "pros": [
+                "Very high throughput with sub-ms enqueue latency",
+                "Consumer groups give at-least-once with per-consumer cursors",
+                "Familiar if you already run Redis for caching"
+              ],
+              "cons": [
+                "New stateful dependency that needs HA (Sentinel or managed)",
+                "Retries, delays and a DLQ are all hand-rolled",
+                "XACK / pending-entry bookkeeping is easy to get subtly wrong"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "sqs",
+              "label": "SQS + worker pollers",
+              "description": "A standard queue with a redrive policy; workers poll via the SDK.",
+              "pros": [
+                "Fully managed — zero servers, built-in retries and DLQ",
+                "DelaySeconds for throttled sends (up to 15 min)",
+                "Scales to millions of messages without tuning"
+              ],
+              "cons": [
+                "Pay per request; long-poll bursts add up",
+                "15-minute delay cap; opaque contents make debugging CloudWatch-only",
+                "Enqueue is not transactional with app writes",
+                "AWS lock-in"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "multiple": false,
+          "value": {
+            "@path": "/decision/value"
+          },
+          "status": "open",
+          "onSubmit": {
+            "event": {
+              "name": "queue_decision",
+              "context": {
+                "choice": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

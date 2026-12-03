@@ -1,0 +1,496 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "oncallHandoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "oncallHandoff",
+      "path": "/",
+      "value": {
+        "shift": {
+          "outgoing": "Sam K.",
+          "incoming": "Priya N.",
+          "window": "Mon 12 May · 09:00 → 17:00 UTC"
+        },
+        "summary": {
+          "openIncidents": "3",
+          "unacked": "2",
+          "unackedIds": [
+            "a41021",
+            "a41876"
+          ],
+          "alerts24h": "412",
+          "mttr": "41m",
+          "alertsSpark": [
+            18,
+            22,
+            41,
+            37,
+            66,
+            89,
+            47,
+            33
+          ]
+        },
+        "incidents": [
+          {
+            "id": "inc2291",
+            "sev": "SEV1",
+            "title": "Checkout 5xx spiking in eu-west-1",
+            "service": "checkout-api",
+            "status": "monitoring",
+            "owner": "Sam K.",
+            "updated": "14:52"
+          },
+          {
+            "id": "inc2287",
+            "sev": "SEV2",
+            "title": "payment-webhook backlog — queue lag 22 min",
+            "service": "payment-webhook",
+            "status": "investigating",
+            "owner": "Ravi P.",
+            "updated": "13:05"
+          },
+          {
+            "id": "inc2279",
+            "sev": "SEV3",
+            "title": "Search p99 latency above SLO",
+            "service": "search-api",
+            "status": "investigating",
+            "owner": "—",
+            "updated": "09:41"
+          }
+        ],
+        "alerts": [
+          {
+            "id": "a1",
+            "alert": "HighPodRestart · search-api",
+            "count": 147,
+            "last": "16:44",
+            "note": "Flaky since the 12 May deploy — safe to silence for 2h"
+          },
+          {
+            "id": "a2",
+            "alert": "LatencyP99SLO · search-api",
+            "count": 89,
+            "last": "16:40",
+            "note": "Tracks INC-2279 — no separate action"
+          },
+          {
+            "id": "a3",
+            "alert": "DiskUsageGT80 · db-replica-2",
+            "count": 62,
+            "last": "16:31",
+            "note": "Real — ticketed as OPS-451, see watch list"
+          },
+          {
+            "id": "a4",
+            "alert": "HeartbeatMiss · worker-eu-9",
+            "count": 11,
+            "last": "15:58",
+            "note": "False positive after the 14:00 probe change"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "t4",
+            "title": "payment-webhook autoscale raised 24 → 40 workers",
+            "time": "15:40",
+            "status": "done"
+          },
+          {
+            "id": "t3",
+            "title": "Probe change to heartbeat checks",
+            "time": "14:02",
+            "description": "Caused the worker-eu-9 false positives",
+            "status": "done"
+          },
+          {
+            "id": "t2",
+            "title": "checkout-api rolled back to v2.3.9",
+            "time": "13:07",
+            "description": "5xx back under 0.5%",
+            "status": "done"
+          },
+          {
+            "id": "t1",
+            "title": "INC-2291 paged as SEV1",
+            "time": "12:31",
+            "description": "Traffic failed over to eu-central-1",
+            "status": "active",
+            "icon": "warning"
+          }
+        ],
+        "ui": {
+          "selectedIncidents": []
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "oncallHandoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header_md",
+            "stats_row",
+            "banner_handoff",
+            "incidents_card",
+            "alerts_card",
+            "watch_card",
+            "timeline_card",
+            "footer_tray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header_md",
+          "component": "Markdown",
+          "source": "# On-call handoff\n\n**Mon 12 May · 09:00 → 17:00 UTC** — Sam K. → Priya N."
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "children": [
+            "stat_open",
+            "stat_alerts",
+            "stat_unacked",
+            "stat_mttr"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "stat_open",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": {
+            "@path": "/summary/openIncidents"
+          },
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "stat_alerts",
+          "component": "Stat",
+          "label": "Alerts fired (24h)",
+          "value": {
+            "@path": "/summary/alerts24h"
+          },
+          "delta": 18.2,
+          "tone": "warning",
+          "spark": {
+            "@path": "/summary/alertsSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "stat_unacked",
+          "component": "Stat",
+          "label": "Unacknowledged",
+          "value": {
+            "@path": "/summary/unacked"
+          },
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "stat_mttr",
+          "component": "Stat",
+          "label": "Mean time to resolve · 7d",
+          "value": {
+            "@path": "/summary/mttr"
+          },
+          "delta": -12,
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "banner_handoff",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Before you hand off",
+          "text": "INC-2291 is still in monitoring with eu-west-1 failed over, and 2 alerts are unacknowledged.",
+          "action": "ack_button"
+        },
+        {
+          "id": "ack_button",
+          "component": "Button",
+          "label": "Ack 2 alerts",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "ackAlerts",
+              "context": {
+                "ids": {
+                  "@path": "/summary/unackedIds"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "incidents_card",
+          "component": "Card",
+          "title": "Open incidents",
+          "description": "3 open — ack and reassign before 17:00",
+          "child": "incidents_grid"
+        },
+        {
+          "id": "incidents_grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "sev",
+              "header": "Sev",
+              "width": 70,
+              "mono": true
+            },
+            {
+              "key": "title",
+              "header": "Incident",
+              "minWidth": 220
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 130
+            },
+            {
+              "key": "status",
+              "header": "Status"
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 110
+            },
+            {
+              "key": "updated",
+              "header": "Updated",
+              "width": 90,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          },
+          "sort": {
+            "key": "sev",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/ui/selectedIncidents"
+          },
+          "stickyHeader": true,
+          "density": "compact",
+          "onRowActivate": {
+            "event": {
+              "name": "openIncident"
+            }
+          }
+        },
+        {
+          "id": "alerts_card",
+          "component": "Card",
+          "title": "Noisy alerts · last 24h",
+          "description": "309 of 412 fires came from these four",
+          "child": "alerts_grid"
+        },
+        {
+          "id": "alerts_grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert",
+              "minWidth": 220
+            },
+            {
+              "key": "count",
+              "header": "Fires",
+              "align": "right",
+              "width": 80,
+              "sortable": true
+            },
+            {
+              "key": "last",
+              "header": "Last",
+              "width": 90
+            },
+            {
+              "key": "note",
+              "header": "Note",
+              "minWidth": 220
+            }
+          ],
+          "rows": {
+            "@path": "/alerts"
+          },
+          "stickyHeader": true,
+          "density": "compact"
+        },
+        {
+          "id": "watch_card",
+          "component": "Card",
+          "title": "Watch list",
+          "description": "Not paging, but worth an eye tonight",
+          "child": "watch_list"
+        },
+        {
+          "id": "watch_list",
+          "component": "Column",
+          "children": [
+            "watch1_row",
+            "watch2_row",
+            "watch3_row",
+            "watch4_row"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "watch1_row",
+          "component": "Row",
+          "children": [
+            "watch1_icon",
+            "watch1_text"
+          ],
+          "gap": 2,
+          "align": "start"
+        },
+        {
+          "id": "watch1_icon",
+          "component": "Icon",
+          "name": "warning"
+        },
+        {
+          "id": "watch1_text",
+          "component": "Text",
+          "text": "db-replica-2 disk at 86%, growing ~2%/day — extend the volume before Thursday (OPS-451).",
+          "variant": "body"
+        },
+        {
+          "id": "watch2_row",
+          "component": "Row",
+          "children": [
+            "watch2_icon",
+            "watch2_text"
+          ],
+          "gap": 2,
+          "align": "start"
+        },
+        {
+          "id": "watch2_icon",
+          "component": "Icon",
+          "name": "event"
+        },
+        {
+          "id": "watch2_text",
+          "component": "Text",
+          "text": "TLS certificate for api.example.com expires Wednesday — renewal PR #812 is waiting on review.",
+          "variant": "body"
+        },
+        {
+          "id": "watch3_row",
+          "component": "Row",
+          "children": [
+            "watch3_icon",
+            "watch3_text"
+          ],
+          "gap": 2,
+          "align": "start"
+        },
+        {
+          "id": "watch3_icon",
+          "component": "Icon",
+          "name": "refresh"
+        },
+        {
+          "id": "watch3_text",
+          "component": "Text",
+          "text": "checkout-api v2.4.1 canary at 60% and healthy; traffic shift at 18:00 — re-check the error budget after.",
+          "variant": "body"
+        },
+        {
+          "id": "watch4_row",
+          "component": "Row",
+          "children": [
+            "watch4_icon",
+            "watch4_text"
+          ],
+          "gap": 2,
+          "align": "start"
+        },
+        {
+          "id": "watch4_icon",
+          "component": "Icon",
+          "name": "person"
+        },
+        {
+          "id": "watch4_text",
+          "component": "Text",
+          "text": "Overnight rotation: Priya N. primary, Marco secondary. Escalation path unchanged; runbooks are pinned in the channel.",
+          "variant": "body"
+        },
+        {
+          "id": "timeline_card",
+          "component": "Card",
+          "title": "Since shift start",
+          "description": "Newest first",
+          "child": "timeline_events"
+        },
+        {
+          "id": "timeline_events",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "footer_tray",
+          "component": "Tray",
+          "children": [
+            "send_button",
+            "handoff_hint"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "handoff_hint",
+          "component": "Text",
+          "text": "Sends this summary with the open incidents and alert noise attached.",
+          "variant": "caption"
+        },
+        {
+          "id": "send_button",
+          "component": "Button",
+          "label": "Send handoff to Priya",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "sendHandoff",
+              "context": {
+                "to": {
+                  "@path": "/shift/incoming"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

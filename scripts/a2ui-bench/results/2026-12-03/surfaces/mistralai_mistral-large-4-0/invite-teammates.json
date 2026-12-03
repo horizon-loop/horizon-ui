@@ -1,0 +1,417 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "workspace": "Northwind Labs",
+        "invites": [
+          {
+            "email": "",
+            "role": "editor"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "viewer"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invite",
+      "path": "/",
+      "value": {
+        "workspace": "Northwind Labs",
+        "invites": [
+          {
+            "email": "",
+            "role": "editor"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "viewer"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "inviteCard",
+            "actionsTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Invite people to Northwind Labs",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Add three teammates and pick a role for each. They'll receive an email invite right away.",
+          "variant": "caption"
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invitations",
+          "description": "3 seats left on the Team plan",
+          "child": "inviteList",
+          "padding": "md"
+        },
+        {
+          "id": "inviteList",
+          "component": "Column",
+          "children": [
+            "invite0",
+            "div0",
+            "invite1",
+            "div1",
+            "invite2"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "invite0",
+          "component": "Column",
+          "children": [
+            "ffEmail0",
+            "ffRole0"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "ffEmail0",
+          "component": "FormField",
+          "label": "Email address — invite 1",
+          "child": "email0",
+          "hint": "We'll send the invite to this address",
+          "required": true
+        },
+        {
+          "id": "email0",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/0/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/0/email"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "ffRole0",
+          "component": "FormField",
+          "label": "Role — invite 1",
+          "child": "role0"
+        },
+        {
+          "id": "role0",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "size": "md",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full access, can manage billing and members"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Can create and edit projects"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Can view and comment"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "div0",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "solid"
+        },
+        {
+          "id": "invite1",
+          "component": "Column",
+          "children": [
+            "ffEmail1",
+            "ffRole1"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "ffEmail1",
+          "component": "FormField",
+          "label": "Email address — invite 2",
+          "child": "email1",
+          "hint": "We'll send the invite to this address",
+          "required": true
+        },
+        {
+          "id": "email1",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/1/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/1/email"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "ffRole1",
+          "component": "FormField",
+          "label": "Role — invite 2",
+          "child": "role1"
+        },
+        {
+          "id": "role1",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "size": "md",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full access, can manage billing and members"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Can create and edit projects"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Can view and comment"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "div1",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "solid"
+        },
+        {
+          "id": "invite2",
+          "component": "Column",
+          "children": [
+            "ffEmail2",
+            "ffRole2"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "ffEmail2",
+          "component": "FormField",
+          "label": "Email address — invite 3",
+          "child": "email2",
+          "hint": "We'll send the invite to this address",
+          "required": true
+        },
+        {
+          "id": "email2",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/2/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invites/2/email"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "ffRole2",
+          "component": "FormField",
+          "label": "Role — invite 3",
+          "child": "role2"
+        },
+        {
+          "id": "role2",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "size": "md",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full access, can manage billing and members"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Can create and edit projects"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Can view and comment"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ]
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "sendBtn"
+          ],
+          "padding": "md",
+          "radius": "key"
+        },
+        {
+          "id": "sendBtn",
+          "component": "Button",
+          "label": "Send 3 invites",
+          "variant": "primary",
+          "leading": "send",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "sendInvites",
+              "context": {
+                "workspace": {
+                  "@path": "/workspace"
+                },
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

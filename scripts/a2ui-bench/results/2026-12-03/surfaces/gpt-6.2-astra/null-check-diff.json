@@ -1,0 +1,60 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invoice",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Add a null check to parseInvoice",
+          "description": "Proposed change: throw a TypeError before parsing if the input is null. Other inputs follow the existing parsing path.",
+          "child": "diff"
+        },
+        {
+          "id": "diff",
+          "component": "DiffReview",
+          "view": "unified",
+          "files": [
+            {
+              "path": "src/invoices/parseInvoice.js",
+              "added": 3,
+              "removed": 0,
+              "hunks": [
+                {
+                  "id": "nullGuard",
+                  "header": "@@ -1,3 +1,6 @@",
+                  "status": "pending",
+                  "lines": [
+                    " export function parseInvoice(raw) {",
+                    "+  if (raw === null) {",
+                    "+    throw new TypeError('Invoice input must not be null');",
+                    "+  }",
+                    "   return JSON.parse(raw);",
+                    " }"
+                  ]
+                }
+              ]
+            }
+          ],
+          "onHunkDecision": {
+            "event": {
+              "name": "reviewNullGuard"
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptInvoiceChange"
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectInvoiceChange"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

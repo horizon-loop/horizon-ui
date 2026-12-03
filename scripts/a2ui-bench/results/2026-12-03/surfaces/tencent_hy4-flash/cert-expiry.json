@@ -1,0 +1,274 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tls",
+      "path": "/",
+      "value": {
+        "asOf": "2026-06-24",
+        "windowEnd": "2026-07-24",
+        "counts": {
+          "within7": "2",
+          "within30": "6",
+          "wildcards": "1"
+        },
+        "certs": [
+          {
+            "id": "cert_api_001",
+            "domain": "api.acme.io",
+            "serial": "0f:3a:91:6d:22:8c",
+            "environment": "prod",
+            "issuer": "DigiCert TLS RSA SHA256 2020 CA1",
+            "expiresOn": "2026-06-27",
+            "daysLeft": 3,
+            "owner": "Platform",
+            "status": "Urgent"
+          },
+          {
+            "id": "cert_admin_002",
+            "domain": "admin.acme.io",
+            "serial": "7b:12:c4:e9:05:aa",
+            "environment": "prod",
+            "issuer": "Let's Encrypt R3",
+            "expiresOn": "2026-06-29",
+            "daysLeft": 5,
+            "owner": "IT Ops",
+            "status": "Urgent"
+          },
+          {
+            "id": "cert_staging_003",
+            "domain": "*.staging.acme.dev",
+            "serial": "33:8e:0d:b1:74:2f",
+            "environment": "staging",
+            "issuer": "Let's Encrypt E1",
+            "expiresOn": "2026-07-06",
+            "daysLeft": 12,
+            "owner": "Developer Experience",
+            "status": "Soon"
+          },
+          {
+            "id": "cert_payments_004",
+            "domain": "payments.acme.io",
+            "serial": "a1:9c:44:7e:60:13",
+            "environment": "prod",
+            "issuer": "DigiCert TLS RSA SHA256 2020 CA1",
+            "expiresOn": "2026-07-11",
+            "daysLeft": 17,
+            "owner": "Payments",
+            "status": "Scheduled"
+          },
+          {
+            "id": "cert_status_005",
+            "domain": "status.acme.io",
+            "serial": "5d:22:fa:18:93:6b",
+            "environment": "prod",
+            "issuer": "Amazon Trust Services E1",
+            "expiresOn": "2026-07-18",
+            "daysLeft": 24,
+            "owner": "SRE",
+            "status": "Scheduled"
+          },
+          {
+            "id": "cert_portal_006",
+            "domain": "portal.acme.io",
+            "serial": "c4:70:2b:dd:51:08",
+            "environment": "prod",
+            "issuer": "GlobalSign Atlas R3 DV TLS CA",
+            "expiresOn": "2026-07-23",
+            "daysLeft": 29,
+            "owner": "Web Apps",
+            "status": "Scheduled"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summaryRow",
+            "renewalAlert",
+            "certCard",
+            "footerNote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1,
+          "align": "start"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "TLS certificates expiring in the next 30 days",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "As of 2026-06-24; renewal window ends 2026-07-24.",
+          "variant": "caption"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "criticalStat",
+            "withinStat",
+            "wildcardStat"
+          ],
+          "gap": 3,
+          "justify": "start",
+          "align": "stretch"
+        },
+        {
+          "id": "criticalStat",
+          "component": "Stat",
+          "label": "Next 7 days",
+          "value": {
+            "@path": "/counts/within7"
+          },
+          "unit": "certs",
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "withinStat",
+          "component": "Stat",
+          "label": "Next 30 days",
+          "value": {
+            "@path": "/counts/within30"
+          },
+          "unit": "certs",
+          "tone": "warning",
+          "icon": "CalendarToday"
+        },
+        {
+          "id": "wildcardStat",
+          "component": "Stat",
+          "label": "Wildcard certs",
+          "value": {
+            "@path": "/counts/wildcards"
+          },
+          "unit": "cert",
+          "tone": "info",
+          "icon": "Folder"
+        },
+        {
+          "id": "renewalAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Two certificates need immediate attention",
+          "text": "api.acme.io and admin.acme.io expire within five days. Confirm renewal or delegation before the weekend.",
+          "icon": "Warning"
+        },
+        {
+          "id": "certCard",
+          "component": "Card",
+          "title": "Expiring certificate inventory",
+          "description": "Six certificates expire in the next 30 days. Sorted by soonest expiry.",
+          "child": "certGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "certGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "domain",
+              "header": "Certificate / domain",
+              "width": 230,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "serial",
+              "header": "Serial",
+              "width": 190,
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "environment",
+              "header": "Env",
+              "width": 90,
+              "sortable": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "minWidth": 230,
+              "sortable": false
+            },
+            {
+              "key": "expiresOn",
+              "header": "Expires",
+              "width": 130,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days left",
+              "width": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 170,
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 420
+        },
+        {
+          "id": "footerNote",
+          "component": "Text",
+          "text": "Scope: production and staging certificates tracked in the TLS inventory.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

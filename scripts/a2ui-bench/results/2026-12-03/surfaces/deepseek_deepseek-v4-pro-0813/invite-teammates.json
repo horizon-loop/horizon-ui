@@ -1,0 +1,336 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invite",
+      "path": "/",
+      "value": {
+        "invites": [
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "invite1Card",
+            "invite2Card",
+            "invite3Card",
+            "actionsTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Invite people to the workspace",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Add three people and choose a workspace role for each one.",
+          "variant": "caption"
+        },
+        {
+          "id": "invite1Card",
+          "component": "Card",
+          "title": "Person 1",
+          "child": "invite1Column"
+        },
+        {
+          "id": "invite1Column",
+          "component": "Column",
+          "children": [
+            "invite1EmailField",
+            "invite1RoleField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "invite1EmailField",
+          "component": "FormField",
+          "label": "Email",
+          "child": "invite1Email"
+        },
+        {
+          "id": "invite1Email",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "person@example.com",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Email is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "invite1RoleField",
+          "component": "FormField",
+          "label": "Role",
+          "child": "invite1Role"
+        },
+        {
+          "id": "invite1Role",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin"
+            },
+            {
+              "value": "member",
+              "label": "Member"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer"
+            }
+          ],
+          "placeholder": "Select a role"
+        },
+        {
+          "id": "invite2Card",
+          "component": "Card",
+          "title": "Person 2",
+          "child": "invite2Column"
+        },
+        {
+          "id": "invite2Column",
+          "component": "Column",
+          "children": [
+            "invite2EmailField",
+            "invite2RoleField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "invite2EmailField",
+          "component": "FormField",
+          "label": "Email",
+          "child": "invite2Email"
+        },
+        {
+          "id": "invite2Email",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "person@example.com",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Email is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "invite2RoleField",
+          "component": "FormField",
+          "label": "Role",
+          "child": "invite2Role"
+        },
+        {
+          "id": "invite2Role",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin"
+            },
+            {
+              "value": "member",
+              "label": "Member"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer"
+            }
+          ],
+          "placeholder": "Select a role"
+        },
+        {
+          "id": "invite3Card",
+          "component": "Card",
+          "title": "Person 3",
+          "child": "invite3Column"
+        },
+        {
+          "id": "invite3Column",
+          "component": "Column",
+          "children": [
+            "invite3EmailField",
+            "invite3RoleField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "invite3EmailField",
+          "component": "FormField",
+          "label": "Email",
+          "child": "invite3Email"
+        },
+        {
+          "id": "invite3Email",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "person@example.com",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Email is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "invite3RoleField",
+          "component": "FormField",
+          "label": "Role",
+          "child": "invite3Role"
+        },
+        {
+          "id": "invite3Role",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin"
+            },
+            {
+              "value": "member",
+              "label": "Member"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer"
+            }
+          ],
+          "placeholder": "Select a role"
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "sendInvitesButton"
+          ],
+          "padding": "md"
+        },
+        {
+          "id": "sendInvitesButton",
+          "component": "Button",
+          "label": "Send invites",
+          "variant": "primary",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "invitePeople",
+              "context": {
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

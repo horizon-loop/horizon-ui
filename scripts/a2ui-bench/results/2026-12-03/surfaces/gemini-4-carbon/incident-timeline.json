@@ -1,0 +1,403 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dbOutage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dbOutage",
+      "path": "/",
+      "value": {
+        "summary": {
+          "properties": [
+            {
+              "key": "Incident ID",
+              "value": "INC-4892",
+              "mono": true,
+              "group": "Overview"
+            },
+            {
+              "key": "Severity",
+              "value": "SEV-1 (Critical)",
+              "mono": false,
+              "group": "Overview"
+            },
+            {
+              "key": "Window (UTC)",
+              "value": "02:14 – 03:01 UTC",
+              "mono": true,
+              "group": "Overview"
+            },
+            {
+              "key": "Primary Cluster",
+              "value": "pg-prod-us-east-01",
+              "mono": true,
+              "group": "Infrastructure"
+            },
+            {
+              "key": "Root Trigger",
+              "value": "v2.48.0 unindexed migration lock + PgBouncer saturation",
+              "mono": false,
+              "group": "Infrastructure"
+            },
+            {
+              "key": "Incident Commander",
+              "value": "Maya Lin (@mlin)",
+              "mono": false,
+              "group": "Response"
+            }
+          ]
+        },
+        "responders": [
+          {
+            "name": "Maya Lin",
+            "src": ""
+          },
+          {
+            "name": "Devon Brooks",
+            "src": ""
+          },
+          {
+            "name": "Priya Nair",
+            "src": ""
+          },
+          {
+            "name": "Tomasz Kowalski",
+            "src": ""
+          }
+        ],
+        "timeline": [
+          {
+            "id": "ev1",
+            "time": "02:14 UTC",
+            "title": "First PagerDuty alert: PgBouncer pool saturation",
+            "description": "Connection pool utilization on pg-prod-us-east-01 crossed 95% threshold; p99 query latency spiked from 18ms to 4,200ms.",
+            "status": "error",
+            "icon": "Warning"
+          },
+          {
+            "id": "ev2",
+            "time": "02:17 UTC",
+            "title": "API 5xx rate exceeds SLO burn alert",
+            "description": "Checkout and session-auth services began returning HTTP 503 due to 5s connection acquisition timeouts.",
+            "status": "error",
+            "icon": "Error"
+          },
+          {
+            "id": "ev3",
+            "time": "02:19 UTC",
+            "title": "On-call acknowledged & SEV-1 declared",
+            "description": "Maya Lin paged database reliability on-call and opened bridge #inc-4892-db-outage.",
+            "status": "done",
+            "icon": "Notifications"
+          },
+          {
+            "id": "ev4",
+            "time": "02:26 UTC",
+            "title": "Root cause identified in pg_stat_activity",
+            "description": "Background migration job 202604_backfill_ledger_idx acquired an ACCESS EXCLUSIVE lock on ledger_entries behind a stalled batch transaction, queueing 640+ queries.",
+            "status": "done",
+            "icon": "Search"
+          },
+          {
+            "id": "ev5",
+            "time": "02:32 UTC",
+            "title": "Blocking backend PIDs terminated & deploy halted",
+            "description": "Executed pg_terminate_backend() on migration worker PIDs 41892 and 41905; froze automated release pipeline for billing-worker v2.48.0.",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "ev6",
+            "time": "02:38 UTC",
+            "title": "Read traffic shifted & PgBouncer recycled",
+            "description": "Promoted read-only analytics routing to replica-02 and performed rolling reload of PgBouncer pods to clear stale server sockets.",
+            "status": "done",
+            "icon": "Refresh"
+          },
+          {
+            "id": "ev7",
+            "time": "02:46 UTC",
+            "title": "Write throughput and error rates stabilizing",
+            "description": "Active DB connections dropped from 1,000/1,000 to 142/1,000; API 5xx error rate fell below 0.4%.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "ev8",
+            "time": "03:01 UTC",
+            "title": "Full recovery verified & incident resolved",
+            "description": "15 consecutive minutes of green synthetic probes, zero replication lag on replicas, and normal checkout latency (16ms p99) confirmed.",
+            "status": "done",
+            "icon": "Check"
+          }
+        ],
+        "followUps": [
+          {
+            "id": "fu1",
+            "label": "Enforce lock_timeout = 2s on all automated schema migration runners",
+            "status": "done",
+            "detail": "PR #8814 merged by Devon Brooks"
+          },
+          {
+            "id": "fu2",
+            "label": "Add CI lint check blocking non-CONCURRENTLY index builds on tables >1M rows",
+            "status": "active",
+            "detail": "In progress — target today"
+          },
+          {
+            "id": "fu3",
+            "label": "Isolate background worker PgBouncer pool from user-facing API pool",
+            "status": "pending",
+            "detail": "Assigned to DB Reliability team"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dbOutage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "resolvedBanner",
+            "statsRow",
+            "overviewCard",
+            "timelineCard",
+            "rootCauseCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "resolvedBanner",
+          "component": "Banner",
+          "tone": "success",
+          "title": "INC-4892 Resolved — Primary Database Outage (pg-prod-us-east-01)",
+          "text": "Service fully restored at 03:01 UTC after 47 minutes of degraded availability. Zero data loss confirmed across primary and replica WAL streams."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statDuration",
+            "statErrorRate",
+            "statFailedReqs"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Total Time to Recovery",
+          "value": "47",
+          "unit": "min",
+          "tone": "warning",
+          "icon": "Clock",
+          "spark": [
+            12,
+            85,
+            98,
+            100,
+            92,
+            45,
+            14,
+            10
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statErrorRate",
+          "component": "Stat",
+          "label": "Peak API 5xx Rate",
+          "value": "64.2%",
+          "delta": 63.9,
+          "tone": "danger",
+          "icon": "Warning",
+          "spark": [
+            0.2,
+            4.8,
+            38.1,
+            64.2,
+            59,
+            18.4,
+            1.2,
+            0.1
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statFailedReqs",
+          "component": "Stat",
+          "label": "Failed Requests",
+          "value": "18.4k",
+          "tone": "info",
+          "icon": "Activity",
+          "spark": [
+            10,
+            420,
+            5100,
+            6800,
+            4900,
+            1100,
+            65,
+            5
+          ],
+          "weight": 1
+        },
+        {
+          "id": "overviewCard",
+          "component": "Card",
+          "title": "Incident Summary",
+          "description": "Metadata, impacted service, and on-call responders",
+          "actions": "headerBadges",
+          "child": "overviewBody",
+          "padding": "md"
+        },
+        {
+          "id": "headerBadges",
+          "component": "Row",
+          "children": [
+            "sevBadge",
+            "serviceChip",
+            "respondersStack"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "sevBadge",
+          "component": "Badge",
+          "label": "SEV-1",
+          "tone": "danger",
+          "variant": "soft"
+        },
+        {
+          "id": "serviceChip",
+          "component": "ResourceChip",
+          "name": "pg-prod-us-east-01",
+          "monogram": "PG",
+          "color": "cat-4"
+        },
+        {
+          "id": "respondersStack",
+          "component": "AvatarStack",
+          "people": {
+            "@path": "/responders"
+          },
+          "max": 4,
+          "size": 24
+        },
+        {
+          "id": "overviewBody",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/summary/properties"
+          },
+          "collapsibleGroups": false
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Outage Chronology (02:14 – 03:01 UTC)",
+          "description": "Minute-by-minute progression from initial pool exhaustion alert to full recovery",
+          "child": "outageTimeline",
+          "padding": "md"
+        },
+        {
+          "id": "outageTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "rootCauseCard",
+          "component": "Card",
+          "title": "Root Cause & Remediation",
+          "description": "Technical summary and preventative follow-up actions",
+          "child": "rootCauseCol",
+          "footer": "cardFooter",
+          "padding": "md"
+        },
+        {
+          "id": "rootCauseCol",
+          "component": "Column",
+          "children": [
+            "rcMarkdown",
+            "divider1",
+            "followUpChecklist"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "rcMarkdown",
+          "component": "Markdown",
+          "source": "**What happened:** At `02:12 UTC`, scheduled release `billing-worker v2.48.0` ran an unthrottled `CREATE INDEX` without `CONCURRENTLY` on `ledger_entries` (410M rows) while a long-running analytics read held a `RowShareLock`. Postgres queued the `ACCESS EXCLUSIVE` lock request behind the reader, causing all subsequent writes and reads on `ledger_entries` to queue behind the DDL lock and exhausting PgBouncer's shared 1,000-connection ceiling within two minutes."
+        },
+        {
+          "id": "divider1",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Corrective Actions"
+        },
+        {
+          "id": "followUpChecklist",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/followUps"
+          },
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggleFollowUp",
+              "context": {
+                "items": {
+                  "@path": "/followUps"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "exportPostmortemBtn"
+          ],
+          "justify": "end",
+          "align": "center"
+        },
+        {
+          "id": "exportPostmortemBtn",
+          "component": "Button",
+          "label": "Publish Postmortem Draft",
+          "variant": "primary",
+          "leading": "Share",
+          "action": {
+            "event": {
+              "name": "publishPostmortem",
+              "context": {
+                "incidentId": "INC-4892",
+                "followUps": {
+                  "@path": "/followUps"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

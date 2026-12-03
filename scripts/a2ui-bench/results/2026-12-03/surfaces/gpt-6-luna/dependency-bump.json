@@ -1,0 +1,213 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "deps",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary",
+            "plan",
+            "results",
+            "breakage"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary",
+          "component": "Card",
+          "title": "Dependency bump complete",
+          "description": "Web app · minor updates applied · test suite finished",
+          "child": "overview",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "overview",
+          "component": "Column",
+          "children": [
+            "repo",
+            "status",
+            "note"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "repo",
+          "component": "Text",
+          "text": "Sample run: web-app · branch chore/minor-deps",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "Row",
+          "children": [
+            "updated",
+            "testbadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "updated",
+          "component": "Badge",
+          "label": "8 dependencies updated",
+          "tone": "success",
+          "variant": "soft"
+        },
+        {
+          "id": "testbadge",
+          "component": "Badge",
+          "label": "Tests: 2 failed",
+          "tone": "danger",
+          "variant": "soft"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Updated compatible minor versions in the web app manifest and lockfile. No major-version upgrades were included.",
+          "variant": "caption"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "What ran",
+          "variant": "list",
+          "items": [
+            {
+              "id": "inspect",
+              "label": "Review dependency constraints",
+              "status": "done",
+              "detail": "Identified 8 dependencies with newer minor releases",
+              "children": []
+            },
+            {
+              "id": "bump",
+              "label": "Update dependency versions and lockfile",
+              "status": "done",
+              "detail": "Applied minor-only updates",
+              "children": []
+            },
+            {
+              "id": "test",
+              "label": "Run web app test suite",
+              "status": "done",
+              "detail": "41 passed · 2 failed",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "results",
+          "component": "Card",
+          "title": "Test results",
+          "description": "43 tests total",
+          "child": "grid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "suite",
+              "header": "Suite",
+              "width": 170,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "result",
+              "header": "Result",
+              "width": 100,
+              "minWidth": 80,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "detail",
+              "header": "Details",
+              "width": 280,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "unit",
+              "suite": "Unit tests",
+              "result": "39 passed",
+              "detail": "No regressions observed"
+            },
+            {
+              "id": "integration",
+              "suite": "Integration tests",
+              "result": "2 passed, 1 failed",
+              "detail": "Auth callback redirect assertion mismatch"
+            },
+            {
+              "id": "visual",
+              "suite": "Visual tests",
+              "result": "2 passed, 1 failed",
+              "detail": "Button snapshot changed after UI package update"
+            }
+          ],
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 280
+        },
+        {
+          "id": "breakage",
+          "component": "Card",
+          "title": "What broke",
+          "description": "Two likely update-related failures to review",
+          "child": "findings",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "findings",
+          "component": "Column",
+          "children": [
+            "auth",
+            "visualnote",
+            "nextsteps"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "auth",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Auth integration: redirect assertion",
+          "text": "Expected /dashboard, received /login after the callback flow. Check the auth client minor update's callback/session handling and the test's mocked cookie or token setup.",
+          "icon": "Warning"
+        },
+        {
+          "id": "visualnote",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "UI snapshot: Button rendering",
+          "text": "Button snapshot differs after the component library minor update. Inspect the diff to confirm whether this is an intentional markup/style change or a regression before updating the snapshot.",
+          "icon": "Warning"
+        },
+        {
+          "id": "nextsteps",
+          "component": "Text",
+          "text": "I can’t access your repository or execute commands in this chat; these are illustrative sample results, not verified changes or test output. To perform the bump, use your package manager’s update command constrained to minor releases, then run the project’s test script and inspect failures.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

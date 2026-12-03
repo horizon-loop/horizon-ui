@@ -1,0 +1,235 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "migrate",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "migrate",
+      "path": "/",
+      "value": {
+        "status": {
+          "state": "acting",
+          "detail": "Applying 20240611_add_invoice_status_index on staging-db",
+          "elapsedMs": 8400
+        },
+        "progress": 2,
+        "steps": [
+          {
+            "id": "lock",
+            "label": "Acquire migration lock",
+            "description": "pg_advisory_lock(72031) on staging-db",
+            "status": "done"
+          },
+          {
+            "id": "snapshot",
+            "label": "Snapshot database",
+            "description": "snap-staging-20240621-1412 (14.2 GB)",
+            "status": "done"
+          },
+          {
+            "id": "m1",
+            "label": "20240611_add_invoice_status_index",
+            "description": "CREATE INDEX CONCURRENTLY on invoices(status)",
+            "status": "active"
+          },
+          {
+            "id": "m2",
+            "label": "20240614_create_payment_methods",
+            "description": "New table payment_methods + FK to customers",
+            "status": "pending"
+          },
+          {
+            "id": "m3",
+            "label": "20240618_backfill_customer_region",
+            "description": "Backfill region for ~412k customers in batches",
+            "status": "pending"
+          },
+          {
+            "id": "m4",
+            "label": "20240620_drop_legacy_sessions",
+            "description": "DROP TABLE legacy_sessions",
+            "status": "pending"
+          },
+          {
+            "id": "verify",
+            "label": "Verify schema",
+            "description": "Compare schema hash with expected",
+            "status": "pending"
+          },
+          {
+            "id": "unlock",
+            "label": "Release lock",
+            "status": "pending"
+          }
+        ],
+        "current": {
+          "id": "run_m1",
+          "tool": "db.migrate",
+          "title": "Applying 20240611_add_invoice_status_index",
+          "args": {
+            "env": "staging",
+            "migration": "20240611_add_invoice_status_index",
+            "direction": "up"
+          },
+          "status": "running"
+        },
+        "log": [
+          {
+            "id": "l2",
+            "title": "Snapshot created",
+            "time": "14:12:06",
+            "description": "snap-staging-20240621-1412",
+            "status": "done"
+          },
+          {
+            "id": "l1",
+            "title": "Migration lock acquired",
+            "time": "14:12:01",
+            "description": "4 pending migrations found",
+            "status": "done"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "migrate",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "status",
+            "bar",
+            "mainRow"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "envChip",
+            "envBadge",
+            "countBadge"
+          ]
+        },
+        {
+          "id": "envChip",
+          "component": "ResourceChip",
+          "name": "staging-db",
+          "color": "cat-3"
+        },
+        {
+          "id": "envBadge",
+          "component": "Badge",
+          "label": "staging",
+          "tone": "warning",
+          "icon": "Database"
+        },
+        {
+          "id": "countBadge",
+          "component": "Badge",
+          "label": "4 pending migrations",
+          "tone": "neutral"
+        },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "name": "Migration runner",
+          "state": {
+            "@path": "/status/state"
+          },
+          "detail": {
+            "@path": "/status/detail"
+          },
+          "elapsedMs": {
+            "@path": "/status/elapsedMs"
+          }
+        },
+        {
+          "id": "bar",
+          "component": "ProgressBar",
+          "label": "Steps completed",
+          "value": {
+            "@path": "/progress"
+          },
+          "max": 8,
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "mainRow",
+          "component": "Row",
+          "gap": 4,
+          "align": "start",
+          "children": [
+            "stepsCard",
+            "sideCol"
+          ]
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Steps",
+          "weight": 1,
+          "child": "steps"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "orientation": "vertical",
+          "steps": {
+            "@path": "/steps"
+          }
+        },
+        {
+          "id": "sideCol",
+          "component": "Column",
+          "gap": 4,
+          "weight": 1,
+          "children": [
+            "currentCard",
+            "logCard"
+          ]
+        },
+        {
+          "id": "currentCard",
+          "component": "Card",
+          "title": "Current step",
+          "child": "current"
+        },
+        {
+          "id": "current",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/current"
+          }
+        },
+        {
+          "id": "logCard",
+          "component": "Card",
+          "title": "Activity log",
+          "child": "log"
+        },
+        {
+          "id": "log",
+          "component": "Timeline",
+          "items": {
+            "@path": "/log"
+          }
+        }
+      ]
+    }
+  }
+]

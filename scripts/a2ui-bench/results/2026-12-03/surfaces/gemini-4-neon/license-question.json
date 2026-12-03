@@ -1,0 +1,143 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "license_check",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "license_check",
+      "path": "/",
+      "value": {
+        "licenseQuestion": {
+          "value": [],
+          "otherText": "",
+          "status": "open",
+          "options": [
+            {
+              "id": "replace",
+              "label": "Replace with a permissive alternative",
+              "description": "Swap pdf-render@3.2.0 for @pdf-lib/core (MIT) and adapt the two export helpers.",
+              "pros": [
+                "Zero copyleft compliance risk",
+                "Actively maintained MIT dependency",
+                "Clean long-term upgrade path"
+              ],
+              "cons": [
+                "Requires rewriting two helper functions",
+                "Minor layout differences in table rendering"
+              ],
+              "recommended": true,
+              "effort": "medium",
+              "detail": "Touches src/export/pdf.ts and src/export/invoice.ts (~90 LOC)."
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor the older MIT version (v2.8.4)",
+              "description": "Copy pdf-render@2.8.4, the last MIT release before the v3 license change, into vendor/pdf-render.",
+              "pros": [
+                "Minimal code changes required",
+                "Remains under the original MIT license",
+                "Deterministic build insulated from upstream changes"
+              ],
+              "cons": [
+                "No upstream security patches or bug fixes",
+                "Team owns maintenance of the vendored code"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "Last MIT release is v2.8.4 (14 months old), with one minor advisory in its optional SVG parser."
+            },
+            {
+              "id": "keep",
+              "label": "Keep pdf-render@3.2.0 (AGPL-3.0)",
+              "description": "Retain the dependency and initiate legal review for AGPL-3.0 compliance or a commercial license.",
+              "pros": [
+                "No refactoring needed",
+                "Includes the latest rendering engine and performance fixes"
+              ],
+              "cons": [
+                "AGPL-3.0 requires disclosing network-service source code",
+                "Requires legal sign-off or a paid commercial license before release"
+              ],
+              "recommended": false,
+              "effort": "high",
+              "detail": "Currently blocked by CI license policy until an exemption or commercial license is recorded."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "license_check",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "licenseAlert",
+            "licenseQuestion"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "licenseAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL-3.0 dependency detected",
+          "text": "pdf-render@3.2.0 was added in package.json. Its license changed from MIT to AGPL-3.0-only in v3.0.0.",
+          "icon": "Warning"
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "How should we handle the AGPL-3.0 dependency?",
+          "description": "I recommend replacing pdf-render@3.2.0 with an MIT alternative to avoid copyleft obligations while keeping upstream security updates.",
+          "options": {
+            "@path": "/licenseQuestion/options"
+          },
+          "multiple": false,
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/licenseQuestion/value"
+          },
+          "otherText": {
+            "@path": "/licenseQuestion/otherText"
+          },
+          "status": {
+            "@path": "/licenseQuestion/status"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "resolve_license_decision",
+              "context": {
+                "choice": {
+                  "@path": "/licenseQuestion/value"
+                },
+                "otherText": {
+                  "@path": "/licenseQuestion/otherText"
+                },
+                "package": "pdf-render@3.2.0"
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_license_question",
+              "context": {
+                "package": "pdf-render@3.2.0"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

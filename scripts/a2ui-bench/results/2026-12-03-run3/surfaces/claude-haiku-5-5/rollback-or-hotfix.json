@@ -1,0 +1,90 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "refund_fix",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "refund": {
+          "choice": []
+        }
+      },
+      "sendDataModel": false,
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "banner",
+            "question"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Payments v3.2: refunds returning 500",
+          "text": "Refund requests fail since the v3.2 deploy. Payments v3.1 is still the last known-good release."
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "Roll back to v3.1 or ship a hotfix on v3.2?",
+          "description": "Recommendation: roll back now to stop the failing refunds, then fix v3.2 on a branch and redeploy it once it passes refund tests. Check first that v3.2's database migrations are backward compatible with v3.1.",
+          "value": {
+            "@path": "/refund/choice"
+          },
+          "status": "open",
+          "options": [
+            {
+              "id": "rollback",
+              "label": "Roll back to v3.1",
+              "description": "Redeploy the last known-good release. Refunds recover as soon as the rollout finishes.",
+              "pros": [
+                "Fastest way to stop the 500s",
+                "Known-good code, low risk to other payment flows",
+                "Easy to reverse once v3.2 is fixed"
+              ],
+              "cons": [
+                "Drops v3.2 features until the fixed release ships",
+                "Needs a check that v3.2 migrations are backward compatible"
+              ],
+              "effort": "low",
+              "detail": "About 15 minutes: redeploy, verify refunds, watch error rates.",
+              "recommended": true
+            },
+            {
+              "id": "hotfix",
+              "label": "Ship a hotfix on v3.2",
+              "description": "Find the root cause in the refund path, patch it, test and deploy on top of v3.2.",
+              "pros": [
+                "Keeps v3.2 features live",
+                "Fixes the underlying bug in the release"
+              ],
+              "cons": [
+                "Refunds stay broken until the patch is tested and deployed",
+                "Root cause is not known yet, so the fix may be incomplete",
+                "Rushed patch can add a second regression to payments"
+              ],
+              "effort": "medium",
+              "detail": "Half a day or more: diagnose the refund error, patch, test, release.",
+              "recommended": false
+            }
+          ],
+          "onSubmit": {
+            "event": {
+              "name": "refund_fix_decision",
+              "context": {
+                "choice": {
+                  "@path": "/refund/choice"
+                }
+              },
+              "userMessage": "Go with the selected refund fix option."
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,340 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "auth",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "hdrRow",
+            "statRow",
+            "alert",
+            "failCard",
+            "tray"
+          ]
+        },
+        {
+          "id": "hdrRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "hdrCol",
+            "statusPill"
+          ]
+        },
+        {
+          "id": "hdrCol",
+          "component": "Column",
+          "gap": 0,
+          "children": [
+            "titleText",
+            "subText"
+          ]
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "auth · unit tests",
+          "variant": "body"
+        },
+        {
+          "id": "subText",
+          "component": "Text",
+          "text": "go test ./auth/... — 12.4s · commit 8f2c1a · go1.23.2",
+          "variant": "caption"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "FAIL",
+          "detail": "5 of 148"
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statTotal",
+            "statPassed",
+            "statFailed",
+            "statSkipped"
+          ]
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Tests run",
+          "value": "148",
+          "tone": "neutral",
+          "icon": "info"
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "142",
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "5",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "statSkipped",
+          "component": "Stat",
+          "label": "Skipped",
+          "value": "1",
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "1 of 5 looks flaky",
+          "text": "TestSessionRevokeAll fails roughly 1 run in 8 on main. The other four are new since 8f2c1a and reproduce locally.",
+          "icon": "warning"
+        },
+        {
+          "id": "failCard",
+          "component": "Card",
+          "title": "Failed tests",
+          "description": "Open a test to see the assertion and the likely cause",
+          "padding": "md",
+          "elevation": 1,
+          "child": "failAccordion"
+        },
+        {
+          "id": "failAccordion",
+          "component": "Accordion",
+          "type": "multiple",
+          "variant": "card",
+          "value": [
+            "t1"
+          ],
+          "items": [
+            {
+              "value": "t1",
+              "title": "TestRefreshTokenExpired",
+              "meta": "auth/token · refresh_test.go:88",
+              "icon": "error",
+              "content": "f1col"
+            },
+            {
+              "value": "t2",
+              "title": "TestPasswordHashCost",
+              "meta": "auth/password · password_test.go:57",
+              "icon": "error",
+              "content": "f2col"
+            },
+            {
+              "value": "t3",
+              "title": "TestMiddlewareRejectsMissingHeader",
+              "meta": "auth/middleware · middleware_test.go:142",
+              "icon": "error",
+              "content": "f3col"
+            },
+            {
+              "value": "t4",
+              "title": "TestOAuthStateMismatch",
+              "meta": "auth/oauth · state_test.go:31",
+              "icon": "error",
+              "content": "f4col"
+            },
+            {
+              "value": "t5",
+              "title": "TestSessionRevokeAll",
+              "meta": "auth/session · session_test.go:210",
+              "icon": "warning",
+              "content": "f5col"
+            }
+          ]
+        },
+        {
+          "id": "f1col",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "f1md",
+            "f1code"
+          ]
+        },
+        {
+          "id": "f1md",
+          "component": "Markdown",
+          "source": "**Why:** refresh tokens now carry an `exp_grace` claim that keeps them valid for 30s past `exp`. The fixture sets expiry 10s in the past, so the token is still inside the grace window.\n\n**Fix:** set the fixture `ttl` to `-45s`, or inject the clock instead of calling `time.Now`."
+        },
+        {
+          "id": "f1code",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "go test -run TestRefreshTokenExpired",
+          "variant": "code",
+          "maxHeight": 180,
+          "code": "--- FAIL: TestRefreshTokenExpired (0.01s)\n    refresh_test.go:88: expected ErrTokenExpired, got <nil>\n    refresh_test.go:88: token still valid, 21s left in grace window"
+        },
+        {
+          "id": "f2col",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "f2md",
+            "f2code"
+          ]
+        },
+        {
+          "id": "f2md",
+          "component": "Markdown",
+          "source": "**Why:** the test asserts the *configured* cost, but `AUTH_BCRYPT_COST` is not set when the package runs on its own, so the hasher falls back to `bcrypt.DefaultCost` (10).\n\n**Fix:** set the env in `TestMain`, or only assert `>= 12` when the env is present."
+        },
+        {
+          "id": "f2code",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "go test -run TestPasswordHashCost",
+          "variant": "code",
+          "maxHeight": 180,
+          "code": "--- FAIL: TestPasswordHashCost (0.04s)\n    password_test.go:57: bcrypt cost = 10, want 12\n    password_test.go:57: AUTH_BCRYPT_COST unset, falling back to DefaultCost"
+        },
+        {
+          "id": "f3col",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "f3md",
+            "f3code"
+          ]
+        },
+        {
+          "id": "f3md",
+          "component": "Markdown",
+          "source": "**Why:** the public-path allowlist matches by prefix. `/api/auth/` now covers `/api/auth/session` — the very route the test uses as its protected case.\n\n**Fix:** match exact paths (`/api/auth/login`, `/api/auth/refresh`) instead of prefixes."
+        },
+        {
+          "id": "f3code",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "go test -run TestMiddlewareRejectsMissingHeader",
+          "variant": "code",
+          "maxHeight": 180,
+          "code": "--- FAIL: TestMiddlewareRejectsMissingHeader (0.00s)\n    middleware_test.go:142: status = 200, want 401\n    middleware_test.go:142: GET /api/auth/session matched prefix allowlist"
+        },
+        {
+          "id": "f4col",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "f4md",
+            "f4code"
+          ]
+        },
+        {
+          "id": "f4md",
+          "component": "Markdown",
+          "source": "**Why:** the test builds `Service` with a struct literal, bypassing `New()`. The state-store map is never initialised, so the first write panics.\n\n**Fix:** construct with `NewService(cfg)` in the test."
+        },
+        {
+          "id": "f4code",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "go test -run TestOAuthStateMismatch",
+          "variant": "code",
+          "maxHeight": 200,
+          "code": "--- FAIL: TestOAuthStateMismatch (0.00s)\npanic: assignment to entry in nil map [recovered]\n\ngoroutine 22 [running]:\nauth/oauth.(*Service).putState(0xc0000b4000, {0xc0001c2a80, 0x10})\n    oauth/state.go:57 +0x2f\nauth/oauth.TestOAuthStateMismatch(0xc0000d2000)\n    oauth/state_test.go:31 +0x1a"
+        },
+        {
+          "id": "f5col",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "f5md",
+            "f5code"
+          ]
+        },
+        {
+          "id": "f5md",
+          "component": "Markdown",
+          "source": "**Why:** `RevokeAll` deletes sessions in a background goroutine and the assertion runs before cleanup finishes. Green on a fast machine, red in CI under load.\n\n**Fix:** make `RevokeAll` synchronous, or wait on the returned channel in the test."
+        },
+        {
+          "id": "f5code",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "go test -run TestSessionRevokeAll -count=1",
+          "variant": "code",
+          "maxHeight": 180,
+          "code": "--- FAIL: TestSessionRevokeAll (0.21s)\n    session_test.go:210: sessions remaining = 2, want 0\n    session_test.go:210: revoke cleanup still running (goroutine leak)"
+        },
+        {
+          "id": "tray",
+          "component": "Tray",
+          "padding": "md",
+          "radius": "tray",
+          "children": [
+            "trayRow"
+          ]
+        },
+        {
+          "id": "trayRow",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "justify": "start",
+          "children": [
+            "rerunBtn",
+            "copyBtn"
+          ]
+        },
+        {
+          "id": "rerunBtn",
+          "component": "Button",
+          "label": "Rerun failed tests",
+          "variant": "primary",
+          "size": "md",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "rerunFailures",
+              "context": {
+                "package": "auth"
+              }
+            }
+          }
+        },
+        {
+          "id": "copyBtn",
+          "component": "Button",
+          "label": "Copy full output",
+          "variant": "default",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "copyTestOutput",
+              "context": {
+                "package": "auth"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

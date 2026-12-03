@@ -1,0 +1,246 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "podRestarts",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "podRestarts",
+      "path": "/",
+      "value": {
+        "namespace": "checkout",
+        "asOf": "02:55 UTC",
+        "pods": [
+          {
+            "id": "worker_kq7zp",
+            "name": "checkout-worker-5c8d7f9b4-kq7zp",
+            "status": "CrashLoopBackOff",
+            "ready": "0/1",
+            "restarts": 3,
+            "last": "02:49 UTC · 6m ago",
+            "reason": "Exit 137 · OOMKilled"
+          },
+          {
+            "id": "api_x2m9j",
+            "name": "checkout-api-7d9f4b6c8-x2m9j",
+            "status": "Running",
+            "ready": "1/1",
+            "restarts": 2,
+            "last": "02:41 UTC · 14m ago",
+            "reason": "OOMKilled"
+          },
+          {
+            "id": "api_l5t3n",
+            "name": "checkout-api-7d9f4b6c8-l5t3n",
+            "status": "Running",
+            "ready": "1/1",
+            "restarts": 1,
+            "last": "02:08 UTC · 47m ago",
+            "reason": "Liveness probe failed"
+          },
+          {
+            "id": "redis_0",
+            "name": "checkout-redis-0",
+            "status": "Running",
+            "ready": "1/1",
+            "restarts": 1,
+            "last": "02:17 UTC · 38m ago",
+            "reason": "OOMKilled"
+          },
+          {
+            "id": "pay_vhn4r",
+            "name": "payment-gateway-6b7c8d9e2-vhn4r",
+            "status": "Running",
+            "ready": "2/2",
+            "restarts": 1,
+            "last": "02:03 UTC · 52m ago",
+            "reason": "Liveness probe failed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "podRestarts",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "warnBanner",
+            "gridCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "refreshBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Restarted pods · checkout",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Pods in the checkout namespace that restarted in the last hour · as of 02:55 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "refresh",
+          "label": "Refresh",
+          "variant": "secondary",
+          "onClick": {
+            "event": {
+              "name": "refreshPods",
+              "context": {
+                "namespace": "checkout",
+                "window": "1h"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statPods",
+            "statRestarts",
+            "statUnhealthy"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statPods",
+          "component": "Stat",
+          "label": "Pods restarted",
+          "value": "5",
+          "icon": "refresh",
+          "tone": "accent"
+        },
+        {
+          "id": "statRestarts",
+          "component": "Stat",
+          "label": "Restarts (1h)",
+          "value": "8",
+          "icon": "error",
+          "tone": "neutral"
+        },
+        {
+          "id": "statUnhealthy",
+          "component": "Stat",
+          "label": "Not recovered",
+          "value": "1",
+          "icon": "warning",
+          "tone": "danger"
+        },
+        {
+          "id": "warnBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "checkout-worker-5c8d7f9b4-kq7zp is in CrashLoopBackOff",
+          "text": "3 restarts in the last hour, most recent 6m ago (exit 137 · OOMKilled). Consider raising the 512Mi memory limit."
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Pods",
+          "description": "Sorted by restart count · double-click a pod to inspect it",
+          "child": "podGrid",
+          "padding": "none"
+        },
+        {
+          "id": "podGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Pod",
+              "mono": true,
+              "align": "left",
+              "sortable": true,
+              "minWidth": 230
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "ready",
+              "header": "Ready",
+              "align": "center"
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "last",
+              "header": "Last restart",
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "reason",
+              "header": "Reason",
+              "align": "left"
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "onRowActivate": {
+            "event": {
+              "name": "openPod",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

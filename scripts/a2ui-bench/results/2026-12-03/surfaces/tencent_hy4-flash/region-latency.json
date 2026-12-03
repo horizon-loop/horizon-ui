@@ -1,0 +1,476 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lat",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lat",
+      "path": "/",
+      "value": {
+        "meta": {
+          "title": "**API latency this week**",
+          "subtitle": "Week of Jun 22–28, 2026 · through Wed Jun 24 · HTTP request latency, milliseconds"
+        },
+        "summary": {
+          "p50Spread": "1.4×",
+          "p99Spread": "2.2×",
+          "worstP99": "680 ms"
+        },
+        "regions": [
+          {
+            "id": "us-east-1",
+            "p50Display": "112 ms",
+            "p50Delta": -3.2,
+            "p99Display": "412 ms",
+            "p99Delta": 7.8,
+            "p99Series": [
+              371,
+              390,
+              402,
+              430,
+              418,
+              441,
+              412
+            ],
+            "ratio": "3.7×",
+            "slo": "99.91%",
+            "detail": "p99/p50 3.7× · SLO 99.91%"
+          },
+          {
+            "id": "eu-west-1",
+            "p50Display": "96 ms",
+            "p50Delta": -5.7,
+            "p99Display": "308 ms",
+            "p99Delta": -1.8,
+            "p99Series": [
+              292,
+              301,
+              296,
+              312,
+              305,
+              318,
+              308
+            ],
+            "ratio": "3.2×",
+            "slo": "99.97%",
+            "detail": "p99/p50 3.2× · SLO 99.97%"
+          },
+          {
+            "id": "ap-southeast-1",
+            "p50Display": "136 ms",
+            "p50Delta": 4.6,
+            "p99Display": "680 ms",
+            "p99Delta": 11.4,
+            "p99Series": [
+              586,
+              604,
+              621,
+              668,
+              642,
+              704,
+              680
+            ],
+            "ratio": "5.0×",
+            "slo": "99.62%",
+            "detail": "p99/p50 5.0× · SLO 99.62%"
+          }
+        ],
+        "tableRows": [
+          {
+            "id": "us-east-1",
+            "region": "us-east-1",
+            "p50": "112 ms",
+            "p50Delta": "-3.2%",
+            "p99": "412 ms",
+            "p99Delta": "+7.8%",
+            "ratio": "3.7×",
+            "requests": "8.4M",
+            "slo": "99.91%"
+          },
+          {
+            "id": "eu-west-1",
+            "region": "eu-west-1",
+            "p50": "96 ms",
+            "p50Delta": "-5.7%",
+            "p99": "308 ms",
+            "p99Delta": "-1.8%",
+            "ratio": "3.2×",
+            "requests": "5.1M",
+            "slo": "99.97%"
+          },
+          {
+            "id": "ap-southeast-1",
+            "region": "ap-southeast-1",
+            "p50": "136 ms",
+            "p50Delta": "+4.6%",
+            "p99": "680 ms",
+            "p99Delta": "+11.4%",
+            "ratio": "5.0×",
+            "requests": "3.7M",
+            "slo": "99.62%"
+          }
+        ],
+        "insight": "eu-west-1 is fastest on both median and tail latency. ap-southeast-1 is the outlier: p99 is 2.2× eu-west-1 and grew 11.4% week over week, while p50 is only 1.4× higher. The API-wide tail is driven mostly by ap-southeast-1."
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lat",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "summaryRow",
+            "sectionDivider",
+            "regionCards",
+            "tableCard",
+            "insight"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Markdown",
+          "source": {
+            "@path": "/meta/title"
+          }
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": {
+            "@path": "/meta/subtitle"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "p50Spread",
+            "p99Spread",
+            "worstP99"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "p50Spread",
+          "component": "Stat",
+          "label": "p50 spread across regions",
+          "value": {
+            "@path": "/summary/p50Spread"
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "p99Spread",
+          "component": "Stat",
+          "label": "p99 spread across regions",
+          "value": {
+            "@path": "/summary/p99Spread"
+          },
+          "tone": "warning"
+        },
+        {
+          "id": "worstP99",
+          "component": "Stat",
+          "label": "Highest p99 · ap-southeast-1",
+          "value": {
+            "@path": "/summary/worstP99"
+          },
+          "delta": 11.4,
+          "tone": "danger"
+        },
+        {
+          "id": "sectionDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "By region",
+          "variant": "solid"
+        },
+        {
+          "id": "regionCards",
+          "component": "Row",
+          "children": [
+            "usCard",
+            "euCard",
+            "apCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "usCard",
+          "component": "Card",
+          "title": "us-east-1",
+          "description": "N. Virginia · 8.4M requests",
+          "child": "usBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "usBody",
+          "component": "Column",
+          "children": [
+            "usP50",
+            "usP99",
+            "usDetail"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "usP50",
+          "component": "Stat",
+          "label": "p50 (median)",
+          "value": {
+            "@path": "/regions/0/p50Display"
+          },
+          "delta": {
+            "@path": "/regions/0/p50Delta"
+          },
+          "tone": "accent"
+        },
+        {
+          "id": "usP99",
+          "component": "Stat",
+          "label": "p99 (tail)",
+          "value": {
+            "@path": "/regions/0/p99Display"
+          },
+          "delta": {
+            "@path": "/regions/0/p99Delta"
+          },
+          "spark": {
+            "@path": "/regions/0/p99Series"
+          },
+          "tone": "warning"
+        },
+        {
+          "id": "usDetail",
+          "component": "Text",
+          "text": {
+            "@path": "/regions/0/detail"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "euCard",
+          "component": "Card",
+          "title": "eu-west-1",
+          "description": "Ireland · 5.1M requests",
+          "child": "euBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "euBody",
+          "component": "Column",
+          "children": [
+            "euP50",
+            "euP99",
+            "euDetail"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "euP50",
+          "component": "Stat",
+          "label": "p50 (median)",
+          "value": {
+            "@path": "/regions/1/p50Display"
+          },
+          "delta": {
+            "@path": "/regions/1/p50Delta"
+          },
+          "tone": "success"
+        },
+        {
+          "id": "euP99",
+          "component": "Stat",
+          "label": "p99 (tail)",
+          "value": {
+            "@path": "/regions/1/p99Display"
+          },
+          "delta": {
+            "@path": "/regions/1/p99Delta"
+          },
+          "spark": {
+            "@path": "/regions/1/p99Series"
+          },
+          "tone": "success"
+        },
+        {
+          "id": "euDetail",
+          "component": "Text",
+          "text": {
+            "@path": "/regions/1/detail"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "apCard",
+          "component": "Card",
+          "title": "ap-southeast-1",
+          "description": "Singapore · 3.7M requests",
+          "child": "apBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "apBody",
+          "component": "Column",
+          "children": [
+            "apP50",
+            "apP99",
+            "apDetail"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "apP50",
+          "component": "Stat",
+          "label": "p50 (median)",
+          "value": {
+            "@path": "/regions/2/p50Display"
+          },
+          "delta": {
+            "@path": "/regions/2/p50Delta"
+          },
+          "tone": "warning"
+        },
+        {
+          "id": "apP99",
+          "component": "Stat",
+          "label": "p99 (tail)",
+          "value": {
+            "@path": "/regions/2/p99Display"
+          },
+          "delta": {
+            "@path": "/regions/2/p99Delta"
+          },
+          "spark": {
+            "@path": "/regions/2/p99Series"
+          },
+          "tone": "danger"
+        },
+        {
+          "id": "apDetail",
+          "component": "Text",
+          "text": {
+            "@path": "/regions/2/detail"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "tableCard",
+          "component": "Card",
+          "title": "Region comparison",
+          "description": "Sorted by p99 · week to date",
+          "child": "latencyGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "latencyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 160,
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p50Delta",
+              "header": "p50 vs LW",
+              "width": 120,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "p99",
+              "header": "p99",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99Delta",
+              "header": "p99 vs LW",
+              "width": 120,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "ratio",
+              "header": "p99 / p50",
+              "width": 120,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "requests",
+              "header": "Requests",
+              "width": 110,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "slo",
+              "header": "SLO met",
+              "width": 110,
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/tableRows"
+          },
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 420
+        },
+        {
+          "id": "insight",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "What stands out",
+          "text": {
+            "@path": "/insight"
+          }
+        }
+      ]
+    }
+  }
+]

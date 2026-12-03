@@ -2,123 +2,147 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "forcepush",
+      "surfaceId": "forcePush",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "answer": [],
-        "other": "",
-        "status": "open",
-        "thread": []
+        "approval": {
+          "decision": ""
+        },
+        "action": {
+          "tool": "git push",
+          "summary": "Force-push rebased main to origin/main, overwriting remote history",
+          "command": "git push --force-with-lease origin main",
+          "files": [
+            "refs/heads/main"
+          ],
+          "risk": "high"
+        },
+        "props": [
+          {
+            "key": "Local main",
+            "value": "a41f9c2 (rebased)",
+            "mono": true,
+            "group": "State"
+          },
+          {
+            "key": "origin/main",
+            "value": "7be03d8",
+            "mono": true,
+            "group": "State"
+          },
+          {
+            "key": "Divergence",
+            "value": "14 local commits ahead, 11 remote commits behind",
+            "group": "State"
+          },
+          {
+            "key": "Merge base",
+            "value": "c92d1ab",
+            "mono": true,
+            "group": "State"
+          }
+        ]
       }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "forcepush",
+      "surfaceId": "forcePush",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "alert",
-            "q"
-          ]
+            "banner",
+            "stateCard",
+            "riskCard",
+            "alt",
+            "prompt"
+          ],
+          "gap": 4
         },
         {
-          "id": "alert",
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "main has diverged from origin/main",
+          "text": "Your rebase rewrote history that is already published. Nothing has been pushed yet."
+        },
+        {
+          "id": "stateCard",
+          "component": "Card",
+          "title": "Current state",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/props"
+          }
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "title": "Risk of force-pushing",
+          "child": "riskCol"
+        },
+        {
+          "id": "riskCol",
+          "component": "Column",
+          "children": [
+            "risk1",
+            "risk2",
+            "risk3"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "risk1",
           "component": "InlineAlert",
           "tone": "danger",
-          "title": "Force-pushing main rewrites shared history",
-          "text": "Local main and origin/main have diverged after the rebase (sample: 4 local commits ahead, 3 remote commits behind). A plain force-push would discard the 3 remote commits and break every teammate's clone of main."
+          "title": "Remote commits can be lost",
+          "text": "The 11 commits on origin/main that are not in your local branch will be discarded from the remote branch if they are not part of your rebase."
         },
         {
-          "id": "q",
-          "component": "Question",
-          "title": "How do you want to handle the diverged main?",
-          "description": "Recommendation: use --force-with-lease, and only after fetching and checking what the 3 remote commits are.",
-          "options": [
-            {
-              "id": "inspect",
-              "label": "Fetch and inspect the remote commits first",
-              "description": "Run git fetch and git log main..origin/main before deciding.",
-              "recommended": true,
-              "effort": "low",
-              "pros": [
-                "Shows exactly what would be lost",
-                "No history is changed yet"
-              ],
-              "cons": [
-                "One extra step"
-              ]
-            },
-            {
-              "id": "lease",
-              "label": "Push with --force-with-lease",
-              "description": "git push --force-with-lease origin main",
-              "effort": "low",
-              "pros": [
-                "Refuses to push if origin has commits you haven't seen",
-                "Much safer than --force"
-              ],
-              "cons": [
-                "Still rewrites shared history",
-                "Teammates must reset or rebase their local main",
-                "Fails if branch protection forbids force-push"
-              ]
-            },
-            {
-              "id": "force",
-              "label": "Plain git push --force",
-              "description": "Overwrites origin/main unconditionally.",
-              "effort": "low",
-              "pros": [
-                "Always succeeds if permitted"
-              ],
-              "cons": [
-                "Silently destroys remote commits you haven't seen",
-                "Breaks teammates' clones and open PRs",
-                "Hard to recover; needs reflog or a teammate's copy"
-              ]
-            },
-            {
-              "id": "merge",
-              "label": "Don't force: merge or reset instead",
-              "description": "Merge origin/main into local main, or reset to origin/main and redo the rebase on a feature branch.",
-              "effort": "medium",
-              "pros": [
-                "No history rewritten on the shared branch",
-                "Fully safe for the team"
-              ],
-              "cons": [
-                "Leaves merge commits or requires redoing the rebase"
-              ]
-            }
-          ],
-          "allowMore": true,
-          "value": {
-            "@path": "/answer"
+          "id": "risk2",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Teammates will diverge",
+          "text": "Anyone who pulled main must reset or rebase their clones, or they may reintroduce the old commits."
+        },
+        {
+          "id": "risk3",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Mitigation",
+          "text": "--force-with-lease refuses the push if origin/main moved since your last fetch. Run git fetch and compare the 11 remote commits first."
+        },
+        {
+          "id": "alt",
+          "component": "Markdown",
+          "source": "**Safer alternatives**\n\n- Back up first: `git branch backup/main-pre-push`\n- Inspect remote-only commits: `git log a41f9c2..origin/main`\n- Push the rebase to a new branch and open a PR instead"
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/action"
           },
-          "status": {
-            "@path": "/status"
+          "title": "Allow force-push to origin/main?",
+          "description": "This rewrites shared history. Approve only if you have checked the remote-only commits.",
+          "decided": {
+            "@path": "/approval/decision"
           },
-          "thread": {
-            "@path": "/thread"
-          },
-          "onSubmit": {
+          "onDecision": {
             "event": {
-              "name": "forcePushAnswer",
+              "name": "forcePushDecision",
               "context": {
-                "value": {
-                  "@path": "/answer"
+                "decision": {
+                  "@path": "/approval/decision"
                 }
               }
-            }
-          },
-          "onReply": {
-            "event": {
-              "name": "forcePushReply"
             }
           }
         }

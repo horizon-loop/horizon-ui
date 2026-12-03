@@ -1,0 +1,247 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboard",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onboard",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "setup",
+            "label": "Set up your machine",
+            "status": "active",
+            "detail": "Install editor, toolchain, clone repos",
+            "children": []
+          },
+          {
+            "id": "vpn",
+            "label": "Get VPN and SSH access",
+            "status": "pending",
+            "detail": "Request from IT, verify connectivity",
+            "children": []
+          },
+          {
+            "id": "access",
+            "label": "Request app access",
+            "status": "pending",
+            "detail": "GitHub, Slack, Jira, deploy",
+            "children": []
+          },
+          {
+            "id": "meet",
+            "label": "Meet your onboarding buddy",
+            "status": "pending",
+            "detail": "Ask about team rituals and repos",
+            "children": []
+          },
+          {
+            "id": "standup",
+            "label": "Shadow daily standup",
+            "status": "pending",
+            "detail": "Join at 9:30, listen and learn",
+            "children": []
+          },
+          {
+            "id": "firsttask",
+            "label": "Pick up your first task",
+            "status": "pending",
+            "detail": "Look for a good first issue in backlog",
+            "children": []
+          }
+        ],
+        "accessRows": [
+          {
+            "id": "github",
+            "resource": "GitHub",
+            "type": "Code",
+            "status": "Granted",
+            "owner": "Org admins"
+          },
+          {
+            "id": "slack",
+            "resource": "Slack",
+            "type": "Chat",
+            "status": "Granted",
+            "owner": "IT"
+          },
+          {
+            "id": "jira",
+            "resource": "Jira",
+            "type": "Tasks",
+            "status": "Pending",
+            "owner": "PM"
+          },
+          {
+            "id": "vpn",
+            "resource": "VPN",
+            "type": "Network",
+            "status": "Requested",
+            "owner": "IT"
+          },
+          {
+            "id": "deploy",
+            "resource": "Deploy",
+            "type": "Infra",
+            "status": "Pending",
+            "owner": "Platform"
+          }
+        ],
+        "people": [
+          {
+            "id": "p1",
+            "name": "Avery Chen",
+            "role": "Engineering Manager",
+            "area": "Team lead",
+            "contact": "#team-eng"
+          },
+          {
+            "id": "p2",
+            "name": "Jordan Patel",
+            "role": "Onboarding Buddy",
+            "area": "Backend",
+            "contact": "DM @jordan"
+          },
+          {
+            "id": "p3",
+            "name": "Sam Rivera",
+            "role": "IT Support",
+            "area": "Access & hardware",
+            "contact": "it@example.com"
+          },
+          {
+            "id": "p4",
+            "name": "Morgan Lee",
+            "role": "Product Manager",
+            "area": "Priorities",
+            "contact": "#product"
+          },
+          {
+            "id": "p5",
+            "name": "Casey Kim",
+            "role": "Platform Engineer",
+            "area": "CI/CD",
+            "contact": "#platform"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboard",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerTitle",
+            "introText",
+            "planCard",
+            "accessCard",
+            "peopleCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Your first week",
+          "variant": "body"
+        },
+        {
+          "id": "introText",
+          "component": "Text",
+          "text": "Welcome! Here's your week-one plan: set up your machine, get access, and meet the key people."
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Week one plan",
+          "child": "planChecklist"
+        },
+        {
+          "id": "planChecklist",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "accessCard",
+          "component": "Card",
+          "title": "Access you need",
+          "child": "accessGrid"
+        },
+        {
+          "id": "accessGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "resource",
+              "header": "Resource"
+            },
+            {
+              "key": "type",
+              "header": "Type"
+            },
+            {
+              "key": "status",
+              "header": "Status"
+            },
+            {
+              "key": "owner",
+              "header": "Owner"
+            }
+          ],
+          "rows": {
+            "@path": "/accessRows"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "Who to talk to",
+          "child": "peopleGrid"
+        },
+        {
+          "id": "peopleGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Name"
+            },
+            {
+              "key": "role",
+              "header": "Role"
+            },
+            {
+              "key": "area",
+              "header": "Area"
+            },
+            {
+              "key": "contact",
+              "header": "Contact"
+            }
+          ],
+          "rows": {
+            "@path": "/people"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

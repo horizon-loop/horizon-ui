@@ -8,58 +8,58 @@
         "incidents": [
           {
             "id": "INC-2041",
-            "sev": "SEV2",
-            "service": "payments-api",
-            "status": "Mitigated",
-            "owner": "Priya N.",
-            "started": "Today 03:12"
+            "name": "Checkout API elevated 5xx",
+            "type": "SEV2",
+            "status": "error",
+            "updated": "12m ago",
+            "size": "Mitigating"
           },
           {
-            "id": "INC-2043",
-            "sev": "SEV3",
-            "service": "search-indexer",
-            "status": "Investigating",
-            "owner": "Unassigned",
-            "started": "Today 07:40"
+            "id": "INC-2038",
+            "name": "Search indexing lag",
+            "type": "SEV3",
+            "status": "warning",
+            "updated": "1h ago",
+            "size": "Monitoring"
           },
           {
-            "id": "INC-2037",
-            "sev": "SEV3",
-            "service": "email-gateway",
-            "status": "Monitoring",
-            "owner": "Marcus L.",
-            "started": "Yesterday 18:05"
+            "id": "INC-2036",
+            "name": "EU email delivery delays",
+            "type": "SEV3",
+            "status": "syncing",
+            "updated": "3h ago",
+            "size": "Vendor engaged"
           }
         ],
         "alerts": [
           {
             "id": "a1",
-            "alert": "HighLatencyP99 (checkout)",
+            "alert": "HighLatencyP99 (payments-gw)",
             "fires": "47",
-            "service": "checkout-web",
-            "action": "Raise threshold to 900ms"
+            "action": "Raise threshold"
           },
           {
             "id": "a2",
-            "alert": "DiskUsage>80% (logs-03)",
+            "alert": "PodRestartLoop (worker-batch)",
             "fires": "31",
-            "service": "logging",
-            "action": "Expand volume / rotate logs"
+            "action": "Fix memory limit"
           },
           {
             "id": "a3",
-            "alert": "PodRestartLoop (worker)",
+            "alert": "DiskUsage80 (logs-node-3)",
             "fires": "22",
-            "service": "jobs-worker",
-            "action": "Real: OOM, see watch list"
-          },
-          {
-            "id": "a4",
-            "alert": "SyntheticProbeTimeout (eu-west)",
-            "fires": "18",
-            "service": "edge",
-            "action": "Likely probe flake; silence 24h"
+            "action": "Expand volume"
           }
+        ],
+        "errSpark": [
+          2,
+          3,
+          2,
+          4,
+          9,
+          14,
+          11,
+          7
         ]
       }
     }
@@ -72,107 +72,93 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
+            "header",
             "banner",
             "stats",
             "incCard",
             "alertCard",
-            "watchCard"
-          ]
+            "watchCard",
+            "footerRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "status"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "title",
+          "component": "Markdown",
+          "source": "## On-call handoff\nPrimary shift ending 18:00 UTC. Next: you."
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "1 active SEV2"
         },
         {
           "id": "banner",
           "component": "Banner",
-          "tone": "warning",
-          "title": "1 SEV2 mitigated, 2 SEV3 still open",
-          "text": "Handoff summary for the next on-call shift. Sample data."
+          "tone": "danger",
+          "title": "INC-2041 is still mitigating",
+          "text": "Checkout 5xx dropped from 14% to 7% after rollback, but not yet at baseline."
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
             "s1",
             "s2",
             "s3"
-          ]
+          ],
+          "gap": 3
         },
         {
           "id": "s1",
           "component": "Stat",
           "label": "Open incidents",
           "value": "3",
-          "tone": "warning",
-          "icon": "Warning",
-          "weight": 1
+          "delta": 50,
+          "tone": "danger",
+          "icon": "Warning"
         },
         {
           "id": "s2",
           "component": "Stat",
-          "label": "Alerts (24h)",
-          "value": "118",
-          "delta": -14,
+          "label": "Pages this shift",
+          "value": "18",
+          "delta": -22,
           "tone": "success",
-          "spark": [
-            160,
-            150,
-            142,
-            138,
-            130,
-            125,
-            118
-          ],
-          "weight": 1
+          "icon": "Bell"
         },
         {
           "id": "s3",
           "component": "Stat",
-          "label": "Pages overnight",
-          "value": "5",
-          "delta": 25,
-          "tone": "danger",
-          "weight": 1
+          "label": "Checkout 5xx rate",
+          "value": "7",
+          "unit": "%",
+          "tone": "warning",
+          "spark": {
+            "@path": "/errSpark"
+          }
         },
         {
           "id": "incCard",
           "component": "Card",
           "title": "Open incidents",
-          "child": "incGrid"
+          "child": "incTable"
         },
         {
-          "id": "incGrid",
-          "component": "DataGrid",
-          "density": "compact",
-          "columns": [
-            {
-              "key": "id",
-              "header": "ID",
-              "width": 100,
-              "mono": true
-            },
-            {
-              "key": "sev",
-              "header": "Sev",
-              "width": 70
-            },
-            {
-              "key": "service",
-              "header": "Service"
-            },
-            {
-              "key": "status",
-              "header": "Status"
-            },
-            {
-              "key": "owner",
-              "header": "Owner"
-            },
-            {
-              "key": "started",
-              "header": "Started"
-            }
-          ],
+          "id": "incTable",
+          "component": "ResourceTable",
           "rows": {
             "@path": "/incidents"
           }
@@ -187,7 +173,6 @@
         {
           "id": "alertGrid",
           "component": "DataGrid",
-          "density": "compact",
           "columns": [
             {
               "key": "alert",
@@ -196,59 +181,85 @@
             {
               "key": "fires",
               "header": "Fires",
-              "width": 70,
               "align": "right",
-              "mono": true
-            },
-            {
-              "key": "service",
-              "header": "Service"
+              "sortable": true,
+              "mono": true,
+              "width": 80
             },
             {
               "key": "action",
-              "header": "Suggested action"
+              "header": "Suggested fix"
             }
           ],
           "rows": {
             "@path": "/alerts"
-          }
+          },
+          "density": "compact"
         },
         {
           "id": "watchCard",
           "component": "Card",
           "title": "Watch list",
-          "child": "watchCol"
+          "child": "watchList"
         },
         {
-          "id": "watchCol",
+          "id": "watchList",
           "component": "Column",
-          "gap": 2,
           "children": [
             "w1",
             "w2",
             "w3"
-          ]
+          ],
+          "gap": 2
         },
         {
           "id": "w1",
           "component": "InlineAlert",
-          "tone": "danger",
-          "title": "jobs-worker memory leak",
-          "text": "Pods OOM-kill about every 40 min since the 2.18 deploy. Consider rolling back if restarts exceed 30/hr."
+          "tone": "warning",
+          "title": "Checkout deploy freeze",
+          "text": "Hold deploys to checkout-api until 5xx is below 1% for 30 minutes."
         },
         {
           "id": "w2",
           "component": "InlineAlert",
-          "tone": "warning",
-          "title": "payments-api follow-up",
-          "text": "INC-2041 is mitigated by a retry limit change. Confirm error rate stays under 0.5% and review the root-cause draft by 14:00."
+          "tone": "info",
+          "title": "DB failover drill at 02:00 UTC",
+          "text": "Expect brief connection resets on orders-db replicas."
         },
         {
           "id": "w3",
           "component": "InlineAlert",
-          "tone": "info",
-          "title": "Scheduled: DB failover test",
-          "text": "Tomorrow 02:00 UTC on orders-db. Expect brief connection blips and a few expected alerts."
+          "tone": "warning",
+          "title": "Certificate expiry",
+          "text": "api.internal cert expires in 6 days; renewal ticket is not yet assigned."
+        },
+        {
+          "id": "footerRow",
+          "component": "Tray",
+          "children": [
+            "ack",
+            "runbook"
+          ]
+        },
+        {
+          "id": "ack",
+          "component": "Button",
+          "label": "Acknowledge handoff",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "ackHandoff",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "runbook",
+          "component": "Link",
+          "label": "Open on-call runbook",
+          "href": "https://runbooks.example.com/oncall",
+          "external": true
         }
       ]
     }

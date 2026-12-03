@@ -1,0 +1,142 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "overview",
+            "events"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "overview",
+          "component": "Card",
+          "title": "Nightly data sync",
+          "description": "Tonight’s run · sync-0842 · As of 02:29 UTC",
+          "actions": "status",
+          "child": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Blocked"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "blocker",
+            "flow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "blocker",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Warehouse load is waiting for a table lock",
+          "text": "The load has been waiting 18 minutes to write to analytics.orders. The order-history backfill holds the lock. Extraction and validation finished; publishing cannot start until the load completes."
+        },
+        {
+          "id": "flow",
+          "component": "WorkflowGraph",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "schedule",
+              "label": "Nightly trigger",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "Started at 02:00 UTC"
+            },
+            {
+              "id": "extract",
+              "label": "Extract changes",
+              "kind": "tool",
+              "status": "done",
+              "detail": "48,216 rows staged"
+            },
+            {
+              "id": "validate",
+              "label": "Validate rows",
+              "kind": "condition",
+              "status": "done",
+              "detail": "All checks passed"
+            },
+            {
+              "id": "load",
+              "label": "Load warehouse",
+              "kind": "tool",
+              "status": "running",
+              "detail": "Blocked · waiting for lock"
+            },
+            {
+              "id": "publish",
+              "label": "Publish snapshot",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Waiting for load"
+            }
+          ],
+          "edges": [
+            {
+              "from": "schedule",
+              "to": "extract"
+            },
+            {
+              "from": "extract",
+              "to": "validate"
+            },
+            {
+              "from": "validate",
+              "to": "load"
+            },
+            {
+              "from": "load",
+              "to": "publish"
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "component": "Card",
+          "title": "Warehouse load events",
+          "child": "log"
+        },
+        {
+          "id": "log",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "ready",
+              "time": "02:10 UTC",
+              "title": "Validated batch ready to load",
+              "status": "done"
+            },
+            {
+              "id": "wait",
+              "time": "02:11 UTC",
+              "title": "Merge requested a write lock on analytics.orders",
+              "description": "Warehouse session 417 (order-history backfill) holds a conflicting lock.",
+              "status": "done"
+            },
+            {
+              "id": "latest",
+              "time": "02:29 UTC",
+              "title": "Lock still held by session 417",
+              "description": "The merge is queued, not failed. It can proceed when the backfill transaction releases the lock.",
+              "status": "active"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -2,252 +2,121 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "rollout_report",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {
-        "count": 7,
-        "threshold_days": 90,
-        "generated_at": "2026-06-12T09:41:00Z",
+      "surfaceId": "flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flags",
+      "path": "/",
+      "value": {
         "flags": [
           {
             "id": "f1",
-            "key": "checkout.new_flow",
-            "project": "Payments",
-            "owner": "a.chen",
-            "rollout_pct": 100,
-            "full_since": "2025-11-03",
-            "days_full": 220
+            "name": "new_checkout_flow",
+            "owner": "growth",
+            "env": "production",
+            "rollout": "100%",
+            "days": 312
           },
           {
             "id": "f2",
-            "key": "search.hybrid_index",
-            "project": "Search",
-            "owner": "r.patel",
-            "rollout_pct": 100,
-            "full_since": "2025-12-19",
-            "days_full": 175
+            "name": "ml_search_ranking",
+            "owner": "search",
+            "env": "production",
+            "rollout": "100%",
+            "days": 248
           },
           {
             "id": "f3",
-            "key": "profile.photo_upload",
-            "project": "Identity",
-            "owner": "m.okafor",
-            "rollout_pct": 100,
-            "full_since": "2026-01-11",
-            "days_full": 152
+            "name": "v2_billing_portal",
+            "owner": "platform",
+            "env": "production",
+            "rollout": "100%",
+            "days": 191
           },
           {
             "id": "f4",
-            "key": "billing.retry_backoff",
-            "project": "Payments",
-            "owner": "a.chen",
-            "rollout_pct": 100,
-            "full_since": "2026-01-29",
-            "days_full": 134
+            "name": "streaming_inbox",
+            "owner": "messaging",
+            "env": "production",
+            "rollout": "100%",
+            "days": 145
           },
           {
             "id": "f5",
-            "key": "nav.compact_mode",
-            "project": "Core",
-            "owner": "j.rossi",
-            "rollout_pct": 100,
-            "full_since": "2026-03-08",
-            "days_full": 96
-          },
-          {
-            "id": "f6",
-            "key": "api.rate_limits_v2",
-            "project": "Core",
-            "owner": "l.singh",
-            "rollout_pct": 100,
-            "full_since": "2026-03-22",
-            "days_full": 82
-          },
-          {
-            "id": "f7",
-            "key": "dash.realtime_charts",
-            "project": "Analytics",
-            "owner": "t.moreau",
-            "rollout_pct": 100,
-            "full_since": "2026-04-04",
-            "days_full": 69
+            "name": "dark_mode_default",
+            "owner": "web",
+            "env": "production",
+            "rollout": "100%",
+            "days": 118
           }
         ]
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
             "banner",
-            "header",
-            "flagGrid",
-            "footer"
+            "grid"
           ],
-          "justify": "start",
-          "align": "start",
           "gap": 4
         },
         {
           "id": "banner",
           "component": "Banner",
           "tone": "info",
-          "title": "Feature flags at 100% rollout",
-          "text": "7 flags have been fully rolled out, sorted by how long they have been. The 90-day cleanup threshold is highlighted."
+          "title": "Stale fully-rolled-out flags",
+          "text": "5 feature flags are at 100% rollout in production and have been for more than 90 days. Consider cleaning them up or removing the flag wrapper."
         },
         {
-          "id": "header",
-          "component": "Row",
-          "children": [
-            "heading",
-            "countBadge"
-          ],
-          "justify": "start",
-          "align": "center",
-          "gap": 3
-        },
-        {
-          "id": "heading",
-          "component": "Text",
-          "text": "Fully rolled out for more than 90 days",
-          "variant": "body"
-        },
-        {
-          "id": "countBadge",
-          "component": "Badge",
-          "label": "7 flags",
-          "tone": "accent",
-          "variant": "soft",
-          "size": "md",
-          "icon": "Check"
-        },
-        {
-          "id": "flagGrid",
+          "id": "grid",
           "component": "DataGrid",
           "columns": [
             {
-              "key": "key",
-              "header": "Flag key",
-              "align": "left",
-              "sortable": true,
+              "key": "name",
+              "header": "Flag",
               "mono": true
-            },
-            {
-              "key": "project",
-              "header": "Project",
-              "align": "left",
-              "sortable": true,
-              "mono": false
             },
             {
               "key": "owner",
-              "header": "Owner",
-              "align": "left",
-              "sortable": true,
-              "mono": false
+              "header": "Owner"
             },
             {
-              "key": "pct",
+              "key": "env",
+              "header": "Environment"
+            },
+            {
+              "key": "rollout",
               "header": "Rollout",
               "align": "right",
-              "sortable": true,
               "mono": true
-            },
-            {
-              "key": "since",
-              "header": "Full since",
-              "align": "left",
-              "sortable": true,
-              "mono": false
             },
             {
               "key": "days",
               "header": "Days at 100%",
               "align": "right",
-              "sortable": true,
               "mono": true
             }
           ],
-          "rows": [
-            {
-              "id": "f1",
-              "key": "checkout.new_flow",
-              "project": "Payments",
-              "owner": "a.chen",
-              "pct": "100%",
-              "since": "2025-11-03",
-              "days": 220
-            },
-            {
-              "id": "f2",
-              "key": "search.hybrid_index",
-              "project": "Search",
-              "owner": "r.patel",
-              "pct": "100%",
-              "since": "2025-12-19",
-              "days": 175
-            },
-            {
-              "id": "f3",
-              "key": "profile.photo_upload",
-              "project": "Identity",
-              "owner": "m.okafor",
-              "pct": "100%",
-              "since": "2026-01-11",
-              "days": 152
-            },
-            {
-              "id": "f4",
-              "key": "billing.retry_backoff",
-              "project": "Payments",
-              "owner": "a.chen",
-              "pct": "100%",
-              "since": "2026-01-29",
-              "days": 134
-            },
-            {
-              "id": "f5",
-              "key": "nav.compact_mode",
-              "project": "Core",
-              "owner": "j.rossi",
-              "pct": "100%",
-              "since": "2026-03-08",
-              "days": 96
-            },
-            {
-              "id": "f6",
-              "key": "api.rate_limits_v2",
-              "project": "Core",
-              "owner": "l.singh",
-              "pct": "100%",
-              "since": "2026-03-22",
-              "days": 82
-            },
-            {
-              "id": "f7",
-              "key": "dash.realtime_charts",
-              "project": "Analytics",
-              "owner": "t.moreau",
-              "pct": "100%",
-              "since": "2026-04-04",
-              "days": 69
-            }
-          ],
+          "rows": {
+            "@path": "/flags"
+          },
           "sort": {
             "key": "days",
             "dir": "desc"
           },
           "selectable": false,
-          "stickyHeader": true,
-          "density": "comfortable",
-          "loading": false
-        },
-        {
-          "id": "footer",
-          "component": "Text",
-          "text": "Sorted by days at 100% rollout, most first. Flags above the 90-day line are candidates for cleanup.",
-          "variant": "caption"
+          "stickyHeader": true
         }
       ]
     }

@@ -1,0 +1,544 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "oncallHandoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "oncallHandoff",
+      "path": "/",
+      "value": {
+        "handoff": {
+          "notes": ""
+        },
+        "incidents": [
+          {
+            "id": "INC-4821",
+            "title": "Checkout webhook delivery lag (>90s)",
+            "severity": "SEV-2",
+            "owner": "Maya Lin",
+            "status": "Mitigated",
+            "age": "1h 40m"
+          },
+          {
+            "id": "INC-4819",
+            "title": "EU search index replica drift",
+            "severity": "SEV-3",
+            "owner": "Samir Patel",
+            "status": "Investigating",
+            "age": "4h 15m"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "Worker pool scaled from 12 to 24 pods",
+            "time": "15:05 UTC",
+            "description": "Queue depth dropped from 18.4k to 3.1k messages; p95 lag trending down.",
+            "status": "active"
+          },
+          {
+            "id": "t2",
+            "title": "Partner webhook endpoint rate-limiting detected",
+            "time": "14:38 UTC",
+            "description": "HTTP 429 responses from stripe-relay-us2 triggered retry storm.",
+            "status": "done"
+          },
+          {
+            "id": "t3",
+            "title": "SEV-2 paged on-call primary",
+            "time": "14:22 UTC",
+            "description": "Webhook p95 latency breached 60s threshold for 5 consecutive minutes.",
+            "status": "error"
+          }
+        ],
+        "noisyAlerts": [
+          {
+            "id": "al1",
+            "alert": "redis-eviction-warn",
+            "service": "session-cache",
+            "fires24h": "29",
+            "noiseReason": "Triggers during hourly cache warmup",
+            "status": "Snooze suggested"
+          },
+          {
+            "id": "al2",
+            "alert": "kafka-consumer-lag-brief",
+            "service": "analytics-ingest",
+            "fires24h": "11",
+            "noiseReason": "Self-resolves within 90s after batch flush",
+            "status": "Auto-resolved"
+          },
+          {
+            "id": "al3",
+            "alert": "pod-oom-preemptible",
+            "service": "batch-thumbnails",
+            "fires24h": "7",
+            "noiseReason": "Spot node reclamation on us-east-1c",
+            "status": "Known issue"
+          }
+        ],
+        "watchResources": [
+          {
+            "id": "r1",
+            "name": "webhook-dispatcher",
+            "type": "Deployment",
+            "status": "warning",
+            "updated": "2m ago",
+            "size": "24 pods"
+          },
+          {
+            "id": "r2",
+            "name": "search-eu-west-replica",
+            "type": "StatefulSet",
+            "status": "warning",
+            "updated": "8m ago",
+            "size": "6 nodes"
+          },
+          {
+            "id": "r3",
+            "name": "payments-db-primary",
+            "type": "Postgres 16",
+            "status": "ok",
+            "updated": "1m ago",
+            "size": "78% CPU"
+          },
+          {
+            "id": "r4",
+            "name": "billing-nightly-cron",
+            "type": "CronJob",
+            "status": "syncing",
+            "updated": "15m ago",
+            "size": "02:00 UTC"
+          }
+        ],
+        "watchItems": [
+          {
+            "id": "w1",
+            "label": "Verify webhook-dispatcher queue drains below 500 by 16:30 UTC",
+            "status": "active",
+            "detail": "If queue climbs above 5k, enable dead-letter bypass flag webhook.dlq_fastpath."
+          },
+          {
+            "id": "w2",
+            "label": "Monitor scheduled Postgres minor upgrade on staging at 22:00 UTC",
+            "status": "pending",
+            "detail": "Owned by DBA team (#db-ops); no prod impact expected."
+          },
+          {
+            "id": "w3",
+            "label": "Confirm EU search replica catch-up after reindex completes",
+            "status": "pending",
+            "detail": "ETA ~18:00 UTC; check INC-4819 thread for Samir's sign-off."
+          },
+          {
+            "id": "w4",
+            "label": "Rotate expiring TLS cert for internal metrics proxy",
+            "status": "done",
+            "detail": "Completed at 13:10 UTC and verified across all clusters."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "oncallHandoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerCard",
+            "kpiRow",
+            "mainTabs"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerCard",
+          "component": "Card",
+          "title": "On-Call Shift Handoff",
+          "description": "US-East Primary Rotation · Outgoing: Maya Lin → Incoming: Devon Park",
+          "child": "headerRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "ackBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "wrap": true,
+          "gap": 3
+        },
+        {
+          "id": "headerLeft",
+          "component": "Column",
+          "children": [
+            "headerStatusRow",
+            "headerSubtext"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "headerStatusRow",
+          "component": "Row",
+          "children": [
+            "shiftStatus",
+            "regionBadge",
+            "oncallAvatars"
+          ],
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "shiftStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Attention Needed",
+          "detail": "2 open incidents"
+        },
+        {
+          "id": "regionBadge",
+          "component": "Badge",
+          "label": "US-East Primary",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "oncallAvatars",
+          "component": "AvatarStack",
+          "people": [
+            {
+              "name": "Maya Lin"
+            },
+            {
+              "name": "Devon Park"
+            }
+          ],
+          "size": 24
+        },
+        {
+          "id": "headerSubtext",
+          "component": "Text",
+          "text": "Shift window: 16:00 UTC – 00:00 UTC · Last updated 2 minutes ago",
+          "variant": "caption"
+        },
+        {
+          "id": "ackBtn",
+          "component": "Button",
+          "label": "Acknowledge handoff",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "acknowledge_handoff",
+              "context": {
+                "notes": {
+                  "@path": "/handoff/notes"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "kpiRow",
+          "component": "Row",
+          "children": [
+            "statIncidents",
+            "statNoisyAlerts",
+            "statErrorBudget"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statIncidents",
+          "component": "Stat",
+          "label": "Open Incidents",
+          "value": "2",
+          "delta": 100,
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statNoisyAlerts",
+          "component": "Stat",
+          "label": "Noisy Alerts (24h)",
+          "value": "47",
+          "delta": 28.5,
+          "tone": "warning",
+          "spark": [
+            8,
+            12,
+            9,
+            15,
+            22,
+            19,
+            47
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statErrorBudget",
+          "component": "Stat",
+          "label": "30d Error Budget Burn",
+          "value": "14.2%",
+          "delta": 4.1,
+          "tone": "info",
+          "spark": [
+            2,
+            3,
+            4,
+            6,
+            8,
+            11,
+            14
+          ],
+          "weight": 1
+        },
+        {
+          "id": "mainTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "Open Incidents (2)",
+              "child": "incidentsCol"
+            },
+            {
+              "title": "Noisy Alerts (3)",
+              "child": "alertsCol"
+            },
+            {
+              "title": "Watchlist & Notes",
+              "child": "watchCol"
+            }
+          ]
+        },
+        {
+          "id": "incidentsCol",
+          "component": "Column",
+          "children": [
+            "incidentsAlert",
+            "incidentsGrid",
+            "incidentTimelineCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "incidentsAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "INC-4821 requires active monitoring",
+          "text": "Checkout webhook retries spiked at 14:20 UTC. Worker pool is scaled to 24 pods and lag is recovering; keep an eye on queue depth until 16:30 UTC.",
+          "icon": "Warning"
+        },
+        {
+          "id": "incidentsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "id",
+              "header": "ID",
+              "width": 110,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "title",
+              "header": "Incident",
+              "minWidth": 220,
+              "sortable": true
+            },
+            {
+              "key": "severity",
+              "header": "Severity",
+              "width": 95,
+              "sortable": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 120
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 120
+            },
+            {
+              "key": "age",
+              "header": "Age",
+              "width": 90,
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          },
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "open_incident"
+            }
+          }
+        },
+        {
+          "id": "incidentTimelineCard",
+          "component": "Card",
+          "title": "INC-4821 Recent Timeline",
+          "child": "incidentTimeline",
+          "padding": "md"
+        },
+        {
+          "id": "incidentTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "alertsCol",
+          "component": "Column",
+          "children": [
+            "alertsHint",
+            "alertsGrid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "alertsHint",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Top noise source: redis-eviction-warn",
+          "text": "Fired 29 times in the last 24h during hourly cache warmups. Consider raising the eviction threshold from 75% to 85% or muting during warmup windows.",
+          "icon": "Settings"
+        },
+        {
+          "id": "alertsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert Name",
+              "minWidth": 180,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 150,
+              "sortable": true
+            },
+            {
+              "key": "fires24h",
+              "header": "Fires (24h)",
+              "width": 100,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "noiseReason",
+              "header": "Likely Cause",
+              "minWidth": 220
+            },
+            {
+              "key": "status",
+              "header": "Recommendation",
+              "width": 150
+            }
+          ],
+          "rows": {
+            "@path": "/noisyAlerts"
+          },
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_alert"
+            }
+          }
+        },
+        {
+          "id": "watchCol",
+          "component": "Column",
+          "children": [
+            "watchResourcesCard",
+            "watchChecklist",
+            "handoffNotesCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "watchResourcesCard",
+          "component": "Card",
+          "title": "Services & Jobs to Watch",
+          "child": "watchResources",
+          "padding": "md"
+        },
+        {
+          "id": "watchResources",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/watchResources"
+          }
+        },
+        {
+          "id": "watchChecklist",
+          "component": "PlanChecklist",
+          "title": "Shift Watchlist",
+          "items": {
+            "@path": "/watchItems"
+          },
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggle_watch_item"
+            }
+          }
+        },
+        {
+          "id": "handoffNotesCard",
+          "component": "Card",
+          "title": "Incoming Notes",
+          "description": "Capture any questions or follow-ups to attach when acknowledging this handoff.",
+          "child": "handoffNotesField",
+          "padding": "md"
+        },
+        {
+          "id": "handoffNotesField",
+          "component": "FormField",
+          "label": "Shift notes",
+          "hint": "Included in the handoff log when you click Acknowledge handoff.",
+          "child": "handoffNotesInput"
+        },
+        {
+          "id": "handoffNotesInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/handoff/notes"
+          },
+          "placeholder": "e.g. Confirming INC-4821 queue drain and checking in with #db-ops before 22:00 UTC...",
+          "autoGrow": true,
+          "minRows": 3,
+          "maxRows": 6
+        }
+      ]
+    }
+  }
+]

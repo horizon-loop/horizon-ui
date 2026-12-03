@@ -1,0 +1,243 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls_certs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tls_certs",
+      "value": {
+        "certs": [
+          {
+            "id": "cert_api_prod",
+            "domain": "api.prod.internal",
+            "environment": "production",
+            "issuer": "Internal Root CA",
+            "expiresAt": "2025-05-18",
+            "daysRemaining": 4,
+            "autoRenew": "Disabled"
+          },
+          {
+            "id": "cert_legacy_auth",
+            "domain": "legacy-auth.example.com",
+            "environment": "production",
+            "issuer": "DigiCert Global G2",
+            "expiresAt": "2025-05-20",
+            "daysRemaining": 6,
+            "autoRenew": "Disabled"
+          },
+          {
+            "id": "cert_cdn_edge",
+            "domain": "*.edge.example.com",
+            "environment": "production",
+            "issuer": "Let's Encrypt R3",
+            "expiresAt": "2025-05-26",
+            "daysRemaining": 12,
+            "autoRenew": "Enabled"
+          },
+          {
+            "id": "cert_staging_web",
+            "domain": "staging.app.example.com",
+            "environment": "staging",
+            "issuer": "Let's Encrypt R3",
+            "expiresAt": "2025-06-02",
+            "daysRemaining": 19,
+            "autoRenew": "Enabled"
+          },
+          {
+            "id": "cert_metrics_ing",
+            "domain": "metrics.observability.local",
+            "environment": "production",
+            "issuer": "Vault PKI",
+            "expiresAt": "2025-06-11",
+            "daysRemaining": 28,
+            "autoRenew": "Enabled"
+          }
+        ],
+        "selected": [
+          "cert_api_prod",
+          "cert_legacy_auth"
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls_certs",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "alertBanner",
+            "certsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statExpiring",
+            "statCritical",
+            "statManual"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statExpiring",
+          "component": "Stat",
+          "label": "Expiring in 30 days",
+          "value": "5",
+          "tone": "warning",
+          "icon": "Warning"
+        },
+        {
+          "id": "statCritical",
+          "component": "Stat",
+          "label": "Critical (<= 7 days)",
+          "value": "2",
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "statManual",
+          "component": "Stat",
+          "label": "Manual Renewal",
+          "value": "2",
+          "tone": "accent",
+          "icon": "Settings"
+        },
+        {
+          "id": "alertBanner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "2 certificates require manual renewal within 7 days",
+          "text": "api.prod.internal and legacy-auth.example.com do not have ACME auto-renewal enabled.",
+          "icon": "Warning"
+        },
+        {
+          "id": "certsCard",
+          "component": "Card",
+          "title": "TLS Certificates Expiring Soon",
+          "description": "Certificates with expiration dates in the next 30 days. Select rows to renew.",
+          "actions": "cardActions",
+          "child": "certsGrid",
+          "padding": "md"
+        },
+        {
+          "id": "cardActions",
+          "component": "Row",
+          "children": [
+            "refreshBtn",
+            "renewBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "Refresh",
+          "label": "Refresh certificate inventory",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refresh_certs"
+            }
+          }
+        },
+        {
+          "id": "renewBtn",
+          "component": "Button",
+          "label": "Renew Selected",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "renew_selected",
+              "context": {
+                "selected": {
+                  "@path": "/selected"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "certsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "domain",
+              "header": "Domain / CN",
+              "width": 230,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "environment",
+              "header": "Environment",
+              "width": 110,
+              "sortable": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "width": 160,
+              "sortable": true
+            },
+            {
+              "key": "expiresAt",
+              "header": "Expires",
+              "width": 120,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "daysRemaining",
+              "header": "Days Left",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "autoRenew",
+              "header": "Auto-Renew",
+              "width": 110,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "daysRemaining",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_cert"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

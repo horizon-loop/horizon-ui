@@ -1,0 +1,673 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "revenue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "period": "2025-06",
+        "customers": [
+          {
+            "id": "acme",
+            "rank": 1,
+            "customer": "Acme Corp",
+            "plan": "Enterprise",
+            "mayRevenue": "$386,200",
+            "juneRevenue": "$412,600",
+            "changeAmount": "+$26,400",
+            "changePercent": 6.8,
+            "trend": "up",
+            "juneRaw": 412600,
+            "mayRaw": 386200
+          },
+          {
+            "id": "globex",
+            "rank": 2,
+            "customer": "Globex Corporation",
+            "plan": "Enterprise",
+            "mayRevenue": "$298,400",
+            "juneRevenue": "$301,850",
+            "changeAmount": "+$3,450",
+            "changePercent": 1.2,
+            "trend": "up",
+            "juneRaw": 301850,
+            "mayRaw": 298400
+          },
+          {
+            "id": "initech",
+            "rank": 3,
+            "customer": "Initech",
+            "plan": "Enterprise",
+            "mayRevenue": "$245,900",
+            "juneRevenue": "$238,100",
+            "changeAmount": "-$7,800",
+            "changePercent": -3.2,
+            "trend": "down",
+            "juneRaw": 238100,
+            "mayRaw": 245900
+          },
+          {
+            "id": "umbrella",
+            "rank": 4,
+            "customer": "Umbrella Health",
+            "plan": "Enterprise",
+            "mayRevenue": "$198,750",
+            "juneRevenue": "$215,600",
+            "changeAmount": "+$16,850",
+            "changePercent": 8.5,
+            "trend": "up",
+            "juneRaw": 215600,
+            "mayRaw": 198750
+          },
+          {
+            "id": "hooli",
+            "rank": 5,
+            "customer": "Hooli Inc.",
+            "plan": "Business",
+            "mayRevenue": "$176,300",
+            "juneRevenue": "$178,950",
+            "changeAmount": "+$2,650",
+            "changePercent": 1.5,
+            "trend": "up",
+            "juneRaw": 178950,
+            "mayRaw": 176300
+          },
+          {
+            "id": "wayne",
+            "rank": 6,
+            "customer": "Wayne Enterprises",
+            "plan": "Business",
+            "mayRevenue": "$168,400",
+            "juneRevenue": "$164,200",
+            "changeAmount": "-$4,200",
+            "changePercent": -2.5,
+            "trend": "down",
+            "juneRaw": 164200,
+            "mayRaw": 168400
+          },
+          {
+            "id": "stark",
+            "rank": 7,
+            "customer": "Stark Industries",
+            "plan": "Business",
+            "mayRevenue": "$149,800",
+            "juneRevenue": "$158,450",
+            "changeAmount": "+$8,650",
+            "changePercent": 5.8,
+            "trend": "up",
+            "juneRaw": 158450,
+            "mayRaw": 149800
+          },
+          {
+            "id": "cyberdyne",
+            "rank": 8,
+            "customer": "Cyberdyne Systems",
+            "plan": "Business",
+            "mayRevenue": "$132,600",
+            "juneRevenue": "$126,900",
+            "changeAmount": "-$5,700",
+            "changePercent": -4.3,
+            "trend": "down",
+            "juneRaw": 126900,
+            "mayRaw": 132600
+          },
+          {
+            "id": "tyrell",
+            "rank": 9,
+            "customer": "Tyrell Corporation",
+            "plan": "Business",
+            "mayRevenue": "$118,900",
+            "juneRevenue": "$121,300",
+            "changeAmount": "+$2,400",
+            "changePercent": 2,
+            "trend": "up",
+            "juneRaw": 121300,
+            "mayRaw": 118900
+          },
+          {
+            "id": "wonka",
+            "rank": 10,
+            "customer": "Wonka Industries",
+            "plan": "Starter",
+            "mayRevenue": "$96,450",
+            "juneRevenue": "$99,750",
+            "changeAmount": "+$3,300",
+            "changePercent": 3.4,
+            "trend": "up",
+            "juneRaw": 99750,
+            "mayRaw": 96450
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "pageHeader",
+            "revenueBanner",
+            "summaryRow",
+            "customerTable",
+            "footerNote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "pageHeader",
+          "component": "Row",
+          "children": [
+            "titleBlock",
+            "headerActions"
+          ],
+          "gap": 4,
+          "align": "center",
+          "justify": "spaceBetween",
+          "wrap": true
+        },
+        {
+          "id": "titleBlock",
+          "component": "Column",
+          "children": [
+            "pageTitle",
+            "pageSubtitle"
+          ],
+          "gap": 1,
+          "align": "start"
+        },
+        {
+          "id": "pageTitle",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue",
+          "variant": "body"
+        },
+        {
+          "id": "pageSubtitle",
+          "component": "Text",
+          "text": "June 2025 revenue compared with May 2025 · USD, recognized revenue",
+          "variant": "caption"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "periodSelect",
+            "exportButton"
+          ],
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "periodSelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "2025-06",
+              "label": "June 2025"
+            },
+            {
+              "value": "2025-05",
+              "label": "May 2025"
+            },
+            {
+              "value": "2025-04",
+              "label": "April 2025"
+            }
+          ],
+          "value": "2025-06",
+          "size": "sm"
+        },
+        {
+          "id": "exportButton",
+          "component": "Button",
+          "child": "exportButtonLabel",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "export_revenue",
+              "context": {
+                "period": "2025-06",
+                "format": "csv"
+              }
+            }
+          },
+          "label": "Export CSV"
+        },
+        {
+          "id": "exportButtonLabel",
+          "component": "Text",
+          "text": "Export CSV",
+          "variant": "caption"
+        },
+        {
+          "id": "revenueBanner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Top 10 revenue summary",
+          "text": "These 10 accounts generated $2.18M this month, up 4.8% from May. 6 of 10 grew month over month; Acme Corp was the largest contributor at $412.6K."
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "mrrStat",
+            "growthStat",
+            "churnStat",
+            "concentrationStat"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "mrrStat",
+          "component": "Stat",
+          "label": "Top 10 MRR",
+          "value": "$2.18M",
+          "delta": 4.8,
+          "tone": "success",
+          "icon": "person",
+          "spark": [
+            1.82,
+            1.88,
+            1.94,
+            1.99,
+            2.05,
+            2.09,
+            2.18
+          ]
+        },
+        {
+          "id": "growthStat",
+          "component": "Stat",
+          "label": "Month over month",
+          "value": "+$99.8K",
+          "delta": 4.8,
+          "tone": "success",
+          "icon": "arrowForward",
+          "spark": [
+            1.4,
+            2.1,
+            1.8,
+            3.2,
+            2.9,
+            3.8,
+            4.8
+          ]
+        },
+        {
+          "id": "churnStat",
+          "component": "Stat",
+          "label": "Accounts down",
+          "value": "3 of 10",
+          "delta": -10,
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "concentrationStat",
+          "component": "Stat",
+          "label": "Share of total revenue",
+          "value": "41.6%",
+          "delta": 0.6,
+          "tone": "neutral",
+          "icon": "star",
+          "spark": [
+            38,
+            39,
+            39.5,
+            40,
+            40.4,
+            41,
+            41.6
+          ]
+        },
+        {
+          "id": "customerTable",
+          "component": "Card",
+          "child": "customersDataGrid",
+          "title": "Customer revenue leaderboard",
+          "description": "Ranked by June 2025 recognized monthly revenue",
+          "elevation": 1,
+          "padding": "none"
+        },
+        {
+          "id": "customersDataGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 52,
+              "minWidth": 44,
+              "align": "center",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "plan",
+              "header": "Plan",
+              "width": 120,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "mayRevenue",
+              "header": "May 2025",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "juneRevenue",
+              "header": "June 2025",
+              "width": 130,
+              "minWidth": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changeAmount",
+              "header": "Change",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changePercent",
+              "header": "%",
+              "width": 90,
+              "minWidth": 70,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "trend",
+              "header": "Trend",
+              "width": 150,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "juneRevenue",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "footerNote",
+          "component": "Text",
+          "text": "Revenue excludes one-time implementation fees and taxes. Change compares June 2025 against May 2025 for the same customer set.",
+          "variant": "caption"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "revenue",
+      "path": "/",
+      "value": {
+        "period": "2025-06",
+        "customers": [
+          {
+            "id": "acme",
+            "rank": 1,
+            "customer": "Acme Corp",
+            "plan": "Enterprise",
+            "mayRevenue": "$386,200",
+            "juneRevenue": "$412,600",
+            "changeAmount": "+$26,400",
+            "changePercent": 6.8,
+            "trend": "up",
+            "juneRaw": 412600,
+            "mayRaw": 386200
+          },
+          {
+            "id": "globex",
+            "rank": 2,
+            "customer": "Globex Corporation",
+            "plan": "Enterprise",
+            "mayRevenue": "$298,400",
+            "juneRevenue": "$301,850",
+            "changeAmount": "+$3,450",
+            "changePercent": 1.2,
+            "trend": "up",
+            "juneRaw": 301850,
+            "mayRaw": 298400
+          },
+          {
+            "id": "initech",
+            "rank": 3,
+            "customer": "Initech",
+            "plan": "Enterprise",
+            "mayRevenue": "$245,900",
+            "juneRevenue": "$238,100",
+            "changeAmount": "-$7,800",
+            "changePercent": -3.2,
+            "trend": "down",
+            "juneRaw": 238100,
+            "mayRaw": 245900
+          },
+          {
+            "id": "umbrella",
+            "rank": 4,
+            "customer": "Umbrella Health",
+            "plan": "Enterprise",
+            "mayRevenue": "$198,750",
+            "juneRevenue": "$215,600",
+            "changeAmount": "+$16,850",
+            "changePercent": 8.5,
+            "trend": "up",
+            "juneRaw": 215600,
+            "mayRaw": 198750
+          },
+          {
+            "id": "hooli",
+            "rank": 5,
+            "customer": "Hooli Inc.",
+            "plan": "Business",
+            "mayRevenue": "$176,300",
+            "juneRevenue": "$178,950",
+            "changeAmount": "+$2,650",
+            "changePercent": 1.5,
+            "trend": "up",
+            "juneRaw": 178950,
+            "mayRaw": 176300
+          },
+          {
+            "id": "wayne",
+            "rank": 6,
+            "customer": "Wayne Enterprises",
+            "plan": "Business",
+            "mayRevenue": "$168,400",
+            "juneRevenue": "$164,200",
+            "changeAmount": "-$4,200",
+            "changePercent": -2.5,
+            "trend": "down",
+            "juneRaw": 164200,
+            "mayRaw": 168400
+          },
+          {
+            "id": "stark",
+            "rank": 7,
+            "customer": "Stark Industries",
+            "plan": "Business",
+            "mayRevenue": "$149,800",
+            "juneRevenue": "$158,450",
+            "changeAmount": "+$8,650",
+            "changePercent": 5.8,
+            "trend": "up",
+            "juneRaw": 158450,
+            "mayRaw": 149800
+          },
+          {
+            "id": "cyberdyne",
+            "rank": 8,
+            "customer": "Cyberdyne Systems",
+            "plan": "Business",
+            "mayRevenue": "$132,600",
+            "juneRevenue": "$126,900",
+            "changeAmount": "-$5,700",
+            "changePercent": -4.3,
+            "trend": "down",
+            "juneRaw": 126900,
+            "mayRaw": 132600
+          },
+          {
+            "id": "tyrell",
+            "rank": 9,
+            "customer": "Tyrell Corporation",
+            "plan": "Business",
+            "mayRevenue": "$118,900",
+            "juneRevenue": "$121,300",
+            "changeAmount": "+$2,400",
+            "changePercent": 2,
+            "trend": "up",
+            "juneRaw": 121300,
+            "mayRaw": 118900
+          },
+          {
+            "id": "wonka",
+            "rank": 10,
+            "customer": "Wonka Industries",
+            "plan": "Starter",
+            "mayRevenue": "$96,450",
+            "juneRevenue": "$99,750",
+            "changeAmount": "+$3,300",
+            "changePercent": 3.4,
+            "trend": "up",
+            "juneRaw": 99750,
+            "mayRaw": 96450
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "revenue",
+      "components": [
+        {
+          "id": "customersDataGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 52,
+              "minWidth": 44,
+              "align": "center",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "plan",
+              "header": "Plan",
+              "width": 120,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "mayRevenue",
+              "header": "May 2025",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "juneRevenue",
+              "header": "June 2025",
+              "width": 130,
+              "minWidth": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changeAmount",
+              "header": "Change",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changePercent",
+              "header": "%",
+              "width": 90,
+              "minWidth": 70,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "trend",
+              "header": "Trend",
+              "width": 150,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "juneRevenue",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

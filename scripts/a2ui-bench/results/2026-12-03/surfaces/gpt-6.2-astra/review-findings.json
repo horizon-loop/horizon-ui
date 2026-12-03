@@ -1,0 +1,58 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lru",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "LRU cache review",
+          "description": "Illustrative findings, worst first. The actual diff for src/cache/lru.ts was not provided.",
+          "child": "findings"
+        },
+        {
+          "id": "findings",
+          "component": "ReviewFinding",
+          "active": "miss",
+          "findings": [
+            {
+              "id": "miss",
+              "severity": "major",
+              "title": "Reading a missing key can evict a valid entry",
+              "file": "src/cache/lru.ts",
+              "line": 22,
+              "endLine": 24,
+              "codeStart": 21,
+              "code": "const value = this.entries.get(key);\nthis.entries.delete(key);\nthis.entries.set(key, value);\nthis.trim();\nreturn value;",
+              "reasoning": "On a miss, get returns undefined and delete does nothing. The subsequent set inserts the missing key anyway. If the cache was full, trim evicts a real entry to make room for a key that was never written.",
+              "fixStart": 21,
+              "fix": [
+                "if (!this.entries.has(key)) return undefined;",
+                "const value = this.entries.get(key);"
+              ],
+              "status": "open"
+            },
+            {
+              "id": "refresh",
+              "severity": "minor",
+              "title": "Overwriting a key does not refresh its recency",
+              "file": "src/cache/lru.ts",
+              "line": 34,
+              "codeStart": 34,
+              "code": "this.entries.set(key, value);\nthis.trim();",
+              "reasoning": "Map.set preserves the insertion position of an existing key. With capacity two, writing A, B, A, then C evicts A rather than B, even though A was just updated.",
+              "fixStart": 34,
+              "fix": [
+                "this.entries.delete(key);",
+                "this.entries.set(key, value);"
+              ],
+              "status": "open"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

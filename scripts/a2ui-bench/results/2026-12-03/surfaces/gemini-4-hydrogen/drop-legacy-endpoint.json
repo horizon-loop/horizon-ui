@@ -1,0 +1,168 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "orders_delete",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "orders_delete",
+      "value": {
+        "callers": [
+          {
+            "id": "caller_1",
+            "service": "checkout-web",
+            "method": "POST /v1/orders",
+            "location": "src/api/orders.ts:42",
+            "calls24h": "18,420",
+            "lastSeen": "2m ago"
+          },
+          {
+            "id": "caller_2",
+            "service": "mobile-ios-app",
+            "method": "GET /v1/orders",
+            "location": "OrdersClient.swift:118",
+            "calls24h": "6,105",
+            "lastSeen": "5m ago"
+          },
+          {
+            "id": "caller_3",
+            "service": "billing-reconciler",
+            "method": "GET /v1/orders",
+            "location": "jobs/reconcile.py:87",
+            "calls24h": "24",
+            "lastSeen": "1h ago"
+          },
+          {
+            "id": "caller_4",
+            "service": "legacy-erp-sync",
+            "method": "POST /v1/orders",
+            "location": "external webhook",
+            "calls24h": "112",
+            "lastSeen": "14m ago"
+          }
+        ],
+        "action": {
+          "tool": "delete_endpoint",
+          "summary": "Remove /v1/orders route handler, tests, and OpenAPI definition",
+          "command": "git rm src/routes/v1/orders.ts tests/routes/v1/orders.test.ts",
+          "files": [
+            "src/routes/v1/orders.ts",
+            "src/routes/v1/index.ts",
+            "openapi/v1.yaml",
+            "tests/routes/v1/orders.test.ts"
+          ],
+          "risk": "high"
+        },
+        "approval": {
+          "decision": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "orders_delete",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "alert",
+            "callersCard",
+            "approvalPrompt"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "4 active callers still reference /v1/orders",
+          "text": "Traffic was observed in the last 24 hours. Deleting this endpoint now will return 404 Not Found to these clients until they migrate to /v2/orders.",
+          "icon": "Warning"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "Callers of /v1/orders",
+          "description": "Internal services and external integrations observed in traces and repository references",
+          "child": "callersGrid"
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "service",
+              "header": "Caller",
+              "sortable": true
+            },
+            {
+              "key": "method",
+              "header": "Endpoint",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "location",
+              "header": "Source",
+              "mono": true
+            },
+            {
+              "key": "calls24h",
+              "header": "Calls (24h)",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last Seen",
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "approvalPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/action"
+          },
+          "title": "Approve deleting /v1/orders",
+          "description": "Confirm whether to delete the /v1/orders endpoint and its route files.",
+          "assistantName": "Horizon",
+          "decided": {
+            "@path": "/approval/decision"
+          },
+          "decidedNote": {
+            "@path": "/approval/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "confirm_delete_orders",
+              "context": {
+                "decision": {
+                  "@path": "/approval/decision"
+                },
+                "note": {
+                  "@path": "/approval/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

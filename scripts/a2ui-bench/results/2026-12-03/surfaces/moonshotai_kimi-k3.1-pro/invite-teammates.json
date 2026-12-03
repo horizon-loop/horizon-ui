@@ -1,0 +1,461 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invites",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invites",
+      "path": "/",
+      "value": {
+        "invites": [
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invites",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "inviteCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invite people to the workspace",
+          "description": "Add three people by email and choose a role for each person.",
+          "child": "formContent",
+          "footer": "actionsTray",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "formContent",
+          "component": "Column",
+          "children": [
+            "person1Title",
+            "person1Row",
+            "divider1",
+            "person2Title",
+            "person2Row",
+            "divider2",
+            "person3Title",
+            "person3Row",
+            "roleNote"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "person1Title",
+          "component": "Text",
+          "text": "Person 1",
+          "variant": "body"
+        },
+        {
+          "id": "person1Row",
+          "component": "Row",
+          "children": [
+            "person1EmailField",
+            "person1RoleField"
+          ],
+          "gap": 3,
+          "align": "start",
+          "wrap": true
+        },
+        {
+          "id": "person1EmailField",
+          "component": "FormField",
+          "label": "Email address",
+          "child": "person1Email",
+          "required": true,
+          "weight": 2
+        },
+        {
+          "id": "person1Email",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "ada@example.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter an email address."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "person1RoleField",
+          "component": "FormField",
+          "label": "Role",
+          "child": "person1Role",
+          "required": true,
+          "weight": 1
+        },
+        {
+          "id": "person1Role",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit workspace content"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage content, members and settings"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read and comment only"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/role"
+                  }
+                }
+              },
+              "message": "Choose a role."
+            }
+          ]
+        },
+        {
+          "id": "divider1",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "solid"
+        },
+        {
+          "id": "person2Title",
+          "component": "Text",
+          "text": "Person 2",
+          "variant": "body"
+        },
+        {
+          "id": "person2Row",
+          "component": "Row",
+          "children": [
+            "person2EmailField",
+            "person2RoleField"
+          ],
+          "gap": 3,
+          "align": "start",
+          "wrap": true
+        },
+        {
+          "id": "person2EmailField",
+          "component": "FormField",
+          "label": "Email address",
+          "child": "person2Email",
+          "required": true,
+          "weight": 2
+        },
+        {
+          "id": "person2Email",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "grace@example.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter an email address."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "person2RoleField",
+          "component": "FormField",
+          "label": "Role",
+          "child": "person2Role",
+          "required": true,
+          "weight": 1
+        },
+        {
+          "id": "person2Role",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit workspace content"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage content, members and settings"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read and comment only"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/role"
+                  }
+                }
+              },
+              "message": "Choose a role."
+            }
+          ]
+        },
+        {
+          "id": "divider2",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "solid"
+        },
+        {
+          "id": "person3Title",
+          "component": "Text",
+          "text": "Person 3",
+          "variant": "body"
+        },
+        {
+          "id": "person3Row",
+          "component": "Row",
+          "children": [
+            "person3EmailField",
+            "person3RoleField"
+          ],
+          "gap": 3,
+          "align": "start",
+          "wrap": true
+        },
+        {
+          "id": "person3EmailField",
+          "component": "FormField",
+          "label": "Email address",
+          "child": "person3Email",
+          "required": true,
+          "weight": 2
+        },
+        {
+          "id": "person3Email",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "lin@example.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter an email address."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "person3RoleField",
+          "component": "FormField",
+          "label": "Role",
+          "child": "person3Role",
+          "required": true,
+          "weight": 1
+        },
+        {
+          "id": "person3Role",
+          "component": "Select",
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit workspace content"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage content, members and settings"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read and comment only"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/role"
+                  }
+                }
+              },
+              "message": "Choose a role."
+            }
+          ]
+        },
+        {
+          "id": "roleNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Roles can be changed later",
+          "text": "Admins manage members and settings. Members can create and edit. Viewers can read and comment."
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "actionsRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "cancelButton",
+            "sendButton"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "cancelButton",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_invites",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "sendButton",
+          "component": "Button",
+          "label": "Send 3 invitations",
+          "variant": "primary",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "send_invitations",
+              "context": {
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

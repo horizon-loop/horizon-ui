@@ -1,0 +1,411 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "req_flow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "req_flow",
+      "value": {
+        "blueprint": {
+          "flow": "read_miss",
+          "step": 0,
+          "level": ""
+        },
+        "hops": [
+          {
+            "id": "h1",
+            "hop": "1",
+            "stage": "Cloud Load Balancer",
+            "protocol": "HTTPS / TLS 1.3",
+            "p95": "1.1 ms",
+            "role": "Terminates TLS, runs WAF rules, and routes to a healthy ingress pod."
+          },
+          {
+            "id": "h2",
+            "hop": "2",
+            "stage": "API Gateway (Envoy)",
+            "protocol": "HTTP/2",
+            "p95": "1.8 ms",
+            "role": "Injects W3C traceparent, enforces tenant rate limits, and verifies JWT via Auth Service."
+          },
+          {
+            "id": "h3",
+            "hop": "3",
+            "stage": "Core API Service",
+            "protocol": "gRPC",
+            "p95": "2.4 ms",
+            "role": "Validates schema, authorizes domain permissions, and orchestrates cache/DB access."
+          },
+          {
+            "id": "h4",
+            "hop": "4",
+            "stage": "Redis Cache",
+            "protocol": "RESP3 / TLS",
+            "p95": "0.8 ms",
+            "role": "Serves hot reads in sub-millisecond time or records a miss and populates after DB read."
+          },
+          {
+            "id": "h5",
+            "hop": "5",
+            "stage": "PgBouncer",
+            "protocol": "Postgres Wire",
+            "p95": "0.4 ms",
+            "role": "Multiplexes thousands of app goroutines onto a fixed pool of backend DB connections."
+          },
+          {
+            "id": "h6",
+            "hop": "6",
+            "stage": "PostgreSQL Primary",
+            "protocol": "Postgres Wire",
+            "p95": "4.9 ms",
+            "role": "Executes parameterized SQL, enforces ACID constraints, and commits WAL + outbox rows."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "req_flow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "archBlueprint",
+            "hopCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "introText",
+            "p95Badge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "introText",
+          "component": "Text",
+          "text": "Step through a request flow below or click a tier to inspect how traffic moves from edge ingress to PostgreSQL.",
+          "variant": "body"
+        },
+        {
+          "id": "p95Badge",
+          "component": "Badge",
+          "label": "Critical-path p95: 11.4 ms",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "archBlueprint",
+          "component": "Blueprint",
+          "title": "Backend Request Lifecycle",
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge & Ingress"
+            },
+            {
+              "id": "app",
+              "label": "Application Tier"
+            },
+            {
+              "id": "data",
+              "label": "Data & Messaging Tier"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client",
+              "detail": "Web / Mobile · TLS 1.3",
+              "kind": "external"
+            },
+            {
+              "id": "alb",
+              "label": "Load Balancer",
+              "detail": "TLS termination · WAF · L7 health",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "gateway",
+              "label": "API Gateway",
+              "detail": "Envoy · rate limit · trace ctx",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "auth",
+              "label": "Auth Service",
+              "detail": "JWKS & token revocation",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "coreApi",
+              "label": "Core API Service",
+              "detail": "Go · validation & domain logic",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "redis",
+              "label": "Redis Cluster",
+              "detail": "Read-through cache & quotas",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "pgbouncer",
+              "label": "PgBouncer",
+              "detail": "Transaction-mode conn pool",
+              "kind": "service",
+              "group": "data"
+            },
+            {
+              "id": "postgres",
+              "label": "PostgreSQL Primary",
+              "detail": "PG 16 · ACID storage & WAL",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "events",
+              "label": "Event Stream",
+              "detail": "Kafka · async outbox relay",
+              "kind": "stream",
+              "group": "data"
+            }
+          ],
+          "edges": [
+            {
+              "from": "client",
+              "to": "alb",
+              "label": "HTTPS :443",
+              "kind": "data"
+            },
+            {
+              "from": "alb",
+              "to": "gateway",
+              "label": "HTTP/2",
+              "kind": "data"
+            },
+            {
+              "from": "gateway",
+              "to": "auth",
+              "label": "Verify JWT",
+              "kind": "dependency"
+            },
+            {
+              "from": "gateway",
+              "to": "coreApi",
+              "label": "gRPC + claims",
+              "kind": "data"
+            },
+            {
+              "from": "coreApi",
+              "to": "redis",
+              "label": "GET / SETEX",
+              "kind": "data"
+            },
+            {
+              "from": "coreApi",
+              "to": "pgbouncer",
+              "label": "SQL / TLS",
+              "kind": "data"
+            },
+            {
+              "from": "pgbouncer",
+              "to": "postgres",
+              "label": "Pooled conn",
+              "kind": "data"
+            },
+            {
+              "from": "coreApi",
+              "to": "events",
+              "label": "Outbox event",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read_miss",
+              "label": "Read Request (Cache Miss)",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "alb",
+                  "text": "Client opens an HTTPS connection; the Load Balancer terminates TLS 1.3, evaluates WAF rules, and selects a healthy Envoy gateway pod."
+                },
+                {
+                  "from": "alb",
+                  "to": "gateway",
+                  "text": "API Gateway assigns an X-Request-Id / W3C traceparent header and checks per-tenant sliding-window rate limits."
+                },
+                {
+                  "from": "gateway",
+                  "to": "auth",
+                  "text": "Gateway validates the Bearer JWT signature and checks session revocation status over gRPC."
+                },
+                {
+                  "from": "gateway",
+                  "to": "coreApi",
+                  "text": "Verified caller identity claims and trace metadata are forwarded over gRPC to Core API Service."
+                },
+                {
+                  "from": "coreApi",
+                  "to": "redis",
+                  "text": "Domain handler queries Redis first by entity key; on a cache miss it falls back to the database path."
+                },
+                {
+                  "from": "coreApi",
+                  "to": "pgbouncer",
+                  "text": "Repository borrows a warm backend connection from PgBouncer in transaction pooling mode."
+                },
+                {
+                  "from": "pgbouncer",
+                  "to": "postgres",
+                  "text": "PostgreSQL runs the indexed parameterized SELECT under MVCC snapshot isolation and returns rows."
+                },
+                {
+                  "from": "coreApi",
+                  "to": "redis",
+                  "text": "Core API writes the serialized payload to Redis with a 60s TTL before streaming the response back to the client."
+                }
+              ]
+            },
+            {
+              "id": "write_tx",
+              "label": "Transactional Write",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "alb",
+                  "text": "Client sends a mutating POST/PATCH payload with an Idempotency-Key header to the Load Balancer."
+                },
+                {
+                  "from": "alb",
+                  "to": "gateway",
+                  "text": "API Gateway enforces body size limits, authenticates the token, and forwards the command upstream."
+                },
+                {
+                  "from": "gateway",
+                  "to": "coreApi",
+                  "text": "Core API validates domain invariants and checks idempotency state before starting a write."
+                },
+                {
+                  "from": "coreApi",
+                  "to": "pgbouncer",
+                  "text": "Service opens an explicit SQL transaction (BEGIN) via PgBouncer."
+                },
+                {
+                  "from": "pgbouncer",
+                  "to": "postgres",
+                  "text": "PostgreSQL writes the updated domain rows plus a transactional outbox record and flushes WAL on COMMIT."
+                },
+                {
+                  "from": "coreApi",
+                  "to": "redis",
+                  "text": "Core API invalidates affected cache keys so subsequent reads observe the committed write."
+                },
+                {
+                  "from": "coreApi",
+                  "to": "events",
+                  "text": "Outbox relay asynchronously publishes the committed domain event to Kafka without blocking the HTTP response."
+                }
+              ]
+            }
+          ],
+          "flow": {
+            "@path": "/blueprint/flow"
+          },
+          "step": {
+            "@path": "/blueprint/step"
+          },
+          "level": {
+            "@path": "/blueprint/level"
+          },
+          "height": 460,
+          "onNodeClick": {
+            "event": {
+              "name": "select_node",
+              "context": {
+                "flow": {
+                  "@path": "/blueprint/flow"
+                },
+                "step": {
+                  "@path": "/blueprint/step"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "hopCard",
+          "component": "Card",
+          "title": "Hop-by-Hop Breakdown",
+          "description": "Synchronous critical-path stages, wire protocols, and p95 latency budget",
+          "padding": "none",
+          "child": "hopGrid"
+        },
+        {
+          "id": "hopGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "hop",
+              "header": "#",
+              "width": 48,
+              "align": "center",
+              "mono": true
+            },
+            {
+              "key": "stage",
+              "header": "Stage",
+              "width": 180,
+              "sortable": true
+            },
+            {
+              "key": "protocol",
+              "header": "Protocol",
+              "width": 135,
+              "mono": true
+            },
+            {
+              "key": "p95",
+              "header": "p95",
+              "width": 95,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "role",
+              "header": "Responsibility",
+              "minWidth": 280
+            }
+          ],
+          "rows": {
+            "@path": "/hops"
+          },
+          "density": "compact"
+        }
+      ]
+    }
+  }
+]

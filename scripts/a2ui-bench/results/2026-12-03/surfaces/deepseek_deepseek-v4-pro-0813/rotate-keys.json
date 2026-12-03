@@ -1,0 +1,134 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "key-rotation",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "key-rotation",
+      "path": "/",
+      "value": {
+        "staging": {
+          "tool": "RotateStripeKey",
+          "summary": "Rotate the Stripe API secret key for staging",
+          "command": "stripe keys rotate --environment staging --scope secret",
+          "files": [
+            "env/staging/stripe.env",
+            ".env.staging"
+          ],
+          "risk": "medium"
+        },
+        "production": {
+          "tool": "RotateStripeKey",
+          "summary": "Rotate the Stripe API secret key for production",
+          "command": "stripe keys rotate --environment production --scope secret",
+          "files": [
+            "env/production/stripe.env",
+            ".env.production",
+            "config/production.yaml"
+          ],
+          "risk": "high"
+        },
+        "stagingDecided": "",
+        "stagingNote": "",
+        "prodDecided": "",
+        "prodNote": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "key-rotation",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "banner",
+            "stagingPrompt",
+            "prodPrompt"
+          ],
+          "gap": 6
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Stripe API Key Rotation",
+          "variant": "body"
+        },
+        {
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Each environment requires separate approval",
+          "text": "Rotating keys will invalidate the current key immediately. Services must be updated with the new key right after rotation. Approve staging and production independently below.",
+          "icon": "Warning"
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/staging"
+          },
+          "title": "Rotate Stripe API key — Staging",
+          "description": "Invalidates the current staging Stripe secret key and issues a new one. Affected services that reference the key must be updated before their next API call.",
+          "assistantName": "DevConsole",
+          "decided": {
+            "@path": "/stagingDecided"
+          },
+          "decidedNote": {
+            "@path": "/stagingNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "rotate-staging",
+              "context": {
+                "decided": {
+                  "@path": "/stagingDecided"
+                },
+                "note": {
+                  "@path": "/stagingNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prodPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/production"
+          },
+          "title": "Rotate Stripe API key — Production",
+          "description": "Invalidates the current production Stripe secret key and issues a new one. High risk: live payment traffic depends on this key. Be prepared to deploy updated credentials immediately.",
+          "assistantName": "DevConsole",
+          "decided": {
+            "@path": "/prodDecided"
+          },
+          "decidedNote": {
+            "@path": "/prodNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "rotate-production",
+              "context": {
+                "decided": {
+                  "@path": "/prodDecided"
+                },
+                "note": {
+                  "@path": "/prodNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

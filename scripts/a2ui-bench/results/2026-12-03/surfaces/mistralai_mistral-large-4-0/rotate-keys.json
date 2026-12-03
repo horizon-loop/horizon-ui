@@ -1,0 +1,145 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "keys",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "approvals": {
+          "staging": {
+            "decision": "",
+            "note": ""
+          },
+          "production": {
+            "decision": "",
+            "note": ""
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "keys",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "sub",
+            "stagingCard",
+            "prodCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Text",
+          "text": "Rotate Stripe API keys",
+          "variant": "body"
+        },
+        {
+          "id": "sub",
+          "component": "Text",
+          "text": "Two environments requested: staging and production. Each rotation needs its own approval before anything runs.",
+          "variant": "caption"
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "title": "Environment 1 of 2 — Staging",
+          "description": "Test-mode keys only; no live charges are affected.",
+          "child": "stagingPrompt",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe-cli",
+            "summary": "Rotate Stripe test-mode API keys in staging (publishable + secret), update .env.staging and redeploy the staging billing service",
+            "command": "stripe keys rotate --livemode=false --env staging && ./scripts/sync-env.sh staging && ./scripts/redeploy.sh billing-service --env staging",
+            "files": [
+              ".env.staging",
+              "deploy/staging/billing-service.yaml"
+            ],
+            "risk": "medium"
+          },
+          "title": "Approve rotating Stripe keys in staging?",
+          "description": "Creates a new test secret key, retires the old one, syncs .env.staging, and redeploys the staging billing service.",
+          "assistantName": "Console Assistant",
+          "decided": {
+            "@path": "/approvals/staging/decision"
+          },
+          "decidedNote": {
+            "@path": "/approvals/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve_key_rotation",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/approvals/staging/decision"
+                },
+                "note": {
+                  "@path": "/approvals/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prodCard",
+          "component": "Card",
+          "title": "Environment 2 of 2 — Production",
+          "description": "Live-mode keys; rotation briefly interrupts payment processing until the redeploy completes.",
+          "child": "prodPrompt",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "prodPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe-cli",
+            "summary": "Rotate Stripe live-mode API keys in production (publishable + secret), update the production secret store and redeploy the production billing service with zero-downtime rollout",
+            "command": "stripe keys rotate --livemode=true --env production && ./scripts/sync-secrets.sh production && ./scripts/redeploy.sh billing-service --env production --strategy canary",
+            "files": [
+              "secrets/production/stripe-secret-key",
+              "deploy/production/billing-service.yaml"
+            ],
+            "risk": "high"
+          },
+          "title": "Approve rotating Stripe keys in production?",
+          "description": "Creates a new live secret key, retires the old one after the canary redeploy of the production billing service. Webhooks are re-signed automatically.",
+          "assistantName": "Console Assistant",
+          "decided": {
+            "@path": "/approvals/production/decision"
+          },
+          "decidedNote": {
+            "@path": "/approvals/production/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "approve_key_rotation",
+              "context": {
+                "environment": "production",
+                "decision": {
+                  "@path": "/approvals/production/decision"
+                },
+                "note": {
+                  "@path": "/approvals/production/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

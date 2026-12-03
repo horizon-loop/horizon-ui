@@ -1,0 +1,97 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "renderCompare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "renderCompare",
+      "value": {
+        "decision": {
+          "choice": "ssg"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "renderCompare",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "strategyDecision"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "For a **marketing site**, content typically changes on a predictable schedule (product launches, blog posts, pricing updates) while traffic can spike unpredictably. **Static Site Generation (SSG)** is usually the strongest default, whereas **Server-Side Rendering (SSR)** fits when every visitor needs live or personalized HTML."
+        },
+        {
+          "id": "strategyDecision",
+          "component": "DecisionCard",
+          "title": "Choose a rendering strategy for your marketing site",
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static Site Generation (SSG)",
+              "description": "Pre-render all pages to HTML at build time and serve them directly from a CDN edge.",
+              "pros": [
+                "Fastest Time to First Byte (TTFB) via global CDN caching",
+                "Handles traffic spikes effortlessly with near-zero origin load",
+                "Lower hosting cost and simpler infrastructure (no Node server needed)",
+                "Great SEO with instant, fully-rendered HTML responses"
+              ],
+              "cons": [
+                "Content updates require a rebuild or incremental revalidation",
+                "Large sites with thousands of pages can have slower build times",
+                "Not suited for per-user personalization on initial HTML"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "ssr",
+              "title": "Server-Side Rendering (SSR)",
+              "description": "Generate HTML on the server for each incoming request before sending it to the browser.",
+              "pros": [
+                "Content is always fresh without waiting for a full site rebuild",
+                "Supports request-time personalization, A/B tests, and geo-routing in HTML",
+                "Build times stay fast regardless of total page count"
+              ],
+              "cons": [
+                "Higher TTFB unless paired with aggressive edge caching",
+                "Requires running and scaling compute servers during traffic spikes",
+                "Higher hosting and operational complexity than static hosting"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "confirm_rendering_strategy",
+              "context": {
+                "choice": {
+                  "@path": "/decision/choice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

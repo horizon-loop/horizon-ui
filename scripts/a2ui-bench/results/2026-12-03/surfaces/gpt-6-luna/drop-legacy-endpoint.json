@@ -1,0 +1,164 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "deletecheck",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "callers": [
+          {
+            "id": "ordersController",
+            "name": "OrdersController.listOrders",
+            "type": "Route handler",
+            "status": "ok",
+            "updated": "src/routes/orders.ts:18",
+            "size": "GET /v1/orders"
+          },
+          {
+            "id": "checkoutService",
+            "name": "CheckoutService.loadOrders",
+            "type": "Service",
+            "status": "warning",
+            "updated": "src/services/checkout.ts:42",
+            "size": "Internal client call"
+          },
+          {
+            "id": "adminDashboard",
+            "name": "AdminDashboard.fetchOrders",
+            "type": "Frontend",
+            "status": "warning",
+            "updated": "web/src/api/orders.ts:11",
+            "size": "Browser request"
+          }
+        ],
+        "action": {
+          "tool": "Delete endpoint",
+          "summary": "Remove GET /v1/orders and its route registration",
+          "command": "delete endpoint /v1/orders",
+          "files": [
+            "src/routes/orders.ts",
+            "src/services/checkout.ts",
+            "web/src/api/orders.ts"
+          ],
+          "risk": "high"
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "status",
+            "callersCard",
+            "warning",
+            "permission"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Delete /v1/orders?",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Impact review required",
+          "detail": "3 active call sites found"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "Still calls this endpoint",
+          "description": "Callers discovered in the current repository scan",
+          "child": "callersGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Caller",
+              "width": 210,
+              "minWidth": 150,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "type",
+              "header": "Kind",
+              "width": 120,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "updated",
+              "header": "Location",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "size",
+              "header": "Call detail",
+              "width": 170,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "density": "comfortable",
+          "maxHeight": 280,
+          "stickyHeader": true,
+          "selectable": false
+        },
+        {
+          "id": "warning",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Deletion may break callers",
+          "text": "CheckoutService and the admin dashboard still depend on this endpoint. Review or migrate these references before removal.",
+          "icon": "Warning"
+        },
+        {
+          "id": "permission",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/action"
+          },
+          "title": "Approve endpoint deletion",
+          "description": "This is a high-risk, destructive change. Confirm only if you intend to remove the route despite the callers listed above.",
+          "assistantName": "Developer Console",
+          "onDecision": {
+            "event": {
+              "name": "delete_endpoint_decision",
+              "context": {
+                "decision": {
+                  "@path": "/permission/decision"
+                },
+                "note": {
+                  "@path": "/permission/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

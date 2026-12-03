@@ -1,0 +1,514 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "workspaceInvites",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "workspaceInvites",
+      "path": "/",
+      "value": {
+        "invite1": {
+          "email": "maya.chen@acme.dev",
+          "role": "maintainer"
+        },
+        "invite2": {
+          "email": "liam.okafor@acme.dev",
+          "role": "developer"
+        },
+        "invite3": {
+          "email": "sofia.rossi@acme.dev",
+          "role": "viewer"
+        },
+        "note": "Welcome to horizon-prod! Check the onboarding guide once you join.",
+        "sendEmail": true
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "workspaceInvites",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "inviteCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invite People to Workspace",
+          "description": "Add three team members and choose each person's workspace role.",
+          "actions": "workspaceChip",
+          "child": "formCol",
+          "footer": "footerRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "workspaceChip",
+          "component": "ResourceChip",
+          "name": "horizon-prod",
+          "monogram": "HP",
+          "color": "cat-2"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "roleGuideAlert",
+            "row1",
+            "row2",
+            "row3",
+            "optionsDivider",
+            "noteField",
+            "notifyField"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "roleGuideAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "Settings",
+          "title": "Workspace role permissions",
+          "text": "Admins manage billing and members. Maintainers deploy and configure services. Developers push code and run builds. Viewers have read-only access."
+        },
+        {
+          "id": "row1",
+          "component": "Row",
+          "children": [
+            "emailField1",
+            "roleField1"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "emailField1",
+          "component": "FormField",
+          "label": "Member 1 email",
+          "required": true,
+          "child": "emailInput1",
+          "weight": 2
+        },
+        {
+          "id": "emailInput1",
+          "component": "TextField",
+          "value": {
+            "@path": "/invite1/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invite1/email"
+                  }
+                }
+              },
+              "message": "Email address is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invite1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "roleField1",
+          "component": "FormField",
+          "label": "Role",
+          "required": true,
+          "child": "roleSelect1",
+          "weight": 1
+        },
+        {
+          "id": "roleSelect1",
+          "component": "Select",
+          "value": {
+            "@path": "/invite1/role"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full workspace and billing control"
+            },
+            {
+              "value": "maintainer",
+              "label": "Maintainer",
+              "description": "Deploy services and manage environments"
+            },
+            {
+              "value": "developer",
+              "label": "Developer",
+              "description": "Push branches, run builds, view logs"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to dashboards"
+            }
+          ]
+        },
+        {
+          "id": "row2",
+          "component": "Row",
+          "children": [
+            "emailField2",
+            "roleField2"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "emailField2",
+          "component": "FormField",
+          "label": "Member 2 email",
+          "required": true,
+          "child": "emailInput2",
+          "weight": 2
+        },
+        {
+          "id": "emailInput2",
+          "component": "TextField",
+          "value": {
+            "@path": "/invite2/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invite2/email"
+                  }
+                }
+              },
+              "message": "Email address is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invite2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "roleField2",
+          "component": "FormField",
+          "label": "Role",
+          "required": true,
+          "child": "roleSelect2",
+          "weight": 1
+        },
+        {
+          "id": "roleSelect2",
+          "component": "Select",
+          "value": {
+            "@path": "/invite2/role"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full workspace and billing control"
+            },
+            {
+              "value": "maintainer",
+              "label": "Maintainer",
+              "description": "Deploy services and manage environments"
+            },
+            {
+              "value": "developer",
+              "label": "Developer",
+              "description": "Push branches, run builds, view logs"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to dashboards"
+            }
+          ]
+        },
+        {
+          "id": "row3",
+          "component": "Row",
+          "children": [
+            "emailField3",
+            "roleField3"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "emailField3",
+          "component": "FormField",
+          "label": "Member 3 email",
+          "required": true,
+          "child": "emailInput3",
+          "weight": 2
+        },
+        {
+          "id": "emailInput3",
+          "component": "TextField",
+          "value": {
+            "@path": "/invite3/email"
+          },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invite3/email"
+                  }
+                }
+              },
+              "message": "Email address is required"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invite3/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "roleField3",
+          "component": "FormField",
+          "label": "Role",
+          "required": true,
+          "child": "roleSelect3",
+          "weight": 1
+        },
+        {
+          "id": "roleSelect3",
+          "component": "Select",
+          "value": {
+            "@path": "/invite3/role"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full workspace and billing control"
+            },
+            {
+              "value": "maintainer",
+              "label": "Maintainer",
+              "description": "Deploy services and manage environments"
+            },
+            {
+              "value": "developer",
+              "label": "Developer",
+              "description": "Push branches, run builds, view logs"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to dashboards"
+            }
+          ]
+        },
+        {
+          "id": "optionsDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Invitation details"
+        },
+        {
+          "id": "noteField",
+          "component": "FormField",
+          "label": "Welcome message",
+          "hint": "Optional note included in all three invitation emails.",
+          "child": "noteInput"
+        },
+        {
+          "id": "noteInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/note"
+          },
+          "placeholder": "Add a personal welcome note...",
+          "minRows": 2,
+          "maxRows": 4,
+          "autoGrow": true
+        },
+        {
+          "id": "notifyField",
+          "component": "FormField",
+          "label": "Delivery",
+          "orientation": "horizontal",
+          "child": "notifySwitch"
+        },
+        {
+          "id": "notifySwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/sendEmail"
+          },
+          "label": "Send email invitations immediately"
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "seatBadge",
+            "actionRow"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "seatBadge",
+          "component": "Badge",
+          "label": "3 of 8 seats remaining",
+          "tone": "neutral",
+          "variant": "soft"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "cancelBtn",
+            "sendBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_workspace_invites",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "sendBtn",
+          "component": "Button",
+          "label": "Send 3 Invites",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "send_workspace_invites",
+              "context": {
+                "workspace": "horizon-prod",
+                "email1": {
+                  "@path": "/invite1/email"
+                },
+                "role1": {
+                  "@path": "/invite1/role"
+                },
+                "email2": {
+                  "@path": "/invite2/email"
+                },
+                "role2": {
+                  "@path": "/invite2/role"
+                },
+                "email3": {
+                  "@path": "/invite3/email"
+                },
+                "role3": {
+                  "@path": "/invite3/role"
+                },
+                "note": {
+                  "@path": "/note"
+                },
+                "sendEmail": {
+                  "@path": "/sendEmail"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invite1/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invite2/email"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "email",
+                      "args": {
+                        "value": {
+                          "@path": "/invite3/email"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "All three members must have valid email addresses"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

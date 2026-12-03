@@ -1,0 +1,158 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "monorepo-index",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "monorepo-index",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "progress",
+            "stats",
+            "coverageCard",
+            "actions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Indexing the monorepo",
+          "variant": "body"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": 68,
+          "max": 100,
+          "label": "Files indexed: 3,274 of 4,812",
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "statFiles",
+            "statPackages",
+            "statSymbols"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "label": "Files",
+          "value": "3,274",
+          "icon": "File"
+        },
+        {
+          "id": "statPackages",
+          "component": "Stat",
+          "label": "Packages",
+          "value": "29 of 37",
+          "icon": "Folder"
+        },
+        {
+          "id": "statSymbols",
+          "component": "Stat",
+          "label": "Symbols",
+          "value": "86.2k",
+          "icon": "Sparkles",
+          "tone": "ai"
+        },
+        {
+          "id": "coverageCard",
+          "component": "Card",
+          "title": "Coverage",
+          "description": "What the index covers so far",
+          "child": "coverage",
+          "padding": "md"
+        },
+        {
+          "id": "coverage",
+          "component": "PlanChecklist",
+          "title": "Indexing plan",
+          "variant": "list",
+          "items": [
+            {
+              "id": "apps",
+              "label": "apps/web and apps/admin",
+              "status": "done",
+              "detail": "TypeScript, routes, components"
+            },
+            {
+              "id": "packages",
+              "label": "packages/ui and packages/api",
+              "status": "done",
+              "detail": "Shared components, API clients"
+            },
+            {
+              "id": "infra",
+              "label": "infra and Terraform",
+              "status": "active",
+              "detail": "Indexing 412 of 540 files"
+            },
+            {
+              "id": "docs",
+              "label": "docs and ADRs",
+              "status": "pending",
+              "detail": "Queued"
+            },
+            {
+              "id": "tests",
+              "label": "Test suites",
+              "status": "pending",
+              "detail": "Queued after source"
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "pauseBtn",
+            "askBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "pauseBtn",
+          "component": "Button",
+          "label": "Pause",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "pause_indexing",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "askBtn",
+          "component": "Button",
+          "label": "Ask about the repo",
+          "variant": "ai",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "ask_repo",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

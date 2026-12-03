@@ -2,55 +2,48 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "tlsExpiry",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "tlsExpiry",
-      "path": "/",
-      "value": {
+      "surfaceId": "tlsexp",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
         "certs": [
           {
             "id": "c1",
-            "domain": "api.example.com",
+            "domain": "api.acme.io",
             "issuer": "Let's Encrypt",
-            "expires": "2025-07-04",
+            "expires": "Jun 14, 2025",
             "days": 3,
             "status": "Critical"
           },
           {
             "id": "c2",
-            "domain": "auth.example.com",
+            "domain": "checkout.acme.io",
             "issuer": "DigiCert",
-            "expires": "2025-07-11",
-            "days": 10,
-            "status": "Warning"
+            "expires": "Jun 19, 2025",
+            "days": 8,
+            "status": "Critical"
           },
           {
             "id": "c3",
-            "domain": "*.cdn.example.com",
+            "domain": "*.staging.acme.io",
             "issuer": "Let's Encrypt",
-            "expires": "2025-07-18",
-            "days": 17,
+            "expires": "Jun 27, 2025",
+            "days": 16,
             "status": "Warning"
           },
           {
             "id": "c4",
-            "domain": "billing.example.com",
+            "domain": "mail.acme.io",
             "issuer": "Sectigo",
-            "expires": "2025-07-24",
-            "days": 23,
-            "status": "Notice"
+            "expires": "Jul 02, 2025",
+            "days": 21,
+            "status": "Warning"
           },
           {
             "id": "c5",
-            "domain": "status.example.com",
-            "issuer": "Let's Encrypt",
-            "expires": "2025-07-29",
-            "days": 28,
+            "domain": "cdn.acme.io",
+            "issuer": "Amazon",
+            "expires": "Jul 08, 2025",
+            "days": 27,
             "status": "Notice"
           }
         ]
@@ -60,88 +53,89 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "tlsExpiry",
+      "surfaceId": "tlsexp",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "alert",
+            "banner",
             "stats",
-            "grid"
-          ]
+            "card"
+          ],
+          "gap": 4
         },
         {
-          "id": "alert",
-          "component": "InlineAlert",
-          "tone": "danger",
-          "title": "1 certificate expires within 3 days",
-          "text": "api.example.com expires on 2025-07-04. Renew it now to avoid an outage."
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "5 certificates expire within 30 days",
+          "text": "Two of them expire within 10 days and need renewal now."
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "sTotal",
-            "sCrit",
-            "sWarn"
-          ]
+            "statCrit",
+            "statWarn",
+            "statNotice"
+          ],
+          "gap": 4
         },
         {
-          "id": "sTotal",
+          "id": "statCrit",
           "component": "Stat",
-          "label": "Expiring in 30 days",
-          "value": "5",
-          "icon": "Shield",
-          "tone": "warning",
-          "weight": 1
-        },
-        {
-          "id": "sCrit",
-          "component": "Stat",
-          "label": "Within 7 days",
-          "value": "1",
+          "label": "Under 10 days",
+          "value": "2",
           "tone": "danger",
-          "weight": 1
+          "icon": "Warning"
         },
         {
-          "id": "sWarn",
+          "id": "statWarn",
           "component": "Stat",
-          "label": "8–30 days",
-          "value": "4",
+          "label": "10–25 days",
+          "value": "2",
+          "tone": "warning",
+          "icon": "Clock"
+        },
+        {
+          "id": "statNotice",
+          "component": "Stat",
+          "label": "25–30 days",
+          "value": "1",
           "tone": "info",
-          "weight": 1
+          "icon": "Calendar"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Expiring certificates",
+          "description": "Sorted by days remaining",
+          "child": "grid"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "density": "comfortable",
           "columns": [
             {
               "key": "domain",
               "header": "Domain",
               "mono": true,
-              "sortable": true,
-              "width": 200
-            },
-            {
-              "key": "issuer",
-              "header": "Issuer",
               "sortable": true
             },
             {
+              "key": "issuer",
+              "header": "Issuer"
+            },
+            {
               "key": "expires",
-              "header": "Expires",
-              "sortable": true,
-              "mono": true
+              "header": "Expires"
             },
             {
               "key": "days",
               "header": "Days left",
-              "sortable": true,
-              "align": "right"
+              "align": "right",
+              "sortable": true
             },
             {
               "key": "status",
@@ -154,7 +148,8 @@
           "sort": {
             "key": "days",
             "dir": "asc"
-          }
+          },
+          "density": "comfortable"
         }
       ]
     }

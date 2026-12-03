@@ -1,0 +1,234 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "orders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "orders",
+      "path": "/",
+      "value": {
+        "callers": [
+          {
+            "id": "checkout_web",
+            "caller": "checkout-web",
+            "method": "POST",
+            "requests": 18420,
+            "lastSeen": "2 min ago",
+            "callSite": "web/src/api/orders.ts:42"
+          },
+          {
+            "id": "orders_mobile",
+            "caller": "orders-mobile",
+            "method": "GET",
+            "requests": 9860,
+            "lastSeen": "4 min ago",
+            "callSite": "mobile/src/orders/OrdersRepository.ts:117"
+          },
+          {
+            "id": "billing_reconciler",
+            "caller": "billing-reconciler",
+            "method": "GET",
+            "requests": 1440,
+            "lastSeen": "11 min ago",
+            "callSite": "services/billing/src/jobs/reconcile.ts:88"
+          },
+          {
+            "id": "acme_partner",
+            "caller": "acme-partner (external)",
+            "method": "POST",
+            "requests": 612,
+            "lastSeen": "26 min ago",
+            "callSite": "API key: acme_prod"
+          }
+        ],
+        "approval": {
+          "decision": "",
+          "decisionNote": "",
+          "action": {
+            "tool": "routeops",
+            "summary": "Delete the /v1/orders endpoint and all registered handlers",
+            "command": "routeops endpoints delete /v1/orders --all-methods --env production",
+            "files": [
+              "src/routes/v1/orders.ts",
+              "openapi.yaml",
+              "tests/contracts/v1/orders.test.ts"
+            ],
+            "risk": "high"
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "orders",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "impact",
+            "stats",
+            "callerCard",
+            "deleteApproval"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "heading",
+          "component": "Markdown",
+          "source": "## Delete `/v1/orders`?\nReview the remaining production callers before approving removal. **Nothing has been deleted yet.**"
+        },
+        {
+          "id": "impact",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "4 active callers will break",
+          "text": "Observed GET and POST traffic totals 30,332 requests in the last 24 hours. The most recent call was 2 minutes ago.",
+          "icon": "Warning"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "callerStat",
+            "trafficStat"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "callerStat",
+          "component": "Stat",
+          "label": "Active callers",
+          "value": "4",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "trafficStat",
+          "component": "Stat",
+          "label": "Requests in last 24h",
+          "value": "30,332",
+          "tone": "warning",
+          "icon": "Activity",
+          "weight": 1
+        },
+        {
+          "id": "callerCard",
+          "component": "Card",
+          "title": "What still calls `/v1/orders`",
+          "description": "Production gateway logs and source references • last 24 hours",
+          "child": "callerContent",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "callerContent",
+          "component": "Column",
+          "children": [
+            "callersGrid",
+            "callerFootnote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "caller",
+              "header": "Caller",
+              "minWidth": 160,
+              "sortable": true
+            },
+            {
+              "key": "method",
+              "header": "Method",
+              "width": 80,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "requests",
+              "header": "Calls / 24h",
+              "width": 115,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last seen",
+              "width": 110,
+              "sortable": true
+            },
+            {
+              "key": "callSite",
+              "header": "Call site / identity",
+              "minWidth": 280,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "sort": {
+            "key": "requests",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "maxHeight": 300
+        },
+        {
+          "id": "callerFootnote",
+          "component": "Text",
+          "text": "Call sites show the first matching source reference; the external partner is identified by API key owner.",
+          "variant": "caption"
+        },
+        {
+          "id": "deleteApproval",
+          "component": "PermissionPrompt",
+          "title": "Approve deletion of `/v1/orders`?",
+          "description": "This is a high-risk production change. No deletion has run. Allow once authorizes removal of the entire endpoint; Deny leaves everything unchanged.",
+          "assistantName": "Kimi",
+          "action": {
+            "@path": "/approval/action"
+          },
+          "decided": {
+            "@path": "/approval/decision"
+          },
+          "decidedNote": {
+            "@path": "/approval/decisionNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "orders_endpoint_deletion_decision",
+              "context": {
+                "endpoint": "/v1/orders",
+                "activeCallers": 4,
+                "decision": {
+                  "@path": "/approval/decision"
+                },
+                "note": {
+                  "@path": "/approval/decisionNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

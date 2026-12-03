@@ -1,0 +1,160 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "s1",
+      "path": "/",
+      "value": {
+        "model": "gpt-4o-mini",
+        "temperature": 0.7,
+        "tools": [
+          "search",
+          "code",
+          "shell"
+        ],
+        "gitPush": true,
+        "temperatureStr": "0.7",
+        "toolsStr": "search, code, shell",
+        "gitPushStr": "Yes"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "settingsCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "child": "cardCol",
+          "title": "Agent Settings",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "cardCol",
+          "component": "Column",
+          "children": [
+            "rowModel",
+            "rowTemp",
+            "rowTools",
+            "rowGit"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "rowModel",
+          "component": "Row",
+          "children": [
+            "modelLabel",
+            "modelValue"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "modelLabel",
+          "component": "Text",
+          "text": "Model:",
+          "variant": "body"
+        },
+        {
+          "id": "modelValue",
+          "component": "Text",
+          "text": {
+            "@path": "/model"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "rowTemp",
+          "component": "Row",
+          "children": [
+            "tempLabel",
+            "tempValue"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "tempLabel",
+          "component": "Text",
+          "text": "Temperature:",
+          "variant": "body"
+        },
+        {
+          "id": "tempValue",
+          "component": "Text",
+          "text": {
+            "@path": "/temperatureStr"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "rowTools",
+          "component": "Row",
+          "children": [
+            "toolsLabel",
+            "toolsValue"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "toolsLabel",
+          "component": "Text",
+          "text": "Tools:",
+          "variant": "body"
+        },
+        {
+          "id": "toolsValue",
+          "component": "Text",
+          "text": {
+            "@path": "/toolsStr"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "rowGit",
+          "component": "Row",
+          "children": [
+            "gitLabel",
+            "gitValue"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "gitLabel",
+          "component": "Text",
+          "text": "Can push to git:",
+          "variant": "body"
+        },
+        {
+          "id": "gitValue",
+          "component": "Text",
+          "text": {
+            "@path": "/gitPushStr"
+          },
+          "variant": "body"
+        }
+      ]
+    }
+  }
+]

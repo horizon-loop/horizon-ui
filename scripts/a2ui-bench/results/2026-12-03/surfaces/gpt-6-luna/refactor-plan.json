@@ -1,0 +1,135 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "splitplan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "splitplan",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "plan",
+            "boundaries",
+            "guardrails"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## UserService decomposition plan\n\n**No code changes yet.** First map the 2,000-line service’s responsibilities, callers, and side effects; then extract cohesive modules behind behavior-preserving interfaces. Treat the module names below as provisional until confirmed by repository inspection."
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "Before touching code",
+          "variant": "list",
+          "items": [
+            {
+              "id": "inventory",
+              "label": "Inventory public API and dependencies",
+              "status": "active",
+              "detail": "List methods, callers, injected collaborators, data models, and external side effects. Map each method to its responsibility and note shared state.",
+              "children": []
+            },
+            {
+              "id": "tests",
+              "label": "Capture current behavior",
+              "status": "pending",
+              "detail": "Review existing tests; identify gaps around authorization, validation, transactions, errors, and event emission. Record baseline behavior before extraction.",
+              "children": []
+            },
+            {
+              "id": "boundaries",
+              "label": "Agree on module boundaries",
+              "status": "pending",
+              "detail": "Group related operations into candidate modules; keep orchestration and compatibility at the service boundary where needed.",
+              "children": []
+            },
+            {
+              "id": "sequence",
+              "label": "Extract incrementally",
+              "status": "pending",
+              "detail": "Move one cohesive responsibility at a time, preserve the public API, and run focused tests plus the full suite after each move.",
+              "children": []
+            },
+            {
+              "id": "verify",
+              "label": "Verify and document",
+              "status": "pending",
+              "detail": "Check dependency direction, avoid cycles, compare behavior, then document ownership and any remaining service facade responsibilities.",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "boundaries",
+          "component": "Card",
+          "title": "Candidate responsibility map",
+          "description": "Confirm from actual methods and call sites before assigning ownership.",
+          "child": "boundarygrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "boundarygrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "UserService facade",
+              "value": "Keep stable public API initially; delegate to extracted modules",
+              "mono": false,
+              "group": "Boundary"
+            },
+            {
+              "key": "User queries",
+              "value": "Lookup, listing, pagination, and read projections",
+              "mono": false,
+              "group": "Candidate modules"
+            },
+            {
+              "key": "User lifecycle",
+              "value": "Create, update, deactivate, and related validation",
+              "mono": false,
+              "group": "Candidate modules"
+            },
+            {
+              "key": "Access & identity",
+              "value": "Authentication-facing identity checks and authorization rules",
+              "mono": false,
+              "group": "Candidate modules"
+            },
+            {
+              "key": "Preferences & profile",
+              "value": "Profile fields, preferences, and user settings",
+              "mono": false,
+              "group": "Candidate modules"
+            },
+            {
+              "key": "Integrations",
+              "value": "Email, audit, events, and external-system effects; isolate behind collaborators",
+              "mono": false,
+              "group": "Candidate modules"
+            }
+          ]
+        },
+        {
+          "id": "guardrails",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Guiding constraints",
+          "text": "Do not split by line count alone. Keep transaction boundaries and authorization checks intact, avoid circular imports, and preserve error semantics and event ordering. Defer renaming or API redesign until the extraction is proven."
+        }
+      ]
+    }
+  }
+]

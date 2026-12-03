@@ -1,0 +1,318 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth_tests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "auth_tests",
+      "path": "/",
+      "value": {
+        "toolCall": {
+          "id": "run_auth_tests",
+          "tool": "shell",
+          "title": "pnpm --filter @app/auth test",
+          "args": {
+            "cmd": "pnpm --filter @app/auth test -- --reporter=verbose"
+          },
+          "status": "error",
+          "durationMs": 3420,
+          "resultKind": "text",
+          "result": "Test Files  2 failed | 3 passed (5)\nTests       2 failed | 42 passed | 1 skipped (45)\nDuration    3.42s",
+          "error": "Process exited with code 1"
+        },
+        "fail1Stack": "AssertionError: expected 401 to be 200\n    at Context.<anonymous> (packages/auth/src/__tests__/tokenRefresh.test.ts:64:27)\n    at processTicksAndRejections (node:internal/process/task_queues:95:5)",
+        "fail2Stack": "TypeError: Cannot read properties of undefined (reading 'del')\n    at SessionStore.revokeAllForUser (packages/auth/src/sessionStore.ts:118:24)\n    at Context.<anonymous> (packages/auth/src/__tests__/sessionStore.test.ts:92:18)",
+        "suiteRows": [
+          {
+            "id": "tokenRefresh",
+            "file": "tokenRefresh.test.ts",
+            "status": "Failed",
+            "passed": 7,
+            "failed": 1,
+            "duration": "890ms"
+          },
+          {
+            "id": "sessionStore",
+            "file": "sessionStore.test.ts",
+            "status": "Failed",
+            "passed": 9,
+            "failed": 1,
+            "duration": "640ms"
+          },
+          {
+            "id": "jwtSigner",
+            "file": "jwtSigner.test.ts",
+            "status": "Passed",
+            "passed": 11,
+            "failed": 0,
+            "duration": "510ms"
+          },
+          {
+            "id": "passwordHash",
+            "file": "passwordHash.test.ts",
+            "status": "Passed",
+            "passed": 8,
+            "failed": 0,
+            "duration": "980ms"
+          },
+          {
+            "id": "rbacMiddleware",
+            "file": "rbacMiddleware.test.ts",
+            "status": "Passed",
+            "passed": 7,
+            "failed": 0,
+            "duration": "400ms"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "auth_tests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "toolRun",
+            "statsRow",
+            "failuresCard",
+            "summaryCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleGroup",
+            "rerunBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "titleGroup",
+          "component": "Row",
+          "children": [
+            "pkgChip",
+            "statusPill"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "pkgChip",
+          "component": "ResourceChip",
+          "name": "packages/auth",
+          "color": "cat-1"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "2 Failed",
+          "detail": "42 passed, 1 skipped"
+        },
+        {
+          "id": "rerunBtn",
+          "component": "Button",
+          "label": "Re-run failed",
+          "variant": "primary",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "rerun_failed",
+              "context": {
+                "package": "packages/auth"
+              }
+            }
+          }
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "passedStat",
+            "failedStat",
+            "skippedStat",
+            "durationStat"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "passedStat",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "42",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "failedStat",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "2",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "skippedStat",
+          "component": "Stat",
+          "label": "Skipped",
+          "value": "1",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "3.42s",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "failuresCard",
+          "component": "Card",
+          "title": "Failed Tests (2)",
+          "description": "Unit test failures in packages/auth/src/__tests__",
+          "child": "failuresCol"
+        },
+        {
+          "id": "failuresCol",
+          "component": "Column",
+          "children": [
+            "fail1Card",
+            "fail1Cause",
+            "fail2Card",
+            "fail2Cause"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "fail1Card",
+          "component": "ErrorCard",
+          "title": "tokenRefresh.test.ts > refreshes expired JWT with valid refresh token",
+          "message": "AssertionError: expected 401 to be 200 — refresh endpoint rejected rotated token because clock skew tolerance was exceeded by 12s.",
+          "stack": {
+            "@path": "/fail1Stack"
+          },
+          "onRetry": {
+            "event": {
+              "name": "retry_test",
+              "context": {
+                "file": "tokenRefresh.test.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "fail1Cause",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Why it failed",
+          "text": "verifyRefreshToken() compares exp directly against Date.now() without applying the 30s CLOCK_SKEW_MS leeway configured in jwtConfig.ts.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "fail2Card",
+          "component": "ErrorCard",
+          "title": "sessionStore.test.ts > revokes all sessions when password changes",
+          "message": "TypeError: Cannot read properties of undefined (reading 'del') — mock Redis client does not implement multi() pipeline.",
+          "stack": {
+            "@path": "/fail2Stack"
+          },
+          "onRetry": {
+            "event": {
+              "name": "retry_test",
+              "context": {
+                "file": "sessionStore.test.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "fail2Cause",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Why it failed",
+          "text": "revokeAllForUser() was updated to use redis.multi().del(...) for atomic revocation, but the unit test mock still only stubs redis.del() directly.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Test Suite Breakdown",
+          "description": "5 test files executed in @app/auth",
+          "child": "suiteGrid"
+        },
+        {
+          "id": "suiteGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "file",
+              "header": "Test File",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true
+            },
+            {
+              "key": "passed",
+              "header": "Passed",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "failed",
+              "header": "Failed",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/suiteRows"
+          },
+          "sort": {
+            "key": "failed",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

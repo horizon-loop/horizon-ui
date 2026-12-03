@@ -1,0 +1,359 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "reqflow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "reqflow",
+      "path": "/",
+      "value": {
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Client",
+            "detail": "Browser, mobile app, or internal caller sending an HTTPS request.",
+            "kind": "external",
+            "group": "edge"
+          },
+          {
+            "id": "lb",
+            "label": "AWS load balancer",
+            "detail": "Terminates TLS, checks target health, and distributes incoming traffic.",
+            "kind": "service",
+            "group": "edge"
+          },
+          {
+            "id": "ingress",
+            "label": "NGINX Ingress",
+            "detail": "Matches host and path, applies edge limits, and routes to the api Kubernetes Service.",
+            "kind": "service",
+            "group": "edge"
+          },
+          {
+            "id": "api",
+            "label": "FastAPI pods",
+            "detail": "Stateless API replicas behind the Service; any healthy pod can handle the request.",
+            "kind": "service",
+            "group": "app"
+          },
+          {
+            "id": "auth",
+            "label": "Auth & validation",
+            "detail": "Adds request context, verifies the JWT and scopes, and validates input before data access.",
+            "kind": "function",
+            "group": "app"
+          },
+          {
+            "id": "handler",
+            "label": "Route handler",
+            "detail": "Deserializes validated input, invokes the use case, and serializes the response DTO.",
+            "kind": "function",
+            "group": "app"
+          },
+          {
+            "id": "domain",
+            "label": "Domain service",
+            "detail": "Enforces business rules and defines the transaction boundary for the operation.",
+            "kind": "function",
+            "group": "app"
+          },
+          {
+            "id": "repo",
+            "label": "Repository / SQLAlchemy",
+            "detail": "Builds parameterized SQL, maps rows to models, and owns cache-aside lookups for eligible reads.",
+            "kind": "library",
+            "group": "app"
+          },
+          {
+            "id": "pool",
+            "label": "PgBouncer",
+            "detail": "Reuses a bounded set of PostgreSQL connections; requests wait when the pool is saturated.",
+            "kind": "service",
+            "group": "data"
+          },
+          {
+            "id": "db",
+            "label": "PostgreSQL primary",
+            "detail": "Plans and executes SQL, enforces constraints, and commits or rolls back writes.",
+            "kind": "store",
+            "group": "data"
+          },
+          {
+            "id": "cache",
+            "label": "Redis cache",
+            "detail": "Optional cache-aside branch for hot reads; PostgreSQL remains the source of truth.",
+            "kind": "store",
+            "group": "data"
+          }
+        ],
+        "groups": [
+          {
+            "id": "edge",
+            "label": "Edge & routing"
+          },
+          {
+            "id": "app",
+            "label": "Stateless API on Kubernetes"
+          },
+          {
+            "id": "data",
+            "label": "Data layer"
+          }
+        ],
+        "edges": [
+          {
+            "from": "client",
+            "to": "lb",
+            "label": "HTTPS",
+            "kind": "data"
+          },
+          {
+            "from": "lb",
+            "to": "ingress",
+            "label": "Healthy target",
+            "kind": "data"
+          },
+          {
+            "from": "ingress",
+            "to": "api",
+            "label": "Host/path → Service → pod",
+            "kind": "data"
+          },
+          {
+            "from": "api",
+            "to": "auth",
+            "label": "Middleware chain",
+            "kind": "data"
+          },
+          {
+            "from": "auth",
+            "to": "handler",
+            "label": "Authenticated, typed input",
+            "kind": "data"
+          },
+          {
+            "from": "handler",
+            "to": "domain",
+            "label": "Use-case call",
+            "kind": "data"
+          },
+          {
+            "from": "domain",
+            "to": "repo",
+            "label": "Data operation + transaction",
+            "kind": "data"
+          },
+          {
+            "from": "repo",
+            "to": "cache",
+            "label": "Eligible read: GET",
+            "kind": "data"
+          },
+          {
+            "from": "cache",
+            "to": "repo",
+            "label": "Hit: cached value",
+            "kind": "data"
+          },
+          {
+            "from": "repo",
+            "to": "pool",
+            "label": "Miss or write: parameterized SQL",
+            "kind": "data"
+          },
+          {
+            "from": "pool",
+            "to": "db",
+            "label": "Pooled connection",
+            "kind": "data"
+          }
+        ],
+        "flows": [
+          {
+            "id": "main",
+            "label": "Request to PostgreSQL",
+            "steps": [
+              {
+                "from": "client",
+                "to": "lb",
+                "text": "1. HTTPS arrives. The load balancer terminates TLS and records edge access metadata."
+              },
+              {
+                "from": "lb",
+                "to": "ingress",
+                "text": "2. The load balancer selects a healthy ingress target; unhealthy targets stop receiving traffic."
+              },
+              {
+                "from": "ingress",
+                "to": "api",
+                "text": "3. NGINX applies host/path routing and edge limits. The api Service selects a healthy FastAPI pod."
+              },
+              {
+                "from": "api",
+                "to": "auth",
+                "text": "4. Middleware establishes a request ID, authenticates the caller, adds authorization context, and validates input."
+              },
+              {
+                "from": "auth",
+                "to": "handler",
+                "text": "5. The handler receives validated input. Requests failing authentication or validation short-circuit here without touching the database."
+              },
+              {
+                "from": "handler",
+                "to": "domain",
+                "text": "6. The handler invokes the use case. Domain logic checks business rules and opens the required transaction."
+              },
+              {
+                "from": "domain",
+                "to": "repo",
+                "text": "7. The repository translates the operation into parameterized SQL; selected reads may check Redis first."
+              },
+              {
+                "from": "repo",
+                "to": "pool",
+                "text": "8. On a cache miss or write, the repository borrows a pooled connection rather than opening a new database session."
+              },
+              {
+                "from": "pool",
+                "to": "db",
+                "text": "9. PostgreSQL executes the SQL. Writes commit before success; errors roll back and propagate as controlled API errors."
+              }
+            ]
+          }
+        ],
+        "flow": "main",
+        "step": 0,
+        "level": "",
+        "guardrailRows": [
+          {
+            "key": "Timeouts",
+            "value": "Each hop has a deadline; the SQL statement timeout stays below the overall request deadline.",
+            "group": "Reliability"
+          },
+          {
+            "key": "Connections",
+            "value": "Bounded application pools and PgBouncer provide backpressure instead of unlimited database sessions.",
+            "group": "Reliability"
+          },
+          {
+            "key": "Retries",
+            "value": "Retry only idempotent operations with backoff and jitter; reconcile ambiguous writes rather than blindly replaying them.",
+            "group": "Reliability"
+          },
+          {
+            "key": "Observability",
+            "value": "Propagate a request/trace ID through edge logs, API spans, and SQL timings; record route, pod, status, and duration.",
+            "group": "Operations"
+          },
+          {
+            "key": "Security",
+            "value": "Use JWT/RBAC checks, parameterized SQL, secrets from the platform, and a least-privilege database role.",
+            "group": "Operations"
+          },
+          {
+            "key": "Caching",
+            "value": "Redis serves only eligible reads. Misses fall through to PostgreSQL; writes invalidate or update affected cache entries.",
+            "group": "Data consistency"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "reqflow",
+      "components": [
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "# How a request reaches the database\nOur typical production path is **AWS load balancer → NGINX Ingress → FastAPI Service and pods → middleware → route handler → domain service → SQLAlchemy repository → PgBouncer → PostgreSQL**. Redis is an optional read-cache branch, not a required hop."
+        },
+        {
+          "id": "diagramCard",
+          "component": "Card",
+          "title": "Production request topology",
+          "description": "Select the request flow and step through it to follow one hop at a time.",
+          "child": "architecture",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "architecture",
+          "component": "Blueprint",
+          "title": "Load balancer → application → PostgreSQL",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "groups": {
+            "@path": "/groups"
+          },
+          "edges": {
+            "@path": "/edges"
+          },
+          "flows": {
+            "@path": "/flows"
+          },
+          "flow": {
+            "@path": "/flow"
+          },
+          "step": {
+            "@path": "/step"
+          },
+          "level": {
+            "@path": "/level"
+          },
+          "height": 540
+        },
+        {
+          "id": "walkthrough",
+          "component": "Markdown",
+          "source": "## Hop by hop\n1. **Load balancing and TLS.** The ALB accepts the HTTPS connection, terminates TLS, and forwards the request only to a healthy ingress target.\n2. **Routing at the edge.** NGINX matches the host and path, enforces request-size and rate limits, and sends traffic to the `api` Kubernetes Service. The Service spreads requests across healthy FastAPI pods.\n3. **Middleware short-circuits bad requests.** The selected pod creates request context, authenticates the JWT, establishes authorization scopes, and validates input. Failures become `401`, `403`, `429`, or `422` responses before any SQL runs.\n4. **Application logic.** The route handler calls a domain use case. The domain layer applies business rules and owns the transaction boundary; the repository/ORM turns data operations into parameterized SQL.\n5. **Connection pooling.** Cache misses and writes borrow a connection through PgBouncer. A saturated pool makes the request wait within its deadline rather than creating unbounded PostgreSQL sessions.\n6. **Database execution.** PostgreSQL plans the query, uses indexes where useful, checks constraints, and returns rows or a write result. Successful writes commit before the API reports success; failures roll back."
+        },
+        {
+          "id": "responseNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "The response travels back in reverse",
+          "text": "PostgreSQL → PgBouncer → repository/ORM → domain service → route handler → middleware → ingress/load balancer → client. The ORM maps rows, the handler serializes the response DTO, and middleware adds tracing headers. Database failures are mapped to controlled 5xx responses rather than leaking SQL details.",
+          "icon": "info"
+        },
+        {
+          "id": "guardrailsCard",
+          "component": "Card",
+          "title": "Cross-cutting behavior",
+          "description": "These controls keep the path observable, bounded, and safe under failure.",
+          "child": "guardrails",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "guardrails",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/guardrailRows"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "diagramCard",
+            "walkthrough",
+            "responseNote",
+            "guardrailsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        }
+      ]
+    }
+  }
+]

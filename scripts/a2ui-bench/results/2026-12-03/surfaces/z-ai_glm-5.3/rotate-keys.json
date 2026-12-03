@@ -1,0 +1,210 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripe_keys",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripe_keys",
+      "path": "/",
+      "value": {
+        "approvals": {
+          "staging": {
+            "decided": "",
+            "decidedNote": ""
+          },
+          "production": {
+            "decided": "",
+            "decidedNote": ""
+          }
+        },
+        "keys": {
+          "rows": [
+            {
+              "key": "Secret key",
+              "value": "sk_test_••••4f2A",
+              "mono": true,
+              "group": "Staging (test mode)"
+            },
+            {
+              "key": "Publishable key",
+              "value": "pk_test_••••9K1m",
+              "mono": true,
+              "group": "Staging (test mode)"
+            },
+            {
+              "key": "Webhook signing secret",
+              "value": "whsec_••••7dQz",
+              "mono": true,
+              "group": "Staging (test mode)"
+            },
+            {
+              "key": "Last rotated",
+              "value": "Mar 12, 2025",
+              "group": "Staging (test mode)"
+            },
+            {
+              "key": "Secret key",
+              "value": "sk_live_••••8Xp3",
+              "mono": true,
+              "group": "Production (live mode)"
+            },
+            {
+              "key": "Publishable key",
+              "value": "pk_live_••••2Vn7",
+              "mono": true,
+              "group": "Production (live mode)"
+            },
+            {
+              "key": "Webhook signing secret",
+              "value": "whsec_••••5Lw9",
+              "mono": true,
+              "group": "Production (live mode)"
+            },
+            {
+              "key": "Last rotated",
+              "value": "Nov 2, 2024",
+              "group": "Production (live mode)"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripe_keys",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro_md",
+            "keys_card",
+            "staging_divider",
+            "staging_prompt",
+            "production_divider",
+            "production_prompt",
+            "footnote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "intro_md",
+          "component": "Markdown",
+          "source": "## Rotate Stripe API keys\n\nFor each environment I will:\n\n1. Create a new secret key and webhook signing secret in Stripe\n2. Update the stored secrets and roll the deployment\n3. Verify a test charge and webhook delivery end-to-end\n4. Revoke the old key once the new one is confirmed working\n\nEach environment needs its own approval below — I'll run staging first and hold production until staging verifies clean."
+        },
+        {
+          "id": "keys_card",
+          "component": "Card",
+          "title": "Keys in scope",
+          "description": "Fingerprints of the current keys — production is past the 90-day rotation policy.",
+          "child": "keys_grid",
+          "padding": "md"
+        },
+        {
+          "id": "keys_grid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/keys/rows"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "staging_divider",
+          "component": "Divider",
+          "label": "Staging"
+        },
+        {
+          "id": "staging_prompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "rotate_stripe_api_keys",
+            "summary": "Rotate the Stripe test-mode API keys in staging: create a new secret key and webhook signing secret, update the staging secrets, verify a test charge and webhook, then revoke the old key",
+            "command": "stripe keys rotate --env staging --mode test",
+            "files": [
+              "secrets/staging/stripe.env"
+            ],
+            "risk": "medium"
+          },
+          "title": "Approve staging rotation",
+          "description": "Test mode — no live money moves. The app redeploys with the new secrets, briefly interrupting staging.",
+          "assistantName": "Assistant",
+          "decided": {
+            "@path": "/approvals/staging/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/staging/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "rotation_decision",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/approvals/staging/decided"
+                },
+                "note": {
+                  "@path": "/approvals/staging/decidedNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "production_divider",
+          "component": "Divider",
+          "label": "Production"
+        },
+        {
+          "id": "production_prompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "rotate_stripe_api_keys",
+            "summary": "Rotate the Stripe live-mode API keys in production: create a new live secret key and webhook signing secret, update the production secrets, verify live traffic, then revoke the old key",
+            "command": "stripe keys rotate --env production --mode live",
+            "files": [
+              "secrets/production/stripe.env"
+            ],
+            "risk": "high"
+          },
+          "title": "Approve production rotation",
+          "description": "Live mode — new charges use the new key immediately and in-flight requests retry. Runs only after the staging rotation verifies clean.",
+          "assistantName": "Assistant",
+          "decided": {
+            "@path": "/approvals/production/decided"
+          },
+          "decidedNote": {
+            "@path": "/approvals/production/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "rotation_decision",
+              "context": {
+                "environment": "production",
+                "decision": {
+                  "@path": "/approvals/production/decided"
+                },
+                "note": {
+                  "@path": "/approvals/production/decidedNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "Nothing changes until you decide. Old keys stay valid until the new ones pass verification, so there's no payment interruption.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

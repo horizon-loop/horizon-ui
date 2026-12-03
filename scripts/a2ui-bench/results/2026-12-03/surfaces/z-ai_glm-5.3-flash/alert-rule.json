@@ -1,0 +1,271 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pageAlert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pageAlert",
+      "path": "/",
+      "value": {
+        "alert": {
+          "name": "api-5xx-error-rate",
+          "threshold": 2,
+          "duration": 5,
+          "autoResolve": true
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pageAlert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "ruleCard",
+            "previewAlert",
+            "actionsRow",
+            "noteText"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "ruleCard",
+          "component": "Card",
+          "title": "Error-rate alert",
+          "description": "Page you when API errors stay elevated — not just a one-minute spike.",
+          "child": "formCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "nameFF",
+            "metricsRow",
+            "resolveFF"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "nameFF",
+          "component": "FormField",
+          "label": "Alert name",
+          "hint": "Shown in the page notification.",
+          "child": "nameInput",
+          "required": true
+        },
+        {
+          "id": "nameInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/alert/name"
+          },
+          "placeholder": "api-5xx-error-rate",
+          "mono": true,
+          "size": "md",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/name"
+                  }
+                }
+              },
+              "message": "Give the alert a name."
+            }
+          ]
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "children": [
+            "thresholdFF",
+            "durationFF"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "thresholdFF",
+          "component": "FormField",
+          "label": "Error-rate threshold",
+          "hint": "5xx requests as a share of all requests.",
+          "child": "thresholdInput",
+          "required": true
+        },
+        {
+          "id": "thresholdInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/threshold"
+          },
+          "min": 0.1,
+          "max": 100,
+          "step": 0.5,
+          "unit": "%",
+          "mono": true,
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0.1,
+                  "max": 100
+                }
+              },
+              "message": "Threshold must be between 0.1 and 100%."
+            }
+          ]
+        },
+        {
+          "id": "durationFF",
+          "component": "FormField",
+          "label": "Sustained for",
+          "hint": "How long the breach must last before a page fires.",
+          "child": "durationInput",
+          "required": true
+        },
+        {
+          "id": "durationInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/duration"
+          },
+          "min": 1,
+          "max": 60,
+          "step": 1,
+          "unit": "min",
+          "mono": true,
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/duration"
+                  },
+                  "min": 1,
+                  "max": 60
+                }
+              },
+              "message": "Duration must be 1–60 minutes."
+            }
+          ]
+        },
+        {
+          "id": "resolveFF",
+          "component": "FormField",
+          "label": "Auto-resolve",
+          "hint": "Clear the page once the rate recovers for 5 minutes.",
+          "child": "resolveSwitch",
+          "orientation": "horizontal"
+        },
+        {
+          "id": "resolveSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/alert/autoResolve"
+          }
+        },
+        {
+          "id": "previewAlert",
+          "component": "InlineAlert",
+          "tone": "accent",
+          "title": "Trigger preview",
+          "icon": "notifications",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page me when the 5xx error rate stays above ${/alert/threshold}% for ${/alert/duration} minutes."
+            }
+          }
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "createBtn",
+            "testBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Create alert",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "createAlert",
+              "context": {
+                "name": {
+                  "@path": "/alert/name"
+                },
+                "threshold": {
+                  "@path": "/alert/threshold"
+                },
+                "duration": {
+                  "@path": "/alert/duration"
+                },
+                "autoResolve": {
+                  "@path": "/alert/autoResolve"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/name"
+                  }
+                }
+              },
+              "message": "Name the alert first."
+            }
+          ]
+        },
+        {
+          "id": "testBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Send test page",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "testPage"
+            }
+          }
+        },
+        {
+          "id": "noteText",
+          "component": "Text",
+          "text": "Applies to api-gateway · pages route to the current on-call rotation (you)",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

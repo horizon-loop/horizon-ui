@@ -1,0 +1,225 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags90",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flags90",
+      "path": "/",
+      "value": {
+        "flags": [
+          {
+            "id": "dark_mode_default",
+            "key": "dark-mode-default",
+            "name": "Dark mode by default",
+            "rollout": "100%",
+            "since": "Sep 30, 2024",
+            "days": 232,
+            "owner": "Design Systems"
+          },
+          {
+            "id": "billing_invoices_pdf",
+            "key": "billing-invoices-pdf",
+            "name": "PDF invoice generation",
+            "rollout": "100%",
+            "since": "Oct 14, 2024",
+            "days": 218,
+            "owner": "Billing"
+          },
+          {
+            "id": "checkout_redesign",
+            "key": "checkout-redesign",
+            "name": "Checkout flow redesign",
+            "rollout": "100%",
+            "since": "Dec 2, 2024",
+            "days": 169,
+            "owner": "Payments"
+          },
+          {
+            "id": "notifications_realtime",
+            "key": "notifications-realtime",
+            "name": "Realtime notification delivery",
+            "rollout": "100%",
+            "since": "Jan 6, 2025",
+            "days": 134,
+            "owner": "Platform"
+          },
+          {
+            "id": "search_v3_index",
+            "key": "search-v3-index",
+            "name": "Search index v3",
+            "rollout": "100%",
+            "since": "Jan 15, 2025",
+            "days": 125,
+            "owner": "Search"
+          },
+          {
+            "id": "onboarding_wizard_v2",
+            "key": "onboarding-wizard-v2",
+            "name": "Guided onboarding wizard",
+            "rollout": "100%",
+            "since": "Feb 10, 2025",
+            "days": 99,
+            "owner": "Growth"
+          }
+        ],
+        "flagKeys": [
+          "dark-mode-default",
+          "billing-invoices-pdf",
+          "checkout-redesign",
+          "notifications-realtime",
+          "search-v3-index",
+          "onboarding-wizard-v2"
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags90",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "note",
+            "gridCard",
+            "footnote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "info",
+          "title": "6 of 18 flags qualify",
+          "text": "These flags have served 100% of traffic for more than 90 days (checked May 20, 2025, UTC). Everything else in the registry is excluded — see the note under the table."
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "child": "flagsGrid",
+          "title": "Fully rolled out for 90+ days",
+          "description": "Each flag below gates code that is now the default path — safe to retire.",
+          "actions": "cardActions"
+        },
+        {
+          "id": "cardActions",
+          "component": "ButtonGroup",
+          "children": [
+            "cleanupButton",
+            "exportButton"
+          ]
+        },
+        {
+          "id": "cleanupButton",
+          "component": "Button",
+          "label": "Create cleanup tasks",
+          "variant": "primary",
+          "leading": "delete",
+          "action": {
+            "event": {
+              "name": "createCleanupTasks",
+              "context": {
+                "flagKeys": {
+                  "@path": "/flagKeys"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "exportButton",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "leading": "download",
+          "action": {
+            "event": {
+              "name": "exportFlagsCsv",
+              "context": {
+                "flagKeys": {
+                  "@path": "/flagKeys"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "flagsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "key",
+              "header": "Flag key",
+              "width": 220,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Name",
+              "width": 260,
+              "minWidth": 200,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "rollout",
+              "header": "Rollout",
+              "width": 110,
+              "align": "right",
+              "sortable": false
+            },
+            {
+              "key": "since",
+              "header": "At 100% since",
+              "width": 150,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days at 100%",
+              "width": 140,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "owner",
+              "header": "Owning team",
+              "width": 150,
+              "align": "left",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "Not listed: api-pagination-cursor has been at 100% for only 80 days (qualifies May 30), and 11 flags remain on partial rollout, internal kill-switch only, or were flipped within the last 90 days.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

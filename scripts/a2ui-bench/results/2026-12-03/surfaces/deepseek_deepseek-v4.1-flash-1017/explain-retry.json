@@ -1,0 +1,339 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "backoff",
+      "path": "/",
+      "value": {
+        "delays": [
+          0.2,
+          0.4,
+          0.8,
+          1.6,
+          3.2,
+          6.4,
+          12.8,
+          25.6,
+          30,
+          30
+        ],
+        "schedule": [
+          {
+            "id": "a1",
+            "attempt": "1",
+            "delay": "200 ms",
+            "jitter": "0 – 200 ms",
+            "cumulative": "0.2 s"
+          },
+          {
+            "id": "a2",
+            "attempt": "2",
+            "delay": "400 ms",
+            "jitter": "0 – 400 ms",
+            "cumulative": "0.6 s"
+          },
+          {
+            "id": "a3",
+            "attempt": "3",
+            "delay": "800 ms",
+            "jitter": "0 – 800 ms",
+            "cumulative": "1.4 s"
+          },
+          {
+            "id": "a4",
+            "attempt": "4",
+            "delay": "1.6 s",
+            "jitter": "0 – 1.6 s",
+            "cumulative": "3.0 s"
+          },
+          {
+            "id": "a5",
+            "attempt": "5",
+            "delay": "3.2 s",
+            "jitter": "0 – 3.2 s",
+            "cumulative": "6.2 s"
+          },
+          {
+            "id": "a6",
+            "attempt": "6",
+            "delay": "6.4 s",
+            "jitter": "0 – 6.4 s",
+            "cumulative": "12.6 s"
+          },
+          {
+            "id": "a7",
+            "attempt": "7",
+            "delay": "12.8 s",
+            "jitter": "0 – 12.8 s",
+            "cumulative": "25.4 s"
+          },
+          {
+            "id": "a8",
+            "attempt": "8",
+            "delay": "25.6 s",
+            "jitter": "0 – 25.6 s",
+            "cumulative": "51.0 s"
+          },
+          {
+            "id": "a9",
+            "attempt": "9",
+            "delay": "30 s (cap)",
+            "jitter": "0 – 30 s",
+            "cumulative": "81.0 s"
+          },
+          {
+            "id": "a10",
+            "attempt": "10",
+            "delay": "30 s (cap)",
+            "jitter": "0 – 30 s",
+            "cumulative": "111.0 s"
+          }
+        ],
+        "answer": {
+          "value": [],
+          "otherText": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "introCard",
+            "schedCard",
+            "codeCard",
+            "whenCard",
+            "followup"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "introCard",
+          "component": "Card",
+          "title": "Exponential backoff with jitter",
+          "description": "Retry waits that grow with each failure, randomized so clients do not retry in lockstep.",
+          "child": "introMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "introMd",
+          "component": "Markdown",
+          "source": "When a call fails, retrying immediately usually fails again — the dependency is still shedding load. **Exponential backoff** waits longer after each failure, `base × 2^attempt`, capped so the wait never grows unbounded. **Jitter** randomizes each of those waits.\n\n- Backoff alone still keeps clients synchronized: everyone waits exactly 1.6 s, then hammers again.\n- Jitter spreads retries across the window, so a thundering herd becomes a trickle.\n- The usual recipe is **full jitter**: `sleep = random(0, min(cap, base × 2^attempt))`.\n- A lighter variant is **equal jitter**: half the backoff plus a random half.\n\nThe herd is the point: backoff shrinks the *rate* of retries, jitter removes the *correlation* between them."
+        },
+        {
+          "id": "schedCard",
+          "component": "Card",
+          "title": "Retry schedule",
+          "description": "base 200 ms · factor 2 · cap 30 s · 10 attempts, with full jitter",
+          "child": "schedCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "schedCol",
+          "component": "Column",
+          "children": [
+            "statRow",
+            "grid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "statFirst",
+            "statCap",
+            "statTotal"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statFirst",
+          "component": "Stat",
+          "label": "First retry",
+          "value": "200 ms",
+          "tone": "neutral",
+          "icon": "refresh",
+          "weight": 1
+        },
+        {
+          "id": "statCap",
+          "component": "Stat",
+          "label": "Wait at the cap",
+          "value": "30 s",
+          "tone": "warning",
+          "icon": "pause",
+          "weight": 1
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Worst-case elapsed",
+          "value": "111 s",
+          "tone": "info",
+          "icon": "info",
+          "spark": {
+            "@path": "/delays"
+          },
+          "weight": 1
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "attempt",
+              "header": "Attempt",
+              "width": 90,
+              "align": "left"
+            },
+            {
+              "key": "delay",
+              "header": "Backoff",
+              "width": 110,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "jitter",
+              "header": "Full-jitter sleep",
+              "width": 160,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "cumulative",
+              "header": "Worst-case elapsed",
+              "width": 150,
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/schedule"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 320
+        },
+        {
+          "id": "codeCard",
+          "component": "Card",
+          "title": "Full jitter, in TypeScript",
+          "description": "sleep = random(0, min(cap, base × 2^attempt))",
+          "child": "code",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "code": "// Full jitter: sleep = random(0, min(cap, base * 2 ** attempt))\nconst BASE = 200;      // ms\nconst CAP = 30_000;    // ms, never wait longer than this\nconst MAX_ATTEMPTS = 10;\n\nconst isRetryable = (err: unknown) =>\n  err instanceof HttpError && (err.status === 429 || err.status >= 500);\n\nexport async function withBackoff<T>(fn: () => Promise<T>): Promise<T> {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt >= MAX_ATTEMPTS - 1 || !isRetryable(err)) throw err;\n      const ceiling = Math.min(CAP, BASE * 2 ** attempt);\n      await sleep(Math.random() * ceiling); // full jitter\n    }\n  }\n}\n\nconst sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));",
+          "language": "typescript",
+          "filename": "lib/retry.ts",
+          "showLineNumbers": true,
+          "maxHeight": 340,
+          "onInsert": {
+            "event": {
+              "name": "insert_snippet",
+              "context": {
+                "file": "lib/retry.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "whenCard",
+          "component": "Card",
+          "title": "When to use it — and when not",
+          "child": "whenMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "whenMd",
+          "component": "Markdown",
+          "source": "**Use it when the failure is transient and the resource is shared**\n\n- HTTP 429, 503 or 504, rate limits, and cloud APIs that ask you to retry.\n- Database deadlocks and serialization failures.\n- Queue consumers and webhook senders that redeliver.\n- Any retry made by many clients at once — jitter matters most when the fleet is large.\n- Mobile and flaky-network clients, where a short ladder beats an instant error.\n\n**Skip it when retrying cannot help**\n\n- Deterministic errors: 400, 401, 403, 404 and 422 do not heal on the second try.\n- Latency-sensitive paths: a 30 s ladder is worse than an error with a Retry button.\n- Non-idempotent writes without an idempotency key — you would duplicate the effect.\n\nEither way, add three guards: a **cap**, a **max attempt count**, and a **retryable-error predicate** so you never retry a bug."
+        },
+        {
+          "id": "followup",
+          "component": "Question",
+          "title": "Want me to apply this anywhere?",
+          "description": "Recommended: the API client — it is the path that actually sees the 429s.",
+          "options": [
+            {
+              "id": "wire",
+              "label": "Wire it into the API client",
+              "description": "Wrap fetch in lib/api.ts with withBackoff and an isRetryable predicate.",
+              "pros": [
+                "Handles 429/503 without touching call sites"
+              ],
+              "cons": [
+                "Needs a retryable-error predicate to stay safe"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "consumer",
+              "label": "Use it in the queue consumer",
+              "description": "Back off before redelivery when a job fails.",
+              "pros": [
+                "Protects the broker from retry storms"
+              ],
+              "cons": [
+                "Interacts with the broker's own redelivery policy"
+              ],
+              "effort": "medium"
+            },
+            {
+              "id": "snippet",
+              "label": "Nothing yet — keep the snippet",
+              "description": "Leave the code block here for me to copy later.",
+              "pros": [
+                "No change to the codebase"
+              ],
+              "cons": [],
+              "effort": "low"
+            }
+          ],
+          "value": {
+            "@path": "/answer/value"
+          },
+          "otherText": {
+            "@path": "/answer/otherText"
+          },
+          "status": "open",
+          "onSubmit": {
+            "event": {
+              "name": "answer_question",
+              "context": {
+                "value": {
+                  "@path": "/answer/value"
+                },
+                "otherText": {
+                  "@path": "/answer/otherText"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

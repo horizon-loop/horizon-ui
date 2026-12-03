@@ -1,0 +1,209 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "siteRender",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "siteRender",
+      "path": "/",
+      "value": {
+        "choice": "",
+        "rows": [
+          {
+            "id": "ttfb",
+            "dimension": "Time to first byte",
+            "ssg": "20-60 ms from the edge",
+            "ssr": "150-400 ms per request"
+          },
+          {
+            "id": "fresh",
+            "dimension": "Content freshness",
+            "ssg": "On rebuild or revalidate",
+            "ssr": "Instant, every request"
+          },
+          {
+            "id": "cost",
+            "dimension": "Hosting cost",
+            "ssg": "CDN only, near free",
+            "ssr": "Render service + CDN"
+          },
+          {
+            "id": "spike",
+            "dimension": "Launch-day spike",
+            "ssg": "Absorbed automatically",
+            "ssr": "Needs autoscaling headroom"
+          },
+          {
+            "id": "pers",
+            "dimension": "Personalisation",
+            "ssg": "Client-side or edge middleware",
+            "ssr": "Native, per request"
+          },
+          {
+            "id": "build",
+            "dimension": "Build time",
+            "ssg": "Grows with page count",
+            "ssr": "Flat, but per-request CPU"
+          },
+          {
+            "id": "preview",
+            "dimension": "Draft preview for editors",
+            "ssg": "Preview build or bypass token",
+            "ssr": "Just a query flag"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "siteRender",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "decision",
+            "compareCard",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "The marketing site is ~1,200 pages: campaign landers, feature pages, pricing, blog and a glossary. Traffic is spiky on launch days, but content changes a few times a week — not per second.\n\nThat shape usually decides it for you. Here is the comparison, and the call I would make."
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "How should the marketing site render?",
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static generation (SSG)",
+              "description": "Pre-render every marketing page at build time and serve the HTML from the CDN.",
+              "pros": [
+                "20-60 ms TTFB straight from the edge cache",
+                "Cheapest to host: no render servers to pay for",
+                "Absorbs launch-day spikes without autoscaling",
+                "Trivially cacheable, very hard to take down",
+                "Best Lighthouse scores with no tuning"
+              ],
+              "cons": [
+                "A copy edit means a rebuild and a deploy",
+                "Per-visitor personalisation needs client-side JS",
+                "Build time grows with the 1,200 page count",
+                "Draft preview needs a bypass token or preview build"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "ssr",
+              "title": "Server-side rendering (SSR)",
+              "description": "Render each page on request, cache the HTML at the CDN where you can.",
+              "pros": [
+                "Content edits go live instantly, no rebuild",
+                "A/B tests, geo and segment personalisation per request",
+                "Draft previews are just a query flag",
+                "No build step tied to CMS changes"
+              ],
+              "cons": [
+                "Render service is a standing cost and a failure point",
+                "Higher TTFB unless a CDN sits in front anyway",
+                "Needs monitoring, autoscaling and cold-start care",
+                "Pricing pages get pricey under a traffic spike"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "isr",
+              "title": "Static + revalidation (ISR)",
+              "description": "Static pages that re-generate in the background on an interval or a CMS webhook. My recommendation.",
+              "pros": [
+                "Static speed for readers, fresh content for editors",
+                "A CMS webhook revalidates the pages that changed",
+                "No render server on the read path",
+                "Scales exactly like plain static under load"
+              ],
+              "cons": [
+                "A short stale window between revalidations",
+                "Couples you to the host's revalidation model",
+                "More moving parts than plain SSG to debug",
+                "Preview still needs a bypass token"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "chooseRenderer",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "title": "At a glance",
+          "description": "Sample figures from a comparable 1,200-page site on a CDN-backed host.",
+          "child": "grid",
+          "padding": "none"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dimension",
+              "header": "Dimension",
+              "width": 200,
+              "sortable": false
+            },
+            {
+              "key": "ssg",
+              "header": "Static (SSG)",
+              "sortable": false
+            },
+            {
+              "key": "ssr",
+              "header": "Server (SSR)",
+              "sortable": false
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Where SSR still wins",
+          "text": "If the roadmap includes per-visitor pricing, geo-routed campaign pages, or a CMS that publishes several times an hour, the render cost of SSR starts paying for itself — revisit then.",
+          "icon": "info"
+        }
+      ]
+    }
+  }
+]

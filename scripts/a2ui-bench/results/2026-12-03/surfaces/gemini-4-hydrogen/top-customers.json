@@ -1,0 +1,280 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "topCustomers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "topCustomers",
+      "value": {
+        "customers": [
+          {
+            "id": "cust_1",
+            "rank": 1,
+            "name": "Acme Corp",
+            "tier": "Enterprise",
+            "mrr": "$84,200",
+            "prevMrr": "$78,500",
+            "changeAmt": "+$5,700",
+            "changePct": "+7.3%"
+          },
+          {
+            "id": "cust_2",
+            "rank": 2,
+            "name": "Vanguard Cloud",
+            "tier": "Enterprise",
+            "mrr": "$68,900",
+            "prevMrr": "$58,150",
+            "changeAmt": "+$10,750",
+            "changePct": "+18.5%"
+          },
+          {
+            "id": "cust_3",
+            "rank": 3,
+            "name": "Northstar Logistics",
+            "tier": "Enterprise",
+            "mrr": "$54,400",
+            "prevMrr": "$54,400",
+            "changeAmt": "$0",
+            "changePct": "0.0%"
+          },
+          {
+            "id": "cust_4",
+            "rank": 4,
+            "name": "Meridian Health",
+            "tier": "Enterprise",
+            "mrr": "$46,800",
+            "prevMrr": "$49,200",
+            "changeAmt": "-$2,400",
+            "changePct": "-4.9%"
+          },
+          {
+            "id": "cust_5",
+            "rank": 5,
+            "name": "Helios Energy",
+            "tier": "Growth",
+            "mrr": "$39,500",
+            "prevMrr": "$35,000",
+            "changeAmt": "+$4,500",
+            "changePct": "+12.9%"
+          },
+          {
+            "id": "cust_6",
+            "rank": 6,
+            "name": "Cobalt Financial",
+            "tier": "Enterprise",
+            "mrr": "$34,100",
+            "prevMrr": "$32,800",
+            "changeAmt": "+$1,300",
+            "changePct": "+4.0%"
+          },
+          {
+            "id": "cust_7",
+            "rank": 7,
+            "name": "Atlas Robotics",
+            "tier": "Growth",
+            "mrr": "$28,600",
+            "prevMrr": "$24,900",
+            "changeAmt": "+$3,700",
+            "changePct": "+14.9%"
+          },
+          {
+            "id": "cust_8",
+            "rank": 8,
+            "name": "Summit Retail",
+            "tier": "Growth",
+            "mrr": "$23,400",
+            "prevMrr": "$24,100",
+            "changeAmt": "-$700",
+            "changePct": "-2.9%"
+          },
+          {
+            "id": "cust_9",
+            "rank": 9,
+            "name": "Orion Media",
+            "tier": "Growth",
+            "mrr": "$20,800",
+            "prevMrr": "$19,200",
+            "changeAmt": "+$1,600",
+            "changePct": "+8.3%"
+          },
+          {
+            "id": "cust_10",
+            "rank": 10,
+            "name": "Kestrel Bio",
+            "tier": "Growth",
+            "mrr": "$17,800",
+            "prevMrr": "$17,100",
+            "changeAmt": "+$700",
+            "changePct": "+4.1%"
+          }
+        ],
+        "mrrSpark": [
+          362000,
+          371500,
+          380200,
+          388900,
+          393350,
+          418500
+        ],
+        "selectedCustomerIds": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "topCustomers",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "customersCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotalMrr",
+            "statNetChange",
+            "statTopGainer"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statTotalMrr",
+          "component": "Stat",
+          "label": "Top 10 Total MRR",
+          "value": "$418,500",
+          "delta": 6.4,
+          "tone": "success",
+          "icon": "TrendingUp",
+          "spark": {
+            "@path": "/mrrSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statNetChange",
+          "component": "Stat",
+          "label": "Net MoM Expansion",
+          "value": "+$25,150",
+          "delta": 6.4,
+          "tone": "accent",
+          "icon": "ArrowUpRight",
+          "weight": 1
+        },
+        {
+          "id": "statTopGainer",
+          "component": "Stat",
+          "label": "Fastest Growing (Vanguard Cloud)",
+          "value": "+$10,750",
+          "delta": 18.5,
+          "tone": "info",
+          "icon": "Sparkles",
+          "weight": 1
+        },
+        {
+          "id": "customersCard",
+          "component": "Card",
+          "title": "Top 10 Customers by Monthly Revenue",
+          "description": "Ranked by current Monthly Recurring Revenue (MRR) with month-over-month change",
+          "actions": "periodBadge",
+          "child": "customersGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "Current Month vs. Last Month",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "customersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 56,
+              "align": "center",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Customer",
+              "minWidth": 180,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "tier",
+              "header": "Plan",
+              "width": 120,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "mrr",
+              "header": "Current MRR",
+              "width": 130,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "prevMrr",
+              "header": "Last Month",
+              "width": 130,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changeAmt",
+              "header": "MoM ($)",
+              "width": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "changePct",
+              "header": "MoM (%)",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "selected": {
+            "@path": "/selectedCustomerIds"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,347 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci",
+      "path": "/",
+      "value": {
+        "stats": {
+          "avg": "9.8 min",
+          "avgDelta": 41.2,
+          "p95": "18.4 min",
+          "p95Delta": 36.5,
+          "builds": "1,284",
+          "buildsDelta": 3.1,
+          "fail": "6.2%",
+          "failDelta": 1.8
+        },
+        "trend": [
+          8.1,
+          8.3,
+          8.2,
+          8.6,
+          8.5,
+          8.9,
+          8.8,
+          9.1,
+          9,
+          9.4,
+          9.3,
+          9.6,
+          9.5,
+          9.9,
+          10.1,
+          9.8,
+          10.3,
+          10.5,
+          10.2,
+          10.7,
+          10.9,
+          10.6,
+          11.1,
+          11,
+          11.4,
+          11.3,
+          11.6,
+          11.5,
+          11.8,
+          12
+        ],
+        "jobs": [
+          {
+            "id": "j1",
+            "job": "e2e-suite-shard-3",
+            "avg": "24.6 min",
+            "p95": "31.2 min",
+            "delta": "+58%",
+            "lastRun": "12 min ago",
+            "status": "warning"
+          },
+          {
+            "id": "j2",
+            "job": "integration-tests-postgres",
+            "avg": "18.2 min",
+            "p95": "24.7 min",
+            "delta": "+33%",
+            "lastRun": "26 min ago",
+            "status": "warning"
+          },
+          {
+            "id": "j3",
+            "job": "docker-image-build (multi-arch)",
+            "avg": "15.9 min",
+            "p95": "19.8 min",
+            "delta": "+22%",
+            "lastRun": "41 min ago",
+            "status": "ok"
+          },
+          {
+            "id": "j4",
+            "job": "web-selenium-grid",
+            "avg": "14.1 min",
+            "p95": "21.3 min",
+            "delta": "+47%",
+            "lastRun": "1 hr ago",
+            "status": "warning"
+          },
+          {
+            "id": "j5",
+            "job": "typecheck-monorepo",
+            "avg": "9.8 min",
+            "p95": "12.1 min",
+            "delta": "+12%",
+            "lastRun": "2 hr ago",
+            "status": "ok"
+          },
+          {
+            "id": "j6",
+            "job": "unit-tests (parallel x16)",
+            "avg": "6.4 min",
+            "p95": "8.0 min",
+            "delta": "+4%",
+            "lastRun": "3 hr ago",
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "caption",
+            "statsRow",
+            "alert",
+            "trendCard",
+            "divider",
+            "jobsCard",
+            "summary"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "CI build times — last 30 days",
+          "variant": "body"
+        },
+        {
+          "id": "caption",
+          "component": "Text",
+          "text": "main branch · all pipelines · compared with the previous 30-day window",
+          "variant": "caption"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statAvg",
+            "statP95",
+            "statBuilds",
+            "statFail"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statAvg",
+          "component": "Stat",
+          "label": "Avg build time",
+          "value": {
+            "@path": "/stats/avg"
+          },
+          "delta": {
+            "@path": "/stats/avgDelta"
+          },
+          "spark": {
+            "@path": "/trend"
+          },
+          "tone": "warning",
+          "icon": "fastForward"
+        },
+        {
+          "id": "statP95",
+          "component": "Stat",
+          "label": "P95 build time",
+          "value": {
+            "@path": "/stats/p95"
+          },
+          "delta": {
+            "@path": "/stats/p95Delta"
+          },
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "statBuilds",
+          "component": "Stat",
+          "label": "Builds run",
+          "value": {
+            "@path": "/stats/builds"
+          },
+          "delta": {
+            "@path": "/stats/buildsDelta"
+          },
+          "tone": "accent",
+          "icon": "check"
+        },
+        {
+          "id": "statFail",
+          "component": "Stat",
+          "label": "Failure rate",
+          "value": {
+            "@path": "/stats/fail"
+          },
+          "delta": {
+            "@path": "/stats/failDelta"
+          },
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Yes — build times are up sharply",
+          "text": "Average build time rose from 8.1 min to 12.0 min over the past month (+41%), and the P95 rose even faster (+36.5%). The increase is concentrated in e2e-suite-shard-3 and web-selenium-grid.",
+          "icon": "warning"
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "Daily average build time (minutes)",
+          "description": "Rolling daily mean across all jobs on main, last 30 days",
+          "child": "trendCol",
+          "padding": "md"
+        },
+        {
+          "id": "trendCol",
+          "component": "Column",
+          "children": [
+            "spark",
+            "trendLabels"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "spark",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend"
+          },
+          "height": 120,
+          "tone": "warning",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "trendLabels",
+          "component": "Row",
+          "children": [
+            "trendFirst",
+            "trendLast"
+          ],
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "trendFirst",
+          "component": "Text",
+          "text": "Day 1: 8.1 min",
+          "variant": "caption"
+        },
+        {
+          "id": "trendLast",
+          "component": "Text",
+          "text": "Day 30: 12.0 min (+48%)",
+          "variant": "caption"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Slowest jobs",
+          "variant": "solid"
+        },
+        {
+          "id": "jobsCard",
+          "component": "Card",
+          "title": "Slowest jobs this month",
+          "description": "Sorted by average duration, descending",
+          "child": "jobsGrid",
+          "padding": "none"
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "sortable": true,
+              "minWidth": 220
+            },
+            {
+              "key": "avg",
+              "header": "Avg",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "p95",
+              "header": "P95",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "delta",
+              "header": "30d trend",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "lastRun",
+              "header": "Last run",
+              "align": "right"
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "align": "center"
+            }
+          ],
+          "rows": {
+            "@path": "/jobs"
+          },
+          "sort": {
+            "key": "avg",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "maxHeight": 280,
+          "stickyHeader": true,
+          "resizableColumns": true
+        },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "### What changed\n- **e2e-suite-shard-3** grew the most (+58%) and now dominates the pipeline; it accounts for roughly a third of total CI minutes.\n- **web-selenium-grid** (+47%) and **integration-tests-postgres** (+33%) are the next largest contributors.\n- Unit tests and the docker build are nearly flat, so this is not a repo-wide slowdown.\n\n### Suggested next steps\n1. Split `e2e-suite-shard-3` into two shards or move the flaky specs to a nightly run.\n2. Cache the selenium grid image and warm the postgres testcontainers volume.\n3. Re-run this check after the next 10 builds to confirm the trend flattens."
+        }
+      ]
+    }
+  }
+]

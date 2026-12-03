@@ -1,0 +1,41 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Auth unit tests",
+          "description": "Simulated run · 48 tests · 46 passed · 2 failed",
+          "child": "failures"
+        },
+        {
+          "id": "failures",
+          "component": "Column",
+          "children": [
+            "expiry",
+            "logout"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "expiry",
+          "component": "ErrorCard",
+          "title": "verifyToken rejects a token at its expiration time",
+          "message": "Expected TokenExpiredError, but verification succeeded. The expiry check uses `now > exp`, so it still accepts the token when `now === exp`.",
+          "stack": "FAIL  src/token.test.ts:64\nnow: 1735689600\nexp: 1735689600\nExpected: verifyToken(token) to throw TokenExpiredError\nReceived: no exception"
+        },
+        {
+          "id": "logout",
+          "component": "ErrorCard",
+          "title": "logout revokes the current session",
+          "message": "Expected logout to revoke session s_42, but it passed user ID u_17 to the session store instead. Session s_42 remained active.",
+          "stack": "FAIL  src/session.test.ts:91\nExpected: sessionStore.revoke(\"s_42\")\nReceived: sessionStore.revoke(\"u_17\")\nSession lookup after logout: s_42 → active"
+        }
+      ]
+    }
+  }
+]

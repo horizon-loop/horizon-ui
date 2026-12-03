@@ -1,0 +1,333 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "search_slo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "search_slo",
+      "path": "/",
+      "value": {
+        "budgetSpark": [
+          100,
+          96.4,
+          93.1,
+          89.8,
+          74.2,
+          71.5,
+          68.9,
+          65.4,
+          51.8,
+          47.2,
+          41.6,
+          38.4
+        ],
+        "sliRows": [
+          {
+            "id": "avail",
+            "sli": "Query Availability (non-5xx)",
+            "target": "99.90%",
+            "current": "99.938%",
+            "burned": "61.6%",
+            "remaining": "16m 35s",
+            "status": "Warning"
+          },
+          {
+            "id": "p99",
+            "sli": "Query Latency (p99 < 250ms)",
+            "target": "99.50%",
+            "current": "99.810%",
+            "burned": "38.0%",
+            "remaining": "2h 14m",
+            "status": "Healthy"
+          },
+          {
+            "id": "fresh",
+            "sli": "Index Freshness (< 5s)",
+            "target": "99.95%",
+            "current": "99.972%",
+            "burned": "44.0%",
+            "remaining": "12m 06s",
+            "status": "Healthy"
+          }
+        ],
+        "burnEvents": [
+          {
+            "id": "ev1",
+            "title": "Shard rebalance timeout in us-east-1",
+            "time": "Apr 18, 14:22 UTC",
+            "description": "14.2% of monthly budget burned over 6m 08s due to 503s during hot-shard split.",
+            "status": "error",
+            "icon": "Warning"
+          },
+          {
+            "id": "ev2",
+            "title": "Deploy v2.14.0 connection pool exhaustion",
+            "time": "Apr 12, 09:05 UTC",
+            "description": "27.8% of monthly budget burned over 12m 01s before automated rollback completed.",
+            "status": "done",
+            "icon": "GitBranch"
+          },
+          {
+            "id": "ev3",
+            "title": "Baseline background error rate",
+            "time": "Apr 01 - Present",
+            "description": "19.6% of monthly budget consumed by normal tail errors across 412M requests.",
+            "status": "active",
+            "icon": "Check"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "search_slo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "alertBanner",
+            "kpiRow",
+            "budgetCard",
+            "sliCard",
+            "eventsCard",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "headerRight"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "children": [
+            "serviceChip",
+            "periodBadge"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "serviceChip",
+          "component": "ResourceChip",
+          "name": "search-service",
+          "color": "cat-2"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "April 2025 (Day 19 of 30)",
+          "tone": "neutral",
+          "variant": "soft"
+        },
+        {
+          "id": "headerRight",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Budget Tight",
+          "detail": "38.4% left"
+        },
+        {
+          "id": "alertBanner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Elevated burn rate (1.8x)",
+          "text": "At the current 6h burn rate, the remaining 16m 35s of error budget will be exhausted in ~9.2 days, ahead of the monthly reset in 11 days.",
+          "icon": "Warning"
+        },
+        {
+          "id": "kpiRow",
+          "component": "Row",
+          "children": [
+            "statRemaining",
+            "statTime",
+            "statAvail",
+            "statBurn"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statRemaining",
+          "component": "Stat",
+          "label": "Error Budget Left",
+          "value": "38.4%",
+          "delta": -14.2,
+          "tone": "warning",
+          "spark": {
+            "@path": "/budgetSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statTime",
+          "component": "Stat",
+          "label": "Allowance Remaining",
+          "value": "16m 35s",
+          "unit": "of 43m 12s",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "statAvail",
+          "component": "Stat",
+          "label": "30d Availability",
+          "value": "99.938%",
+          "delta": -0.012,
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statBurn",
+          "component": "Stat",
+          "label": "Current Burn Rate",
+          "value": "1.8x",
+          "delta": 0.4,
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Monthly Error Budget Consumption",
+          "description": "99.90% availability SLO across 412.4M total search requests",
+          "child": "budgetProgress",
+          "padding": "md"
+        },
+        {
+          "id": "budgetProgress",
+          "component": "ProgressBar",
+          "value": 61.6,
+          "max": 100,
+          "tone": "warning",
+          "size": "md",
+          "label": "61.6% burned (26m 37s used / 16m 35s remaining)",
+          "showValue": true
+        },
+        {
+          "id": "sliCard",
+          "component": "Card",
+          "title": "SLO Breakdown",
+          "child": "sliGrid",
+          "padding": "none"
+        },
+        {
+          "id": "sliGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "sli",
+              "header": "SLI",
+              "sortable": true
+            },
+            {
+              "key": "target",
+              "header": "Target",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "current",
+              "header": "Current",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "burned",
+              "header": "Burned",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "remaining",
+              "header": "Left",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status"
+            }
+          ],
+          "rows": {
+            "@path": "/sliRows"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "eventsCard",
+          "component": "Card",
+          "title": "Major Burn Events (This Month)",
+          "child": "burnTimeline",
+          "padding": "md"
+        },
+        {
+          "id": "burnTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/burnEvents"
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "inspectBtn",
+            "alertsBtn"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "inspectBtn",
+          "component": "Button",
+          "label": "Inspect 5xx Traces",
+          "variant": "primary",
+          "leading": "Search",
+          "action": {
+            "event": {
+              "name": "inspect_traces",
+              "context": {
+                "service": "search-service"
+              }
+            }
+          }
+        },
+        {
+          "id": "alertsBtn",
+          "component": "Button",
+          "label": "Configure Burn Alerts",
+          "variant": "secondary",
+          "leading": "Settings",
+          "action": {
+            "event": {
+              "name": "configure_alerts",
+              "context": {
+                "service": "search-service"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

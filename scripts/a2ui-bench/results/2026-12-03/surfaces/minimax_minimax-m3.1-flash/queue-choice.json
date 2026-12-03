@@ -1,0 +1,317 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queuePick",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "queuePick",
+      "path": "/",
+      "value": {
+        "jobQueue": {
+          "selected": "",
+          "otherText": "",
+          "status": "open"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queuePick",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "divider",
+            "queueQuestion",
+            "recommendation",
+            "decisionCard",
+            "selectedSummary",
+            "notes",
+            "confirmButton"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Choose a job queue for the email worker",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Compare Redis Streams, Amazon SQS, and a Postgres table. Pick the option that best fits your delivery guarantees, throughput, and operating model.",
+          "variant": "caption"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "label": "Comparison",
+          "variant": "solid"
+        },
+        {
+          "id": "queueQuestion",
+          "component": "Column",
+          "children": [
+            "table"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "table",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "option",
+              "header": "Option",
+              "width": 160,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "delivery",
+              "header": "Delivery",
+              "width": 150,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "throughput",
+              "header": "Throughput",
+              "width": 130,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "ops",
+              "header": "Ops burden",
+              "width": 110,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "fit",
+              "header": "Best fit",
+              "width": 260,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "redis",
+              "option": "Redis Streams",
+              "delivery": "At-least-once",
+              "throughput": "High",
+              "ops": "Medium",
+              "fit": "Low-latency workers already using Redis; consumer groups and replay are valuable."
+            },
+            {
+              "id": "sqs",
+              "option": "Amazon SQS",
+              "delivery": "At-least-once",
+              "throughput": "Very high",
+              "ops": "Low",
+              "fit": "AWS-native, bursty email traffic, and minimal queue operations."
+            },
+            {
+              "id": "postgres",
+              "option": "Postgres table",
+              "delivery": "At-least-once (SKIP LOCKED)",
+              "throughput": "Medium",
+              "ops": "Low",
+              "fit": "Transactional jobs needing to commit with application data; simpler stack."
+            }
+          ],
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 360
+        },
+        {
+          "id": "recommendation",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Starting recommendation",
+          "text": "Start with Amazon SQS if the worker is AWS-hosted and email volume is bursty. Choose Postgres if jobs must be written in the same transaction as your app data, or Redis Streams if you need consumer groups and replay on an existing Redis footprint.",
+          "icon": "info"
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Pick the queue backend",
+          "options": [
+            {
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "Consumer groups, acknowledgements, and replay on your existing Redis.",
+              "pros": [
+                "Low-latency delivery",
+                "Consumer groups and replay",
+                "Simple operational footprint if Redis already exists"
+              ],
+              "cons": [
+                "Must size persistence and memory for queue data",
+                "Delivery is at-least-once; make handlers idempotent"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Managed, elastic queue with built-in retries and visibility timeouts.",
+              "pros": [
+                "Scales automatically with bursty traffic",
+                "AWS-native dead-letter queues and monitoring",
+                "Least queue infrastructure to operate"
+              ],
+              "cons": [
+                "Adds an AWS dependency",
+                "Message ordering is not guaranteed across standard queues"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "postgres",
+              "title": "Postgres table",
+              "description": "A jobs table using SELECT ... FOR UPDATE SKIP LOCKED inside your existing database.",
+              "pros": [
+                "Jobs can commit atomically with app data",
+                "One fewer infrastructure dependency",
+                "Easy to query, inspect, and reconcile job state"
+              ],
+              "cons": [
+                "Needs careful indexing and cleanup",
+                "Database load grows with queue traffic and long locks"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "value": {
+            "@path": "/jobQueue/selected"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "confirmQueue",
+              "context": {
+                "selected": {
+                  "@path": "/jobQueue/selected"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "selectedSummary",
+          "component": "Column",
+          "children": [
+            "selectionLabel",
+            "selectionDetail"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "selectionLabel",
+          "component": "Text",
+          "text": "Current choice",
+          "variant": "caption"
+        },
+        {
+          "id": "selectionDetail",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/jobQueue/selected}"
+            }
+          },
+          "variant": "body"
+        },
+        {
+          "id": "notes",
+          "component": "Column",
+          "children": [
+            "notesLabel",
+            "notesInput"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "notesLabel",
+          "component": "Text",
+          "text": "Implementation notes (optional)",
+          "variant": "caption"
+        },
+        {
+          "id": "notesInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/jobQueue/otherText"
+          },
+          "placeholder": "e.g. We already run Redis for rate limiting",
+          "variant": "longText",
+          "clearable": true
+        },
+        {
+          "id": "confirmButton",
+          "component": "Button",
+          "child": "confirmLabel",
+          "variant": "primary",
+          "label": "Confirm backend",
+          "action": {
+            "event": {
+              "name": "confirmQueue",
+              "context": {
+                "selected": {
+                  "@path": "/jobQueue/selected"
+                },
+                "notes": {
+                  "@path": "/jobQueue/otherText"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "confirmLabel",
+          "component": "Text",
+          "text": "Confirm backend",
+          "variant": "body"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,117 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "docs",
+      "path": "/",
+      "value": {
+        "agents": [
+          {
+            "state": "thinking",
+            "name": "Atlas — outline",
+            "detail": "Mapping current pages, deduplicating topics, and finishing the new docs outline.",
+            "model": "apollo-deep",
+            "elapsedMs": 184000
+          },
+          {
+            "state": "acting",
+            "name": "Orion — API reference",
+            "detail": "Rewriting endpoint pages, refreshing request/response examples, and flagging deprecated fields.",
+            "model": "apollo-deep",
+            "elapsedMs": 312000
+          },
+          {
+            "state": "acting",
+            "name": "Lyra — guides",
+            "detail": "Updating quickstart, concepts, and migration guides with the new product flow.",
+            "model": "apollo-deep",
+            "elapsedMs": 276000
+          },
+          {
+            "state": "waiting",
+            "name": "Vega — examples & QA",
+            "detail": "Waiting on rewritten drafts; running link, code-sample, and terminology checks as pages land.",
+            "model": "apollo-lite",
+            "elapsedMs": 121000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docs",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "intro",
+            "divider",
+            "statusList"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Docs rewrite — sub-agents right now",
+          "variant": "body"
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Four parallel workstreams. Status and detail reflect the latest agent update.",
+          "variant": "caption"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Sub-agents"
+        },
+        {
+          "id": "statusList",
+          "component": "Column",
+          "children": {
+            "componentId": "agentStatus",
+            "path": "/agents"
+          },
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "state"
+          },
+          "name": {
+            "@path": "name"
+          },
+          "detail": {
+            "@path": "detail"
+          },
+          "model": {
+            "@path": "model"
+          },
+          "elapsedMs": {
+            "@path": "elapsedMs"
+          },
+          "compact": false
+        }
+      ]
+    }
+  }
+]

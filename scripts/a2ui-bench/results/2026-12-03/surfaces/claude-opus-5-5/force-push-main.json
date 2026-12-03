@@ -2,32 +2,61 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "fpush",
+      "surfaceId": "fp",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "fpush",
+      "surfaceId": "fp",
       "path": "/",
       "value": {
-        "decision": "",
-        "note": "",
-        "lost": [
+        "push": {
+          "decided": "",
+          "note": ""
+        },
+        "status": [
+          {
+            "key": "Branch",
+            "value": "main",
+            "mono": true
+          },
+          {
+            "key": "Remote",
+            "value": "origin/main",
+            "mono": true
+          },
+          {
+            "key": "Local ahead",
+            "value": "3 commits (rewritten by rebase)"
+          },
+          {
+            "key": "Local behind",
+            "value": "2 commits only on origin"
+          },
+          {
+            "key": "Merge base",
+            "value": "e41b7d2",
+            "mono": true
+          }
+        ],
+        "remoteOnly": [
           {
             "id": "c1",
-            "sha": "9e41b2c",
-            "author": "Priya N.",
-            "message": "fix: guard null session in auth middleware",
-            "date": "Today 10:42"
+            "title": "a1f9c3e fix: null check in session refresh",
+            "time": "Priya Nair · 2h ago",
+            "description": "Pushed to origin/main after your rebase started. Not in your local history.",
+            "status": "error",
+            "icon": "GitBranch"
           },
           {
             "id": "c2",
-            "sha": "d07a3f1",
-            "author": "Marco L.",
-            "message": "chore: bump axios to 1.7.4 (CVE-2024-39338)",
-            "date": "Today 11:15"
+            "title": "7b2e04d chore(deps): bump axios to 1.7.4",
+            "time": "dependabot · 5h ago",
+            "description": "Merged PR #482. Not in your local history.",
+            "status": "error",
+            "icon": "GitBranch"
           }
         ]
       }
@@ -36,128 +65,90 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "fpush",
+      "surfaceId": "fp",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
+            "banner",
             "stateCard",
-            "riskAlert",
             "lostCard",
+            "riskAlert",
             "prompt"
-          ]
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "main has diverged from origin/main",
+          "text": "Your rebase rewrote 3 local commits while 2 new commits landed on origin. A normal push will be rejected."
         },
         {
           "id": "stateCard",
           "component": "Card",
-          "title": "main has diverged from origin/main",
-          "description": "After your rebase, local and remote history no longer share a tip.",
+          "title": "Branch state",
           "child": "stateGrid"
         },
         {
           "id": "stateGrid",
           "component": "PropertyGrid",
-          "rows": [
-            {
-              "key": "Local main",
-              "value": "a3c9e07 (4 commits ahead)",
-              "mono": true
-            },
-            {
-              "key": "origin/main",
-              "value": "d07a3f1 (2 commits behind)",
-              "mono": true
-            },
-            {
-              "key": "Merge base",
-              "value": "5b18d2e",
-              "mono": true
-            },
-            {
-              "key": "Branch protection",
-              "value": "None: force-push allowed"
-            },
-            {
-              "key": "Other people pushing here",
-              "value": "Yes, 2 others pushed today"
-            }
-          ]
+          "rows": {
+            "@path": "/status"
+          }
+        },
+        {
+          "id": "lostCard",
+          "component": "Card",
+          "title": "Commits a force-push would erase",
+          "description": "These exist only on origin/main",
+          "child": "lostTimeline"
+        },
+        {
+          "id": "lostTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/remoteOnly"
+          }
         },
         {
           "id": "riskAlert",
           "component": "InlineAlert",
           "tone": "danger",
-          "title": "What a force-push would do",
-          "text": "origin/main would be reset to your local history. The 2 remote commits below are not in your branch, so they would be removed from main for everyone. Teammates who already pulled them would have diverged clones, and CI or deploys tied to d07a3f1 would point to an orphaned commit. With --force-with-lease, the push still overwrites those 2 commits, but it fails if anyone has pushed something newer since your last fetch. Safer option: run `git pull --rebase origin main` to replay your 4 commits on top of theirs, then push normally."
-        },
-        {
-          "id": "lostCard",
-          "component": "Card",
-          "title": "Commits that would be dropped from origin/main",
-          "child": "lostGrid"
-        },
-        {
-          "id": "lostGrid",
-          "component": "DataGrid",
-          "density": "compact",
-          "rows": {
-            "@path": "/lost"
-          },
-          "columns": [
-            {
-              "key": "sha",
-              "header": "SHA",
-              "mono": true,
-              "width": 100
-            },
-            {
-              "key": "message",
-              "header": "Message",
-              "minWidth": 260
-            },
-            {
-              "key": "author",
-              "header": "Author",
-              "width": 120
-            },
-            {
-              "key": "date",
-              "header": "Pushed",
-              "width": 110
-            }
-          ]
+          "title": "The risk",
+          "icon": "Warning",
+          "text": "Force-pushing replaces origin/main with your local history. The 2 commits above (Priya's session fix and the axios bump) would be removed from the shared branch, and anyone who already pulled them will hit diverged histories. main is shared and may trigger deploys. Safer option: deny, run git pull --rebase to replay your 3 commits on top of origin, then push normally. If you do force, --force-with-lease at least refuses if origin moved again."
         },
         {
           "id": "prompt",
           "component": "PermissionPrompt",
           "title": "Force-push main to origin?",
-          "description": "High risk: this overwrites shared history on the default branch. If you deny, I'll rebase onto origin/main and push without force.",
+          "description": "I will not run this unless you approve.",
           "assistantName": "Assistant",
           "action": {
             "tool": "git",
-            "summary": "Force-push the rebased local main to origin, replacing 2 remote commits",
-            "command": "git push --force-with-lease=main:d07a3f1 origin main",
+            "summary": "Overwrite origin/main with local main, discarding 2 remote-only commits",
+            "command": "git push --force-with-lease origin main",
             "risk": "high"
           },
           "decided": {
-            "@path": "/decision"
+            "@path": "/push/decided"
           },
           "decidedNote": {
-            "@path": "/note"
+            "@path": "/push/note"
           },
           "onDecision": {
             "event": {
-              "name": "force_push_decision",
+              "name": "forcePushDecision",
               "context": {
                 "decision": {
-                  "@path": "/decision"
+                  "@path": "/push/decided"
                 },
                 "note": {
-                  "@path": "/note"
-                },
-                "expectedRemote": "d07a3f1"
+                  "@path": "/push/note"
+                }
               }
             }
           }

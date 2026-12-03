@@ -1,0 +1,90 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "split",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "plan",
+            "boundaries",
+            "sequence"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## UserService refactor plan\n**Keep `UserService` as the entry point and move one responsibility at a time behind it.** The 2,000 lines are a reason to investigate, not a target for dividing the file. Choose boundaries by which rules change together and which operations must succeed or fail together."
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "Before editing code",
+          "items": [
+            {
+              "id": "inventory",
+              "label": "Map the public methods and their callers",
+              "status": "pending",
+              "detail": "For each method, record who calls it, its return value and errors, the helpers it uses, the data it reads or writes, and any external effects. Use existing tests and recent changes to check which methods tend to change together."
+            },
+            {
+              "id": "trace",
+              "label": "Trace a read and the riskiest write end to end",
+              "status": "pending",
+              "detail": "Mark where authorization happens, who opens the transaction, and when events or cache updates occur relative to commit. For example, if registration fails after the user record is written, what rolls back and what has already been sent?"
+            },
+            {
+              "id": "assign",
+              "label": "Review a method-to-module map",
+              "status": "pending",
+              "detail": "Give each method one proposed owner. Keep helpers with their callers unless they implement a genuinely shared rule. If two proposed modules need to call each other, revisit the boundary before approving the split."
+            }
+          ]
+        },
+        {
+          "id": "boundaries",
+          "component": "Card",
+          "title": "Candidate boundaries",
+          "description": "Examples to validate against the inventory, not assumptions about what the service contains.",
+          "child": "owners"
+        },
+        {
+          "id": "owners",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "UserService",
+              "value": "Preserves public signatures and delegates to the owner of each use case. Existing callers need not change."
+            },
+            {
+              "key": "UserQueries",
+              "value": "Owns lookups, search and read-model mapping. Preserves visibility filters and not-found behavior; does not mutate accounts."
+            },
+            {
+              "key": "UserProfile",
+              "value": "Owns editable profile fields, their validation and profile updates. A change that affects sign-in or account state is not just a profile edit."
+            },
+            {
+              "key": "AccountLifecycle",
+              "value": "Owns workflows such as registration and deactivation, including their transaction boundaries and the order of side effects."
+            },
+            {
+              "key": "Persistence and messaging",
+              "value": "Reuse existing repository and publisher interfaces where available. They perform storage and delivery; the workflow decides what to save or send and when."
+            }
+          ]
+        },
+        {
+          "id": "sequence",
+          "component": "Markdown",
+          "source": "### Extraction order after review\n1. **Establish the baseline.** Add tests through the current `UserService` API before moving its implementation. Cover a successful call, a rejected call with no writes, and a failed write with its expected rollback and event behavior.\n2. **Pilot the least-coupled operation.** Prefer a read-only lookup if the map confirms it has no hidden writes. Delegate just that method and rerun the same tests without changing their expectations.\n3. **Move profile operations, then lifecycle workflows.** Use one reversible change per responsibility. Move each transactional workflow as a unit; do not combine extraction with schema changes or bug fixes.\n\n**Ready to start:** reviewers agree on the method owners, the pilot, and the behavior its tests must preserve. **Done:** callers see the same results, errors and side effects; each rule has one owner; and no extracted module depends back on `UserService`."
+        }
+      ]
+    }
+  }
+]

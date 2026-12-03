@@ -12,19 +12,19 @@
       "surfaceId": "invite",
       "path": "/",
       "value": {
-        "workspace": "acme-platform",
+        "workspace": "Acme Platform",
         "invites": [
           {
-            "email": "",
+            "email": "maya.chen@acme.dev",
             "role": "member"
           },
           {
-            "email": "",
-            "role": "member"
+            "email": "jonas.weber@acme.dev",
+            "role": "admin"
           },
           {
-            "email": "",
-            "role": "member"
+            "email": "priya.nair@acme.dev",
+            "role": "viewer"
           }
         ],
         "message": ""
@@ -39,57 +39,57 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "inviteCard"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "inviteCard",
           "component": "Card",
-          "title": "Invite people to acme-platform",
+          "title": "Invite people to Acme Platform",
           "description": "Enter three email addresses and choose a role for each person.",
-          "child": "formCol",
-          "footer": "footerTray"
+          "child": "body",
+          "footer": "footerRow"
         },
         {
-          "id": "formCol",
+          "id": "body",
           "component": "Column",
-          "gap": 4,
           "children": [
             "row1",
             "row2",
             "row3",
-            "rolesNote",
-            "msgField"
-          ]
+            "msgField",
+            "rolesNote"
+          ],
+          "gap": 4
         },
         {
           "id": "row1",
           "component": "Row",
-          "gap": 3,
-          "align": "start",
           "children": [
             "email1Field",
             "role1Field"
-          ]
+          ],
+          "gap": 3,
+          "align": "start"
         },
         {
           "id": "email1Field",
           "component": "FormField",
           "label": "Person 1 email",
           "required": true,
-          "weight": 2,
-          "child": "email1"
+          "child": "email1",
+          "weight": 2
         },
         {
           "id": "email1",
           "component": "TextField",
-          "leading": "Mail",
-          "placeholder": "name@company.com",
           "value": {
             "@path": "/invites/0/email"
           },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
           "@checks": [
             {
               "condition": {
@@ -108,8 +108,8 @@
           "id": "role1Field",
           "component": "FormField",
           "label": "Role",
-          "weight": 1,
-          "child": "role1"
+          "child": "role1",
+          "weight": 1
         },
         {
           "id": "role1",
@@ -121,7 +121,7 @@
             {
               "value": "admin",
               "label": "Admin",
-              "description": "Manage members, billing and settings"
+              "description": "Full access, manage members and billing"
             },
             {
               "value": "member",
@@ -132,35 +132,40 @@
               "value": "viewer",
               "label": "Viewer",
               "description": "Read-only access"
+            },
+            {
+              "value": "billing",
+              "label": "Billing",
+              "description": "Manage invoices and plans"
             }
           ]
         },
         {
           "id": "row2",
           "component": "Row",
-          "gap": 3,
-          "align": "start",
           "children": [
             "email2Field",
             "role2Field"
-          ]
+          ],
+          "gap": 3,
+          "align": "start"
         },
         {
           "id": "email2Field",
           "component": "FormField",
           "label": "Person 2 email",
           "required": true,
-          "weight": 2,
-          "child": "email2"
+          "child": "email2",
+          "weight": 2
         },
         {
           "id": "email2",
           "component": "TextField",
-          "leading": "Mail",
-          "placeholder": "name@company.com",
           "value": {
             "@path": "/invites/1/email"
           },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
           "@checks": [
             {
               "condition": {
@@ -179,8 +184,8 @@
           "id": "role2Field",
           "component": "FormField",
           "label": "Role",
-          "weight": 1,
-          "child": "role2"
+          "child": "role2",
+          "weight": 1
         },
         {
           "id": "role2",
@@ -192,7 +197,7 @@
             {
               "value": "admin",
               "label": "Admin",
-              "description": "Manage members, billing and settings"
+              "description": "Full access, manage members and billing"
             },
             {
               "value": "member",
@@ -203,35 +208,40 @@
               "value": "viewer",
               "label": "Viewer",
               "description": "Read-only access"
+            },
+            {
+              "value": "billing",
+              "label": "Billing",
+              "description": "Manage invoices and plans"
             }
           ]
         },
         {
           "id": "row3",
           "component": "Row",
-          "gap": 3,
-          "align": "start",
           "children": [
             "email3Field",
             "role3Field"
-          ]
+          ],
+          "gap": 3,
+          "align": "start"
         },
         {
           "id": "email3Field",
           "component": "FormField",
           "label": "Person 3 email",
           "required": true,
-          "weight": 2,
-          "child": "email3"
+          "child": "email3",
+          "weight": 2
         },
         {
           "id": "email3",
           "component": "TextField",
-          "leading": "Mail",
-          "placeholder": "name@company.com",
           "value": {
             "@path": "/invites/2/email"
           },
+          "placeholder": "name@company.com",
+          "leading": "Mail",
           "@checks": [
             {
               "condition": {
@@ -250,8 +260,8 @@
           "id": "role3Field",
           "component": "FormField",
           "label": "Role",
-          "weight": 1,
-          "child": "role3"
+          "child": "role3",
+          "weight": 1
         },
         {
           "id": "role3",
@@ -263,7 +273,7 @@
             {
               "value": "admin",
               "label": "Admin",
-              "description": "Manage members, billing and settings"
+              "description": "Full access, manage members and billing"
             },
             {
               "value": "member",
@@ -274,65 +284,69 @@
               "value": "viewer",
               "label": "Viewer",
               "description": "Read-only access"
+            },
+            {
+              "value": "billing",
+              "label": "Billing",
+              "description": "Manage invoices and plans"
             }
           ]
-        },
-        {
-          "id": "rolesNote",
-          "component": "InlineAlert",
-          "tone": "info",
-          "text": "Admins can manage members and billing. Members can create and edit projects. Viewers have read-only access."
         },
         {
           "id": "msgField",
           "component": "FormField",
           "label": "Personal message",
-          "hint": "Optional. Included in the invitation email.",
+          "hint": "Optional, included in the invitation email.",
           "child": "msg"
         },
         {
           "id": "msg",
           "component": "TextArea",
-          "minRows": 2,
-          "placeholder": "Welcome to the team!",
           "value": {
             "@path": "/message"
-          }
+          },
+          "placeholder": "Welcome aboard!",
+          "autoGrow": true,
+          "minRows": 2,
+          "maxRows": 5
         },
         {
-          "id": "footerTray",
+          "id": "rolesNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "text": "Admins can invite others and change billing. Invitations expire after 7 days."
+        },
+        {
+          "id": "footerRow",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
             "cancelBtn",
             "sendBtn"
-          ]
+          ],
+          "justify": "end",
+          "gap": 2
         },
         {
           "id": "cancelBtn",
           "component": "Button",
-          "variant": "ghost",
           "label": "Cancel",
+          "variant": "ghost",
           "action": {
             "event": {
-              "name": "cancel_invite"
+              "name": "cancel_invites"
             }
           }
         },
         {
           "id": "sendBtn",
           "component": "Button",
+          "label": "Send 3 invites",
           "variant": "primary",
           "leading": "Send",
-          "label": "Send 3 invites",
           "action": {
             "event": {
               "name": "send_invites",
               "context": {
-                "workspace": {
-                  "@path": "/workspace"
-                },
                 "invites": {
                   "@path": "/invites"
                 },
@@ -375,7 +389,7 @@
                   ]
                 }
               },
-              "message": "Enter a valid email address for each person"
+              "message": "All three email addresses must be valid"
             }
           ]
         }

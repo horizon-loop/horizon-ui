@@ -1,0 +1,119 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "s1",
+      "path": "/",
+      "value": {
+        "insights": [
+          {
+            "id": "activation",
+            "title": "Activation rate",
+            "value": "42%",
+            "delta": 12.4,
+            "body": "Weekly activation rose to 42%, driven by the new onboarding flow.",
+            "series": [
+              31,
+              33,
+              35,
+              38,
+              40,
+              42,
+              42
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "dau",
+            "title": "Daily active users",
+            "value": "18.2k",
+            "delta": 3.2,
+            "body": "DAU grew 3.2% week over week, led by mobile and web.",
+            "series": [
+              17.1,
+              17.4,
+              17.6,
+              17.9,
+              18,
+              18.1,
+              18.2
+            ],
+            "tone": "neutral"
+          },
+          {
+            "id": "trial",
+            "title": "Trial to paid conversion",
+            "value": "11.8%",
+            "delta": 0.9,
+            "body": "Trial conversion improved after the pricing page update.",
+            "series": [
+              10.2,
+              10.5,
+              10.8,
+              11,
+              11.3,
+              11.6,
+              11.8
+            ],
+            "tone": "accent"
+          },
+          {
+            "id": "crashfree",
+            "title": "Crash-free sessions",
+            "value": "99.2%",
+            "delta": 0.2,
+            "body": "Stability remains strong following the latest patch.",
+            "series": [
+              98.8,
+              98.9,
+              99,
+              99.1,
+              99.1,
+              99.2,
+              99.2
+            ],
+            "tone": "info"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "carousel"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "This week's product insights",
+          "variant": "body"
+        },
+        {
+          "id": "carousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 1
+        }
+      ]
+    }
+  }
+]

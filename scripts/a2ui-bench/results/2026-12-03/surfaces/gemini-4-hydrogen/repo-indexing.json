@@ -1,0 +1,420 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "monorepo_index",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "monorepo_index",
+      "value": {
+        "selectedNode": "packages_ui",
+        "steps": [
+          {
+            "id": "discover",
+            "label": "Discover workspace",
+            "description": "14 packages found",
+            "status": "done"
+          },
+          {
+            "id": "parse",
+            "label": "Parse AST & symbols",
+            "description": "18,420 symbols",
+            "status": "done"
+          },
+          {
+            "id": "embed",
+            "label": "Generate embeddings",
+            "description": "76% complete",
+            "status": "active"
+          },
+          {
+            "id": "graph",
+            "label": "Build dependency graph",
+            "description": "Queued",
+            "status": "pending"
+          }
+        ],
+        "packages": [
+          {
+            "id": "apps_web",
+            "name": "apps/web",
+            "type": "Next.js App",
+            "status": "ok",
+            "updated": "412 files",
+            "size": "2.4 MB"
+          },
+          {
+            "id": "apps_api",
+            "name": "apps/api",
+            "type": "Node Service",
+            "status": "ok",
+            "updated": "286 files",
+            "size": "1.8 MB"
+          },
+          {
+            "id": "packages_core",
+            "name": "packages/core",
+            "type": "TS Library",
+            "status": "ok",
+            "updated": "318 files",
+            "size": "1.5 MB"
+          },
+          {
+            "id": "packages_ui",
+            "name": "packages/ui",
+            "type": "Component Lib",
+            "status": "syncing",
+            "updated": "194 / 340 files",
+            "size": "1.1 MB"
+          },
+          {
+            "id": "packages_db",
+            "name": "packages/db",
+            "type": "Prisma & SQL",
+            "status": "ok",
+            "updated": "96 files",
+            "size": "640 KB"
+          },
+          {
+            "id": "packages_workers",
+            "name": "packages/workers",
+            "type": "Queue Workers",
+            "status": "syncing",
+            "updated": "12 / 145 files",
+            "size": "520 KB"
+          },
+          {
+            "id": "tooling_eslint",
+            "name": "tooling/eslint-config",
+            "type": "Config",
+            "status": "ok",
+            "updated": "14 files",
+            "size": "48 KB"
+          }
+        ],
+        "tree": [
+          {
+            "id": "apps",
+            "label": "apps",
+            "kind": "folder-open",
+            "badge": "100%",
+            "status": "none",
+            "children": [
+              {
+                "id": "apps_web_node",
+                "label": "web",
+                "kind": "module",
+                "meta": "412 files",
+                "badge": "indexed",
+                "status": "added"
+              },
+              {
+                "id": "apps_api_node",
+                "label": "api",
+                "kind": "module",
+                "meta": "286 files",
+                "badge": "indexed",
+                "status": "added"
+              }
+            ]
+          },
+          {
+            "id": "packages",
+            "label": "packages",
+            "kind": "folder-open",
+            "badge": "72%",
+            "status": "none",
+            "children": [
+              {
+                "id": "packages_core_node",
+                "label": "core",
+                "kind": "source-folder",
+                "meta": "318 files",
+                "badge": "indexed",
+                "status": "added"
+              },
+              {
+                "id": "packages_ui_node",
+                "label": "ui",
+                "kind": "source-folder",
+                "meta": "194/340 files",
+                "badge": "syncing",
+                "status": "modified"
+              },
+              {
+                "id": "packages_db_node",
+                "label": "db",
+                "kind": "source-folder",
+                "meta": "96 files",
+                "badge": "indexed",
+                "status": "added"
+              },
+              {
+                "id": "packages_workers_node",
+                "label": "workers",
+                "kind": "source-folder",
+                "meta": "12/145 files",
+                "badge": "queued",
+                "status": "none"
+              }
+            ]
+          },
+          {
+            "id": "node_modules_node",
+            "label": "node_modules",
+            "kind": "folder",
+            "meta": "skipped",
+            "badge": "ignored",
+            "status": "ignored"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "monorepo_index",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header_row",
+            "progress_card",
+            "stats_row",
+            "coverage_card",
+            "actions_tray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header_row",
+          "component": "Row",
+          "children": [
+            "agent_status",
+            "status_pill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "agent_status",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Repo Indexer",
+          "detail": "Embedding packages/ui and packages/workers",
+          "model": "apollo-deep",
+          "elapsedMs": 14200
+        },
+        {
+          "id": "status_pill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Indexing",
+          "detail": "76%"
+        },
+        {
+          "id": "progress_card",
+          "component": "Card",
+          "title": "Monorepo Indexing Progress",
+          "description": "Scanning workspace packages, parsing AST symbols, and building vector embeddings",
+          "child": "progress_col",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "progress_col",
+          "component": "Column",
+          "children": [
+            "overall_progress",
+            "pipeline_steps"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "overall_progress",
+          "component": "ProgressBar",
+          "value": 76,
+          "max": 100,
+          "tone": "ai",
+          "size": "md",
+          "label": "Overall progress (1,842 / 2,410 files)",
+          "showValue": true
+        },
+        {
+          "id": "pipeline_steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "children": [
+            "stat_files",
+            "stat_symbols",
+            "stat_packages",
+            "stat_skipped"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "stat_files",
+          "component": "Stat",
+          "label": "Files Indexed",
+          "value": "1,842",
+          "unit": "/ 2,410",
+          "tone": "ai",
+          "icon": "File",
+          "weight": 1
+        },
+        {
+          "id": "stat_symbols",
+          "component": "Stat",
+          "label": "Symbols Extracted",
+          "value": "18.4k",
+          "delta": 12.4,
+          "tone": "success",
+          "icon": "Sparkles",
+          "weight": 1
+        },
+        {
+          "id": "stat_packages",
+          "component": "Stat",
+          "label": "Packages Covered",
+          "value": "11 / 14",
+          "tone": "info",
+          "icon": "Folder",
+          "weight": 1
+        },
+        {
+          "id": "stat_skipped",
+          "component": "Stat",
+          "label": "Ignored / Skipped",
+          "value": "312",
+          "tone": "neutral",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "coverage_card",
+          "component": "Card",
+          "title": "Workspace Coverage",
+          "description": "Packages and directories covered so far",
+          "child": "coverage_tabs",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "coverage_tabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "size": "sm",
+          "tabs": [
+            {
+              "title": "Packages",
+              "child": "packages_table"
+            },
+            {
+              "title": "File Tree",
+              "child": "repo_tree"
+            }
+          ]
+        },
+        {
+          "id": "packages_table",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/packages"
+          }
+        },
+        {
+          "id": "repo_tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree"
+          },
+          "selected": {
+            "@path": "/selectedNode"
+          },
+          "expanded": [
+            "apps",
+            "packages"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "actions_tray",
+          "component": "Tray",
+          "children": [
+            "actions_row"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actions_row",
+          "component": "Row",
+          "children": [
+            "hint_text",
+            "action_buttons"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "hint_text",
+          "component": "Text",
+          "text": "You can already ask questions about covered packages while indexing finishes.",
+          "variant": "caption"
+        },
+        {
+          "id": "action_buttons",
+          "component": "ButtonGroup",
+          "children": [
+            "pause_btn",
+            "ask_btn"
+          ],
+          "attached": false
+        },
+        {
+          "id": "pause_btn",
+          "component": "Button",
+          "label": "Pause",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "pause_indexing"
+            }
+          }
+        },
+        {
+          "id": "ask_btn",
+          "component": "Button",
+          "label": "Ask a Question",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "open_qa"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,188 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rendering_cmp",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rendering_cmp",
+      "path": "/",
+      "value": {
+        "decision": {
+          "approach": "ssg"
+        },
+        "comparisonRows": [
+          {
+            "id": "ttfb",
+            "dimension": "Time to First Byte (TTFB)",
+            "ssg": "15-40 ms (CDN edge)",
+            "ssr": "120-350 ms (Origin render)",
+            "winner": "Static Generation"
+          },
+          {
+            "id": "seo",
+            "dimension": "SEO & Core Web Vitals",
+            "ssg": "Consistently green LCP & CLS",
+            "ssr": "Crawlable HTML, sensitive to load",
+            "winner": "Static Generation"
+          },
+          {
+            "id": "freshness",
+            "dimension": "Content Freshness",
+            "ssg": "Deploy or CMS webhook revalidation",
+            "ssr": "Instant on every request",
+            "winner": "Server-Side Rendering"
+          },
+          {
+            "id": "personalization",
+            "dimension": "Request-time Personalization",
+            "ssg": "Edge middleware or client hydration",
+            "ssr": "Native access to cookies, geo & headers",
+            "winner": "Server-Side Rendering"
+          },
+          {
+            "id": "resilience",
+            "dimension": "Campaign Spike Resilience",
+            "ssg": "Absorbed by CDN; zero origin load",
+            "ssr": "Requires autoscaling & CMS caching",
+            "winner": "Static Generation"
+          },
+          {
+            "id": "cost",
+            "dimension": "Infra Cost (~500k visits/mo)",
+            "ssg": "~$5-$20 (CDN bandwidth)",
+            "ssr": "~$80-$250 (Compute + warm nodes)",
+            "winner": "Static Generation"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rendering_cmp",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "recAlert",
+            "decisionCard",
+            "metricsCard"
+          ]
+        },
+        {
+          "id": "recAlert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Recommendation for Marketing Sites",
+          "text": "Static Generation (SSG) is the strongest default for marketing pages: content changes on editorial schedules rather than per visitor, while CDN-cached HTML maximizes Core Web Vitals, paid-ad landing speed, and launch-day reliability."
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Rendering Strategy: Marketing Site",
+          "value": {
+            "@path": "/decision/approach"
+          },
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static Site Generation (SSG)",
+              "description": "Pre-renders HTML at build time (with optional on-demand webhook revalidation from your CMS) and serves pages directly from global CDN edge nodes.",
+              "recommended": true,
+              "effort": "low",
+              "pros": [
+                "Sub-50ms global TTFB boosts SEO rankings and ad conversion rates",
+                "Immune to launch-day traffic spikes since no origin server runs per visit",
+                "Site stays online even if your headless CMS or internal APIs go down",
+                "Minimal hosting cost and effortless per-PR preview deployments"
+              ],
+              "cons": [
+                "CMS edits require a build or webhook revalidation (typically 5-60s delay)",
+                "Full build times grow if page count scales into the tens of thousands",
+                "Dynamic A/B testing or geo-banners require edge middleware or client scripts"
+              ]
+            },
+            {
+              "id": "ssr",
+              "title": "Server-Side Rendering (SSR)",
+              "description": "Renders fresh HTML on the server for every incoming request using live CMS queries, request headers, and user session context.",
+              "recommended": false,
+              "effort": "medium",
+              "pros": [
+                "CMS edits and pricing updates go live instantaneously with zero rebuilds",
+                "First-class request-time personalization (geo-routing, UTM variants, auth state)",
+                "Build duration stays flat regardless of how many landing pages exist",
+                "Delivers complete, indexable HTML to search crawlers and social bots"
+              ],
+              "cons": [
+                "Slower TTFB (120-350ms+) due to server compute and upstream CMS fetches",
+                "Viral or campaign traffic spikes can saturate servers or CMS rate limits",
+                "Higher monthly compute cost and operational overhead (caching, uptime alerts)",
+                "CMS latency or downtime directly impacts visitor page loads"
+              ]
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "select_rendering_strategy",
+              "context": {
+                "strategy": {
+                  "@path": "/decision/approach"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "metricsCard",
+          "component": "Card",
+          "title": "Head-to-Head Trade-offs",
+          "description": "Expected profile for a ~200-page marketing site backed by a headless CMS at 500k monthly visits",
+          "child": "metricsGrid"
+        },
+        {
+          "id": "metricsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dimension",
+              "header": "Dimension",
+              "width": 210,
+              "sortable": true
+            },
+            {
+              "key": "ssg",
+              "header": "Static Generation (SSG)",
+              "width": 240
+            },
+            {
+              "key": "ssr",
+              "header": "Server-Side Rendering (SSR)",
+              "width": 240
+            },
+            {
+              "key": "winner",
+              "header": "Better Fit",
+              "width": 170,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/comparisonRows"
+          },
+          "density": "comfortable",
+          "resizableColumns": true
+        }
+      ]
+    }
+  }
+]

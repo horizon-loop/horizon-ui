@@ -14,243 +14,183 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "header",
             "run",
             "stats",
+            "diagnosis",
             "failCard",
             "actions"
-          ]
-        },
-        {
-          "id": "header",
-          "component": "Row",
-          "justify": "spaceBetween",
-          "align": "center",
-          "children": [
-            "title",
-            "status"
-          ]
-        },
-        {
-          "id": "title",
-          "component": "Text",
-          "text": "**Unit tests — internal/auth**"
-        },
-        {
-          "id": "status",
-          "component": "StatusPill",
-          "status": "error",
-          "label": "3 failed",
-          "detail": "48 tests · 4.21s"
+          ],
+          "gap": 4
         },
         {
           "id": "run",
           "component": "ToolRun",
           "call": {
-            "id": "run1",
-            "tool": "bash",
-            "title": "go test -race ./internal/auth/...",
+            "id": "call_1",
+            "tool": "shell",
+            "title": "Run auth unit tests",
             "args": {
-              "command": "go test -race -count=1 ./internal/auth/..."
+              "command": "go test ./internal/auth/... -v -count=1"
             },
-            "status": "error",
-            "durationMs": 4210,
+            "result": "FAIL\tgithub.com/acme/console/internal/auth\t4.218s\n46 passed, 3 failed, 1 skipped",
             "resultKind": "text",
-            "result": "--- FAIL: TestRefreshToken_Expired (0.00s)\n--- FAIL: TestHashPassword_CostFactor (0.31s)\n--- FAIL: TestSessionStore_ConcurrentRevoke (0.12s)\nFAIL\tgithub.com/acme/api/internal/auth\t4.210s\nFAIL",
-            "error": "exit status 1"
+            "status": "error",
+            "durationMs": 4218
           }
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "sPassed",
-            "sFailed",
-            "sSkipped",
-            "sCoverage"
-          ]
+            "statPassed",
+            "statFailed",
+            "statSkipped",
+            "statDuration"
+          ],
+          "gap": 3
         },
         {
-          "id": "sPassed",
+          "id": "statPassed",
           "component": "Stat",
-          "weight": 1,
           "label": "Passed",
-          "value": "44",
+          "value": "46",
           "tone": "success",
-          "icon": "Check"
+          "icon": "Check",
+          "weight": 1
         },
         {
-          "id": "sFailed",
+          "id": "statFailed",
           "component": "Stat",
-          "weight": 1,
           "label": "Failed",
           "value": "3",
           "tone": "danger",
-          "icon": "Warning"
+          "icon": "Warning",
+          "weight": 1
         },
         {
-          "id": "sSkipped",
+          "id": "statSkipped",
           "component": "Stat",
-          "weight": 1,
           "label": "Skipped",
           "value": "1",
-          "tone": "neutral"
+          "tone": "neutral",
+          "weight": 1
         },
         {
-          "id": "sCoverage",
+          "id": "statDuration",
           "component": "Stat",
-          "weight": 1,
-          "label": "Coverage",
-          "value": "81.4",
-          "unit": "%",
-          "delta": -2.1,
-          "tone": "warning"
+          "label": "Duration",
+          "value": "4.2",
+          "unit": "s",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "diagnosis",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Likely causes",
+          "text": "Two failures trace back to config changes in commit 8f3c21a: the token clock-skew leeway was raised to 5m and the bcrypt cost default dropped to 10. The OAuth failure is a nil session store in the test fixture."
         },
         {
           "id": "failCard",
           "component": "Card",
           "title": "Failed tests",
-          "description": "Open a failure to see the cause and the test output",
-          "child": "failAcc"
+          "description": "internal/auth — 3 of 50 tests",
+          "child": "failList"
         },
         {
-          "id": "failAcc",
-          "component": "Accordion",
-          "type": "single",
-          "variant": "card",
-          "value": [
-            "f1"
+          "id": "failList",
+          "component": "Column",
+          "children": [
+            "fail1",
+            "fail2",
+            "fail3"
           ],
-          "items": [
-            {
-              "value": "f1",
-              "title": "TestRefreshToken_Expired",
-              "meta": "token_test.go:112",
-              "icon": "Warning",
-              "content": "f1Col"
-            },
-            {
-              "value": "f2",
-              "title": "TestHashPassword_CostFactor",
-              "meta": "password_test.go:58",
-              "icon": "Warning",
-              "content": "f2Col"
-            },
-            {
-              "value": "f3",
-              "title": "TestSessionStore_ConcurrentRevoke",
-              "meta": "session_store.go:87 · data race",
-              "icon": "Warning",
-              "content": "f3Col"
+          "gap": 3
+        },
+        {
+          "id": "fail1",
+          "component": "ErrorCard",
+          "title": "TestRefreshToken_Expired",
+          "message": "token_test.go:88: expected error ErrTokenExpired, got <nil>. A token expired 2m ago was accepted because ClockSkewLeeway is now 5m.",
+          "stack": "--- FAIL: TestRefreshToken_Expired (0.01s)\n    token_test.go:88: Validate(expiredToken):\n        expected: auth.ErrTokenExpired\n        actual  : <nil>\n    token.go:142: leeway=5m0s exp=2024-05-14T10:02:00Z now=2024-05-14T10:04:00Z",
+          "onRetry": {
+            "event": {
+              "name": "rerun_test",
+              "context": {
+                "test": "TestRefreshToken_Expired"
+              }
             }
-          ]
+          }
         },
         {
-          "id": "f1Col",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "f1Why",
-            "f1Out"
-          ]
+          "id": "fail2",
+          "component": "ErrorCard",
+          "title": "TestHashPassword_BcryptCost",
+          "message": "password_test.go:41: expected bcrypt cost 12, got 10. DefaultCost in config/defaults.go was lowered.",
+          "stack": "--- FAIL: TestHashPassword_BcryptCost (0.31s)\n    password_test.go:41: bcrypt.Cost(hash):\n        expected: 12\n        actual  : 10",
+          "onRetry": {
+            "event": {
+              "name": "rerun_test",
+              "context": {
+                "test": "TestHashPassword_BcryptCost"
+              }
+            }
+          }
         },
         {
-          "id": "f1Why",
-          "component": "Markdown",
-          "source": "**Why it failed:** `ValidateRefresh` still accepts a token that expired exactly at the boundary. The expiry check in `token.go:74` uses `now.After(exp.Add(leeway))`, and the new 30s clock-skew leeway lets the expired fixture through. The test expects `ErrTokenExpired` but gets `nil`.\n\n**Likely fix:** apply leeway only to `nbf`/`iat`, or update the fixture to expire more than 30s ago."
-        },
-        {
-          "id": "f1Out",
-          "component": "CodeBlock",
-          "language": "plain",
-          "code": "=== RUN   TestRefreshToken_Expired\n    token_test.go:112: ValidateRefresh() error = <nil>, want ErrTokenExpired\n    token_test.go:113: token exp = 2024-05-14T09:00:00Z, now = 2024-05-14T09:00:12Z\n--- FAIL: TestRefreshToken_Expired (0.00s)"
-        },
-        {
-          "id": "f2Col",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "f2Why",
-            "f2Out"
-          ]
-        },
-        {
-          "id": "f2Why",
-          "component": "Markdown",
-          "source": "**Why it failed:** `HashPassword` produced a bcrypt hash with cost **10**, but the test requires **12**. `DefaultConfig()` in `config.go:22` falls back to `bcrypt.DefaultCost` when `AUTH_BCRYPT_COST` is unset, so the value was lost in the recent config refactor.\n\n**Likely fix:** set `BcryptCost: 12` in `DefaultConfig()`."
-        },
-        {
-          "id": "f2Out",
-          "component": "CodeBlock",
-          "language": "plain",
-          "code": "=== RUN   TestHashPassword_CostFactor\n    password_test.go:58: bcrypt.Cost(hash) = 10, want 12\n--- FAIL: TestHashPassword_CostFactor (0.31s)"
-        },
-        {
-          "id": "f3Col",
-          "component": "Column",
-          "gap": 2,
-          "children": [
-            "f3Why",
-            "f3Out"
-          ]
-        },
-        {
-          "id": "f3Why",
-          "component": "Markdown",
-          "source": "**Why it failed:** the race detector flagged writes to the `sessions` map without a lock. `Revoke()` deletes from the map while holding only `RLock`, so two goroutines revoking at once race with `Get()`.\n\n**Likely fix:** take `s.mu.Lock()` instead of `s.mu.RLock()` in `Revoke()` (`session_store.go:85`)."
-        },
-        {
-          "id": "f3Out",
-          "component": "CodeBlock",
-          "language": "plain",
-          "maxHeight": 220,
-          "code": "=== RUN   TestSessionStore_ConcurrentRevoke\n==================\nWARNING: DATA RACE\nWrite at 0x00c0001a4180 by goroutine 23:\n  runtime.mapdelete_faststr()\n  github.com/acme/api/internal/auth.(*SessionStore).Revoke()\n      internal/auth/session_store.go:87 +0x9c\n\nPrevious read at 0x00c0001a4180 by goroutine 22:\n  runtime.mapaccess2_faststr()\n  github.com/acme/api/internal/auth.(*SessionStore).Get()\n      internal/auth/session_store.go:61 +0x7a\n==================\n    testing.go:1398: race detected during execution of test\n--- FAIL: TestSessionStore_ConcurrentRevoke (0.12s)"
+          "id": "fail3",
+          "component": "ErrorCard",
+          "title": "TestOAuthCallback_StateMismatch",
+          "message": "panic: runtime error: invalid memory address or nil pointer dereference. The test handler is built without a SessionStore.",
+          "stack": "--- FAIL: TestOAuthCallback_StateMismatch (0.00s)\npanic: runtime error: invalid memory address or nil pointer dereference [recovered]\n[signal SIGSEGV: segmentation violation code=0x1 addr=0x18 pc=0x7a1c3e]\n\ngoroutine 37 [running]:\ngithub.com/acme/console/internal/auth.(*OAuthHandler).Callback(0xc0001a2000, ...)\n\t/src/internal/auth/oauth.go:117 +0x5e\ngithub.com/acme/console/internal/auth.TestOAuthCallback_StateMismatch(0xc000183a00)\n\t/src/internal/auth/oauth_test.go:64 +0x1d2",
+          "onRetry": {
+            "event": {
+              "name": "rerun_test",
+              "context": {
+                "test": "TestOAuthCallback_StateMismatch"
+              }
+            }
+          }
         },
         {
           "id": "actions",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
-            "rerunAll",
-            "rerunFailed"
-          ]
+            "rerunBtn",
+            "fixBtn"
+          ],
+          "gap": 2,
+          "justify": "end"
         },
         {
-          "id": "rerunAll",
+          "id": "rerunBtn",
           "component": "Button",
+          "label": "Re-run failed",
           "variant": "secondary",
-          "label": "Run all again",
-          "leading": "RefreshCw",
+          "leading": "Terminal",
           "action": {
             "event": {
-              "name": "rerun_tests",
+              "name": "rerun_failed",
               "context": {
-                "scope": "all",
                 "package": "./internal/auth/..."
               }
             }
           }
         },
         {
-          "id": "rerunFailed",
+          "id": "fixBtn",
           "component": "Button",
+          "label": "Propose fixes",
           "variant": "primary",
-          "label": "Re-run failed",
-          "leading": "Play",
+          "leading": "Sparkles",
           "action": {
             "event": {
-              "name": "rerun_tests",
+              "name": "propose_fixes",
               "context": {
-                "scope": "failed",
-                "tests": [
-                  "TestRefreshToken_Expired",
-                  "TestHashPassword_CostFactor",
-                  "TestSessionStore_ConcurrentRevoke"
-                ]
+                "package": "./internal/auth/..."
               }
             }
           }

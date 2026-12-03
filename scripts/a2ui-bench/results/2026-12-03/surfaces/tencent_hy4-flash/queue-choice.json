@@ -1,0 +1,214 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "emailq",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "emailq",
+      "path": "/",
+      "value": {
+        "queueChoice": {
+          "selected": ""
+        },
+        "comparison": {
+          "rows": [
+            {
+              "id": "fit",
+              "criterion": "Best fit",
+              "redis": "Low-latency streams and replay when Redis is already core infrastructure.",
+              "sqs": "Durable managed queue with simple retry and DLQ story.",
+              "postgres": "Small or internal workloads that benefit from transactional enqueueing."
+            },
+            {
+              "id": "delivery",
+              "criterion": "Delivery and durability",
+              "redis": "At-least-once with consumer groups; persistence depends on Redis config.",
+              "sqs": "At-least-once, multi-AZ durability, visibility timeout and DLQ.",
+              "postgres": "Transactional enqueueing, but workers still need idempotency."
+            },
+            {
+              "id": "ops",
+              "criterion": "Operations",
+              "redis": "Consumer group lag, pending entry cleanup and Redis capacity are your responsibility.",
+              "sqs": "AWS manages capacity; you tune timeouts, DLQs and alarms.",
+              "postgres": "Vacuum, locking, backoff and queue table maintenance are your responsibility."
+            },
+            {
+              "id": "scale",
+              "criterion": "Scaling",
+              "redis": "Very fast; horizontal with sharding, but consumer coordination is manual.",
+              "sqs": "Elastic throughput and near-unbounded standard queues.",
+              "postgres": "Fine for modest throughput; contention and bloat appear at high volume."
+            },
+            {
+              "id": "ordering",
+              "criterion": "Ordering",
+              "redis": "Ordered per stream; parallel consumers require a claim strategy.",
+              "sqs": "FIFO queues give strict order with lower throughput; standard does not.",
+              "postgres": "Can order by id/time; parallel workers need locking to preserve order."
+            },
+            {
+              "id": "cost",
+              "criterion": "Cost",
+              "redis": "Low marginal cost if Redis exists, otherwise another service to run.",
+              "sqs": "Pay per request; little fixed cost and no server to manage.",
+              "postgres": "No new service, but DB CPU, IO and maintenance overhead."
+            },
+            {
+              "id": "email",
+              "criterion": "Email worker notes",
+              "redis": "Good for bursty send pipelines and delayed retries via sorted sets.",
+              "sqs": "Best default for production email jobs: DLQ for bounces and permanent failures.",
+              "postgres": "Great when emails are created in the same DB transaction as business data."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "emailq",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "alert",
+            "comparisonCard",
+            "decisionCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Recommendation: start with SQS",
+          "text": "For a production email worker, SQS is the lowest-ops durable default. Choose Redis Streams only if Redis is already central and sub-second stream processing matters; choose Postgres for low volume and transactional enqueueing.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "comparisonCard",
+          "component": "Card",
+          "title": "Redis Streams vs SQS vs Postgres",
+          "description": "Trade-offs for an email job queue.",
+          "child": "comparisonGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "comparisonGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "criterion",
+              "header": "Criterion",
+              "width": 160,
+              "sortable": true
+            },
+            {
+              "key": "redis",
+              "header": "Redis Streams",
+              "width": 280
+            },
+            {
+              "key": "sqs",
+              "header": "Amazon SQS",
+              "width": 280
+            },
+            {
+              "key": "postgres",
+              "header": "Postgres table",
+              "width": 280
+            }
+          ],
+          "rows": {
+            "@path": "/comparison/rows"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 340
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Pick the email worker queue",
+          "options": [
+            {
+              "id": "sqs",
+              "title": "Amazon SQS (recommended)",
+              "description": "Managed durability, built-in retries and a dead-letter queue; minimal queue operations.",
+              "pros": [
+                "No queue servers to run",
+                "Automatic scaling and multi-AZ durability",
+                "Mature DLQ and visibility-timeout model"
+              ],
+              "cons": [
+                "Per-request cost",
+                "Standard queues are not strictly ordered",
+                "FIFO has throughput limits"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "redis_streams",
+              "title": "Redis Streams",
+              "description": "Fast stream processing with consumer groups and replay.",
+              "pros": [
+                "Very low latency",
+                "Consumer groups and pending-entry recovery",
+                "Replay and backlog inspection"
+              ],
+              "cons": [
+                "Durability depends on Redis persistence setup",
+                "Monitor lag and reclaim pending jobs",
+                "Another service if Redis is not already present"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "postgres_table",
+              "title": "Postgres queue table",
+              "description": "Queue jobs in the same database using SELECT ... FOR UPDATE SKIP LOCKED.",
+              "pros": [
+                "Transactional enqueue with business data",
+                "No new infrastructure",
+                "Easy to query and audit"
+              ],
+              "cons": [
+                "Polling adds DB load",
+                "Vacuum and lock contention at scale",
+                "Retry and delay logic is custom"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "value": {
+            "@path": "/queueChoice/selected"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "queueSelected",
+              "context": {
+                "selection": {
+                  "@path": "/queueChoice/selected"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

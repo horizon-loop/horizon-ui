@@ -1,0 +1,172 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invoiceDiff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invoiceDiff",
+      "path": "/",
+      "value": {
+        "readCall": {
+          "id": "call_1",
+          "tool": "readFile",
+          "title": "Read src/billing/parseInvoice.ts",
+          "args": {
+            "path": "src/billing/parseInvoice.ts"
+          },
+          "result": "export function parseInvoice(raw: RawInvoice | null | undefined): Invoice { ... }",
+          "resultKind": "code",
+          "status": "success",
+          "durationMs": 42
+        },
+        "files": [
+          {
+            "path": "src/billing/parseInvoice.ts",
+            "added": 9,
+            "removed": 2,
+            "hunks": [
+              {
+                "id": "hunk_1",
+                "header": "@@ -14,9 +14,16 @@ export interface Invoice {",
+                "lines": [
+                  " export interface ParseOptions {",
+                  "   strictCurrency?: boolean;",
+                  " }",
+                  " ",
+                  "-export function parseInvoice(raw: RawInvoice, options: ParseOptions = {}): Invoice {",
+                  "-  const lineItems = raw.items.map(parseLineItem);",
+                  "+export function parseInvoice(",
+                  "+  raw: RawInvoice | null | undefined,",
+                  "+  options: ParseOptions = {}",
+                  "+): Invoice | null {",
+                  "+  if (raw == null) {",
+                  "+    return null;",
+                  "+  }",
+                  "+",
+                  "+  const lineItems = (raw.items ?? []).map(parseLineItem);",
+                  "   const subtotalCents = lineItems.reduce((sum, item) => sum + item.totalCents, 0);",
+                  "   const taxCents = Math.round(subtotalCents * (raw.taxRate ?? 0));",
+                  "   return {"
+                ],
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "path": "src/billing/parseInvoice.test.ts",
+            "added": 7,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "hunk_2",
+                "header": "@@ -48,4 +48,11 @@ describe('parseInvoice', () => {",
+                "lines": [
+                  "     expect(invoice?.totalCents).toBe(12960);",
+                  "   });",
+                  "+",
+                  "+  it('returns null when given null or undefined input', () => {",
+                  "+    expect(parseInvoice(null)).toBeNull();",
+                  "+    expect(parseInvoice(undefined)).toBeNull();",
+                  "+  });",
+                  " });"
+                ],
+                "status": "pending"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invoiceDiff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "readTool",
+            "summaryCard",
+            "diffCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "readTool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/readCall"
+          }
+        },
+        {
+          "id": "summaryCard",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Null guard added to parseInvoice",
+          "text": "Updated parseInvoice to accept null | undefined and return null safely, guarded raw.items against missing arrays, and added unit test coverage."
+        },
+        {
+          "id": "diffCard",
+          "component": "Card",
+          "title": "Review Changes",
+          "description": "Accept or reject individual hunks, or apply all changes to src/billing.",
+          "actions": "fileBadge",
+          "child": "diffReview"
+        },
+        {
+          "id": "fileBadge",
+          "component": "Badge",
+          "label": "2 files (+16 / -2)",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunkDecision",
+              "context": {
+                "files": {
+                  "@path": "/files"
+                }
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptAll",
+              "context": {
+                "files": {
+                  "@path": "/files"
+                }
+              }
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectAll",
+              "context": {
+                "files": {
+                  "@path": "/files"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

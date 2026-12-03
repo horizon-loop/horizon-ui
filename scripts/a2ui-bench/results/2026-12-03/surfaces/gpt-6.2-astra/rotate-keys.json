@@ -1,0 +1,99 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rotation",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "staging": {
+          "decision": "",
+          "note": ""
+        },
+        "production": {
+          "decision": "",
+          "note": ""
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Stripe API key rotation",
+          "description": "No keys have changed. Each approval applies only to the named environment for this rotation.",
+          "child": "approvals"
+        },
+        {
+          "id": "approvals",
+          "component": "Column",
+          "children": [
+            "stagingPrompt",
+            "productionPrompt"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "title": "Rotate staging keys?",
+          "description": "Only staging services will change. Any service still using an old key after revocation will lose Stripe API access.",
+          "action": {
+            "tool": "Stripe",
+            "summary": "Create replacement staging keys, update staging services, and verify Stripe requests before revoking the old keys.",
+            "risk": "medium"
+          },
+          "decided": {
+            "@path": "/staging/decision"
+          },
+          "decidedNote": {
+            "@path": "/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripe_rotation_decision",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/staging/decision"
+                },
+                "note": {
+                  "@path": "/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "productionPrompt",
+          "component": "PermissionPrompt",
+          "title": "Rotate production keys?",
+          "description": "This affects live payments. A service still using a revoked key could fail to process payments or refunds.",
+          "action": {
+            "tool": "Stripe",
+            "summary": "Create replacement production keys, update live services, and verify Stripe requests before revoking the old keys.",
+            "risk": "high"
+          },
+          "decided": {
+            "@path": "/production/decision"
+          },
+          "decidedNote": {
+            "@path": "/production/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "stripe_rotation_decision",
+              "context": {
+                "environment": "production",
+                "decision": {
+                  "@path": "/production/decision"
+                },
+                "note": {
+                  "@path": "/production/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

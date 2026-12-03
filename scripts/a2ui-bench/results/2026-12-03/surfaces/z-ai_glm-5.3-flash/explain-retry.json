@@ -1,0 +1,102 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "overview",
+            "scheduleCard",
+            "codeCard",
+            "guidanceRow",
+            "tipAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "overview",
+          "component": "Markdown",
+          "source": "**Exponential backoff with jitter** is the standard way to retry a flaky operation (usually a network call). On each failure you wait before trying again — and each wait grows **exponentially** — while **jitter** adds a random offset so many clients never retry in lockstep.\n\nWithout jitter, one brief outage makes every client time out together, then retry together: a *thundering herd* that keeps the service down. Jitter spreads the retries out and gives the service room to recover."
+        },
+        {
+          "id": "scheduleCard",
+          "component": "Card",
+          "child": "scheduleMd",
+          "title": "The delay schedule — full jitter, base 200 ms, cap 8 s",
+          "elevation": 1
+        },
+        {
+          "id": "scheduleMd",
+          "component": "Markdown",
+          "source": "Delay before retry *n* is `min(cap, base × 2^n)`; the client then waits a random amount up to that ceiling (the AWS-recommended *full jitter* variant):\n\n| Retry | Ceiling | Actual wait |\n|---|---|---|\n| 1 | 200 ms | anywhere in 0 – 200 ms |\n| 2 | 400 ms | 0 – 400 ms |\n| 3 | 800 ms | 0 – 800 ms |\n| 4 | 1.6 s | 0 – 1.6 s |\n| 5 | 3.2 s | 0 – 3.2 s |\n| 6+ | 8 s (cap) | 0 – 8 s |\n\nThe **cap** keeps worst-case latency bounded; the **randomness** keeps the herd apart."
+        },
+        {
+          "id": "codeCard",
+          "component": "Card",
+          "child": "codeBlock",
+          "title": "Minimal implementation",
+          "elevation": 1
+        },
+        {
+          "id": "codeBlock",
+          "component": "CodeBlock",
+          "code": "async function withRetry<T>(\n  fn: () => Promise<T>,\n  { attempts = 6, baseMs = 200, capMs = 8_000 } = {},\n): Promise<T> {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === attempts - 1 || !isTransient(err)) throw err;\n      const ceiling = Math.min(capMs, baseMs * 2 ** attempt);\n      await new Promise((r) => setTimeout(r, Math.random() * ceiling)); // full jitter\n    }\n  }\n}",
+          "language": "typescript",
+          "filename": "retry.ts",
+          "showLineNumbers": true
+        },
+        {
+          "id": "guidanceRow",
+          "component": "Row",
+          "children": [
+            "useCard",
+            "avoidCard"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "useCard",
+          "component": "Card",
+          "child": "useMd",
+          "title": "Reach for it when",
+          "elevation": 1
+        },
+        {
+          "id": "useMd",
+          "component": "Markdown",
+          "source": "- **Transient failures** — 429s, 503s, connection resets, timeouts\n- **Many clients hitting one shared service** — this is where jitter earns its keep\n- **Background jobs, queues, syncs** — a delayed retry costs nothing\n- **API/SDK clients** — most HTTP libraries ship it as a built-in retry policy"
+        },
+        {
+          "id": "avoidCard",
+          "component": "Card",
+          "child": "avoidMd",
+          "title": "Think twice when",
+          "elevation": 1
+        },
+        {
+          "id": "avoidMd",
+          "component": "Markdown",
+          "source": "- **Non-idempotent calls** — a retried payment can charge twice; add idempotency keys first\n- **`Retry-After` headers** — the server told you how long; it beats your own schedule\n- **Permanent errors** — 401/403/400 will not heal; fail fast instead of retrying\n- **Interactive UX** — a long silent wait feels broken; show progress or a Retry button\n- **Sustained outages** — cap attempts and add a circuit breaker"
+        },
+        {
+          "id": "tipAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Rule of thumb",
+          "text": "Retry only what is transient, cap the attempts and total wall-clock time, and let jitter spread the load. When the server sends Retry-After, honor it over your own schedule."
+        }
+      ]
+    }
+  }
+]

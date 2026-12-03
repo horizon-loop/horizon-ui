@@ -1,0 +1,88 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "delOrders1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "descText",
+            "callersHeader",
+            "callItem1",
+            "callItem2",
+            "buttonRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Delete /v1/orders endpoint?",
+          "variant": "body"
+        },
+        {
+          "id": "descText",
+          "component": "Text",
+          "text": "Are you sure you want to delete this endpoint? This action cannot be undone.",
+          "variant": "body"
+        },
+        {
+          "id": "callersHeader",
+          "component": "Text",
+          "text": "Endpoints still referencing it:",
+          "variant": "body"
+        },
+        {
+          "id": "callItem1",
+          "component": "Text",
+          "text": "/v1/users (GET)",
+          "variant": "body"
+        },
+        {
+          "id": "callItem2",
+          "component": "Text",
+          "text": "/v1/orders/create (POST)",
+          "variant": "body"
+        },
+        {
+          "id": "buttonRow",
+          "component": "Row",
+          "children": [
+            "approveButton",
+            "cancelButton"
+          ],
+          "gap": 2,
+          "justify": "end"
+        },
+        {
+          "id": "approveButton",
+          "component": "Button",
+          "label": "Delete",
+          "variant": "danger",
+          "action": {
+            "event": {
+              "name": "approveDelete",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "cancelButton",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "cancelDelete",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

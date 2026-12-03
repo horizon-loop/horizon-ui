@@ -2,112 +2,123 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "onboard",
+      "surfaceId": "onboarding",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
+        "steps": [
+          {
+            "id": "s1",
+            "label": "Day 1: Setup",
+            "description": "Laptop, accounts, repo"
+          },
+          {
+            "id": "s2",
+            "label": "Day 2: Access",
+            "description": "Environments and tools"
+          },
+          {
+            "id": "s3",
+            "label": "Day 3-4: First task",
+            "description": "Ship a small change"
+          },
+          {
+            "id": "s4",
+            "label": "Day 5: Review",
+            "description": "Retro with your lead"
+          }
+        ],
+        "step": 0,
         "plan": [
           {
-            "id": "d1",
-            "label": "Day 1: Setup",
+            "id": "p1",
+            "label": "Install tooling",
+            "status": "done",
+            "detail": "Homebrew, Node 20, Docker, gh CLI"
+          },
+          {
+            "id": "p2",
+            "label": "Clone the monorepo",
             "status": "active",
-            "detail": "Get your machine and accounts ready",
-            "children": [
-              {
-                "id": "d1a",
-                "label": "Pick up laptop and sign in with SSO",
-                "status": "done"
-              },
-              {
-                "id": "d1b",
-                "label": "Install Node 20, Docker, and the team CLI",
-                "status": "active"
-              },
-              {
-                "id": "d1c",
-                "label": "Clone the monorepo and run the dev server",
-                "status": "pending"
-              }
-            ]
+            "detail": "gh repo clone acme/platform"
           },
           {
-            "id": "d2",
-            "label": "Day 2: Access",
+            "id": "p3",
+            "label": "Run the app locally",
             "status": "pending",
-            "detail": "Request permissions early; some take a day to approve",
-            "children": [
-              {
-                "id": "d2a",
-                "label": "GitHub org, CI, and staging cloud role",
-                "status": "pending"
-              },
-              {
-                "id": "d2b",
-                "label": "Slack channels and on-call tool",
-                "status": "pending"
-              }
-            ]
+            "detail": "pnpm install && pnpm dev"
           },
           {
-            "id": "d3",
-            "label": "Day 3: First change",
+            "id": "p4",
+            "label": "Pick up a good-first-issue",
             "status": "pending",
-            "detail": "Ship a small good-first-issue fix",
-            "children": [
-              {
-                "id": "d3a",
-                "label": "Open a PR and get a review",
-                "status": "pending"
-              }
-            ]
-          },
-          {
-            "id": "d4",
-            "label": "Day 4: Meet the team",
-            "status": "pending",
-            "detail": "1:1s with your buddy, manager, and PM"
-          },
-          {
-            "id": "d5",
-            "label": "Day 5: Retro and goals",
-            "status": "pending",
-            "detail": "Agree 30-day goals with your manager"
+            "detail": "Label: good-first-issue"
           }
         ],
         "access": [
           {
             "id": "a1",
-            "name": "GitHub org",
+            "name": "GitHub org: acme",
             "type": "Source control",
             "status": "ok",
-            "updated": "Day 1"
+            "updated": "Granted"
           },
           {
             "id": "a2",
-            "name": "CI / build system",
-            "type": "Pipelines",
-            "status": "syncing",
-            "updated": "Requested"
+            "name": "Slack workspace",
+            "type": "Communication",
+            "status": "ok",
+            "updated": "Granted"
           },
           {
             "id": "a3",
-            "name": "Staging cloud role",
-            "type": "Infrastructure",
-            "status": "warning",
-            "updated": "Needs manager approval"
+            "name": "Staging environment",
+            "type": "Cloud",
+            "status": "syncing",
+            "updated": "Pending approval"
           },
           {
             "id": "a4",
-            "name": "Production read-only",
-            "type": "Infrastructure",
+            "name": "Datadog",
+            "type": "Observability",
             "status": "warning",
-            "updated": "After week 2"
+            "updated": "Request via IT"
           },
           {
             "id": "a5",
-            "name": "On-call rotation",
-            "type": "PagerDuty",
-            "status": "syncing",
-            "updated": "Shadow only"
+            "name": "Production read-only",
+            "type": "Cloud",
+            "status": "warning",
+            "updated": "After week 2"
+          }
+        ],
+        "people": [
+          {
+            "id": "r1",
+            "name": "Priya Raman",
+            "role": "Engineering manager",
+            "topic": "Goals, expectations, 1:1s",
+            "slack": "@priya"
+          },
+          {
+            "id": "r2",
+            "name": "Marcus Lee",
+            "role": "Onboarding buddy",
+            "topic": "Day-to-day questions, code tour",
+            "slack": "@marcus"
+          },
+          {
+            "id": "r3",
+            "name": "Aiko Tanaka",
+            "role": "Platform lead",
+            "topic": "Architecture, deploys",
+            "slack": "@aiko"
+          },
+          {
+            "id": "r4",
+            "name": "Sam Ortiz",
+            "role": "IT support",
+            "topic": "Accounts and hardware",
+            "slack": "#it-help"
           }
         ]
       }
@@ -116,122 +127,186 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "onboard",
+      "surfaceId": "onboarding",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
+            "title",
             "intro",
+            "stepper",
             "tabs"
-          ]
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Welcome to the team! Your first week",
+          "variant": "body"
         },
         {
           "id": "intro",
           "component": "InlineAlert",
-          "tone": "info",
-          "title": "Welcome aboard",
-          "text": "Sample plan for your first week. Ask your buddy if anything here differs from reality."
+          "tone": "ai",
+          "title": "Don't try to do everything at once",
+          "text": "Focus on getting the app running locally by Wednesday. Ask questions early; everyone remembers being new.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "stepper",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "s1",
+              "label": "Day 1: Setup",
+              "description": "Laptop, accounts, repo",
+              "status": "active"
+            },
+            {
+              "id": "s2",
+              "label": "Day 2: Access",
+              "description": "Environments and tools",
+              "status": "pending"
+            },
+            {
+              "id": "s3",
+              "label": "Day 3-4: First task",
+              "description": "Ship a small change",
+              "status": "pending"
+            },
+            {
+              "id": "s4",
+              "label": "Day 5: Review",
+              "description": "Retro with your lead",
+              "status": "pending"
+            }
+          ],
+          "orientation": "horizontal"
         },
         {
           "id": "tabs",
           "component": "Tabs",
           "tabs": [
             {
-              "title": "Plan",
-              "child": "planCard"
+              "title": "Setup",
+              "child": "setupCol"
             },
             {
               "title": "Access",
-              "child": "accessCard"
+              "child": "accessCol"
             },
             {
               "title": "People",
-              "child": "peopleCard"
+              "child": "peopleCol"
             }
-          ]
+          ],
+          "variant": "underline"
         },
         {
-          "id": "planCard",
+          "id": "setupCol",
+          "component": "Column",
+          "children": [
+            "setupPlan",
+            "setupCode"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "setupPlan",
           "component": "PlanChecklist",
-          "title": "Your first week",
+          "title": "Local setup",
           "items": {
             "@path": "/plan"
           }
         },
         {
-          "id": "accessCard",
+          "id": "setupCode",
+          "component": "CodeBlock",
+          "language": "bash",
+          "filename": "setup.sh",
+          "code": "brew install node@20 pnpm gh\ngh repo clone acme/platform\ncd platform\npnpm install\npnpm dev"
+        },
+        {
+          "id": "accessCol",
+          "component": "Column",
+          "children": [
+            "accessTable",
+            "accessNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "accessTable",
           "component": "ResourceTable",
           "rows": {
             "@path": "/access"
           }
         },
         {
-          "id": "peopleCard",
+          "id": "accessNote",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Missing access?",
+          "text": "Post in #it-help with the tool name. Staging approvals usually take under a day."
+        },
+        {
+          "id": "peopleCol",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "p1",
-            "p2",
-            "p3",
-            "p4"
-          ]
+            "peopleGrid",
+            "peopleRow"
+          ],
+          "gap": 3
         },
         {
-          "id": "p1",
-          "component": "Card",
-          "title": "Dana Reyes",
-          "description": "Onboarding buddy · Ask about: setup, codebase, daily questions",
-          "child": "p1a"
+          "id": "peopleGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Name",
+              "width": 150
+            },
+            {
+              "key": "role",
+              "header": "Role",
+              "width": 170
+            },
+            {
+              "key": "topic",
+              "header": "Talk to them about"
+            },
+            {
+              "key": "slack",
+              "header": "Slack",
+              "mono": true,
+              "width": 110
+            }
+          ],
+          "rows": {
+            "@path": "/people"
+          },
+          "density": "comfortable"
         },
         {
-          "id": "p1a",
-          "component": "Avatar",
-          "name": "Dana Reyes",
-          "status": "online",
-          "size": 32
-        },
-        {
-          "id": "p2",
-          "component": "Card",
-          "title": "Marcus Lee",
-          "description": "Engineering manager · Ask about: goals, access approvals, career",
-          "child": "p2a"
-        },
-        {
-          "id": "p2a",
-          "component": "Avatar",
-          "name": "Marcus Lee",
-          "status": "away",
-          "size": 32
-        },
-        {
-          "id": "p3",
-          "component": "Card",
-          "title": "Priya Nair",
-          "description": "Product manager · Ask about: roadmap, priorities, customers",
-          "child": "p3a"
-        },
-        {
-          "id": "p3a",
-          "component": "Avatar",
-          "name": "Priya Nair",
-          "status": "online",
-          "size": 32
-        },
-        {
-          "id": "p4",
-          "component": "Card",
-          "title": "Sam Okafor",
-          "description": "IT & security · Ask about: laptop, SSO, permissions",
-          "child": "p4a"
-        },
-        {
-          "id": "p4a",
-          "component": "Avatar",
-          "name": "Sam Okafor",
-          "status": "busy",
+          "id": "peopleRow",
+          "component": "AvatarStack",
+          "people": [
+            {
+              "name": "Priya Raman"
+            },
+            {
+              "name": "Marcus Lee"
+            },
+            {
+              "name": "Aiko Tanaka"
+            },
+            {
+              "name": "Sam Ortiz"
+            }
+          ],
           "size": 32
         }
       ]

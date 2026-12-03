@@ -3,107 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "staging_migrations",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "components": [
-        {
-          "id": "root",
-          "component": "Column",
-          "gap": 3,
-          "children": [
-            "heading",
-            "status",
-            "steps",
-            "run_call",
-            "progress"
-          ]
-        },
-        {
-          "id": "heading",
-          "component": "Text",
-          "variant": "body",
-          "text": "**Pending migrations on staging** (db-staging-eu-1)"
-        },
-        {
-          "id": "status",
-          "component": "AgentStatus",
-          "name": "Migrator",
-          "state": "acting",
-          "detail": "Applying 0043_index_orders_customer",
-          "elapsedMs": 4200
-        },
-        {
-          "id": "steps",
-          "component": "ProgressSteps",
-          "orientation": "vertical",
-          "steps": [
-            {
-              "id": "connect",
-              "label": "Connect to staging",
-              "description": "db-staging-eu-1 as migrator role",
-              "status": "done"
-            },
-            {
-              "id": "snapshot",
-              "label": "Take snapshot",
-              "description": "snap-2024-06-11-1432",
-              "status": "done"
-            },
-            {
-              "id": "check",
-              "label": "Check pending migrations",
-              "description": "3 pending",
-              "status": "done"
-            },
-            {
-              "id": "m0042",
-              "label": "Apply 0042_add_invoice_status",
-              "description": "Added column, 1.2s",
-              "status": "done"
-            },
-            {
-              "id": "m0043",
-              "label": "Apply 0043_index_orders_customer",
-              "description": "Running",
-              "status": "active"
-            },
-            {
-              "id": "m0044",
-              "label": "Apply 0044_drop_legacy_sessions",
-              "description": "Waiting",
-              "status": "pending"
-            },
-            {
-              "id": "verify",
-              "label": "Verify schema",
-              "description": "Compare with expected schema",
-              "status": "pending"
-            }
-          ]
-        },
-        {
-          "id": "run_call",
-          "component": "ToolRun",
-          "call": {
-            "id": "run_0043",
-            "tool": "psql",
-            "title": "Apply 0043_index_orders_customer",
-            "status": "running",
-            "args": {
-              "env": "staging",
-              "file": "migrations/0043_index_orders_customer.sql"
-            }
-          }
-        },
-        {
-          "id": "progress",
-          "component": "ProgressBar",
-          "value": 40,
-          "max": 100,
-          "label": "Migrations applied: 1 of 3",
-          "showValue": true,
-          "tone": "accent"
-        }
-      ]
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
@@ -111,7 +11,88 @@
     "updateDataModel": {
       "surfaceId": "staging_migrations",
       "path": "/",
-      "value": {}
+      "value": {
+        "steps": [
+          {
+            "id": "m0041",
+            "label": "0041_add_orders_index",
+            "description": "Create index on orders(customer_id)",
+            "status": "done"
+          },
+          {
+            "id": "m0042",
+            "label": "0042_backfill_order_totals",
+            "description": "Backfill total_cents for 1.2M rows",
+            "status": "done"
+          },
+          {
+            "id": "m0043",
+            "label": "0043_add_invoice_table",
+            "description": "Create invoices table with FK to orders",
+            "status": "done"
+          },
+          {
+            "id": "m0044",
+            "label": "0044_rename_user_email",
+            "description": "Renaming users.email to email_address",
+            "status": "active"
+          },
+          {
+            "id": "m0045",
+            "label": "0045_drop_legacy_sessions",
+            "description": "Drop legacy sessions table",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "staging_migrations",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "subtitle",
+            "progress",
+            "steps"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Pending migrations on staging",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "orders-db · 5 migrations queued · running now",
+          "variant": "caption"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": 3,
+          "max": 5,
+          "label": "3 of 5 applied",
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        }
+      ]
     }
   }
 ]

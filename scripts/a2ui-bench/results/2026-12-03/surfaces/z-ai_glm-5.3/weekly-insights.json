@@ -1,0 +1,190 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "insights",
+      "path": "/",
+      "value": {
+        "insights": [
+          {
+            "id": "wau",
+            "title": "Weekly active users",
+            "value": "48,230",
+            "delta": 12.4,
+            "body": "Up 5,300 week over week, led by the onboarding redesign shipped Feb 11 - mostly EMEA self-serve signups.",
+            "series": [
+              39.5,
+              40.8,
+              41.2,
+              43.1,
+              44.6,
+              45.9,
+              48.2
+            ],
+            "tone": "success"
+          },
+          {
+            "id": "conversion",
+            "title": "Signup conversion",
+            "value": "8.9%",
+            "delta": -3.2,
+            "body": "Slipped from 9.2% after Wednesday's pricing-page experiment; hold one more week before rolling it back.",
+            "series": [
+              9.4,
+              9.3,
+              9.2,
+              9,
+              8.8,
+              8.9
+            ],
+            "tone": "warning"
+          },
+          {
+            "id": "adoption",
+            "title": "Beta editor adoption",
+            "value": "34%",
+            "delta": 18.2,
+            "body": "The beta editor now appears in 34% of sessions, up from 29% last week; power users converted fastest.",
+            "series": [
+              12,
+              18,
+              22,
+              26,
+              29,
+              34
+            ],
+            "tone": "accent"
+          },
+          {
+            "id": "churn",
+            "title": "Net revenue churn",
+            "value": "2.1%",
+            "delta": 0.3,
+            "body": "Starter-plan churn rose 0.3 points - 9 of 14 exit surveys cited the missing CSV export.",
+            "series": [
+              1.6,
+              1.7,
+              1.9,
+              2,
+              2,
+              2.1
+            ],
+            "tone": "danger"
+          },
+          {
+            "id": "ttf",
+            "title": "Time to first project",
+            "value": "4m 12s",
+            "delta": -22,
+            "body": "Median signup-to-first-project fell 22% after the template gallery launched - the best figure on record.",
+            "series": [
+              7.2,
+              6.8,
+              6.1,
+              5.6,
+              4.8,
+              4.2
+            ],
+            "tone": "ai"
+          },
+          {
+            "id": "nps",
+            "title": "Net promoter score",
+            "value": "52",
+            "delta": 6.1,
+            "body": "Up 3 points to 52; 'collaboration' mentions in survey verbatims grew 40% week over week.",
+            "series": [
+              46,
+              47,
+              49,
+              48,
+              51,
+              52
+            ],
+            "tone": "info"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "insights",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card",
+            "tray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "This week's product insights",
+          "description": "Six findings from product analytics · week of Feb 10–16",
+          "child": "carousel",
+          "elevation": 1
+        },
+        {
+          "id": "carousel",
+          "component": "InsightCarousel",
+          "insights": {
+            "@path": "/insights"
+          },
+          "pageSize": 3
+        },
+        {
+          "id": "tray",
+          "component": "Tray",
+          "children": [
+            "askBtn",
+            "dashBtn"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "askBtn",
+          "component": "Button",
+          "label": "Ask a follow-up",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "askFollowUp",
+              "context": {
+                "week": "Feb 10–16"
+              }
+            }
+          }
+        },
+        {
+          "id": "dashBtn",
+          "component": "Button",
+          "label": "Open dashboard",
+          "variant": "secondary",
+          "leading": "home",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://analytics.acme.dev/weekly"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

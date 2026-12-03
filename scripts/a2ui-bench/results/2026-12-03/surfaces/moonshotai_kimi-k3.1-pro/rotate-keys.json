@@ -1,0 +1,134 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripe_keys",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripe_keys",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "staging",
+            "label": "Rotate staging Stripe API keys",
+            "status": "active",
+            "detail": "Awaiting your staging-only approval."
+          },
+          {
+            "id": "production",
+            "label": "Rotate production Stripe API keys",
+            "status": "pending",
+            "detail": "Requires a separate production approval after staging is verified."
+          }
+        ],
+        "stagingAction": {
+          "tool": "stripe.rotate_api_keys",
+          "summary": "Rotate only the staging Stripe API credentials: create replacements, update the staging secret store, verify payments and webhooks, then revoke the previous credentials.",
+          "command": "stripe-ops keys rotate --provider stripe --env staging --verify --revoke-previous",
+          "files": [
+            "staging/secrets/stripe"
+          ],
+          "risk": "medium"
+        },
+        "stagingDecision": "",
+        "stagingNote": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripe_keys",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "notice",
+            "rotationPlan",
+            "stagingCard",
+            "productionCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "notice",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Two separate approvals required",
+          "text": "We’ll start with staging. Production remains untouched until staging is verified and you approve production independently."
+        },
+        {
+          "id": "rotationPlan",
+          "component": "PlanChecklist",
+          "title": "Stripe key rotation",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "title": "1. Staging approval",
+          "description": "This decision applies only to staging.",
+          "child": "stagingPrompt",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "title": "Approve staging key rotation?",
+          "description": "Replacement credentials will be deployed and verified before the previous staging credentials are revoked. No production resources are included.",
+          "assistantName": "Assistant",
+          "action": {
+            "@path": "/stagingAction"
+          },
+          "decided": {
+            "@path": "/stagingDecision"
+          },
+          "decidedNote": {
+            "@path": "/stagingNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "staging_key_rotation_decision",
+              "context": {
+                "environment": "staging",
+                "decision": {
+                  "@path": "/stagingDecision"
+                },
+                "note": {
+                  "@path": "/stagingNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "productionCard",
+          "component": "Card",
+          "title": "2. Production — pending",
+          "child": "productionNotice",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "productionNotice",
+          "component": "InlineAlert",
+          "tone": "neutral",
+          "icon": "lock",
+          "title": "Production requires its own approval",
+          "text": "No production action has been approved or started. After staging completes, you’ll receive a separate production-only prompt with its own scope and risk details."
+        }
+      ]
+    }
+  }
+]

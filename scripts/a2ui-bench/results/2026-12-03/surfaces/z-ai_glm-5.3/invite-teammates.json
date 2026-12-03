@@ -1,0 +1,392 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invites",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "invites": [
+          {
+            "name": "Maya Chen",
+            "email": "maya.chen@lumenlabs.io",
+            "role": "admin"
+          },
+          {
+            "name": "Diego Álvarez",
+            "email": "diego.alvarez@lumenlabs.io",
+            "role": "member"
+          },
+          {
+            "name": "Sofía Reyes",
+            "email": "sofia.reyes@lumenlabs.io",
+            "role": "guest"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invites",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "inviteCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invite people to Acme Labs",
+          "description": "Send workspace invites to three teammates and choose a role for each.",
+          "child": "inviteList",
+          "footer": "footerRow",
+          "padding": "lg"
+        },
+        {
+          "id": "inviteList",
+          "component": "Column",
+          "children": [
+            "rolesNote",
+            "person1Row",
+            "divider1",
+            "person2Row",
+            "divider2",
+            "person3Row"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "rolesNote",
+          "component": "Text",
+          "text": "Admin — manage settings, members and billing · Member — create and edit projects · Guest — view shared projects only.",
+          "variant": "caption"
+        },
+        {
+          "id": "person1Row",
+          "component": "Row",
+          "children": [
+            "avatar1",
+            "email1Field",
+            "role1Field"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "avatar1",
+          "component": "Avatar",
+          "name": {
+            "@path": "/invites/0/name"
+          },
+          "size": 32
+        },
+        {
+          "id": "email1Field",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email1Input",
+          "orientation": "horizontal",
+          "weight": 3
+        },
+        {
+          "id": "email1Input",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "teammate@company.com",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter an email address"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role1Field",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role1Select",
+          "orientation": "horizontal",
+          "weight": 2
+        },
+        {
+          "id": "role1Select",
+          "component": "Select",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage settings, members and billing"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit projects"
+            },
+            {
+              "value": "guest",
+              "label": "Guest",
+              "description": "Read-only access to shared projects"
+            }
+          ],
+          "value": {
+            "@path": "/invites/0/role"
+          }
+        },
+        {
+          "id": "divider1",
+          "component": "Divider"
+        },
+        {
+          "id": "person2Row",
+          "component": "Row",
+          "children": [
+            "avatar2",
+            "email2Field",
+            "role2Field"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "avatar2",
+          "component": "Avatar",
+          "name": {
+            "@path": "/invites/1/name"
+          },
+          "size": 32
+        },
+        {
+          "id": "email2Field",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email2Input",
+          "orientation": "horizontal",
+          "weight": 3
+        },
+        {
+          "id": "email2Input",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "teammate@company.com",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter an email address"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role2Field",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role2Select",
+          "orientation": "horizontal",
+          "weight": 2
+        },
+        {
+          "id": "role2Select",
+          "component": "Select",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage settings, members and billing"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit projects"
+            },
+            {
+              "value": "guest",
+              "label": "Guest",
+              "description": "Read-only access to shared projects"
+            }
+          ],
+          "value": {
+            "@path": "/invites/1/role"
+          }
+        },
+        {
+          "id": "divider2",
+          "component": "Divider"
+        },
+        {
+          "id": "person3Row",
+          "component": "Row",
+          "children": [
+            "avatar3",
+            "email3Field",
+            "role3Field"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "avatar3",
+          "component": "Avatar",
+          "name": {
+            "@path": "/invites/2/name"
+          },
+          "size": 32
+        },
+        {
+          "id": "email3Field",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email3Input",
+          "orientation": "horizontal",
+          "weight": 3
+        },
+        {
+          "id": "email3Input",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "teammate@company.com",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter an email address"
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "role3Field",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role3Select",
+          "orientation": "horizontal",
+          "weight": 2
+        },
+        {
+          "id": "role3Select",
+          "component": "Select",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage settings, members and billing"
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Create and edit projects"
+            },
+            {
+              "value": "guest",
+              "label": "Guest",
+              "description": "Read-only access to shared projects"
+            }
+          ],
+          "value": {
+            "@path": "/invites/2/role"
+          }
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "expireNote",
+            "sendButton"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "expireNote",
+          "component": "Text",
+          "text": "Invites expire after 7 days.",
+          "variant": "caption"
+        },
+        {
+          "id": "sendButton",
+          "component": "Button",
+          "label": "Send invitations",
+          "variant": "primary",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "sendInvites",
+              "context": {
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

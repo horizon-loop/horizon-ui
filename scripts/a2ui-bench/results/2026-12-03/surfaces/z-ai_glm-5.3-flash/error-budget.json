@@ -1,0 +1,264 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "searchSlo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "spark": [
+          100,
+          99.8,
+          99.5,
+          99.1,
+          98.8,
+          98.6,
+          98.3,
+          98,
+          97.7,
+          95.9,
+          91.6,
+          72.2,
+          64.1,
+          57.5,
+          50.9,
+          45.8,
+          42.7,
+          41.3,
+          38.4
+        ],
+        "props": [
+          {
+            "key": "SLO target",
+            "value": "99.90%",
+            "group": "SLO"
+          },
+          {
+            "key": "Measurement window",
+            "value": "Aug 1 – Aug 31 (30 days)",
+            "group": "SLO"
+          },
+          {
+            "key": "Total budget",
+            "value": "43.2 min",
+            "mono": true,
+            "group": "This month"
+          },
+          {
+            "key": "Consumed",
+            "value": "26.6 min (61.6%)",
+            "mono": true,
+            "group": "This month"
+          },
+          {
+            "key": "Remaining",
+            "value": "16.6 min (38.4%)",
+            "mono": true,
+            "group": "This month"
+          },
+          {
+            "key": "Burn rate (7d)",
+            "value": "1.2× (plan: 1.0×)",
+            "group": "Forecast"
+          },
+          {
+            "key": "Projected exhaustion",
+            "value": "≈ Aug 29 at current burn",
+            "group": "Forecast"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "Latency spike — p99 above SLO",
+            "time": "Aug 12, 09:14 – 11:02",
+            "description": "Cache stampede after config push · +19.4 min",
+            "status": "error",
+            "icon": "error"
+          },
+          {
+            "id": "t2",
+            "title": "Partial outage — shard failover",
+            "time": "Aug 10, 22:31 – 23:10",
+            "description": "One of 12 shards unreachable · +4.3 min",
+            "status": "error",
+            "icon": "error"
+          },
+          {
+            "id": "t3",
+            "title": "Slow burn — elevated 5xx",
+            "time": "Aug 2 – ongoing",
+            "description": "5xx at 0.03% vs 0.01% budgeted · +2.9 min so far",
+            "status": "active",
+            "icon": "warning"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "searchSlo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statRow",
+            "banner",
+            "cardMath",
+            "cardEvents"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "chipSearch",
+            "pillStatus"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "chipSearch",
+          "component": "ResourceChip",
+          "name": "search-api",
+          "monogram": "SA",
+          "color": "cat-3"
+        },
+        {
+          "id": "pillStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Burn rate 1.2×",
+          "detail": "Above plan pace"
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "statLeft",
+            "statBurn"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statLeft",
+          "component": "Stat",
+          "label": "Error budget left",
+          "value": "38.4",
+          "unit": "%",
+          "delta": -12.2,
+          "tone": "warning",
+          "spark": {
+            "@path": "/spark"
+          },
+          "weight": 2
+        },
+        {
+          "id": "statBurn",
+          "component": "Stat",
+          "label": "Burn rate (7d)",
+          "value": "1.2×",
+          "tone": "warning",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "On pace to exhaust the budget early",
+          "text": "Burn rate is 1.2× the planned pace. At this rate the remaining 16.6 min of budget runs out around Aug 29 — three days before the 30-day window closes.",
+          "action": "bannerActionBtn"
+        },
+        {
+          "id": "bannerActionBtn",
+          "component": "Button",
+          "label": "Burn alerts",
+          "variant": "soft",
+          "size": "sm",
+          "leading": "notifications",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://grafana.internal/d/burn-alerts/search-api"
+              }
+            }
+          }
+        },
+        {
+          "id": "cardMath",
+          "component": "Card",
+          "title": "Budget math",
+          "description": "Availability SLO 99.90% over a 30-day window",
+          "child": "propertyGrid",
+          "footer": "footerRow",
+          "elevation": 1
+        },
+        {
+          "id": "propertyGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/props"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "btnDashboard",
+            "linkRunbook"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "btnDashboard",
+          "component": "Button",
+          "label": "Open SLO dashboard",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://grafana.internal/d/search-api-slo"
+              }
+            }
+          }
+        },
+        {
+          "id": "linkRunbook",
+          "component": "Link",
+          "label": "Error-budget runbook",
+          "href": "https://runbooks.internal/search-api/error-budget",
+          "external": true
+        },
+        {
+          "id": "cardEvents",
+          "component": "Card",
+          "title": "What consumed the budget",
+          "description": "Events that burned error budget in August",
+          "child": "timelineComp",
+          "elevation": 1
+        },
+        {
+          "id": "timelineComp",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

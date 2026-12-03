@@ -1,0 +1,257 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headCol",
+            "compareCard",
+            "trendCard",
+            "sloAlert",
+            "dashLink"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "p99 latency is up in all three regions, and ap-southeast-1 breached its 400 ms SLO",
+          "variant": "body"
+        },
+        {
+          "id": "subText",
+          "component": "Text",
+          "text": "API latency · Jun 2–8 · p50 vs p99 · deltas vs prior week",
+          "variant": "caption"
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "child": "grid",
+          "title": "Region comparison",
+          "description": "Weekly p50 / p99 in milliseconds, change vs prior week",
+          "padding": "sm"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "minWidth": 160
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "p50d",
+              "header": "p50 Δ WoW",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "p99d",
+              "header": "p99 Δ WoW",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "use1",
+              "region": "us-east-1 (N. Virginia)",
+              "p50": 42,
+              "p50d": "+2.4%",
+              "p99": 190,
+              "p99d": "+3.1%"
+            },
+            {
+              "id": "euw1",
+              "region": "eu-west-1 (Ireland)",
+              "p50": 58,
+              "p50d": "+1.2%",
+              "p99": 240,
+              "p99d": "+5.4%"
+            },
+            {
+              "id": "apse1",
+              "region": "ap-southeast-1 (Singapore)",
+              "p50": 87,
+              "p50d": "+4.8%",
+              "p99": 410,
+              "p99d": "+18.6%"
+            }
+          ],
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "density": "comfortable"
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "child": "trendRow",
+          "title": "p99 daily trend (ms)",
+          "description": "Daily p99, Mon through Sun",
+          "padding": "sm"
+        },
+        {
+          "id": "trendRow",
+          "component": "Row",
+          "children": [
+            "tUse",
+            "tEu",
+            "tAp"
+          ],
+          "gap": 8,
+          "align": "stretch"
+        },
+        {
+          "id": "tUse",
+          "component": "Column",
+          "children": [
+            "useLabel",
+            "useSpark"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "useLabel",
+          "component": "Text",
+          "text": "us-east-1",
+          "variant": "caption"
+        },
+        {
+          "id": "useSpark",
+          "component": "Sparkline",
+          "data": [
+            178,
+            184,
+            181,
+            189,
+            186,
+            192,
+            190
+          ],
+          "tone": "success",
+          "area": true,
+          "height": 36,
+          "animate": true
+        },
+        {
+          "id": "tEu",
+          "component": "Column",
+          "children": [
+            "euLabel",
+            "euSpark"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "euLabel",
+          "component": "Text",
+          "text": "eu-west-1",
+          "variant": "caption"
+        },
+        {
+          "id": "euSpark",
+          "component": "Sparkline",
+          "data": [
+            222,
+            231,
+            228,
+            238,
+            236,
+            245,
+            240
+          ],
+          "tone": "warning",
+          "area": true,
+          "height": 36,
+          "animate": true
+        },
+        {
+          "id": "tAp",
+          "component": "Column",
+          "children": [
+            "apLabel",
+            "apSpark"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "apLabel",
+          "component": "Text",
+          "text": "ap-southeast-1",
+          "variant": "caption"
+        },
+        {
+          "id": "apSpark",
+          "component": "Sparkline",
+          "data": [
+            348,
+            365,
+            361,
+            392,
+            399,
+            418,
+            410
+          ],
+          "tone": "danger",
+          "area": true,
+          "height": 36,
+          "animate": true
+        },
+        {
+          "id": "sloAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "ap-southeast-1 p99 breached the 400 ms SLO",
+          "text": "p99 is 410 ms (up 18.6% WoW) while p50 rose only 4.8%, so the tail is growing faster than the median. The jump lines up with Tuesday's cross-region replica failover — most of the added p99 is the extra DB round trip to the new primary."
+        },
+        {
+          "id": "dashLink",
+          "component": "Link",
+          "label": "Open latency dashboard",
+          "href": "https://metrics.internal/dashboards/api-latency",
+          "external": true,
+          "muted": true
+        }
+      ]
+    }
+  }
+]

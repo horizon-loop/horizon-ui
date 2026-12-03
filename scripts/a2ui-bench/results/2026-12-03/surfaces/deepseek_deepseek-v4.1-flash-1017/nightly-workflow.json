@@ -1,0 +1,495 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "syncrun",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "syncrun",
+      "path": "/",
+      "value": {
+        "run": {
+          "id": "sync-20260211"
+        },
+        "decision": {
+          "decided": "",
+          "note": ""
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "cron",
+              "label": "02:00 UTC cron",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "nightly-sync schedule"
+            },
+            {
+              "id": "orders",
+              "label": "Extract orders",
+              "kind": "tool",
+              "status": "done",
+              "detail": "1.2M rows · 3m 12s"
+            },
+            {
+              "id": "events",
+              "label": "Extract events",
+              "kind": "tool",
+              "status": "done",
+              "detail": "8.4M rows · 6m 04s"
+            },
+            {
+              "id": "validate",
+              "label": "Schema contract check",
+              "kind": "condition",
+              "status": "done",
+              "detail": "0 breaking changes"
+            },
+            {
+              "id": "stage",
+              "label": "Stage to S3",
+              "kind": "tool",
+              "status": "done",
+              "detail": "4.1 GB · 1m 48s"
+            },
+            {
+              "id": "load",
+              "label": "Load warehouse",
+              "kind": "tool",
+              "status": "running",
+              "detail": "Stalled 47m — lock wait on session #8812"
+            },
+            {
+              "id": "dbt",
+              "label": "dbt transform",
+              "kind": "tool",
+              "status": "idle",
+              "detail": "214 models queued"
+            },
+            {
+              "id": "quality",
+              "label": "Quality gates",
+              "kind": "condition",
+              "status": "idle",
+              "detail": "not started"
+            },
+            {
+              "id": "publish",
+              "label": "Publish marts",
+              "kind": "output",
+              "status": "idle",
+              "detail": "downstream dashboards"
+            },
+            {
+              "id": "notify",
+              "label": "Notify #data-ops",
+              "kind": "output",
+              "status": "idle",
+              "detail": "slack webhook"
+            }
+          ],
+          "edges": [
+            {
+              "from": "cron",
+              "to": "orders",
+              "label": "fan-out"
+            },
+            {
+              "from": "cron",
+              "to": "events",
+              "label": "fan-out"
+            },
+            {
+              "from": "orders",
+              "to": "validate"
+            },
+            {
+              "from": "events",
+              "to": "validate"
+            },
+            {
+              "from": "validate",
+              "to": "stage",
+              "label": "pass"
+            },
+            {
+              "from": "stage",
+              "to": "load",
+              "label": "COPY"
+            },
+            {
+              "from": "load",
+              "to": "dbt",
+              "label": "blocked"
+            },
+            {
+              "from": "dbt",
+              "to": "quality",
+              "label": "pass"
+            },
+            {
+              "from": "quality",
+              "to": "publish",
+              "label": "pass"
+            },
+            {
+              "from": "publish",
+              "to": "notify"
+            }
+          ]
+        },
+        "events": [
+          {
+            "id": "e1",
+            "title": "Run started",
+            "time": "02:00:04 UTC",
+            "description": "Attempt 2 of 3 · fired by schedule",
+            "status": "done",
+            "icon": "play"
+          },
+          {
+            "id": "e2",
+            "title": "Extracts finished",
+            "time": "02:09:41 UTC",
+            "description": "orders 1.2M, events 8.4M rows",
+            "status": "done",
+            "icon": "download"
+          },
+          {
+            "id": "e3",
+            "title": "Contracts passed",
+            "time": "02:11:02 UTC",
+            "description": "0 breaking changes across 18 tables",
+            "status": "done",
+            "icon": "check"
+          },
+          {
+            "id": "e4",
+            "title": "Warehouse load stalled",
+            "time": "02:12:55 UTC",
+            "description": "Waiting on a lock on public.fact_orders held by session #8812 (idle analyst dashboard query)",
+            "status": "active",
+            "icon": "lock"
+          },
+          {
+            "id": "e5",
+            "title": "Lock timeout",
+            "time": "02:25:00 UTC",
+            "description": "Run fails and pages on-call if the lock is not released",
+            "status": "pending",
+            "icon": "warning"
+          }
+        ],
+        "stats": [
+          {
+            "id": "s1",
+            "label": "Rows staged",
+            "value": "9.6M",
+            "tone": "success",
+            "icon": "upload"
+          },
+          {
+            "id": "s2",
+            "label": "Blocked",
+            "value": "47m",
+            "tone": "warning",
+            "icon": "lock"
+          },
+          {
+            "id": "s3",
+            "label": "Warehouse load",
+            "value": "38%",
+            "tone": "warning"
+          },
+          {
+            "id": "s4",
+            "label": "Attempt",
+            "value": "2 of 3",
+            "tone": "neutral"
+          }
+        ],
+        "approval": {
+          "tool": "postgres.terminate_session",
+          "summary": "Terminate idle session #8812 on warehouse-prod so the nightly load can proceed",
+          "command": "SELECT pg_terminate_backend(8812);",
+          "files": [],
+          "risk": "medium"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "syncrun",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "stuckBanner",
+            "statsCard",
+            "graphCard",
+            "bottomRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 4
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Nightly data sync",
+          "variant": "body"
+        },
+        {
+          "id": "subText",
+          "component": "Text",
+          "text": "Run sync-20260211 · 02:00 UTC · warehouse-prod",
+          "variant": "caption"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "statusPill",
+            "runBadge",
+            "logsBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Stalled",
+          "detail": "47m"
+        },
+        {
+          "id": "runBadge",
+          "component": "Badge",
+          "label": "Attempt 2 of 3",
+          "tone": "neutral",
+          "variant": "soft"
+        },
+        {
+          "id": "logsBtn",
+          "component": "Button",
+          "label": "View logs",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "view_logs",
+              "context": {
+                "run": {
+                  "@path": "/run/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "stuckBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Load step stalled for 47 minutes",
+          "text": "Load warehouse is waiting on a lock held by session #8812. The run fails and pages on-call at 02:25 UTC unless the lock is released."
+        },
+        {
+          "id": "statsCard",
+          "component": "Card",
+          "child": "statsRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statRows",
+            "statBlocked",
+            "statLoad",
+            "statAttempt"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statRows",
+          "component": "Stat",
+          "label": "Rows staged",
+          "value": "9.6M",
+          "tone": "success",
+          "icon": "upload",
+          "weight": 1
+        },
+        {
+          "id": "statBlocked",
+          "component": "Stat",
+          "label": "Blocked",
+          "value": "47m",
+          "tone": "warning",
+          "icon": "lock",
+          "weight": 1
+        },
+        {
+          "id": "statLoad",
+          "component": "Stat",
+          "label": "Warehouse load",
+          "value": "38%",
+          "tone": "warning",
+          "spark": [
+            0,
+            2,
+            5,
+            9,
+            14,
+            22,
+            28,
+            33,
+            36,
+            38
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statAttempt",
+          "component": "Stat",
+          "label": "Attempt",
+          "value": "2 of 3",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "graphCard",
+          "component": "Card",
+          "title": "Workflow",
+          "description": "Tonight's run, step by step",
+          "padding": "md",
+          "child": "graph"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/graph/nodes"
+          },
+          "edges": {
+            "@path": "/graph/edges"
+          },
+          "direction": "horizontal",
+          "onNodeClick": {
+            "event": {
+              "name": "open_step"
+            }
+          }
+        },
+        {
+          "id": "bottomRow",
+          "component": "Row",
+          "children": [
+            "timelineCard",
+            "actionCard"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Run timeline",
+          "padding": "md",
+          "child": "timeline",
+          "weight": 2
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        },
+        {
+          "id": "actionCard",
+          "component": "Card",
+          "title": "Unblock the load",
+          "description": "Approve the fix and the run resumes at the load step",
+          "padding": "md",
+          "child": "actionCol",
+          "weight": 3
+        },
+        {
+          "id": "actionCol",
+          "component": "Column",
+          "children": [
+            "actionAlert",
+            "permission"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "actionAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Root cause",
+          "text": "public.fact_orders is locked by session #8812, an analyst dashboard query that has been idle for 47 minutes. Nothing is wrong with the sync itself.",
+          "icon": "info"
+        },
+        {
+          "id": "permission",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/approval"
+          },
+          "title": "Release the warehouse lock",
+          "description": "Terminate the idle session so the nightly load can continue. The analyst query will need to be re-run afterwards.",
+          "assistantName": "Console",
+          "decided": {
+            "@path": "/decision/decided"
+          },
+          "decidedNote": {
+            "@path": "/decision/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "sync_decision",
+              "context": {
+                "decision": {
+                  "@path": "/decision/decided"
+                },
+                "note": {
+                  "@path": "/decision/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

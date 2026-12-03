@@ -1,0 +1,322 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "oncall",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "oncall",
+      "path": "/",
+      "value": {
+        "handoff": {
+          "shift": "Thu 18:00 – Fri 02:00 UTC",
+          "footer": "Handoff generated 2025-06-12 17:58 UTC · next review 22:00 UTC · escalation: #inc-payments"
+        },
+        "banner": {
+          "text": "Checkout API 5xx spike: 8.1% error rate on /pay since 14:02 UTC. Rollback of payments-service v2.14.3 in progress."
+        },
+        "metrics": {
+          "errorRate": "2.4%",
+          "p99": "842 ms",
+          "incidentCount": "3",
+          "noisyCount": "5"
+        },
+        "incidents": [
+          {
+            "id": "INC-1042",
+            "name": "Checkout API 5xx spike (/pay)",
+            "type": "SEV1",
+            "status": "error",
+            "updated": "14:02 UTC · 2 min ago",
+            "size": "Priya N."
+          },
+          {
+            "id": "INC-1041",
+            "name": "Webhook delivery backlog > 10k",
+            "type": "SEV2",
+            "status": "warning",
+            "updated": "11:47 UTC · 18 min ago",
+            "size": "Marc T."
+          },
+          {
+            "id": "INC-1039",
+            "name": "Search index lag ~4 min",
+            "type": "SEV3",
+            "status": "syncing",
+            "updated": "09:15 UTC · 1 h ago",
+            "size": "Priya N."
+          }
+        ],
+        "alerts": [
+          {
+            "id": "a1",
+            "alert": "5xx rate > 2%",
+            "service": "checkout-api",
+            "count": 412,
+            "trend": "▲"
+          },
+          {
+            "id": "a2",
+            "alert": "Queue depth > 10k",
+            "service": "webhook-worker",
+            "count": 287,
+            "trend": "▲"
+          },
+          {
+            "id": "a3",
+            "alert": "p99 latency > 1s",
+            "service": "search-api",
+            "count": 154,
+            "trend": "▼"
+          },
+          {
+            "id": "a4",
+            "alert": "Pod restarts > 3 / 10m",
+            "service": "payments-service",
+            "count": 96,
+            "trend": "▲"
+          },
+          {
+            "id": "a5",
+            "alert": "Disk usage > 85%",
+            "service": "logs-node-7",
+            "count": 41,
+            "trend": "●"
+          }
+        ],
+        "watch": [
+          {
+            "id": "w1",
+            "title": "Deploy window: payments-service v2.14.3 at 16:00 UTC",
+            "time": "16:00",
+            "description": "Watch canary error rate for 30 min post-deploy; rollback ready.",
+            "status": "active",
+            "icon": "warning"
+          },
+          {
+            "id": "w2",
+            "title": "Batch job nightly-settlement at 00:30 UTC",
+            "time": "00:30",
+            "description": "Normally 12 min; page if still running at 01:15.",
+            "status": "pending",
+            "icon": "calendarToday"
+          },
+          {
+            "id": "w3",
+            "title": "TLS cert for api.example.com expires in 6 days",
+            "time": "Jun 18",
+            "description": "Renewal ticket OPS-881 not started — pick it up tomorrow.",
+            "status": "pending",
+            "icon": "lock"
+          },
+          {
+            "id": "w4",
+            "title": "Traffic peak expected 20:00–21:00 UTC (campaign push)",
+            "time": "20:00",
+            "description": "Autoscale min already raised to 12 pods.",
+            "status": "done",
+            "icon": "check"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "oncall",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "banner",
+            "statsRow",
+            "incidentsCard",
+            "alertsCard",
+            "watchCard",
+            "footerText"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "On-call handoff — Payments Platform"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "On-call: Priya N.",
+          "detail": {
+            "@path": "/handoff/shift"
+          }
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "SEV1 active — INC-1042",
+          "text": {
+            "@path": "/banner/text"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statErr",
+            "statP99",
+            "statInc",
+            "statNoisy"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "statErr",
+          "component": "Stat",
+          "label": "Error rate (1h)",
+          "value": {
+            "@path": "/metrics/errorRate"
+          },
+          "delta": 0.8,
+          "tone": "danger",
+          "icon": "error",
+          "weight": 1
+        },
+        {
+          "id": "statP99",
+          "component": "Stat",
+          "label": "p99 latency",
+          "value": {
+            "@path": "/metrics/p99"
+          },
+          "delta": -3.1,
+          "tone": "success",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "statInc",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": {
+            "@path": "/metrics/incidentCount"
+          },
+          "tone": "warning",
+          "icon": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statNoisy",
+          "component": "Stat",
+          "label": "Noisy alerts",
+          "value": {
+            "@path": "/metrics/noisyCount"
+          },
+          "tone": "accent",
+          "icon": "notifications",
+          "weight": 1
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "Open incidents",
+          "description": "3 active, ordered by severity",
+          "child": "incidentsTable",
+          "padding": "md"
+        },
+        {
+          "id": "incidentsTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/incidents"
+          }
+        },
+        {
+          "id": "alertsCard",
+          "component": "Card",
+          "title": "Noisy alerts",
+          "description": "Top firing alerts, last 60 min — sorted by volume",
+          "child": "alertsGrid",
+          "padding": "md"
+        },
+        {
+          "id": "alertsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert",
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service"
+            },
+            {
+              "key": "count",
+              "header": "Fires",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "trend",
+              "header": "Trend",
+              "align": "center"
+            }
+          ],
+          "rows": {
+            "@path": "/alerts"
+          },
+          "density": "compact",
+          "sort": {
+            "key": "count",
+            "dir": "desc"
+          }
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "Worth watching",
+          "description": "Notes from the previous shift — keep an eye on these",
+          "child": "watchTimeline",
+          "padding": "md"
+        },
+        {
+          "id": "watchTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/watch"
+          }
+        },
+        {
+          "id": "footerText",
+          "component": "Text",
+          "text": {
+            "@path": "/handoff/footer"
+          },
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

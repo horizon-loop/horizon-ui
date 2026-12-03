@@ -1,0 +1,104 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "repo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "overview",
+            "coverage",
+            "remaining"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "overview",
+          "component": "Card",
+          "title": "Monorepo index",
+          "description": "Demo snapshot · acme/workspace · main @ 8f2c41a",
+          "child": "progress"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "label": "856 of 1,020 eligible files indexed",
+          "value": 856,
+          "max": 1020,
+          "showValue": true,
+          "tone": "ai"
+        },
+        {
+          "id": "coverage",
+          "component": "Card",
+          "title": "Coverage by directory",
+          "description": "Indexed files can support questions now. Partial rows show which topics are covered so far.",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "path",
+              "header": "Directory",
+              "mono": true
+            },
+            {
+              "key": "count",
+              "header": "Indexed / eligible",
+              "align": "right"
+            },
+            {
+              "key": "topics",
+              "header": "Covered topics"
+            }
+          ],
+          "rows": [
+            {
+              "id": "web",
+              "path": "apps/web/",
+              "count": "318 / 318",
+              "topics": "Routes, layouts and client state"
+            },
+            {
+              "id": "api",
+              "path": "apps/api/",
+              "count": "214 / 214",
+              "topics": "Request handlers, middleware and database access"
+            },
+            {
+              "id": "lib",
+              "path": "packages/",
+              "count": "246 / 246",
+              "topics": "Shared UI, schemas and workspace dependencies"
+            },
+            {
+              "id": "tests",
+              "path": "tests/",
+              "count": "62 / 158",
+              "topics": "Unit fixtures and API integration tests"
+            },
+            {
+              "id": "ops",
+              "path": "infra/",
+              "count": "16 / 84",
+              "topics": "Local development containers"
+            }
+          ],
+          "density": "comfortable"
+        },
+        {
+          "id": "remaining",
+          "component": "InlineAlert",
+          "title": "164 files remain",
+          "text": "Next: 96 test files, then 68 infrastructure files. Answers about end-to-end behavior or production deployment may be incomplete until those files are indexed. Generated output, vendored dependencies and binaries are excluded from the totals.",
+          "tone": "info"
+        }
+      ]
+    }
+  }
+]

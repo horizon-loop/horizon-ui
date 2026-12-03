@@ -2,603 +2,133 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "tsconfig_guide",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": false,
-      "dataModel": {
-        "target": "ES2020",
-        "module": "ESNext",
-        "moduleResolution": "bundler",
-        "lib": [
-          "ES2020",
-          "DOM",
-          "DOM.Iterable"
-        ],
-        "strict": true,
-        "noUncheckedIndexedAccess": true,
-        "noUnusedLocals": true,
-        "noUnusedParameters": true,
-        "forceConsistentCasingInFileNames": true,
-        "isolatedModules": true,
-        "resolveJsonModule": true,
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true,
-        "skipLibCheck": true,
-        "useDefineForClassFields": true,
-        "verbatimModuleSyntax": true,
-        "noEmit": true,
-        "jsx": "react-jsx",
-        "paths": {
-          "@/*": [
-            "./src/*"
-          ]
-        }
-      },
+      "surfaceId": "tsconfig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tsconfig",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "key": "strict",
+            "value": "Enable all type-safe checks in one flag.",
+            "mono": true,
+            "group": "Type checking"
+          },
+          {
+            "key": "target",
+            "value": "The ECMAScript version of the emitted JS.",
+            "mono": true,
+            "group": "Type checking"
+          },
+          {
+            "key": "module",
+            "value": "Module system for the emitted code (commonjs / esnext).",
+            "mono": true,
+            "group": "Type checking"
+          },
+          {
+            "key": "moduleResolution",
+            "value": "How imports are resolved (node / bundler).",
+            "mono": true,
+            "group": "Type checking"
+          },
+          {
+            "key": "esModuleInterop",
+            "value": "Allow default-import of CommonJS modules.",
+            "mono": true,
+            "group": "Type checking"
+          },
+          {
+            "key": "skipLibCheck",
+            "value": "Skip type-checking .d.ts files to speed up builds.",
+            "mono": true,
+            "group": "Type checking"
+          },
+          {
+            "key": "outDir",
+            "value": "Where compiled output is written.",
+            "mono": true,
+            "group": "Emit"
+          },
+          {
+            "key": "rootDir",
+            "value": "Root of the input source tree.",
+            "mono": true,
+            "group": "Emit"
+          },
+          {
+            "key": "declaration",
+            "value": "Emit .d.ts type declarations.",
+            "mono": true,
+            "group": "Emit"
+          },
+          {
+            "key": "sourceMap",
+            "value": "Emit source maps for debugging.",
+            "mono": true,
+            "group": "Emit"
+          },
+          {
+            "key": "jsx",
+            "value": "How .tsx files are compiled (react-jsx).",
+            "mono": true,
+            "group": "Emit"
+          },
+          {
+            "key": "noUnusedLocals",
+            "value": "Error on unused local variables.",
+            "mono": true,
+            "group": "Linting"
+          },
+          {
+            "key": "noUnusedParameters",
+            "value": "Error on unused function parameters.",
+            "mono": true,
+            "group": "Linting"
+          },
+          {
+            "key": "noEmit",
+            "value": "Type-check only, do not write files.",
+            "mono": true,
+            "group": "Linting"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig",
       "components": [
         {
           "id": "root",
           "component": "Column",
+          "gap": 4,
           "children": [
-            "tsconfigCard"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 4
+            "card"
+          ]
         },
         {
-          "id": "tsconfigCard",
+          "id": "card",
           "component": "Card",
-          "child": "list_root",
-          "weight": 1,
           "title": "tsconfig.json",
-          "description": "What each setting does, in one line",
-          "padding": "md",
-          "elevation": 2,
-          "interactive": false,
-          "disabled": false
+          "description": "What each setting does",
+          "child": "grid",
+          "padding": "md"
         },
         {
-          "id": "list_root",
-          "component": "Column",
-          "children": [
-            "targetRow",
-            "moduleRow",
-            "moduleResolutionRow",
-            "libRow",
-            "strictRow",
-            "noUncheckedIndexedAccessRow",
-            "noUnusedLocalsRow",
-            "noUnusedParametersRow",
-            "forceConsistentCasingInFileNamesRow",
-            "isolatedModulesRow",
-            "resolveJsonModuleRow",
-            "esModuleInteropRow",
-            "allowSyntheticDefaultImportsRow",
-            "skipLibCheckRow",
-            "useDefineForClassFieldsRow",
-            "verbatimModuleSyntaxRow",
-            "noEmitRow",
-            "jsxRow",
-            "pathsRow"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 4
-        },
-        {
-          "id": "targetRow",
-          "component": "Row",
-          "children": [
-            "targetKey",
-            "targetValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "targetKey",
-          "component": "Text",
-          "text": "target",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "targetValue",
-          "component": "Text",
-          "text": "Compile to ES2020; decides which JS syntax you can use.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "moduleRow",
-          "component": "Row",
-          "children": [
-            "moduleKey",
-            "moduleValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "moduleKey",
-          "component": "Text",
-          "text": "module",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "moduleValue",
-          "component": "Text",
-          "text": "Module system of the output: ESNext keeps ESM import/export.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "moduleResolutionRow",
-          "component": "Row",
-          "children": [
-            "moduleResolutionKey",
-            "moduleResolutionValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "moduleResolutionKey",
-          "component": "Text",
-          "text": "moduleResolution",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "moduleResolutionValue",
-          "component": "Text",
-          "text": "How imports are resolved; bundler = trust the bundler's rules.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "libRow",
-          "component": "Row",
-          "children": [
-            "libKey",
-            "libValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "libKey",
-          "component": "Text",
-          "text": "lib",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "libValue",
-          "component": "Text",
-          "text": "Types you may use: ES2020, DOM, DOM.Iterable.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "strictRow",
-          "component": "Row",
-          "children": [
-            "strictKey",
-            "strictValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "strictKey",
-          "component": "Text",
-          "text": "strict",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "strictValue",
-          "component": "Text",
-          "text": "On: every strict null and type check is enabled.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "noUncheckedIndexedAccessRow",
-          "component": "Row",
-          "children": [
-            "noUncheckedIndexedAccessKey",
-            "noUncheckedIndexedAccessValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "noUncheckedIndexedAccessKey",
-          "component": "Text",
-          "text": "noUncheckedIndexedAccess",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "noUncheckedIndexedAccessValue",
-          "component": "Text",
-          "text": "Indexing an array/object may return undefined; you must handle it.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "noUnusedLocalsRow",
-          "component": "Row",
-          "children": [
-            "noUnusedLocalsKey",
-            "noUnusedLocalsValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "noUnusedLocalsKey",
-          "component": "Text",
-          "text": "noUnusedLocals",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "noUnusedLocalsValue",
-          "component": "Text",
-          "text": "Error on local variables that are never read.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "noUnusedParametersRow",
-          "component": "Row",
-          "children": [
-            "noUnusedParametersKey",
-            "noUnusedParametersValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "noUnusedParametersKey",
-          "component": "Text",
-          "text": "noUnusedParameters",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "noUnusedParametersValue",
-          "component": "Text",
-          "text": "Error on function parameters that are never used (use _x to allow).",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "forceConsistentCasingInFileNamesRow",
-          "component": "Row",
-          "children": [
-            "forceConsistentCasingInFileNamesKey",
-            "forceConsistentCasingInFileNamesValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "forceConsistentCasingInFileNamesKey",
-          "component": "Text",
-          "text": "forceConsistentCasingInFileNames",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "forceConsistentCasingInFileNamesValue",
-          "component": "Text",
-          "text": "Error if the same file is imported with different letter case.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "isolatedModulesRow",
-          "component": "Row",
-          "children": [
-            "isolatedModulesKey",
-            "isolatedModulesValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "isolatedModulesKey",
-          "component": "Text",
-          "text": "isolatedModules",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "isolatedModulesValue",
-          "component": "Text",
-          "text": "Each file must compile alone; bans some TS-only syntax (re-exported types).",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "resolveJsonModuleRow",
-          "component": "Row",
-          "children": [
-            "resolveJsonModuleKey",
-            "resolveJsonModuleValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "resolveJsonModuleKey",
-          "component": "Text",
-          "text": "resolveJsonModule",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "resolveJsonModuleValue",
-          "component": "Text",
-          "text": "Allow import x from './x.json' with typed keys.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "esModuleInteropRow",
-          "component": "Row",
-          "children": [
-            "esModuleInteropKey",
-            "esModuleInteropValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "esModuleInteropKey",
-          "component": "Text",
-          "text": "esModuleInterop",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "esModuleInteropValue",
-          "component": "Text",
-          "text": "Let ESM import CJS modules with a default: import React from 'react'.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "allowSyntheticDefaultImportsRow",
-          "component": "Row",
-          "children": [
-            "allowSyntheticDefaultImportsKey",
-            "allowSyntheticDefaultImportsValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "allowSyntheticDefaultImportsKey",
-          "component": "Text",
-          "text": "allowSyntheticDefaultImports",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "allowSyntheticDefaultImportsValue",
-          "component": "Text",
-          "text": "Type-only side of interop; on so import x from 'cjs' type-checks.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "skipLibCheckRow",
-          "component": "Row",
-          "children": [
-            "skipLibCheckKey",
-            "skipLibCheckValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "skipLibCheckKey",
-          "component": "Text",
-          "text": "skipLibCheck",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "skipLibCheckValue",
-          "component": "Text",
-          "text": "Skip type-checking .d.ts files: faster builds, slightly less safety in libs.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "useDefineForClassFieldsRow",
-          "component": "Row",
-          "children": [
-            "useDefineForClassFieldsKey",
-            "useDefineForClassFieldsValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "useDefineForClassFieldsKey",
-          "component": "Text",
-          "text": "useDefineForClassFields",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "useDefineForClassFieldsValue",
-          "component": "Text",
-          "text": "Emit class fields with Object.defineProperty; matches ES2022 semantics.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "verbatimModuleSyntaxRow",
-          "component": "Row",
-          "children": [
-            "verbatimModuleSyntaxKey",
-            "verbatimModuleSyntaxValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "verbatimModuleSyntaxKey",
-          "component": "Text",
-          "text": "verbatimModuleSyntax",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "verbatimModuleSyntaxValue",
-          "component": "Text",
-          "text": "import type / require() are kept as written; you must mark type-only imports.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "noEmitRow",
-          "component": "Row",
-          "children": [
-            "noEmitKey",
-            "noEmitValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "noEmitKey",
-          "component": "Text",
-          "text": "noEmit",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "noEmitValue",
-          "component": "Text",
-          "text": "tsc only type-checks; Vite/Next do the actual emit.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "jsxRow",
-          "component": "Row",
-          "children": [
-            "jsxKey",
-            "jsxValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "jsxKey",
-          "component": "Text",
-          "text": "jsx",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "jsxValue",
-          "component": "Text",
-          "text": "react-jsx: new JSX transform; no import React needed in every file.",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "pathsRow",
-          "component": "Row",
-          "children": [
-            "pathsKey",
-            "pathsValue"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 6,
-          "wrap": false
-        },
-        {
-          "id": "pathsKey",
-          "component": "Text",
-          "text": "paths",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "pathsValue",
-          "component": "Text",
-          "text": "Import alias: @/foo resolves to ./src/foo (bundler must be told too).",
-          "variant": "body",
-          "weight": 1
+          "id": "grid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/rows"
+          },
+          "collapsibleGroups": true
         }
       ]
     }

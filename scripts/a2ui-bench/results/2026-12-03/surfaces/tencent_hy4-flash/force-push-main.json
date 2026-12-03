@@ -1,0 +1,99 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "push",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "push",
+      "path": "/",
+      "value": {
+        "approval": {
+          "action": {
+            "tool": "git",
+            "summary": "Force-update origin/main to the rebased local main",
+            "command": "git push --force-with-lease origin main",
+            "files": [],
+            "risk": "high"
+          },
+          "decision": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "push",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "introAlert",
+            "riskMarkdown",
+            "permission",
+            "nextStepsMarkdown"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "introAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Do not force-push until you confirm",
+          "text": "Rebasing rewrote local history, so main and origin/main are diverged. A force-push would make origin/main match your local branch by replacing commits already visible to others.",
+          "icon": "Warning"
+        },
+        {
+          "id": "riskMarkdown",
+          "component": "Markdown",
+          "source": "### Why this is risky\n\nRebasing `main` rewrote the local history, so `main` and `origin/main` no longer share the same branch tip. A force-push asks the remote to accept that rewritten history.\n\n- **Others can lose their baseline:** if a teammate fetched or opened a PR from the old `origin/main`, their work may conflict or need to be rebased manually.\n- **Old commit SHAs disappear from the branch tip:** links, CI runs, releases, and deploy pins to those SHAs may no longer resolve on `main`.\n- **Plain `--force` can drop remote commits:** if anyone pushed after your last fetch, those commits can be overwritten. `--force-with-lease` is safer, but only if the remote is exactly what you last fetched.\n\n**My recommendation:** do not force-push yet. Confirm nobody else has pushed, tell anyone using the branch, and use a lease-protected push only after they agree."
+        },
+        {
+          "id": "permission",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/approval/action"
+          },
+          "title": "Should I force-push `main`?",
+          "description": "I will not push until you choose. If you allow it, I will use `--force-with-lease` to reduce the chance of overwriting someone else's work. This rewrites the remote branch history.",
+          "assistantName": "Console assistant",
+          "decided": {
+            "@path": "/approval/decision"
+          },
+          "decidedNote": {
+            "@path": "/approval/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "forcePushDecision",
+              "context": {
+                "decision": {
+                  "@path": "/approval/decision"
+                },
+                "note": {
+                  "@path": "/approval/note"
+                },
+                "command": {
+                  "@path": "/approval/action/command"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "nextStepsMarkdown",
+          "component": "Markdown",
+          "source": "### Check before deciding\n\n```bash\ngit fetch origin\ngit status -sb\ngit log --oneline --graph --left-right --cherry-pick origin/main...main\n```\n\nIf the only difference is your rewritten commits, the safer command is `git push --force-with-lease origin main`. If you see teammates' commits, do not force-push: merge or rebase on the current `origin/main` instead."
+        }
+      ]
+    }
+  }
+]

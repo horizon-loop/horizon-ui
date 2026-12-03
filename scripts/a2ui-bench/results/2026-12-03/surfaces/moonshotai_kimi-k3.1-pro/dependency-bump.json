@@ -1,0 +1,501 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "deps",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "deps",
+      "path": "/",
+      "value": {
+        "activeFinding": "axios_headers",
+        "bumpCall": {
+          "id": "bump_minor",
+          "tool": "bash",
+          "title": "Bump all dependencies to the latest minor",
+          "args": {
+            "command": "npx npm-check-updates --target minor -u && npm install",
+            "cwd": "apps/web"
+          },
+          "result": "package.json: 11 versions updated\npackage-lock.json regenerated\nadded 18 packages, removed 7 packages, changed 41 packages\naudited 812 packages: 0 vulnerabilities\nMajor upgrades skipped by --target minor",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 38420
+        },
+        "testCall": {
+          "id": "run_tests",
+          "tool": "bash",
+          "title": "Run the web app test suite",
+          "args": {
+            "command": "npm test -- --run",
+            "cwd": "apps/web"
+          },
+          "result": "FAIL src/api/client.test.ts > attaches request metadata\nAssertionError: expected Content-Type to equal application/json; received undefined\n\nFAIL src/auth/LoginForm.test.tsx > submits without console errors\nFAIL src/auth/RequireAuth.test.tsx > redirects without console errors\nAssertionError: console.error called with: ReactDOMTestUtils.act is deprecated in favor of React.act\n\nTest Files  3 failed | 38 passed (41)\nTests       3 failed | 421 passed (424)\nDuration    68.21s\nExit code   1",
+          "resultKind": "text",
+          "status": "error",
+          "durationMs": 68210
+        },
+        "dependencies": [
+          {
+            "id": "query",
+            "package": "@tanstack/react-query",
+            "from": "5.28.4",
+            "to": "5.90.5",
+            "scope": "Runtime"
+          },
+          {
+            "id": "vite_plugin",
+            "package": "@vitejs/plugin-react",
+            "from": "4.2.1",
+            "to": "4.7.0",
+            "scope": "Build"
+          },
+          {
+            "id": "axios",
+            "package": "axios",
+            "from": "1.6.8",
+            "to": "1.12.2",
+            "scope": "Runtime"
+          },
+          {
+            "id": "date_fns",
+            "package": "date-fns",
+            "from": "3.3.1",
+            "to": "3.6.0",
+            "scope": "Runtime"
+          },
+          {
+            "id": "react",
+            "package": "react",
+            "from": "18.2.0",
+            "to": "18.3.1",
+            "scope": "Runtime"
+          },
+          {
+            "id": "react_dom",
+            "package": "react-dom",
+            "from": "18.2.0",
+            "to": "18.3.1",
+            "scope": "Runtime"
+          },
+          {
+            "id": "router",
+            "package": "react-router-dom",
+            "from": "6.22.3",
+            "to": "6.30.1",
+            "scope": "Runtime"
+          },
+          {
+            "id": "typescript",
+            "package": "typescript",
+            "from": "5.4.5",
+            "to": "5.9.3",
+            "scope": "Tooling"
+          },
+          {
+            "id": "vite",
+            "package": "vite",
+            "from": "5.2.0",
+            "to": "5.4.20",
+            "scope": "Build"
+          },
+          {
+            "id": "vitest",
+            "package": "vitest",
+            "from": "1.4.0",
+            "to": "1.6.1",
+            "scope": "Test"
+          },
+          {
+            "id": "zod",
+            "package": "zod",
+            "from": "3.22.4",
+            "to": "3.25.76",
+            "scope": "Runtime"
+          }
+        ],
+        "findings": [
+          {
+            "id": "axios_headers",
+            "severity": "major",
+            "title": "Bodyless GET no longer sends a JSON Content-Type",
+            "file": "apps/web/src/api/client.test.ts",
+            "line": 47,
+            "endLine": 53,
+            "reviewer": "Kimi",
+            "category": "axios 1.6.8 → 1.12.2",
+            "code": "const response = await client.get('/session');\n\nexpect(response.request.headers).toMatchObject({\n  'X-Request-Id': expect.any(String),\n  'Content-Type': 'application/json',\n});",
+            "codeStart": 47,
+            "reasoning": "Axios 1.12.2 omits the JSON Content-Type when a GET request has no body. X-Request-Id is still present; this assertion was coupled to the old default-header behavior rather than the client contract.",
+            "fix": [
+              "const response = await client.get('/session');",
+              "",
+              "expect(response.request.headers).toMatchObject({",
+              "  'X-Request-Id': expect.any(String),",
+              "});",
+              "expect(response.request.headers).not.toHaveProperty('Content-Type');"
+            ],
+            "fixStart": 47,
+            "status": "open"
+          },
+          {
+            "id": "react_act_login",
+            "severity": "minor",
+            "title": "React act() deprecation warning fails the login test",
+            "file": "apps/web/src/auth/LoginForm.test.tsx",
+            "line": 3,
+            "endLine": 7,
+            "reviewer": "Kimi",
+            "category": "react 18.2.0 → 18.3.1",
+            "code": "import { act } from 'react-dom/test-utils';\n\nawait act(async () => {\n  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));\n});",
+            "codeStart": 3,
+            "reasoning": "React 18.3.1 warns when act is imported from react-dom/test-utils. This suite treats any console.error as a failure, so it stops before validating the login submission.",
+            "fix": [
+              "import { act } from 'react';",
+              "",
+              "await act(async () => {",
+              "  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));",
+              "});"
+            ],
+            "fixStart": 3,
+            "status": "open"
+          },
+          {
+            "id": "react_act_guard",
+            "severity": "minor",
+            "title": "The route guard test uses the same deprecated act() import",
+            "file": "apps/web/src/auth/RequireAuth.test.tsx",
+            "line": 4,
+            "endLine": 8,
+            "reviewer": "Kimi",
+            "category": "react-dom 18.2.0 → 18.3.1",
+            "code": "import { act } from 'react-dom/test-utils';\n\nact(() => {\n  renderWithRouter(<RequireAuth />, { route: '/billing' });\n});",
+            "codeStart": 4,
+            "reasoning": "This is the same React 18.3 deprecation warning in a second suite. Changing the import to react removes the warning; the redirect assertion itself did not fail.",
+            "fix": [
+              "import { act } from 'react';",
+              "",
+              "act(() => {",
+              "  renderWithRouter(<RequireAuth />, { route: '/billing' });",
+              "});"
+            ],
+            "fixStart": 4,
+            "status": "open"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "deps",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summaryCard",
+            "commandsCard",
+            "breakageCard",
+            "depsCard",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "titleBlock",
+            "runBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "titleBlock",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "titleText",
+          "component": "Markdown",
+          "source": "## Web app · minor dependency update"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "apps/web · dependencies bumped, install completed, tests executed",
+          "variant": "caption"
+        },
+        {
+          "id": "runBadge",
+          "component": "Badge",
+          "label": "3 tests failed",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Warning"
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Update applied; tests need attention",
+          "description": "package.json and package-lock.json changed · no app source edits",
+          "child": "summaryBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "summaryBody",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "summaryAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "bumpStat",
+            "passStat",
+            "failStat",
+            "timeStat"
+          ],
+          "gap": 6,
+          "wrap": true,
+          "align": "stretch"
+        },
+        {
+          "id": "bumpStat",
+          "component": "Stat",
+          "label": "Minor bumps",
+          "value": "11",
+          "icon": "GitBranch",
+          "tone": "accent"
+        },
+        {
+          "id": "passStat",
+          "component": "Stat",
+          "label": "Tests passed",
+          "value": "421",
+          "icon": "Check",
+          "tone": "success"
+        },
+        {
+          "id": "failStat",
+          "component": "Stat",
+          "label": "Tests failed",
+          "value": "3",
+          "icon": "Warning",
+          "tone": "danger"
+        },
+        {
+          "id": "timeStat",
+          "component": "Stat",
+          "label": "Total time",
+          "value": "1m 48s",
+          "icon": "Terminal",
+          "tone": "neutral"
+        },
+        {
+          "id": "summaryAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Two root causes, no fixes applied",
+          "text": "React 18.3's act() deprecation warning broke two console-clean tests. Axios 1.12 changed a default header and broke one assertion. The dependency update is still in place; build and lint were not run.",
+          "icon": "Warning"
+        },
+        {
+          "id": "commandsCard",
+          "component": "Card",
+          "title": "Executed commands",
+          "description": "Install succeeded · test command exited 1",
+          "child": "commandsBody",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "commandsBody",
+          "component": "Column",
+          "children": [
+            "bumpRun",
+            "testRun"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "bumpRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/bumpCall"
+          }
+        },
+        {
+          "id": "testRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/testCall"
+          }
+        },
+        {
+          "id": "breakageCard",
+          "component": "Card",
+          "title": "What broke",
+          "description": "3 failing tests across 3 files · 2 root causes",
+          "child": "findings",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "findings",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/findings"
+          },
+          "active": {
+            "@path": "/activeFinding"
+          },
+          "applyHint": "Apply fix edits only the affected test and keeps the new dependency versions.",
+          "onApplyFix": {
+            "event": {
+              "name": "apply_test_fix",
+              "context": {
+                "findingId": {
+                  "@path": "/activeFinding"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_to_test_finding"
+            }
+          }
+        },
+        {
+          "id": "depsCard",
+          "component": "Card",
+          "title": "Bumped dependencies",
+          "description": "Latest minor within each installed major · 4 already current · major upgrades skipped",
+          "child": "depsGrid",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "depsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "package",
+              "header": "Package",
+              "width": 240,
+              "minWidth": 180,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "width": 110,
+              "minWidth": 90,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "width": 110,
+              "minWidth": 90,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "scope",
+              "header": "Scope",
+              "width": 110,
+              "minWidth": 90,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/dependencies"
+          },
+          "sort": {
+            "key": "package",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 360
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "fixButton",
+            "diffButton"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "fixButton",
+          "component": "Button",
+          "label": "Draft all 3 test fixes",
+          "variant": "primary",
+          "size": "md",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "draft_test_fixes",
+              "context": {
+                "findingIds": [
+                  "axios_headers",
+                  "react_act_login",
+                  "react_act_guard"
+                ],
+                "dependencyPolicy": "keep"
+              }
+            }
+          }
+        },
+        {
+          "id": "diffButton",
+          "component": "Button",
+          "label": "Review dependency diff",
+          "variant": "secondary",
+          "size": "md",
+          "leading": "GitBranch",
+          "action": {
+            "event": {
+              "name": "review_dependency_diff",
+              "context": {
+                "files": [
+                  "apps/web/package.json",
+                  "apps/web/package-lock.json"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

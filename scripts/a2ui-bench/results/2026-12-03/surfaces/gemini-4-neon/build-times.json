@@ -1,0 +1,448 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ciBuildTimes",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ciBuildTimes",
+      "value": {
+        "stats": {
+          "medianSpark": [
+            6.4,
+            6.3,
+            6.5,
+            6.6,
+            6.4,
+            6.7,
+            6.8,
+            7,
+            7.1,
+            7.4,
+            7.8,
+            8.2,
+            8.5,
+            8.7,
+            8.9
+          ],
+          "p95Spark": [
+            12.1,
+            12,
+            12.4,
+            12.6,
+            12.8,
+            13.1,
+            13.5,
+            14.2,
+            14.8,
+            15.5,
+            16.4,
+            17,
+            17.6,
+            18.1,
+            18.4
+          ],
+          "cacheSpark": [
+            86,
+            85,
+            86,
+            84,
+            83,
+            82,
+            79,
+            76,
+            73,
+            70,
+            68,
+            65,
+            63,
+            62,
+            61
+          ],
+          "runsSpark": [
+            41,
+            44,
+            46,
+            43,
+            48,
+            47,
+            50,
+            49,
+            52,
+            51,
+            54,
+            53,
+            55,
+            52,
+            56
+          ]
+        },
+        "trend": {
+          "dailyMedian": [
+            6.4,
+            6.3,
+            6.5,
+            6.4,
+            6.6,
+            6.5,
+            6.7,
+            6.6,
+            6.8,
+            6.7,
+            6.9,
+            7,
+            7.1,
+            7,
+            7.2,
+            7.4,
+            7.3,
+            7.6,
+            7.8,
+            7.9,
+            8.1,
+            8,
+            8.3,
+            8.5,
+            8.4,
+            8.6,
+            8.7,
+            8.8,
+            8.8,
+            8.9
+          ]
+        },
+        "jobs": [
+          {
+            "id": "job_e2e_browser",
+            "job": "e2e-browser-matrix",
+            "pipeline": "pr-checks",
+            "median": "6m 42s",
+            "p95": "14m 18s",
+            "delta": "+64%",
+            "cacheHit": "42%"
+          },
+          {
+            "id": "job_docker_build",
+            "job": "docker-image-build",
+            "pipeline": "release-main",
+            "median": "4m 55s",
+            "p95": "9m 50s",
+            "delta": "+48%",
+            "cacheHit": "38%"
+          },
+          {
+            "id": "job_integration_db",
+            "job": "integration-postgres",
+            "pipeline": "pr-checks",
+            "median": "4m 12s",
+            "p95": "8m 24s",
+            "delta": "+29%",
+            "cacheHit": "67%"
+          },
+          {
+            "id": "job_rust_workspace",
+            "job": "cargo-clippy-test",
+            "pipeline": "pr-checks",
+            "median": "3m 38s",
+            "p95": "7m 15s",
+            "delta": "+18%",
+            "cacheHit": "74%"
+          },
+          {
+            "id": "job_frontend_bundle",
+            "job": "web-prod-bundle",
+            "pipeline": "release-main",
+            "median": "2m 44s",
+            "p95": "5m 02s",
+            "delta": "+11%",
+            "cacheHit": "81%"
+          },
+          {
+            "id": "job_security_scan",
+            "job": "sast-dependency-audit",
+            "pipeline": "nightly",
+            "median": "2m 19s",
+            "p95": "4m 11s",
+            "delta": "+4%",
+            "cacheHit": "89%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ciBuildTimes",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summaryBanner",
+            "kpiRow",
+            "trendCard",
+            "jobsCard",
+            "actionTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summaryBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Yes — CI build times rose 39.1% over the past 30 days",
+          "text": "Median build duration climbed from 6.4m to 8.9m. The inflection started May 8 after expanding the Playwright browser matrix and an increase in Docker layer cache misses."
+        },
+        {
+          "id": "kpiRow",
+          "component": "Row",
+          "children": [
+            "statMedian",
+            "statP95",
+            "statCache",
+            "statRuns"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statMedian",
+          "component": "Stat",
+          "label": "Median Build Time",
+          "value": "8.9",
+          "unit": "min",
+          "delta": 39.1,
+          "tone": "warning",
+          "spark": {
+            "@path": "/stats/medianSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statP95",
+          "component": "Stat",
+          "label": "P95 Build Time",
+          "value": "18.4",
+          "unit": "min",
+          "delta": 52,
+          "tone": "danger",
+          "spark": {
+            "@path": "/stats/p95Spark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statCache",
+          "component": "Stat",
+          "label": "Cache Hit Rate",
+          "value": "61",
+          "unit": "%",
+          "delta": -24.5,
+          "tone": "danger",
+          "spark": {
+            "@path": "/stats/cacheSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statRuns",
+          "component": "Stat",
+          "label": "Total Runs (30d)",
+          "value": "1,428",
+          "delta": 11.2,
+          "tone": "info",
+          "spark": {
+            "@path": "/stats/runsSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "30-Day Build Duration Trend",
+          "description": "Daily median CI duration in minutes across all pipelines",
+          "actions": "trendBadge",
+          "child": "trendBody",
+          "padding": "md"
+        },
+        {
+          "id": "trendBadge",
+          "component": "Badge",
+          "label": "+2.5m over 30d",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "trendBody",
+          "component": "Column",
+          "children": [
+            "trendSparkline",
+            "trendMarkers"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "trendSparkline",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend/dailyMedian"
+          },
+          "height": 84,
+          "tone": "warning",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "trendMarkers",
+          "component": "Row",
+          "children": [
+            "markerStart",
+            "markerMid",
+            "markerEnd"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "markerStart",
+          "component": "Text",
+          "text": "30 days ago: 6.4m",
+          "variant": "caption"
+        },
+        {
+          "id": "markerMid",
+          "component": "Text",
+          "text": "May 8: browser matrix expanded",
+          "variant": "caption"
+        },
+        {
+          "id": "markerEnd",
+          "component": "Text",
+          "text": "Today: 8.9m",
+          "variant": "caption"
+        },
+        {
+          "id": "jobsCard",
+          "component": "Card",
+          "title": "Slowest CI Jobs",
+          "description": "Ranked by P95 duration over the past 30 days. Double-click a row to inspect recent runs.",
+          "child": "jobsGrid",
+          "padding": "md"
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "pipeline",
+              "header": "Pipeline",
+              "sortable": true
+            },
+            {
+              "key": "median",
+              "header": "Median",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p95",
+              "header": "P95",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "delta",
+              "header": "30d Change",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "cacheHit",
+              "header": "Cache Hit",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/jobs"
+          },
+          "sort": {
+            "key": "p95",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_job",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "exportBtn",
+            "investigateBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export 30d Report",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "export_ci_report",
+              "context": {
+                "range": "30d"
+              }
+            }
+          }
+        },
+        {
+          "id": "investigateBtn",
+          "component": "Button",
+          "label": "Investigate e2e-browser-matrix",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "investigate_job",
+              "context": {
+                "jobId": "job_e2e_browser"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

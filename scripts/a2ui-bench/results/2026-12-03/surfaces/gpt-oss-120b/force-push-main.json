@@ -1,0 +1,68 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "demo1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "riskCard",
+            "forcePushQuestion"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "child": "riskText",
+          "title": "Force‑push risk",
+          "padding": "md"
+        },
+        {
+          "id": "riskText",
+          "component": "Text",
+          "text": "Force‑pushing will overwrite remote history. This can cause collaborators to lose work, require them to reset their local branches, and may lead to merge conflicts. Only do this if you are sure no one else is working on this branch.",
+          "variant": "body"
+        },
+        {
+          "id": "forcePushQuestion",
+          "component": "Question",
+          "title": "Force‑push now?",
+          "description": "Do you want to force‑push the rebased branch to origin?",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Yes, force‑push",
+              "description": "I understand the risks",
+              "recommended": true
+            },
+            {
+              "id": "no",
+              "label": "No, abort",
+              "description": "Cancel the operation",
+              "recommended": false
+            }
+          ],
+          "multiple": false,
+          "value": {
+            "@path": "/decision"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "answer",
+              "context": {
+                "decision": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

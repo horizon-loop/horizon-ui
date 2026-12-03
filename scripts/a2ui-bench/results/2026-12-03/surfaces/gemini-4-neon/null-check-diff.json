@@ -1,0 +1,147 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "parse_invoice_diff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "parse_invoice_diff",
+      "value": {
+        "files": [
+          {
+            "path": "src/billing/parseInvoice.ts",
+            "added": 6,
+            "removed": 1,
+            "hunks": [
+              {
+                "id": "hunk_parse_null_check",
+                "header": "@@ -12,7 +12,12 @@ export function parseInvoice(raw: RawInvoice | null | undefined): Invoice {",
+                "status": "pending",
+                "lines": [
+                  " export function parseInvoice(raw: RawInvoice | null | undefined): Invoice {",
+                  "-  const { id, lineItems, currency } = raw;",
+                  "+  if (raw == null) {",
+                  "+    throw new Error(\"parseInvoice: expected an invoice payload, received null or undefined\");",
+                  "+  }",
+                  "+",
+                  "+  const { id, lineItems = [], currency } = raw;",
+                  "+  const safeItems = Array.isArray(lineItems) ? lineItems : [];",
+                  " ",
+                  "   return {",
+                  "     id,"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "src/billing/parseInvoice.test.ts",
+            "added": 8,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "hunk_test_null_check",
+                "header": "@@ -28,6 +28,14 @@ describe(\"parseInvoice\", () => {",
+                "status": "pending",
+                "lines": [
+                  "     expect(invoice.totalCents).toBe(4200);",
+                  "   });",
+                  " ",
+                  "+  it(\"throws a descriptive error when payload is null or undefined\", () => {",
+                  "+    expect(() => parseInvoice(null)).toThrow(",
+                  "+      \"parseInvoice: expected an invoice payload, received null or undefined\"",
+                  "+    );",
+                  "+    expect(() => parseInvoice(undefined)).toThrow(",
+                  "+      \"parseInvoice: expected an invoice payload, received null or undefined\"",
+                  "+    );",
+                  "+  });",
+                  " });"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "parse_invoice_diff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "summaryText",
+            "diffReview"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "statusBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Null check for parseInvoice",
+          "variant": "body"
+        },
+        {
+          "id": "statusBadge",
+          "component": "Badge",
+          "label": "2 hunks pending",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "summaryText",
+          "component": "Text",
+          "text": "Added a null/undefined guard to parseInvoice before destructuring the payload, defaulted lineItems safely, and added a unit test covering null and undefined inputs.",
+          "variant": "caption"
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunk_decision",
+              "context": {}
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "accept_all",
+              "context": {}
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "reject_all",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,290 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "usplit",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "usplit",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "inventory",
+            "label": "Map behavior and coupling without editing",
+            "status": "active",
+            "detail": "Inventory public methods, callers, instance state, imports and external systems. Group methods by use case and produce a responsibility matrix, dependency graph, and ledger of transactions, events, notifications, cache access and error behavior. Gate: review these findings before any code change."
+          },
+          {
+            "id": "boundaries",
+            "label": "Choose seams from evidence",
+            "status": "pending",
+            "detail": "Turn the responsibility map into candidate modules with explicit inputs, outputs and dependency direction. Keep UserService as the compatibility facade. Merge or reject candidates that lack a clear responsibility, would create cycles, or exist only to meet a line-count target."
+          },
+          {
+            "id": "safety",
+            "label": "Build the characterization safety net",
+            "status": "pending",
+            "detail": "Make test-only changes first. Pin each public use case's success, validation, authorization, failure, rollback and side-effect behavior. Add contract or integration tests at existing seams and record the baseline before moving production code."
+          },
+          {
+            "id": "rules",
+            "label": "Extract leaf logic first",
+            "status": "pending",
+            "detail": "Move side-effect-free validation, lifecycle rules, policy decisions and complex mapping one cohesive group at a time. Move code verbatim where practical, delegate from the facade, and keep renames or behavior changes out of these PRs."
+          },
+          {
+            "id": "adapters",
+            "label": "Separate persistence, queries and side effects",
+            "status": "pending",
+            "detail": "Introduce repository and event/provider ports only where the discovered coupling justifies them. Preserve transaction boundaries, event ordering and error semantics. Split read-heavy query orchestration only if it has materially different dependencies from commands."
+          },
+          {
+            "id": "facade",
+            "label": "Reduce the facade and handle callers deliberately",
+            "status": "pending",
+            "detail": "Leave UserService coordinating use cases rather than implementing every detail. Preserve its public signatures initially; if a caller migration is needed, deprecate and migrate separately instead of combining it with extraction."
+          },
+          {
+            "id": "verify",
+            "label": "Verify incrementally and clean up last",
+            "status": "pending",
+            "detail": "Use small, independently revertible PRs. Run characterization, integration and authorization tests after every move; compare logs and metrics during rollout. Remove dead code and reassess boundaries only after behavior is confirmed unchanged."
+          }
+        ],
+        "modules": [
+          {
+            "id": "facade",
+            "module": "UserService facade",
+            "owns": "Public API compatibility, use-case orchestration and transaction coordination",
+            "gate": "Retain throughout; shrink by delegation rather than renaming or changing contracts."
+          },
+          {
+            "id": "rules",
+            "module": "UserValidator / UserRules",
+            "owns": "Input validation and user lifecycle invariants, pure where possible",
+            "gate": "Extract repeated, side-effect-free rules with clear inputs and outcomes first."
+          },
+          {
+            "id": "policy",
+            "module": "UserPolicy",
+            "owns": "Authorization, ownership and role-based decisions",
+            "gate": "Create only if permission logic is distinct from validation; preserve denial and error semantics."
+          },
+          {
+            "id": "credentials",
+            "module": "UserCredentials",
+            "owns": "Password verification, rotation and reset coordination",
+            "gate": "Create only if these workflows are present and substantial; isolate hashing and token providers."
+          },
+          {
+            "id": "repository",
+            "module": "UserRepository",
+            "owns": "User lookups and persistence behind an application-owned port",
+            "gate": "Introduce at an existing transaction seam; keep ORM details out of domain rules."
+          },
+          {
+            "id": "queries",
+            "module": "UserQueryService",
+            "owns": "Search, list and detail read projections",
+            "gate": "Split only when read paths have different dependencies or scaling needs from command paths."
+          },
+          {
+            "id": "events",
+            "module": "UserEventPublisher",
+            "owns": "Domain-event or outbox integration port",
+            "gate": "Create if multiple use cases emit events; preserve ordering, dispatch and rollback behavior."
+          },
+          {
+            "id": "mapper",
+            "module": "UserMapper",
+            "owns": "DTO, domain and persistence conversions",
+            "gate": "Extract only repeated or complex mapping; otherwise keep conversions near their use case."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "usplit",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "planningBanner",
+            "extractionPlan",
+            "modulesCard",
+            "designCard",
+            "doneCard",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headingCol",
+            "planBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headingCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "UserService modularization plan",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "2,000 lines • responsibility-led extraction • behavior-preserving increments",
+          "variant": "caption"
+        },
+        {
+          "id": "planBadge",
+          "component": "Badge",
+          "label": "No code changed",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "File"
+        },
+        {
+          "id": "planningBanner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Discovery comes first",
+          "text": "No source structure has been assumed. The module names below are hypotheses to validate against actual methods, callers, coupling, transactions and side effects during a read-only pass."
+        },
+        {
+          "id": "extractionPlan",
+          "component": "PlanChecklist",
+          "title": "Sequence and decision gates",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "modulesCard",
+          "component": "Card",
+          "title": "Candidate module boundaries",
+          "description": "Confirm, combine or omit each candidate using discovery evidence; do not split simply to hit a file-size target.",
+          "child": "modulesGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "modulesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "module",
+              "header": "Candidate",
+              "width": 190,
+              "minWidth": 150,
+              "sortable": true
+            },
+            {
+              "key": "owns",
+              "header": "Single responsibility",
+              "width": 330,
+              "minWidth": 240
+            },
+            {
+              "key": "gate",
+              "header": "Extraction condition",
+              "width": 390,
+              "minWidth": 280
+            }
+          ],
+          "rows": {
+            "@path": "/modules"
+          },
+          "selectable": false,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 360
+        },
+        {
+          "id": "designCard",
+          "component": "Card",
+          "title": "Design rules for every extraction",
+          "child": "designMarkdown",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "designMarkdown",
+          "component": "Markdown",
+          "source": "**Dependency direction:** callers → facade/use cases → domain rules. Repository, event and provider adapters implement application-owned ports; domain rules must not import ORM, HTTP or mail frameworks.\n\n**Extraction discipline:** one cohesive seam per PR; move code unchanged where possible; keep transactions at the use-case boundary; pass clock and ID dependencies explicitly. Avoid a catch-all `UserUtils`, circular dependencies, and mixing extraction with upgrades, renames or feature work."
+        },
+        {
+          "id": "doneCard",
+          "component": "Card",
+          "title": "Definition of done",
+          "child": "doneMarkdown",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "doneMarkdown",
+          "component": "Markdown",
+          "source": "- Public contracts, authorization decisions and error semantics remain unchanged until an explicit migration.\n- Characterization and integration tests cover success, failure, rollback and external side effects.\n- Every module has a documented responsibility and one reason to change; dependencies are acyclic.\n- `UserService` primarily coordinates use cases. Further splitting is based on measured coupling, not an arbitrary line target.\n- Each increment is independently revertible, with runtime behavior checked during rollout."
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "startButton"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "startButton",
+          "component": "Button",
+          "label": "Start read-only discovery",
+          "variant": "primary",
+          "leading": "Search",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "start_userservice_discovery",
+              "context": {
+                "service": "UserService",
+                "mode": "read_only",
+                "deliverables": [
+                  "responsibility matrix",
+                  "caller and dependency graph",
+                  "transaction and side-effect ledger"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

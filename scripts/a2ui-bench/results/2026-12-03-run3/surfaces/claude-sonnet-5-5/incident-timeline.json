@@ -1,0 +1,164 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "summary",
+            "stats",
+            "tl",
+            "note"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "title",
+            "status"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Primary database outage: timeline (sample data)"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Recovered",
+          "detail": "Total duration 1h 52m"
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Impact",
+          "text": "Writes to the orders primary failed from 01:47 to 03:39 UTC. Reads were served by replicas with growing lag. About 12% of checkout requests errored."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        },
+        {
+          "id": "s1",
+          "component": "Stat",
+          "label": "Time to detect",
+          "value": "3",
+          "unit": "min",
+          "tone": "success"
+        },
+        {
+          "id": "s2",
+          "component": "Stat",
+          "label": "Time to mitigate",
+          "value": "1h 18m",
+          "tone": "warning"
+        },
+        {
+          "id": "s3",
+          "component": "Stat",
+          "label": "Total duration",
+          "value": "1h 52m",
+          "tone": "danger"
+        },
+        {
+          "id": "tl",
+          "component": "Card",
+          "title": "Timeline (UTC)",
+          "child": "tlist"
+        },
+        {
+          "id": "tlist",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "t1",
+              "time": "01:44",
+              "title": "Trigger: nightly migration starts",
+              "description": "Batch job adds an index on orders.created_at without CONCURRENTLY, taking a table lock.",
+              "status": "done"
+            },
+            {
+              "id": "t2",
+              "time": "01:47",
+              "title": "First alert: write latency p99 > 2s",
+              "description": "PagerDuty pages the on-call engineer. Connection pool saturation climbs to 100%.",
+              "status": "error"
+            },
+            {
+              "id": "t3",
+              "time": "01:52",
+              "title": "Incident declared (SEV-2)",
+              "description": "Incident channel opened and the on-call acknowledges the page.",
+              "status": "done"
+            },
+            {
+              "id": "t4",
+              "time": "02:10",
+              "title": "Checkout errors reach 12%",
+              "description": "Status page updated. Replica lag exceeds 90s.",
+              "status": "error"
+            },
+            {
+              "id": "t5",
+              "time": "02:35",
+              "title": "Root cause identified",
+              "description": "pg_stat_activity shows the migration blocking writers.",
+              "status": "done"
+            },
+            {
+              "id": "t6",
+              "time": "03:05",
+              "title": "Migration terminated",
+              "description": "The blocking session is killed. The lock releases but the connection backlog remains.",
+              "status": "done"
+            },
+            {
+              "id": "t7",
+              "time": "03:22",
+              "title": "Pool restarted and traffic ramped",
+              "description": "App pods are rolling-restarted and traffic is restored gradually.",
+              "status": "done"
+            },
+            {
+              "id": "t8",
+              "time": "03:39",
+              "title": "Full recovery confirmed",
+              "description": "Write latency is back to baseline and replica lag is under 1s. Incident resolved.",
+              "status": "done",
+              "icon": "Check"
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "Markdown",
+          "source": "**Follow-ups:** run migrations with `CREATE INDEX CONCURRENTLY`, add a lock timeout of 5s, and alert on lock waits before pool saturation."
+        }
+      ]
+    }
+  }
+]

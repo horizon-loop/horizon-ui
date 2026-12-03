@@ -1,0 +1,368 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "slo_search",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "slo_search",
+      "value": {
+        "toolCall": {
+          "id": "call_slo_01",
+          "tool": "prometheus.slo_status",
+          "title": "Fetched monthly SLO & error budget for search-service",
+          "args": {
+            "service": "search-service",
+            "window": "calendar_month"
+          },
+          "result": "{\"remaining_pct\": 38.4, \"remaining_sec\": 995, \"total_sec\": 2592, \"burn_rate_24h\": 1.42}",
+          "resultKind": "json",
+          "status": "success",
+          "durationMs": 184
+        },
+        "remainingSpark": [
+          100,
+          98.5,
+          96.2,
+          94,
+          91.8,
+          64.5,
+          58.2,
+          52.9,
+          47.1,
+          42.6,
+          38.4
+        ],
+        "burnSpark": [
+          0.5,
+          0.7,
+          0.8,
+          0.6,
+          4.2,
+          2.1,
+          1.7,
+          1.5,
+          1.4,
+          1.42
+        ],
+        "incidents": [
+          {
+            "id": "inc_1",
+            "date": "May 14, 14:20 UTC",
+            "cause": "Shard rebalance timeout spike (HTTP 504)",
+            "duration": "18m 10s",
+            "budgetBurned": "42.1%",
+            "endpoint": "POST /v2/search/query"
+          },
+          {
+            "id": "inc_2",
+            "date": "May 19, 03:05 UTC",
+            "cause": "Redis cache eviction cold-start latency (>500ms)",
+            "duration": "5m 12s",
+            "budgetBurned": "12.0%",
+            "endpoint": "GET /v2/search/suggest"
+          },
+          {
+            "id": "inc_3",
+            "date": "Background (MTD)",
+            "cause": "Baseline 5xx & tail latency violations",
+            "duration": "3m 15s",
+            "budgetBurned": "7.5%",
+            "endpoint": "All endpoints"
+          }
+        ],
+        "sloMeta": [
+          {
+            "key": "SLO Target",
+            "value": "99.90% availability & p99 < 500ms",
+            "mono": true,
+            "group": "Configuration"
+          },
+          {
+            "key": "Monthly Budget",
+            "value": "43m 12s (2,592s)",
+            "mono": true,
+            "group": "Configuration"
+          },
+          {
+            "key": "Consumed MTD",
+            "value": "26m 37s (61.6%)",
+            "mono": true,
+            "group": "Current Month"
+          },
+          {
+            "key": "Remaining MTD",
+            "value": "16m 35s (38.4%)",
+            "mono": true,
+            "group": "Current Month"
+          },
+          {
+            "key": "Freeze Policy",
+            "value": "Auto-freeze non-urgent deploys below 15%",
+            "mono": false,
+            "group": "Policy"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "slo_search",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "sloToolRun",
+            "summaryCard",
+            "breakdownCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "sloToolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Search Service — Monthly Error Budget",
+          "description": "Calendar month to date · 99.90% composite SLO (43m 12s total budget)",
+          "actions": "headerBadges",
+          "child": "summaryBody",
+          "footer": "cardFooter",
+          "padding": "md"
+        },
+        {
+          "id": "headerBadges",
+          "component": "Row",
+          "children": [
+            "serviceChip",
+            "burnStatus"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "serviceChip",
+          "component": "ResourceChip",
+          "name": "search-service",
+          "color": "cat-3"
+        },
+        {
+          "id": "burnStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Elevated Burn",
+          "detail": "1.42x"
+        },
+        {
+          "id": "summaryBody",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "budgetBar",
+            "burnAlert"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statRemaining",
+            "statBurnRate",
+            "statAvailability"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statRemaining",
+          "component": "Stat",
+          "label": "Budget Remaining",
+          "value": "38.4%",
+          "unit": "16m 35s left",
+          "delta": -14.2,
+          "tone": "warning",
+          "spark": {
+            "@path": "/remainingSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statBurnRate",
+          "component": "Stat",
+          "label": "24h Burn Rate",
+          "value": "1.42x",
+          "unit": "sustainable <= 1.0x",
+          "delta": 42,
+          "tone": "warning",
+          "spark": {
+            "@path": "/burnSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statAvailability",
+          "component": "Stat",
+          "label": "MTD Good Events",
+          "value": "99.938%",
+          "unit": "target 99.900%",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "label": "Error budget consumed: 61.6% (26m 37s burned of 43m 12s)",
+          "value": 61.6,
+          "max": 100,
+          "showValue": true,
+          "tone": "warning",
+          "size": "md"
+        },
+        {
+          "id": "burnAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "Projected to exhaust in ~11 days at current 1.42x burn rate",
+          "text": "16m 35s of error budget remains for the month. Deployment freeze threshold (15% / 6m 29s) has not been triggered, but shard rebalance timeouts accounted for two-thirds of total burn."
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "refreshBtn",
+            "investigateBtn"
+          ],
+          "justify": "end",
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "Button",
+          "label": "Refresh Metrics",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "refreshSlo",
+              "context": {
+                "service": "search-service"
+              }
+            }
+          }
+        },
+        {
+          "id": "investigateBtn",
+          "component": "Button",
+          "label": "Investigate Top Errors",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "investigateErrors",
+              "context": {
+                "service": "search-service",
+                "topEndpoint": "POST /v2/search/query"
+              }
+            }
+          }
+        },
+        {
+          "id": "breakdownCard",
+          "component": "Card",
+          "title": "Budget Consumption Breakdown",
+          "description": "Events and endpoints contributing to error budget burn this month",
+          "child": "breakdownTabs",
+          "padding": "md"
+        },
+        {
+          "id": "breakdownTabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Burn Contributors",
+              "child": "incidentsGrid"
+            },
+            {
+              "title": "SLO Details & Policy",
+              "child": "sloDetailsGrid"
+            }
+          ],
+          "variant": "pill",
+          "size": "sm"
+        },
+        {
+          "id": "incidentsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "date",
+              "header": "Time / Window",
+              "width": 160,
+              "sortable": true
+            },
+            {
+              "key": "cause",
+              "header": "Contributor",
+              "minWidth": 220,
+              "sortable": false
+            },
+            {
+              "key": "endpoint",
+              "header": "Endpoint",
+              "width": 180,
+              "mono": true
+            },
+            {
+              "key": "duration",
+              "header": "Downtime Eq.",
+              "width": 120,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "budgetBurned",
+              "header": "Budget Burned",
+              "width": 130,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          },
+          "density": "comfortable"
+        },
+        {
+          "id": "sloDetailsGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/sloMeta"
+          },
+          "collapsibleGroups": false
+        }
+      ]
+    }
+  }
+]

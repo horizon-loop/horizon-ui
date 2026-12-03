@@ -1,0 +1,97 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "context",
+            "steps",
+            "approval"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Staging database migrations",
+          "variant": "body"
+        },
+        {
+          "id": "context",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Approval required",
+          "text": "I can show the execution steps as they happen, but migrations change the staging database. Review and approve this command before execution.",
+          "icon": "Warning"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "orientation": "vertical",
+          "steps": [
+            {
+              "id": "inspect",
+              "label": "Check migration status",
+              "description": "Confirm staging target and list pending migrations",
+              "status": "active"
+            },
+            {
+              "id": "backup",
+              "label": "Verify backup",
+              "description": "Confirm a recent staging backup is available",
+              "status": "pending"
+            },
+            {
+              "id": "apply",
+              "label": "Apply migrations",
+              "description": "Run pending migrations in order",
+              "status": "pending"
+            },
+            {
+              "id": "verify",
+              "label": "Verify schema",
+              "description": "Check migration records and application health",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "approval",
+          "component": "PermissionPrompt",
+          "title": "Approve staging migration run",
+          "description": "This will inspect staging, verify backup availability, then apply pending database migrations and verify the result. Progress will be reported step by step.",
+          "assistantName": "Assistant",
+          "action": {
+            "tool": "database.migrate",
+            "summary": "Run pending database migrations on staging",
+            "command": "db migrate --env staging",
+            "files": [],
+            "risk": "high"
+          },
+          "onDecision": {
+            "event": {
+              "name": "migration_approval",
+              "context": {
+                "decision": "allow-once"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,319 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pay_tree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pay_tree",
+      "path": "/",
+      "value": {
+        "branch": "feature/refund-retry",
+        "nodes": [
+          {
+            "id": "payments",
+            "label": "payments-service",
+            "kind": "folder-open",
+            "children": [
+              {
+                "id": "src",
+                "label": "src",
+                "kind": "source-folder",
+                "children": [
+                  {
+                    "id": "charge",
+                    "label": "charge",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "charge_controller",
+                        "label": "charge.controller.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+41 -12"
+                      },
+                      {
+                        "id": "charge_service",
+                        "label": "charge.service.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+18 -6"
+                      },
+                      {
+                        "id": "charge_repository",
+                        "label": "charge.repository.ts",
+                        "kind": "ts"
+                      },
+                      {
+                        "id": "charge_dto",
+                        "label": "charge.dto.ts",
+                        "kind": "ts"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "refund",
+                    "label": "refund",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "refund_controller",
+                        "label": "refund.controller.ts",
+                        "kind": "ts"
+                      },
+                      {
+                        "id": "refund_service",
+                        "label": "refund.service.ts",
+                        "kind": "ts"
+                      },
+                      {
+                        "id": "refund_repository",
+                        "label": "refund.repository.ts",
+                        "kind": "ts"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "webhook",
+                    "label": "webhook",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "webhook_controller",
+                        "label": "webhook.controller.ts",
+                        "kind": "ts"
+                      },
+                      {
+                        "id": "webhook_service",
+                        "label": "webhook.service.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+27 -3"
+                      },
+                      {
+                        "id": "stripe_handler",
+                        "label": "stripe.handler.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "+112"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "middleware",
+                    "label": "middleware",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "auth_middleware",
+                        "label": "auth.middleware.ts",
+                        "kind": "ts"
+                      },
+                      {
+                        "id": "logging_middleware",
+                        "label": "logging.middleware.ts",
+                        "kind": "ts"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "app_module",
+                    "label": "app.module.ts",
+                    "kind": "ts"
+                  },
+                  {
+                    "id": "main",
+                    "label": "main.ts",
+                    "kind": "ts"
+                  }
+                ]
+              },
+              {
+                "id": "test",
+                "label": "test",
+                "kind": "test-folder",
+                "children": [
+                  {
+                    "id": "charge_service_spec",
+                    "label": "charge.service.spec.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "+22 -9"
+                  },
+                  {
+                    "id": "webhook_service_spec",
+                    "label": "webhook.service.spec.ts",
+                    "kind": "ts"
+                  },
+                  {
+                    "id": "webhook_e2e_spec",
+                    "label": "webhook.e2e.spec.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "meta": "+64"
+                  }
+                ]
+              },
+              {
+                "id": "config",
+                "label": "config",
+                "kind": "folder",
+                "children": [
+                  {
+                    "id": "config_yaml",
+                    "label": "config.yaml",
+                    "kind": "yaml"
+                  },
+                  {
+                    "id": "env_example",
+                    "label": ".env.example",
+                    "kind": "config"
+                  }
+                ]
+              },
+              {
+                "id": "package_json",
+                "label": "package.json",
+                "kind": "json"
+              },
+              {
+                "id": "package_lock",
+                "label": "package-lock.json",
+                "kind": "lock"
+              },
+              {
+                "id": "dockerfile",
+                "label": "Dockerfile",
+                "kind": "docker"
+              },
+              {
+                "id": "readme",
+                "label": "README.md",
+                "kind": "md"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pay_tree",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summaryRow",
+            "treeCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "branchTag",
+            "modBadge",
+            "addBadge",
+            "deltaText"
+          ],
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "branchTag",
+          "component": "Tag",
+          "label": "feature/refund-retry",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "modBadge",
+          "component": "Badge",
+          "label": "4 modified",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "addBadge",
+          "component": "Badge",
+          "label": "2 added",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "deltaText",
+          "component": "Text",
+          "text": "+284 -30 vs origin/main",
+          "variant": "caption"
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "title": "payments-service",
+          "description": "Folder structure with your working-tree changes marked",
+          "child": "tree",
+          "actions": "refreshBtn",
+          "footer": "stageBtn"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "refresh",
+          "label": "Refresh tree",
+          "variant": "secondary",
+          "onClick": {
+            "event": {
+              "name": "refreshTree"
+            }
+          }
+        },
+        {
+          "id": "stageBtn",
+          "component": "Button",
+          "label": "Stage 6 changed files",
+          "variant": "primary",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "stageFiles",
+              "context": {
+                "branch": {
+                  "@path": "/branch"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "expanded": [
+            "payments",
+            "src",
+            "charge",
+            "refund",
+            "webhook",
+            "middleware",
+            "test",
+            "config"
+          ],
+          "indentGuides": true
+        }
+      ]
+    }
+  }
+]

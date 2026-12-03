@@ -1,0 +1,363 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "funnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "funnel",
+      "path": "/",
+      "value": {
+        "period": "Mar 3 – Mar 9",
+        "dropoffs": [
+          {
+            "id": "d1",
+            "stage": "Landing → Start form",
+            "entered": "24,850",
+            "lost": "12,425",
+            "dropRate": "50.0%",
+            "share": "60.0%",
+            "signal": "62% of mobile exits happen before first keystroke; median LCP 4.2s; CTA below the fold"
+          },
+          {
+            "id": "d2",
+            "stage": "Start form → Submit",
+            "entered": "12,425",
+            "lost": "4,080",
+            "dropRate": "32.8%",
+            "share": "19.7%",
+            "signal": "71% of form abandons stall at the password field (rules + email re-type)"
+          },
+          {
+            "id": "d3",
+            "stage": "Submit → Email verified",
+            "entered": "8,345",
+            "lost": "2,433",
+            "dropRate": "29.1%",
+            "share": "11.8%",
+            "signal": "Verification email median delay 9 min (SMTP backlog on Mar 6)"
+          },
+          {
+            "id": "d4",
+            "stage": "Verified → Activated",
+            "entered": "5,912",
+            "lost": "1,754",
+            "dropRate": "29.7%",
+            "share": "8.5%",
+            "signal": "No post-verify prompt; 55% never create a first project"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "funnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "funnelCard",
+            "dropCard",
+            "leakAlert",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerCol",
+            "periodBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "headerCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 0,
+          "align": "start"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Signup funnel — last week",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Landing → activation · all devices · organic + paid",
+          "variant": "caption"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "Mar 3 – Mar 9",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "md"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statLanded",
+            "statStarted",
+            "statActivated",
+            "statConversion"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statLanded",
+          "component": "Stat",
+          "label": "Landed on signup",
+          "value": "24,850",
+          "delta": 8.2,
+          "tone": "accent",
+          "icon": "person",
+          "spark": [
+            3.2,
+            3.5,
+            3.3,
+            3.6,
+            3.5,
+            3.8,
+            3.9
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statStarted",
+          "component": "Stat",
+          "label": "Started the form",
+          "value": "12,425",
+          "delta": 5.1,
+          "tone": "neutral",
+          "icon": "edit",
+          "spark": [
+            1.6,
+            1.7,
+            1.7,
+            1.8,
+            1.8,
+            1.9,
+            1.9
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statActivated",
+          "component": "Stat",
+          "label": "Activated accounts",
+          "value": "4,158",
+          "delta": 6.4,
+          "tone": "success",
+          "icon": "check",
+          "spark": [
+            0.55,
+            0.58,
+            0.56,
+            0.6,
+            0.58,
+            0.63,
+            0.65
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statConversion",
+          "component": "Stat",
+          "label": "End-to-end conversion",
+          "value": "16.7%",
+          "delta": -1.8,
+          "tone": "warning",
+          "icon": "star",
+          "spark": [
+            17,
+            16.5,
+            16,
+            16.8,
+            17.5,
+            17,
+            16.3
+          ],
+          "weight": 1
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Stage volumes",
+          "description": "Count and share of visitors who landed",
+          "child": "funnelSteps",
+          "padding": "md"
+        },
+        {
+          "id": "funnelSteps",
+          "component": "ProgressSteps",
+          "orientation": "vertical",
+          "steps": [
+            {
+              "id": "landed",
+              "label": "Landed",
+              "description": "24,850 · 100%",
+              "status": "done"
+            },
+            {
+              "id": "started",
+              "label": "Started form",
+              "description": "12,425 · 50.0%",
+              "status": "done"
+            },
+            {
+              "id": "submitted",
+              "label": "Submitted",
+              "description": "8,345 · 33.6%",
+              "status": "done"
+            },
+            {
+              "id": "verified",
+              "label": "Email verified",
+              "description": "5,912 · 23.8%",
+              "status": "done"
+            },
+            {
+              "id": "activated",
+              "label": "Activated",
+              "description": "4,158 · 16.7%",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "id": "dropCard",
+          "component": "Card",
+          "title": "Where people drop off",
+          "description": "Losses at each transition, worst first",
+          "child": "dropGrid",
+          "padding": "md"
+        },
+        {
+          "id": "dropGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "stage",
+              "header": "Transition",
+              "sortable": true
+            },
+            {
+              "key": "entered",
+              "header": "Entered",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lost",
+              "header": "Dropped",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "dropRate",
+              "header": "Drop rate",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "share",
+              "header": "Share of all loss",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "signal",
+              "header": "Likely signal"
+            }
+          ],
+          "rows": {
+            "@path": "/dropoffs"
+          },
+          "sort": {
+            "key": "lost",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "leakAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Biggest leak: Landing → form",
+          "text": "12,425 visitors (50.0%) never start signup — 60.0% of all loss, concentrated on mobile: median LCP 4.2s and the CTA sits below the fold.",
+          "icon": "warning"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "sessionsButton",
+            "filterButton"
+          ],
+          "padding": "sm",
+          "radius": "full"
+        },
+        {
+          "id": "sessionsButton",
+          "component": "Button",
+          "label": "Open drop-off sessions",
+          "leading": "search",
+          "variant": "primary",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "open_dropoff_sessions",
+              "context": {
+                "transition": "Landing → Start form",
+                "week": "2025-03-03/2025-03-09"
+              }
+            }
+          }
+        },
+        {
+          "id": "filterButton",
+          "component": "Button",
+          "label": "Segment by device",
+          "variant": "secondary",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "segment_funnel",
+              "context": {
+                "dimension": "device"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

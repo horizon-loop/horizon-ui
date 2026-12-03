@@ -1,0 +1,395 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "sync",
+      "path": "/",
+      "value": {
+        "graph": {
+          "nodes": [
+            {
+              "id": "trigger",
+              "label": "Cron trigger",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "02:00 UTC daily"
+            },
+            {
+              "id": "extract",
+              "label": "Extract sources",
+              "kind": "tool",
+              "status": "done",
+              "detail": "6 sources · 4.2M rows in 18m"
+            },
+            {
+              "id": "transform",
+              "label": "Transform (dbt)",
+              "kind": "agent",
+              "status": "done",
+              "detail": "214 models built in 26m"
+            },
+            {
+              "id": "validate",
+              "label": "Validate row counts",
+              "kind": "condition",
+              "status": "running",
+              "detail": "Stalled 47m · lock wait on source"
+            },
+            {
+              "id": "load",
+              "label": "Load warehouse",
+              "kind": "tool",
+              "status": "idle",
+              "detail": "Snowpipe · 12 tables"
+            },
+            {
+              "id": "index",
+              "label": "Rebuild search index",
+              "kind": "tool",
+              "status": "idle",
+              "detail": "Elasticsearch · 7 indices"
+            },
+            {
+              "id": "notify",
+              "label": "Notify on-call",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Slack #data-alerts"
+            }
+          ],
+          "edges": [
+            {
+              "from": "trigger",
+              "to": "extract"
+            },
+            {
+              "from": "extract",
+              "to": "transform"
+            },
+            {
+              "from": "transform",
+              "to": "validate"
+            },
+            {
+              "from": "validate",
+              "to": "load",
+              "label": "counts match"
+            },
+            {
+              "from": "validate",
+              "to": "notify",
+              "label": "on mismatch"
+            },
+            {
+              "from": "load",
+              "to": "index"
+            },
+            {
+              "from": "index",
+              "to": "notify"
+            }
+          ]
+        },
+        "stuckTool": {
+          "id": "call_9f2a",
+          "tool": "dbt.test",
+          "title": "dbt test · orders_row_count",
+          "args": {
+            "model": "fct_orders",
+            "source": "sales.orders",
+            "check": "row_count == source_row_count"
+          },
+          "result": "Waiting on lock: RelationListLock on sales.orders held by VACUUM — retry 6/10 in 120s",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 2832000
+        },
+        "stuckProps": [
+          {
+            "key": "Step",
+            "value": "4 of 6 — Validate row counts",
+            "mono": false
+          },
+          {
+            "key": "Stalled for",
+            "value": "47m 12s",
+            "mono": false
+          },
+          {
+            "key": "Check",
+            "value": "row_count(fct_orders) == row_count(sales.orders)",
+            "mono": true
+          },
+          {
+            "key": "Progress",
+            "value": "3 of 5 tables verified",
+            "mono": false
+          },
+          {
+            "key": "Blocker",
+            "value": "lock wait on sales.orders",
+            "mono": true
+          },
+          {
+            "key": "Holder",
+            "value": "nightly VACUUM (maintenance window)",
+            "mono": false
+          },
+          {
+            "key": "Retries",
+            "value": "6 of 10 before abort",
+            "mono": false
+          },
+          {
+            "key": "Auto-abort",
+            "value": "03:45 UTC — in ~14 min",
+            "mono": false
+          }
+        ],
+        "history": [
+          {
+            "id": "r2841",
+            "date": "Mar 12",
+            "started": "02:00",
+            "duration": "47m · stalled",
+            "rows": "2.1M",
+            "status": "Stalled"
+          },
+          {
+            "id": "r2840",
+            "date": "Mar 11",
+            "started": "02:00",
+            "duration": "1h 12m",
+            "rows": "4.2M",
+            "status": "Success"
+          },
+          {
+            "id": "r2839",
+            "date": "Mar 10",
+            "started": "02:00",
+            "duration": "1h 08m",
+            "rows": "4.1M",
+            "status": "Success"
+          },
+          {
+            "id": "r2838",
+            "date": "Mar 9",
+            "started": "02:00",
+            "duration": "1h 15m",
+            "rows": "4.3M",
+            "status": "Success"
+          },
+          {
+            "id": "r2837",
+            "date": "Mar 8",
+            "started": "02:00",
+            "duration": "22m",
+            "rows": "0.8M",
+            "status": "Failed"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "graphCard",
+            "stuckCard",
+            "historyCard"
+          ]
+        },
+        {
+          "id": "graphCard",
+          "component": "Card",
+          "title": "Nightly data sync — run #2841",
+          "description": "Started 02:00 UTC · trigger 0 2 * * * · 4 of 6 steps complete",
+          "child": "graph",
+          "actions": "runStatusPill",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "runStatusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Stalled",
+          "detail": "47m at validate"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/graph/nodes"
+          },
+          "edges": {
+            "@path": "/graph/edges"
+          },
+          "direction": "horizontal"
+        },
+        {
+          "id": "stuckCard",
+          "component": "Card",
+          "title": "Where tonight's run is stuck",
+          "description": "Step 4 of 6 · dbt test waiting on a source lock",
+          "child": "stuckCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stuckCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "stuckAlert",
+            "stuckTool",
+            "stuckProps",
+            "stuckActions"
+          ]
+        },
+        {
+          "id": "stuckAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Blocked for 47 minutes",
+          "text": "The row-count check cannot get a lock on sales.orders — the nightly VACUUM has held an exclusive lock since 02:31 UTC. dbt has retried 6 times; the run auto-aborts at 03:45 UTC (about 14 minutes away)."
+        },
+        {
+          "id": "stuckTool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/stuckTool"
+          }
+        },
+        {
+          "id": "stuckProps",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/stuckProps"
+          }
+        },
+        {
+          "id": "stuckActions",
+          "component": "Row",
+          "gap": 3,
+          "wrap": true,
+          "children": [
+            "retryBtn",
+            "skipBtn",
+            "logsBtn"
+          ]
+        },
+        {
+          "id": "retryBtn",
+          "component": "Button",
+          "label": "Retry validation",
+          "variant": "primary",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "retry_validation",
+              "context": {
+                "run": "nightly-2841",
+                "step": "validate"
+              }
+            }
+          }
+        },
+        {
+          "id": "skipBtn",
+          "component": "Button",
+          "label": "Skip check & continue",
+          "variant": "secondary",
+          "leading": "fastForward",
+          "action": {
+            "event": {
+              "name": "skip_validation",
+              "context": {
+                "run": "nightly-2841",
+                "step": "validate"
+              }
+            }
+          }
+        },
+        {
+          "id": "logsBtn",
+          "component": "Button",
+          "label": "View run logs",
+          "variant": "ghost",
+          "leading": "search",
+          "action": {
+            "event": {
+              "name": "view_logs",
+              "context": {
+                "run": "nightly-2841"
+              }
+            }
+          }
+        },
+        {
+          "id": "historyCard",
+          "component": "Card",
+          "title": "Recent runs",
+          "description": "Last 5 nightly runs",
+          "child": "historyGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "historyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "date",
+              "header": "Date",
+              "width": 110,
+              "sortable": true
+            },
+            {
+              "key": "started",
+              "header": "Started (UTC)",
+              "width": 130
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "width": 150,
+              "sortable": true
+            },
+            {
+              "key": "rows",
+              "header": "Rows loaded",
+              "width": 120,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110
+            }
+          ],
+          "rows": {
+            "@path": "/history"
+          },
+          "density": "compact",
+          "maxHeight": 240
+        }
+      ]
+    }
+  }
+]

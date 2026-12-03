@@ -1,0 +1,197 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "checkout_pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "scopeChip",
+            "divider",
+            "statusBanner",
+            "podTable"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Pods restarted in the last hour",
+          "variant": "body"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "refreshButton"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "refreshButton",
+          "component": "IconButton",
+          "icon": "refresh",
+          "label": "Refresh pod restart data",
+          "variant": "secondary",
+          "size": "md",
+          "onClick": {
+            "event": {
+              "name": "refresh_pods"
+            }
+          }
+        },
+        {
+          "id": "scopeChip",
+          "component": "Badge",
+          "label": "checkout",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "folder"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Restart events in the last 60 minutes",
+          "variant": "solid"
+        },
+        {
+          "id": "statusBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "3 pods restarted",
+          "text": "1 pod is currently unhealthy (CrashLoopBackOff). 2 pods are running but show elevated restarts.",
+          "action": "statusAction"
+        },
+        {
+          "id": "statusAction",
+          "component": "Button",
+          "child": "statusActionLabel",
+          "variant": "borderless",
+          "label": "View unhealthy pod",
+          "action": {
+            "event": {
+              "name": "view_unhealthy_pod"
+            }
+          },
+          "size": "sm"
+        },
+        {
+          "id": "statusActionLabel",
+          "component": "Text",
+          "text": "View unhealthy pod",
+          "variant": "caption"
+        },
+        {
+          "id": "podTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod",
+              "width": 240,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 160,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "width": 190,
+              "minWidth": 170,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "width": 150,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "p1",
+              "pod": "checkout-api-7d9c4b8f6d-qx2mv",
+              "status": "CrashLoopBackOff",
+              "restarts": 7,
+              "lastRestart": "2 min ago",
+              "node": "ip-10-0-3-21"
+            },
+            {
+              "id": "p2",
+              "pod": "checkout-worker-6c88d5f47b-h4nrp",
+              "status": "Running",
+              "restarts": 4,
+              "lastRestart": "9 min ago",
+              "node": "ip-10-0-3-18"
+            },
+            {
+              "id": "p3",
+              "pod": "checkout-web-5b9f6d4c8f-t7kqj",
+              "status": "Running",
+              "restarts": 2,
+              "lastRestart": "26 min ago",
+              "node": "ip-10-0-3-25"
+            }
+          ],
+          "sort": {
+            "key": "lastRestart",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 420,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "view_pod"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

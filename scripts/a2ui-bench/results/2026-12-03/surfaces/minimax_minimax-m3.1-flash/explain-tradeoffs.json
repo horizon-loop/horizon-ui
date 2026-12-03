@@ -1,0 +1,131 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ssrVsSsg",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "pageIntro",
+            "compare",
+            "verdict",
+            "nextQuestion"
+          ],
+          "gap": 6
+        },
+        {
+          "id": "pageIntro",
+          "component": "Text",
+          "text": "SSR vs. Static Generation for the marketing site",
+          "variant": "body"
+        },
+        {
+          "id": "verdict",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Recommendation",
+          "text": "Use static generation for evergreen marketing pages and adopt ISR for high-traffic, frequently changing sections. Keep SSR only where content must be personalized or real-time."
+        },
+        {
+          "id": "nextQuestion",
+          "component": "Question",
+          "title": "Which page should we optimize first?",
+          "description": "Pick the type of page so we can model the impact on our build and delivery pipeline.",
+          "options": [
+            {
+              "id": "landing",
+              "label": "Product landing page",
+              "description": "Mostly evergreen content with a few campaign updates.",
+              "pros": [
+                "Fastest global delivery",
+                "Simple builds and rollbacks"
+              ],
+              "cons": [
+                "New content waits for a rebuild"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "pricing",
+              "label": "Pricing and comparison pages",
+              "description": "Changes often and needs fresh numbers and plan data.",
+              "pros": [
+                "Fast delivery",
+                "Easy content refresh"
+              ],
+              "cons": [
+                "Needs a rebuild or revalidation step"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "docs",
+              "label": "Docs or blog index",
+              "description": "A large number of pages updated by many authors.",
+              "pros": [
+                "Scales to many pages",
+                "Low runtime cost"
+              ],
+              "cons": [
+                "Longer builds as content grows"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": [],
+          "status": "open"
+        },
+        {
+          "id": "compare",
+          "component": "DecisionCard",
+          "title": "SSR vs. Static Generation",
+          "options": [
+            {
+              "id": "ssr",
+              "title": "Server-Side Rendering",
+              "description": "The server renders HTML per request.",
+              "pros": [
+                "Always fresh content and data",
+                "Personalization and A/B tests",
+                "Great for real-time or user-specific pages",
+                "No rebuild for content changes"
+              ],
+              "cons": [
+                "Higher server and compute cost",
+                "Slower response under traffic spikes",
+                "More infrastructure to operate"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "ssg",
+              "title": "Static Generation",
+              "description": "HTML is built ahead of time and served from a CDN.",
+              "pros": [
+                "Very fast global delivery",
+                "Low runtime and hosting cost",
+                "High resilience during traffic spikes",
+                "Simple, reproducible builds"
+              ],
+              "cons": [
+                "Content updates need a rebuild or revalidation",
+                "Not suited to per-user content",
+                "Long builds can slow publishing"
+              ],
+              "recommended": true,
+              "effort": "low"
+            }
+          ],
+          "value": "ssg"
+        }
+      ]
+    }
+  }
+]

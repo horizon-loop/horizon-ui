@@ -1,0 +1,194 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "split",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Map the current UserService",
+            "status": "done",
+            "detail": "Inventory methods, dependencies and callers; group by responsibility",
+            "children": [
+              {
+                "id": "p1a",
+                "label": "List all public and private methods (about 85)",
+                "status": "done"
+              },
+              {
+                "id": "p1b",
+                "label": "Build a call graph and find shared state",
+                "status": "done"
+              },
+              {
+                "id": "p1c",
+                "label": "Record which callers use which methods",
+                "status": "done"
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "label": "Lock in behavior with tests",
+            "status": "active",
+            "detail": "No code moves until characterization tests pass",
+            "children": [
+              {
+                "id": "p2a",
+                "label": "Measure coverage of the existing service",
+                "status": "active"
+              },
+              {
+                "id": "p2b",
+                "label": "Add characterization tests for auth, profile and billing paths",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p3",
+            "label": "Define target module boundaries and interfaces",
+            "status": "pending",
+            "detail": "Write the interfaces first and keep UserService as a facade"
+          },
+          {
+            "id": "p4",
+            "label": "Extract modules one at a time, lowest coupling first",
+            "status": "pending",
+            "detail": "Each extraction is its own small PR and delegates from the facade"
+          },
+          {
+            "id": "p5",
+            "label": "Migrate callers and remove the facade",
+            "status": "pending",
+            "detail": "Switch imports module by module, then delete the delegates"
+          },
+          {
+            "id": "p6",
+            "label": "Verify and clean up",
+            "status": "pending",
+            "detail": "Full test run, dependency-cycle check, performance smoke test"
+          }
+        ],
+        "modules": [
+          {
+            "id": "m1",
+            "name": "UserRepository",
+            "type": "data access",
+            "status": "ok",
+            "updated": "~350 lines",
+            "size": "Extract 1"
+          },
+          {
+            "id": "m2",
+            "name": "ProfileService",
+            "type": "profile and settings",
+            "status": "ok",
+            "updated": "~300 lines",
+            "size": "Extract 2"
+          },
+          {
+            "id": "m3",
+            "name": "PermissionService",
+            "type": "roles and access",
+            "status": "ok",
+            "updated": "~250 lines",
+            "size": "Extract 3"
+          },
+          {
+            "id": "m4",
+            "name": "UserNotifier",
+            "type": "email and events",
+            "status": "ok",
+            "updated": "~200 lines",
+            "size": "Extract 4"
+          },
+          {
+            "id": "m5",
+            "name": "AuthService",
+            "type": "login, sessions, tokens",
+            "status": "warning",
+            "updated": "~450 lines",
+            "size": "Extract 5 (riskiest)"
+          },
+          {
+            "id": "m6",
+            "name": "UserService (facade)",
+            "type": "orchestration",
+            "status": "syncing",
+            "updated": "~150 lines",
+            "size": "Remains"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "split",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "modCard",
+            "planCard",
+            "risks",
+            "decision"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## Plan: splitting `UserService` (~2,000 lines)\nThe approach is **strangler-style**. `UserService` stays as a thin facade while responsibilities move into focused modules, so each step ships on its own and can be reverted. The module sizes below are estimates from a typical layout. I'll confirm them when I map the real file."
+        },
+        {
+          "id": "modCard",
+          "component": "Card",
+          "title": "Proposed target modules",
+          "description": "Ordered by extraction sequence, lowest coupling first",
+          "child": "modTable"
+        },
+        {
+          "id": "modTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/modules"
+          }
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Steps",
+          "child": "planList"
+        },
+        {
+          "id": "planList",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          }
+        },
+        {
+          "id": "risks",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Main risks",
+          "text": "Hidden shared state, such as in-memory caches and session maps, and circular dependencies between auth and permissions. Resolve both at step 3 by injecting shared state through interfaces."
+        },
+        {
+          "id": "decision",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Rule for each extraction",
+          "text": "Tests are green before the move and after it. Each PR touches one module only, with no behavior changes mixed in."
+        }
+      ]
+    }
+  }
+]

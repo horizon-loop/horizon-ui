@@ -1,0 +1,256 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "incidents": [
+          {
+            "id": "INC-2041",
+            "sev": "SEV2",
+            "service": "payments-api",
+            "status": "Mitigated",
+            "owner": "Priya N.",
+            "started": "Today 03:12"
+          },
+          {
+            "id": "INC-2043",
+            "sev": "SEV3",
+            "service": "search-indexer",
+            "status": "Investigating",
+            "owner": "Unassigned",
+            "started": "Today 07:40"
+          },
+          {
+            "id": "INC-2037",
+            "sev": "SEV3",
+            "service": "email-gateway",
+            "status": "Monitoring",
+            "owner": "Marcus L.",
+            "started": "Yesterday 18:05"
+          }
+        ],
+        "alerts": [
+          {
+            "id": "a1",
+            "alert": "HighLatencyP99 (checkout)",
+            "fires": "47",
+            "service": "checkout-web",
+            "action": "Raise threshold to 900ms"
+          },
+          {
+            "id": "a2",
+            "alert": "DiskUsage>80% (logs-03)",
+            "fires": "31",
+            "service": "logging",
+            "action": "Expand volume / rotate logs"
+          },
+          {
+            "id": "a3",
+            "alert": "PodRestartLoop (worker)",
+            "fires": "22",
+            "service": "jobs-worker",
+            "action": "Real: OOM, see watch list"
+          },
+          {
+            "id": "a4",
+            "alert": "SyntheticProbeTimeout (eu-west)",
+            "fires": "18",
+            "service": "edge",
+            "action": "Likely probe flake; silence 24h"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "handoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "banner",
+            "stats",
+            "incCard",
+            "alertCard",
+            "watchCard"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "1 SEV2 mitigated, 2 SEV3 still open",
+          "text": "Handoff summary for the next on-call shift. Sample data."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        },
+        {
+          "id": "s1",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "3",
+          "tone": "warning",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "s2",
+          "component": "Stat",
+          "label": "Alerts (24h)",
+          "value": "118",
+          "delta": -14,
+          "tone": "success",
+          "spark": [
+            160,
+            150,
+            142,
+            138,
+            130,
+            125,
+            118
+          ],
+          "weight": 1
+        },
+        {
+          "id": "s3",
+          "component": "Stat",
+          "label": "Pages overnight",
+          "value": "5",
+          "delta": 25,
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "incCard",
+          "component": "Card",
+          "title": "Open incidents",
+          "child": "incGrid"
+        },
+        {
+          "id": "incGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "id",
+              "header": "ID",
+              "width": 100,
+              "mono": true
+            },
+            {
+              "key": "sev",
+              "header": "Sev",
+              "width": 70
+            },
+            {
+              "key": "service",
+              "header": "Service"
+            },
+            {
+              "key": "status",
+              "header": "Status"
+            },
+            {
+              "key": "owner",
+              "header": "Owner"
+            },
+            {
+              "key": "started",
+              "header": "Started"
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          }
+        },
+        {
+          "id": "alertCard",
+          "component": "Card",
+          "title": "Noisy alerts",
+          "description": "Top firing in the last 24h",
+          "child": "alertGrid"
+        },
+        {
+          "id": "alertGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert"
+            },
+            {
+              "key": "fires",
+              "header": "Fires",
+              "width": 70,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "service",
+              "header": "Service"
+            },
+            {
+              "key": "action",
+              "header": "Suggested action"
+            }
+          ],
+          "rows": {
+            "@path": "/alerts"
+          }
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "Watch list",
+          "child": "watchCol"
+        },
+        {
+          "id": "watchCol",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "w1",
+            "w2",
+            "w3"
+          ]
+        },
+        {
+          "id": "w1",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "jobs-worker memory leak",
+          "text": "Pods OOM-kill about every 40 min since the 2.18 deploy. Consider rolling back if restarts exceed 30/hr."
+        },
+        {
+          "id": "w2",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "payments-api follow-up",
+          "text": "INC-2041 is mitigated by a retry limit change. Confirm error rate stays under 0.5% and review the root-cause draft by 14:00."
+        },
+        {
+          "id": "w3",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Scheduled: DB failover test",
+          "text": "Tomorrow 02:00 UTC on orders-db. Expect brief connection blips and a few expected alerts."
+        }
+      ]
+    }
+  }
+]

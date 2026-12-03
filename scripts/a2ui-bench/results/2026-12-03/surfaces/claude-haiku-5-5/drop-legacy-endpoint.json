@@ -2,142 +2,97 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "delete_orders",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "orders_delete",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "orders_delete",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "heading",
-            "summary",
+            "intro",
             "callers",
-            "prompt"
-          ]
+            "approval"
+          ],
+          "gap": 4
         },
         {
-          "id": "heading",
+          "id": "intro",
           "component": "Text",
-          "text": "Delete the /v1/orders endpoint",
+          "text": "Nothing is deleted yet. Three callers still use /v1/orders, so approve below before I remove it.",
           "variant": "body"
         },
         {
-          "id": "summary",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Four services still call /v1/orders. Deleting it now would break all four. Last 7 days, sample data."
+          "id": "callers",
+          "component": "Card",
+          "title": "Callers of /v1/orders",
+          "description": "Found in gateway logs, last 7 days",
+          "child": "callersTable",
+          "padding": "md"
         },
         {
-          "id": "callers",
-          "component": "DataGrid",
-          "selectable": false,
-          "density": "comfortable",
-          "stickyHeader": true,
-          "sort": {
-            "key": "calls",
-            "dir": "desc"
-          },
-          "columns": [
-            {
-              "key": "service",
-              "header": "Caller",
-              "sortable": true
-            },
-            {
-              "key": "file",
-              "header": "Where",
-              "mono": true,
-              "sortable": true
-            },
-            {
-              "key": "calls",
-              "header": "Calls, 7d",
-              "align": "right",
-              "mono": true,
-              "sortable": true,
-              "width": 120
-            },
-            {
-              "key": "lastSeen",
-              "header": "Last seen",
-              "sortable": true,
-              "width": 120
-            }
-          ],
+          "id": "callersTable",
+          "component": "ResourceTable",
           "rows": [
             {
               "id": "r1",
-              "service": "web-checkout",
-              "file": "apps/web/src/api/orders.ts",
-              "calls": 18420,
-              "lastSeen": "2 min ago"
+              "name": "checkout-web",
+              "type": "Frontend",
+              "status": "warning",
+              "updated": "2h ago",
+              "size": "14 calls/min"
             },
             {
               "id": "r2",
-              "service": "ios-app",
-              "file": "ios/Networking/OrdersClient.swift",
-              "calls": 6911,
-              "lastSeen": "14 min ago"
+              "name": "billing-worker",
+              "type": "Worker",
+              "status": "error",
+              "updated": "14m ago",
+              "size": "6 calls/min"
             },
             {
               "id": "r3",
-              "service": "partner-sync",
-              "file": "services/partner-sync/src/poll.go",
-              "calls": 1204,
-              "lastSeen": "1 h ago"
-            },
-            {
-              "id": "r4",
-              "service": "admin-dashboard",
-              "file": "apps/admin/src/hooks/useOrders.ts",
-              "calls": 388,
-              "lastSeen": "3 h ago"
+              "name": "mobile-bff",
+              "type": "Service",
+              "status": "warning",
+              "updated": "1d ago",
+              "size": "3 calls/min"
             }
           ]
         },
         {
-          "id": "prompt",
+          "id": "approval",
           "component": "PermissionPrompt",
           "title": "Delete /v1/orders?",
-          "description": "This removes the route and its handler. The four callers above will get 404s until they are updated.",
-          "assistantName": "Console agent",
+          "description": "Removes the route and its handler. The three callers above will get 404s until they move off this endpoint.",
           "action": {
             "tool": "delete_endpoint",
-            "summary": "Remove route /v1/orders and its handler",
-            "command": "git rm -r services/orders/routes/v1_orders.go && make routes-check",
+            "summary": "Delete the /v1/orders endpoint",
+            "command": "api routes remove /v1/orders",
             "files": [
-              "services/orders/routes/v1_orders.go",
-              "services/orders/routes/routes.go"
+              "src/routes/orders.ts",
+              "src/routes/index.ts"
             ],
             "risk": "high"
           },
+          "assistantName": "Assistant",
           "onDecision": {
             "event": {
-              "name": "delete_orders_decision",
+              "name": "orders_delete_decision",
               "context": {
                 "decision": {
-                  "@path": "/decided"
-                },
-                "note": {
-                  "@path": "/decidedNote"
+                  "@path": "/approval/decision"
                 }
               }
             }
           }
         }
       ]
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "delete_orders",
-      "path": "/",
-      "value": {
-        "decided": "",
-        "decidedNote": ""
-      }
     }
   }
 ]

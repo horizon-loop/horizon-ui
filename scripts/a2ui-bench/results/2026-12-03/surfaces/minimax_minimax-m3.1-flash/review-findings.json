@@ -1,0 +1,494 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "lruReview",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "lruReview",
+      "path": "/",
+      "value": {
+        "file": "src/cache/lru.ts",
+        "lines": 214,
+        "findings": [
+          {
+            "id": "f1",
+            "severity": "blocker",
+            "title": "Cache never evicts — get() re-inserts the key it just read",
+            "file": "src/cache/lru.ts",
+            "line": 57,
+            "endLine": 64,
+            "reviewer": "Codex",
+            "category": "correctness",
+            "code": "get(key: string): T | undefined {\n  const node = this.map.get(key);\n  if (!node) return undefined;\n  this.map.delete(key);\n  this.map.set(key, node); // re-insert moves it to the end\n  return node.value;\n}",
+            "codeStart": 57,
+            "reasoning": "In a Map, deleting and re-setting a key appends it to the tail of the insertion order, so the key that was just read becomes the most-recently-used entry. Combined with the eviction check below, any key that is read frequently is refreshed forever and the map only grows. Worse: the LRU order is derived from Map insertion order, but the head of the map is the oldest key — and read() pushes the accessed key to the tail — so the ordering is inverted relative to what evict() assumes, meaning the entries actually evicted are the recently used ones, not the stale ones.",
+            "fix": [
+              "Keep a separate doubly-linked list for recency, or keep the Map for lookup and maintain the order explicitly.",
+              "If you keep the Map-only approach, evict from the front (the first key) rather than the last key, and re-insert on write only."
+            ],
+            "fixStart": 57,
+            "status": "open",
+            "resolution": "",
+            "replies": [
+              {
+                "id": "r1",
+                "author": "Dana Okafor",
+                "text": "Agreed — the eviction target is inverted. We should not ship this.",
+                "meta": "12m ago",
+                "agent": false
+              }
+            ]
+          },
+          {
+            "id": "f2",
+            "severity": "blocker",
+            "title": "Capacity check happens after insert, so the cache overshoots by one entry",
+            "file": "src/cache/lru.ts",
+            "line": 96,
+            "endLine": 101,
+            "reviewer": "Codex",
+            "category": "correctness",
+            "code": "set(key: string, value: T): void {\n  this.map.set(key, { key, value });\n  if (this.map.size > this.capacity) {\n    const oldest = this.map.keys().next().value;\n    this.map.delete(oldest);\n  }\n}",
+            "codeStart": 96,
+            "reasoning": "The size check runs after the new entry has already been inserted. On the write that takes the cache from capacity to capacity+1 the new entry is inserted first and then a victim is chosen — but the victim selection reads the first key of the Map, which under the inverted ordering above is the most recently written key, so the fresh entry is evicted immediately. The entry count also never returns to capacity because the check only fires on insert.",
+            "fix": [
+              "Evict before inserting, or evict in a while loop until size <= capacity.",
+              "Write the eviction helper once and call it from both set() and any resize path."
+            ],
+            "fixStart": 96,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f3",
+            "severity": "major",
+            "title": "No TTL — entries live until capacity pressure forces eviction",
+            "file": "src/cache/lru.ts",
+            "line": 18,
+            "endLine": 24,
+            "reviewer": "Codex",
+            "category": "correctness",
+            "code": "interface CacheOptions {\n  capacity: number;\n  // no ttl, no maxAge\n}",
+            "codeStart": 18,
+            "reasoning": "Stale values are never invalidated by time. If a key is written once and then read often enough to stay near the tail, it is served indefinitely even after the underlying resource changes. For a caching layer in front of network or disk-backed data this is a correctness bug, not just a staleness preference — the TTL needs to be part of the contract, not an afterthought.",
+            "fix": [
+              "Add a maxAge (ms) option and store expiresAt on each entry.",
+              "Check expiry in get() and treat expired entries as misses."
+            ],
+            "fixStart": 18,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f4",
+            "severity": "major",
+            "title": "Stale write wins on refresh — concurrent fetches race the cache",
+            "file": "src/cache/lru.ts",
+            "line": 118,
+            "endLine": 136,
+            "reviewer": "Codex",
+            "category": "concurrency",
+            "code": "async getOrFetch(key: string, loader: () => Promise<T>): Promise<T> {\n  const hit = this.get(key);\n  if (hit !== undefined) return hit;\n  const value = await loader();\n  this.set(key, value); // overwrites whatever landed first\n  return value;\n}",
+            "codeStart": 118,
+            "reasoning": "Two concurrent callers for the same key both miss, both call loader(), and the second resolution unconditionally overwrites the first with set(). Depending on which loader finishes last, the cache holds the older value. There is also no in-flight de-duplication, so a hot key under load triggers a thundering herd against the origin.",
+            "fix": [
+              "Keep a map of in-flight promises per key and return the shared promise.",
+              "Only write the fetched value if the key is still absent, or stamp writes with a version and reject older ones."
+            ],
+            "fixStart": 118,
+            "status": "open",
+            "resolution": "",
+            "replies": [
+              {
+                "id": "r2",
+                "author": "Priya Raman",
+                "text": "We hit this in prod last quarter — the cache served an older snapshot for ~40s after a refresh.",
+                "meta": "8m ago",
+                "agent": false
+              }
+            ]
+          },
+          {
+            "id": "f5",
+            "severity": "major",
+            "title": "Negative results are not cached — misses repeat the expensive work",
+            "file": "src/cache/lru.ts",
+            "line": 141,
+            "endLine": 149,
+            "reviewer": "Codex",
+            "category": "correctness",
+            "code": "async getOrFetch(key: string, loader: () => Promise<T>): Promise<T> {\n  const hit = this.get(key);\n  if (hit !== undefined) return hit;\n  try {\n    const value = await loader();\n    this.set(key, value);\n    return value;\n  } catch (err) {\n    throw err; // nothing stored\n  }\n}",
+            "codeStart": 141,
+            "reasoning": "When the loader throws, nothing is written to the cache, so the next request for the same key pays the full cost again. A failing dependency therefore amplifies load exactly when the system is least able to absorb it.",
+            "fix": [
+              "Cache failures as a short-lived negative entry with a shorter TTL and a distinct marker, so the entry can be distinguished from a real stored undefined.",
+              "Add a small error backoff (e.g. 1s) before retrying the origin."
+            ],
+            "fixStart": 141,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f6",
+            "severity": "minor",
+            "title": "Undefined is indistinguishable from a cache miss",
+            "file": "src/cache/lru.ts",
+            "line": 57,
+            "endLine": 60,
+            "reviewer": "Codex",
+            "category": "api-design",
+            "code": "get(key: string): T | undefined {\n  const node = this.map.get(key);\n  if (!node) return undefined;\n  return node.value;\n}",
+            "codeStart": 57,
+            "reasoning": "If T can include undefined, a cached undefined is read as a miss and the value is refetched every time. There is no has() to distinguish 'not present' from 'present and undefined'.",
+            "fix": [
+              "Return a discriminated result ({ hit: true, value } | { hit: false }) from the lookup, or store a sentinel for undefined values.",
+              "Add a has(key) that reports presence without exposing the value."
+            ],
+            "fixStart": 57,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f7",
+            "severity": "minor",
+            "title": "get() mutates recency, so read-only lookups reorder the cache",
+            "file": "src/cache/lru.ts",
+            "line": 62,
+            "endLine": 64,
+            "reviewer": "Codex",
+            "category": "api-design",
+            "code": "this.map.delete(key);\nthis.map.set(key, node);",
+            "codeStart": 62,
+            "reasoning": "Any read — including a peek, a size probe, or a diagnostic — changes the eviction order. Callers that want to inspect without affecting the cache have no way to do it, and a monitoring path that walks keys will silently evict the entries it is inspecting.",
+            "fix": [
+              "Split the API into peek(key) (no reorder) and get(key) (reorders).",
+              ""
+            ],
+            "fixStart": 62,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f8",
+            "severity": "minor",
+            "title": "No size bound — one large value can exhaust memory",
+            "file": "src/cache/lru.ts",
+            "line": 31,
+            "endLine": 36,
+            "reviewer": "Codex",
+            "category": "reliability",
+            "code": "private readonly map = new Map<string, Entry<T>>();\n// no byte-size accounting, no per-value limit",
+            "codeStart": 31,
+            "reasoning": "capacity bounds the number of entries, not their size. A handful of multi-megabyte values will exhaust the heap while still looking like a nearly empty cache in metrics.",
+            "fix": [
+              "Add a maxEntryBytes / maxTotalBytes option and skip or truncate values that exceed it.",
+              "Expose the current byte estimate through the stats surface."
+            ],
+            "fixStart": 31,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          },
+          {
+            "id": "f9",
+            "severity": "nit",
+            "title": "No eviction counter or stats for observability",
+            "file": "src/cache/lru.ts",
+            "line": 40,
+            "endLine": 46,
+            "reviewer": "Codex",
+            "category": "observability",
+            "code": "private hits = 0;\nprivate misses = 0;\n// no evictions, no expiry count",
+            "codeStart": 40,
+            "reasoning": "hits and misses are tracked but evictions and expirations are not, so a hit rate looks healthy while the cache silently churns. There is also no way to tell a cold cache from a thrashing one.",
+            "fix": [
+              "Track evictions and expirations alongside hits and misses and expose them in stats()."
+            ],
+            "fixStart": 40,
+            "status": "open",
+            "resolution": "",
+            "replies": []
+          }
+        ],
+        "active": "f1",
+        "applyHint": "Applies the suggested fix to src/cache/lru.ts and opens a draft commit.",
+        "sourceCode": "import { Entry } from './entry';\n\nexport interface CacheOptions {\n  capacity: number;\n}\n\nexport class LruCache<T> {\n  private readonly map = new Map<string, Entry<T>>();\n  private hits = 0;\n  private misses = 0;\n\n  constructor(private readonly options: CacheOptions) {}\n\n  get(key: string): T | undefined {\n    const node = this.map.get(key);\n    if (!node) return undefined;\n\n    this.map.delete(key);\n    this.map.set(key, node);\n    return node.value;\n  }\n\n  set(key: string, value: T): void {\n    this.map.set(key, { key, value });\n\n    if (this.map.size > this.options.capacity) {\n      const oldest = this.map.keys().next().value;\n      this.map.delete(oldest);\n    }\n  }\n\n  async getOrFetch(key: string, loader: () => Promise<T>): Promise<T> {\n    const hit = this.get(key);\n    if (hit !== undefined) return hit;\n\n    try {\n      const value = await loader();\n      this.set(key, value);\n      return value;\n    } catch (err) {\n      throw err;\n    }\n  }\n\n  has(key: string): boolean {\n    return this.map.has(key);\n  }\n\n  get size(): number {\n    return this.map.size;\n  }\n\n  stats() {\n    return { hits: this.hits, misses: this.misses, size: this.map.size };\n  }\n}\n"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lruReview",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "headerRow",
+            "fileRow",
+            "divider",
+            "summaryRow",
+            "findings",
+            "divider2",
+            "footerTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "2 blocking defects — do not merge",
+          "text": "The eviction order is inverted and the cache can overshoot capacity. get() re-inserts the key it just read, so the entry evicted is the one just used."
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "agentStatus"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Review: src/cache/lru.ts",
+          "variant": "body"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "done",
+          "name": "Codex",
+          "detail": "9 findings, worst first",
+          "model": "minimax-m2",
+          "elapsedMs": 142000,
+          "compact": true
+        },
+        {
+          "id": "fileRow",
+          "component": "Row",
+          "children": [
+            "fileChip",
+            "fileBadge",
+            "linesBadge",
+            "diffBadge"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "fileChip",
+          "component": "ResourceChip",
+          "name": "core-cache",
+          "monogram": "cc",
+          "color": "cat-3"
+        },
+        {
+          "id": "fileBadge",
+          "component": "Badge",
+          "label": "src/cache/lru.ts",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "linesBadge",
+          "component": "Badge",
+          "label": "214 lines",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "diffBadge",
+          "component": "Badge",
+          "label": "+96 / -12",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Findings by severity"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "blockerStat",
+            "majorStat",
+            "minorStat",
+            "nitStat"
+          ],
+          "justify": "spaceBetween",
+          "align": "stretch",
+          "gap": 2
+        },
+        {
+          "id": "blockerStat",
+          "component": "Stat",
+          "label": "Blockers",
+          "value": "2",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "majorStat",
+          "component": "Stat",
+          "label": "Major",
+          "value": "3",
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "minorStat",
+          "component": "Stat",
+          "label": "Minor",
+          "value": "3",
+          "tone": "accent",
+          "icon": "info"
+        },
+        {
+          "id": "nitStat",
+          "component": "Stat",
+          "label": "Nit",
+          "value": "1",
+          "tone": "neutral",
+          "icon": "edit"
+        },
+        {
+          "id": "findings",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/findings"
+          },
+          "active": {
+            "@path": "/active"
+          },
+          "applyHint": {
+            "@path": "/applyHint"
+          },
+          "onApplyFix": {
+            "event": {
+              "name": "apply_fix",
+              "context": {
+                "finding": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_to_finding",
+              "context": {
+                "finding": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_finding",
+              "context": {
+                "finding": {
+                  "@path": "/active"
+                }
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "reopen_finding",
+              "context": {
+                "finding": {
+                  "@path": "/active"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "divider2",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "footerTray",
+          "component": "Tray",
+          "children": [
+            "footerButtons"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "footerButtons",
+          "component": "Row",
+          "children": [
+            "showSourceBtn",
+            "applyAllBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "showSourceBtn",
+          "component": "Button",
+          "label": "Show source",
+          "variant": "secondary",
+          "leading": "search",
+          "action": {
+            "event": {
+              "name": "show_source",
+              "context": {
+                "file": {
+                  "@path": "/file"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "applyAllBtn",
+          "component": "Button",
+          "label": "Apply top fix",
+          "variant": "primary",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "apply_fix",
+              "context": {
+                "finding": {
+                  "@path": "/active"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

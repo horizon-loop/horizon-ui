@@ -1,0 +1,335 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "s1",
+      "path": "/",
+      "value": {
+        "run": {
+          "package": "@acme/auth",
+          "runner": "vitest 2.1",
+          "durationMs": 1843,
+          "tests": [
+            {
+              "id": "t01",
+              "name": "verifies a valid JWT signature",
+              "status": "passed",
+              "duration": "12 ms"
+            },
+            {
+              "id": "t02",
+              "name": "rejects a tampered payload",
+              "status": "passed",
+              "duration": "9 ms"
+            },
+            {
+              "id": "t03",
+              "name": "rejects an expired access token",
+              "status": "failed",
+              "duration": "31 ms"
+            },
+            {
+              "id": "t04",
+              "name": "hashes passwords with argon2id",
+              "status": "passed",
+              "duration": "240 ms"
+            },
+            {
+              "id": "t05",
+              "name": "compares password hashes in constant time",
+              "status": "passed",
+              "duration": "118 ms"
+            },
+            {
+              "id": "t06",
+              "name": "issues a session cookie with HttpOnly + Secure",
+              "status": "passed",
+              "duration": "15 ms"
+            },
+            {
+              "id": "t07",
+              "name": "rotates refresh tokens and revokes the old one",
+              "status": "failed",
+              "duration": "22 ms"
+            },
+            {
+              "id": "t08",
+              "name": "detects refresh token reuse",
+              "status": "passed",
+              "duration": "19 ms"
+            },
+            {
+              "id": "t09",
+              "name": "validates the OAuth state parameter",
+              "status": "failed",
+              "duration": "11 ms"
+            },
+            {
+              "id": "t10",
+              "name": "exchanges an authorization code exactly once",
+              "status": "passed",
+              "duration": "27 ms"
+            },
+            {
+              "id": "t11",
+              "name": "rejects PKCE code_verifier mismatch",
+              "status": "passed",
+              "duration": "14 ms"
+            },
+            {
+              "id": "t12",
+              "name": "rate-limits login attempts per IP",
+              "status": "passed",
+              "duration": "63 ms"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "cmdBlock",
+            "headerRow",
+            "statsRow",
+            "banner",
+            "grid",
+            "divider",
+            "fail1",
+            "fail2",
+            "fail3"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "cmdBlock",
+          "component": "CodeBlock",
+          "code": "$ npm test -- packages/auth\\n\\n RUN  v2.1.4 /home/dev/acme-monorepo\\n Test Files  4 passed | 1 failed (5)\\n      Tests  39 passed | 3 failed (42)\\n   Duration  1.84s",
+          "language": "bash",
+          "label": "Test run command output"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerIcon",
+            "headerTitle",
+            "headerPill"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "headerIcon",
+          "component": "Icon",
+          "name": "error"
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Unit tests — @acme/auth (packages/auth)",
+          "variant": "body"
+        },
+        {
+          "id": "headerPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "FAILED",
+          "detail": "3 of 42 tests"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statPassed",
+            "statFailed",
+            "statDuration"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Tests",
+          "value": "42",
+          "icon": "check"
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "39",
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "3",
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "1.84s"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "3 tests failed in @acme/auth",
+          "text": "vitest run finished in 1.84s: 39 passed, 3 failed. Failures are in session expiry, refresh-token rotation and OAuth state validation."
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Test",
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110,
+              "align": "center",
+              "sortable": true
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "width": 100,
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/run/tests"
+          },
+          "sort": {
+            "key": "status",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 320
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Failures and why",
+          "variant": "solid"
+        },
+        {
+          "id": "fail1",
+          "component": "Card",
+          "title": "✗ rejects an expired access token",
+          "description": "packages/auth/src/session.test.ts:142",
+          "child": "fail1Body",
+          "elevation": 1
+        },
+        {
+          "id": "fail1Body",
+          "component": "Column",
+          "children": [
+            "fail1Msg",
+            "fail1Stack"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "fail1Msg",
+          "component": "Text",
+          "text": "Expected 401 Unauthorized for a token whose exp is 30s in the past, but the request returned 200 OK. The verifier applies a 60s clock-skew leeway, so the token is still accepted.",
+          "variant": "body"
+        },
+        {
+          "id": "fail1Stack",
+          "component": "CodeBlock",
+          "code": "AssertionError: expected 200 to be 401\\n\\n ❯ SessionService.verify (src/session.ts:88:15)\\n ❯ verifyAccessToken (src/jwt.ts:41:9)\\n ❯ Object.<anonymous> (src/session.test.ts:142:26)\\n\\n  exp: 1735689570 (30s ago)\\n  now: 1735689600\\n  leeway: 60s  ← token still considered valid",
+          "language": "typescript",
+          "label": "Stack trace for expired token test"
+        },
+        {
+          "id": "fail2",
+          "component": "Card",
+          "title": "✗ rotates refresh tokens and revokes the old one",
+          "description": "packages/auth/src/token.test.ts:88",
+          "child": "fail2Body",
+          "elevation": 1
+        },
+        {
+          "id": "fail2Body",
+          "component": "Column",
+          "children": [
+            "fail2Msg",
+            "fail2Stack"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "fail2Msg",
+          "component": "Text",
+          "text": "After rotation, the previous refresh token still exchanges for a new access token. Reuse detection only triggers on a third attempt, so the revoked token is replayable once.",
+          "variant": "body"
+        },
+        {
+          "id": "fail2Stack",
+          "component": "CodeBlock",
+          "code": "AssertionError: expected old refresh token to be revoked\\n\\n ❯ RefreshTokenStore.isRevoked (src/store.ts:64:11)\\n ❯ rotate (src/token.ts:120:7)\\n ❯ Object.<anonymous> (src/token.test.ts:88:31)\\n\\n  token family: fam_8f3c…  revoked: false  ← should be true after rotation",
+          "language": "typescript",
+          "label": "Stack trace for refresh token rotation test"
+        },
+        {
+          "id": "fail3",
+          "component": "Card",
+          "title": "✗ validates the OAuth state parameter",
+          "description": "packages/auth/src/oauth.test.ts:57",
+          "child": "fail3Body",
+          "elevation": 1
+        },
+        {
+          "id": "fail3Body",
+          "component": "Column",
+          "children": [
+            "fail3Msg",
+            "fail3Stack"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "fail3Msg",
+          "component": "Text",
+          "text": "A callback with a mismatched state parameter was accepted (302 to the redirect URI) instead of rejected with 400. The state comparison is skipped when the session cookie is absent, which the test deliberately omits.",
+          "variant": "body"
+        },
+        {
+          "id": "fail3Stack",
+          "component": "CodeBlock",
+          "code": "AssertionError: expected 400 to be 302\\n\\n ❯ OAuthController.callback (src/oauth.ts:73:13)\\n ❯ compareState (src/oauth.ts:151:5)\\n ❯ Object.<anonymous> (src/oauth.test.ts:57:24)\\n\\n  expected state: st_a91f…\\n  received state: st_0000…  (mismatch ignored)",
+          "language": "typescript",
+          "label": "Stack trace for OAuth state test"
+        }
+      ]
+    }
+  }
+]

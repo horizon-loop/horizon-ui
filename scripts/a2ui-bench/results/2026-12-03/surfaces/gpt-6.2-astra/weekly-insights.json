@@ -1,0 +1,60 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "weekly",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "context",
+            "findings"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Markdown",
+          "source": "## This week’s product insights"
+        },
+        {
+          "id": "context",
+          "component": "Text",
+          "text": "Sample data · Week to date compared with the same days last week",
+          "variant": "caption"
+        },
+        {
+          "id": "findings",
+          "component": "InsightCarousel",
+          "pageSize": 1,
+          "insights": [
+            {
+              "id": "activation",
+              "title": "More new workspaces reached their first successful API call",
+              "value": "62% activated within 24 hours",
+              "body": "Up from 55% last week, a 7 percentage point gain. Compare workspaces that used the quickstart with those that set up manually to see where activation improved.",
+              "tone": "success"
+            },
+            {
+              "id": "checkout",
+              "title": "Mobile users were less likely to finish checkout",
+              "value": "44% completed checkout on mobile",
+              "body": "Mobile completion fell from 51%, while desktop held at 73%. Check payment-step errors by browser before changing checkout for everyone.",
+              "tone": "warning"
+            },
+            {
+              "id": "alerts",
+              "title": "Saved alerts reached more active workspaces",
+              "value": "28% used a saved alert",
+              "body": "Up from 21% last week. Check whether first-time alert users return to review a triggered alert next week; adoption alone doesn’t show lasting value.",
+              "tone": "info"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

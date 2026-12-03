@@ -1,0 +1,183 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flagRollout",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flagRollout",
+      "path": "/",
+      "value": null
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flagRollout",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summary",
+            "flagsCard",
+            "footerNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerText",
+            "headerBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "text": "Fully rolled-out feature flags",
+          "variant": "body"
+        },
+        {
+          "id": "headerBadge",
+          "component": "Badge",
+          "label": "3 flags",
+          "tone": "success",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Check"
+        },
+        {
+          "id": "summary",
+          "component": "Text",
+          "text": "Flags at 100% rollout that have been fully rolled out for more than 90 days (as of March 18, 2025).",
+          "variant": "caption"
+        },
+        {
+          "id": "flagsCard",
+          "component": "Card",
+          "child": "flagsTable",
+          "title": "Eligible flags",
+          "description": "Sorted by full rollout date, oldest first",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "flagsTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Flag",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "description",
+              "header": "Description",
+              "width": 320,
+              "minWidth": 200,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "environment",
+              "header": "Environment",
+              "width": 140,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "rollout",
+              "header": "Rollout",
+              "width": 120,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "fullRolloutDate",
+              "header": "Full rollout date",
+              "width": 160,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "daysLive",
+              "header": "Days at 100%",
+              "width": 140,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "flag_checkout_redesign",
+              "name": "checkout_redesign_v2",
+              "description": "New checkout flow with redesigned cart and payment steps",
+              "environment": "Production",
+              "rollout": "100%",
+              "fullRolloutDate": "2024-06-12",
+              "daysLive": 279
+            },
+            {
+              "id": "flag_async_invoicing",
+              "name": "async_invoicing",
+              "description": "Background invoice generation and email delivery",
+              "environment": "Production",
+              "rollout": "100%",
+              "fullRolloutDate": "2024-09-30",
+              "daysLive": 169
+            },
+            {
+              "id": "flag_realtime_search",
+              "name": "realtime_search_suggestions",
+              "description": "Live search suggestions in the global search bar",
+              "environment": "Production",
+              "rollout": "100%",
+              "fullRolloutDate": "2024-12-14",
+              "daysLive": 94
+            }
+          ],
+          "sort": {
+            "key": "fullRolloutDate",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 420
+        },
+        {
+          "id": "footerNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Scope",
+          "text": "Only flags with a 100% production rollout are included. Staged, regional, and archived flags are excluded.",
+          "icon": "info"
+        }
+      ]
+    }
+  }
+]

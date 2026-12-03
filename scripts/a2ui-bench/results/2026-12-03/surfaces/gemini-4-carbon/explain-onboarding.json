@@ -1,0 +1,803 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboarding",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onboarding",
+      "value": {
+        "checklist": [
+          {
+            "id": "day1_sso",
+            "label": "Day 1: Configure Okta SSO, 1Password & hardware YubiKey",
+            "status": "done",
+            "detail": "Completed during IT orientation"
+          },
+          {
+            "id": "day1_ssh",
+            "label": "Day 1: Generate Ed25519 SSH key & upload to GitHub Enterprise",
+            "status": "active",
+            "detail": "Required before running bootstrap script",
+            "children": [
+              {
+                "id": "day1_gpg",
+                "label": "Enable commit signing with SSH key",
+                "status": "pending",
+                "detail": "Enforced on main branch protection"
+              }
+            ]
+          },
+          {
+            "id": "day2_dev",
+            "label": "Day 2: Bootstrap local dev environment & run test suite",
+            "status": "pending",
+            "detail": "Clone horizon-cloud monorepo and verify Docker services"
+          },
+          {
+            "id": "day3_arch",
+            "label": "Day 3: Architecture walkthrough with onboarding buddy",
+            "status": "pending",
+            "detail": "45-min session covering ingestion pipeline & auth service"
+          },
+          {
+            "id": "day4_pr",
+            "label": "Day 4-5: Ship starter issue (#1428) to staging",
+            "status": "pending",
+            "detail": "Guided first PR with paired code review"
+          }
+        ],
+        "resources": [
+          {
+            "id": "res_gh",
+            "name": "github.com/acme/horizon-cloud",
+            "type": "Git Monorepo (Write)",
+            "status": "ok",
+            "updated": "Provisioned 2h ago",
+            "size": "Primary repo"
+          },
+          {
+            "id": "res_aws",
+            "name": "aws-dev-sandbox-04",
+            "type": "IAM Role (Developer)",
+            "status": "ok",
+            "updated": "Provisioned 2h ago",
+            "size": "us-west-2"
+          },
+          {
+            "id": "res_k8s",
+            "name": "eks-staging-cluster",
+            "type": "Kubernetes Namespace",
+            "status": "syncing",
+            "updated": "Group sync in progress",
+            "size": "team-platform"
+          },
+          {
+            "id": "res_db",
+            "name": "rds-staging-readonly",
+            "type": "PostgreSQL Bastion",
+            "status": "warning",
+            "updated": "Needs manager approval",
+            "size": "Tailscale ACL"
+          },
+          {
+            "id": "res_dd",
+            "name": "Datadog & PagerDuty",
+            "type": "Observability (Shadow)",
+            "status": "ok",
+            "updated": "Provisioned today",
+            "size": "Read-only"
+          }
+        ],
+        "accessRequest": {
+          "resource": "rds-staging-readonly",
+          "reason": "Week 1 starter issue debugging and service verification"
+        },
+        "channels": [
+          {
+            "key": "#team-platform",
+            "value": "Daily async updates, PR reviews, architecture threads",
+            "mono": true,
+            "group": "Slack Channels"
+          },
+          {
+            "key": "#platform-alerts",
+            "value": "Staging & prod Datadog monitors and deploy notifications",
+            "mono": true,
+            "group": "Slack Channels"
+          },
+          {
+            "key": "#eng-helpdesk",
+            "value": "DevEx support for CI/CD, Nix, Docker, and cloud access",
+            "mono": true,
+            "group": "Slack Channels"
+          },
+          {
+            "key": "Daily Standup",
+            "value": "10:15 AM PT (Tue / Wed / Thu on Zoom, Mon / Fri async)",
+            "mono": false,
+            "group": "Team Rituals"
+          },
+          {
+            "key": "Architecture Office Hours",
+            "value": "Wednesdays 2:00 PM PT with Staff Eng",
+            "mono": false,
+            "group": "Team Rituals"
+          },
+          {
+            "key": "Sprint Demo & Retro",
+            "value": "Alternate Fridays 11:00 AM PT",
+            "mono": false,
+            "group": "Team Rituals"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboarding",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "welcomeBanner",
+            "progressCard",
+            "mainTabs"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "welcomeBanner",
+          "component": "Banner",
+          "tone": "ai",
+          "title": "Welcome to Core Platform Engineering",
+          "text": "Your base accounts are active. Follow the checklist below to set up your workstation, verify access, and meet the team this week."
+        },
+        {
+          "id": "progressCard",
+          "component": "Card",
+          "padding": "md",
+          "child": "progressRow"
+        },
+        {
+          "id": "progressRow",
+          "component": "Row",
+          "children": [
+            "weekProgress",
+            "buddyChipRow"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "weekProgress",
+          "component": "ProgressBar",
+          "label": "Week 1 Onboarding Progress (1 of 5 milestones complete)",
+          "value": 20,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "showValue": true,
+          "weight": 1
+        },
+        {
+          "id": "buddyChipRow",
+          "component": "Row",
+          "children": [
+            "envStatusPill",
+            "repoChip"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "envStatusPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Access Provisioning",
+          "detail": "4/5 ready"
+        },
+        {
+          "id": "repoChip",
+          "component": "ResourceChip",
+          "name": "horizon-cloud",
+          "monogram": "HC",
+          "color": "cat-1"
+        },
+        {
+          "id": "mainTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "size": "md",
+          "tabs": [
+            {
+              "title": "1. Week 1 & Setup",
+              "child": "setupTabCol"
+            },
+            {
+              "title": "2. Access & Repos",
+              "child": "accessTabCol"
+            },
+            {
+              "title": "3. Who to Talk To",
+              "child": "peopleTabCol"
+            }
+          ]
+        },
+        {
+          "id": "setupTabCol",
+          "component": "Column",
+          "children": [
+            "planChecklist",
+            "bootstrapCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "planChecklist",
+          "component": "PlanChecklist",
+          "title": "First Week Roadmap",
+          "items": {
+            "@path": "/checklist"
+          },
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggle_onboarding_step",
+              "context": {
+                "checklist": {
+                  "@path": "/checklist"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "bootstrapCard",
+          "component": "Card",
+          "title": "Workstation Bootstrap",
+          "description": "Run these commands after adding your SSH key to GitHub Enterprise.",
+          "child": "bootstrapInnerCol"
+        },
+        {
+          "id": "bootstrapInnerCol",
+          "component": "Column",
+          "children": [
+            "vpnAlert",
+            "setupCode"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "vpnAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "Terminal",
+          "title": "Prerequisite: Tailscale VPN",
+          "text": "Sign in to Tailscale with Okta before running make bootstrap so internal artifact registries resolve."
+        },
+        {
+          "id": "setupCode",
+          "component": "CodeBlock",
+          "filename": "bootstrap-dev.sh",
+          "language": "bash",
+          "showLineNumbers": true,
+          "code": "# 1. Clone the platform monorepo\ngit clone git@github.com:acme/horizon-cloud.git && cd horizon-cloud\n\n# 2. Install pinned toolchain (mise + pnpm + Go 1.23 + Docker Compose)\n./scripts/doctor.sh --install\n\n# 3. Pull local secrets from 1Password Vault & start core services\nop inject -i .env.example -o .env.local\nmake dev-up && make test-smoke"
+        },
+        {
+          "id": "accessTabCol",
+          "component": "Column",
+          "children": [
+            "accessTableCard",
+            "requestAccessCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "accessTableCard",
+          "component": "Card",
+          "title": "Provisioned Accounts & Repositories",
+          "description": "Automatic RBAC grants from the @eng-core-platform group.",
+          "child": "accessTable"
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/resources"
+          }
+        },
+        {
+          "id": "requestAccessCard",
+          "component": "Card",
+          "title": "Request Elevated or Missing Access",
+          "description": "Submit an access request routed to your manager and Security Bot.",
+          "child": "requestFormCol",
+          "footer": "requestFooterRow"
+        },
+        {
+          "id": "requestFormCol",
+          "component": "Column",
+          "children": [
+            "resourceField",
+            "reasonField"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "resourceField",
+          "component": "FormField",
+          "label": "Target Resource or Role",
+          "required": true,
+          "child": "resourceSelect"
+        },
+        {
+          "id": "resourceSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/accessRequest/resource"
+          },
+          "options": [
+            {
+              "value": "rds-staging-readonly",
+              "label": "rds-staging-readonly (PostgreSQL Bastion)",
+              "description": "Read-only SQL access to staging replicas",
+              "group": "Databases"
+            },
+            {
+              "value": "aws-prod-viewer",
+              "label": "aws-prod-viewer (Production Read-Only)",
+              "description": "CloudWatch logs and ECS task inspection",
+              "group": "Cloud Roles"
+            },
+            {
+              "value": "figma-editor",
+              "label": "Figma Design Seat",
+              "description": "Full inspect & comment access",
+              "group": "Tools"
+            }
+          ]
+        },
+        {
+          "id": "reasonField",
+          "component": "FormField",
+          "label": "Business Justification",
+          "required": true,
+          "hint": "Included in the Slack approval prompt sent to @maya.chen.",
+          "child": "reasonInput"
+        },
+        {
+          "id": "reasonInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/accessRequest/reason"
+          },
+          "placeholder": "Why do you need this role?",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/accessRequest/reason"
+                  }
+                }
+              },
+              "message": "Please provide a brief reason for the audit log."
+            }
+          ]
+        },
+        {
+          "id": "requestFooterRow",
+          "component": "Row",
+          "children": [
+            "submitAccessBtn"
+          ],
+          "justify": "end",
+          "align": "center"
+        },
+        {
+          "id": "submitAccessBtn",
+          "component": "Button",
+          "label": "Request Access",
+          "variant": "primary",
+          "leading": "LockOpen",
+          "action": {
+            "event": {
+              "name": "request_access",
+              "context": {
+                "resource": {
+                  "@path": "/accessRequest/resource"
+                },
+                "reason": {
+                  "@path": "/accessRequest/reason"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "peopleTabCol",
+          "component": "Column",
+          "children": [
+            "contactsCard",
+            "ritualsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "contactsCard",
+          "component": "Card",
+          "title": "Your Core Onboarding Contacts",
+          "description": "Book 25-minute intro chats with each person during your first week.",
+          "child": "contactsCol"
+        },
+        {
+          "id": "contactsCol",
+          "component": "Column",
+          "children": [
+            "contactBuddyRow",
+            "div1",
+            "contactMgrRow",
+            "div2",
+            "contactStaffRow",
+            "div3",
+            "contactPmRow"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "contactBuddyRow",
+          "component": "Row",
+          "children": [
+            "avatarBuddy",
+            "infoBuddyCol",
+            "btnBuddy"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "avatarBuddy",
+          "component": "Avatar",
+          "name": "Devon Brooks",
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "infoBuddyCol",
+          "component": "Column",
+          "children": [
+            "buddyNameRow",
+            "buddyDesc"
+          ],
+          "gap": 1,
+          "align": "start",
+          "weight": 1
+        },
+        {
+          "id": "buddyNameRow",
+          "component": "Row",
+          "children": [
+            "buddyName",
+            "buddyBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "buddyName",
+          "component": "Text",
+          "text": "Devon Brooks — Senior Software Engineer",
+          "variant": "body"
+        },
+        {
+          "id": "buddyBadge",
+          "component": "Badge",
+          "label": "Onboarding Buddy",
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "buddyDesc",
+          "component": "Text",
+          "text": "Ask about: local dev setup, PR conventions, starter issue #1428, and codebase tour.",
+          "variant": "caption"
+        },
+        {
+          "id": "btnBuddy",
+          "component": "Button",
+          "label": "Book 1:1",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "schedule_intro",
+              "context": {
+                "person": "Devon Brooks",
+                "role": "Onboarding Buddy"
+              }
+            }
+          }
+        },
+        {
+          "id": "div1",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "contactMgrRow",
+          "component": "Row",
+          "children": [
+            "avatarMgr",
+            "infoMgrCol",
+            "btnMgr"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "avatarMgr",
+          "component": "Avatar",
+          "name": "Maya Chen",
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "infoMgrCol",
+          "component": "Column",
+          "children": [
+            "mgrNameRow",
+            "mgrDesc"
+          ],
+          "gap": 1,
+          "align": "start",
+          "weight": 1
+        },
+        {
+          "id": "mgrNameRow",
+          "component": "Row",
+          "children": [
+            "mgrName",
+            "mgrBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "mgrName",
+          "component": "Text",
+          "text": "Maya Chen — Engineering Manager",
+          "variant": "body"
+        },
+        {
+          "id": "mgrBadge",
+          "component": "Badge",
+          "label": "Manager",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "mgrDesc",
+          "component": "Text",
+          "text": "Ask about: 30/60/90-day expectations, access approvals, team roadmap, and career growth.",
+          "variant": "caption"
+        },
+        {
+          "id": "btnMgr",
+          "component": "Button",
+          "label": "Book 1:1",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "schedule_intro",
+              "context": {
+                "person": "Maya Chen",
+                "role": "Engineering Manager"
+              }
+            }
+          }
+        },
+        {
+          "id": "div2",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "contactStaffRow",
+          "component": "Row",
+          "children": [
+            "avatarStaff",
+            "infoStaffCol",
+            "btnStaff"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "avatarStaff",
+          "component": "Avatar",
+          "name": "Tomasz Kowalski",
+          "size": 40,
+          "status": "busy"
+        },
+        {
+          "id": "infoStaffCol",
+          "component": "Column",
+          "children": [
+            "staffNameRow",
+            "staffDesc"
+          ],
+          "gap": 1,
+          "align": "start",
+          "weight": 1
+        },
+        {
+          "id": "staffNameRow",
+          "component": "Row",
+          "children": [
+            "staffName",
+            "staffBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "staffName",
+          "component": "Text",
+          "text": "Tomasz Kowalski — Staff Tech Lead",
+          "variant": "body"
+        },
+        {
+          "id": "staffBadge",
+          "component": "Badge",
+          "label": "Architecture",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "staffDesc",
+          "component": "Text",
+          "text": "Ask about: service boundaries, event streaming design, RFC process, and production SLAs.",
+          "variant": "caption"
+        },
+        {
+          "id": "btnStaff",
+          "component": "Button",
+          "label": "Book 1:1",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "schedule_intro",
+              "context": {
+                "person": "Tomasz Kowalski",
+                "role": "Staff Tech Lead"
+              }
+            }
+          }
+        },
+        {
+          "id": "div3",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "contactPmRow",
+          "component": "Row",
+          "children": [
+            "avatarPm",
+            "infoPmCol",
+            "btnPm"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "avatarPm",
+          "component": "Avatar",
+          "name": "Priya Nair",
+          "size": 40,
+          "status": "away"
+        },
+        {
+          "id": "infoPmCol",
+          "component": "Column",
+          "children": [
+            "pmNameRow",
+            "pmDesc"
+          ],
+          "gap": 1,
+          "align": "start",
+          "weight": 1
+        },
+        {
+          "id": "pmNameRow",
+          "component": "Row",
+          "children": [
+            "pmName",
+            "pmBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "pmName",
+          "component": "Text",
+          "text": "Priya Nair — Principal Product Manager",
+          "variant": "body"
+        },
+        {
+          "id": "pmBadge",
+          "component": "Badge",
+          "label": "Product",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "pmDesc",
+          "component": "Text",
+          "text": "Ask about: Q3 customer priorities, tenant migration milestones, and feature rollout flags.",
+          "variant": "caption"
+        },
+        {
+          "id": "btnPm",
+          "component": "Button",
+          "label": "Book 1:1",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "schedule_intro",
+              "context": {
+                "person": "Priya Nair",
+                "role": "Product Manager"
+              }
+            }
+          }
+        },
+        {
+          "id": "ritualsCard",
+          "component": "Card",
+          "title": "Channels & Team Rituals",
+          "description": "Where conversations happen and recurring calendar ceremonies.",
+          "child": "ritualsGrid"
+        },
+        {
+          "id": "ritualsGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/channels"
+          },
+          "collapsibleGroups": true
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,195 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agplDep",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agplDep",
+      "path": "/",
+      "value": {
+        "audit": {
+          "rows": [
+            {
+              "key": "Package",
+              "value": "@fastpdf/parser@3.0.0",
+              "mono": true
+            },
+            {
+              "key": "Detected License",
+              "value": "AGPL-3.0-only",
+              "mono": true
+            },
+            {
+              "key": "Last MIT Version",
+              "value": "@fastpdf/parser@2.4.8",
+              "mono": true
+            },
+            {
+              "key": "Imported By",
+              "value": "apps/document-worker/package.json",
+              "mono": true
+            }
+          ]
+        },
+        "question": {
+          "choice": [
+            "replace"
+          ],
+          "otherText": "",
+          "status": "open",
+          "options": [
+            {
+              "id": "replace",
+              "label": "Replace with pdfjs-dist (Apache-2.0)",
+              "description": "Swap @fastpdf/parser for pdfjs-dist and update the 3 extraction call sites in document-worker.",
+              "pros": [
+                "Permissive Apache-2.0 license passes compliance checks",
+                "Actively maintained with ongoing security patches",
+                "Supports streaming extraction needed by document-worker"
+              ],
+              "cons": [
+                "Requires rewriting the table-layout adapter (~120 lines)",
+                "Slightly larger dependency footprint (+420 KB)"
+              ],
+              "recommended": true,
+              "effort": "medium",
+              "detail": "Touches 3 files in apps/document-worker/src/extract/"
+            },
+            {
+              "id": "vendor_mit",
+              "label": "Vendor older @fastpdf/parser@2.4.8 (MIT)",
+              "description": "Copy and pin the last MIT-licensed release into packages/vendor-fastpdf.",
+              "pros": [
+                "Drop-in compatible with existing parser calls",
+                "Clean MIT license with no legal review needed"
+              ],
+              "cons": [
+                "Frozen snapshot with no upstream bug fixes or CVE patches",
+                "Lacks incremental stream parsing added in v3.0"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "Vendors ~1,800 LOC from upstream tag v2.4.8"
+            },
+            {
+              "id": "keep_agpl",
+              "label": "Keep @fastpdf/parser@3.0.0 (AGPL-3.0)",
+              "description": "Retain the v3.0 dependency and record a policy waiver pending legal approval or a commercial license.",
+              "pros": [
+                "Zero code changes required immediately",
+                "Retains v3.0 parsing throughput improvements"
+              ],
+              "cons": [
+                "AGPL network-use clause triggers source disclosure obligations for SaaS",
+                "Blocks production release until legal signs off"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "Adds temporary exception to .license-policy.json"
+            }
+          ],
+          "thread": [
+            {
+              "id": "msg_1",
+              "author": "License Audit",
+              "text": "Upstream relicensed @fastpdf/parser from MIT to AGPL-3.0-only in 3.0.0. Because document-worker processes customer uploads over HTTP, network copyleft terms apply.",
+              "meta": "Just now",
+              "agent": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agplDep",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "licenseAlert",
+            "depCard",
+            "licenseQuestion"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "licenseAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "AGPL-3.0 License Policy Violation",
+          "text": "A newly added dependency (@fastpdf/parser@3.0.0) is licensed under AGPL-3.0-only, which conflicts with the repository's permissive-only license policy."
+        },
+        {
+          "id": "depCard",
+          "component": "Card",
+          "title": "Detected Dependency",
+          "padding": "md",
+          "child": "depProps"
+        },
+        {
+          "id": "depProps",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/audit/rows"
+          }
+        },
+        {
+          "id": "licenseQuestion",
+          "component": "Question",
+          "title": "How would you like to handle @fastpdf/parser@3.0.0?",
+          "description": "Recommended: replace it with pdfjs-dist (Apache-2.0) to stay license-compliant without maintaining forked vendor code.",
+          "options": {
+            "@path": "/question/options"
+          },
+          "multiple": false,
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/question/choice"
+          },
+          "otherText": {
+            "@path": "/question/otherText"
+          },
+          "status": {
+            "@path": "/question/status"
+          },
+          "thread": {
+            "@path": "/question/thread"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "resolve_agpl_dependency",
+              "context": {
+                "package": "@fastpdf/parser@3.0.0",
+                "decision": {
+                  "@path": "/question/choice"
+                },
+                "otherText": {
+                  "@path": "/question/otherText"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "reply_agpl_question",
+              "context": {
+                "package": "@fastpdf/parser@3.0.0"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

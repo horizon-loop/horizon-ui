@@ -1,0 +1,141 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dbout",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dbout",
+      "path": "/",
+      "value": {
+        "incident": {
+          "events": [
+            {
+              "id": "alert",
+              "title": "First alert: primary DB write latency",
+              "time": "23:14 UTC",
+              "description": "Monitoring paged on p99 write latency above 4s and replication lag exceeding 90s on db-primary-01.",
+              "status": "error",
+              "icon": "Warning"
+            },
+            {
+              "id": "declared",
+              "title": "Incident declared",
+              "time": "23:18 UTC",
+              "description": "On-call DBA joined; Sev2 opened and the status page moved to investigating.",
+              "status": "active",
+              "icon": "Info"
+            },
+            {
+              "id": "failover",
+              "title": "Failover attempt stalled",
+              "time": "23:26 UTC",
+              "description": "Automated replica promotion failed because replica-02 had stopped applying WAL 11 minutes before the alert.",
+              "status": "error",
+              "icon": "Error"
+            },
+            {
+              "id": "mitigation",
+              "title": "Writes paused and traffic shifted",
+              "time": "23:34 UTC",
+              "description": "API writers were drained, background jobs paused, and read traffic remained on healthy replicas.",
+              "status": "done",
+              "icon": "Pause"
+            },
+            {
+              "id": "diagnosis",
+              "title": "Disk pressure identified",
+              "time": "23:49 UTC",
+              "description": "Primary disk usage hit 98% after a stale WAL retention job failed to rotate; the replication slot backlog was confirmed as root cause.",
+              "status": "done",
+              "icon": "Search"
+            },
+            {
+              "id": "repair",
+              "title": "WAL backlog cleared",
+              "time": "00:12 UTC",
+              "description": "Retention restarted with the corrected policy; 41 GB of stale WAL was archived and disk pressure dropped to 61%.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "restore",
+              "title": "Primary write path restored",
+              "time": "00:41 UTC",
+              "description": "db-primary-01 rejoined, caught up to the current LSN, accepted writes, and queued requests began draining.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "recovery",
+              "title": "Recovery confirmed",
+              "time": "01:02 UTC",
+              "description": "Replication lag stayed below 2s for 15 minutes, error rate returned to 0.03%, and sampled tables showed no row drift. Incident resolved.",
+              "status": "done",
+              "icon": "Check"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dbout",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "statusBanner",
+            "summaryMarkdown",
+            "timelineCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Database outage timeline - July 13-14, 2026",
+          "variant": "body"
+        },
+        {
+          "id": "statusBanner",
+          "component": "Banner",
+          "tone": "success",
+          "title": "Recovered at 01:02 UTC",
+          "text": "Primary write path was unavailable for 1h 48m after stale WAL filled the primary disk and a replica promotion stalled. Incident resolved after failback and verification."
+        },
+        {
+          "id": "summaryMarkdown",
+          "component": "Markdown",
+          "source": "At 23:14 UTC, alerts fired for write latency and replication lag on db-primary-01. The first failover stalled because replica-02 had stopped applying WAL, so writes were paused while the team cleared the backlog. Writes returned at 00:41 UTC; recovery was confirmed at 01:02 UTC."
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "child": "incidentTimeline",
+          "title": "Incident timeline",
+          "description": "First alert through recovery",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/incident/events"
+          }
+        }
+      ]
+    }
+  }
+]

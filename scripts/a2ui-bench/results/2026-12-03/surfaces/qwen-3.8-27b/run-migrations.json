@@ -1,0 +1,237 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "db_migration",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "db_migration",
+      "path": "/",
+      "value": {
+        "steps": [
+          {
+            "id": "m1",
+            "label": "0104 add_orders_idx_customer",
+            "description": "applied in 412 ms",
+            "status": "done"
+          },
+          {
+            "id": "m2",
+            "label": "0112 split_billing_invoice",
+            "description": "applied in 2.9 s · 1.2 M rows split",
+            "status": "done"
+          },
+          {
+            "id": "m3",
+            "label": "0128 backfill_user_tenants",
+            "description": "batch 128/180 · 2,608,640 / 3,214,990 rows",
+            "status": "active"
+          },
+          {
+            "id": "m4",
+            "label": "0202 audit_logs_constraint",
+            "description": "waiting",
+            "status": "pending"
+          },
+          {
+            "id": "m5",
+            "label": "0210 rotate_merchant_api_key",
+            "description": "waiting",
+            "status": "pending"
+          }
+        ],
+        "log": "$ migrate up --env=staging\n10:42:01 connected postgres://staging-001.internal:5432/app (schema v47)\n10:42:01 5 migrations pending · advisory lock 88214 acquired\n10:42:01 [1/5] 20250104_add_orders_idx_customer … done (412 ms)\n10:42:02 [2/5] 20250112_split_billing_invoice … done (2.87 s)\n10:42:04 [3/5] 20250128_backfill_user_tenants … running\n10:42:09     batch 128/180 · 2,608,640 / 3,214,990 rows (12.4 k rows/s)\n10:42:09     eta ~29 s\n"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "db_migration",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "agentStatus",
+            "notice",
+            "progressCard",
+            "logCard",
+            "footerRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Migrate runner",
+          "detail": "3 of 5 applied · now: 20250128_backfill_user_tenants (batch 128/180)",
+          "elapsedMs": 31000
+        },
+        {
+          "id": "notice",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Auto-continuing",
+          "text": "Each migration runs in its own transaction under advisory lock 88214. The backfill writes in batches of 20,000 rows and can be interrupted safely."
+        },
+        {
+          "id": "progressCard",
+          "component": "Card",
+          "title": "Migration progress",
+          "description": "staging-001 · schema v47 → v52",
+          "child": "progressInner",
+          "elevation": 1
+        },
+        {
+          "id": "progressInner",
+          "component": "Column",
+          "children": [
+            "stepsBlock",
+            "dividerLine",
+            "run1",
+            "run2",
+            "run3"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "stepsBlock",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "dividerLine",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "run1",
+          "component": "ToolRun",
+          "call": {
+            "id": "run-4821-a",
+            "tool": "migrate",
+            "title": "20250104_add_orders_idx_customer.sql",
+            "args": {
+              "env": "staging",
+              "step": 1,
+              "direction": "up"
+            },
+            "result": "applied OK — 412 ms",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 412
+          }
+        },
+        {
+          "id": "run2",
+          "component": "ToolRun",
+          "call": {
+            "id": "run-4821-b",
+            "tool": "migrate",
+            "title": "20250112_split_billing_invoice.sql",
+            "args": {
+              "env": "staging",
+              "step": 2,
+              "direction": "up"
+            },
+            "result": "applied OK — 2,873 ms · 1,204,660 rows split",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 2873
+          }
+        },
+        {
+          "id": "run3",
+          "component": "ToolRun",
+          "call": {
+            "id": "run-4821-c",
+            "tool": "migrate",
+            "title": "20250128_backfill_user_tenants.sql",
+            "args": {
+              "env": "staging",
+              "step": 3,
+              "direction": "up"
+            },
+            "status": "running"
+          }
+        },
+        {
+          "id": "logCard",
+          "component": "Card",
+          "title": "Live log",
+          "description": "staging-migrate.log — streaming",
+          "child": "logBlock",
+          "elevation": 1
+        },
+        {
+          "id": "logBlock",
+          "component": "CodeBlock",
+          "code": {
+            "@path": "/log"
+          },
+          "language": "bash",
+          "filename": "staging-migrate.log",
+          "wrap": true,
+          "maxHeight": 280,
+          "label": "migration log output"
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "abortBtn",
+            "openLogBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "abortBtn",
+          "component": "Button",
+          "label": "Abort run",
+          "variant": "danger",
+          "action": {
+            "event": {
+              "name": "abort_migrations",
+              "context": {
+                "env": "staging",
+                "run": "run-4821",
+                "current": "20250128_backfill_user_tenants"
+              }
+            }
+          }
+        },
+        {
+          "id": "openLogBtn",
+          "component": "Button",
+          "label": "Open full log",
+          "variant": "ghost",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://logs.acme.dev/staging/runs/4821"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "db_migration",
+      "value": null
+    }
+  }
+]

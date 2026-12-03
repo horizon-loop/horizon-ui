@@ -1,0 +1,362 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "paymentsTree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "paymentsTree",
+      "path": "/",
+      "value": {
+        "selectedNode": "charge_handler",
+        "expandedNodes": [
+          "svc_root",
+          "src_dir",
+          "handlers_dir",
+          "billing_dir",
+          "webhooks_dir",
+          "migrations_dir",
+          "tests_dir"
+        ],
+        "treeNodes": [
+          {
+            "id": "svc_root",
+            "label": "payments-service",
+            "kind": "module",
+            "meta": "feat/idempotent-refunds",
+            "children": [
+              {
+                "id": "src_dir",
+                "label": "src",
+                "kind": "source-folder",
+                "badge": "5",
+                "children": [
+                  {
+                    "id": "index_ts",
+                    "label": "index.ts",
+                    "kind": "ts",
+                    "status": "none",
+                    "meta": "1.4 KB"
+                  },
+                  {
+                    "id": "config_ts",
+                    "label": "config.ts",
+                    "kind": "config",
+                    "status": "modified",
+                    "meta": "+8 -2"
+                  },
+                  {
+                    "id": "handlers_dir",
+                    "label": "handlers",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "charge_handler",
+                        "label": "charge.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+42 -15"
+                      },
+                      {
+                        "id": "refund_handler",
+                        "label": "refund.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+67 -19"
+                      },
+                      {
+                        "id": "idempotency_mw",
+                        "label": "idempotency.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "+88"
+                      },
+                      {
+                        "id": "payout_handler",
+                        "label": "payout.ts",
+                        "kind": "ts",
+                        "status": "none",
+                        "meta": "4.1 KB"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "billing_dir",
+                    "label": "ledger",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "journal_ts",
+                        "label": "journal.ts",
+                        "kind": "ts",
+                        "status": "none",
+                        "meta": "6.8 KB"
+                      },
+                      {
+                        "id": "reconcile_ts",
+                        "label": "reconcile.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+14 -6"
+                      },
+                      {
+                        "id": "legacy_fee_ts",
+                        "label": "legacyFees.ts",
+                        "kind": "ts",
+                        "status": "deleted",
+                        "meta": "-112"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "webhooks_dir",
+                    "label": "webhooks",
+                    "kind": "folder",
+                    "children": [
+                      {
+                        "id": "stripe_wh",
+                        "label": "stripeWebhook.ts",
+                        "kind": "ts",
+                        "status": "none",
+                        "meta": "5.2 KB"
+                      },
+                      {
+                        "id": "signature_ts",
+                        "label": "verifySignature.ts",
+                        "kind": "ts",
+                        "status": "none",
+                        "meta": "2.0 KB"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "migrations_dir",
+                "label": "migrations",
+                "kind": "folder",
+                "badge": "1",
+                "children": [
+                  {
+                    "id": "mig_001",
+                    "label": "20250112_init_ledger.sql",
+                    "kind": "sql",
+                    "status": "none"
+                  },
+                  {
+                    "id": "mig_002",
+                    "label": "20250304_add_idempotency_keys.sql",
+                    "kind": "sql",
+                    "status": "added",
+                    "meta": "+34"
+                  }
+                ]
+              },
+              {
+                "id": "tests_dir",
+                "label": "tests",
+                "kind": "test-folder",
+                "badge": "1",
+                "children": [
+                  {
+                    "id": "charge_test",
+                    "label": "charge.test.ts",
+                    "kind": "ts",
+                    "status": "none"
+                  },
+                  {
+                    "id": "refund_test",
+                    "label": "refund.test.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "+53 -4"
+                  }
+                ]
+              },
+              {
+                "id": "dockerfile",
+                "label": "Dockerfile",
+                "kind": "docker",
+                "status": "none"
+              },
+              {
+                "id": "pkg_json",
+                "label": "package.json",
+                "kind": "json",
+                "status": "none"
+              },
+              {
+                "id": "readme_md",
+                "label": "README.md",
+                "kind": "md",
+                "status": "none"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "paymentsTree",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "treeCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "title": "payments-service",
+          "description": "Working tree changes on branch feat/idempotent-refunds",
+          "actions": "headerBadges",
+          "child": "cardBody",
+          "footer": "cardFooter",
+          "padding": "md"
+        },
+        {
+          "id": "headerBadges",
+          "component": "Row",
+          "children": [
+            "modBadge",
+            "addBadge",
+            "delBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "modBadge",
+          "component": "Badge",
+          "label": "5 modified",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "addBadge",
+          "component": "Badge",
+          "label": "2 added",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "delBadge",
+          "component": "Badge",
+          "label": "1 deleted",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "repoMetaRow",
+            "serviceTree"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "repoMetaRow",
+          "component": "Row",
+          "children": [
+            "serviceChip",
+            "branchTag"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "serviceChip",
+          "component": "ResourceChip",
+          "name": "payments-service",
+          "monogram": "PS",
+          "color": "cat-2"
+        },
+        {
+          "id": "branchTag",
+          "component": "Tag",
+          "label": "feat/idempotent-refunds",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "serviceTree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/treeNodes"
+          },
+          "selected": {
+            "@path": "/selectedNode"
+          },
+          "expanded": {
+            "@path": "/expandedNodes"
+          },
+          "indentGuides": true,
+          "onActivate": {
+            "event": {
+              "name": "openFile",
+              "context": {
+                "nodeId": {
+                  "@path": "/selectedNode"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "children": [
+            "selectionHint",
+            "reviewDiffBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "selectionHint",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Selected: ${/selectedNode} — double-click a file to inspect it."
+            }
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "reviewDiffBtn",
+          "component": "Button",
+          "label": "Review Diff (8 files)",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "reviewChanges",
+              "context": {
+                "selectedNode": {
+                  "@path": "/selectedNode"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

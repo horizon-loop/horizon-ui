@@ -1,0 +1,128 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "custSurf",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "customers": [
+          {
+            "id": "c1",
+            "name": "Acme Corp",
+            "revenue": 120000,
+            "change": 5.2
+          },
+          {
+            "id": "c2",
+            "name": "Globex Inc",
+            "revenue": 110000,
+            "change": -2.3
+          },
+          {
+            "id": "c3",
+            "name": "Soylent Corp",
+            "revenue": 95000,
+            "change": 0
+          },
+          {
+            "id": "c4",
+            "name": "Initech",
+            "revenue": 87000,
+            "change": 3.1
+          },
+          {
+            "id": "c5",
+            "name": "Umbrella Co",
+            "revenue": 83000,
+            "change": -1.5
+          },
+          {
+            "id": "c6",
+            "name": "Stark Industries",
+            "revenue": 80000,
+            "change": 4.8
+          },
+          {
+            "id": "c7",
+            "name": "Wayne Enterprises",
+            "revenue": 77000,
+            "change": 2
+          },
+          {
+            "id": "c8",
+            "name": "Hooli",
+            "revenue": 75000,
+            "change": -0.7
+          },
+          {
+            "id": "c9",
+            "name": "Vandelay Industries",
+            "revenue": 73000,
+            "change": 1.2
+          },
+          {
+            "id": "c10",
+            "name": "Aperture Science",
+            "revenue": 72000,
+            "change": -3.4
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "custGrid"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Top 10 Customers by Monthly Revenue",
+          "variant": "body"
+        },
+        {
+          "id": "custGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Customer",
+              "width": 200,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "revenue",
+              "header": "Revenue",
+              "width": 120,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "Change",
+              "width": 100,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "density": "compact",
+          "maxHeight": 400
+        }
+      ]
+    }
+  }
+]

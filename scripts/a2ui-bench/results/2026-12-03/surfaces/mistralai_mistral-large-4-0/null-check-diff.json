@@ -1,0 +1,115 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "diff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "diff",
+      "path": "/",
+      "value": {
+        "files": [
+          {
+            "path": "src/billing/parseInvoice.ts",
+            "added": 4,
+            "removed": 1,
+            "hunks": [
+              {
+                "id": "h_null_check",
+                "header": "@@ -18,7 +18,10 @@ export function parseInvoice(raw: string | null)",
+                "lines": [
+                  " export function parseInvoice(raw: string | null) {",
+                  "-  if (!raw) return null;",
+                  "+  if (raw == null || raw.trim().length === 0) {",
+                  "+    throw new Error('parseInvoice: invoice payload is null or empty');",
+                  "+  }",
+                  "   const text = raw.trim();",
+                  "   return JSON.parse(text);",
+                  " }"
+                ],
+                "status": "pending"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "diff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "review"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "pendingBadge"
+          ],
+          "gap": 2,
+          "align": "center",
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Proposed change: null check in parseInvoice",
+          "variant": "body"
+        },
+        {
+          "id": "pendingBadge",
+          "component": "Badge",
+          "label": "1 pending hunk",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "warning"
+        },
+        {
+          "id": "review",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunkDecision",
+              "context": {
+                "hunkId": {
+                  "@path": "/files/0/hunks/0/id"
+                },
+                "decision": "accept-or-reject"
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptAll"
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectAll"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,762 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "depbump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "depbump",
+      "path": "/",
+      "value": {
+        "app": {
+          "name": "Acme Web",
+          "workspace": "apps/web",
+          "packageManager": "npm 10.8.2",
+          "branch": "chore/minor-bumps-apps-web"
+        },
+        "status": "error",
+        "agent": {
+          "state": "done",
+          "name": "MiniMax",
+          "model": "minimax-m3.1",
+          "detail": "9 minor bumps applied, checks run"
+        },
+        "summary": {
+          "packagesUpdated": 9,
+          "patchSkipped": 4,
+          "majorSkipped": 3,
+          "lockfileChanged": true,
+          "durationMs": 184300,
+          "tests": {
+            "total": 438,
+            "passed": 423,
+            "failed": 15,
+            "filesFailed": 3
+          },
+          "typecheck": {
+            "status": "failed",
+            "errors": 2,
+            "durationMs": 38200
+          }
+        },
+        "packages": [
+          {
+            "id": "zod",
+            "package": "zod",
+            "before": "3.22.4",
+            "after": "3.23.8",
+            "scope": "dependencies",
+            "outcome": "regression"
+          },
+          {
+            "id": "rtl",
+            "package": "@testing-library/react",
+            "before": "15.0.7",
+            "after": "16.0.1",
+            "scope": "devDependencies",
+            "outcome": "regression"
+          },
+          {
+            "id": "typesnode",
+            "package": "@types/node",
+            "before": "20.12.7",
+            "after": "20.16.5",
+            "scope": "devDependencies",
+            "outcome": "regression"
+          },
+          {
+            "id": "react",
+            "package": "react",
+            "before": "18.2.0",
+            "after": "18.3.1",
+            "scope": "dependencies",
+            "outcome": "clean"
+          },
+          {
+            "id": "router",
+            "package": "react-router-dom",
+            "before": "6.22.3",
+            "after": "6.26.2",
+            "scope": "dependencies",
+            "outcome": "clean"
+          },
+          {
+            "id": "query",
+            "package": "@tanstack/react-query",
+            "before": "5.40.0",
+            "after": "5.59.16",
+            "scope": "dependencies",
+            "outcome": "clean"
+          },
+          {
+            "id": "axios",
+            "package": "axios",
+            "before": "1.6.8",
+            "after": "1.7.7",
+            "scope": "dependencies",
+            "outcome": "clean"
+          },
+          {
+            "id": "vite",
+            "package": "vite",
+            "before": "5.2.11",
+            "after": "5.4.8",
+            "scope": "devDependencies",
+            "outcome": "clean"
+          },
+          {
+            "id": "vitest",
+            "package": "vitest",
+            "before": "1.6.0",
+            "after": "2.1.1",
+            "scope": "devDependencies",
+            "outcome": "clean"
+          }
+        ],
+        "testFailures": [
+          {
+            "id": "f1",
+            "file": "src/features/billing/billing.schema.test.ts",
+            "error": "TS2769: No overload matches this call - z.record(z.string())",
+            "tests": 4,
+            "cause": "zod 3.23.8",
+            "detail": "Zod 3.23 requires both a key schema and a value schema for z.record()"
+          },
+          {
+            "id": "f2",
+            "file": "src/features/settings/settings.test.tsx",
+            "error": "Cannot find module '@testing-library/dom'",
+            "tests": 7,
+            "cause": "@testing-library/react 16.0.1",
+            "detail": "RTL 16 moved @testing-library/dom to a peer dependency, so it is no longer installed transitively"
+          },
+          {
+            "id": "f3",
+            "file": "src/lib/http.test.ts",
+            "error": "TS2322: Type 'Buffer<ArrayBufferLike>' is not assignable to type 'Buffer<ArrayBuffer>'",
+            "tests": 4,
+            "cause": "@types/node 20.16.5",
+            "detail": "@types/node 20.16 narrowed Buffer's ArrayBuffer generic, which conflicts with the undici fetch types"
+          }
+        ],
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Inventory minor versions in apps/web",
+            "status": "done",
+            "detail": "npm-check-updates --target minor flagged 9 candidates"
+          },
+          {
+            "id": "p2",
+            "label": "Apply bumps and regenerate package-lock.json",
+            "status": "done",
+            "detail": "9 package.json edits, lockfile rewritten (41 added, 37 changed, 12 removed)"
+          },
+          {
+            "id": "p3",
+            "label": "Run npm run typecheck (tsc --noEmit)",
+            "status": "failed",
+            "detail": "2 errors across 2 files, tsc exited with code 2"
+          },
+          {
+            "id": "p4",
+            "label": "Run npm test (vitest run)",
+            "status": "failed",
+            "detail": "3 failed suites, 15 failed tests, 423 passed"
+          },
+          {
+            "id": "p5",
+            "label": "Trace each failure back to the bumped package",
+            "status": "done",
+            "detail": "3 root causes isolated"
+          },
+          {
+            "id": "p6",
+            "label": "Draft minimal fixes",
+            "status": "active",
+            "detail": "3 of 3 fixes drafted, awaiting approval"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "depbump",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "summaryRow",
+            "banner",
+            "planCard",
+            "runCard",
+            "packagesCard",
+            "breakageCard",
+            "fixCard",
+            "footerRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "headerStatus",
+            "agentStatus"
+          ],
+          "align": "center",
+          "justify": "spaceBetween",
+          "gap": 3
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "apps/web - minor dependency bump",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "npm-check-updates -u --target minor, then npm install, npm run typecheck, npm test",
+          "variant": "caption"
+        },
+        {
+          "id": "headerStatus",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/status"
+          },
+          "label": "3 regressions",
+          "detail": "typecheck + 15 tests failed"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agent/state"
+          },
+          "name": "MiniMax",
+          "detail": "Minor bumps applied, checks run",
+          "model": "minimax-m3.1",
+          "compact": true
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "statBumps",
+            "statTypecheck",
+            "statTests",
+            "statDuration"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statBumps",
+          "component": "Stat",
+          "label": "Minor bumps applied",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/summary/packagesUpdated"
+              },
+              "decimals": 0,
+              "grouping": false
+            }
+          },
+          "delta": 0,
+          "tone": "accent",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "statTypecheck",
+          "component": "Stat",
+          "label": "Typecheck (tsc --noEmit)",
+          "value": "FAILED",
+          "delta": 0,
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "statTests",
+          "component": "Stat",
+          "label": "Unit tests passed",
+          "value": "423 / 438",
+          "delta": -3.4,
+          "tone": "danger",
+          "icon": "Check"
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Total run time",
+          "value": "1m 44s",
+          "delta": 0,
+          "tone": "neutral",
+          "icon": "fastForward"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "3 of the 9 minor bumps broke the build",
+          "text": "zod 3.23, @testing-library/react 16 and @types/node 20.16 caused 2 type errors and 15 test failures. The other 6 bumps are clean.",
+          "action": "bannerAction",
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_banner"
+            }
+          }
+        },
+        {
+          "id": "bannerAction",
+          "component": "Button",
+          "label": "Jump to fixes",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "view_fixes"
+            }
+          }
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Run log",
+          "description": "What was executed, in order",
+          "child": "planChecklist",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "planChecklist",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "title": "Progress",
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggle_plan_step"
+            }
+          }
+        },
+        {
+          "id": "runCard",
+          "component": "Card",
+          "title": "Command output",
+          "description": "Tool calls made in apps/web",
+          "child": "runColumn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "runColumn",
+          "component": "Column",
+          "children": [
+            "toolNcu",
+            "toolInstall",
+            "toolTypecheck",
+            "toolTest"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "toolNcu",
+          "component": "ToolRun",
+          "call": {
+            "id": "c1",
+            "tool": "npx npm-check-updates -u --target minor",
+            "title": "Resolve minor upgrades",
+            "args": {
+              "cwd": "apps/web",
+              "target": "minor"
+            },
+            "result": "9 minor bumps written to package.json. 4 patch and 3 major upgrades were left untouched.",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 12400,
+            "error": ""
+          }
+        },
+        {
+          "id": "toolInstall",
+          "component": "ToolRun",
+          "call": {
+            "id": "c2",
+            "tool": "npm install",
+            "title": "Install and refresh lockfile",
+            "args": {
+              "cwd": "apps/web"
+            },
+            "result": "added 41 packages, changed 37, removed 12. package-lock.json rewritten.",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 64200,
+            "error": ""
+          }
+        },
+        {
+          "id": "toolTypecheck",
+          "component": "ToolRun",
+          "call": {
+            "id": "c3",
+            "tool": "npm run typecheck",
+            "title": "TypeScript typecheck",
+            "args": {
+              "script": "tsc --noEmit"
+            },
+            "result": "2 errors in 2 files - tsc exited with code 2.",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 38200,
+            "error": "TS2769 src/features/billing/billing.schema.ts:44 - z.record(z.string()) no longer matches an overload"
+          }
+        },
+        {
+          "id": "toolTest",
+          "component": "ToolRun",
+          "call": {
+            "id": "c4",
+            "tool": "npm test",
+            "title": "Unit and integration tests",
+            "args": {
+              "script": "vitest run"
+            },
+            "result": "3 failed suites - 15 failed | 423 passed | 438 total (7 skipped).",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 109800,
+            "error": "Failed Suites 3, Tests 15 failed | 423 passed (438)"
+          }
+        },
+        {
+          "id": "packagesCard",
+          "component": "Card",
+          "title": "Dependency changes",
+          "description": "Only semver-minor upgrades were applied",
+          "child": "packagesGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "packagesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "package",
+              "header": "Package",
+              "width": 200,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "before",
+              "header": "Before",
+              "width": 110,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "after",
+              "header": "After",
+              "width": 110,
+              "minWidth": 90,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "scope",
+              "header": "Scope",
+              "width": 150,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "outcome",
+              "header": "Outcome",
+              "width": 130,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/packages"
+          },
+          "selectable": true,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 420,
+          "loading": false,
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_package"
+            }
+          }
+        },
+        {
+          "id": "breakageCard",
+          "component": "Card",
+          "title": "What broke",
+          "description": "Each failure traced to the package that caused it",
+          "child": "breakageColumn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "breakageColumn",
+          "component": "Column",
+          "children": [
+            "breakageAlert",
+            "failuresGrid",
+            "typecheckError"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "breakageAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "3 root causes, all introduced by the minor bumps",
+          "text": "Two are compile-time failures (zod 3.23, @types/node 20.16) and one is a missing peer dependency (@testing-library/react 16). Every failing test traces back to these three packages - no application logic regressed.",
+          "icon": "Warning"
+        },
+        {
+          "id": "failuresGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "file",
+              "header": "Failing file",
+              "width": 300,
+              "minWidth": 200,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "error",
+              "header": "Error",
+              "width": 420,
+              "minWidth": 240,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "tests",
+              "header": "Tests",
+              "width": 80,
+              "minWidth": 60,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "cause",
+              "header": "Caused by",
+              "width": 190,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/testFailures"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 360,
+          "loading": false
+        },
+        {
+          "id": "typecheckError",
+          "component": "ErrorCard",
+          "title": "npm run typecheck failed",
+          "message": "tsc --noEmit exited with 2 errors: TS2769 in src/features/billing/billing.schema.ts and TS2322 in src/lib/http.ts.",
+          "stack": "src/features/billing/billing.schema.ts:44:21 - error TS2769: No overload matches this call.\n  Overload 1 of 4, (keyType: StringConstructor, valueType: ZodType): ZodRecord, gave the following error.\n    Argument of type 'ZodString' is not assignable to parameter of type 'StringConstructor'.\nsrc/lib/http.ts:88:5 - error TS2322: Type 'Buffer<ArrayBufferLike>' is not assignable to type 'Buffer<ArrayBuffer>'.\n  Types of property 'buffer' are incompatible.",
+          "onRetry": {
+            "event": {
+              "name": "retry_checks"
+            }
+          },
+          "onReport": {
+            "event": {
+              "name": "report_failure"
+            }
+          }
+        },
+        {
+          "id": "fixCard",
+          "component": "Card",
+          "title": "Suggested fixes",
+          "description": "Smallest change that clears each regression",
+          "child": "fixColumn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "fixColumn",
+          "component": "Column",
+          "children": [
+            "fix1Title",
+            "fix1Code",
+            "fix2Title",
+            "fix2Code",
+            "fix3Title",
+            "fix3Code",
+            "fixNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "fix1Title",
+          "component": "Text",
+          "text": "1 - zod 3.23: z.record() now requires a key schema and a value schema",
+          "variant": "caption"
+        },
+        {
+          "id": "fix1Code",
+          "component": "CodeBlock",
+          "code": "- const AccountMap = z.record(z.string());\n+ const AccountMap = z.record(z.string(), AccountSchema);",
+          "language": "diff",
+          "filename": "src/features/billing/billing.schema.ts",
+          "variant": "diff",
+          "showLineNumbers": false,
+          "wrap": false,
+          "onApply": {
+            "event": {
+              "name": "apply_fix",
+              "context": {
+                "cause": "zod"
+              }
+            }
+          }
+        },
+        {
+          "id": "fix2Title",
+          "component": "Text",
+          "text": "2 - @testing-library/react 16: @testing-library/dom is now a peer dependency",
+          "variant": "caption"
+        },
+        {
+          "id": "fix2Code",
+          "component": "CodeBlock",
+          "code": "npm i -D @testing-library/dom@^10.4.0",
+          "language": "bash",
+          "filename": "apps/web",
+          "variant": "code",
+          "showLineNumbers": false,
+          "wrap": false,
+          "onApply": {
+            "event": {
+              "name": "apply_fix",
+              "context": {
+                "cause": "@testing-library/react"
+              }
+            }
+          }
+        },
+        {
+          "id": "fix3Title",
+          "component": "Text",
+          "text": "3 - @types/node 20.16: Buffer ArrayBuffer generic narrowed",
+          "variant": "caption"
+        },
+        {
+          "id": "fix3Code",
+          "component": "CodeBlock",
+          "code": "npm i -D @types/node@20.12.7",
+          "language": "bash",
+          "filename": "apps/web",
+          "variant": "code",
+          "showLineNumbers": false,
+          "wrap": false,
+          "onApply": {
+            "event": {
+              "name": "apply_fix",
+              "context": {
+                "cause": "@types/node"
+              }
+            }
+          }
+        },
+        {
+          "id": "fixNote",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Alternative for @types/node",
+          "text": "Keep 20.16.5 and pin undici@6.19.8 instead - it also clears the Buffer ArrayBuffer error without downgrading the type package.",
+          "icon": "info"
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "footerRerun",
+            "footerApply"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "footerRerun",
+          "component": "Button",
+          "label": "Re-run checks",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "rerun_checks"
+            }
+          }
+        },
+        {
+          "id": "footerApply",
+          "component": "Button",
+          "label": "Apply 3 suggested fixes",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "apply_all_fixes"
+            }
+          },
+          "leading": "Check"
+        }
+      ]
+    }
+  }
+]

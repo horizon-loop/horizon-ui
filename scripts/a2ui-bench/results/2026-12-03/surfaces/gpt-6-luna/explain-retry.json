@@ -1,0 +1,80 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "intro",
+            "definitionCard",
+            "whenCard",
+            "example",
+            "caution"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Exponential backoff with jitter",
+          "variant": "body"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "A retry strategy that waits longer after each failure, while adding randomness so many clients don’t retry at the same time."
+        },
+        {
+          "id": "definitionCard",
+          "component": "Card",
+          "title": "How it works",
+          "child": "definition",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "definition",
+          "component": "Markdown",
+          "source": "For retry attempt *n*, calculate an increasing delay (often `base × 2ⁿ`), cap it at a maximum, then add jitter—a random variation to the wait.\n\nExample: with a 500 ms base and a 10 s cap, delays might grow roughly from 0.5 s to 1 s to 2 s to 4 s, but jitter spreads actual retry times across clients. A common approach is **full jitter**: choose a random delay between 0 and the capped exponential delay."
+        },
+        {
+          "id": "whenCard",
+          "component": "Card",
+          "title": "When to use it",
+          "child": "whenText",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "whenText",
+          "component": "Markdown",
+          "source": "Use it for **transient failures** when retrying the same operation may succeed: temporary network errors, connection resets, rate limits, or service-unavailable responses. It is especially useful when many workers or clients could retry together, because jitter reduces synchronized retry spikes (the thundering herd).\n\nAvoid retrying permanent errors such as invalid input or authorization failures. Respect server guidance such as `Retry-After`, limit attempts and total elapsed time, and ensure retries are safe—use idempotent operations or an idempotency key for writes."
+        },
+        {
+          "id": "example",
+          "component": "CodeBlock",
+          "language": "javascript",
+          "filename": "retry pseudocode",
+          "variant": "code",
+          "showLineNumbers": false,
+          "wrap": true,
+          "code": "for (let attempt = 0; attempt < maxAttempts; attempt++) {\n  try { return await request(); }\n  catch (err) {\n    if (!isTransient(err) || attempt === maxAttempts - 1) throw err;\n    const cap = Math.min(maxDelay, baseDelay * 2 ** attempt);\n    await sleep(Math.random() * cap); // full jitter\n  }\n}"
+        },
+        {
+          "id": "caution",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Keep retries bounded",
+          "text": "Retries add load and latency. Set a maximum delay and attempt/deadline budget; avoid stacking independent retry loops across layers.",
+          "icon": "Warning"
+        }
+      ]
+    }
+  }
+]

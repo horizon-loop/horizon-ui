@@ -1,0 +1,154 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tlsExpiry",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tlsExpiry",
+      "path": "/",
+      "value": {
+        "total": 4,
+        "windowDays": 30,
+        "rows": [
+          {
+            "id": "cert_alpha",
+            "domain": "*.internal.example.com",
+            "expires": "2026-05-18",
+            "daysLeft": 12,
+            "issuer": "Internal CA",
+            "environment": "production"
+          },
+          {
+            "id": "cert_beta",
+            "domain": "api.us-west-2.example.com",
+            "expires": "2026-05-22",
+            "daysLeft": 16,
+            "issuer": "DigiCert",
+            "environment": "production"
+          },
+          {
+            "id": "cert_gamma",
+            "domain": "cdn.edge.example.net",
+            "expires": "2026-05-30",
+            "daysLeft": 24,
+            "issuer": "Let's Encrypt",
+            "environment": "edge"
+          },
+          {
+            "id": "cert_delta",
+            "domain": "payments.example.com",
+            "expires": "2026-06-04",
+            "daysLeft": 29,
+            "issuer": "DigiCert",
+            "environment": "production"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tlsExpiry",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "summaryRow",
+            "certGrid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "TLS Certificates Expiring in Next 30 Days",
+          "variant": "body"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "totalStat",
+            "windowBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Expiring soon",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/total"
+              },
+              "decimals": 0
+            }
+          },
+          "unit": "certs",
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "windowBadge",
+          "component": "Badge",
+          "label": "Next 30 days",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "calendarToday"
+        },
+        {
+          "id": "certGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "domain",
+              "header": "Domain",
+              "sortable": true
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "sortable": true
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days left",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer"
+            },
+            {
+              "key": "environment",
+              "header": "Environment"
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "sort": {
+            "key": "expires",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

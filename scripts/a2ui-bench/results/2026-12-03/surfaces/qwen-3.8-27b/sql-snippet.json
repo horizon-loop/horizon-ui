@@ -1,0 +1,88 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Daily active users - last 30 days",
+          "child": "body",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "code",
+            "how",
+            "b1",
+            "b2",
+            "b3",
+            "tail",
+            "note"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "code": "SELECT CAST(event_time AS DATE) AS day, COUNT(DISTINCT user_id) AS daily_active_users FROM events WHERE event_time >= CAST(CURRENT_DATE AS TIMESTAMP) - INTERVAL '29 days' AND event_time < CAST(CURRENT_DATE AS TIMESTAMP) + INTERVAL '1 day' GROUP BY 1 ORDER BY 1;",
+          "language": "plain",
+          "filename": "dau_last_30_days.sql",
+          "showLineNumbers": true,
+          "wrap": true
+        },
+        {
+          "id": "how",
+          "component": "Markdown",
+          "source": "**How it works**"
+        },
+        {
+          "id": "b1",
+          "component": "Markdown",
+          "source": "- `COUNT(DISTINCT user_id)` counts each user once per day, no matter how many events they fired."
+        },
+        {
+          "id": "b2",
+          "component": "Markdown",
+          "source": "- The `WHERE` clause covers 30 calendar days including today (from today - 29 days through today)."
+        },
+        {
+          "id": "b3",
+          "component": "Markdown",
+          "source": "- `GROUP BY day` collapses all of those events into one row per date."
+        },
+        {
+          "id": "tail",
+          "component": "Markdown",
+          "source": "Point `events.event_time` at your activity table (logins, API calls, page views) and `user_id` at your identity column."
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Portability",
+          "text": "The date functions shown are PostgreSQL/MySQL flavored. Snowflake: DATEADD('day', -29, CURRENT_DATE). Oracle: CURRENT_DATE - 29."
+        }
+      ]
+    }
+  }
+]

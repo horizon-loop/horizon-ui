@@ -1,0 +1,232 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "webhook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "url": "",
+        "events": [],
+        "secret": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhook",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "urlField",
+            "eventField",
+            "secretField",
+            "submit"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "## Add a webhook\nProvide the endpoint, choose which events to deliver, and set a signing secret to verify incoming requests."
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Webhook URL",
+          "child": "urlInput",
+          "required": true,
+          "hint": "The HTTPS endpoint that will receive webhook requests."
+        },
+        {
+          "id": "urlInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/url"
+          },
+          "placeholder": "https://example.com/webhooks",
+          "variant": "shortText",
+          "leading": "Link",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/url"
+                  }
+                }
+              },
+              "message": "Enter a URL."
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/url"
+                  },
+                  "pattern": "^https://"
+                }
+              },
+              "message": "Use an HTTPS URL."
+            }
+          ]
+        },
+        {
+          "id": "eventField",
+          "component": "FormField",
+          "label": "Events to send",
+          "child": "eventInput",
+          "required": true,
+          "hint": "Choose one or more events for this webhook."
+        },
+        {
+          "id": "eventInput",
+          "component": "ChoicePicker",
+          "label": "Events",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "options": [
+            {
+              "label": "Issue created",
+              "value": "issue.created"
+            },
+            {
+              "label": "Issue updated",
+              "value": "issue.updated"
+            },
+            {
+              "label": "Issue closed",
+              "value": "issue.closed"
+            },
+            {
+              "label": "Comment created",
+              "value": "comment.created"
+            },
+            {
+              "label": "Pull request opened",
+              "value": "pull_request.opened"
+            },
+            {
+              "label": "Pull request merged",
+              "value": "pull_request.merged"
+            }
+          ],
+          "value": {
+            "@path": "/events"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/events"
+                  }
+                }
+              },
+              "message": "Select at least one event."
+            }
+          ]
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "child": "secretInput",
+          "required": true,
+          "hint": "Used to sign payloads so you can verify requests came from us. Store it securely."
+        },
+        {
+          "id": "secretInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/secret"
+          },
+          "placeholder": "Enter a strong secret",
+          "variant": "obscured",
+          "leading": "Lock",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/secret"
+                  },
+                  "min": 16,
+                  "max": 256
+                }
+              },
+              "message": "Use a secret between 16 and 256 characters."
+            }
+          ]
+        },
+        {
+          "id": "submit",
+          "component": "Button",
+          "label": "Add webhook",
+          "variant": "primary",
+          "leading": "add",
+          "action": {
+            "event": {
+              "name": "add_webhook",
+              "context": {
+                "url": {
+                  "@path": "/url"
+                },
+                "events": {
+                  "@path": "/events"
+                },
+                "secret": {
+                  "@path": "/secret"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/url"
+                  }
+                }
+              },
+              "message": "Enter a URL."
+            },
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/events"
+                  }
+                }
+              },
+              "message": "Choose at least one event."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/secret"
+                  },
+                  "min": 16,
+                  "max": 256
+                }
+              },
+              "message": "Use a secret between 16 and 256 characters."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

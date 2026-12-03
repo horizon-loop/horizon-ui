@@ -1,0 +1,398 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ws_invites",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ws_invites",
+      "path": "/",
+      "value": {
+        "invitees": [
+          {
+            "email": "",
+            "role": "editor"
+          },
+          {
+            "email": "",
+            "role": "editor"
+          },
+          {
+            "email": "",
+            "role": "viewer"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ws_invites",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Invite to Nebula Studio",
+          "description": "Add three people and choose a role for each before sending.",
+          "child": "cardBody",
+          "actions": "seatsBadge",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "seatsBadge",
+          "component": "Badge",
+          "label": "3 new seats",
+          "tone": "accent",
+          "variant": "soft"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "inv1Caption",
+            "inv1Row",
+            "div1",
+            "inv2Caption",
+            "inv2Row",
+            "div2",
+            "inv3Caption",
+            "inv3Row",
+            "note",
+            "actionsRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "inv1Caption",
+          "component": "Text",
+          "text": "Invite 1",
+          "variant": "caption"
+        },
+        {
+          "id": "inv1Row",
+          "component": "Row",
+          "children": [
+            "ff1Email",
+            "ff1Role"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "ff1Email",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email1",
+          "required": true
+        },
+        {
+          "id": "email1",
+          "component": "TextField",
+          "value": {
+            "@path": "/invitees/0/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invitees/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "ff1Role",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role1"
+        },
+        {
+          "id": "role1",
+          "component": "Select",
+          "options": [
+            {
+              "value": "owner",
+              "label": "Owner",
+              "description": "Full control, including billing"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members and projects"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Create and change content"
+            },
+            {
+              "value": "commenter",
+              "label": "Commenter",
+              "description": "Comment only"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ],
+          "value": {
+            "@path": "/invitees/0/role"
+          },
+          "size": "md"
+        },
+        {
+          "id": "div1",
+          "component": "Divider",
+          "variant": "dashed"
+        },
+        {
+          "id": "inv2Caption",
+          "component": "Text",
+          "text": "Invite 2",
+          "variant": "caption"
+        },
+        {
+          "id": "inv2Row",
+          "component": "Row",
+          "children": [
+            "ff2Email",
+            "ff2Role"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "ff2Email",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email2",
+          "required": true
+        },
+        {
+          "id": "email2",
+          "component": "TextField",
+          "value": {
+            "@path": "/invitees/1/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invitees/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "ff2Role",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role2"
+        },
+        {
+          "id": "role2",
+          "component": "Select",
+          "options": [
+            {
+              "value": "owner",
+              "label": "Owner",
+              "description": "Full control, including billing"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members and projects"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Create and change content"
+            },
+            {
+              "value": "commenter",
+              "label": "Commenter",
+              "description": "Comment only"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ],
+          "value": {
+            "@path": "/invitees/1/role"
+          },
+          "size": "md"
+        },
+        {
+          "id": "div2",
+          "component": "Divider",
+          "variant": "dashed"
+        },
+        {
+          "id": "inv3Caption",
+          "component": "Text",
+          "text": "Invite 3",
+          "variant": "caption"
+        },
+        {
+          "id": "inv3Row",
+          "component": "Row",
+          "children": [
+            "ff3Email",
+            "ff3Role"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "ff3Email",
+          "component": "FormField",
+          "label": "Email",
+          "child": "email3",
+          "required": true
+        },
+        {
+          "id": "email3",
+          "component": "TextField",
+          "value": {
+            "@path": "/invitees/2/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "leading": "mail",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invitees/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "ff3Role",
+          "component": "FormField",
+          "label": "Role",
+          "child": "role3"
+        },
+        {
+          "id": "role3",
+          "component": "Select",
+          "options": [
+            {
+              "value": "owner",
+              "label": "Owner",
+              "description": "Full control, including billing"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members and projects"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Create and change content"
+            },
+            {
+              "value": "commenter",
+              "label": "Commenter",
+              "description": "Comment only"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
+          ],
+          "value": {
+            "@path": "/invitees/2/role"
+          },
+          "size": "md"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Role decides what each person can do in the workspace. Invitations last 7 days.",
+          "variant": "caption"
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "cancelBtn",
+            "sendBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_invites",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "sendBtn",
+          "component": "Button",
+          "label": "Send 3 invites",
+          "variant": "primary",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "send_invites",
+              "context": {
+                "invitees": {
+                  "@path": "/invitees"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

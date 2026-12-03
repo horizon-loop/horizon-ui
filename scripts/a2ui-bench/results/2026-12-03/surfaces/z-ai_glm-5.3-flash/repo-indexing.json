@@ -1,0 +1,412 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "repo_index",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "repo_index",
+      "path": "/",
+      "value": {
+        "steps": [
+          {
+            "id": "scan",
+            "label": "Scan repository",
+            "description": "4,821 files · 14 packages",
+            "status": "done"
+          },
+          {
+            "id": "parse",
+            "label": "Parse & extract symbols",
+            "description": "38,214 symbols",
+            "status": "done"
+          },
+          {
+            "id": "chunk",
+            "label": "Chunk code",
+            "description": "19,244 chunks",
+            "status": "done"
+          },
+          {
+            "id": "embed",
+            "label": "Generate embeddings",
+            "description": "18,310 / 19,244 · voyager-embed-3",
+            "status": "active"
+          },
+          {
+            "id": "ready",
+            "label": "Index ready",
+            "description": "Fully queryable end to end",
+            "status": "pending"
+          }
+        ],
+        "packages": [
+          {
+            "id": "pkg-web",
+            "name": "apps/web",
+            "type": "TypeScript",
+            "status": "ok",
+            "updated": "1m ago",
+            "size": "1,204 files"
+          },
+          {
+            "id": "pkg-ui",
+            "name": "packages/ui",
+            "type": "TypeScript",
+            "status": "ok",
+            "updated": "38s ago",
+            "size": "612 files"
+          },
+          {
+            "id": "pkg-core",
+            "name": "packages/core",
+            "type": "Go",
+            "status": "ok",
+            "updated": "2m ago",
+            "size": "838 files"
+          },
+          {
+            "id": "pkg-api",
+            "name": "packages/api-client",
+            "type": "TypeScript",
+            "status": "ok",
+            "updated": "1m ago",
+            "size": "204 files"
+          },
+          {
+            "id": "svc-pay",
+            "name": "services/payments",
+            "type": "Go",
+            "status": "syncing",
+            "updated": "indexing now",
+            "size": "431 files"
+          },
+          {
+            "id": "app-mobile",
+            "name": "apps/mobile",
+            "type": "Kotlin",
+            "status": "syncing",
+            "updated": "indexing now",
+            "size": "486 files"
+          },
+          {
+            "id": "svc-notify",
+            "name": "services/notify",
+            "type": "Python",
+            "status": "warning",
+            "updated": "3m ago",
+            "size": "177 files"
+          },
+          {
+            "id": "infra",
+            "name": "infra/terraform",
+            "type": "HCL",
+            "status": "ok",
+            "updated": "2m ago",
+            "size": "96 files"
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "type": "Markdown",
+            "status": "ok",
+            "updated": "4m ago",
+            "size": "318 files"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "Embedded packages/ui",
+            "time": "38s ago",
+            "description": "1,842 chunks · voyager-embed-3",
+            "status": "done",
+            "icon": "Sparkles"
+          },
+          {
+            "id": "t2",
+            "title": "Indexed apps/web",
+            "time": "1m ago",
+            "description": "1,204 files · 9,876 symbols",
+            "status": "done",
+            "icon": "Folder"
+          },
+          {
+            "id": "t3",
+            "title": "Parsing services/payments",
+            "time": "now",
+            "description": "431 files · 2,140 symbols so far",
+            "status": "active",
+            "icon": "Terminal"
+          },
+          {
+            "id": "t4",
+            "title": "Queued: apps/mobile, docs, infra",
+            "time": "up next",
+            "description": "900 files remaining",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "repo_index",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "agentStatus",
+            "pipelineCard",
+            "statsRow",
+            "coverageCard",
+            "bottomRow",
+            "nowAlert"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Repo Indexer",
+          "detail": "Embedding pass 3 of 4 · services/payments",
+          "model": "apollo-deep",
+          "elapsedMs": 236000
+        },
+        {
+          "id": "pipelineCard",
+          "component": "Card",
+          "title": "Indexing pipeline",
+          "description": "acme/monorepo @ main · started 4 min ago",
+          "child": "pipelineBody",
+          "footer": "pipelineFooter"
+        },
+        {
+          "id": "pipelineBody",
+          "component": "Column",
+          "children": [
+            "overallBar",
+            "pipelineSteps"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "overallBar",
+          "component": "ProgressBar",
+          "value": 72,
+          "max": 100,
+          "showValue": true,
+          "label": "Overall progress",
+          "tone": "accent"
+        },
+        {
+          "id": "pipelineSteps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "pipelineFooter",
+          "component": "Row",
+          "children": [
+            "etaText",
+            "pauseButton"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "etaText",
+          "component": "Text",
+          "text": "18,310 / 19,244 chunks embedded · ETA ~3 min",
+          "variant": "caption"
+        },
+        {
+          "id": "pauseButton",
+          "component": "Button",
+          "label": "Pause indexing",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "Pause",
+          "action": {
+            "event": {
+              "name": "pauseIndexing"
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statFiles",
+            "statSymbols",
+            "statEmbeddings",
+            "statCoverage"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "label": "Files indexed",
+          "value": "3,482",
+          "unit": "of 4,821",
+          "icon": "Folder",
+          "tone": "accent",
+          "spark": [
+            210,
+            340,
+            420,
+            510,
+            640,
+            760,
+            890,
+            1010,
+            1120,
+            1180
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statSymbols",
+          "component": "Stat",
+          "label": "Symbols extracted",
+          "value": "38,214",
+          "icon": "Terminal",
+          "tone": "info",
+          "spark": [
+            900,
+            1400,
+            2100,
+            2900,
+            3800,
+            4700,
+            5600,
+            6400,
+            7100,
+            7600
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statEmbeddings",
+          "component": "Stat",
+          "label": "Chunks embedded",
+          "value": "18,310",
+          "unit": "of 19,244",
+          "icon": "Sparkles",
+          "tone": "ai",
+          "spark": [
+            400,
+            900,
+            1600,
+            2400,
+            3300,
+            4300,
+            5400,
+            6600,
+            7900,
+            9200
+          ],
+          "weight": 1
+        },
+        {
+          "id": "statCoverage",
+          "component": "Stat",
+          "label": "Query coverage",
+          "value": "72%",
+          "delta": 8.4,
+          "icon": "Check",
+          "tone": "success",
+          "spark": [
+            12,
+            24,
+            35,
+            46,
+            55,
+            61,
+            66,
+            69,
+            71,
+            72
+          ],
+          "weight": 1
+        },
+        {
+          "id": "coverageCard",
+          "component": "Card",
+          "title": "Coverage by package",
+          "description": "14 packages · 9 shown · 41 generated files skipped",
+          "child": "packageTable"
+        },
+        {
+          "id": "packageTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/packages"
+          }
+        },
+        {
+          "id": "bottomRow",
+          "component": "Row",
+          "children": [
+            "activityCard",
+            "costCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "activityCard",
+          "component": "Card",
+          "title": "Recent activity",
+          "child": "activityTimeline",
+          "weight": 2
+        },
+        {
+          "id": "activityTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "costCard",
+          "component": "Card",
+          "title": "Run cost",
+          "child": "tokenUsage",
+          "weight": 1
+        },
+        {
+          "id": "tokenUsage",
+          "component": "TokenUsage",
+          "input": 512000,
+          "cached": 98000,
+          "output": 0,
+          "cost": 1.84,
+          "currency": "USD",
+          "budget": 5,
+          "period": "this indexing run"
+        },
+        {
+          "id": "nowAlert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Ask away — answers work while the index builds",
+          "text": "apps/web, packages/*, docs and infra are fully embedded and queryable now. services/payments and apps/mobile land in ~3 min; every answer cites the files it used."
+        }
+      ]
+    }
+  }
+]

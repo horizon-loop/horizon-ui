@@ -1,0 +1,769 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "user_service_refactor",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "user_service_refactor",
+      "value": {
+        "planItems": [
+          {
+            "id": "p1",
+            "label": "Phase 1: Characterization Tests & Dependency Audit",
+            "status": "pending",
+            "detail": "Lock in current behavior of all 42 public methods before moving code.",
+            "children": [
+              {
+                "id": "p1_1",
+                "label": "Map method call graph and shared private state",
+                "status": "pending",
+                "detail": "Identify internal helper clusters and cross-domain calls."
+              },
+              {
+                "id": "p1_2",
+                "label": "Add golden characterization tests for UserService",
+                "status": "pending",
+                "detail": "Cover auth, profile, permissions, billing, and notifications."
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "label": "Phase 2: Extract Shared Types & UserRepository",
+            "status": "pending",
+            "detail": "Isolate database queries, caching, and DTOs into a dedicated data access layer.",
+            "children": [
+              {
+                "id": "p2_1",
+                "label": "Create src/services/user/types.ts",
+                "status": "pending",
+                "detail": "Move User, UserProfile, Session, and error types."
+              },
+              {
+                "id": "p2_2",
+                "label": "Create src/services/user/UserRepository.ts",
+                "status": "pending",
+                "detail": "Extract raw SQL/ORM queries and Redis cache invalidation (~340 LOC)."
+              }
+            ]
+          },
+          {
+            "id": "p3",
+            "label": "Phase 3: Extract Authentication & Session Module",
+            "status": "pending",
+            "detail": "Separate security-critical credential and token flows (~380 LOC).",
+            "children": [
+              {
+                "id": "p3_1",
+                "label": "Create UserAuthService.ts",
+                "status": "pending",
+                "detail": "Login, password hashing, MFA verification, and JWT refresh."
+              },
+              {
+                "id": "p3_2",
+                "label": "Create UserSessionService.ts",
+                "status": "pending",
+                "detail": "Active session tracking, revocation, and device fingerprints."
+              }
+            ]
+          },
+          {
+            "id": "p4",
+            "label": "Phase 4: Extract Profile, Preferences & RBAC Modules",
+            "status": "pending",
+            "detail": "Split core account management from access control (~620 LOC).",
+            "children": [
+              {
+                "id": "p4_1",
+                "label": "Create UserProfileService.ts",
+                "status": "pending",
+                "detail": "CRUD for display name, avatar uploads, email verification, and locale."
+              },
+              {
+                "id": "p4_2",
+                "label": "Create UserPermissionService.ts",
+                "status": "pending",
+                "detail": "Role assignments, org memberships, and feature-flag checks."
+              }
+            ]
+          },
+          {
+            "id": "p5",
+            "label": "Phase 5: Extract Billing & Notification Integrations",
+            "status": "pending",
+            "detail": "Decouple external third-party side effects (~460 LOC).",
+            "children": [
+              {
+                "id": "p5_1",
+                "label": "Create UserBillingService.ts",
+                "status": "pending",
+                "detail": "Stripe customer sync, plan upgrades, and seat counting."
+              },
+              {
+                "id": "p5_2",
+                "label": "Create UserNotificationService.ts",
+                "status": "pending",
+                "detail": "Welcome emails, digest preferences, and webhook dispatching."
+              }
+            ]
+          },
+          {
+            "id": "p6",
+            "label": "Phase 6: Convert UserService.ts to Thin Facade & Cleanup",
+            "status": "pending",
+            "detail": "Delegate existing public methods to new modules with zero breaking changes (~180 LOC).",
+            "children": [
+              {
+                "id": "p6_1",
+                "label": "Wire dependency injection in index.ts",
+                "status": "pending",
+                "detail": "Export both the legacy facade and individual domain services."
+              },
+              {
+                "id": "p6_2",
+                "label": "Run full test suite and verify zero regressions",
+                "status": "pending",
+                "detail": "Mark legacy facade methods @deprecated for gradual caller migration."
+              }
+            ]
+          }
+        ],
+        "blueprint": {
+          "flow": "registration",
+          "step": 0,
+          "level": "",
+          "groups": [
+            {
+              "id": "grp_facade",
+              "label": "Public Entrypoint",
+              "parent": ""
+            },
+            {
+              "id": "grp_domains",
+              "label": "Domain Services",
+              "parent": ""
+            },
+            {
+              "id": "grp_data",
+              "label": "Data & External",
+              "parent": ""
+            }
+          ],
+          "nodes": [
+            {
+              "id": "facade",
+              "label": "UserService (Facade)",
+              "detail": "Thin backwards-compatible wrapper (~180 LOC)",
+              "kind": "service",
+              "group": "grp_facade"
+            },
+            {
+              "id": "auth",
+              "label": "UserAuthService",
+              "detail": "Login, MFA, tokens (~380 LOC)",
+              "kind": "service",
+              "group": "grp_domains"
+            },
+            {
+              "id": "profile",
+              "label": "UserProfileService",
+              "detail": "Profile CRUD, avatar, locale (~320 LOC)",
+              "kind": "service",
+              "group": "grp_domains"
+            },
+            {
+              "id": "rbac",
+              "label": "UserPermissionService",
+              "detail": "Roles, orgs, entitlements (~300 LOC)",
+              "kind": "service",
+              "group": "grp_domains"
+            },
+            {
+              "id": "billing",
+              "label": "UserBillingService",
+              "detail": "Subscriptions & seats (~240 LOC)",
+              "kind": "service",
+              "group": "grp_domains"
+            },
+            {
+              "id": "notify",
+              "label": "UserNotificationService",
+              "detail": "Emails & webhooks (~220 LOC)",
+              "kind": "service",
+              "group": "grp_domains"
+            },
+            {
+              "id": "repo",
+              "label": "UserRepository",
+              "detail": "Postgres + Redis cache (~340 LOC)",
+              "kind": "store",
+              "group": "grp_data"
+            },
+            {
+              "id": "stripe",
+              "label": "Stripe API",
+              "detail": "External billing provider",
+              "kind": "external",
+              "group": "grp_data"
+            },
+            {
+              "id": "mailer",
+              "label": "Email / Queue",
+              "detail": "Async transactional delivery",
+              "kind": "stream",
+              "group": "grp_data"
+            }
+          ],
+          "edges": [
+            {
+              "from": "facade",
+              "to": "auth",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "profile",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "rbac",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "billing",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "notify",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "auth",
+              "to": "repo",
+              "label": "queries",
+              "kind": "data"
+            },
+            {
+              "from": "profile",
+              "to": "repo",
+              "label": "queries",
+              "kind": "data"
+            },
+            {
+              "from": "rbac",
+              "to": "repo",
+              "label": "queries",
+              "kind": "data"
+            },
+            {
+              "from": "billing",
+              "to": "repo",
+              "label": "queries",
+              "kind": "data"
+            },
+            {
+              "from": "billing",
+              "to": "stripe",
+              "label": "syncs",
+              "kind": "async"
+            },
+            {
+              "from": "notify",
+              "to": "mailer",
+              "label": "publishes",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "registration",
+              "label": "New User Registration",
+              "steps": [
+                {
+                  "from": "facade",
+                  "to": "auth",
+                  "text": "1. Facade routes registerUser() to UserAuthService to hash password and validate credentials."
+                },
+                {
+                  "from": "auth",
+                  "to": "repo",
+                  "text": "2. UserAuthService persists the user record via UserRepository."
+                },
+                {
+                  "from": "facade",
+                  "to": "rbac",
+                  "text": "3. UserPermissionService assigns the default member role."
+                },
+                {
+                  "from": "facade",
+                  "to": "notify",
+                  "text": "4. UserNotificationService enqueues the verification email asynchronously."
+                }
+              ]
+            },
+            {
+              "id": "plan_upgrade",
+              "label": "Plan Upgrade Flow",
+              "steps": [
+                {
+                  "from": "facade",
+                  "to": "billing",
+                  "text": "1. Caller invokes upgradePlan() which delegates to UserBillingService."
+                },
+                {
+                  "from": "billing",
+                  "to": "stripe",
+                  "text": "2. UserBillingService updates the Stripe subscription."
+                },
+                {
+                  "from": "billing",
+                  "to": "repo",
+                  "text": "3. Updated entitlement tier is persisted and cache is invalidated."
+                }
+              ]
+            }
+          ]
+        },
+        "selectedFile": "file_facade",
+        "fileTree": [
+          {
+            "id": "dir_src",
+            "label": "src",
+            "kind": "source-folder",
+            "children": [
+              {
+                "id": "dir_services",
+                "label": "services",
+                "kind": "folder-open",
+                "children": [
+                  {
+                    "id": "dir_user",
+                    "label": "user",
+                    "kind": "module",
+                    "badge": "new",
+                    "children": [
+                      {
+                        "id": "file_index",
+                        "label": "index.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "45 LOC"
+                      },
+                      {
+                        "id": "file_facade",
+                        "label": "UserService.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "180 LOC",
+                        "badge": "facade"
+                      },
+                      {
+                        "id": "file_types",
+                        "label": "types.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "110 LOC"
+                      },
+                      {
+                        "id": "file_repo",
+                        "label": "UserRepository.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "340 LOC"
+                      },
+                      {
+                        "id": "file_auth",
+                        "label": "UserAuthService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "380 LOC"
+                      },
+                      {
+                        "id": "file_profile",
+                        "label": "UserProfileService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "320 LOC"
+                      },
+                      {
+                        "id": "file_rbac",
+                        "label": "UserPermissionService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "300 LOC"
+                      },
+                      {
+                        "id": "file_billing",
+                        "label": "UserBillingService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "240 LOC"
+                      },
+                      {
+                        "id": "file_notify",
+                        "label": "UserNotificationService.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "220 LOC"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "dir_tests",
+            "label": "tests",
+            "kind": "test-folder",
+            "children": [
+              {
+                "id": "file_test_facade",
+                "label": "UserService.characterization.test.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "golden suite"
+              },
+              {
+                "id": "file_test_auth",
+                "label": "UserAuthService.test.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "unit"
+              },
+              {
+                "id": "file_test_billing",
+                "label": "UserBillingService.test.ts",
+                "kind": "ts",
+                "status": "added",
+                "meta": "unit"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "user_service_refactor",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header_row",
+            "stats_row",
+            "strategy_alert",
+            "main_tabs",
+            "action_tray"
+          ]
+        },
+        {
+          "id": "header_row",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "wrap": true,
+          "gap": 2,
+          "children": [
+            "header_text_col",
+            "header_badges"
+          ]
+        },
+        {
+          "id": "header_text_col",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "title_text",
+            "subtitle_text"
+          ]
+        },
+        {
+          "id": "title_text",
+          "component": "Text",
+          "text": "Refactoring Plan: Split UserService into Domain Modules",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle_text",
+          "component": "Text",
+          "text": "Decompose the 2,048-line monolith into cohesive services behind a backwards-compatible facade.",
+          "variant": "caption"
+        },
+        {
+          "id": "header_badges",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "loc_badge",
+            "status_badge"
+          ]
+        },
+        {
+          "id": "loc_badge",
+          "component": "Badge",
+          "label": "2,048 LOC -> 6 Modules",
+          "tone": "ai",
+          "variant": "soft",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "status_badge",
+          "component": "StatusPill",
+          "status": "idle",
+          "label": "Plan Only",
+          "detail": "No files modified"
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "gap": 3,
+          "wrap": true,
+          "children": [
+            "stat_loc",
+            "stat_modules",
+            "stat_avg",
+            "stat_breaks"
+          ]
+        },
+        {
+          "id": "stat_loc",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Current UserService",
+          "value": "2,048",
+          "unit": "LOC",
+          "tone": "warning",
+          "icon": "File"
+        },
+        {
+          "id": "stat_modules",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Target Modules",
+          "value": "6",
+          "unit": "domains + repo",
+          "tone": "accent",
+          "icon": "Folder"
+        },
+        {
+          "id": "stat_avg",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Avg. Module Size",
+          "value": "~290",
+          "unit": "LOC",
+          "delta": -85.8,
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "stat_breaks",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Breaking Changes",
+          "value": "0",
+          "unit": "facade kept",
+          "tone": "info",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "strategy_alert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Strangler Facade Strategy",
+          "text": "UserService.ts will remain as a thin delegating facade so existing callers require zero immediate changes while new features import focused domain services directly.",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "main_tabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "Step-by-Step Plan",
+              "child": "plan_tab_col"
+            },
+            {
+              "title": "Target Architecture",
+              "child": "arch_tab_col"
+            },
+            {
+              "title": "Proposed File Tree",
+              "child": "tree_tab_col"
+            }
+          ]
+        },
+        {
+          "id": "plan_tab_col",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "plan_checklist"
+          ]
+        },
+        {
+          "id": "plan_checklist",
+          "component": "PlanChecklist",
+          "title": "Refactoring Phases (6 Steps)",
+          "variant": "list",
+          "items": {
+            "@path": "/planItems"
+          },
+          "onToggle": {
+            "event": {
+              "name": "toggle_plan_step",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "arch_tab_col",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "arch_blueprint"
+          ]
+        },
+        {
+          "id": "arch_blueprint",
+          "component": "Blueprint",
+          "title": "Modular UserService Architecture",
+          "nodes": {
+            "@path": "/blueprint/nodes"
+          },
+          "groups": {
+            "@path": "/blueprint/groups"
+          },
+          "edges": {
+            "@path": "/blueprint/edges"
+          },
+          "flows": {
+            "@path": "/blueprint/flows"
+          },
+          "flow": {
+            "@path": "/blueprint/flow"
+          },
+          "step": {
+            "@path": "/blueprint/step"
+          },
+          "level": {
+            "@path": "/blueprint/level"
+          },
+          "height": 420
+        },
+        {
+          "id": "tree_tab_col",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "tree_card"
+          ]
+        },
+        {
+          "id": "tree_card",
+          "component": "Card",
+          "title": "Proposed Module Layout",
+          "description": "Co-located domain services under src/services/user/ with a shared repository and characterization test suite.",
+          "child": "file_tree"
+        },
+        {
+          "id": "file_tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/fileTree"
+          },
+          "selected": {
+            "@path": "/selectedFile"
+          },
+          "expanded": [
+            "dir_src",
+            "dir_services",
+            "dir_user",
+            "dir_tests"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "action_tray",
+          "component": "Tray",
+          "padding": "md",
+          "radius": "tray",
+          "children": [
+            "action_row"
+          ]
+        },
+        {
+          "id": "action_row",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "wrap": true,
+          "gap": 2,
+          "children": [
+            "action_hint",
+            "action_buttons"
+          ]
+        },
+        {
+          "id": "action_hint",
+          "component": "Text",
+          "text": "No code has been touched yet. Approve to begin Phase 1 (characterization tests).",
+          "variant": "caption"
+        },
+        {
+          "id": "action_buttons",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "btn_adjust",
+            "btn_approve"
+          ]
+        },
+        {
+          "id": "btn_adjust",
+          "component": "Button",
+          "label": "Adjust Boundaries",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "adjust_plan",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "btn_approve",
+          "component": "Button",
+          "label": "Approve Plan & Start Phase 1",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "approve_plan",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

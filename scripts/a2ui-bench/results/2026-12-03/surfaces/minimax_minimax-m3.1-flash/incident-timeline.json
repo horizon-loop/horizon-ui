@@ -1,0 +1,174 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage_timeline",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "outage_timeline",
+      "path": "/",
+      "value": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage_timeline",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "summary",
+            "divider",
+            "timeline"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "titleIcon",
+            "titleText",
+            "statusPill"
+          ],
+          "gap": 3,
+          "align": "center",
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "titleIcon",
+          "component": "Icon",
+          "name": "notifications"
+        },
+        {
+          "id": "titleText",
+          "component": "Column",
+          "children": [
+            "heading",
+            "subheading"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Database Outage — Incident Timeline",
+          "variant": "body"
+        },
+        {
+          "id": "subheading",
+          "component": "Text",
+          "text": "Last night · 2025-01-14 22:47 – 23:18 UTC · 31 minutes total",
+          "variant": "caption"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Recovered",
+          "detail": "Monitoring healthy"
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Service restored",
+          "text": "All replicas are serving traffic. Root cause: exhausted connection pool on the primary database after a config rollout. No data loss.",
+          "icon": "check"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Incident timeline"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "e1",
+              "title": "First alert fired",
+              "time": "22:47",
+              "description": "PagerDuty: elevated 5xx rate on checkout API. Primary database connection pool at 100% utilization.",
+              "status": "active",
+              "icon": "warning"
+            },
+            {
+              "id": "e2",
+              "title": "On-call paged",
+              "time": "22:49",
+              "description": "SRE on-call acknowledged the page and opened incident INC-2041. Database CPU normal; connections were timing out, not queries.",
+              "status": "done",
+              "icon": "notifications"
+            },
+            {
+              "id": "e3",
+              "title": "Incident bridge opened",
+              "time": "22:53",
+              "description": "Incident commander, DBA, and backend lead joined. Suspected connection leak following config rollout #4471 at 22:31.",
+              "status": "done",
+              "icon": "call"
+            },
+            {
+              "id": "e4",
+              "title": "Read replicas used",
+              "time": "22:58",
+              "description": "Traffic shifted 60% to replica db-replica-2 to restore partial checkout availability. Error rate fell from 38% to 9%.",
+              "status": "done",
+              "icon": "refresh"
+            },
+            {
+              "id": "e5",
+              "title": "Rollback attempted",
+              "time": "23:06",
+              "description": "Rollback of #4471 failed — the rollout had already applied schema changes to 3 of 5 nodes. Team pivoted to draining connections.",
+              "status": "error",
+              "icon": "error"
+            },
+            {
+              "id": "e6",
+              "title": "Connection pool drained",
+              "time": "23:11",
+              "description": "DBA restarted the connection pooler and terminated 4,800 stale sessions. Connection utilization dropped to 38% within 90 seconds.",
+              "status": "done",
+              "icon": "settings"
+            },
+            {
+              "id": "e7",
+              "title": "Primary restored",
+              "time": "23:14",
+              "description": "Primary database re-entered the load balancer. All write traffic returned to primary; 5xx rate fell to 0.2%.",
+              "status": "done",
+              "icon": "check"
+            },
+            {
+              "id": "e8",
+              "title": "Traffic fully normalized",
+              "time": "23:18",
+              "description": "Traffic shifted fully back from replicas. Checkout success rate back to baseline (99.97%). Incident mitigated.",
+              "status": "done",
+              "icon": "play"
+            },
+            {
+              "id": "e9",
+              "title": "Recovery confirmed",
+              "time": "23:26",
+              "description": "30-minute health check passed with no alerts. Incident moved to monitoring. Follow-ups: pooler timeout config, staged rollout guardrails, leak detection.",
+              "status": "done",
+              "icon": "star"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

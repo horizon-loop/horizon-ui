@@ -1,0 +1,42 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "retry",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "overview",
+            "example",
+            "guidance"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "overview",
+          "component": "Markdown",
+          "source": "**Exponential backoff with jitter** is a retry strategy for temporary failures. Backoff gives a struggling service time to recover: after each failure, the client increases its planned delay, usually by doubling it up to a cap. Jitter randomizes the actual wait so clients that failed together don’t all retry together."
+        },
+        {
+          "id": "example",
+          "component": "Card",
+          "title": "Example: full jitter",
+          "child": "timing"
+        },
+        {
+          "id": "timing",
+          "component": "Markdown",
+          "source": "Suppose the first retry window is **100 ms**. Pick a random wait between 0 and 100 ms. If that retry fails, pick a fresh wait between 0 and 200 ms, then 0 and 400 ms, and so on until the window reaches your cap. The **window** doubles; the actual wait can be shorter than the previous one."
+        },
+        {
+          "id": "guidance",
+          "component": "Markdown",
+          "source": "### When to use it\nRetry when **waiting might help and repeating the operation is safe**. Examples include a network timeout, an HTTP `429` rate limit, or a `503` from a temporarily unavailable service. If the server sends `Retry-After`, don’t retry before that time.\n\n- **Fix permanent errors instead.** Waiting won’t repair a malformed request or grant missing permissions.\n- **Guard against duplicate effects.** A payment may have succeeded even if its response timed out. Retry it only if the API can prevent a second charge, for example by reusing the same idempotency key.\n- **Set a stopping point.** Limit both the number of attempts and the total time spent. A cap on each wait alone still allows retries to run forever."
+        }
+      ]
+    }
+  }
+]

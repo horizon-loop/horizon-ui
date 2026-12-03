@@ -1,0 +1,150 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "outage",
+      "path": "/",
+      "value": {
+        "duration": "37 min",
+        "impacted": "3 services",
+        "maxLag": "14s",
+        "timeline": [
+          {
+            "description": "db-primary p99 read latency exceeded 500ms; checkout error rate 2.4%.",
+            "icon": "warning",
+            "id": "t1",
+            "status": "error",
+            "time": "22:41:07 UTC",
+            "title": "First alert: p99 latency spike"
+          },
+          {
+            "description": "PagerDuty page to database on-call, acknowledged 4 minutes later.",
+            "icon": "person",
+            "id": "t2",
+            "status": "done",
+            "time": "22:42:15 UTC",
+            "title": "On-call engineer paged"
+          },
+          {
+            "description": "pgbouncer hit max_connections; new connections queued behind 1,900 requests.",
+            "icon": "error",
+            "id": "t3",
+            "status": "error",
+            "time": "22:49:02 UTC",
+            "title": "Connection pool exhausted"
+          },
+          {
+            "description": "Orderly restart of db-primary cleared stuck connections; lag briefly rose to 14s.",
+            "icon": "refresh",
+            "id": "t4",
+            "status": "done",
+            "time": "23:02:34 UTC",
+            "title": "Primary replica restarted"
+          },
+          {
+            "description": "Promoted db-standby to primary after restart did not stabilize.",
+            "icon": "settings",
+            "id": "t5",
+            "status": "done",
+            "time": "23:09:48 UTC",
+            "title": "Failover to standby"
+          },
+          {
+            "description": "Latency back below 120ms p99; all replicas in sync.",
+            "icon": "check",
+            "id": "t6",
+            "status": "done",
+            "time": "23:18:22 UTC",
+            "title": "Services recovered"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "timelineCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "text": "All systems recovered at 23:18 UTC. Full incident review will follow.",
+          "title": "Database outage resolved",
+          "tone": "success"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "durationStat",
+            "impactedStat",
+            "maxLagStat"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "icon": "error",
+          "label": "Duration",
+          "tone": "danger",
+          "value": {
+            "@path": "/duration"
+          }
+        },
+        {
+          "id": "impactedStat",
+          "component": "Stat",
+          "icon": "warning",
+          "label": "Services impacted",
+          "tone": "warning",
+          "value": {
+            "@path": "/impacted"
+          }
+        },
+        {
+          "id": "maxLagStat",
+          "component": "Stat",
+          "icon": "info",
+          "label": "Peak replica lag",
+          "tone": "info",
+          "value": {
+            "@path": "/maxLag"
+          }
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "child": "timeline",
+          "description": "From first alert to recovery",
+          "title": "Outage timeline"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

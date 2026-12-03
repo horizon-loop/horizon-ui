@@ -1,0 +1,466 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bugform",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bugform",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "major",
+          "component": "checkout",
+          "steps": "",
+          "expected": "",
+          "actual": ""
+        },
+        "uploadStatus": "idle",
+        "context": [
+          {
+            "key": "App version",
+            "value": "4.18.2 (build 9921)",
+            "mono": true,
+            "group": "Client"
+          },
+          {
+            "key": "Browser",
+            "value": "Chrome 128 · macOS 14.6",
+            "mono": false,
+            "group": "Client"
+          },
+          {
+            "key": "URL",
+            "value": "https://app.example.dev/checkout/review",
+            "mono": true,
+            "group": "Client"
+          },
+          {
+            "key": "Request id",
+            "value": "req_8f31c2a9",
+            "mono": true,
+            "group": "Backend"
+          },
+          {
+            "key": "API",
+            "value": "v3 · 184 ms · 200 OK",
+            "mono": false,
+            "group": "Backend"
+          },
+          {
+            "key": "User",
+            "value": "dana@acme.dev (beta)",
+            "mono": false,
+            "group": "Session"
+          },
+          {
+            "key": "Feature flags",
+            "value": "promo_v2, new_totals",
+            "mono": true,
+            "group": "Session"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bugform",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "hdr",
+            "bugCard",
+            "ctxCard",
+            "actionsTray"
+          ]
+        },
+        {
+          "id": "hdr",
+          "component": "Row",
+          "gap": 3,
+          "align": "center",
+          "children": [
+            "hdrIcon",
+            "hdrCol"
+          ]
+        },
+        {
+          "id": "hdrIcon",
+          "component": "Icon",
+          "name": "warning"
+        },
+        {
+          "id": "hdrCol",
+          "component": "Column",
+          "gap": 0,
+          "children": [
+            "hdrTitle",
+            "hdrSub"
+          ]
+        },
+        {
+          "id": "hdrTitle",
+          "component": "Text",
+          "text": "File a bug",
+          "variant": "body"
+        },
+        {
+          "id": "hdrSub",
+          "component": "Text",
+          "text": "PROJ-1428 · draft saves as you type",
+          "variant": "caption"
+        },
+        {
+          "id": "bugCard",
+          "component": "Card",
+          "title": "Bug details",
+          "description": "The more precise the steps, the faster the fix.",
+          "child": "formCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "titleField",
+            "sevRow",
+            "sevNote",
+            "stepsField",
+            "expRow",
+            "shotCol"
+          ]
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "required": true,
+          "hint": "One line: what went wrong, and where.",
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Order total stays stale after applying a promo code",
+          "size": "md",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "A title is required"
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  },
+                  "min": 8,
+                  "max": 120
+                }
+              },
+              "message": "Use 8–120 characters"
+            }
+          ]
+        },
+        {
+          "id": "sevRow",
+          "component": "Row",
+          "gap": 3,
+          "align": "end",
+          "children": [
+            "sevField",
+            "compField"
+          ]
+        },
+        {
+          "id": "sevField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "sevControl",
+          "weight": 1,
+          "hint": "Blocker = data loss or checkout down"
+        },
+        {
+          "id": "sevControl",
+          "component": "SegmentedControl",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "size": "sm",
+          "options": [
+            {
+              "value": "blocker",
+              "label": "Blocker"
+            },
+            {
+              "value": "critical",
+              "label": "Critical"
+            },
+            {
+              "value": "major",
+              "label": "Major"
+            },
+            {
+              "value": "minor",
+              "label": "Minor"
+            }
+          ]
+        },
+        {
+          "id": "compField",
+          "component": "FormField",
+          "label": "Component",
+          "child": "compSelect",
+          "weight": 1
+        },
+        {
+          "id": "compSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/bug/component"
+          },
+          "placeholder": "Pick a component",
+          "size": "md",
+          "required": true,
+          "options": [
+            {
+              "value": "checkout",
+              "label": "Checkout"
+            },
+            {
+              "value": "payments",
+              "label": "Payments"
+            },
+            {
+              "value": "search",
+              "label": "Search"
+            },
+            {
+              "value": "auth",
+              "label": "Auth"
+            },
+            {
+              "value": "notifications",
+              "label": "Notifications"
+            },
+            {
+              "value": "mobile_ios",
+              "label": "Mobile · iOS"
+            }
+          ]
+        },
+        {
+          "id": "sevNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "info",
+          "text": "Blocker and Critical page the on-call engineer right away; Major and below go to weekly triage."
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "child": "stepsArea",
+          "hint": "Start from a fresh session and number each step. Paste logs at the end."
+        },
+        {
+          "id": "stepsArea",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Add two items to the cart\n2. Apply code SPRING20\n3. Open the review step",
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 12,
+          "mono": false
+        },
+        {
+          "id": "expRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "expField",
+            "actField"
+          ]
+        },
+        {
+          "id": "expField",
+          "component": "FormField",
+          "label": "Expected",
+          "child": "expArea",
+          "weight": 1
+        },
+        {
+          "id": "expArea",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/expected"
+          },
+          "placeholder": "What should happen",
+          "minRows": 2
+        },
+        {
+          "id": "actField",
+          "component": "FormField",
+          "label": "Actual",
+          "child": "actArea",
+          "weight": 1
+        },
+        {
+          "id": "actArea",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/actual"
+          },
+          "placeholder": "What happens instead",
+          "minRows": 2
+        },
+        {
+          "id": "shotCol",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "shotLabel",
+            "shotDrop"
+          ]
+        },
+        {
+          "id": "shotLabel",
+          "component": "Text",
+          "text": "Screenshot",
+          "variant": "caption"
+        },
+        {
+          "id": "shotDrop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot, or click to browse",
+          "hint": "PNG, JPG or GIF up to 10 MB · you can paste from the clipboard",
+          "accept": "image/*",
+          "multiple": true,
+          "status": {
+            "@path": "/uploadStatus"
+          },
+          "onFiles": {
+            "event": {
+              "name": "screenshot_added"
+            }
+          }
+        },
+        {
+          "id": "ctxCard",
+          "component": "Card",
+          "title": "Auto-captured context",
+          "description": "Attached to the report, nothing to type.",
+          "child": "ctxGrid",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "ctxGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/context"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "padding": "md",
+          "radius": "tray",
+          "children": [
+            "actionsRow"
+          ]
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "align": "center",
+          "children": [
+            "draftHint",
+            "cancelBtn",
+            "submitBtn"
+          ]
+        },
+        {
+          "id": "draftHint",
+          "component": "Text",
+          "text": "Nothing is sent until you file it.",
+          "variant": "caption"
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Discard",
+          "variant": "ghost",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "discard_bug"
+            }
+          }
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "File bug",
+          "variant": "primary",
+          "size": "md",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "file_bug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "component": {
+                  "@path": "/bug/component"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                },
+                "expected": {
+                  "@path": "/bug/expected"
+                },
+                "actual": {
+                  "@path": "/bug/actual"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

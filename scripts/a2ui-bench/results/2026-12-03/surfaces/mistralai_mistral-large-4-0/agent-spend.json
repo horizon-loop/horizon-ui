@@ -1,0 +1,234 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "agent": "triage-agent",
+        "usage": {
+          "input": 412800,
+          "output": 96450,
+          "cached": 310200,
+          "cost": 4.87,
+          "currency": "USD",
+          "budget": 10,
+          "period": "Today, 2025-06-14",
+          "history": [
+            3.12,
+            4.28,
+            2.81,
+            5.14,
+            3.95,
+            4.41,
+            4.87
+          ]
+        },
+        "budgetPct": 48.7,
+        "withinBudget": true,
+        "inValue": "412,800",
+        "outValue": "96,450",
+        "costValue": "$4.87",
+        "bannerText": "$4.87 of $10.00 used today (48.7%) - $5.13 remaining.",
+        "noteText": "75% of today's tokens were cache hits (310,200 cached), keeping spend at 48.7% of the $10.00 daily budget."
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "triage",
+      "path": "/",
+      "value": {
+        "agent": "triage-agent",
+        "usage": {
+          "input": 412800,
+          "output": 96450,
+          "cached": 310200,
+          "cost": 4.87,
+          "currency": "USD",
+          "budget": 10,
+          "period": "Today, 2025-06-14",
+          "history": [
+            3.12,
+            4.28,
+            2.81,
+            5.14,
+            3.95,
+            4.41,
+            4.87
+          ]
+        },
+        "budgetPct": 48.7,
+        "withinBudget": true,
+        "inValue": "412,800",
+        "outValue": "96,450",
+        "costValue": "$4.87",
+        "bannerText": "$4.87 of $10.00 used today (48.7%) - $5.13 remaining.",
+        "noteText": "75% of today's tokens were cache hits (310,200 cached), keeping spend at 48.7% of the $10.00 daily budget."
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "usageCard",
+            "statRow",
+            "budgetCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Triage agent - token usage today",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Model: apollo-deep | Period: Today, 2025-06-14",
+          "variant": "caption"
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "title": "Token usage and spend",
+          "description": "triage-agent, all runs today",
+          "child": "usage",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "usage",
+          "component": "TokenUsage",
+          "input": {
+            "@path": "/usage/input"
+          },
+          "output": {
+            "@path": "/usage/output"
+          },
+          "cached": {
+            "@path": "/usage/cached"
+          },
+          "cost": {
+            "@path": "/usage/cost"
+          },
+          "currency": {
+            "@path": "/usage/currency"
+          },
+          "budget": {
+            "@path": "/usage/budget"
+          },
+          "period": {
+            "@path": "/usage/period"
+          },
+          "history": {
+            "@path": "/usage/history"
+          }
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "children": [
+            "inStat",
+            "outStat",
+            "costStat"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "inStat",
+          "component": "Stat",
+          "label": "Input tokens",
+          "value": {
+            "@path": "/inValue"
+          },
+          "unit": "tokens",
+          "icon": "download",
+          "tone": "accent"
+        },
+        {
+          "id": "outStat",
+          "component": "Stat",
+          "label": "Output tokens",
+          "value": {
+            "@path": "/outValue"
+          },
+          "unit": "tokens",
+          "icon": "upload",
+          "tone": "ai"
+        },
+        {
+          "id": "costStat",
+          "component": "Stat",
+          "label": "Cost today",
+          "value": {
+            "@path": "/costValue"
+          },
+          "delta": 10.5,
+          "tone": "success",
+          "icon": "payment"
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Budget check",
+          "description": "Daily budget for the triage agent",
+          "child": "budgetCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "budgetCol",
+          "component": "Column",
+          "children": [
+            "budgetBanner",
+            "budgetBar",
+            "budgetText"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "budgetBanner",
+          "component": "Banner",
+          "tone": "success",
+          "title": "Within budget",
+          "text": {
+            "@path": "/bannerText"
+          }
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/budgetPct"
+          },
+          "max": 100,
+          "tone": "success",
+          "size": "md",
+          "label": "Budget used",
+          "showValue": true
+        },
+        {
+          "id": "budgetText",
+          "component": "Text",
+          "text": {
+            "@path": "/noteText"
+          },
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

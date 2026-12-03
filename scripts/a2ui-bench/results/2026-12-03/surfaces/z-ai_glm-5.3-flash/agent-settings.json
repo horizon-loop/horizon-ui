@@ -1,0 +1,394 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agentSettings",
+      "path": "/",
+      "value": {
+        "agent": {
+          "name": "sandbox-coder",
+          "model": "apollo-deep",
+          "temperature": 0.4,
+          "tools": [
+            "read_files",
+            "write_files",
+            "run_shell",
+            "run_code",
+            "web_search"
+          ],
+          "requireApproval": true,
+          "gitPush": true,
+          "branches": "main, release/*"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "modelCard",
+            "toolsCard",
+            "gitCard",
+            "actionsTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "children": [
+            "agentAvatar",
+            "headerCol"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "agentAvatar",
+          "component": "Avatar",
+          "name": "Sandbox Coder",
+          "bot": true,
+          "size": 40
+        },
+        {
+          "id": "headerCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 0
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Agent settings",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "sandbox-coder · changes apply on the agent's next run",
+          "variant": "caption"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Online",
+          "detail": "payments-service workspace"
+        },
+        {
+          "id": "modelCard",
+          "component": "Card",
+          "title": "Model",
+          "description": "Which model the agent runs on and how creative it may be",
+          "child": "modelCol",
+          "padding": "lg"
+        },
+        {
+          "id": "modelCol",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "child": "modelSelect",
+          "hint": "Apollo Deep reasons longest; Flash is the fast everyday default"
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "value": {
+            "@path": "/agent/model"
+          },
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "Apollo Deep",
+              "description": "Deepest reasoning and tool planning"
+            },
+            {
+              "value": "apollo-flash",
+              "label": "Apollo Flash",
+              "description": "Balanced speed and cost"
+            },
+            {
+              "value": "apollo-lite",
+              "label": "Apollo Lite",
+              "description": "Lowest latency, light context"
+            }
+          ]
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "child": "tempSlider",
+          "hint": "Lower values keep answers deterministic"
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "min": 0,
+          "max": 1,
+          "value": {
+            "@path": "/agent/temperature"
+          },
+          "steps": 20,
+          "showValue": true,
+          "marks": [
+            0,
+            0.5,
+            1
+          ]
+        },
+        {
+          "id": "toolsCard",
+          "component": "Card",
+          "title": "Tools",
+          "description": "What the agent may do without asking",
+          "child": "toolsCol",
+          "padding": "lg"
+        },
+        {
+          "id": "toolsCol",
+          "component": "Column",
+          "children": [
+            "toolsField",
+            "approvalField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed tools",
+          "child": "toolsPicker",
+          "hint": "Unticked tools are refused outright"
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "value": {
+            "@path": "/agent/tools"
+          },
+          "options": [
+            {
+              "value": "read_files",
+              "label": "Read files"
+            },
+            {
+              "value": "write_files",
+              "label": "Write files"
+            },
+            {
+              "value": "run_shell",
+              "label": "Run shell commands"
+            },
+            {
+              "value": "run_code",
+              "label": "Execute code"
+            },
+            {
+              "value": "web_search",
+              "label": "Web search"
+            },
+            {
+              "value": "install_packages",
+              "label": "Install packages"
+            }
+          ]
+        },
+        {
+          "id": "approvalField",
+          "component": "FormField",
+          "label": "Shell safety",
+          "child": "approvalSwitch",
+          "hint": "Adds a confirmation before every command"
+        },
+        {
+          "id": "approvalSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/agent/requireApproval"
+          },
+          "label": "Always ask before running shell commands"
+        },
+        {
+          "id": "gitCard",
+          "component": "Card",
+          "title": "Repository access",
+          "description": "What the agent may do with git remotes",
+          "child": "gitCol",
+          "padding": "lg"
+        },
+        {
+          "id": "gitCol",
+          "component": "Column",
+          "children": [
+            "pushField",
+            "branchField",
+            "gitAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "pushField",
+          "component": "FormField",
+          "label": "Git push",
+          "child": "pushSwitch",
+          "hint": "With this off, commits stay on the working copy"
+        },
+        {
+          "id": "pushSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/agent/gitPush"
+          },
+          "label": "Allow pushing to the remote"
+        },
+        {
+          "id": "branchField",
+          "component": "FormField",
+          "label": "Allowed branches",
+          "child": "branchInput",
+          "hint": "Comma-separated branch names or globs",
+          "required": true
+        },
+        {
+          "id": "branchInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/agent/branches"
+          },
+          "mono": true,
+          "placeholder": "main, release/*",
+          "disabled": {
+            "@call": "not",
+            "args": {
+              "value": {
+                "@path": "/agent/gitPush"
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/agent/branches"
+                  },
+                  "pattern": "^[A-Za-z0-9_./,*-]+(, ?[A-Za-z0-9_./,*-]+)*$|^ *$"
+                }
+              },
+              "message": "Use comma-separated branch names or globs, e.g. main, release/*"
+            }
+          ]
+        },
+        {
+          "id": "gitAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Direct push enabled",
+          "text": "The agent may push commits to the allowed branches. Force pushes are blocked and every push is logged."
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "actionsRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "resetButton",
+            "saveButton"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "resetButton",
+          "component": "Button",
+          "label": "Reset to defaults",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "resetAgentSettings"
+            }
+          }
+        },
+        {
+          "id": "saveButton",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "saveAgentSettings",
+              "context": {
+                "model": {
+                  "@path": "/agent/model"
+                },
+                "temperature": {
+                  "@path": "/agent/temperature"
+                },
+                "tools": {
+                  "@path": "/agent/tools"
+                },
+                "requireApproval": {
+                  "@path": "/agent/requireApproval"
+                },
+                "gitPush": {
+                  "@path": "/agent/gitPush"
+                },
+                "branches": {
+                  "@path": "/agent/branches"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

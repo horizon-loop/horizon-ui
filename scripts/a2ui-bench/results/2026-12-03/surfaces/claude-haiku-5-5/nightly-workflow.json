@@ -1,0 +1,162 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "nightly_sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "nightly_sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "banner",
+            "steps",
+            "stuckAlert",
+            "stats",
+            "actions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Text",
+          "text": "Nightly data sync: tonight's run",
+          "variant": "body"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Run stuck at Load warehouse",
+          "text": "Started 01:00, 61% loaded, no progress for 47 minutes."
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": [
+            {
+              "id": "extract",
+              "label": "Extract",
+              "description": "4.2M rows from 3 sources",
+              "status": "done"
+            },
+            {
+              "id": "transform",
+              "label": "Transform",
+              "description": "Schemas normalised",
+              "status": "done"
+            },
+            {
+              "id": "validate",
+              "label": "Validate",
+              "description": "Row counts checked",
+              "status": "done"
+            },
+            {
+              "id": "load",
+              "label": "Load warehouse",
+              "description": "Stalled at 61% on orders_2024",
+              "status": "error"
+            },
+            {
+              "id": "publish",
+              "label": "Publish dashboards",
+              "description": "Waiting on load",
+              "status": "pending"
+            }
+          ],
+          "orientation": "vertical"
+        },
+        {
+          "id": "stuckAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Blocked by a warehouse lock",
+          "text": "Job wh-loader-17 holds the orders_2024 lock and has written no rows since 01:12.",
+          "icon": "Warning"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "rowsStat",
+            "durationStat",
+            "freshnessStat"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "rowsStat",
+          "component": "Stat",
+          "label": "Rows loaded",
+          "value": "2.6M",
+          "unit": "of 4.2M",
+          "tone": "warning",
+          "icon": "File"
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "label": "Running for",
+          "value": "1h 47m",
+          "tone": "danger",
+          "icon": "Refresh"
+        },
+        {
+          "id": "freshnessStat",
+          "component": "Stat",
+          "label": "Data freshness",
+          "value": "6h",
+          "tone": "neutral",
+          "icon": "Check"
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "retryButton",
+            "releaseButton"
+          ],
+          "gap": 2,
+          "justify": "end"
+        },
+        {
+          "id": "retryButton",
+          "component": "Button",
+          "label": "Retry load",
+          "variant": "primary",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "retry_load",
+              "context": {
+                "stage": "load"
+              }
+            }
+          }
+        },
+        {
+          "id": "releaseButton",
+          "component": "Button",
+          "label": "Release lock",
+          "variant": "danger",
+          "action": {
+            "event": {
+              "name": "release_lock",
+              "context": {
+                "job": "wh-loader-17"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

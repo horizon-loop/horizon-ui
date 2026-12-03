@@ -1,0 +1,183 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoffGuide",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoffGuide",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "introCard",
+            "comparisonCard",
+            "whenCard",
+            "codeCard",
+            "idempotencyAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "introCard",
+          "component": "Card",
+          "title": "Exponential Backoff with Jitter",
+          "description": "Preventing retry storms and thundering herds in distributed systems",
+          "child": "introMd",
+          "padding": "md"
+        },
+        {
+          "id": "introMd",
+          "component": "Markdown",
+          "source": "**Exponential backoff** progressively increases the wait time between retries after a transient failure (e.g., `100ms -> 200ms -> 400ms -> 800ms`), giving an overloaded or recovering service time to stabilize.\n\n**Why add jitter?** Without randomness, clients that fail simultaneously (such as during a network blip or rate-limit reset) retry in synchronized waves—creating a **thundering herd** that repeatedly knocks the service down. **Jitter** injects randomness into each delay so retries spread evenly across time.\n\n### Standard Formulas\n- **Capped Exponential:** `exp = min(maxDelay, baseDelay * 2 ^ attempt)`\n- **Full Jitter (Best default):** `sleep = random(0, exp)`\n- **Equal Jitter:** `sleep = exp / 2 + random(0, exp / 2)`\n- **Decorrelated Jitter:** `sleep = min(maxDelay, random(baseDelay, prevSleep * 3))`"
+        },
+        {
+          "id": "comparisonCard",
+          "component": "Card",
+          "title": "Delay Progression & Jitter Strategies",
+          "description": "Sample retry windows with baseDelay = 100ms and maxDelay = 10,000ms",
+          "child": "strategyGrid",
+          "padding": "md"
+        },
+        {
+          "id": "strategyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "attempt",
+              "header": "Attempt",
+              "width": 90,
+              "mono": true
+            },
+            {
+              "key": "pure",
+              "header": "No Jitter",
+              "width": 130,
+              "mono": true
+            },
+            {
+              "key": "full",
+              "header": "Full Jitter",
+              "width": 160,
+              "mono": true
+            },
+            {
+              "key": "equal",
+              "header": "Equal Jitter",
+              "width": 170,
+              "mono": true
+            },
+            {
+              "key": "note",
+              "header": "Effect"
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "attempt": "#1",
+              "pure": "100 ms",
+              "full": "0 - 100 ms",
+              "equal": "50 - 100 ms",
+              "note": "Fast initial spread"
+            },
+            {
+              "id": "r2",
+              "attempt": "#2",
+              "pure": "200 ms",
+              "full": "0 - 200 ms",
+              "equal": "100 - 200 ms",
+              "note": "Doubles backoff window"
+            },
+            {
+              "id": "r3",
+              "attempt": "#3",
+              "pure": "400 ms",
+              "full": "0 - 400 ms",
+              "equal": "200 - 400 ms",
+              "note": "Desynchronizes colliding clients"
+            },
+            {
+              "id": "r4",
+              "attempt": "#4",
+              "pure": "800 ms",
+              "full": "0 - 800 ms",
+              "equal": "400 - 800 ms",
+              "note": "Lowers upstream contention"
+            },
+            {
+              "id": "r5",
+              "attempt": "#7+",
+              "pure": "10,000 ms",
+              "full": "0 - 10,000 ms",
+              "equal": "5,000 - 10,000 ms",
+              "note": "Bounded by maxDelay cap"
+            }
+          ],
+          "density": "compact"
+        },
+        {
+          "id": "whenCard",
+          "component": "Card",
+          "title": "When to Use It (and When Not To)",
+          "child": "whenTabs",
+          "padding": "md"
+        },
+        {
+          "id": "whenTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "Use It When",
+              "child": "useMd"
+            },
+            {
+              "title": "Avoid Retrying When",
+              "child": "avoidMd"
+            }
+          ]
+        },
+        {
+          "id": "useMd",
+          "component": "Markdown",
+          "source": "- **Transient network & HTTP errors:** `429 Too Many Requests` (when no `Retry-After` header is provided), `502 Bad Gateway`, `503 Service Unavailable`, `504 Gateway Timeout`, and connection resets.\n- **Optimistic concurrency & lock contention:** Database serialization conflicts, throttled cloud APIs (e.g., DynamoDB, S3), or distributed lock acquisition.\n- **Client reconnections:** Thousands of WebSocket, gRPC, or mobile clients reconnecting after a deploy or brief outage.\n- **Background jobs & webhooks:** Queue workers delivering events to rate-limited third-party endpoints."
+        },
+        {
+          "id": "avoidMd",
+          "component": "Markdown",
+          "source": "- **Non-idempotent writes without an idempotency key:** Retrying `POST /payments` without an `Idempotency-Key` can cause duplicate side effects.\n- **Permanent 4xx errors:** `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, and validation failures will fail again immediately.\n- **Explicit `Retry-After` headers:** Honor the server's requested wait duration first (with optional small positive jitter).\n- **Multi-hop microservice chains:** Retrying at every layer multiplies load (`3 x 3 x 3 = 27x` retry amplification). Retry at a single boundary and enforce an overall request deadline."
+        },
+        {
+          "id": "codeCard",
+          "component": "Card",
+          "title": "Reference Implementation (Full Jitter)",
+          "description": "Capped exponential backoff with full jitter and selective error filtering",
+          "child": "tsCode",
+          "padding": "md"
+        },
+        {
+          "id": "tsCode",
+          "component": "CodeBlock",
+          "language": "typescript",
+          "filename": "retryWithBackoff.ts",
+          "showLineNumbers": true,
+          "code": "export interface RetryOptions {\n  maxAttempts?: number;\n  baseDelayMs?: number;\n  maxDelayMs?: number;\n  shouldRetry?: (error: unknown) => boolean;\n}\n\nexport async function retryWithBackoff<T>(\n  fn: () => Promise<T>,\n  {\n    maxAttempts = 5,\n    baseDelayMs = 100,\n    maxDelayMs = 10_000,\n    shouldRetry = () => true,\n  }: RetryOptions = {},\n): Promise<T> {\n  let lastError: unknown;\n\n  for (let attempt = 0; attempt < maxAttempts; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      lastError = err;\n      if (attempt === maxAttempts - 1 || !shouldRetry(err)) {\n        throw err;\n      }\n      const expCap = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt);\n      const sleepMs = Math.random() * expCap; // Full jitter in [0, expCap)\n      await new Promise((resolve) => setTimeout(resolve, sleepMs));\n    }\n  }\n\n  throw lastError;\n}"
+        },
+        {
+          "id": "idempotencyAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "Always pair retries with idempotency, caps, and timeouts",
+          "text": "Attach an idempotency key to state-changing requests, cap maxDelay so waits stay bounded, and set per-attempt timeouts so hung connections fail fast."
+        }
+      ]
+    }
+  }
+]

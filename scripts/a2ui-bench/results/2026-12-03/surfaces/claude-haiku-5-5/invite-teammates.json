@@ -2,10 +2,16 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "invite_people",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {
+      "surfaceId": "invite",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invite",
+      "path": "/",
+      "value": {
         "invites": [
           {
             "email": "",
@@ -17,10 +23,16 @@
           },
           {
             "email": "",
-            "role": "viewer"
+            "role": "member"
           }
         ]
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
       "components": [
         {
           "id": "root",
@@ -32,40 +44,42 @@
         {
           "id": "card",
           "component": "Card",
-          "title": "Invite people to the workspace",
-          "description": "Enter an email and choose a role for each person.",
-          "child": "stack"
+          "title": "Invite people",
+          "description": "Add three teammates and choose each role.",
+          "child": "inviteColumn",
+          "padding": "md"
         },
         {
-          "id": "stack",
+          "id": "inviteColumn",
           "component": "Column",
-          "gap": 3,
           "children": [
+            "row0",
             "row1",
             "row2",
-            "row3",
-            "footer"
-          ]
+            "sendRow"
+          ],
+          "gap": 4
         },
         {
-          "id": "row1",
+          "id": "row0",
           "component": "Row",
-          "gap": 3,
-          "align": "end",
           "children": [
-            "email1",
-            "role1"
-          ]
+            "fe0",
+            "fs0"
+          ],
+          "gap": 3,
+          "align": "end"
         },
         {
-          "id": "email1",
+          "id": "fe0",
           "component": "FormField",
           "label": "Email",
-          "child": "email1Input",
-          "weight": 2
+          "child": "e0",
+          "required": true,
+          "orientation": "vertical"
         },
         {
-          "id": "email1Input",
+          "id": "e0",
           "component": "TextField",
           "value": {
             "@path": "/invites/0/email"
@@ -74,55 +88,53 @@
           "variant": "shortText"
         },
         {
-          "id": "role1",
+          "id": "fs0",
           "component": "FormField",
           "label": "Role",
-          "child": "role1Input",
-          "weight": 1
+          "child": "s0",
+          "orientation": "vertical"
         },
         {
-          "id": "role1Input",
+          "id": "s0",
           "component": "Select",
-          "value": {
-            "@path": "/invites/0/role"
-          },
           "options": [
             {
               "value": "admin",
-              "label": "Admin",
-              "description": "Manages members, billing and settings"
+              "label": "Admin"
             },
             {
               "value": "member",
-              "label": "Member",
-              "description": "Creates and edits projects"
+              "label": "Member"
             },
             {
               "value": "viewer",
-              "label": "Viewer",
-              "description": "Read-only access"
+              "label": "Viewer"
             }
-          ]
+          ],
+          "value": {
+            "@path": "/invites/0/role"
+          }
         },
         {
-          "id": "row2",
+          "id": "row1",
           "component": "Row",
-          "gap": 3,
-          "align": "end",
           "children": [
-            "email2",
-            "role2"
-          ]
+            "fe1",
+            "fs1"
+          ],
+          "gap": 3,
+          "align": "end"
         },
         {
-          "id": "email2",
+          "id": "fe1",
           "component": "FormField",
           "label": "Email",
-          "child": "email2Input",
-          "weight": 2
+          "child": "e1",
+          "required": true,
+          "orientation": "vertical"
         },
         {
-          "id": "email2Input",
+          "id": "e1",
           "component": "TextField",
           "value": {
             "@path": "/invites/1/email"
@@ -131,55 +143,53 @@
           "variant": "shortText"
         },
         {
-          "id": "role2",
+          "id": "fs1",
           "component": "FormField",
           "label": "Role",
-          "child": "role2Input",
-          "weight": 1
+          "child": "s1",
+          "orientation": "vertical"
         },
         {
-          "id": "role2Input",
+          "id": "s1",
           "component": "Select",
-          "value": {
-            "@path": "/invites/1/role"
-          },
           "options": [
             {
               "value": "admin",
-              "label": "Admin",
-              "description": "Manages members, billing and settings"
+              "label": "Admin"
             },
             {
               "value": "member",
-              "label": "Member",
-              "description": "Creates and edits projects"
+              "label": "Member"
             },
             {
               "value": "viewer",
-              "label": "Viewer",
-              "description": "Read-only access"
+              "label": "Viewer"
             }
-          ]
+          ],
+          "value": {
+            "@path": "/invites/1/role"
+          }
         },
         {
-          "id": "row3",
+          "id": "row2",
           "component": "Row",
-          "gap": 3,
-          "align": "end",
           "children": [
-            "email3",
-            "role3"
-          ]
+            "fe2",
+            "fs2"
+          ],
+          "gap": 3,
+          "align": "end"
         },
         {
-          "id": "email3",
+          "id": "fe2",
           "component": "FormField",
           "label": "Email",
-          "child": "email3Input",
-          "weight": 2
+          "child": "e2",
+          "required": true,
+          "orientation": "vertical"
         },
         {
-          "id": "email3Input",
+          "id": "e2",
           "component": "TextField",
           "value": {
             "@path": "/invites/2/email"
@@ -188,52 +198,49 @@
           "variant": "shortText"
         },
         {
-          "id": "role3",
+          "id": "fs2",
           "component": "FormField",
           "label": "Role",
-          "child": "role3Input",
-          "weight": 1
+          "child": "s2",
+          "orientation": "vertical"
         },
         {
-          "id": "role3Input",
+          "id": "s2",
           "component": "Select",
-          "value": {
-            "@path": "/invites/2/role"
-          },
           "options": [
             {
               "value": "admin",
-              "label": "Admin",
-              "description": "Manages members, billing and settings"
+              "label": "Admin"
             },
             {
               "value": "member",
-              "label": "Member",
-              "description": "Creates and edits projects"
+              "label": "Member"
             },
             {
               "value": "viewer",
-              "label": "Viewer",
-              "description": "Read-only access"
+              "label": "Viewer"
             }
-          ]
+          ],
+          "value": {
+            "@path": "/invites/2/role"
+          }
         },
         {
-          "id": "footer",
+          "id": "sendRow",
           "component": "Row",
-          "justify": "end",
           "children": [
             "sendBtn"
-          ]
+          ],
+          "justify": "end"
         },
         {
           "id": "sendBtn",
           "component": "Button",
-          "variant": "primary",
           "label": "Send invites",
+          "variant": "primary",
           "action": {
             "event": {
-              "name": "send_invites",
+              "name": "sendInvites",
               "context": {
                 "invites": {
                   "@path": "/invites"

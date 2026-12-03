@@ -1,0 +1,285 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripeKeyRotation",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "environments": [
+          {
+            "id": "staging",
+            "label": "Staging",
+            "risk": "medium",
+            "state": "pending",
+            "command": "stripe keys rotate --env staging",
+            "files": [
+              ".env.staging",
+              "config/stripe.js"
+            ],
+            "note": "Staging keys are used by 3 sandbox integrations."
+          },
+          {
+            "id": "production",
+            "label": "Production",
+            "risk": "high",
+            "state": "pending",
+            "command": "stripe keys rotate --env production",
+            "files": [
+              ".env.production",
+              "config/stripe.production.js",
+              "deploy/edge-worker.ts"
+            ],
+            "note": "Production rotation will briefly interrupt live payment processing."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripeKeyRotation",
+      "path": "/",
+      "value": {
+        "environments": [
+          {
+            "id": "staging",
+            "label": "Staging",
+            "risk": "medium",
+            "state": "pending",
+            "command": "stripe keys rotate --env staging",
+            "files": [
+              ".env.staging",
+              "config/stripe.js"
+            ],
+            "note": "Staging keys are used by 3 sandbox integrations."
+          },
+          {
+            "id": "production",
+            "label": "Production",
+            "risk": "high",
+            "state": "pending",
+            "command": "stripe keys rotate --env production",
+            "files": [
+              ".env.production",
+              "config/stripe.production.js",
+              "deploy/edge-worker.ts"
+            ],
+            "note": "Production rotation will briefly interrupt live payment processing."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripeKeyRotation",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "banner",
+            "stagingCard",
+            "prodCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Rotate Stripe API keys",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Approval is requested separately for each environment. Staging and production are reviewed independently.",
+          "variant": "caption"
+        },
+        {
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Two independent approvals required",
+          "text": "Approve staging first, then production. Each approval applies only to the environment shown.",
+          "icon": "warning"
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "child": "stagingBody",
+          "title": "Staging",
+          "description": "Medium risk · sandbox keys",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stagingBody",
+          "component": "Column",
+          "children": [
+            "stagingNote",
+            "stagingCmd",
+            "stagingFiles",
+            "stagingPrompt"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "stagingNote",
+          "component": "Text",
+          "text": "Staging keys are used by 3 sandbox integrations.",
+          "variant": "body"
+        },
+        {
+          "id": "stagingCmd",
+          "component": "CodeBlock",
+          "code": "stripe keys rotate --env staging",
+          "language": "bash",
+          "showLineNumbers": false,
+          "wrap": false
+        },
+        {
+          "id": "stagingFiles",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": ".env.staging",
+              "value": "secret key + publishable key",
+              "mono": true,
+              "group": "Files to update"
+            },
+            {
+              "key": "config/stripe.js",
+              "value": "reads STRIPE_SECRET_KEY",
+              "mono": true,
+              "group": "Files to update"
+            }
+          ]
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe",
+            "summary": "Rotate Stripe API keys in staging",
+            "command": "stripe keys rotate --env staging",
+            "files": [
+              ".env.staging",
+              "config/stripe.js"
+            ],
+            "risk": "medium"
+          },
+          "title": "Approve staging key rotation",
+          "description": "Approve this rotation for staging only. Production will still require its own approval.",
+          "assistantName": "Developer Console Assistant",
+          "onDecision": {
+            "event": {
+              "name": "approve_staging",
+              "context": {
+                "environment": {
+                  "@path": "/environments/0/id"
+                },
+                "decision": {
+                  "@path": "/environments/0/state"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prodCard",
+          "component": "Card",
+          "child": "prodBody",
+          "title": "Production",
+          "description": "High risk · live payments",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "prodBody",
+          "component": "Column",
+          "children": [
+            "prodNote",
+            "prodCmd",
+            "prodFiles",
+            "prodPrompt"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "prodNote",
+          "component": "Text",
+          "text": "Production rotation will briefly interrupt live payment processing.",
+          "variant": "body"
+        },
+        {
+          "id": "prodCmd",
+          "component": "CodeBlock",
+          "code": "stripe keys rotate --env production",
+          "language": "bash",
+          "showLineNumbers": false,
+          "wrap": false
+        },
+        {
+          "id": "prodFiles",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": ".env.production",
+              "value": "secret key + publishable key",
+              "mono": true,
+              "group": "Files to update"
+            },
+            {
+              "key": "config/stripe.production.js",
+              "value": "reads STRIPE_SECRET_KEY",
+              "mono": true,
+              "group": "Files to update"
+            },
+            {
+              "key": "deploy/edge-worker.ts",
+              "value": "env STRIPE_SECRET_KEY",
+              "mono": true,
+              "group": "Files to update"
+            }
+          ]
+        },
+        {
+          "id": "prodPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe",
+            "summary": "Rotate Stripe API keys in production",
+            "command": "stripe keys rotate --env production",
+            "files": [
+              ".env.production",
+              "config/stripe.production.js",
+              "deploy/edge-worker.ts"
+            ],
+            "risk": "high"
+          },
+          "title": "Approve production key rotation",
+          "description": "Approve this rotation for production only. This may briefly interrupt live payment processing.",
+          "assistantName": "Developer Console Assistant",
+          "onDecision": {
+            "event": {
+              "name": "approve_production",
+              "context": {
+                "environment": {
+                  "@path": "/environments/1/id"
+                },
+                "decision": {
+                  "@path": "/environments/1/state"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

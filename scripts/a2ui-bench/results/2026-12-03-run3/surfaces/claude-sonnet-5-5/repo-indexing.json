@@ -1,0 +1,176 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "idx",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "steps": [
+          {
+            "id": "scan",
+            "label": "Scan files",
+            "description": "4,812 files found",
+            "status": "done"
+          },
+          {
+            "id": "parse",
+            "label": "Parse symbols",
+            "description": "3,960 of 4,812 parsed",
+            "status": "active"
+          },
+          {
+            "id": "embed",
+            "label": "Embed chunks",
+            "status": "pending"
+          },
+          {
+            "id": "graph",
+            "label": "Build dependency graph",
+            "status": "pending"
+          }
+        ],
+        "pkgs": [
+          {
+            "id": "api",
+            "name": "packages/api",
+            "type": "TypeScript",
+            "status": "ok",
+            "updated": "indexed",
+            "size": "1,204 files"
+          },
+          {
+            "id": "web",
+            "name": "apps/web",
+            "type": "TSX",
+            "status": "ok",
+            "updated": "indexed",
+            "size": "1,873 files"
+          },
+          {
+            "id": "core",
+            "name": "packages/core",
+            "type": "TypeScript",
+            "status": "syncing",
+            "updated": "parsing",
+            "size": "642 files"
+          },
+          {
+            "id": "infra",
+            "name": "infra/terraform",
+            "type": "HCL",
+            "status": "syncing",
+            "updated": "queued",
+            "size": "211 files"
+          },
+          {
+            "id": "docs",
+            "name": "docs",
+            "type": "Markdown",
+            "status": "ok",
+            "updated": "indexed",
+            "size": "882 files"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "idx",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "agent",
+            "prog",
+            "stats",
+            "stepsCard",
+            "pkgCard"
+          ]
+        },
+        {
+          "id": "agent",
+          "component": "AgentStatus",
+          "name": "Indexer",
+          "state": "acting",
+          "detail": "Parsing symbols in packages/core",
+          "model": "apollo-deep",
+          "elapsedMs": 84000
+        },
+        {
+          "id": "prog",
+          "component": "ProgressBar",
+          "label": "Overall indexing",
+          "value": 62,
+          "max": 100,
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        },
+        {
+          "id": "s1",
+          "component": "Stat",
+          "label": "Files scanned",
+          "value": "4,812",
+          "icon": "Files",
+          "weight": 1
+        },
+        {
+          "id": "s2",
+          "component": "Stat",
+          "label": "Symbols indexed",
+          "value": "38,240",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "s3",
+          "component": "Stat",
+          "label": "Chunks embedded",
+          "value": "0",
+          "unit": "/ ~21k",
+          "weight": 1
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Pipeline",
+          "child": "steps"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          }
+        },
+        {
+          "id": "pkgCard",
+          "component": "Card",
+          "title": "Coverage by package",
+          "description": "3 of 5 areas fully indexed",
+          "child": "pkgs"
+        },
+        {
+          "id": "pkgs",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/pkgs"
+          }
+        }
+      ]
+    }
+  }
+]

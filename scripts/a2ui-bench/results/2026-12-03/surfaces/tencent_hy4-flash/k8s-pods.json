@@ -1,0 +1,168 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pods",
+      "path": "/",
+      "value": {
+        "pods": [
+          {
+            "id": "checkout-api-m2xkq",
+            "pod": "checkout-api-7f9d6c8b4c-m2xkq",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "14:21 UTC · 9m ago",
+            "ready": "1/1",
+            "node": "ip-10-0-3-24"
+          },
+          {
+            "id": "checkout-api-q8pns",
+            "pod": "checkout-api-7f9d6c8b4c-q8pns",
+            "status": "CrashLoopBackOff",
+            "restarts": 4,
+            "lastRestart": "14:24 UTC · 8m ago",
+            "ready": "0/1",
+            "node": "ip-10-0-4-11"
+          },
+          {
+            "id": "checkout-worker-l9zw2",
+            "pod": "checkout-worker-6b84f8d49c-l9zw2",
+            "status": "Running",
+            "restarts": 2,
+            "lastRestart": "14:15 UTC · 17m ago",
+            "ready": "1/1",
+            "node": "ip-10-0-3-41"
+          },
+          {
+            "id": "checkout-worker-vm4rt",
+            "pod": "checkout-worker-6b84f8d49c-vm4rt",
+            "status": "Pending",
+            "restarts": 1,
+            "lastRestart": "14:00 UTC · 32m ago",
+            "ready": "0/1",
+            "node": "ip-10-0-5-07"
+          },
+          {
+            "id": "checkout-redis-0",
+            "pod": "checkout-redis-0",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "13:48 UTC · 44m ago",
+            "ready": "1/1",
+            "node": "ip-10-0-2-19"
+          },
+          {
+            "id": "checkout-web-hdk2t",
+            "pod": "checkout-web-5c8d7b9f6f-hdk2t",
+            "status": "Running",
+            "restarts": 3,
+            "lastRestart": "13:56 UTC · 36m ago",
+            "ready": "1/1",
+            "node": "ip-10-0-4-62"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "attention",
+            "grid"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Pods restarted in the last hour · checkout",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Demo cluster snapshot · 2026-06-24 14:32 UTC · 6 pods matched",
+          "variant": "caption"
+        },
+        {
+          "id": "attention",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "2 pods need attention",
+          "text": "checkout-api-7f9d6c8b4c-q8pns is CrashLoopBackOff; checkout-worker-6b84f8d49c-vm4rt is Pending.",
+          "icon": "warning"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod",
+              "width": 310,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 170,
+              "sortable": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 90,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "width": 160,
+              "sortable": true
+            },
+            {
+              "key": "ready",
+              "header": "Ready",
+              "width": 80,
+              "align": "center",
+              "sortable": true
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "width": 190,
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "selectable": false,
+          "maxHeight": 420
+        }
+      ]
+    }
+  }
+]

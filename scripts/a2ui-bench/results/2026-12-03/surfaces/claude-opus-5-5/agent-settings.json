@@ -14,7 +14,7 @@
       "value": {
         "settings": {
           "model": "apollo-deep",
-          "temperature": 0.3,
+          "temperature": 0.4,
           "tools": [
             "read_file",
             "write_file",
@@ -34,49 +34,47 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "header",
-            "settingsCard"
-          ]
+            "status",
+            "card"
+          ],
+          "gap": 4
         },
         {
-          "id": "header",
+          "id": "status",
           "component": "AgentStatus",
-          "name": "Code Assistant",
-          "model": {
-            "@path": "/settings/model"
-          },
           "state": "idle",
-          "detail": "Settings for this agent",
+          "name": "Repo Assistant",
+          "model": "apollo-deep",
           "compact": true
         },
         {
-          "id": "settingsCard",
+          "id": "card",
           "component": "Card",
           "title": "Agent settings",
-          "description": "Model, sampling, tool access and git permissions.",
+          "description": "Configure how this agent runs and what it may do.",
           "child": "form",
-          "footer": "footerTray"
+          "footer": "actions"
         },
         {
           "id": "form",
           "component": "Column",
-          "gap": 4,
           "children": [
             "modelField",
             "tempField",
             "toolsField",
             "gitField",
-            "gitAlert"
-          ]
+            "gitNote"
+          ],
+          "gap": 4
         },
         {
           "id": "modelField",
           "component": "FormField",
           "label": "Model",
-          "hint": "The model that runs this agent.",
-          "child": "modelSelect"
+          "hint": "The model the agent uses for reasoning and code edits.",
+          "child": "modelSelect",
+          "required": true
         },
         {
           "id": "modelSelect",
@@ -88,17 +86,30 @@
             {
               "value": "apollo-deep",
               "label": "apollo-deep",
-              "description": "Best reasoning, slower"
+              "description": "Most capable, slower"
             },
             {
               "value": "apollo-fast",
               "label": "apollo-fast",
-              "description": "Lower latency, cheaper"
+              "description": "Balanced speed and quality"
             },
             {
               "value": "apollo-mini",
               "label": "apollo-mini",
-              "description": "Lightweight tasks"
+              "description": "Cheapest, for simple tasks"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/settings/model"
+                  }
+                }
+              },
+              "message": "Pick a model."
             }
           ]
         },
@@ -112,17 +123,19 @@
         {
           "id": "tempSlider",
           "component": "Slider",
-          "value": {
-            "@path": "/settings/temperature"
-          },
           "min": 0,
           "max": 1,
           "steps": 20,
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "showValue": true,
           "marks": [
             0,
             0.5,
             1
-          ]
+          ],
+          "tone": "ai"
         },
         {
           "id": "toolsField",
@@ -141,27 +154,27 @@
           },
           "options": [
             {
-              "label": "read_file",
+              "label": "Read files",
               "value": "read_file"
             },
             {
-              "label": "write_file",
+              "label": "Write files",
               "value": "write_file"
             },
             {
-              "label": "run_tests",
+              "label": "Run shell commands",
+              "value": "run_shell"
+            },
+            {
+              "label": "Run tests",
               "value": "run_tests"
             },
             {
-              "label": "search_code",
+              "label": "Search code",
               "value": "search_code"
             },
             {
-              "label": "shell",
-              "value": "shell"
-            },
-            {
-              "label": "web_fetch",
+              "label": "Web fetch",
               "value": "web_fetch"
             }
           ]
@@ -169,38 +182,41 @@
         {
           "id": "gitField",
           "component": "FormField",
-          "label": "Git",
-          "orientation": "horizontal",
-          "child": "gitSwitch"
+          "label": "Git access",
+          "hint": "When on, the agent can push commits to remote branches.",
+          "child": "gitSwitch",
+          "orientation": "horizontal"
         },
         {
           "id": "gitSwitch",
           "component": "Switch",
-          "label": "Allow push to remote",
           "checked": {
             "@path": "/settings/gitPush"
-          }
+          },
+          "label": "Allow git push"
         },
         {
-          "id": "gitAlert",
+          "id": "gitNote",
           "component": "InlineAlert",
-          "tone": "info",
-          "text": "When push is off, the agent commits locally and asks you before anything leaves your machine."
+          "tone": "warning",
+          "title": "Pushing is a risky action",
+          "text": "Even with push enabled, pushes to protected branches like main still require your approval.",
+          "icon": "GitBranch"
         },
         {
-          "id": "footerTray",
+          "id": "actions",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
             "resetBtn",
             "saveBtn"
-          ]
+          ],
+          "justify": "end",
+          "gap": 2
         },
         {
           "id": "resetBtn",
           "component": "Button",
-          "label": "Reset",
+          "label": "Reset to defaults",
           "variant": "ghost",
           "action": {
             "event": {

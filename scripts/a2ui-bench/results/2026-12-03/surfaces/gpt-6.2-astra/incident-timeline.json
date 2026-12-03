@@ -1,0 +1,68 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Database outage timeline",
+          "description": "Sample incident · All times UTC · Recovery confirmed 36 minutes after the first alert",
+          "child": "events"
+        },
+        {
+          "id": "events",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "alert",
+              "time": "23:48",
+              "title": "First alert: checkout writes timed out",
+              "description": "The on-call engineer was paged when checkout’s database write timeout rate exceeded 5%.",
+              "status": "error"
+            },
+            {
+              "id": "impact",
+              "time": "23:52",
+              "title": "Checkout impact confirmed",
+              "description": "Application logs showed that 18% of checkout attempts were failing. Catalog reads remained healthy."
+            },
+            {
+              "id": "diagnosis",
+              "time": "23:59",
+              "title": "Engineers traced the timeouts to a blocked write queue",
+              "description": "A batch update was holding a lock on the orders table. Checkout writes waiting for that lock occupied every connection in the application pool."
+            },
+            {
+              "id": "mitigation",
+              "time": "00:04 · next day",
+              "title": "On-call engineer stopped the batch job",
+              "description": "The engineer paused the job’s schedule and terminated its database session so the transaction could roll back."
+            },
+            {
+              "id": "improving",
+              "time": "00:09",
+              "title": "Checkout writes resumed",
+              "description": "Rollback completed and the lock cleared. Queued writes began completing, freeing connections for new checkouts."
+            },
+            {
+              "id": "baseline",
+              "time": "00:14",
+              "title": "Customer-facing errors returned to baseline",
+              "description": "Checkout failures fell below 0.1%, and write latency returned to its pre-incident range."
+            },
+            {
+              "id": "recovered",
+              "time": "00:24",
+              "title": "Recovery confirmed",
+              "description": "After 10 minutes of normal error rates and latency, the on-call engineer closed the incident. The batch job remained paused for review.",
+              "status": "done"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

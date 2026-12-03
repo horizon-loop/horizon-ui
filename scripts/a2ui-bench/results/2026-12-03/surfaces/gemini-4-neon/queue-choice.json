@@ -1,0 +1,189 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "emailQueueDecision",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "emailQueueDecision",
+      "value": {
+        "decision": {
+          "choice": "sqs"
+        },
+        "comparisonRows": [
+          {
+            "id": "durability",
+            "dimension": "Durability",
+            "redis": "In-memory (AOF/RDB)",
+            "sqs": "Multi-AZ replicated",
+            "postgres": "ACID WAL on disk"
+          },
+          {
+            "id": "latency",
+            "dimension": "Delivery Latency",
+            "redis": "< 5 ms",
+            "sqs": "20-100 ms",
+            "postgres": "50-500 ms (polling)"
+          },
+          {
+            "id": "retries",
+            "dimension": "Retries & DLQ",
+            "redis": "Manual (PEL + XCLAIM)",
+            "sqs": "Native visibility & DLQ",
+            "postgres": "Library-managed"
+          },
+          {
+            "id": "transactions",
+            "dimension": "Atomic w/ DB Writes",
+            "redis": "No",
+            "sqs": "No (needs outbox)",
+            "postgres": "Yes (same transaction)"
+          },
+          {
+            "id": "ops",
+            "dimension": "Ops Overhead",
+            "redis": "Medium (memory & persistence)",
+            "sqs": "Very low (managed)",
+            "postgres": "Low (watch bloat/vacuum)"
+          },
+          {
+            "id": "throughput",
+            "dimension": "Throughput Ceiling",
+            "redis": "Very high (100k+/s)",
+            "sqs": "Virtually unlimited",
+            "postgres": "Moderate (~1k-5k/s)"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "emailQueueDecision",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "decisionCard",
+            "comparisonCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Choose a job queue for the email worker",
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "confirmQueueChoice",
+              "context": {
+                "choice": {
+                  "@path": "/decision/choice"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Fully managed queue with native visibility timeouts, retries, and dead-letter queues.",
+              "pros": [
+                "Zero infrastructure to operate or scale",
+                "Built-in dead-letter queues and retry delays",
+                "Isolates email traffic spikes from your primary database"
+              ],
+              "cons": [
+                "AWS vendor lock-in and IAM setup",
+                "256 KB max payload size",
+                "No atomic enqueue with Postgres writes without an outbox"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "postgres",
+              "title": "Postgres Table (SKIP LOCKED)",
+              "description": "Queue table in your existing Postgres database polled via FOR UPDATE SKIP LOCKED (e.g. pg-boss or Oban).",
+              "pros": [
+                "Transactional enqueue alongside application writes",
+                "No new infrastructure, backups, or monitoring",
+                "Easy SQL inspection of queued and failed emails"
+              ],
+              "cons": [
+                "Adds write and vacuum load to the primary database",
+                "Polling adds slight latency and connection pressure",
+                "Harder to scale past a few thousand jobs per second"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "redis_streams",
+              "title": "Redis Streams",
+              "description": "Append-only log in Redis with consumer groups (XADD / XREADGROUP) for low-latency dispatch.",
+              "pros": [
+                "Sub-millisecond enqueue and dispatch latency",
+                "High throughput with consumer groups",
+                "Convenient if Redis is already deployed"
+              ],
+              "cons": [
+                "Memory-bound with weaker durability unless AOF is tuned",
+                "Requires custom retry scheduling and dead-letter handling",
+                "Operational overhead for persistence and failover"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ]
+        },
+        {
+          "id": "comparisonCard",
+          "component": "Card",
+          "title": "Side-by-side comparison",
+          "description": "Key operational trade-offs for an email worker workload.",
+          "child": "comparisonGrid"
+        },
+        {
+          "id": "comparisonGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dimension",
+              "header": "Dimension",
+              "sortable": false
+            },
+            {
+              "key": "redis",
+              "header": "Redis Streams",
+              "sortable": false
+            },
+            {
+              "key": "sqs",
+              "header": "Amazon SQS",
+              "sortable": false
+            },
+            {
+              "key": "postgres",
+              "header": "Postgres Table",
+              "sortable": false
+            }
+          ],
+          "rows": {
+            "@path": "/comparisonRows"
+          },
+          "density": "compact"
+        }
+      ]
+    }
+  }
+]

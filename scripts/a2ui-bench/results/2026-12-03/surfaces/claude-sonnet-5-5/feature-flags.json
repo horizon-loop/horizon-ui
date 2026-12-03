@@ -3,66 +3,50 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "flags",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "flags",
-      "path": "/",
-      "value": {
-        "rows": [
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "flags": [
           {
             "id": "f1",
             "flag": "new_checkout_flow",
             "owner": "payments",
             "rolledOut": "2024-11-02",
             "days": 214,
-            "refs": 14
+            "cleanup": "Remove"
           },
           {
             "id": "f2",
             "flag": "dark_mode_v2",
             "owner": "web-platform",
-            "rolledOut": "2024-12-15",
-            "days": 171,
-            "refs": 9
+            "rolledOut": "2025-01-14",
+            "days": 141,
+            "cleanup": "Remove"
           },
           {
             "id": "f3",
-            "flag": "search_rerank_model",
+            "flag": "search_rerank_beta",
             "owner": "search",
-            "rolledOut": "2025-01-08",
-            "days": 147,
-            "refs": 6
+            "rolledOut": "2025-02-20",
+            "days": 104,
+            "cleanup": "Remove"
           },
           {
             "id": "f4",
-            "flag": "async_invoice_export",
-            "owner": "billing",
-            "rolledOut": "2025-02-03",
-            "days": 121,
-            "refs": 4
+            "flag": "gzip_api_responses",
+            "owner": "infra",
+            "rolledOut": "2024-09-09",
+            "days": 268,
+            "cleanup": "Remove"
           },
           {
             "id": "f5",
-            "flag": "sso_saml_enforcement",
-            "owner": "identity",
-            "rolledOut": "2025-02-19",
-            "days": 105,
-            "refs": 11
-          },
-          {
-            "id": "f6",
-            "flag": "edge_cache_headers",
-            "owner": "infra",
+            "flag": "onboarding_checklist",
+            "owner": "growth",
             "rolledOut": "2025-03-01",
             "days": 95,
-            "refs": 3
+            "cleanup": "Remove"
           }
-        ],
-        "selected": []
+        ]
       }
     }
   },
@@ -74,64 +58,36 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "summary",
+            "banner",
             "card"
-          ]
+          ],
+          "gap": 4
         },
         {
-          "id": "summary",
-          "component": "Row",
-          "gap": 2,
-          "align": "center",
-          "children": [
-            "badge",
-            "note"
-          ]
-        },
-        {
-          "id": "badge",
-          "component": "Badge",
-          "label": "6 flags",
-          "tone": "warning",
+          "id": "banner",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "5 flags at 100% for over 90 days",
+          "text": "These are safe candidates for cleanup: remove the flag checks and delete the flag definitions.",
           "icon": "Flag"
-        },
-        {
-          "id": "note",
-          "component": "Text",
-          "variant": "caption",
-          "text": "Fully rolled out (100%) for more than 90 days. Sample data."
         },
         {
           "id": "card",
           "component": "Card",
-          "title": "Stale feature flags",
-          "description": "Candidates for cleanup: remove the flag and its dead code paths.",
+          "title": "Fully rolled-out feature flags",
+          "description": "Rolled out to 100% more than 90 days ago",
           "child": "grid"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "selectable": true,
-          "selected": {
-            "@path": "/selected"
-          },
-          "density": "compact",
-          "rows": {
-            "@path": "/rows"
-          },
-          "sort": {
-            "key": "days",
-            "dir": "desc"
-          },
           "columns": [
             {
               "key": "flag",
               "header": "Flag",
               "mono": true,
-              "sortable": true,
-              "minWidth": 200
+              "sortable": true
             },
             {
               "key": "owner",
@@ -140,25 +96,26 @@
             },
             {
               "key": "rolledOut",
-              "header": "100% since",
+              "header": "Fully rolled out",
               "sortable": true,
               "mono": true
             },
             {
               "key": "days",
-              "header": "Days",
-              "sortable": true,
+              "header": "Days at 100%",
               "align": "right",
-              "mono": true
-            },
-            {
-              "key": "refs",
-              "header": "Code refs",
               "sortable": true,
-              "align": "right",
               "mono": true
             }
-          ]
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "density": "comfortable"
         }
       ]
     }

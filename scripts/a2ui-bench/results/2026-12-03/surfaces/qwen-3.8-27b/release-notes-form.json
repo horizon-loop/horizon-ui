@@ -1,0 +1,192 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "release_notes_42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "release_notes_42",
+      "path": "/",
+      "value": {
+        "form": {
+          "version": "4.2.0",
+          "date": "2026-08-14",
+          "highlights": "- New project templates for Go and Rust\n- 40% faster cold starts in the sandbox runtime\n- Dark mode across the console",
+          "breaking": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "release_notes_42",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "rnCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "rnCard",
+          "component": "Card",
+          "title": "Release notes",
+          "description": "Draft the v4.2 changelog — publish once you are happy with it.",
+          "child": "formCol",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "ffVersion",
+            "ffDate",
+            "ffHighlights",
+            "ffBreaking",
+            "divider",
+            "submitRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "ffVersion",
+          "component": "FormField",
+          "label": "Version",
+          "required": true,
+          "child": "versionField"
+        },
+        {
+          "id": "versionField",
+          "component": "TextField",
+          "value": {
+            "@path": "/form/version"
+          },
+          "variant": "shortText",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/form/version"
+                  },
+                  "pattern": "^\\d+\\.\\d+(\\.\\d+)?$"
+                }
+              },
+              "message": "Use semver, e.g. 4.2.0"
+            }
+          ]
+        },
+        {
+          "id": "ffDate",
+          "component": "FormField",
+          "label": "Release date",
+          "required": true,
+          "child": "dateField"
+        },
+        {
+          "id": "dateField",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/form/date"
+          },
+          "enableDate": true,
+          "enableTime": false
+        },
+        {
+          "id": "ffHighlights",
+          "component": "FormField",
+          "label": "Highlights",
+          "hint": "One achievement per line — these lead the release post.",
+          "child": "highlightsField"
+        },
+        {
+          "id": "highlightsField",
+          "component": "TextArea",
+          "value": {
+            "@path": "/form/highlights"
+          },
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 12,
+          "placeholder": "- Ship the ..."
+        },
+        {
+          "id": "ffBreaking",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "hint": "Shows a warning banner in the changelog and the in-app update dialog.",
+          "child": "breakingSwitch"
+        },
+        {
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/form/breaking"
+          }
+        },
+        {
+          "id": "divider",
+          "component": "Divider"
+        },
+        {
+          "id": "submitRow",
+          "component": "Row",
+          "children": [
+            "discardBtn",
+            "draftBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "discardBtn",
+          "component": "Button",
+          "label": "Discard",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "discardDraft",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "draftBtn",
+          "component": "Button",
+          "label": "Draft notes",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "draftRelease",
+              "context": {
+                "version": {
+                  "@path": "/form/version"
+                },
+                "date": {
+                  "@path": "/form/date"
+                },
+                "highlights": {
+                  "@path": "/form/highlights"
+                },
+                "breaking": {
+                  "@path": "/form/breaking"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

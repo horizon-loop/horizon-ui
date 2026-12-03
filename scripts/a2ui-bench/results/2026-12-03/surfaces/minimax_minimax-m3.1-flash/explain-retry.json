@@ -1,0 +1,487 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "backoff",
+      "path": "/",
+      "value": {
+        "intro": "**Exponential backoff** spaces retries farther apart: after each failed attempt you wait `base × 2ⁿ` (100 ms → 200 ms → 400 ms → …), usually capped at a maximum delay. **Jitter** adds randomness to that wait, so clients that failed together don't all retry at the same instant.\n\nThe pair makes retry storms self-throttling: a struggling service gets breathing room, and a service that just recovered isn't hit by a synchronized thundering herd.",
+        "how": "- **Backoff** — every retry waits longer than the last, doubling from a small base (e.g. 100 ms).\n- **Cap** — stop doubling past a ceiling (e.g. 30 s) so a single request never waits for hours.\n- **Jitter** — draw a random delay inside the allowed window:\n  - *Full jitter*: `sleep = random(0, min(cap, base × 2ⁿ))` — simplest, and spreads load best.\n  - *Equal jitter*: `delay/2 + random(0, delay/2)` — keeps a guaranteed minimum wait.\n  - *Decorrelated jitter*: `sleep = random(base, previousSleep × 3)` — adapts to variable latency.\n- **Attempt budget** — stop after N attempts or a total deadline, and stay inside the caller's end-to-end timeout.\n- **Transient failures only** — retry timeouts, 429s and 5xx; fail fast on bad requests.\n- **Idempotency** — retry only safe-to-repeat operations, or send an idempotency key.",
+        "params": [
+          {
+            "key": "base delay",
+            "value": "100 ms",
+            "mono": false,
+            "group": "Timing"
+          },
+          {
+            "key": "multiplier",
+            "value": "×2 per attempt",
+            "mono": false,
+            "group": "Timing"
+          },
+          {
+            "key": "max delay",
+            "value": "30 s",
+            "mono": false,
+            "group": "Timing"
+          },
+          {
+            "key": "max attempts",
+            "value": "5",
+            "mono": false,
+            "group": "Budget"
+          },
+          {
+            "key": "total deadline",
+            "value": "10 s",
+            "mono": false,
+            "group": "Budget"
+          },
+          {
+            "key": "jitter",
+            "value": "Full",
+            "mono": false,
+            "group": "Strategy"
+          },
+          {
+            "key": "Retry-After",
+            "value": "Honored",
+            "mono": false,
+            "group": "Strategy"
+          },
+          {
+            "key": "idempotency key",
+            "value": "Required for writes",
+            "mono": false,
+            "group": "Strategy"
+          }
+        ],
+        "attempts": [
+          {
+            "id": "a1",
+            "attempt": "1",
+            "base": "100 ms",
+            "capped": "100 ms",
+            "window": "0 – 100 ms",
+            "sample": "62 ms",
+            "worst": "0.1 s"
+          },
+          {
+            "id": "a2",
+            "attempt": "2",
+            "base": "200 ms",
+            "capped": "200 ms",
+            "window": "0 – 200 ms",
+            "sample": "143 ms",
+            "worst": "0.3 s"
+          },
+          {
+            "id": "a3",
+            "attempt": "3",
+            "base": "400 ms",
+            "capped": "400 ms",
+            "window": "0 – 400 ms",
+            "sample": "311 ms",
+            "worst": "0.7 s"
+          },
+          {
+            "id": "a4",
+            "attempt": "4",
+            "base": "800 ms",
+            "capped": "800 ms",
+            "window": "0 – 800 ms",
+            "sample": "740 ms",
+            "worst": "1.5 s"
+          },
+          {
+            "id": "a5",
+            "attempt": "5",
+            "base": "1.6 s",
+            "capped": "1.6 s",
+            "window": "0 – 1.6 s",
+            "sample": "1.2 s",
+            "worst": "3.1 s"
+          },
+          {
+            "id": "a6",
+            "attempt": "6",
+            "base": "3.2 s",
+            "capped": "3.2 s",
+            "window": "0 – 3.2 s",
+            "sample": "2.6 s",
+            "worst": "6.3 s"
+          },
+          {
+            "id": "a7",
+            "attempt": "7",
+            "base": "6.4 s",
+            "capped": "6.4 s",
+            "window": "0 – 6.4 s",
+            "sample": "5.1 s",
+            "worst": "12.7 s"
+          },
+          {
+            "id": "a8",
+            "attempt": "8",
+            "base": "12.8 s",
+            "capped": "12.8 s",
+            "window": "0 – 12.8 s",
+            "sample": "9.7 s",
+            "worst": "25.5 s"
+          },
+          {
+            "id": "a9",
+            "attempt": "9",
+            "base": "25.6 s",
+            "capped": "25.6 s",
+            "window": "0 – 25.6 s",
+            "sample": "18.4 s",
+            "worst": "51.1 s"
+          },
+          {
+            "id": "a10",
+            "attempt": "10",
+            "base": "51.2 s",
+            "capped": "30 s",
+            "window": "0 – 30 s",
+            "sample": "24.9 s",
+            "worst": "81.1 s"
+          }
+        ],
+        "code": "type RetryOptions = {\n  baseMs?: number;      // delay before the first retry\n  maxMs?: number;       // ceiling for a single delay\n  attempts?: number;    // max tries; 1 means no retry\n  deadlineMs?: number;  // total time budget for all tries\n};\n\nconst sleep = (ms: number, signal?: AbortSignal) =>\n  new Promise<void>((resolve, reject) => {\n    const timer = setTimeout(resolve, ms);\n    signal?.addEventListener('abort', () => {\n      clearTimeout(timer);\n      reject(signal.reason ?? new Error('aborted'));\n    }, { once: true });\n  });\n\nexport async function withRetry<T>(\n  fn: (attempt: number) => Promise<T>,\n  options: RetryOptions = {},\n): Promise<T> {\n  const { baseMs = 100, maxMs = 30_000, attempts = 5, deadlineMs = 10_000 } = options;\n  const started = Date.now();\n\n  for (let attempt = 0; attempt < attempts; attempt++) {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      const transient = isTransient(err); // timeouts, 429, 5xx\n      if (!transient || attempt === attempts - 1) throw err;\n\n      // Full jitter: random(0, min(cap, base * 2^attempt))\n      const ceiling = Math.min(maxMs, baseMs * 2 ** attempt);\n      const delay = Math.random() * ceiling;\n\n      const remaining = deadlineMs - (Date.now() - started);\n      if (remaining <= 0) throw err;\n\n      await sleep(Math.min(delay, remaining));\n    }\n  }\n  throw new Error('unreachable');\n}",
+        "useCases": "**Good fits**\n- Transient network faults: timeouts, connection resets, dropped TLS handshakes, 502/503/504.\n- Throttling: HTTP 429 and API quota errors — honor the `Retry-After` header when present.\n- A dependency being deployed, restarted, or briefly overloaded.\n- Queue contention and batched work, where a few retries smooth out hot spots.\n- Idempotent reads and writes protected by an idempotency key.",
+        "avoidCases": "**Poor fits**\n- Permanent errors: most `4xx` responses (bad auth, validation, missing record) — fix the request instead.\n- Non-idempotent side effects without an idempotency key — you may double-charge or duplicate an order.\n- User-facing flows with a tight latency budget — a 30 s wait is worse than a fast, clear failure.\n- Long outages (minutes to hours) — use a circuit breaker, queueing, or a degraded-mode response.\n- Exactly-once delivery assumptions — retries buy at-least-once semantics, not exactly-once."
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerCard",
+            "howCard",
+            "paramsCard",
+            "gridCard",
+            "codeCard",
+            "useRow",
+            "alert",
+            "tray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerCard",
+          "component": "Card",
+          "child": "headerCol",
+          "title": "Exponential backoff with jitter",
+          "description": "Retry transient failures with growing, randomized delays — without stampeding a recovering service.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "headerCol",
+          "component": "Column",
+          "children": [
+            "introMd",
+            "badgesRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "introMd",
+          "component": "Markdown",
+          "source": {
+            "@path": "/intro"
+          },
+          "streaming": false
+        },
+        {
+          "id": "badgesRow",
+          "component": "Row",
+          "children": [
+            "b1",
+            "b2",
+            "b3"
+          ],
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "b1",
+          "component": "Badge",
+          "label": "Full jitter recommended",
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "b2",
+          "component": "Badge",
+          "label": "Transient errors only",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "b3",
+          "component": "Badge",
+          "label": "Bounded attempts + deadline",
+          "tone": "neutral",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "howCard",
+          "component": "Card",
+          "child": "howMd",
+          "title": "How it works",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "howMd",
+          "component": "Markdown",
+          "source": {
+            "@path": "/how"
+          },
+          "streaming": false
+        },
+        {
+          "id": "paramsCard",
+          "component": "Card",
+          "child": "paramsGrid",
+          "title": "Typical parameters",
+          "description": "A sane starting point for HTTP clients, workers, and RPC calls.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "paramsGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/params"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "child": "gridCol",
+          "title": "Delay schedule",
+          "description": "Base 100 ms, ×2 per attempt, capped at 30 s, with full jitter.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "gridCol",
+          "component": "Column",
+          "children": [
+            "delayGrid",
+            "gridNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "delayGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "attempt",
+              "header": "Attempt",
+              "width": 90,
+              "minWidth": 70,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "base",
+              "header": "Backoff (base × 2ⁿ)",
+              "width": 170,
+              "minWidth": 130,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "capped",
+              "header": "Capped delay",
+              "width": 140,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "window",
+              "header": "Full-jitter window",
+              "width": 170,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "sample",
+              "header": "Example draw",
+              "width": 140,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "worst",
+              "header": "Worst-case total",
+              "width": 160,
+              "minWidth": 130,
+              "align": "left",
+              "sortable": false,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/attempts"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 380
+        },
+        {
+          "id": "gridNote",
+          "component": "Text",
+          "text": "The example draw is one random sample; real clients pick a new value on every attempt. Worst case assumes every draw hits the cap — which is why you need a total deadline (here 10 s), not just a per-delay cap.",
+          "variant": "caption"
+        },
+        {
+          "id": "codeCard",
+          "component": "Card",
+          "child": "codeBlock",
+          "title": "Reference implementation",
+          "description": "Full jitter, an attempt cap, and a total deadline.",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "codeBlock",
+          "component": "CodeBlock",
+          "code": {
+            "@path": "/code"
+          },
+          "language": "typescript",
+          "variant": "code",
+          "showLineNumbers": false,
+          "wrap": false,
+          "maxHeight": 460,
+          "label": "TypeScript retry helper with full jitter"
+        },
+        {
+          "id": "useRow",
+          "component": "Row",
+          "children": [
+            "useCard",
+            "avoidCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "useCard",
+          "component": "Card",
+          "child": "useMd",
+          "title": "Use it when",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "useMd",
+          "component": "Markdown",
+          "source": {
+            "@path": "/useCases"
+          },
+          "streaming": false
+        },
+        {
+          "id": "avoidCard",
+          "component": "Card",
+          "child": "avoidMd",
+          "title": "Skip it when",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "avoidMd",
+          "component": "Markdown",
+          "source": {
+            "@path": "/avoidCases"
+          },
+          "streaming": false
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Rule of thumb",
+          "text": "Default to full jitter, 3–5 attempts, a 30 s per-delay cap, and one total deadline you can explain. Never retry a non-idempotent write without an idempotency key.",
+          "icon": "info"
+        },
+        {
+          "id": "tray",
+          "component": "Tray",
+          "children": [
+            "openButton",
+            "trayText"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "openButton",
+          "component": "Button",
+          "child": "openButtonText",
+          "variant": "accent",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+              }
+            }
+          },
+          "label": "Read the AWS post on backoff & jitter",
+          "size": "md",
+          "fullWidth": false
+        },
+        {
+          "id": "openButtonText",
+          "component": "Text",
+          "text": "Read the AWS post on backoff & jitter",
+          "variant": "body"
+        },
+        {
+          "id": "trayText",
+          "component": "Text",
+          "text": "Applies to HTTP clients, message queues, workers, and RPC calls.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

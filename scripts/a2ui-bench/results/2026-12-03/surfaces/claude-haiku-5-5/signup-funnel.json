@@ -2,196 +2,159 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "signup_funnel",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "signupFunnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "signupFunnel",
+      "path": "/",
+      "value": {
+        "funnel": [
+          {
+            "id": "s1",
+            "stage": "Landing visit",
+            "users": 12400,
+            "dropped": 8100,
+            "dropRate": "65.3%"
+          },
+          {
+            "id": "s2",
+            "stage": "Started signup",
+            "users": 4300,
+            "dropped": 1200,
+            "dropRate": "27.9%"
+          },
+          {
+            "id": "s3",
+            "stage": "Email entered",
+            "users": 3100,
+            "dropped": 890,
+            "dropRate": "28.7%"
+          },
+          {
+            "id": "s4",
+            "stage": "Email verified",
+            "users": 2210,
+            "dropped": 530,
+            "dropRate": "24.0%"
+          },
+          {
+            "id": "s5",
+            "stage": "Profile completed",
+            "users": 1680,
+            "dropped": 0,
+            "dropRate": "-"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "signupFunnel",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "title",
             "stats",
-            "grid_card",
-            "leakAlert",
-            "footerRow"
-          ]
+            "funnelCard",
+            "insight"
+          ],
+          "gap": 4
         },
         {
           "id": "title",
           "component": "Text",
-          "variant": "body",
-          "text": "**Signup funnel, last week (Mar 9 to 15)**. Sample data."
+          "text": "Signup funnel, last week",
+          "variant": "body"
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
-          "wrap": true,
           "children": [
-            "statVisitors",
-            "statStarted",
-            "statProject",
-            "statConv"
-          ]
+            "visitStat",
+            "completeStat",
+            "rateStat"
+          ],
+          "gap": 4,
+          "wrap": true
         },
         {
-          "id": "statVisitors",
+          "id": "visitStat",
           "component": "Stat",
-          "weight": 1,
-          "label": "Visitors",
-          "value": "48.2k",
-          "delta": -3.1,
-          "tone": "neutral",
-          "icon": "person"
+          "label": "Landing visits",
+          "value": "12,400",
+          "icon": "Person"
         },
         {
-          "id": "statStarted",
+          "id": "completeStat",
           "component": "Stat",
-          "weight": 1,
-          "label": "Started signup",
-          "value": "9.6k",
-          "delta": 1.8,
-          "tone": "success",
-          "icon": "edit"
+          "label": "Signups completed",
+          "value": "1,680",
+          "delta": 4.2,
+          "tone": "success"
         },
         {
-          "id": "statProject",
+          "id": "rateStat",
           "component": "Stat",
-          "weight": 1,
-          "label": "Created first project",
-          "value": "2.2k",
-          "delta": -4.6,
-          "tone": "danger",
-          "icon": "check"
+          "label": "Overall conversion",
+          "value": "13.5%",
+          "delta": -1.1,
+          "tone": "danger"
         },
         {
-          "id": "statConv",
-          "component": "Stat",
-          "weight": 1,
-          "label": "Visitor to project",
-          "value": "4.5%",
-          "delta": -0.3,
-          "tone": "warning",
-          "icon": "starHalf"
-        },
-        {
-          "id": "grid_card",
+          "id": "funnelCard",
           "component": "Card",
-          "title": "Stage breakdown",
-          "description": "Share of visitors, and drop-off from the stage before",
-          "padding": "none",
-          "child": "funnelGrid"
+          "title": "Drop-off by stage",
+          "description": "Users reaching each step and the share lost before the next one",
+          "child": "funnelTable",
+          "padding": "md"
         },
         {
-          "id": "funnelGrid",
+          "id": "funnelTable",
           "component": "DataGrid",
           "columns": [
             {
               "key": "stage",
-              "header": "Stage",
-              "minWidth": 200
+              "header": "Stage"
             },
             {
               "key": "users",
               "header": "Users",
               "align": "right",
-              "mono": true,
-              "width": 110
+              "mono": true
             },
             {
-              "key": "share",
-              "header": "Of visitors",
+              "key": "dropped",
+              "header": "Lost",
               "align": "right",
-              "mono": true,
-              "width": 120
+              "mono": true
             },
             {
-              "key": "dropOff",
-              "header": "Drop-off from previous",
+              "key": "dropRate",
+              "header": "Drop-off",
               "align": "right",
-              "mono": true,
-              "width": 180
+              "mono": true
             }
           ],
-          "rows": [
-            {
-              "id": "s1",
-              "stage": "Landing page visit",
-              "users": "48,210",
-              "share": "100%",
-              "dropOff": "—"
-            },
-            {
-              "id": "s2",
-              "stage": "Clicked Sign up",
-              "users": "9,640",
-              "share": "20.0%",
-              "dropOff": "80.0%"
-            },
-            {
-              "id": "s3",
-              "stage": "Entered email",
-              "users": "7,120",
-              "share": "14.8%",
-              "dropOff": "26.1%"
-            },
-            {
-              "id": "s4",
-              "stage": "Verified email",
-              "users": "4,380",
-              "share": "9.1%",
-              "dropOff": "38.5%"
-            },
-            {
-              "id": "s5",
-              "stage": "Completed profile",
-              "users": "3,590",
-              "share": "7.4%",
-              "dropOff": "18.0%"
-            },
-            {
-              "id": "s6",
-              "stage": "Created first project",
-              "users": "2,160",
-              "share": "4.5%",
-              "dropOff": "39.8%"
-            }
-          ],
-          "stickyHeader": true,
+          "rows": {
+            "@path": "/funnel"
+          },
           "density": "comfortable"
         },
         {
-          "id": "leakAlert",
+          "id": "insight",
           "component": "InlineAlert",
           "tone": "warning",
-          "icon": "warning",
-          "title": "Biggest leak: email verification",
-          "text": "38.5% of people who entered an email never verified it. Verification mails are the step to check first: send delay, spam placement and the resend link. Project creation loses a similar share (39.8%) after profile setup, which is worth a look too."
-        },
-        {
-          "id": "footerRow",
-          "component": "Row",
-          "gap": 2,
-          "justify": "end",
-          "children": [
-            "exportBtn"
-          ]
-        },
-        {
-          "id": "exportBtn",
-          "component": "Button",
-          "label": "Export CSV",
-          "variant": "secondary",
-          "leading": "download",
-          "action": {
-            "event": {
-              "name": "export_signup_funnel",
-              "context": {
-                "range": "last_week"
-              }
-            }
-          }
+          "title": "Biggest leak: landing to signup start",
+          "text": "65% of visitors leave before starting signup. Email entry and verification lose another 24-29% at each step after that.",
+          "icon": "Warning"
         }
       ]
     }

@@ -1,0 +1,317 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci-trends",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci-trends",
+      "path": "/",
+      "value": {
+        "trend": [
+          12.3,
+          12.4,
+          12.2,
+          12.6,
+          12.5,
+          12.7,
+          12.9,
+          12.8,
+          13.1,
+          13.3,
+          13.2,
+          13.5,
+          13.7,
+          13.6,
+          13.9,
+          14.1,
+          14,
+          14.3,
+          14.2,
+          14.5,
+          14.4,
+          14.7,
+          14.6,
+          14.8,
+          14.5,
+          14.9,
+          14.7,
+          15,
+          14.8,
+          14.5
+        ],
+        "jobs": [
+          {
+            "id": "integration-tests",
+            "job": "integration-tests",
+            "workflow": "test",
+            "avg": "32m 14s",
+            "p95": "41m 02s",
+            "runs": 184,
+            "delta": "+41.2%"
+          },
+          {
+            "id": "e2e-suite-chrome",
+            "job": "e2e-suite-chrome",
+            "workflow": "test",
+            "avg": "24m 51s",
+            "p95": "31m 18s",
+            "runs": 152,
+            "delta": "+18.4%"
+          },
+          {
+            "id": "android-release-build",
+            "job": "android-release-build",
+            "workflow": "build",
+            "avg": "19m 37s",
+            "p95": "23m 45s",
+            "runs": 96,
+            "delta": "+12.7%"
+          },
+          {
+            "id": "clang-sanitizer-matrix",
+            "job": "clang-sanitizer-matrix",
+            "workflow": "build",
+            "avg": "17m 22s",
+            "p95": "22m 09s",
+            "runs": 210,
+            "delta": "+26.3%"
+          },
+          {
+            "id": "docs-generate",
+            "job": "docs-generate",
+            "workflow": "build",
+            "avg": "9m 48s",
+            "p95": "12m 31s",
+            "runs": 310,
+            "delta": "+15.9%"
+          },
+          {
+            "id": "lint-and-typecheck",
+            "job": "lint-and-typecheck",
+            "workflow": "lint",
+            "avg": "6m 12s",
+            "p95": "7m 40s",
+            "runs": 428,
+            "delta": "+4.1%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci-trends",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "trendCard",
+            "jobsCard",
+            "driversCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Yes — average build time is up 18.3% over the last 30 days",
+          "text": "Mean duration rose from 12m 18s to 14m 32s across 1,912 runs. The increase is concentrated in the test workflows, and queue time grew after a runner-pool change on Mar 14."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statAvg",
+            "statP95",
+            "statQueue",
+            "statRate"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statAvg",
+          "component": "Stat",
+          "label": "Avg build time",
+          "value": "14m 32s",
+          "delta": 18.3,
+          "tone": "danger",
+          "weight": 1,
+          "spark": {
+            "@path": "/trend"
+          }
+        },
+        {
+          "id": "statP95",
+          "component": "Stat",
+          "label": "p95 duration",
+          "value": "21m 07s",
+          "delta": 24.1,
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statQueue",
+          "component": "Stat",
+          "label": "Avg queue time",
+          "value": "1m 48s",
+          "delta": 9.2,
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statRate",
+          "component": "Stat",
+          "label": "Success rate",
+          "value": "96.6%",
+          "delta": -0.6,
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "Daily average duration",
+          "description": "Minutes per completed run · Feb 20 – Mar 20",
+          "child": "sparkLine"
+        },
+        {
+          "id": "sparkLine",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend"
+          },
+          "height": 160,
+          "area": true,
+          "animate": true,
+          "tone": "danger"
+        },
+        {
+          "id": "jobsCard",
+          "component": "Card",
+          "title": "Slowest jobs",
+          "description": "Mean duration per job across the last 30 days · highest first",
+          "child": "jobsGrid"
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "workflow",
+              "header": "Workflow",
+              "sortable": true
+            },
+            {
+              "key": "avg",
+              "header": "Avg",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "p95",
+              "header": "p95",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "delta",
+              "header": "Δ vs prior 30d",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/jobs"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 340
+        },
+        {
+          "id": "driversCard",
+          "component": "Card",
+          "title": "What changed",
+          "description": "Events that line up with the slowdown",
+          "child": "driverStack"
+        },
+        {
+          "id": "driverStack",
+          "component": "Column",
+          "children": [
+            "cacheAlert",
+            "driversTimeline"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "cacheAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Dependency cache hit rate fell 91% → 63%",
+          "text": "After the lockfile restructure on Mar 19, restore steps pull ~1.2 GB more per run — about +2m 10s on 14 affected jobs."
+        },
+        {
+          "id": "driversTimeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "t1",
+              "title": "Runner pool downsized",
+              "time": "Mar 14",
+              "description": "ubuntu-large capacity 12 → 6; queue time on build workflows rose from ~40s to ~1m 48s.",
+              "status": "error",
+              "icon": "settings"
+            },
+            {
+              "id": "t2",
+              "title": "pnpm lockfile restructure merged",
+              "time": "Mar 19",
+              "description": "Store layout changed; cache keys mismatched for two days.",
+              "status": "done",
+              "icon": "attachFile"
+            },
+            {
+              "id": "t3",
+              "title": "Integration tests gained 3 service suites",
+              "time": "Mar 21",
+              "description": "Postgres, Redis and Kafka containers added to every run: +6 min startup and teardown.",
+              "status": "error",
+              "icon": "folder"
+            },
+            {
+              "id": "t4",
+              "title": "E2E suite grew to 268 scenarios",
+              "time": "Mar 27",
+              "description": "+41 checkout-flow scenarios on Chrome; suite duration +18%.",
+              "status": "done",
+              "icon": "photo"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

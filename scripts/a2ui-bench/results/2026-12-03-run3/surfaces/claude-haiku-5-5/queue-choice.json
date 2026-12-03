@@ -1,0 +1,109 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "email_queue_choice",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "choice": [],
+        "otherText": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "queueQuestion"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "queueQuestion",
+          "component": "Question",
+          "title": "Which queue should the email worker use?",
+          "description": "I recommend the Postgres table. Email jobs are enqueued alongside the rows they belong to, so one transaction covers both, and you add no new system to run.",
+          "options": [
+            {
+              "id": "redis_streams",
+              "label": "Redis Streams",
+              "description": "Fast consumer groups with acknowledgements, backed by Redis.",
+              "pros": [
+                "Very low latency and high throughput",
+                "Consumer groups, pending-entry list and XCLAIM for retries",
+                "Good fit if Redis already runs in production"
+              ],
+              "cons": [
+                "Another stateful system to run, back up and monitor",
+                "Durability depends on AOF/replica settings",
+                "Enqueue is not transactional with your Postgres writes"
+              ],
+              "effort": "medium",
+              "detail": "Stream per job type, XREADGROUP in the worker, XAUTOCLAIM for stuck messages."
+            },
+            {
+              "id": "sqs",
+              "label": "Amazon SQS",
+              "description": "Fully managed queue with a visibility timeout and a built-in dead-letter queue.",
+              "pros": [
+                "No servers to operate, scales with the load",
+                "Built-in dead-letter queue and redrive policy",
+                "At-least-once delivery with per-message visibility timeout"
+              ],
+              "cons": [
+                "Enqueue is not transactional with your database writes",
+                "Per-request cost, and standard queues can deliver out of order",
+                "Needs IAM roles, queue policies and local emulation for tests"
+              ],
+              "effort": "medium",
+              "detail": "One standard queue plus a DLQ, long polling in the worker, idempotency keys in the email log."
+            },
+            {
+              "id": "postgres_table",
+              "label": "Postgres table",
+              "description": "A jobs table claimed with SELECT ... FOR UPDATE SKIP LOCKED.",
+              "pros": [
+                "Enqueue in the same transaction as the business write",
+                "No new infrastructure, backups and tooling already in place",
+                "Easy to inspect, retry and cancel jobs with SQL"
+              ],
+              "cons": [
+                "Polling adds load; throughput tops out well below a broker",
+                "You write the retry, backoff and cleanup logic yourself",
+                "Needs an index and a vacuum plan as the table grows"
+              ],
+              "recommended": true,
+              "effort": "low",
+              "detail": "jobs(id, kind, payload, run_at, attempts, locked_until); claim with SKIP LOCKED, retry with run_at backoff."
+            }
+          ],
+          "value": {
+            "@path": "/choice"
+          },
+          "multiple": false,
+          "allowOther": true,
+          "allowMore": true,
+          "otherText": {
+            "@path": "/otherText"
+          },
+          "status": "open",
+          "thread": [],
+          "onSubmit": {
+            "event": {
+              "name": "email_queue_choice",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                },
+                "otherText": {
+                  "@path": "/otherText"
+                }
+              },
+              "userMessage": "I pick the queue option above."
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,120 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "orders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": "",
+        "note": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "callers",
+            "approval"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "callers",
+          "component": "Card",
+          "title": "What still calls /v1/orders?",
+          "description": "Sample production traffic · last 7 days · exact path only. Clients inactive during this window may not appear.",
+          "child": "traffic"
+        },
+        {
+          "id": "traffic",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "caller",
+              "header": "Caller"
+            },
+            {
+              "key": "use",
+              "header": "Operation"
+            },
+            {
+              "key": "method",
+              "header": "Method",
+              "mono": true
+            },
+            {
+              "key": "requests",
+              "header": "Requests",
+              "align": "right"
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last seen"
+            }
+          ],
+          "rows": [
+            {
+              "id": "checkout",
+              "caller": "checkout-api",
+              "use": "Submit an order",
+              "method": "POST",
+              "requests": "18,420",
+              "lastSeen": "2 min ago"
+            },
+            {
+              "id": "portal",
+              "caller": "customer-portal",
+              "use": "List order history",
+              "method": "GET",
+              "requests": "6,815",
+              "lastSeen": "5 min ago"
+            },
+            {
+              "id": "reconcile",
+              "caller": "reconciliation-job",
+              "use": "Fetch orders for settlement",
+              "method": "GET",
+              "requests": "7",
+              "lastSeen": "9 hr ago"
+            }
+          ]
+        },
+        {
+          "id": "approval",
+          "component": "PermissionPrompt",
+          "title": "Remove /v1/orders despite these callers?",
+          "description": "Nothing has been changed. Removing the route would break the requests above. I recommend migrating the callers first.",
+          "action": {
+            "tool": "Remove API route",
+            "summary": "Remove GET and POST handlers at /v1/orders. Stored orders and other paths are outside the scope of this change.",
+            "risk": "high"
+          },
+          "decided": {
+            "@path": "/decision"
+          },
+          "decidedNote": {
+            "@path": "/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "review_route_removal",
+              "context": {
+                "path": "/v1/orders",
+                "methods": [
+                  "GET",
+                  "POST"
+                ],
+                "decision": {
+                  "@path": "/decision"
+                },
+                "note": {
+                  "@path": "/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,105 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue_choice",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "queue_choice",
+      "value": {
+        "selectedQueue": "sqs"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queue_choice",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "queueDecision"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "queueDecision",
+          "component": "DecisionCard",
+          "title": "Choose a job queue for the email worker",
+          "value": {
+            "@path": "/selectedQueue"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "confirmQueue",
+              "context": {
+                "choice": {
+                  "@path": "/selectedQueue"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Managed message queue with built-in visibility timeouts and dead-letter queues.",
+              "pros": [
+                "Zero infrastructure to manage or scale",
+                "Native dead-letter queue (DLQ) and retry backoff",
+                "At-least-once delivery with visibility timeouts"
+              ],
+              "cons": [
+                "AWS vendor lock-in and per-request pricing",
+                "Local development requires LocalStack or mocking",
+                "256 KB payload limit (fine for email IDs, not attachments)"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "redis_streams",
+              "title": "Redis Streams",
+              "description": "In-memory append-only log with consumer groups for fast worker fan-out.",
+              "pros": [
+                "Sub-millisecond latency and very high throughput",
+                "Consumer groups track pending and acknowledged jobs",
+                "Great if Redis is already in your stack"
+              ],
+              "cons": [
+                "Memory-bound; requires AOF persistence tuning to avoid data loss",
+                "Manual dead-letter handling via XCLAIM and XPENDING",
+                "Another stateful service to monitor and back up"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "postgres",
+              "title": "Postgres Table (SKIP LOCKED)",
+              "description": "Use your existing relational database as a durable queue with SELECT FOR UPDATE SKIP LOCKED.",
+              "pros": [
+                "Transactional outbox: enqueue emails atomically with DB writes",
+                "No new infrastructure or external dependencies",
+                "Easy to inspect, query, and replay failed jobs with SQL"
+              ],
+              "cons": [
+                "Polling adds baseline load and table bloat (needs vacuuming)",
+                "Throughput ceiling lower than Redis or SQS at high volume",
+                "Requires custom retry, backoff, and archival logic"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

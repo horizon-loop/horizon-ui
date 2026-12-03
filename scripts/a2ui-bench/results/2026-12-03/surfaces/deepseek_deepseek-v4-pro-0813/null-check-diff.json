@@ -1,0 +1,105 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "s1",
+      "path": "/",
+      "value": {
+        "diff": {
+          "files": [
+            {
+              "path": "src/invoice/parseInvoice.ts",
+              "added": 2,
+              "removed": 1,
+              "hunks": [
+                {
+                  "id": "h1",
+                  "header": "@@ -12,7 +12,10 @@ export function parseInvoice(raw: unknown): Invoice {",
+                  "lines": [
+                    " export function parseInvoice(raw: unknown): Invoice {",
+                    "   if (!raw || typeof raw !== 'object') {",
+                    "+    throw new Error('parseInvoice: expected an object');",
+                    "   }",
+                    "   const candidate = raw as Record<string, unknown>;",
+                    "-  if (typeof candidate.total !== 'number') {",
+                    "+  if (candidate.total == null || typeof candidate.total !== 'number') {",
+                    "     throw new Error('parseInvoice: total must be a number');",
+                    "   }",
+                    "   return {",
+                    "     total: candidate.total,",
+                    "   };",
+                    " }"
+                  ],
+                  "status": "pending"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "diffReview"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "parseInvoice.ts",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Null check for parseInvoice",
+          "variant": "caption"
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/diff/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunkDecision",
+              "context": {}
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptAllDiff",
+              "context": {}
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectAllDiff",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

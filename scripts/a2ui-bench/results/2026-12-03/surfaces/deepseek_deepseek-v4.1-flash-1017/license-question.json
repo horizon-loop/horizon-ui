@@ -1,0 +1,139 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "licenseQ",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "answer": {
+          "value": [],
+          "otherText": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "licenseQ",
+      "path": "/",
+      "value": {
+        "answer": {
+          "value": [],
+          "otherText": ""
+        },
+        "dep": {
+          "name": "chart-render-core",
+          "version": "3.2.1",
+          "license": "AGPL-3.0",
+          "via": "viz-kit@5.4.0"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "licenseQ",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "licenseInfo",
+            "q"
+          ]
+        },
+        {
+          "id": "licenseInfo",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "AGPL-3.0 detected in the dependency tree",
+          "text": "chart-render-core@3.2.1 (AGPL-3.0) comes in via viz-kit@5.4.0. Our console is a hosted service, so the network clause applies.",
+          "icon": "warning"
+        },
+        {
+          "id": "q",
+          "component": "Question",
+          "title": "How should we handle chart-render-core@3.2.1 (AGPL-3.0)?",
+          "description": "My recommendation: replace it — the licence reaches our hosted console and a swap touches 14 call sites.",
+          "multiple": false,
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/answer/value"
+          },
+          "otherText": {
+            "@path": "/answer/otherText"
+          },
+          "status": "open",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep it under AGPL-3.0",
+              "description": "Ship 3.2.1 as-is and accept the AGPL terms.",
+              "pros": [
+                "No engineering work",
+                "Latest rendering and accessibility fixes"
+              ],
+              "cons": [
+                "The network clause covers our hosted console",
+                "We would have to offer the console's source to users"
+              ],
+              "effort": "low",
+              "recommended": false
+            },
+            {
+              "id": "replace",
+              "label": "Replace with a permissive chart library",
+              "description": "Swap to an MIT/Apache renderer (e.g. lightweight-charts) and update the call sites.",
+              "pros": [
+                "Licence stays clean across the tree",
+                "Upstream maintenance continues",
+                "Can be done in one sprint"
+              ],
+              "cons": [
+                "About 14 call sites to rewrite in viz-kit",
+                "Visual regressions to re-baseline"
+              ],
+              "effort": "medium",
+              "recommended": true
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor the last MIT release (2.8.0)",
+              "description": "Copy 2.8.0 into vendor/chart-render-core under its MIT licence.",
+              "pros": [
+                "No licence exposure",
+                "No rewrite right now"
+              ],
+              "cons": [
+                "No upstream fixes; security patches become ours",
+                "Two years of bug fixes lost"
+              ],
+              "effort": "low",
+              "recommended": false
+            }
+          ],
+          "onSubmit": {
+            "event": {
+              "name": "license_decision",
+              "context": {
+                "choice": {
+                  "@path": "/answer/value"
+                },
+                "note": {
+                  "@path": "/answer/otherText"
+                },
+                "package": {
+                  "@path": "/dep/name"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

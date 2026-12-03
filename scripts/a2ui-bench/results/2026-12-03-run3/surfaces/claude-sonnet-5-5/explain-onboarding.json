@@ -1,0 +1,240 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboard",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "plan": [
+          {
+            "id": "d1",
+            "label": "Day 1: Setup",
+            "status": "active",
+            "detail": "Get your machine and accounts ready",
+            "children": [
+              {
+                "id": "d1a",
+                "label": "Pick up laptop and sign in with SSO",
+                "status": "done"
+              },
+              {
+                "id": "d1b",
+                "label": "Install Node 20, Docker, and the team CLI",
+                "status": "active"
+              },
+              {
+                "id": "d1c",
+                "label": "Clone the monorepo and run the dev server",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "d2",
+            "label": "Day 2: Access",
+            "status": "pending",
+            "detail": "Request permissions early; some take a day to approve",
+            "children": [
+              {
+                "id": "d2a",
+                "label": "GitHub org, CI, and staging cloud role",
+                "status": "pending"
+              },
+              {
+                "id": "d2b",
+                "label": "Slack channels and on-call tool",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "d3",
+            "label": "Day 3: First change",
+            "status": "pending",
+            "detail": "Ship a small good-first-issue fix",
+            "children": [
+              {
+                "id": "d3a",
+                "label": "Open a PR and get a review",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "d4",
+            "label": "Day 4: Meet the team",
+            "status": "pending",
+            "detail": "1:1s with your buddy, manager, and PM"
+          },
+          {
+            "id": "d5",
+            "label": "Day 5: Retro and goals",
+            "status": "pending",
+            "detail": "Agree 30-day goals with your manager"
+          }
+        ],
+        "access": [
+          {
+            "id": "a1",
+            "name": "GitHub org",
+            "type": "Source control",
+            "status": "ok",
+            "updated": "Day 1"
+          },
+          {
+            "id": "a2",
+            "name": "CI / build system",
+            "type": "Pipelines",
+            "status": "syncing",
+            "updated": "Requested"
+          },
+          {
+            "id": "a3",
+            "name": "Staging cloud role",
+            "type": "Infrastructure",
+            "status": "warning",
+            "updated": "Needs manager approval"
+          },
+          {
+            "id": "a4",
+            "name": "Production read-only",
+            "type": "Infrastructure",
+            "status": "warning",
+            "updated": "After week 2"
+          },
+          {
+            "id": "a5",
+            "name": "On-call rotation",
+            "type": "PagerDuty",
+            "status": "syncing",
+            "updated": "Shadow only"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboard",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "intro",
+            "tabs"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Welcome aboard",
+          "text": "Sample plan for your first week. Ask your buddy if anything here differs from reality."
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Plan",
+              "child": "planCard"
+            },
+            {
+              "title": "Access",
+              "child": "accessCard"
+            },
+            {
+              "title": "People",
+              "child": "peopleCard"
+            }
+          ]
+        },
+        {
+          "id": "planCard",
+          "component": "PlanChecklist",
+          "title": "Your first week",
+          "items": {
+            "@path": "/plan"
+          }
+        },
+        {
+          "id": "accessCard",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/access"
+          }
+        },
+        {
+          "id": "peopleCard",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "p1",
+            "p2",
+            "p3",
+            "p4"
+          ]
+        },
+        {
+          "id": "p1",
+          "component": "Card",
+          "title": "Dana Reyes",
+          "description": "Onboarding buddy · Ask about: setup, codebase, daily questions",
+          "child": "p1a"
+        },
+        {
+          "id": "p1a",
+          "component": "Avatar",
+          "name": "Dana Reyes",
+          "status": "online",
+          "size": 32
+        },
+        {
+          "id": "p2",
+          "component": "Card",
+          "title": "Marcus Lee",
+          "description": "Engineering manager · Ask about: goals, access approvals, career",
+          "child": "p2a"
+        },
+        {
+          "id": "p2a",
+          "component": "Avatar",
+          "name": "Marcus Lee",
+          "status": "away",
+          "size": 32
+        },
+        {
+          "id": "p3",
+          "component": "Card",
+          "title": "Priya Nair",
+          "description": "Product manager · Ask about: roadmap, priorities, customers",
+          "child": "p3a"
+        },
+        {
+          "id": "p3a",
+          "component": "Avatar",
+          "name": "Priya Nair",
+          "status": "online",
+          "size": 32
+        },
+        {
+          "id": "p4",
+          "component": "Card",
+          "title": "Sam Okafor",
+          "description": "IT & security · Ask about: laptop, SSO, permissions",
+          "child": "p4a"
+        },
+        {
+          "id": "p4a",
+          "component": "Avatar",
+          "name": "Sam Okafor",
+          "status": "busy",
+          "size": 32
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,299 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "checkout_pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "checkout_pods",
+      "path": "/",
+      "value": {
+        "selectedPods": [
+          "checkout-payment-worker-6b9f8d4c7-x92lm"
+        ],
+        "pods": [
+          {
+            "id": "checkout-payment-worker-6b9f8d4c7-x92lm",
+            "pod": "checkout-payment-worker-6b9f8d4c7-x92lm",
+            "status": "CrashLoopBackOff",
+            "ready": "0/1",
+            "restarts": 6,
+            "reason": "OOMKilled (137)",
+            "lastRestart": "4m ago",
+            "node": "ip-10-42-18-91"
+          },
+          {
+            "id": "checkout-payment-worker-6b9f8d4c7-k41pq",
+            "pod": "checkout-payment-worker-6b9f8d4c7-k41pq",
+            "status": "Running",
+            "ready": "1/1",
+            "restarts": 3,
+            "reason": "OOMKilled (137)",
+            "lastRestart": "17m ago",
+            "node": "ip-10-42-19-104"
+          },
+          {
+            "id": "checkout-cart-api-7d4c58b9f-m88vz",
+            "pod": "checkout-cart-api-7d4c58b9f-m88vz",
+            "status": "Degraded (Error)",
+            "ready": "1/2",
+            "restarts": 2,
+            "reason": "Error (1)",
+            "lastRestart": "29m ago",
+            "node": "ip-10-42-18-91"
+          },
+          {
+            "id": "checkout-tax-engine-59c7f6b84-r20tn",
+            "pod": "checkout-tax-engine-59c7f6b84-r20tn",
+            "status": "Running",
+            "ready": "1/1",
+            "restarts": 1,
+            "reason": "LivenessProbe",
+            "lastRestart": "51m ago",
+            "node": "ip-10-42-20-33"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "checkout_pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "align": "stretch",
+          "children": [
+            "kubectlRun",
+            "oomAlert",
+            "podsCard"
+          ]
+        },
+        {
+          "id": "kubectlRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "call_k8s_pods",
+            "tool": "kubernetes.list_pods",
+            "title": "kubectl get pods -n checkout (restarted within 60m)",
+            "args": {
+              "namespace": "checkout",
+              "restartedWithinMinutes": 60
+            },
+            "result": "4 of 18 pods restarted in the last 60m (1 CrashLoopBackOff, 1 Degraded, 2 Running)",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 318
+          }
+        },
+        {
+          "id": "oomAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "CrashLoopBackOff in checkout-payment-worker",
+          "text": "2 payment-worker pods hit memory limits and exited with OOMKilled (137) within the last 20 minutes."
+        },
+        {
+          "id": "podsCard",
+          "component": "Card",
+          "title": "Restarted Pods (Last 60 Minutes)",
+          "description": "4 pods in the checkout namespace recorded container restarts in the past hour",
+          "actions": "headerActions",
+          "child": "podsGrid",
+          "footer": "footerActions",
+          "padding": "md"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "nsChip",
+            "clusterStatus",
+            "refreshBtn"
+          ]
+        },
+        {
+          "id": "nsChip",
+          "component": "ResourceChip",
+          "name": "checkout",
+          "monogram": "CO",
+          "color": "cat-3"
+        },
+        {
+          "id": "clusterStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Degraded",
+          "detail": "12 restarts"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "Refresh",
+          "label": "Refresh pod status",
+          "variant": "secondary",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refresh_pods",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        },
+        {
+          "id": "podsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod Name",
+              "minWidth": 260,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 150,
+              "sortable": true
+            },
+            {
+              "key": "ready",
+              "header": "Ready",
+              "width": 80,
+              "align": "center",
+              "mono": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts (1h)",
+              "width": 125,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "reason",
+              "header": "Last Exit Reason",
+              "width": 155,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last Restart",
+              "width": 120,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "width": 135,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedPods"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_pod",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        },
+        {
+          "id": "footerActions",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true,
+          "children": [
+            "selectionHint",
+            "actionBtns"
+          ]
+        },
+        {
+          "id": "selectionHint",
+          "component": "Text",
+          "text": "Select pods to inspect previous container crash logs (--previous) or recent kubelet events.",
+          "variant": "caption"
+        },
+        {
+          "id": "actionBtns",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "describeBtn",
+            "logsBtn"
+          ]
+        },
+        {
+          "id": "describeBtn",
+          "component": "Button",
+          "label": "Describe Selected",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "describe_pods",
+              "context": {
+                "namespace": "checkout",
+                "pods": {
+                  "@path": "/selectedPods"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "logsBtn",
+          "component": "Button",
+          "label": "View Crash Logs",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "fetch_crash_logs",
+              "context": {
+                "namespace": "checkout",
+                "pods": {
+                  "@path": "/selectedPods"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

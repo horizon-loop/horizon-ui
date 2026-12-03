@@ -1,0 +1,255 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ord_del",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ord_del",
+      "path": "/",
+      "value": {
+        "endpoint": "/v1/orders",
+        "metrics": {
+          "callers": "6",
+          "surfaces": "5"
+        },
+        "deleteAction": {
+          "tool": "endpoint_delete",
+          "summary": "Delete /v1/orders endpoint and its OpenAPI operation",
+          "command": "DELETE /v1/orders",
+          "files": [
+            "src/routes/orders.ts",
+            "openapi.yaml",
+            "src/generated/api-types.ts"
+          ],
+          "risk": "high"
+        },
+        "decision": {
+          "decided": "",
+          "decidedNote": ""
+        },
+        "callers": [
+          {
+            "id": "c1",
+            "method": "GET",
+            "caller": "OrdersList.useOrders",
+            "location": "web/src/features/orders/useOrders.ts:42",
+            "surface": "Web",
+            "detail": "Loads account order history on /orders"
+          },
+          {
+            "id": "c2",
+            "method": "GET",
+            "caller": "CheckoutConfirmation",
+            "location": "web/src/checkout/Confirmation.tsx:88",
+            "surface": "Web",
+            "detail": "Polls order status after payment succeeds"
+          },
+          {
+            "id": "c3",
+            "method": "POST",
+            "caller": "SupportConsole.createOrder",
+            "location": "admin/src/pages/SupportOrders.tsx:134",
+            "surface": "Admin",
+            "detail": "Creates orders on behalf of customers"
+          },
+          {
+            "id": "c4",
+            "method": "GET",
+            "caller": "MobileOrdersRepository",
+            "location": "mobile/android/OrdersRepository.kt:61",
+            "surface": "Mobile",
+            "detail": "Syncs recent orders when the app launches"
+          },
+          {
+            "id": "c5",
+            "method": "GET",
+            "caller": "fulfillment-sync",
+            "location": "services/fulfillment-sync/src/client.ts:27",
+            "surface": "Service",
+            "detail": "Reconciles shipped orders every five minutes"
+          },
+          {
+            "id": "c6",
+            "method": "DELETE",
+            "caller": "orders-e2e teardown",
+            "location": "tests/e2e/orders.spec.ts:210",
+            "surface": "Tests",
+            "detail": "Removes fixture orders after end-to-end runs"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ord_del",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "summaryRow",
+            "approvalCard",
+            "impactAlert",
+            "callersCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Deletion paused — approval required",
+          "text": "I have not deleted anything. Review the live call sites below, then approve or deny."
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "callerCountStat",
+            "surfaceCountStat"
+          ],
+          "gap": 4,
+          "align": "center"
+        },
+        {
+          "id": "callerCountStat",
+          "component": "Stat",
+          "label": "Live callers",
+          "value": {
+            "@path": "/metrics/callers"
+          },
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "surfaceCountStat",
+          "component": "Stat",
+          "label": "Surfaces affected",
+          "value": {
+            "@path": "/metrics/surfaces"
+          },
+          "tone": "warning",
+          "icon": "Info"
+        },
+        {
+          "id": "approvalCard",
+          "component": "Card",
+          "title": "Approve deletion?",
+          "description": "No route or file has changed yet.",
+          "child": "deletePrompt",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "deletePrompt",
+          "component": "PermissionPrompt",
+          "title": "Delete /v1/orders",
+          "description": "This removes the route and OpenAPI operation. Six call sites still reference it.",
+          "assistantName": "Console assistant",
+          "action": {
+            "@path": "/deleteAction"
+          },
+          "decided": {
+            "@path": "/decision/decided"
+          },
+          "decidedNote": {
+            "@path": "/decision/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "delete_endpoint_decision",
+              "context": {
+                "endpoint": {
+                  "@path": "/endpoint"
+                },
+                "decision": {
+                  "@path": "/decision/decided"
+                },
+                "note": {
+                  "@path": "/decision/decidedNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "impactAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Likely breakage",
+          "text": "Checkout confirmation, support order creation, mobile startup sync, and fulfillment reconciliation still depend on this endpoint.",
+          "icon": "Warning"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "What still calls /v1/orders",
+          "description": "6 active references found in the workspace.",
+          "child": "callersGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "method",
+              "header": "Method",
+              "width": 90,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "caller",
+              "header": "Caller",
+              "width": 230,
+              "sortable": true
+            },
+            {
+              "key": "location",
+              "header": "Location",
+              "width": 320,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "surface",
+              "header": "Surface",
+              "width": 110,
+              "sortable": true
+            },
+            {
+              "key": "detail",
+              "header": "Why it calls us",
+              "sortable": false
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "sort": {
+            "key": "caller",
+            "dir": "asc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 420,
+          "loading": false
+        }
+      ]
+    }
+  }
+]

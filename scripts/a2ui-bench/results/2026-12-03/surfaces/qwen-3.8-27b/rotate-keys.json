@@ -1,0 +1,174 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripe_rotate",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripe_rotate",
+      "path": "/",
+      "value": {
+        "staging": {
+          "decision": "",
+          "note": ""
+        },
+        "production": {
+          "decision": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripe_rotate",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "agent",
+            "stagingCard",
+            "prodCard",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Rotate Stripe API keys",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "A new key is generated per environment. The old key enters a 48-hour grace window before revocation. Approvals are separate: signing one never schedules the other.",
+          "variant": "caption"
+        },
+        {
+          "id": "agent",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "Horizon",
+          "detail": "Awaiting your approval — staging and production are each approved separately"
+        },
+        {
+          "id": "stagingCard",
+          "component": "Card",
+          "title": "Staging",
+          "description": "acct_1KwStg · current key sk_test_51R…Qz (masked)",
+          "child": "stagingPrompt",
+          "actions": "stagingRisk"
+        },
+        {
+          "id": "stagingRisk",
+          "component": "Badge",
+          "label": "Low risk",
+          "tone": "success"
+        },
+        {
+          "id": "stagingPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.cli",
+            "summary": "Rotate the Stripe secret key in staging (sk_test_51R…Qz → new)",
+            "command": "stripe keys:rotate --env staging --grace 48h",
+            "files": [
+              "config/staging/.env.stripe",
+              "deploy/stripe-staging/secret.yml"
+            ],
+            "risk": "low"
+          },
+          "title": "Rotate staging Stripe key",
+          "description": "Generates a new sk_test_* key, pushes it to the staging deploy config, and refreshes it in the Stripe app. The old key stays valid for 48h so in-flight webhooks never break.",
+          "assistantName": "Horizon",
+          "decided": {
+            "@path": "/staging/decision"
+          },
+          "decidedNote": {
+            "@path": "/staging/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "key_rotation_decided",
+              "context": {
+                "environment": "staging",
+                "decided": {
+                  "@path": "/staging/decision"
+                },
+                "decidedNote": {
+                  "@path": "/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "prodCard",
+          "component": "Card",
+          "title": "Production",
+          "description": "acct_1KpPrd · current key sk_live_51R…Mx (masked)",
+          "child": "prodPrompt",
+          "actions": "prodRisk"
+        },
+        {
+          "id": "prodRisk",
+          "component": "Badge",
+          "label": "High risk",
+          "tone": "danger"
+        },
+        {
+          "id": "prodPrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.cli",
+            "summary": "Rotate the Stripe secret key in production (sk_live_51R…Mx → new)",
+            "command": "stripe keys:rotate --env production --grace 48h --notify #payments",
+            "files": [
+              "deploy/stripe-prod/secret.yml"
+            ],
+            "risk": "high"
+          },
+          "title": "Rotate production Stripe key",
+          "description": "Live-key rotation: the new sk_live_* key is deployed first, the old key stays live through the 48h grace window, and #payments is paged if error rates move. The highest-impact step of the two.",
+          "assistantName": "Horizon",
+          "decided": {
+            "@path": "/production/decision"
+          },
+          "decidedNote": {
+            "@path": "/production/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "key_rotation_decided",
+              "context": {
+                "environment": "production",
+                "decided": {
+                  "@path": "/production/decision"
+                },
+                "decidedNote": {
+                  "@path": "/production/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Separate approvals",
+          "text": "Staging and production run as independent operations. Each decision is recorded with your note, and each rotation is its own auditable step."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,155 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "configCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "configCard",
+          "component": "Card",
+          "title": "tsconfig.json — quick reference",
+          "description": "A strict, bundler-first React setup. Your bundler emits JavaScript; tsc checks types.",
+          "child": "settingsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "settingsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "setting",
+              "header": "Setting",
+              "width": 220,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "value",
+              "header": "Value",
+              "width": 190,
+              "mono": true
+            },
+            {
+              "key": "purpose",
+              "header": "What it does",
+              "minWidth": 340
+            }
+          ],
+          "rows": [
+            {
+              "id": "target",
+              "setting": "target",
+              "value": "ES2022",
+              "purpose": "Sets the JavaScript version tsc would emit."
+            },
+            {
+              "id": "module",
+              "setting": "module",
+              "value": "ESNext",
+              "purpose": "Keeps modern import/export syntax."
+            },
+            {
+              "id": "moduleResolution",
+              "setting": "moduleResolution",
+              "value": "Bundler",
+              "purpose": "Resolves imports the same way as your app bundler."
+            },
+            {
+              "id": "lib",
+              "setting": "lib",
+              "value": "ES2022, DOM, DOM.Iterable",
+              "purpose": "Provides JavaScript and browser API types."
+            },
+            {
+              "id": "jsx",
+              "setting": "jsx",
+              "value": "react-jsx",
+              "purpose": "Uses React’s automatic JSX runtime; no React import needed."
+            },
+            {
+              "id": "strict",
+              "setting": "strict",
+              "value": "true",
+              "purpose": "Enables strict type checks, including null checking."
+            },
+            {
+              "id": "noUncheckedIndexedAccess",
+              "setting": "noUncheckedIndexedAccess",
+              "value": "true",
+              "purpose": "Marks unchecked array/object lookups as possibly undefined."
+            },
+            {
+              "id": "esModuleInterop",
+              "setting": "esModuleInterop",
+              "value": "true",
+              "purpose": "Makes default imports from CommonJS packages work cleanly."
+            },
+            {
+              "id": "resolveJsonModule",
+              "setting": "resolveJsonModule",
+              "value": "true",
+              "purpose": "Allows JSON imports with inferred types."
+            },
+            {
+              "id": "isolatedModules",
+              "setting": "isolatedModules",
+              "value": "true",
+              "purpose": "Keeps each file safe for single-file transpilers."
+            },
+            {
+              "id": "noEmit",
+              "setting": "noEmit",
+              "value": "true",
+              "purpose": "Type-checks only; tsc writes no JavaScript."
+            },
+            {
+              "id": "skipLibCheck",
+              "setting": "skipLibCheck",
+              "value": "true",
+              "purpose": "Skips dependency declaration checks—faster, but can hide dependency type errors."
+            },
+            {
+              "id": "forceConsistentCasingInFileNames",
+              "setting": "forceConsistentCasingInFileNames",
+              "value": "true",
+              "purpose": "Rejects imports with mismatched filename casing."
+            },
+            {
+              "id": "include",
+              "setting": "include",
+              "value": "[\"src\"]",
+              "purpose": "Type-checks files under src."
+            },
+            {
+              "id": "exclude",
+              "setting": "exclude",
+              "value": "[\"node_modules\", \"dist\"]",
+              "purpose": "Omits dependencies and build output."
+            }
+          ],
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 540
+        }
+      ]
+    }
+  }
+]

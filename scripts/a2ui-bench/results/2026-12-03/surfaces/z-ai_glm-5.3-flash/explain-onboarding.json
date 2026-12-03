@@ -1,0 +1,353 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboarding",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onboarding",
+      "path": "/",
+      "value": {
+        "setup": [
+          {
+            "id": "s1",
+            "label": "Unbox & enroll laptop in MDM",
+            "status": "done",
+            "detail": "Device key generated and stored in 1Password."
+          },
+          {
+            "id": "s2",
+            "label": "Sign in with SSO (Okta)",
+            "status": "done",
+            "detail": "One login covers GitHub, Slack and AWS."
+          },
+          {
+            "id": "s3",
+            "label": "Run the bootstrap script",
+            "status": "active",
+            "detail": "Installs node, go, docker and kubectl via Homebrew."
+          },
+          {
+            "id": "s4",
+            "label": "Clone the platform monorepo",
+            "status": "pending",
+            "detail": "git@github.com:acme/platform.git — then run make bootstrap."
+          },
+          {
+            "id": "s5",
+            "label": "Say hi in #team-eng",
+            "status": "pending",
+            "detail": "Pin the team charter thread for later."
+          },
+          {
+            "id": "s6",
+            "label": "Skim the engineering handbook",
+            "status": "pending",
+            "detail": "Chapters 1–3 cover our workflow and review norms."
+          }
+        ],
+        "access": [
+          {
+            "id": "a1",
+            "name": "GitHub · acme/platform",
+            "type": "Repo · SSO",
+            "status": "ok",
+            "updated": "Granted Jun 3"
+          },
+          {
+            "id": "a2",
+            "name": "1Password — Engineering vault",
+            "type": "Secrets",
+            "status": "ok",
+            "updated": "Granted Jun 3"
+          },
+          {
+            "id": "a3",
+            "name": "AWS staging console",
+            "type": "Cloud · role eng-staging",
+            "status": "syncing",
+            "updated": "Approval pending · Dev Patel"
+          },
+          {
+            "id": "a4",
+            "name": "Staging VPN profile",
+            "type": "Network",
+            "status": "ok",
+            "updated": "Granted Jun 3"
+          },
+          {
+            "id": "a5",
+            "name": "Sentry · acme-staging",
+            "type": "Observability",
+            "status": "warning",
+            "updated": "Confirm invite email"
+          },
+          {
+            "id": "a6",
+            "name": "PagerDuty on-call",
+            "type": "Alerting",
+            "status": "syncing",
+            "updated": "Rotation starts week 3"
+          }
+        ],
+        "people": [
+          {
+            "name": "Priya Raman",
+            "role": "Engineering Manager — your manager · first 1:1 Fri 11:00",
+            "tag": "Manager"
+          },
+          {
+            "name": "Ana Costa",
+            "role": "Senior Engineer — your buddy · daily check-ins for two weeks",
+            "tag": "Buddy"
+          },
+          {
+            "name": "Marcus Lee",
+            "role": "Tech Lead, Payments — pairs on your first ticket Thursday",
+            "tag": "Tech lead"
+          },
+          {
+            "name": "Sofia Alvarez",
+            "role": "Product Manager — roadmap walkthrough Thu 14:00",
+            "tag": "Product"
+          },
+          {
+            "name": "Dev Patel",
+            "role": "Platform Engineer — access, VPN and IAM approvals",
+            "tag": "Platform"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboarding",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "welcomeBanner",
+            "weekSteps",
+            "topRow",
+            "peopleCard",
+            "tip"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "welcomeBanner",
+          "component": "Banner",
+          "tone": "accent",
+          "title": "Welcome aboard, Sam 👋",
+          "text": "Today is machine setup, access requests clear in 1–2 business days, and your first 1:1 is Friday. Everything is queued below.",
+          "action": "handbookButton"
+        },
+        {
+          "id": "handbookButton",
+          "component": "Button",
+          "label": "Open handbook",
+          "variant": "soft",
+          "size": "sm",
+          "leading": "File",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://wiki.acme.dev/handbook"
+              }
+            }
+          }
+        },
+        {
+          "id": "weekSteps",
+          "component": "ProgressSteps",
+          "orientation": "horizontal",
+          "steps": [
+            {
+              "id": "d1",
+              "label": "Day 1 · Setup",
+              "description": "Laptop, SSO, Slack",
+              "status": "active"
+            },
+            {
+              "id": "d2",
+              "label": "Day 2 · Environment",
+              "description": "Repo cloned, app runs locally",
+              "status": "pending"
+            },
+            {
+              "id": "d3",
+              "label": "Day 3 · Codebase tour",
+              "description": "Architecture walkthrough with Ana",
+              "status": "pending"
+            },
+            {
+              "id": "d4",
+              "label": "Day 4 · First ticket",
+              "description": "Good-first-issue, pair with Marcus",
+              "status": "pending"
+            },
+            {
+              "id": "d5",
+              "label": "Day 5 · Retro & 1:1",
+              "description": "Team retro, first 1:1 with Priya",
+              "status": "pending"
+            }
+          ]
+        },
+        {
+          "id": "topRow",
+          "component": "Row",
+          "children": [
+            "setupCard",
+            "accessCard"
+          ],
+          "gap": 4,
+          "align": "start",
+          "wrap": true
+        },
+        {
+          "id": "setupCard",
+          "component": "Card",
+          "title": "Setup checklist",
+          "description": "Day 1 · tick items off as you go",
+          "child": "setupInner",
+          "elevation": 1,
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "setupInner",
+          "component": "Column",
+          "children": [
+            "planList",
+            "scriptBlock"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "planList",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/setup"
+          }
+        },
+        {
+          "id": "scriptBlock",
+          "component": "CodeBlock",
+          "code": "#!/usr/bin/env bash\n# Acme platform — first-day bootstrap\nbrew bundle --file=- <<'BREW'\nbrew \"node@20\"\nbrew \"go\"\nbrew \"docker\"\nbrew \"kubectl\"\nBREW\ngit clone git@github.com:acme/platform.git ~/src/platform\ncd ~/src/platform && make bootstrap  # hooks, .env, staging fixtures",
+          "language": "bash",
+          "filename": "setup/bootstrap.sh",
+          "label": "Bootstrap script",
+          "maxHeight": 200,
+          "showLineNumbers": false
+        },
+        {
+          "id": "accessCard",
+          "component": "Card",
+          "title": "Access & accounts",
+          "description": "Requested via DevOps · approvals land in 1–2 business days",
+          "child": "accessTable",
+          "elevation": 1,
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/access"
+          }
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "Who to talk to",
+          "description": "Intros are booked — say hi in Slack first",
+          "child": "peopleList",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "peopleList",
+          "component": "Column",
+          "gap": 3,
+          "children": {
+            "componentId": "personRow",
+            "path": "/people"
+          }
+        },
+        {
+          "id": "personRow",
+          "component": "Row",
+          "children": [
+            "pAvatar",
+            "pInfo",
+            "pBadge"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "pAvatar",
+          "component": "Avatar",
+          "name": {
+            "@path": "name"
+          },
+          "size": 40
+        },
+        {
+          "id": "pInfo",
+          "component": "Column",
+          "children": [
+            "pName",
+            "pRole"
+          ],
+          "gap": 0,
+          "weight": 1
+        },
+        {
+          "id": "pName",
+          "component": "Text",
+          "text": {
+            "@path": "name"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "pRole",
+          "component": "Text",
+          "text": {
+            "@path": "role"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "pBadge",
+          "component": "Badge",
+          "label": {
+            "@path": "tag"
+          },
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "tip",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "First two weeks",
+          "text": "Stuck on anything? Post in #team-eng-onboarding — Ana (your buddy) has a daily check-in blocked for you.",
+          "icon": "Info"
+        }
+      ]
+    }
+  }
+]

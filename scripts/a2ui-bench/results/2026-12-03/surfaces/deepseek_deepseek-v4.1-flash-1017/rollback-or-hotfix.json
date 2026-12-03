@@ -1,0 +1,179 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payments",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "decision": {
+          "value": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "payments",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "incidentAlert",
+            "stats",
+            "decision",
+            "rollbackCard",
+            "footerNote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "sevBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Payments v3.2 — refunds are 500ing",
+          "variant": "body"
+        },
+        {
+          "id": "sevBadge",
+          "component": "Badge",
+          "label": "SEV-1",
+          "tone": "danger",
+          "variant": "solid",
+          "size": "sm"
+        },
+        {
+          "id": "incidentAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "icon": "warning",
+          "title": "Refund endpoint failing since 14:02 UTC",
+          "text": "v3.2 went to 100% of traffic 38 minutes ago. Partial refunds are returning 500 at ~3.1% of attempts; full refunds and captures are unaffected. Error traces all hit the same nil fee-tier dereference in the refund splitter."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "statErr",
+            "statFail",
+            "statTime"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statErr",
+          "component": "Stat",
+          "label": "Refund 500 rate",
+          "value": "3.1%",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "statFail",
+          "component": "Stat",
+          "label": "Failed refunds",
+          "value": "412",
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "statTime",
+          "component": "Stat",
+          "label": "Time since deploy",
+          "value": "38m",
+          "tone": "neutral",
+          "icon": "refresh"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Roll back or ship a hotfix?",
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "decide",
+              "context": {
+                "value": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to v3.1",
+              "description": "Risk: low. Redeploy the last known-good build; refunds recover in ~5 min plus warm-up. Cost: v3.2's ledger-sync fix goes away and the settlement backfill has to be re-run.",
+              "pros": [
+                "Fastest path to green — revert plus warm-up lands around 15 min",
+                "v3.1 ran 11 days with zero refund errors",
+                "No new code reviewed under incident pressure"
+              ],
+              "cons": [
+                "Duplicate-settlement bug returns for ~2% of merchants",
+                "Backfill must be re-run for the 14:02–14:40 window",
+                "Second production deploy today raises change-failure risk"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship hotfix v3.2.1",
+              "description": "Risk: medium-high. Root cause is likely a nil fee-tier on partial refunds (PR #4821); a ~15-line guard plus tests and a canary is ~90 min to green — but it is still a hypothesis.",
+              "pros": [
+                "Keeps the ledger-sync fix; no settlement backfill needed",
+                "Narrow, well-understood change once the nil tier is guarded",
+                "Leaves the codebase where the team intends to be"
+              ],
+              "cons": [
+                "~90 more minutes of 500s — roughly 600 additional failed refunds",
+                "Fixing under incident pressure with an unconfirmed cause",
+                "Needs canary plus on-call sign-off, burning the responder"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ]
+        },
+        {
+          "id": "rollbackCard",
+          "component": "Card",
+          "title": "Rollback command",
+          "child": "codeRollback",
+          "padding": "sm",
+          "elevation": 1
+        },
+        {
+          "id": "codeRollback",
+          "component": "CodeBlock",
+          "language": "bash",
+          "filename": "rollback.sh",
+          "showLineNumbers": true,
+          "label": "Rollback commands",
+          "code": "kubectl -n payments rollout undo deploy/payments-api --to-revision=41\nkubectl -n payments rollout status deploy/payments-api --timeout=300s\n\n# then close the settlement gap\n./bin/settlement-backfill --since 2025-05-14T14:02Z --until 2025-05-14T14:40Z"
+        },
+        {
+          "id": "footerNote",
+          "component": "Text",
+          "text": "Pick one and I'll walk the runbook — rollback takes ~15 min, hotfix ~90 min with a canary.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

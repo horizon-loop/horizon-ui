@@ -1,0 +1,309 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rel42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rel42",
+      "path": "/",
+      "value": {
+        "release": {
+          "version": "4.2.0",
+          "date": "2025-06-12T09:00:00Z",
+          "highlights": "- Faster cold starts: the runtime boots 40% quicker\n- New `--watch` flag on the CLI\n- Webhook retries now back off exponentially",
+          "breaking": false,
+          "breakingNotes": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rel42",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "formCard",
+            "breakingCard",
+            "actions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "draftPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Release notes — 4.2",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Draft for the next minor release. Fill in the details, then publish.",
+          "variant": "caption"
+        },
+        {
+          "id": "draftPill",
+          "component": "StatusPill",
+          "status": "idle",
+          "label": "Draft",
+          "detail": "not published"
+        },
+        {
+          "id": "formCard",
+          "component": "Card",
+          "title": "Details",
+          "description": "Version, date and the copy that ships with 4.2.",
+          "child": "formCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "versionField",
+            "dateField",
+            "highlightsField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "child": "versionInput",
+          "hint": "Semantic version shown in the changelog header.",
+          "required": true
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "label": "Version",
+          "value": {
+            "@path": "/release/version"
+          },
+          "placeholder": "4.2.0",
+          "mono": true,
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  }
+                }
+              },
+              "message": "Version is required."
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "child": "dateInput",
+          "hint": "When 4.2 goes to the stable channel.",
+          "required": true
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/release/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "label": "Release date"
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "child": "highlightsInput",
+          "hint": "One markdown bullet per highlight.",
+          "required": true
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/highlights"
+          },
+          "placeholder": "- What changed\n- Why it matters",
+          "autoGrow": true,
+          "minRows": 5,
+          "maxRows": 12,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/highlights"
+                  }
+                }
+              },
+              "message": "Add at least one highlight."
+            }
+          ]
+        },
+        {
+          "id": "breakingCard",
+          "component": "Card",
+          "title": "Breaking changes",
+          "description": "Flag the release and record what consumers must change.",
+          "child": "breakingCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "breakingCol",
+          "component": "Column",
+          "children": [
+            "breakingField",
+            "notesField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "child": "breakingSwitch",
+          "hint": "Toggling this adds a migration section to the notes."
+        },
+        {
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/release/breaking"
+          },
+          "label": "4.2 contains breaking changes",
+          "size": "md"
+        },
+        {
+          "id": "notesField",
+          "component": "FormField",
+          "label": "Migration notes",
+          "child": "notesInput",
+          "hint": "Shown only for breaking releases."
+        },
+        {
+          "id": "notesInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/breakingNotes"
+          },
+          "placeholder": "What breaks, and how to migrate…",
+          "minRows": 3,
+          "maxRows": 8,
+          "autoGrow": true
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "saveButton",
+            "publishButton"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "saveButton",
+          "component": "Button",
+          "label": "Save draft",
+          "variant": "secondary",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "saveDraft",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "breaking": {
+                  "@path": "/release/breaking"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "publishButton",
+          "component": "Button",
+          "label": "Publish 4.2",
+          "variant": "primary",
+          "size": "md",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "publishRelease",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breaking": {
+                  "@path": "/release/breaking"
+                },
+                "breakingNotes": {
+                  "@path": "/release/breakingNotes"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

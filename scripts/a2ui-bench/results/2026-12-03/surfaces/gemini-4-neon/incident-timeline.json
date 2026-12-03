@@ -1,0 +1,303 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "db_outage_timeline",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "db_outage_timeline",
+      "path": "/",
+      "value": {
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "First Alert: Connection Pool Saturation",
+            "time": "02:14 UTC",
+            "description": "PagerDuty SEV-1 triggered as pgBouncer active connections hit 100% (2,000/2,000) on prod-pg-primary-01.",
+            "status": "error",
+            "icon": "Warning"
+          },
+          {
+            "id": "t2",
+            "title": "API Error Rate Spike",
+            "time": "02:16 UTC",
+            "description": "HTTP 503 responses climbed to 18.4% across checkout and auth services due to query timeouts exceeding 5s.",
+            "status": "error",
+            "icon": "Warning"
+          },
+          {
+            "id": "t3",
+            "title": "On-Call Acknowledged & Triage Started",
+            "time": "02:18 UTC",
+            "description": "Database SRE joined #inc-4821; pg_stat_activity revealed a stalled batch migration holding an AccessExclusiveLock on ledger_entries.",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "t4",
+            "title": "Locking Migration Terminated",
+            "time": "02:29 UTC",
+            "description": "Executed pg_terminate_backend() on PID 48192. Lock queue cleared, but WAL replay lag on read-replica-02 spiked to 42 seconds.",
+            "status": "done",
+            "icon": "Terminal"
+          },
+          {
+            "id": "t5",
+            "title": "Connection Pool Drained & Recycled",
+            "time": "02:41 UTC",
+            "description": "Restarted pgBouncer pools in rolling batches and throttled background worker concurrency to 25% to prevent thundering herd.",
+            "status": "done",
+            "icon": "Settings"
+          },
+          {
+            "id": "t6",
+            "title": "Read Traffic & Replication Stabilized",
+            "time": "02:52 UTC",
+            "description": "Replication lag dropped below 200ms across all replicas; p99 query latency returned to 14ms.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "t7",
+            "title": "Full Recovery Declared",
+            "time": "03:01 UTC",
+            "description": "Error rates at 0.01% for 10 consecutive minutes. Background workers restored to 100% and incident closed.",
+            "status": "done",
+            "icon": "Check"
+          }
+        ],
+        "properties": [
+          {
+            "key": "Incident ID",
+            "value": "INC-4821",
+            "mono": true,
+            "group": "Overview"
+          },
+          {
+            "key": "Severity",
+            "value": "SEV-1 (Resolved)",
+            "mono": false,
+            "group": "Overview"
+          },
+          {
+            "key": "Cluster",
+            "value": "prod-pg-primary-01 (PostgreSQL 16.2)",
+            "mono": true,
+            "group": "Overview"
+          },
+          {
+            "key": "Commander",
+            "value": "M. Chen (Database SRE)",
+            "mono": false,
+            "group": "Overview"
+          },
+          {
+            "key": "Root Cause",
+            "value": "Unindexed backfill migration holding AccessExclusiveLock",
+            "mono": false,
+            "group": "Analysis"
+          },
+          {
+            "key": "Follow-up",
+            "value": "Enforce lock_timeout = 2s in migration runner",
+            "mono": true,
+            "group": "Analysis"
+          }
+        ],
+        "errorSpark": [
+          0.1,
+          0.2,
+          4.5,
+          18.4,
+          15.2,
+          6.8,
+          1.4,
+          0.3,
+          0.01
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "db_outage_timeline",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "incidentBanner",
+            "statsRow",
+            "timelineCard",
+            "detailsRow",
+            "actionsRow"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "incidentBanner",
+          "component": "Banner",
+          "tone": "success",
+          "title": "INC-4821 Resolved — Primary PostgreSQL Outage",
+          "text": "Service fully restored at 03:01 UTC after a 47-minute disruption caused by a locking schema migration."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statDuration",
+            "statErrorRate",
+            "statQueries",
+            "statTtd"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Total Duration",
+          "value": "47m",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "statErrorRate",
+          "component": "Stat",
+          "label": "Peak Error Rate",
+          "value": "18.4%",
+          "tone": "danger",
+          "spark": {
+            "@path": "/errorSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statQueries",
+          "component": "Stat",
+          "label": "Timed-Out Queries",
+          "value": "142k",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "statTtd",
+          "component": "Stat",
+          "label": "Time to Acknowledge",
+          "value": "4m",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Incident Timeline (02:14 – 03:01 UTC)",
+          "description": "Chronological log from initial PagerDuty alert to full recovery",
+          "actions": "statusBadge",
+          "child": "outageTimeline",
+          "padding": "md"
+        },
+        {
+          "id": "statusBadge",
+          "component": "Badge",
+          "label": "Resolved",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "outageTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "detailsRow",
+          "component": "Row",
+          "children": [
+            "summaryCard",
+            "metadataCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Root Cause & Remediation",
+          "child": "rootCauseMarkdown",
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "rootCauseMarkdown",
+          "component": "Markdown",
+          "source": "A scheduled nightly backfill job ran an unguarded `ALTER TABLE ledger_entries` statement without a `lock_timeout`. Because a long-running analytics query held a `ShareLock`, the migration queued an `AccessExclusiveLock`, blocking all subsequent reads and writes until pgBouncer pools exhausted.\n\n**Action items:**\n- Enforce `SET lock_timeout = '2s'` in CI migration checks.\n- Isolate analytics queries to the dedicated read-only replica pool.\n- Add automated lock-wait alerting at 10s."
+        },
+        {
+          "id": "metadataCard",
+          "component": "Card",
+          "title": "Incident Metadata",
+          "child": "incidentProperties",
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "incidentProperties",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/properties"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "exportBtn",
+            "logsBtn"
+          ],
+          "gap": 2,
+          "justify": "end"
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export Postmortem",
+          "variant": "primary",
+          "leading": "File",
+          "action": {
+            "event": {
+              "name": "export_postmortem",
+              "context": {
+                "incidentId": "INC-4821"
+              }
+            }
+          }
+        },
+        {
+          "id": "logsBtn",
+          "component": "Button",
+          "label": "Inspect pg_stat Logs",
+          "variant": "secondary",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "open_logs",
+              "context": {
+                "incidentId": "INC-4821",
+                "cluster": "prod-pg-primary-01"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

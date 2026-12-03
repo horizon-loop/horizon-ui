@@ -1,0 +1,178 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payfix",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "payfix",
+      "path": "/",
+      "value": {
+        "decision": {
+          "choice": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "payfix",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "statsRow",
+            "rcaCard",
+            "decisionCard",
+            "footnote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "incidentPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Refund 500s — payments v3.2.0",
+          "variant": "body"
+        },
+        {
+          "id": "incidentPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "Incident active",
+          "detail": "47 min · INC-1042"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statRate",
+            "statFailed",
+            "statRev"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statRate",
+          "component": "Stat",
+          "label": "5xx rate · POST /v1/refunds",
+          "value": "41%",
+          "tone": "danger",
+          "spark": [
+            4,
+            2,
+            6,
+            12,
+            28,
+            41
+          ]
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed refunds",
+          "value": "312/h",
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "statRev",
+          "component": "Stat",
+          "label": "Refund value at risk",
+          "value": "$58.4k/h",
+          "tone": "warning",
+          "icon": "payment"
+        },
+        {
+          "id": "rcaCard",
+          "component": "Card",
+          "title": "Root cause — 94% confident",
+          "description": "Migration #482 broke the legacy refund path",
+          "child": "rcaText",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "rcaText",
+          "component": "Markdown",
+          "source": "Migration **#482** made `refunds.idempotency_key` NOT NULL before the backfill of ~38k legacy rows. Legacy-path refunds never set the key, so the constraint fails → **500**.\n\n- Staging: restoring the old schema passes the failing fixtures.\n- Batch refunds unaffected (they always set the key).\n- Cut over at 08:26 UTC with deploy #5418 — matches the 5xx ramp start."
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Roll back or ship a hotfix?",
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "options": [
+            {
+              "id": "hotfix",
+              "title": "Ship hotfix — v3.2.1",
+              "description": "Revert the constraint, backfill idempotency_key, deploy. Keeps v3.2 batch refunds and webhook retries online.",
+              "pros": [
+                "Fixes the root cause instead of hiding it",
+                "v3.2 features stay online (batch refunds, webhook retries)",
+                "Staging-verified: 2 files + backfill job"
+              ],
+              "cons": [
+                "~45 min of incident work: build, review, deploy",
+                "New regression surface while the incident is active"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            },
+            {
+              "id": "rollback",
+              "title": "Roll back — v3.1.9",
+              "description": "One-click deploy plus migration downgrade. Fastest path to 200s, but v3.2 features go offline.",
+              "pros": [
+                "~10 min to green on a known-good release",
+                "Zero new code paths during the incident"
+              ],
+              "cons": [
+                "Batch refunds offline while it's backfilled (~60/day lost)",
+                "Finance's v3.2 webhook retries offline",
+                "The downgrade script is still new, untested code"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "confirm_fix",
+              "context": {
+                "choice": {
+                  "@path": "/decision/choice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "Recommendation: hotfix — contained root cause, staging-verified, 2 files. If deploy is still red at the 60-min mark, roll back and backfill after the postmortem.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

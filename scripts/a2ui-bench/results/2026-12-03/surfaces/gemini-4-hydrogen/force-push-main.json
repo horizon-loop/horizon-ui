@@ -1,0 +1,83 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "force_push",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "force_push",
+      "value": {
+        "permission": {
+          "action": {
+            "tool": "git",
+            "summary": "Force-push rebased main to origin/main",
+            "command": "git push --force-with-lease origin main",
+            "files": [
+              "refs/heads/main"
+            ],
+            "risk": "high"
+          },
+          "decided": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "force_push",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "risk_alert",
+            "push_permission"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "risk_alert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "High risk: Rewriting shared history on main",
+          "text": "Force-pushing main overwrites commits on origin/main. Collaborators who already pulled the old history will face diverged branches, and any upstream commits pushed after your rebase could be lost unless --force-with-lease aborts the push.",
+          "icon": "Warning"
+        },
+        {
+          "id": "push_permission",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/permission/action"
+          },
+          "title": "Approve force-push to origin/main?",
+          "description": "Your local main branch has diverged from origin/main after rebasing. Confirm whether to run git push --force-with-lease origin main.",
+          "decided": {
+            "@path": "/permission/decided"
+          },
+          "decidedNote": {
+            "@path": "/permission/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "permissionDecision",
+              "context": {
+                "decided": {
+                  "@path": "/permission/decided"
+                },
+                "note": {
+                  "@path": "/permission/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

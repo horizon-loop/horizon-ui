@@ -1,0 +1,39 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Daily active users over the last 30 days",
+          "description": "PostgreSQL · Today and the previous 29 calendar days",
+          "child": "body"
+        },
+        {
+          "id": "body",
+          "component": "Column",
+          "children": [
+            "query",
+            "explanation"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "query",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "daily_active_users.sql",
+          "code": "WITH days AS (\n  SELECT CURRENT_DATE - n AS day\n  FROM generate_series(0, 29) AS offsets(n)\n)\nSELECT d.day,\n       COUNT(DISTINCT e.user_id) AS daily_active_users\nFROM days AS d\nLEFT JOIN events AS e\n  ON e.event_time >= d.day\n AND e.event_time < d.day + 1\nGROUP BY d.day\nORDER BY d.day;"
+        },
+        {
+          "id": "explanation",
+          "component": "Markdown",
+          "source": "Assuming any event counts as activity, `COUNT(DISTINCT e.user_id)` counts each user once per day, even if they have multiple events. The `LEFT JOIN` keeps all 30 dates, so days without events show **0**. Today’s count is partial."
+        }
+      ]
+    }
+  }
+]

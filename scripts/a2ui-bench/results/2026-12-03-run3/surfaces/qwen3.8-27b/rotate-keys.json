@@ -1,0 +1,287 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stripeKeyRotation",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "environments": [
+          {
+            "id": "staging",
+            "name": "staging",
+            "host": "api.stripe.staging.internal",
+            "keyPrefix": "sk_test_51Lx",
+            "oldKey": "sk_test_51Lx...9Fk2",
+            "newKey": "sk_test_51Px...7Qm4",
+            "lastRotated": "2025-09-14"
+          },
+          {
+            "id": "production",
+            "name": "production",
+            "host": "api.stripe.internal",
+            "keyPrefix": "sk_live_51Qw",
+            "oldKey": "sk_live_51Qw...3Vd8",
+            "newKey": "sk_live_51Rn...8Bh1",
+            "lastRotated": "2025-08-02"
+          }
+        ],
+        "approval": {
+          "staging": {
+            "decision": "",
+            "note": ""
+          },
+          "production": {
+            "decision": "",
+            "note": ""
+          }
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "stagingCard",
+            "productionCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 8
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerText",
+            "headerBadge"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "text": "Stripe API key rotation",
+          "variant": "body"
+        },
+        {
+          "id": "headerBadge",
+          "component": "Badge",
+          "label": "2 environments",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Key"
+        },
+        {
+          "id": "stagingCard",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.rotate_keys",
+            "summary": "Rotate the secret API key in staging (sk_test_...9Fk2 → sk_test_...7Qm4)",
+            "command": "stripe keys rotate --env staging --secret",
+            "files": [],
+            "risk": "medium"
+          },
+          "title": "Rotate staging Stripe key",
+          "description": "The new secret key will replace the current one on api.stripe.staging.internal. Any integrations still holding the old key will start receiving 401s within ~60 seconds.",
+          "assistantName": "Horizon",
+          "decided": "/approval/staging/decision",
+          "decidedNote": "/approval/staging/note",
+          "onDecision": {
+            "event": {
+              "name": "approve",
+              "context": {
+                "env": "staging",
+                "decision": {
+                  "@path": "/approval/staging/decision"
+                },
+                "note": {
+                  "@path": "/approval/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "productionCard",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.rotate_keys",
+            "summary": "Rotate the secret API key in production (sk_live_...3Vd8 → sk_live_...8Bh1)",
+            "command": "stripe keys rotate --env production --secret",
+            "files": [],
+            "risk": "high"
+          },
+          "title": "Rotate production Stripe key",
+          "description": "The new secret key will replace the current one on api.stripe.internal. Production traffic (~4.2k req/min) will be affected for ~60 seconds while clients refresh.",
+          "assistantName": "Horizon",
+          "decided": "/approval/production/decision",
+          "decidedNote": "/approval/production/note",
+          "onDecision": {
+            "event": {
+              "name": "approve",
+              "context": {
+                "env": "production",
+                "decision": {
+                  "@path": "/approval/production/decision"
+                },
+                "note": {
+                  "@path": "/approval/production/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stripeKeyRotation",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "stagingCard",
+            "productionCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 8
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headerText",
+            "headerBadge"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "text": "Stripe API key rotation",
+          "variant": "body"
+        },
+        {
+          "id": "headerBadge",
+          "component": "Badge",
+          "label": "2 environments",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Key"
+        },
+        {
+          "id": "stagingCard",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.rotate_keys",
+            "summary": "Rotate the secret API key in staging (sk_test_...9Fk2 → sk_test_...7Qm4)",
+            "command": "stripe keys rotate --env staging --secret",
+            "files": [],
+            "risk": "medium"
+          },
+          "title": "Rotate staging Stripe key",
+          "description": "The new secret key will replace the current one on api.stripe.staging.internal. Any integrations still holding the old key will start receiving 401s within ~60 seconds.",
+          "assistantName": "Horizon",
+          "decided": "/approval/staging/decision",
+          "decidedNote": "/approval/staging/note",
+          "onDecision": {
+            "event": {
+              "name": "approve",
+              "context": {
+                "env": "staging",
+                "decision": {
+                  "@path": "/approval/staging/decision"
+                },
+                "note": {
+                  "@path": "/approval/staging/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "productionCard",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "stripe.rotate_keys",
+            "summary": "Rotate the secret API key in production (sk_live_...3Vd8 → sk_live_...8Bh1)",
+            "command": "stripe keys rotate --env production --secret",
+            "files": [],
+            "risk": "high"
+          },
+          "title": "Rotate production Stripe key",
+          "description": "The new secret key will replace the current one on api.stripe.internal. Production traffic (~4.2k req/min) will be affected for ~60 seconds while clients refresh.",
+          "assistantName": "Horizon",
+          "decided": "/approval/production/decision",
+          "decidedNote": "/approval/production/note",
+          "onDecision": {
+            "event": {
+              "name": "approve",
+              "context": {
+                "env": "production",
+                "decision": {
+                  "@path": "/approval/production/decision"
+                },
+                "note": {
+                  "@path": "/approval/production/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stripeKeyRotation",
+      "path": "/",
+      "value": {
+        "environments": [
+          {
+            "id": "staging",
+            "name": "staging",
+            "host": "api.stripe.staging.internal",
+            "keyPrefix": "sk_test_51Lx",
+            "oldKey": "sk_test_51Lx...9Fk2",
+            "newKey": "sk_test_51Px...7Qm4",
+            "lastRotated": "2025-09-14"
+          },
+          {
+            "id": "production",
+            "name": "production",
+            "host": "api.stripe.internal",
+            "keyPrefix": "sk_live_51Qw",
+            "oldKey": "sk_live_51Qw...3Vd8",
+            "newKey": "sk_live_51Rn...8Bh1",
+            "lastRotated": "2025-08-02"
+          }
+        ],
+        "approval": {
+          "staging": {
+            "decision": "",
+            "note": ""
+          },
+          "production": {
+            "decision": "",
+            "note": ""
+          }
+        }
+      }
+    }
+  }
+]

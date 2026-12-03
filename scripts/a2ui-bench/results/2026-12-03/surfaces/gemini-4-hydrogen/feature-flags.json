@@ -1,0 +1,237 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "stale_flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "stale_flags",
+      "value": {
+        "selectedIds": [],
+        "flags": [
+          {
+            "id": "flag_1",
+            "key": "checkout_v2_flow",
+            "owner": "payments-team",
+            "rollout": "100%",
+            "daysAt100": 248,
+            "rolledOutDate": "2025-07-15",
+            "references": 14
+          },
+          {
+            "id": "flag_2",
+            "key": "enable_webgl_canvas",
+            "owner": "editor-core",
+            "rollout": "100%",
+            "daysAt100": 194,
+            "rolledOutDate": "2025-09-07",
+            "references": 6
+          },
+          {
+            "id": "flag_3",
+            "key": "oauth_pkce_enforcement",
+            "owner": "identity-sec",
+            "rollout": "100%",
+            "daysAt100": 162,
+            "rolledOutDate": "2025-10-09",
+            "references": 5
+          },
+          {
+            "id": "flag_4",
+            "key": "async_webhook_dispatcher",
+            "owner": "platform-events",
+            "rollout": "100%",
+            "daysAt100": 135,
+            "rolledOutDate": "2025-11-05",
+            "references": 4
+          },
+          {
+            "id": "flag_5",
+            "key": "search_semantic_rerank",
+            "owner": "discovery-ml",
+            "rollout": "100%",
+            "daysAt100": 112,
+            "rolledOutDate": "2025-11-28",
+            "references": 3
+          },
+          {
+            "id": "flag_6",
+            "key": "billing_proration_preview",
+            "owner": "billing-infra",
+            "rollout": "100%",
+            "daysAt100": 96,
+            "rolledOutDate": "2025-12-14",
+            "references": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "stale_flags",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "stats_row",
+            "cleanup_alert",
+            "flags_card"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "children": [
+            "stat_total",
+            "stat_oldest",
+            "stat_refs"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "stat_total",
+          "component": "Stat",
+          "label": "Stale flags (>90d)",
+          "value": "6",
+          "tone": "warning",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "stat_oldest",
+          "component": "Stat",
+          "label": "Oldest at 100%",
+          "value": "248",
+          "unit": "days",
+          "tone": "neutral",
+          "icon": "Settings",
+          "weight": 1
+        },
+        {
+          "id": "stat_refs",
+          "component": "Stat",
+          "label": "Code references",
+          "value": "34",
+          "unit": "files",
+          "tone": "info",
+          "icon": "File",
+          "weight": 1
+        },
+        {
+          "id": "cleanup_alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Cleanup recommended",
+          "text": "These feature flags have been at 100% rollout in production for more than 90 days and can be safely removed from the codebase.",
+          "icon": "Warning"
+        },
+        {
+          "id": "flags_card",
+          "component": "Card",
+          "title": "Fully rolled out feature flags (> 90 days)",
+          "description": "Select flags to generate a cleanup pull request removing their conditional branches.",
+          "actions": "card_actions",
+          "child": "flags_grid",
+          "padding": "md"
+        },
+        {
+          "id": "card_actions",
+          "component": "Row",
+          "children": [
+            "cleanup_btn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "cleanup_btn",
+          "component": "Button",
+          "label": "Generate cleanup PR",
+          "variant": "primary",
+          "leading": "GitBranch",
+          "action": {
+            "event": {
+              "name": "generate_cleanup_pr",
+              "context": {
+                "selectedIds": {
+                  "@path": "/selectedIds"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "flags_grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "key",
+              "header": "Flag Key",
+              "minWidth": 200,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "minWidth": 130,
+              "sortable": true
+            },
+            {
+              "key": "rollout",
+              "header": "Rollout",
+              "width": 90,
+              "align": "right",
+              "sortable": false
+            },
+            {
+              "key": "daysAt100",
+              "header": "Days at 100%",
+              "width": 120,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "rolledOutDate",
+              "header": "100% Since",
+              "width": 120,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "references",
+              "header": "Code Refs",
+              "width": 100,
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "daysAt100",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedIds"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

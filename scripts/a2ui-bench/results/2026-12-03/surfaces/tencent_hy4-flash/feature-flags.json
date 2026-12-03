@@ -1,0 +1,277 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flags",
+      "path": "/",
+      "value": {
+        "summary": {
+          "count": 8
+        },
+        "flags": [
+          {
+            "id": "ff_checkout_v2",
+            "key": "checkout.v2",
+            "name": "New checkout flow",
+            "owner": "Payments",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2025-07-14",
+            "daysFullyRolledOut": 345,
+            "status": "Done"
+          },
+          {
+            "id": "ff_search_rank_v2",
+            "key": "search.ranking.v2",
+            "name": "Search ranking v2",
+            "owner": "Search",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2025-08-04",
+            "daysFullyRolledOut": 324,
+            "status": "Done"
+          },
+          {
+            "id": "ff_invoice_pdf_v2",
+            "key": "billing.invoice_pdf_v2",
+            "name": "Invoice PDF renderer",
+            "owner": "Billing",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2025-09-22",
+            "daysFullyRolledOut": 275,
+            "status": "Done"
+          },
+          {
+            "id": "ff_dark_mode",
+            "key": "ui.dark_mode",
+            "name": "Dark mode preview",
+            "owner": "Design Systems",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2025-10-30",
+            "daysFullyRolledOut": 237,
+            "status": "Done"
+          },
+          {
+            "id": "ff_session_service_v2",
+            "key": "platform.session_service_v2",
+            "name": "Session service migration",
+            "owner": "Platform",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2025-11-18",
+            "daysFullyRolledOut": 218,
+            "status": "Done"
+          },
+          {
+            "id": "ff_onboarding_tooltips",
+            "key": "growth.onboarding_tooltips",
+            "name": "Onboarding tooltips",
+            "owner": "Growth",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2026-01-12",
+            "daysFullyRolledOut": 163,
+            "status": "Done"
+          },
+          {
+            "id": "ff_audit_log_export",
+            "key": "security.audit_log_export",
+            "name": "Audit log export",
+            "owner": "Security",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2026-02-03",
+            "daysFullyRolledOut": 141,
+            "status": "Done"
+          },
+          {
+            "id": "ff_team_permission_cache",
+            "key": "auth.team_permission_cache",
+            "name": "Team permission cache",
+            "owner": "Identity",
+            "environment": "production",
+            "rollout": "100%",
+            "fullRolloutDate": "2026-03-11",
+            "daysFullyRolledOut": 105,
+            "status": "Done"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "pageTitle",
+            "summaryRow",
+            "criteriaText",
+            "gridCard",
+            "sourceText"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "pageTitle",
+          "component": "Text",
+          "text": "Fully rolled out for more than 90 days",
+          "variant": "body"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "countStat",
+            "criteriaBadge"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "countStat",
+          "component": "Stat",
+          "label": "Flags meeting criteria",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/summary/count}"
+            }
+          },
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "criteriaBadge",
+          "component": "Badge",
+          "label": "100% · >90 days",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "criteriaText",
+          "component": "Text",
+          "text": "All production flags at 100% rollout whose full-rollout date is older than 90 days.",
+          "variant": "caption"
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "child": "flagGrid",
+          "title": "Eligible feature flags",
+          "description": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/summary/count} flags · production · snapshot 2026-06-24"
+            }
+          },
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "flagGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "key",
+              "header": "Flag key",
+              "width": 220,
+              "minWidth": 180,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Name",
+              "width": 230,
+              "minWidth": 180,
+              "sortable": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 160,
+              "minWidth": 120,
+              "sortable": true
+            },
+            {
+              "key": "environment",
+              "header": "Env",
+              "width": 110,
+              "minWidth": 90,
+              "sortable": true
+            },
+            {
+              "key": "rollout",
+              "header": "Rollout",
+              "width": 100,
+              "minWidth": 90,
+              "sortable": true,
+              "align": "center",
+              "mono": true
+            },
+            {
+              "key": "fullRolloutDate",
+              "header": "Full rollout",
+              "width": 140,
+              "minWidth": 120,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "daysFullyRolledOut",
+              "header": "Days at 100%",
+              "width": 140,
+              "minWidth": 120,
+              "sortable": true,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110,
+              "minWidth": 90,
+              "sortable": true,
+              "align": "center"
+            }
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "daysFullyRolledOut",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 520
+        },
+        {
+          "id": "sourceText",
+          "component": "Text",
+          "text": "Source: feature flags audit export · Snapshot: 2026-06-24 UTC",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

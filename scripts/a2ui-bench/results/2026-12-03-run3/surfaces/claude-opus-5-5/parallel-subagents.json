@@ -1,0 +1,342 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docsAgents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docsAgents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "grid",
+            "flow",
+            "footer"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "AgentStatus",
+          "name": "Docs rewrite · orchestrator",
+          "state": "acting",
+          "detail": "4 sub-agents running in parallel · 2 of 4 phases complete overall",
+          "model": "apollo-deep",
+          "elapsedMs": 1122000
+        },
+        {
+          "id": "grid",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "rowA",
+            "rowB"
+          ]
+        },
+        {
+          "id": "rowA",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "cardRef",
+            "cardGuides"
+          ]
+        },
+        {
+          "id": "rowB",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "cardExamples",
+            "cardLinks"
+          ]
+        },
+        {
+          "id": "cardRef",
+          "component": "Card",
+          "weight": 1,
+          "title": "API reference",
+          "description": "docs/api/**",
+          "child": "colRef"
+        },
+        {
+          "id": "colRef",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "stRef",
+            "pbRef",
+            "txRef"
+          ]
+        },
+        {
+          "id": "stRef",
+          "component": "AgentStatus",
+          "compact": true,
+          "name": "Reference writer",
+          "state": "acting",
+          "detail": "Rewriting docs/api/client.md",
+          "elapsedMs": 684000
+        },
+        {
+          "id": "pbRef",
+          "component": "ProgressBar",
+          "value": 64,
+          "label": "14 of 22 pages",
+          "tone": "ai"
+        },
+        {
+          "id": "txRef",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Turning parameter tables into typed signatures and adding return-value examples."
+        },
+        {
+          "id": "cardGuides",
+          "component": "Card",
+          "weight": 1,
+          "title": "Guides",
+          "description": "docs/guides/**",
+          "child": "colGuides"
+        },
+        {
+          "id": "colGuides",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "stGuides",
+            "pbGuides",
+            "txGuides"
+          ]
+        },
+        {
+          "id": "stGuides",
+          "component": "AgentStatus",
+          "compact": true,
+          "name": "Guides writer",
+          "state": "thinking",
+          "detail": "Planning how to split “Getting started”",
+          "elapsedMs": 41000
+        },
+        {
+          "id": "pbGuides",
+          "component": "ProgressBar",
+          "value": 40,
+          "label": "4 of 10 guides",
+          "tone": "ai"
+        },
+        {
+          "id": "txGuides",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Splitting the 2,800-word quickstart into Install, First request and Auth."
+        },
+        {
+          "id": "cardExamples",
+          "component": "Card",
+          "weight": 1,
+          "title": "Code examples",
+          "description": "examples/** · SDK v2.4",
+          "child": "colEx"
+        },
+        {
+          "id": "colEx",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "stEx",
+            "pbEx",
+            "alertEx"
+          ]
+        },
+        {
+          "id": "stEx",
+          "component": "AgentStatus",
+          "compact": true,
+          "name": "Examples agent",
+          "state": "acting",
+          "detail": "Running samples against SDK v2.4",
+          "elapsedMs": 212000
+        },
+        {
+          "id": "pbEx",
+          "component": "ProgressBar",
+          "value": 78,
+          "label": "24 of 31 samples run",
+          "tone": "warning"
+        },
+        {
+          "id": "alertEx",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "3 samples failing",
+          "text": "pagination.ts, webhooks.py and retry.go still call the removed listAll() method. The agent is updating them now."
+        },
+        {
+          "id": "cardLinks",
+          "component": "Card",
+          "weight": 1,
+          "title": "Links & style",
+          "description": "whole docs tree",
+          "child": "colLinks"
+        },
+        {
+          "id": "colLinks",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "stLinks",
+            "pbLinks",
+            "txLinks"
+          ]
+        },
+        {
+          "id": "stLinks",
+          "component": "AgentStatus",
+          "compact": true,
+          "name": "Link & style checker",
+          "state": "waiting",
+          "detail": "Blocked on Reference writer",
+          "elapsedMs": 0
+        },
+        {
+          "id": "pbLinks",
+          "component": "ProgressBar",
+          "value": 0,
+          "label": "Not started"
+        },
+        {
+          "id": "txLinks",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Starts once the API pages are final, so it checks cross-links against the new anchors."
+        },
+        {
+          "id": "flow",
+          "component": "Card",
+          "title": "How the work fits together",
+          "child": "graph"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "direction": "horizontal",
+          "nodes": [
+            {
+              "id": "orch",
+              "label": "Orchestrator",
+              "kind": "trigger",
+              "status": "running"
+            },
+            {
+              "id": "ref",
+              "label": "Reference writer",
+              "kind": "agent",
+              "status": "running",
+              "detail": "14/22"
+            },
+            {
+              "id": "guides",
+              "label": "Guides writer",
+              "kind": "agent",
+              "status": "running",
+              "detail": "4/10"
+            },
+            {
+              "id": "ex",
+              "label": "Examples agent",
+              "kind": "agent",
+              "status": "error",
+              "detail": "3 failing"
+            },
+            {
+              "id": "links",
+              "label": "Link & style checker",
+              "kind": "agent",
+              "status": "idle",
+              "detail": "waiting"
+            },
+            {
+              "id": "merge",
+              "label": "Merged draft PR",
+              "kind": "output",
+              "status": "idle"
+            }
+          ],
+          "edges": [
+            {
+              "from": "orch",
+              "to": "ref"
+            },
+            {
+              "from": "orch",
+              "to": "guides"
+            },
+            {
+              "from": "orch",
+              "to": "ex"
+            },
+            {
+              "from": "ref",
+              "to": "links",
+              "label": "new anchors"
+            },
+            {
+              "from": "guides",
+              "to": "links"
+            },
+            {
+              "from": "ex",
+              "to": "merge"
+            },
+            {
+              "from": "links",
+              "to": "merge"
+            }
+          ]
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "btnPause",
+            "btnRefresh"
+          ]
+        },
+        {
+          "id": "btnPause",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Pause all",
+          "leading": "Pause",
+          "action": {
+            "event": {
+              "name": "pause_all_subagents"
+            }
+          }
+        },
+        {
+          "id": "btnRefresh",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Refresh status",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "refresh_subagent_status"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

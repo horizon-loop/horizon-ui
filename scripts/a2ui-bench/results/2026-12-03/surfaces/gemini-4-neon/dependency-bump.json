@@ -1,0 +1,423 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep_bump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep_bump",
+      "value": {
+        "packages": [
+          {
+            "id": "p1",
+            "name": "date-fns",
+            "from": "3.3.1",
+            "to": "3.6.0",
+            "scope": "dependencies",
+            "impact": "1 failure"
+          },
+          {
+            "id": "p2",
+            "name": "react-router-dom",
+            "from": "6.26.1",
+            "to": "6.28.0",
+            "scope": "dependencies",
+            "impact": "1 failure"
+          },
+          {
+            "id": "p3",
+            "name": "@tanstack/react-query",
+            "from": "5.51.0",
+            "to": "5.59.16",
+            "scope": "dependencies",
+            "impact": "Passed"
+          },
+          {
+            "id": "p4",
+            "name": "lucide-react",
+            "from": "0.427.0",
+            "to": "0.454.0",
+            "scope": "dependencies",
+            "impact": "Passed"
+          },
+          {
+            "id": "p5",
+            "name": "zod",
+            "from": "3.22.4",
+            "to": "3.23.8",
+            "scope": "dependencies",
+            "impact": "Passed"
+          },
+          {
+            "id": "p6",
+            "name": "vite",
+            "from": "5.3.4",
+            "to": "5.4.10",
+            "scope": "devDependencies",
+            "impact": "Passed"
+          },
+          {
+            "id": "p7",
+            "name": "vitest",
+            "from": "2.0.5",
+            "to": "2.1.4",
+            "scope": "devDependencies",
+            "impact": "Passed"
+          },
+          {
+            "id": "p8",
+            "name": "typescript",
+            "from": "5.5.4",
+            "to": "5.6.3",
+            "scope": "devDependencies",
+            "impact": "Passed"
+          }
+        ],
+        "plan": [
+          {
+            "id": "s1",
+            "label": "Scan apps/web/package.json for minor updates",
+            "status": "done",
+            "detail": "Found 8 eligible packages"
+          },
+          {
+            "id": "s2",
+            "label": "Bump minor versions and refresh lockfile",
+            "status": "done",
+            "detail": "pnpm update --filter web"
+          },
+          {
+            "id": "s3",
+            "label": "Run web app test suite",
+            "status": "failed",
+            "detail": "142 passed, 2 failed in 14.2s"
+          },
+          {
+            "id": "s4",
+            "label": "Identify breaking changes",
+            "status": "done",
+            "detail": "Isolated to date-fns 3.6.0 and react-router-dom 6.28.0"
+          }
+        ],
+        "toolBump": {
+          "id": "call_bump",
+          "tool": "shell",
+          "title": "pnpm update --filter web",
+          "args": {
+            "cwd": "apps/web",
+            "command": "pnpm update"
+          },
+          "result": "Updated 8 packages in apps/web/package.json and pnpm-lock.yaml",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 4820
+        },
+        "toolTest": {
+          "id": "call_test",
+          "tool": "shell",
+          "title": "pnpm --filter web test --run",
+          "args": {
+            "cwd": "apps/web",
+            "command": "vitest run"
+          },
+          "result": "Test Files: 2 failed | 34 passed (36) | Tests: 2 failed | 142 passed (144) | Duration: 14.21s",
+          "resultKind": "text",
+          "status": "error",
+          "durationMs": 14210,
+          "error": "Process exited with code 1 (2 failing tests)"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dep_bump",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summaryBanner",
+            "statsRow",
+            "detailsTabs",
+            "actionTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summaryBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Minor dependencies bumped — 2 tests failed",
+          "text": "Updated 8 minor dependencies in apps/web/package.json. 142 of 144 tests passed; 2 failures traced to date-fns 3.6.0 and react-router-dom 6.28.0."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statPackages",
+            "statPassed",
+            "statFailed",
+            "statDuration"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statPackages",
+          "component": "Stat",
+          "label": "Bumped Packages",
+          "value": "8",
+          "tone": "info",
+          "icon": "Package",
+          "weight": 1
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Tests Passed",
+          "value": "142 / 144",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failures",
+          "value": "2",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Test Duration",
+          "value": "14.2",
+          "unit": "s",
+          "tone": "neutral",
+          "icon": "Terminal",
+          "weight": 1
+        },
+        {
+          "id": "detailsTabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "What Broke (2)",
+              "child": "failuresTab"
+            },
+            {
+              "title": "Bumped Packages (8)",
+              "child": "packagesTab"
+            },
+            {
+              "title": "Steps & Logs",
+              "child": "logsTab"
+            }
+          ],
+          "variant": "pill",
+          "size": "md"
+        },
+        {
+          "id": "failuresTab",
+          "component": "Column",
+          "children": [
+            "causeAlert",
+            "errDateFns",
+            "errRouter"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "causeAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Root causes",
+          "text": "1) date-fns 3.6.0 changed the default short-date token output for en-US locales in formatDistanceStrict. 2) react-router-dom 6.28.0 tightened relative splat path resolution when trailing slashes are omitted.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "errDateFns",
+          "component": "ErrorCard",
+          "title": "src/utils/formatTime.test.ts — formats billing renewal date",
+          "message": "AssertionError: expected 'in 2 months' to equal '2 months' (date-fns 3.3.1 -> 3.6.0)",
+          "stack": "AssertionError: expected 'in 2 months' to equal '2 months' at src/utils/formatTime.test.ts:42:28 at formatRenewalLabel (src/utils/formatTime.ts:18:10)",
+          "onRetry": {
+            "event": {
+              "name": "rerun_single_test",
+              "context": {
+                "file": "src/utils/formatTime.test.ts"
+              }
+            }
+          }
+        },
+        {
+          "id": "errRouter",
+          "component": "ErrorCard",
+          "title": "src/routes/SettingsNav.test.tsx — resolves nested tab link",
+          "message": "TestingLibraryElementError: Expected active route '/settings/billing' but received '/billing' (react-router-dom 6.26.1 -> 6.28.0)",
+          "stack": "Error: Expected pathname '/settings/billing' but received '/billing' at src/routes/SettingsNav.test.tsx:67:19 at renderWithRouter (src/test/router.tsx:24:12)",
+          "onRetry": {
+            "event": {
+              "name": "rerun_single_test",
+              "context": {
+                "file": "src/routes/SettingsNav.test.tsx"
+              }
+            }
+          }
+        },
+        {
+          "id": "packagesTab",
+          "component": "Card",
+          "title": "Updated Minor Dependencies",
+          "description": "apps/web/package.json",
+          "padding": "none",
+          "child": "packagesGrid"
+        },
+        {
+          "id": "packagesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Package",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "scope",
+              "header": "Section",
+              "sortable": true
+            },
+            {
+              "key": "impact",
+              "header": "Test Impact",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/packages"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        },
+        {
+          "id": "logsTab",
+          "component": "Column",
+          "children": [
+            "planSteps",
+            "toolBump",
+            "toolTest"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "planSteps",
+          "component": "PlanChecklist",
+          "title": "Execution Plan",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "toolBump",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolBump"
+          }
+        },
+        {
+          "id": "toolTest",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolTest"
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "btnFix",
+            "btnRerun",
+            "btnRevert"
+          ],
+          "gap": 2,
+          "justify": "end",
+          "align": "center"
+        },
+        {
+          "id": "btnFix",
+          "component": "Button",
+          "label": "Fix 2 failing tests & re-run",
+          "variant": "primary",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "fix_failing_tests",
+              "context": {
+                "files": [
+                  "src/utils/formatTime.test.ts",
+                  "src/routes/SettingsNav.test.tsx"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "btnRerun",
+          "component": "Button",
+          "label": "Re-run all tests",
+          "variant": "secondary",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "rerun_all_tests",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "btnRevert",
+          "component": "Button",
+          "label": "Revert bumps",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "revert_dependencies",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

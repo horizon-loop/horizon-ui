@@ -1,0 +1,145 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfigHelp",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tsconfigHelp",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "target",
+            "setting": "target",
+            "value": "ES2022",
+            "what": "JavaScript version the compiler emits."
+          },
+          {
+            "id": "module",
+            "setting": "module",
+            "value": "ESNext",
+            "what": "Module system used in emitted JS."
+          },
+          {
+            "id": "lib",
+            "setting": "lib",
+            "value": "ES2022, DOM",
+            "what": "Built-in type declarations available."
+          },
+          {
+            "id": "strict",
+            "setting": "strict",
+            "value": "true",
+            "what": "Turns on all strict type-checking flags."
+          },
+          {
+            "id": "esModuleInterop",
+            "setting": "esModuleInterop",
+            "value": "true",
+            "what": "Allows default imports from CommonJS modules."
+          },
+          {
+            "id": "skipLibCheck",
+            "setting": "skipLibCheck",
+            "value": "true",
+            "what": "Skips type checking of .d.ts files."
+          },
+          {
+            "id": "forceConsistentCasingInFileNames",
+            "setting": "forceConsistentCasingInFileNames",
+            "value": "true",
+            "what": "Catches imports with wrong file casing."
+          },
+          {
+            "id": "moduleResolution",
+            "setting": "moduleResolution",
+            "value": "Bundler",
+            "what": "How modules are resolved; Bundler matches modern bundlers."
+          },
+          {
+            "id": "resolveJsonModule",
+            "setting": "resolveJsonModule",
+            "value": "true",
+            "what": "Allows importing .json files as modules."
+          },
+          {
+            "id": "isolatedModules",
+            "setting": "isolatedModules",
+            "value": "true",
+            "what": "Ensures each file can be transpiled alone."
+          },
+          {
+            "id": "noEmit",
+            "setting": "noEmit",
+            "value": "true",
+            "what": "Type-checks only; doesn't output JS."
+          },
+          {
+            "id": "jsx",
+            "setting": "jsx",
+            "value": "react-jsx",
+            "what": "Uses the automatic JSX runtime."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfigHelp",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "tsconfig settings",
+          "description": "What each option in our tsconfig does",
+          "child": "grid",
+          "padding": "md"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "setting",
+              "header": "Setting",
+              "width": 260,
+              "sortable": true
+            },
+            {
+              "key": "value",
+              "header": "Value",
+              "width": 120,
+              "sortable": true
+            },
+            {
+              "key": "what",
+              "header": "What it does",
+              "sortable": false
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "resizableColumns": true
+        }
+      ]
+    }
+  }
+]

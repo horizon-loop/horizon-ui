@@ -1,0 +1,378 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agent",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "agent",
+      "path": "/",
+      "value": {
+        "settings": {
+          "model": "apollo-deep",
+          "temperature": 0.3,
+          "maxTokens": 8192,
+          "tools": [
+            "read_file",
+            "write_file",
+            "search_repo",
+            "run_tests"
+          ],
+          "allowPush": false,
+          "pushBranch": "feature/agent-settings"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agent",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "modelCard",
+            "toolsCard",
+            "gitCard",
+            "actionTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "agentAvatar",
+            "headerCol",
+            "statusPill"
+          ],
+          "align": "center",
+          "justify": "spaceBetween",
+          "gap": 3
+        },
+        {
+          "id": "agentAvatar",
+          "component": "Avatar",
+          "name": "Apollo",
+          "bot": true,
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "headerCol",
+          "component": "Column",
+          "children": [
+            "agentName",
+            "agentMeta"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "agentName",
+          "component": "Text",
+          "text": "Apollo · Code Agent",
+          "variant": "body"
+        },
+        {
+          "id": "agentMeta",
+          "component": "Text",
+          "text": "apollo-deep v2.4 · workspace horizon-web",
+          "variant": "caption"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Online"
+        },
+        {
+          "id": "modelCard",
+          "component": "Card",
+          "title": "Model",
+          "description": "Which model answers, and how much freedom it gets.",
+          "child": "modelCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "modelCol",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField",
+            "tokenField"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "child": "modelSelect",
+          "required": true,
+          "hint": "apollo-lite is cheaper and faster for small edits."
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep",
+              "description": "Most capable, slowest"
+            },
+            {
+              "value": "apollo-standard",
+              "label": "apollo-standard",
+              "description": "Balanced default"
+            },
+            {
+              "value": "apollo-lite",
+              "label": "apollo-lite",
+              "description": "Cheap and fast for small edits"
+            }
+          ],
+          "value": {
+            "@path": "/settings/model"
+          },
+          "size": "md"
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "child": "tempSlider",
+          "hint": "0 is deterministic; above 1.2 gets adventurous."
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "value": {
+            "@path": "/settings/temperature"
+          },
+          "min": 0,
+          "max": 2,
+          "steps": 20,
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "tokenField",
+          "component": "FormField",
+          "label": "Max output tokens",
+          "child": "tokenInput"
+        },
+        {
+          "id": "tokenInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/settings/maxTokens"
+          },
+          "min": 256,
+          "max": 32768,
+          "step": 256,
+          "unit": "tokens"
+        },
+        {
+          "id": "toolsCard",
+          "component": "Card",
+          "title": "Tools",
+          "description": "Capabilities the agent may call on its own.",
+          "child": "toolsCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "toolsCol",
+          "component": "Column",
+          "children": [
+            "toolsField",
+            "toolsNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed tools",
+          "child": "toolsPicker",
+          "hint": "Unchecked tools are hidden from the agent entirely."
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "options": [
+            {
+              "label": "read_file — read workspace files",
+              "value": "read_file"
+            },
+            {
+              "label": "write_file — edit files in the workspace",
+              "value": "write_file"
+            },
+            {
+              "label": "search_repo — grep and symbol search",
+              "value": "search_repo"
+            },
+            {
+              "label": "run_tests — run the test suite",
+              "value": "run_tests"
+            },
+            {
+              "label": "shell — run arbitrary commands",
+              "value": "shell"
+            },
+            {
+              "label": "web_search — look things up online",
+              "value": "web_search"
+            }
+          ],
+          "value": {
+            "@path": "/settings/tools"
+          },
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox"
+        },
+        {
+          "id": "toolsNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "info",
+          "text": "Writes outside the workspace and shell commands always require your approval."
+        },
+        {
+          "id": "gitCard",
+          "component": "Card",
+          "title": "Git access",
+          "description": "Whether the agent may publish commits.",
+          "child": "gitCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "gitCol",
+          "component": "Column",
+          "children": [
+            "pushField",
+            "branchField",
+            "gitAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "pushField",
+          "component": "FormField",
+          "label": "Git push",
+          "child": "pushSwitch",
+          "hint": "Off: the agent may commit locally but never push."
+        },
+        {
+          "id": "pushSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/settings/allowPush"
+          },
+          "label": "Allow pushing to remote",
+          "size": "md"
+        },
+        {
+          "id": "branchField",
+          "component": "FormField",
+          "label": "Push branch",
+          "child": "branchInput",
+          "hint": "Globs such as feature/* are accepted."
+        },
+        {
+          "id": "branchInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/settings/pushBranch"
+          },
+          "placeholder": "feature/*",
+          "leading": "share",
+          "mono": true,
+          "clearable": true
+        },
+        {
+          "id": "gitAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Protected branches",
+          "text": "main and release/* are blocked by policy; pushes there are denied."
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "trayRow"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "trayRow",
+          "component": "Row",
+          "children": [
+            "resetButton",
+            "saveButton"
+          ],
+          "gap": 2,
+          "justify": "end",
+          "align": "center"
+        },
+        {
+          "id": "resetButton",
+          "component": "Button",
+          "label": "Reset",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "resetAgentSettings",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "saveButton",
+          "component": "Button",
+          "label": "Save settings",
+          "variant": "primary",
+          "leading": "check",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "saveAgentSettings",
+              "context": {
+                "model": {
+                  "@path": "/settings/model"
+                },
+                "temperature": {
+                  "@path": "/settings/temperature"
+                },
+                "maxTokens": {
+                  "@path": "/settings/maxTokens"
+                },
+                "tools": {
+                  "@path": "/settings/tools"
+                },
+                "allowPush": {
+                  "@path": "/settings/allowPush"
+                },
+                "pushBranch": {
+                  "@path": "/settings/pushBranch"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,185 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bugForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "bug": {
+          "title": "",
+          "severity": "major",
+          "steps": "",
+          "shot": "idle"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bugForm",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "File a bug",
+          "description": "Describe the problem so it can be reproduced.",
+          "child": "form",
+          "footer": "actions"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "titleField",
+            "sevField",
+            "stepsField",
+            "shotField"
+          ]
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "Short summary of the bug",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Title is required"
+            }
+          ]
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "required": true,
+          "child": "titleInput"
+        },
+        {
+          "id": "sevInput",
+          "component": "SegmentedControl",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "options": [
+            {
+              "value": "minor",
+              "label": "Minor"
+            },
+            {
+              "value": "major",
+              "label": "Major"
+            },
+            {
+              "value": "critical",
+              "label": "Critical"
+            },
+            {
+              "value": "blocker",
+              "label": "Blocker"
+            }
+          ]
+        },
+        {
+          "id": "sevField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "sevInput"
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "minRows": 5,
+          "placeholder": "1. Open the dashboard\n2. Click Export\n3. Observe the error"
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "hint": "Include expected and actual behavior.",
+          "child": "stepsInput"
+        },
+        {
+          "id": "shotInput",
+          "component": "FileDrop",
+          "title": "Drop a screenshot",
+          "hint": "PNG or JPG, up to 10 MB",
+          "accept": "image/*",
+          "multiple": false,
+          "status": {
+            "@path": "/bug/shot"
+          },
+          "onFiles": {
+            "event": {
+              "name": "screenshot_selected"
+            }
+          }
+        },
+        {
+          "id": "shotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "child": "shotInput"
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "cancelBtn",
+            "submitBtn"
+          ]
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "label": "Cancel",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "cancel_bug"
+            }
+          }
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "Submit bug",
+          "variant": "primary",
+          "leading": "Send",
+          "action": {
+            "event": {
+              "name": "submit_bug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,242 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "checkout_pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "checkout_pods",
+      "value": {
+        "pods": [
+          {
+            "id": "pod_1",
+            "name": "checkout-payment-7b9d4c6f8-k2m9x",
+            "status": "CrashLoopBackOff",
+            "restarts": 6,
+            "lastRestart": "4m ago",
+            "reason": "OOMKilled",
+            "ready": "0/1",
+            "node": "ip-10-24-8-14"
+          },
+          {
+            "id": "pod_2",
+            "name": "checkout-cart-5f8c9b7d4-p9w2q",
+            "status": "Running",
+            "restarts": 2,
+            "lastRestart": "18m ago",
+            "reason": "Error (exit 1)",
+            "ready": "1/1",
+            "node": "ip-10-24-8-22"
+          },
+          {
+            "id": "pod_3",
+            "name": "checkout-tax-6d4e2a9c1-x7v4n",
+            "status": "Running",
+            "restarts": 2,
+            "lastRestart": "34m ago",
+            "reason": "Liveness probe failed",
+            "ready": "1/1",
+            "node": "ip-10-24-8-19"
+          },
+          {
+            "id": "pod_4",
+            "name": "checkout-worker-8c1f3b5e2-m4r8t",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "51m ago",
+            "reason": "OOMKilled",
+            "ready": "1/1",
+            "node": "ip-10-24-8-14"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "checkout_pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "alertBanner",
+            "podsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleGroup",
+            "refreshBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleGroup",
+          "component": "Row",
+          "children": [
+            "namespaceChip",
+            "statusPill"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "namespaceChip",
+          "component": "ResourceChip",
+          "name": "checkout",
+          "color": "cat-2"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "4 pods restarted",
+          "detail": "Last 60 min"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "Button",
+          "label": "Refresh",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "refresh_pods",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statRestarted",
+            "statTotalRestarts",
+            "statCrashLoop"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statRestarted",
+          "component": "Stat",
+          "label": "Restarted Pods",
+          "value": "4",
+          "tone": "warning",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statTotalRestarts",
+          "component": "Stat",
+          "label": "Total Restarts (1h)",
+          "value": "11",
+          "delta": 37.5,
+          "tone": "danger",
+          "icon": "Terminal",
+          "weight": 1
+        },
+        {
+          "id": "statCrashLoop",
+          "component": "Stat",
+          "label": "CrashLoopBackOff",
+          "value": "1",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "alertBanner",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Elevated restart rate in checkout",
+          "text": "checkout-payment-7b9d4c6f8-k2m9x is in CrashLoopBackOff (OOMKilled). Inspect memory limits or recent deploys.",
+          "icon": "Warning"
+        },
+        {
+          "id": "podsCard",
+          "component": "Card",
+          "title": "Restarted Pods",
+          "description": "Namespace: checkout • Last 1 hour",
+          "child": "podsGrid"
+        },
+        {
+          "id": "podsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Pod",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts (1h)",
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last Restart",
+              "sortable": true
+            },
+            {
+              "key": "reason",
+              "header": "Last Reason",
+              "mono": true
+            },
+            {
+              "key": "ready",
+              "header": "Ready",
+              "align": "center",
+              "mono": true
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_pod",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

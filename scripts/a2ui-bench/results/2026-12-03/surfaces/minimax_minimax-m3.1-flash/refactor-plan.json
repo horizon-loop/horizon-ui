@@ -1,0 +1,989 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "svc",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "svc",
+      "path": "/",
+      "value": {
+        "plan": {
+          "name": "UserService decomposition",
+          "status": "idle",
+          "phase": "Step 2 of 5 - boundaries and contracts",
+          "currentLines": 2000,
+          "targetModules": 10,
+          "maxModuleLines": 300,
+          "breakingApiChanges": 0
+        },
+        "inventory": {
+          "id": "call_inventory_01",
+          "tool": "analyze-file",
+          "title": "Read-only inventory of src/users/user.service.ts",
+          "args": {
+            "path": "src/users/user.service.ts",
+            "depth": "symbols + callers",
+            "write": false
+          },
+          "result": "2,000 lines, 47 public methods, 6 injected collaborators, 12 inbound call sites (7 controllers, 3 jobs, 2 services), 9 outbound calls (DB, cache, email, avatar provider, event bus)",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 840,
+          "error": ""
+        },
+        "checklist": [
+          {
+            "id": "p1",
+            "label": "Inventory responsibilities and call sites",
+            "status": "done",
+            "detail": "Read-only symbol and caller analysis; no file was modified.",
+            "children": [
+              {
+                "id": "p1a",
+                "label": "Classify the 47 public methods by concern",
+                "status": "done",
+                "detail": "validation 9, authorization 8, persistence 12, mapping 6, cache 4, events 4, integrations 4",
+                "children": []
+              },
+              {
+                "id": "p1b",
+                "label": "Map the 12 inbound call sites",
+                "status": "done",
+                "detail": "7 controllers, 3 scheduled jobs, 2 internal services",
+                "children": []
+              },
+              {
+                "id": "p1c",
+                "label": "Flag behaviour that must not change",
+                "status": "done",
+                "detail": "legacy findByLegacyId, tiered cache TTLs, retry-on-email-failure",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "label": "Define module boundaries and shared contracts",
+            "status": "active",
+            "detail": "10 modules drafted; contracts.ts holds only types, error codes and port interfaces.",
+            "children": [
+              {
+                "id": "p2a",
+                "label": "Draft contracts.ts",
+                "status": "active",
+                "detail": "Type-only module so every other module can import it safely",
+                "children": []
+              },
+              {
+                "id": "p2b",
+                "label": "Sketch 8 narrow port interfaces",
+                "status": "pending",
+                "detail": "RepositoryPort, CachePort, EventPublisher, Mailer, ProfileProvider, SearchPort, Clock, Logger",
+                "children": []
+              },
+              {
+                "id": "p2c",
+                "label": "Prove the dependency graph is acyclic",
+                "status": "pending",
+                "detail": "Only contracts.ts is shared; the facade is the sole aggregator",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "p3",
+            "label": "Agree extraction order and parity-test plan",
+            "status": "pending",
+            "detail": "One module per PR, each seeded with characterization tests copied from user.service.spec.ts.",
+            "children": []
+          },
+          {
+            "id": "p4",
+            "label": "Extract modules behind an unchanged facade",
+            "status": "pending",
+            "detail": "The facade keeps all 47 public signatures and only delegates; no behaviour changes.",
+            "children": []
+          },
+          {
+            "id": "p5",
+            "label": "Retire the monolith and tighten boundaries",
+            "status": "pending",
+            "detail": "Delete the 2,000-line file only after parity checks pass; keep legacy shims for one release.",
+            "children": []
+          }
+        ],
+        "modules": [
+          {
+            "id": "contracts",
+            "module": "users/contracts.ts",
+            "responsibility": "Shared types, DTOs, error codes, port interfaces",
+            "dependsOn": "none",
+            "lines": 220,
+            "risk": "Low"
+          },
+          {
+            "id": "validation",
+            "module": "users/validation.ts",
+            "responsibility": "Parsing, schema checks, normalization",
+            "dependsOn": "contracts",
+            "lines": 180,
+            "risk": "Low"
+          },
+          {
+            "id": "policy",
+            "module": "users/policy.ts",
+            "responsibility": "Authorization, tenant scoping, feature flags",
+            "dependsOn": "contracts",
+            "lines": 230,
+            "risk": "Medium"
+          },
+          {
+            "id": "mapper",
+            "module": "users/mapper.ts",
+            "responsibility": "Entity to DTO mapping and legacy field translation",
+            "dependsOn": "contracts",
+            "lines": 160,
+            "risk": "Low"
+          },
+          {
+            "id": "repository",
+            "module": "users/repository.ts",
+            "responsibility": "Queries, transactions, persistence boundary",
+            "dependsOn": "contracts",
+            "lines": 300,
+            "risk": "High"
+          },
+          {
+            "id": "cache",
+            "module": "users/cache.ts",
+            "responsibility": "Cache-aside reads and writes, TTL tiers, invalidation",
+            "dependsOn": "contracts",
+            "lines": 140,
+            "risk": "Medium"
+          },
+          {
+            "id": "events",
+            "module": "users/events.ts",
+            "responsibility": "Domain event publication, outbox, idempotency",
+            "dependsOn": "contracts",
+            "lines": 150,
+            "risk": "Medium"
+          },
+          {
+            "id": "integrations",
+            "module": "users/integrations.ts",
+            "responsibility": "Email and avatar adapters, retries, timeouts",
+            "dependsOn": "contracts",
+            "lines": 220,
+            "risk": "Medium"
+          },
+          {
+            "id": "search",
+            "module": "users/search.ts",
+            "responsibility": "Index projection, query parsing, result shaping",
+            "dependsOn": "contracts",
+            "lines": 190,
+            "risk": "Medium"
+          },
+          {
+            "id": "facade",
+            "module": "users/user.service.ts",
+            "responsibility": "Thin orchestration facade; public API unchanged",
+            "dependsOn": "all modules",
+            "lines": 210,
+            "risk": "Medium"
+          }
+        ],
+        "blueprint": {
+          "nodes": [
+            {
+              "id": "facade",
+              "label": "UserService facade",
+              "detail": "about 210 lines, public API unchanged",
+              "kind": "service",
+              "group": "g_api"
+            },
+            {
+              "id": "contracts",
+              "label": "contracts.ts",
+              "detail": "types, error codes, port interfaces",
+              "kind": "library",
+              "group": "g_contract"
+            },
+            {
+              "id": "validation",
+              "label": "validation.ts",
+              "detail": "parse and normalize input",
+              "kind": "function",
+              "group": "g_input"
+            },
+            {
+              "id": "policy",
+              "label": "policy.ts",
+              "detail": "authorize and scope to tenant",
+              "kind": "function",
+              "group": "g_input"
+            },
+            {
+              "id": "mapper",
+              "label": "mapper.ts",
+              "detail": "entity to DTO mapping",
+              "kind": "function",
+              "group": "g_map"
+            },
+            {
+              "id": "repository",
+              "label": "repository.ts",
+              "detail": "queries and transactions",
+              "kind": "service",
+              "group": "g_data"
+            },
+            {
+              "id": "cache",
+              "label": "cache.ts",
+              "detail": "cache-aside and TTL tiers",
+              "kind": "service",
+              "group": "g_data"
+            },
+            {
+              "id": "events",
+              "label": "events.ts",
+              "detail": "publish domain events",
+              "kind": "service",
+              "group": "g_side"
+            },
+            {
+              "id": "integrations",
+              "label": "integrations.ts",
+              "detail": "email and avatar adapters",
+              "kind": "service",
+              "group": "g_int"
+            },
+            {
+              "id": "search",
+              "label": "search.ts",
+              "detail": "index projection and queries",
+              "kind": "service",
+              "group": "g_query"
+            },
+            {
+              "id": "db",
+              "label": "Database",
+              "detail": "primary store",
+              "kind": "external",
+              "group": "g_infra"
+            },
+            {
+              "id": "providers",
+              "label": "Email and avatar providers",
+              "detail": "external APIs",
+              "kind": "external",
+              "group": "g_infra"
+            }
+          ],
+          "groups": [
+            {
+              "id": "g_contract",
+              "label": "Shared contracts",
+              "parent": ""
+            },
+            {
+              "id": "g_api",
+              "label": "Public API",
+              "parent": ""
+            },
+            {
+              "id": "g_input",
+              "label": "Input and policy",
+              "parent": ""
+            },
+            {
+              "id": "g_map",
+              "label": "Domain mapping",
+              "parent": ""
+            },
+            {
+              "id": "g_data",
+              "label": "Data access",
+              "parent": ""
+            },
+            {
+              "id": "g_side",
+              "label": "Side effects",
+              "parent": ""
+            },
+            {
+              "id": "g_int",
+              "label": "Integrations",
+              "parent": ""
+            },
+            {
+              "id": "g_query",
+              "label": "Query layer",
+              "parent": ""
+            },
+            {
+              "id": "g_infra",
+              "label": "Infrastructure",
+              "parent": ""
+            }
+          ],
+          "edges": [
+            {
+              "from": "facade",
+              "to": "validation",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "policy",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "mapper",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "repository",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "cache",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "events",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "integrations",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "search",
+              "label": "delegates",
+              "kind": "dependency"
+            },
+            {
+              "from": "validation",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "policy",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "mapper",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "repository",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "cache",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "events",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "integrations",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "search",
+              "to": "contracts",
+              "label": "types only",
+              "kind": "dependency"
+            },
+            {
+              "from": "repository",
+              "to": "db",
+              "label": "queries",
+              "kind": "data"
+            },
+            {
+              "from": "cache",
+              "to": "db",
+              "label": "read-through",
+              "kind": "data"
+            },
+            {
+              "from": "integrations",
+              "to": "providers",
+              "label": "email and avatar calls",
+              "kind": "async"
+            },
+            {
+              "from": "events",
+              "to": "db",
+              "label": "outbox rows",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read_path",
+              "label": "Read path today",
+              "steps": [
+                {
+                  "from": "facade",
+                  "to": "validation",
+                  "text": "A controller calls userService.getById; the facade validates and normalizes the id."
+                },
+                {
+                  "from": "facade",
+                  "to": "cache",
+                  "text": "The facade checks the cache tier for user:123 before touching storage."
+                },
+                {
+                  "from": "facade",
+                  "to": "repository",
+                  "text": "On a miss, the repository loads the row inside the existing transaction scope."
+                },
+                {
+                  "from": "facade",
+                  "to": "mapper",
+                  "text": "The mapper turns the entity into the public UserDto, preserving legacy fields."
+                },
+                {
+                  "from": "facade",
+                  "to": "events",
+                  "text": "The facade publishes UserRead through the events module only."
+                }
+              ]
+            }
+          ],
+          "flow": "read_path",
+          "step": 0,
+          "level": ""
+        },
+        "decision": {
+          "value": "per_pr",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "svc",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "header",
+            "statsRow",
+            "inventoryCard",
+            "planCard",
+            "gridCard",
+            "bpCard",
+            "risksCard",
+            "decisionCard",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Planning only - no code has been changed",
+          "text": "Everything below is a proposed split of src/users/user.service.ts. No file is being edited, and nothing is moved until the boundaries are approved.",
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_banner"
+            }
+          }
+        },
+        {
+          "id": "header",
+          "component": "Card",
+          "title": "UserService split plan",
+          "description": "How the 2,000-line service becomes 10 focused modules before any code is touched.",
+          "child": "headerBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "headerBody",
+          "component": "Column",
+          "children": [
+            "headerTitle",
+            "headerMeta",
+            "phaseBar"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Sequenced by dependency, not convenience: contracts first, data next, side effects last. The public API of UserService stays identical throughout.",
+          "variant": "body"
+        },
+        {
+          "id": "headerMeta",
+          "component": "Row",
+          "children": [
+            "metaBadge",
+            "linesBadge",
+            "apiBadge",
+            "phaseBadge"
+          ],
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "metaBadge",
+          "component": "Badge",
+          "label": "Step 2 of 5 - boundaries and contracts",
+          "tone": "accent",
+          "variant": "soft",
+          "icon": "settings"
+        },
+        {
+          "id": "linesBadge",
+          "component": "Badge",
+          "label": "2,000 lines today",
+          "tone": "neutral",
+          "variant": "outline"
+        },
+        {
+          "id": "apiBadge",
+          "component": "Badge",
+          "label": "0 breaking API changes",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "check"
+        },
+        {
+          "id": "phaseBadge",
+          "component": "Badge",
+          "label": "No edits yet",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "phaseBar",
+          "component": "ProgressBar",
+          "value": 40,
+          "max": 100,
+          "tone": "accent",
+          "size": "sm",
+          "label": "Planning progress",
+          "showValue": true
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statModules",
+            "statMethods",
+            "statCallSites",
+            "statMax"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statModules",
+          "component": "Stat",
+          "label": "Target modules",
+          "value": "10",
+          "tone": "accent",
+          "icon": "folder"
+        },
+        {
+          "id": "statMethods",
+          "component": "Stat",
+          "label": "Methods to redistribute",
+          "value": "47",
+          "tone": "info"
+        },
+        {
+          "id": "statCallSites",
+          "component": "Stat",
+          "label": "Inbound call sites",
+          "value": "12",
+          "tone": "neutral"
+        },
+        {
+          "id": "statMax",
+          "component": "Stat",
+          "label": "Max lines per module",
+          "value": "300",
+          "tone": "warning"
+        },
+        {
+          "id": "inventoryCard",
+          "component": "Card",
+          "title": "Step 1 - Inventory (read-only)",
+          "description": "What the monolith actually contains, gathered without touching it.",
+          "child": "inventoryBody",
+          "padding": "md"
+        },
+        {
+          "id": "inventoryBody",
+          "component": "Column",
+          "children": [
+            "toolRun",
+            "inventoryMarkdown"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/inventory"
+          }
+        },
+        {
+          "id": "inventoryMarkdown",
+          "component": "Markdown",
+          "source": "The 2,000-line class mixes six concerns. The split below is drawn along those seams so every existing caller keeps compiling and every existing test keeps passing.\n\n- **9 validation methods** -> `users/validation.ts`\n- **8 authorization methods** -> `users/policy.ts`\n- **12 persistence methods** -> `users/repository.ts`\n- **6 mapping methods** -> `users/mapper.ts`\n- **4 cache methods** -> `users/cache.ts`\n- **4 event methods** -> `users/events.ts`\n- **4 integration methods** -> `users/integrations.ts`\n\nThe 6 injected collaborators (repo, cache, mailer, avatar provider, event bus, clock) become narrow ports in `contracts.ts`, so no module can reach back into the facade."
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Step 2 - Plan checklist",
+          "description": "Each phase ends with a checkpoint, not a commit.",
+          "child": "planBody",
+          "padding": "md"
+        },
+        {
+          "id": "planBody",
+          "component": "Column",
+          "children": [
+            "planChecklist"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "planChecklist",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/checklist"
+          },
+          "title": "Phases before the first edit",
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggle_plan_item"
+            }
+          }
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Step 3 - Module map",
+          "description": "One responsibility per file. contracts.ts is the only shared module; every other module depends inward only.",
+          "child": "gridBody",
+          "padding": "md"
+        },
+        {
+          "id": "gridBody",
+          "component": "Column",
+          "children": [
+            "moduleGrid"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "moduleGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "module",
+              "header": "Module",
+              "width": 220,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "responsibility",
+              "header": "Responsibility",
+              "width": 300,
+              "minWidth": 200,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            },
+            {
+              "key": "dependsOn",
+              "header": "Depends on",
+              "width": 130,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "lines",
+              "header": "Est. lines",
+              "width": 90,
+              "minWidth": 70,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "risk",
+              "header": "Risk",
+              "width": 80,
+              "minWidth": 70,
+              "align": "left",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/modules"
+          },
+          "sort": {
+            "key": "lines",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 340
+        },
+        {
+          "id": "bpCard",
+          "component": "Card",
+          "title": "Step 4 - Dependency direction",
+          "description": "One-way arrows only: the facade aggregates, and nothing depends on the facade.",
+          "child": "bpBody",
+          "padding": "md"
+        },
+        {
+          "id": "bpBody",
+          "component": "Column",
+          "children": [
+            "blueprintView"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "blueprintView",
+          "component": "Blueprint",
+          "title": "UserService module dependencies",
+          "nodes": {
+            "@path": "/blueprint/nodes"
+          },
+          "groups": {
+            "@path": "/blueprint/groups"
+          },
+          "edges": {
+            "@path": "/blueprint/edges"
+          },
+          "flows": {
+            "@path": "/blueprint/flows"
+          },
+          "flow": {
+            "@path": "/blueprint/flow"
+          },
+          "step": {
+            "@path": "/blueprint/step"
+          },
+          "level": {
+            "@path": "/blueprint/level"
+          },
+          "height": 460,
+          "onNodeClick": {
+            "event": {
+              "name": "inspect_module"
+            }
+          }
+        },
+        {
+          "id": "risksCard",
+          "component": "Card",
+          "title": "Step 5 - Risks and guardrails",
+          "description": "Known hazards and the rule that prevents each one.",
+          "child": "risksBody",
+          "padding": "md"
+        },
+        {
+          "id": "risksBody",
+          "component": "Column",
+          "children": [
+            "risk1",
+            "risk2",
+            "risk3",
+            "risk4"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "risk1",
+          "component": "Text",
+          "text": "1. Behaviour drift while code moves. Mitigation: every extraction PR ships characterization tests copied from user.service.spec.ts before the code is relocated.",
+          "variant": "body"
+        },
+        {
+          "id": "risk2",
+          "component": "Text",
+          "text": "2. Hidden coupling through the 6 injected collaborators. Mitigation: they become 8 narrow ports in contracts.ts, and no module is allowed to import the facade.",
+          "variant": "body"
+        },
+        {
+          "id": "risk3",
+          "component": "Text",
+          "text": "3. Cache invalidation and event ordering. Mitigation: cache.ts owns invalidation, events fire only after the transaction commits, and the outbox keeps the current guarantees.",
+          "variant": "body"
+        },
+        {
+          "id": "risk4",
+          "component": "Text",
+          "text": "4. Cycles between modules. Mitigation: contracts.ts holds types and interfaces only; the dependency direction is facade -> modules -> ports, verified by a lint rule before each PR.",
+          "variant": "body"
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "How should extraction be sequenced?",
+          "options": [
+            {
+              "id": "per_pr",
+              "title": "One module per PR behind a stable facade",
+              "description": "Extract contracts.ts first, then one concern per PR; the facade signatures never change.",
+              "pros": [
+                "Small, reviewable diffs",
+                "Rollback is a single revert",
+                "Characterization tests run per module"
+              ],
+              "cons": [
+                "More PRs, slightly slower to the end state"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "grouped",
+              "title": "Three larger PRs by layer",
+              "description": "Group input, data and side-effect modules into three batched PRs.",
+              "pros": [
+                "Fewer branch cycles",
+                "Reviewers see a whole layer at once"
+              ],
+              "cons": [
+                "Bigger diffs, harder to bisect",
+                "Risk concentrated in one review"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "rewrite",
+              "title": "Parallel rewrite into a new service",
+              "description": "Rebuild the API as a fresh module set and move all callers over at the end.",
+              "pros": [
+                "Cleanest final structure",
+                "No legacy constraints to carry"
+              ],
+              "cons": [
+                "Highest delivery risk",
+                "Requires temporary dual-run logic"
+              ],
+              "recommended": false,
+              "effort": "high"
+            }
+          ],
+          "value": {
+            "@path": "/decision/value"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "confirm_approach",
+              "context": {
+                "value": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "approveBtn"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "approveBtn",
+          "component": "Button",
+          "child": "approveLabel",
+          "variant": "accent",
+          "action": {
+            "event": {
+              "name": "approve_plan",
+              "context": {
+                "value": {
+                  "@path": "/decision/value"
+                },
+                "note": {
+                  "@path": "/decision/note"
+                }
+              }
+            }
+          },
+          "label": "Approve boundaries and extraction order",
+          "size": "md",
+          "fullWidth": false
+        },
+        {
+          "id": "approveLabel",
+          "component": "Text",
+          "text": "Approve boundaries and extraction order",
+          "variant": "body"
+        }
+      ]
+    }
+  }
+]

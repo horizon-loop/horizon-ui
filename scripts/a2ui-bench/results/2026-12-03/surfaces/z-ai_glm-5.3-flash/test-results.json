@@ -1,0 +1,320 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth-tests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "auth-tests",
+      "path": "/",
+      "value": {
+        "failures": [
+          {
+            "id": "f1",
+            "test": "tokenRefresh > refreshes the access token when it is near expiry",
+            "file": "packages/auth/src/tokenRefresh.test.ts",
+            "loc": "packages/auth/src/tokenRefresh.test.ts:47 · 12 ms",
+            "why": "refreshSession() computes expiresIn with Date.now(), but this suite still runs under the legacy fake-timers harness. After the clock refactor, advanceTimersByTime() no longer advances the real clock, so the refreshed token reports NaN instead of the remaining 15 minutes.",
+            "code": "AssertionError: expected 900000 to be NaN\n\n- Expected   900000\n+ Received   NaN\n\n❯ packages/auth/src/tokenRefresh.test.ts:47:31\n  45|   const refreshed = await refreshSession(session)\n  46|\n> 47|   expect(refreshed.expiresIn).toBe(NINE_MINUTES_MS)\n      |                             ^"
+          },
+          {
+            "id": "f2",
+            "test": "verify > rejects tokens signed with a revoked key",
+            "file": "packages/auth/src/verify.test.ts",
+            "loc": "packages/auth/src/verify.test.ts:112 · 8 ms",
+            "why": "keyring.load() caches keys for 5 minutes (KEYRING_CACHE_TTL). The test revokes kid \"key-2024-11\" in the same process, but verify() reads the warm cache instead of the revocation list, so the token still validates.",
+            "code": "AssertionError: expected response.status to be 401\n\n- Expected   401 Unauthorized\n+ Received   200 OK\n\n❯ packages/auth/src/verify.test.ts:112:26\n  110|   const res = await verify(revokedToken)\n  111|\n> 112|   expect(res.status).toBe(401)\n      |                    ^"
+          },
+          {
+            "id": "f3",
+            "test": "password > hashes passwords with argon2id defaults",
+            "file": "packages/auth/src/password.test.ts",
+            "loc": "packages/auth/src/password.test.ts:28 · 41 ms",
+            "why": "hashPassword() still passes { type: argon2i }, left over from the 1.x migration. The v2 upgrade made argon2id the library default and the spec now requires it — dropping the explicit option (or updating the call) fixes the hash prefix.",
+            "code": "AssertionError: expected hash to start with '$argon2id$'\n\n- Expected   ^$argon2id$\n+ Received   $argon2i$v=19$m=65536,t=2,p=1$c2FsdHRlc3Q\n\n❯ packages/auth/src/password.test.ts:28:12\n  26|   const hash = await hashPassword('correct horse battery staple')\n  27|\n> 28|   expect(hash.startsWith('$argon2id$')).toBe(true)\n      |            ^"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "auth-tests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "runTool",
+            "statsRow",
+            "failuresDivider",
+            "failuresList",
+            "actionsTray"
+          ],
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Unit tests — packages/auth",
+          "variant": "body"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "3 failed",
+          "detail": "39 passed · 8.4s"
+        },
+        {
+          "id": "runTool",
+          "component": "ToolRun",
+          "call": {
+            "id": "run-auth-1",
+            "tool": "shell",
+            "title": "pnpm vitest run packages/auth",
+            "args": {
+              "command": "pnpm vitest run packages/auth --reporter=verbose"
+            },
+            "result": "Test Files  3 failed | 5 passed (8)\nTests  3 failed | 39 passed (42)\nDuration  8.42s",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 8421
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statPassed",
+            "statFailed",
+            "statDuration"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Total",
+          "value": "42",
+          "tone": "neutral"
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "39",
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "3",
+          "tone": "danger",
+          "icon": "Error"
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "8.4s",
+          "tone": "neutral"
+        },
+        {
+          "id": "failuresDivider",
+          "component": "Divider",
+          "label": "Failed tests (3)"
+        },
+        {
+          "id": "failuresList",
+          "component": "List",
+          "children": [
+            "failCard1",
+            "failCard2",
+            "failCard3"
+          ],
+          "direction": "vertical",
+          "align": "stretch"
+        },
+        {
+          "id": "failCard1",
+          "component": "Card",
+          "title": {
+            "@path": "/failures/0/test"
+          },
+          "description": {
+            "@path": "/failures/0/loc"
+          },
+          "child": "failBody1",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "failBody1",
+          "component": "Column",
+          "children": [
+            "failWhy1",
+            "failDiff1"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "failWhy1",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Likely cause",
+          "text": {
+            "@path": "/failures/0/why"
+          }
+        },
+        {
+          "id": "failDiff1",
+          "component": "CodeBlock",
+          "code": {
+            "@path": "/failures/0/code"
+          },
+          "language": "diff",
+          "variant": "diff",
+          "filename": {
+            "@path": "/failures/0/file"
+          },
+          "label": "Assertion output"
+        },
+        {
+          "id": "failCard2",
+          "component": "Card",
+          "title": {
+            "@path": "/failures/1/test"
+          },
+          "description": {
+            "@path": "/failures/1/loc"
+          },
+          "child": "failBody2",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "failBody2",
+          "component": "Column",
+          "children": [
+            "failWhy2",
+            "failDiff2"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "failWhy2",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Likely cause",
+          "text": {
+            "@path": "/failures/1/why"
+          }
+        },
+        {
+          "id": "failDiff2",
+          "component": "CodeBlock",
+          "code": {
+            "@path": "/failures/1/code"
+          },
+          "language": "diff",
+          "variant": "diff",
+          "filename": {
+            "@path": "/failures/1/file"
+          },
+          "label": "Assertion output"
+        },
+        {
+          "id": "failCard3",
+          "component": "Card",
+          "title": {
+            "@path": "/failures/2/test"
+          },
+          "description": {
+            "@path": "/failures/2/loc"
+          },
+          "child": "failBody3",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "failBody3",
+          "component": "Column",
+          "children": [
+            "failWhy3",
+            "failDiff3"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "failWhy3",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Likely cause",
+          "text": {
+            "@path": "/failures/2/why"
+          }
+        },
+        {
+          "id": "failDiff3",
+          "component": "CodeBlock",
+          "code": {
+            "@path": "/failures/2/code"
+          },
+          "language": "diff",
+          "variant": "diff",
+          "filename": {
+            "@path": "/failures/2/file"
+          },
+          "label": "Assertion output"
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "rerunButton"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "rerunButton",
+          "component": "Button",
+          "label": "Re-run failed tests",
+          "variant": "primary",
+          "leading": "Play",
+          "action": {
+            "event": {
+              "name": "run_failed_tests",
+              "context": {
+                "package": "auth",
+                "scope": "failed"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

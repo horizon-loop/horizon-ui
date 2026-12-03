@@ -1,0 +1,52 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "dauCard",
+            "howCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "dauCard",
+          "component": "Card",
+          "title": "Daily active users — last 30 days",
+          "description": "One row per day, deduplicated by user",
+          "child": "dauCode"
+        },
+        {
+          "id": "dauCode",
+          "component": "CodeBlock",
+          "code": "SELECT\n  DATE(event_at)          AS day,\n  COUNT(DISTINCT user_id) AS dau\nFROM events\nWHERE event_at >= CURRENT_DATE - INTERVAL '30 days'\n  AND event_at <  CURRENT_DATE\nGROUP BY day\nORDER BY day ASC;",
+          "language": "plain",
+          "filename": "dau_daily.sql",
+          "showLineNumbers": true
+        },
+        {
+          "id": "howCard",
+          "component": "Card",
+          "title": "How it works",
+          "child": "howMd"
+        },
+        {
+          "id": "howMd",
+          "component": "Markdown",
+          "source": "- **`COUNT(DISTINCT user_id)`** collapses all of a user’s events into one count per day — someone active 50 times still counts once.\n- **Half-open window** (`>=` start, `<` today) keeps results stable: today’s partial data doesn’t shift the range mid-query.\n- **`GROUP BY day`** buckets by calendar day; `ORDER BY` returns oldest → newest, ready to plot.\n\n**To adapt:** rename `events`, `event_at` and `user_id` to your table and columns. Dialect variants:\n\n| Dialect | 30-day cutoff |\n| --- | --- |\n| Postgres | `CURRENT_DATE - INTERVAL '30 days'` |\n| BigQuery | `DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY)` |\n| Snowflake | `DATEADD(day, -30, CURRENT_DATE)` |\n\nIf timestamps aren’t stored in UTC, normalize first, e.g. `DATE(event_at AT TIME ZONE 'UTC')`, so a user isn’t split across two buckets."
+        }
+      ]
+    }
+  }
+]

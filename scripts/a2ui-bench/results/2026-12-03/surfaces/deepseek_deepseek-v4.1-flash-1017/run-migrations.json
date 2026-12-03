@@ -1,0 +1,411 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "mig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "mig",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Validate 6 pending migrations",
+            "status": "done",
+            "detail": "checksums match · no drift"
+          },
+          {
+            "id": "p2",
+            "label": "Acquire advisory lock on stg-pg-01",
+            "status": "done",
+            "detail": "lock 8842193 held"
+          },
+          {
+            "id": "p3",
+            "label": "Apply 001–003 · additive changes",
+            "status": "done",
+            "detail": "0.42s + 1.18s + 3.06s"
+          },
+          {
+            "id": "p4",
+            "label": "Backfill tenants.currency",
+            "status": "active",
+            "detail": "batch 17 of 25 · 8,412 rows"
+          },
+          {
+            "id": "p5",
+            "label": "Create index sessions(expires_at)",
+            "status": "pending",
+            "detail": "est. 4s"
+          },
+          {
+            "id": "p6",
+            "label": "Drop table legacy_events",
+            "status": "pending",
+            "detail": "2.1M rows · needs approval"
+          },
+          {
+            "id": "p7",
+            "label": "Verify schema and write migration log",
+            "status": "pending"
+          }
+        ],
+        "migrations": [
+          {
+            "id": "m1",
+            "seq": "001",
+            "name": "20260601_add_orders_currency",
+            "status": "applied",
+            "duration": "0.42s",
+            "rows": "—"
+          },
+          {
+            "id": "m2",
+            "seq": "002",
+            "name": "20260603_create_audit_log",
+            "status": "applied",
+            "duration": "1.18s",
+            "rows": "—"
+          },
+          {
+            "id": "m3",
+            "seq": "003",
+            "name": "20260605_orders_status_index",
+            "status": "applied",
+            "duration": "3.06s",
+            "rows": "—"
+          },
+          {
+            "id": "m4",
+            "seq": "004",
+            "name": "20260612_tenants_backfill_null",
+            "status": "running",
+            "duration": "12.4s",
+            "rows": "8,412"
+          },
+          {
+            "id": "m5",
+            "seq": "005",
+            "name": "20260614_sessions_expires_at",
+            "status": "pending",
+            "duration": "—",
+            "rows": "—"
+          },
+          {
+            "id": "m6",
+            "seq": "006",
+            "name": "20260615_drop_legacy_events",
+            "status": "approval",
+            "duration": "—",
+            "rows": "2.1M"
+          }
+        ],
+        "tool": {
+          "id": "call_7f21c",
+          "tool": "psql",
+          "title": "UPDATE tenants SET currency = 'USD' WHERE currency IS NULL",
+          "args": {
+            "host": "stg-pg-01.internal",
+            "db": "staging",
+            "batch_size": 500,
+            "batches_done": 17,
+            "batches_total": 25
+          },
+          "result": "17/25 batches · 8,412 rows updated · 12.4s elapsed",
+          "resultKind": "text",
+          "status": "running",
+          "durationMs": 12400
+        },
+        "approval": {
+          "tool": "psql",
+          "summary": "Drop table legacy_events (2.1M rows) on staging",
+          "command": "psql -h stg-pg-01.internal -d staging -f migrations/006_drop_legacy_events.sql",
+          "files": [
+            "migrations/006_drop_legacy_events.sql"
+          ],
+          "risk": "high"
+        },
+        "approvalDecided": "",
+        "approvalNote": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "mig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statusRow",
+            "runCard",
+            "stepsCard",
+            "permCard",
+            "gridCard",
+            "toolCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "ai",
+          "title": "Migrations running on staging",
+          "text": "3 of 6 applied to stg-pg-01 · 1 running now · 1 step needs your approval before the agent continues."
+        },
+        {
+          "id": "statusRow",
+          "component": "Row",
+          "children": [
+            "agentStatus",
+            "pillsRow"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Migration agent",
+          "detail": "Applying 20260612_tenants_backfill_null (17/25 batches)",
+          "model": "apollo-deep",
+          "elapsedMs": 42000
+        },
+        {
+          "id": "pillsRow",
+          "component": "Row",
+          "children": [
+            "pillTarget",
+            "pillSchema",
+            "pillLock"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "pillTarget",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "staging",
+          "detail": "stg-pg-01.internal"
+        },
+        {
+          "id": "pillSchema",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "schema v42",
+          "detail": "checksums verified"
+        },
+        {
+          "id": "pillLock",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "lock",
+          "detail": "8842193"
+        },
+        {
+          "id": "runCard",
+          "component": "Card",
+          "title": "Run summary",
+          "description": "mig_20260617_0941 · started 09:41:02 UTC · exit code pending",
+          "child": "runBody",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "runBody",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "runProgress"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statApplied",
+            "statRows",
+            "statDuration",
+            "statFailures"
+          ],
+          "gap": 6,
+          "wrap": true
+        },
+        {
+          "id": "statApplied",
+          "component": "Stat",
+          "label": "Applied",
+          "value": "3",
+          "unit": "of 6",
+          "tone": "ai",
+          "icon": "Check"
+        },
+        {
+          "id": "statRows",
+          "component": "Stat",
+          "label": "Rows backfilled",
+          "value": "8,412",
+          "unit": "rows",
+          "tone": "accent"
+        },
+        {
+          "id": "statDuration",
+          "component": "Stat",
+          "label": "Elapsed",
+          "value": "42s",
+          "tone": "neutral"
+        },
+        {
+          "id": "statFailures",
+          "component": "Stat",
+          "label": "Failures",
+          "value": "0",
+          "tone": "success"
+        },
+        {
+          "id": "runProgress",
+          "component": "ProgressBar",
+          "value": 52,
+          "max": 100,
+          "label": "Overall progress",
+          "showValue": true,
+          "tone": "ai",
+          "size": "sm"
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Steps",
+          "description": "Live plan for this run",
+          "child": "plan",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "permCard",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/approval"
+          },
+          "title": "Approval needed for the final step",
+          "description": "Queued as step 006. The agent will run it after the backfill and index steps finish.",
+          "assistantName": "Apollo",
+          "decided": {
+            "@path": "/approvalDecided"
+          },
+          "decidedNote": {
+            "@path": "/approvalNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "migration_decision",
+              "context": {
+                "migration": "006_drop_legacy_events",
+                "run": "mig_20260617_0941",
+                "decision": {
+                  "@path": "/approvalDecided"
+                },
+                "note": {
+                  "@path": "/approvalNote"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Pending migrations",
+          "description": "staging · main@8f2c1a4",
+          "child": "grid",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "seq",
+              "header": "#",
+              "width": 56,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Migration",
+              "minWidth": 280,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "width": 100,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "rows",
+              "header": "Rows",
+              "width": 90,
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/migrations"
+          },
+          "sort": {
+            "key": "seq",
+            "dir": "asc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 300
+        },
+        {
+          "id": "toolCard",
+          "component": "Card",
+          "title": "Current statement",
+          "description": "psql · batch 17 of 25",
+          "child": "tool",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "tool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tool"
+          }
+        }
+      ]
+    }
+  }
+]

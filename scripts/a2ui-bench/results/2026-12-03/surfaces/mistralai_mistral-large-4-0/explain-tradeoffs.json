@@ -1,0 +1,335 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "render_cmp",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "choice": "",
+        "comparison": [
+          {
+            "id": "r1",
+            "criterion": "First paint (TTFB)",
+            "ssr": "Server computes per request; higher TTFB (~300-500 ms)",
+            "ssg": "Pre-built HTML from CDN edge; near-instant (~30-60 ms)"
+          },
+          {
+            "id": "r2",
+            "criterion": "SEO",
+            "ssr": "Full HTML per request, always crawlable",
+            "ssg": "Full HTML at build time; equally crawlable"
+          },
+          {
+            "id": "r3",
+            "criterion": "Content freshness",
+            "ssr": "Always live data, no rebuild needed",
+            "ssg": "Frozen until rebuild or revalidation (ISR)"
+          },
+          {
+            "id": "r4",
+            "criterion": "Personalization",
+            "ssr": "Easy: per-user content at request time",
+            "ssg": "Hard: needs client-side fetch or edge logic"
+          },
+          {
+            "id": "r5",
+            "criterion": "Cost & ops",
+            "ssr": "Always-on servers, scaling, cold starts",
+            "ssg": "Static files on a CDN; near-zero marginal cost"
+          },
+          {
+            "id": "r6",
+            "criterion": "Build / deploy",
+            "ssr": "No build step; deploy code only",
+            "ssg": "Build time scales with page count; large sites slow to build"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "render_cmp",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "statsRow",
+            "decisionHint",
+            "decision",
+            "gridLabel",
+            "grid",
+            "tabs",
+            "alert"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Server-Side Rendering vs Static Generation — marketing site",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Trade-offs in speed, freshness, SEO, personalization and cost when choosing how to render our marketing site.",
+          "variant": "caption"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statSsg",
+            "statSsr",
+            "statCost",
+            "statSeo"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statSsg",
+          "component": "Stat",
+          "label": "SSG median TTFB",
+          "value": "45 ms",
+          "delta": -91,
+          "tone": "success",
+          "icon": "fastForward"
+        },
+        {
+          "id": "statSsr",
+          "component": "Stat",
+          "label": "SSR median TTFB",
+          "value": "380 ms",
+          "tone": "warning",
+          "icon": "refresh"
+        },
+        {
+          "id": "statCost",
+          "component": "Stat",
+          "label": "Hosting cost / 1M views (SSG)",
+          "value": "$0-5",
+          "tone": "success",
+          "icon": "payment"
+        },
+        {
+          "id": "statSeo",
+          "component": "Stat",
+          "label": "Crawler-ready HTML",
+          "value": "Both",
+          "tone": "info",
+          "icon": "search"
+        },
+        {
+          "id": "decisionHint",
+          "component": "Text",
+          "text": "Pick one approach below — the recommended option is pre-marked.",
+          "variant": "caption"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Which rendering strategy for the marketing site?",
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static Generation (SSG + ISR)",
+              "description": "Pre-render every page at build time; revalidate on a schedule or on demand.",
+              "pros": [
+                "Near-instant loads from the CDN edge",
+                "Full HTML for crawlers — best-in-class SEO",
+                "Near-zero hosting cost, scales for free",
+                "No runtime dependency on a database"
+              ],
+              "cons": [
+                "Content stale until revalidate (ISR helps)",
+                "Build time grows with page count",
+                "No per-request personalization"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "ssr",
+              "title": "Server-Side Rendering (SSR)",
+              "description": "Render HTML on the server for every request.",
+              "pros": [
+                "Always-fresh content, no rebuilds",
+                "Per-request personalization and A/B tests",
+                "No build step — deploy code and go"
+              ],
+              "cons": [
+                "Higher TTFB — every hit waits on the server",
+                "Always-on compute; cost scales with traffic",
+                "Cold starts, scaling and failure complexity"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "hybrid",
+              "title": "Hybrid: SSG core + edge SSR islands",
+              "description": "Static marketing pages with small dynamic islands rendered at the edge.",
+              "pros": [
+                "Fast static shell with fresh dynamic bits",
+                "Best of both worlds for a marketing site",
+                "Cost stays low; only islands use compute"
+              ],
+              "cons": [
+                "Two rendering paths to maintain",
+                "More moving parts than pure SSG"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "choose_rendering_strategy",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "gridLabel",
+          "component": "Text",
+          "text": "Side-by-side comparison",
+          "variant": "body"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "criterion",
+              "header": "Criterion",
+              "width": 180
+            },
+            {
+              "key": "ssr",
+              "header": "Server-Side Rendering",
+              "width": 320
+            },
+            {
+              "key": "ssg",
+              "header": "Static Generation",
+              "width": 320
+            }
+          ],
+          "rows": {
+            "@path": "/comparison"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 320
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "tabs": [
+            {
+              "title": "Server-Side Rendering",
+              "child": "ssrTab"
+            },
+            {
+              "title": "Static Generation",
+              "child": "ssgTab"
+            }
+          ],
+          "variant": "pill"
+        },
+        {
+          "id": "ssrTab",
+          "component": "Column",
+          "children": [
+            "ssrProsCard",
+            "ssrConsCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "ssrProsCard",
+          "component": "Card",
+          "title": "Pros — SSR",
+          "child": "ssrProsMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "ssrProsMd",
+          "component": "Markdown",
+          "source": "- Always-fresh content rendered per request\n- Per-request personalization, auth and A/B tests\n- No build step: deploy code and it's live\n- Ideal for real-time or user-specific data"
+        },
+        {
+          "id": "ssrConsCard",
+          "component": "Card",
+          "title": "Cons — SSR",
+          "child": "ssrConsMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "ssrConsMd",
+          "component": "Markdown",
+          "source": "- Higher TTFB — users wait on the server every hit\n- Always-on compute: cost scales with traffic, cold starts\n- More failure modes: if the DB or API is down, pages are down\n- Harder to scale at traffic spikes"
+        },
+        {
+          "id": "ssgTab",
+          "component": "Column",
+          "children": [
+            "ssgProsCard",
+            "ssgConsCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "ssgProsCard",
+          "component": "Card",
+          "title": "Pros — SSG",
+          "child": "ssgProsMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "ssgProsMd",
+          "component": "Markdown",
+          "source": "- HTML pre-built and served from the CDN edge — near-instant loads\n- Full HTML at build time: best-in-class SEO\n- Near-zero hosting cost; scales to any traffic for free\n- Simple, reliable deploys with no runtime DB dependency"
+        },
+        {
+          "id": "ssgConsCard",
+          "component": "Card",
+          "title": "Cons — SSG",
+          "child": "ssgConsMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "ssgConsMd",
+          "component": "Markdown",
+          "source": "- Content is frozen until rebuild/revalidate (ISR mitigates)\n- Build time grows with page count\n- No per-request personalization without a client-side fetch\n- Secrets or private data can never be baked into pages"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Recommendation",
+          "text": "Ship the marketing site with static generation + ISR (revalidate every few minutes or on publish). You get instant loads, perfect SEO and near-zero cost; reserve SSR/edge rendering for the few dynamic areas like account pages or live pricing.",
+          "icon": "check"
+        }
+      ]
+    }
+  }
+]

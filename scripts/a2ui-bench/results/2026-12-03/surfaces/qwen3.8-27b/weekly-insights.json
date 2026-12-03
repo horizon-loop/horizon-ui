@@ -2,145 +2,163 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "weekly_insights",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {
-        "insights": [
+      "surfaceId": "insights",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "insights",
+      "path": "/",
+      "value": {
+        "findings": [
           {
-            "id": "activation",
-            "title": "Activation rate is up 8%",
-            "value": "34.2%",
-            "delta": 8.1,
+            "id": "f1",
+            "title": "Activation conversion up after onboarding revamp",
+            "value": "64%",
+            "delta": 12.4,
             "tone": "success",
-            "body": "New users who invite a teammate within 24h of signup. The onboarding checklist shipped Tuesday is the likely driver.",
+            "body": "New user signups completing the 3-step setup rose 12.4% week-over-week after we trimmed the invite step and moved it to day 2. Cohorts from Tue onward are tracking +8pts above last week at day 7 retention.",
             "series": [
-              28.1,
-              28.9,
-              29.4,
-              30.2,
-              31,
-              32.4,
-              34.2
+              48,
+              50,
+              52,
+              55,
+              54,
+              58,
+              61,
+              64
             ]
           },
           {
-            "id": "api_latency",
-            "title": "API p95 latency degraded",
+            "id": "f2",
+            "title": "Checkout API p95 latency trending up",
             "value": "412ms",
-            "delta": 12.4,
+            "delta": 9.1,
             "tone": "warning",
-            "body": "p95 is up 12% week-over-week, concentrated in the EU region after the cache layer rollout on Thursday.",
+            "body": "p95 on /v1/checkout/session crept from 378ms to 412ms over the week. The 04:20 UTC deploy to payments-us added an extra ledger lookup on the hot path; 3.1% of carts timed out before retry.",
             "series": [
-              358,
-              361,
-              355,
-              364,
               372,
-              389,
+              375,
+              381,
+              388,
+              378,
+              395,
+              405,
               412
             ]
           },
           {
-            "id": "revenue",
-            "title": "MRR hit a new high",
-            "value": "$248k",
-            "delta": 4.7,
+            "id": "f3",
+            "title": "Support tickets down after KB rewrite",
+            "value": "-22%",
+            "delta": -22,
             "tone": "success",
-            "body": "Fourth consecutive monthly record. Growth is now evenly split between new customers and expansion, a first this year.",
+            "body": "“How do I reset my 2FA?” volume fell 22% after we consolidated the two conflicting articles into one with a screenshot walkthrough. Total ticket volume is down 6.4% week-over-week with CSAT holding at 4.6.",
             "series": [
-              214,
-              219,
-              226,
-              231,
-              236,
-              242,
-              248
+              148,
+              151,
+              139,
+              142,
+              131,
+              127,
+              118,
+              115
             ]
           },
           {
-            "id": "churn",
-            "title": "Churn ticked up in the SMB tier",
-            "value": "2.1%",
-            "delta": 15,
+            "id": "f4",
+            "title": "iOS app store rating dipped",
+            "value": "4.2★",
+            "delta": -4.8,
             "tone": "danger",
-            "body": "Monthly churn on 5-50 seat workspaces rose from 1.8% to 2.1%. The top cancellation reason is price, up from billing errors.",
+            "body": "Average rating slipped from 4.4 to 4.2 after the 3.9.0 build. 14 of 21 new 1-star reviews mention the sync loop draining battery on the home screen; the crash is reproducible on iOS 17.4.",
             "series": [
-              1.6,
-              1.7,
-              1.8,
-              1.8,
-              1.9,
-              2,
-              2.1
+              4.5,
+              4.5,
+              4.4,
+              4.4,
+              4.3,
+              4.3,
+              4.2,
+              4.2
             ]
           },
           {
-            "id": "feature_flag",
-            "title": "Search redesign converts better",
-            "value": "+11%",
-            "delta": 11,
-            "tone": "ai",
-            "body": "The new search surface (flag search_v2) lifted result-to-click by 11% in the 10% rollout. Ready to promote if you sign off.",
+            "id": "f5",
+            "title": "Search relevance on enterprise plan improved",
+            "value": "0.71",
+            "delta": 6.2,
+            "tone": "info",
+            "body": "Mean reciprocal rank on the 200-query eval set climbed from 0.67 to 0.71 after we re-weighted the lexical signal over BM25 and demoted the LLM reranker for sub-10ms budgets. Enterprise click-through on results is +3.9%.",
             "series": [
-              1,
-              2,
-              2,
-              3,
-              4,
-              6,
-              11
+              64,
+              65,
+              66,
+              66,
+              67,
+              68,
+              69,
+              71
+            ]
+          },
+          {
+            "id": "f6",
+            "title": "Trial-to-paid conversion steady",
+            "value": "18.4%",
+            "delta": 0.9,
+            "tone": "neutral",
+            "body": "Conversion from 14-day trial to paid held at 18.4%, +0.9% week-over-week. The “export your data” reminder on day 10 is the single biggest driver; the upgrade-nudge email continues to underperform (-1.2%).",
+            "series": [
+              17.8,
+              18,
+              17.9,
+              18.1,
+              18,
+              18.2,
+              18.3,
+              18.4
             ]
           }
         ]
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "insights",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "header",
-            "insightCarousel"
+            "title",
+            "subtitle",
+            "carousel"
           ],
-          "justify": "start",
-          "align": "stretch",
-          "weight": 1,
           "gap": 3
         },
         {
           "id": "title",
           "component": "Text",
           "text": "This week's product insights",
-          "variant": "body",
-          "weight": 1
+          "variant": "body"
         },
         {
           "id": "subtitle",
           "component": "Text",
-          "text": "Five findings, one card per page. Use the arrows to step through them.",
-          "variant": "caption",
-          "weight": 1
+          "text": "6 findings from the last 7 days · one card per finding",
+          "variant": "caption"
         },
         {
-          "id": "header",
-          "component": "Column",
-          "children": [
-            "title",
-            "subtitle"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 0
-        },
-        {
-          "id": "insightCarousel",
+          "id": "carousel",
           "component": "InsightCarousel",
           "insights": {
-            "@path": "/insights"
+            "@path": "/findings"
           },
-          "pageSize": 1,
-          "weight": 1
+          "pageSize": 3
         }
       ]
     }

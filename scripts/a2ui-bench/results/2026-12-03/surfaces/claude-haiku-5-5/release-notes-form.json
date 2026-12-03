@@ -1,0 +1,164 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "releaseNotes",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "releaseNotes",
+      "path": "/",
+      "value": {
+        "release": {
+          "version": "4.2.0",
+          "date": "2025-06-12",
+          "highlights": "- Faster incremental sync\n- Redesigned settings panel\n- Fixed workspace reload on Windows",
+          "breaking": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "releaseNotes",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingField",
+            "actions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Release notes 4.2",
+          "variant": "body"
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "required": true,
+          "hint": "Semantic version, for example 4.2.0",
+          "child": "versionInput"
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/release/version"
+          },
+          "placeholder": "4.2.0",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  },
+                  "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"
+                }
+              },
+              "message": "Use the form x.y.z"
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "required": true,
+          "child": "dateInput"
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/release/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "label": "Date"
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "hint": "One highlight per line",
+          "child": "highlightsInput"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/highlights"
+          },
+          "placeholder": "- Describe a highlight",
+          "autoGrow": true,
+          "minRows": 4
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "hint": "Turn on if users must change something when upgrading",
+          "child": "breakingInput"
+        },
+        {
+          "id": "breakingInput",
+          "component": "Switch",
+          "checked": {
+            "@path": "/release/breaking"
+          },
+          "label": "This release contains breaking changes"
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "publishButton"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "publishButton",
+          "component": "Button",
+          "label": "Publish notes",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "publish",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breaking": {
+                  "@path": "/release/breaking"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

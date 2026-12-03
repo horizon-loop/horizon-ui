@@ -1,0 +1,67 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau30",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "code",
+            "notes"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Daily Active Users — Last 30 Days",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Counts distinct users with at least one session per day, including today.",
+          "variant": "caption"
+        },
+        {
+          "id": "code",
+          "component": "CodeBlock",
+          "code": "WITH date_range AS (\n  SELECT generate_series(\n    CURRENT_DATE - INTERVAL '29 days',\n    CURRENT_DATE,\n    INTERVAL '1 day'\n  )::date AS activity_date\n)\nSELECT\n  d.activity_date,\n  COUNT(DISTINCT s.user_id) AS daily_active_users\nFROM date_range d\nLEFT JOIN sessions s\n  ON s.started_at::date = d.activity_date\nGROUP BY d.activity_date\nORDER BY d.activity_date;",
+          "language": "plain",
+          "filename": "daily_active_users.sql",
+          "showLineNumbers": false,
+          "wrap": false
+        },
+        {
+          "id": "notes",
+          "component": "Column",
+          "children": [
+            "note1",
+            "note2"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "note1",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Why this works",
+          "text": "The date_range generates exactly 30 calendar days, including today. The LEFT JOIN keeps days with no sessions, returning them with a count of 0."
+        },
+        {
+          "id": "note2",
+          "component": "InlineAlert",
+          "tone": "neutral",
+          "title": "Adjustments",
+          "text": "Replace sessions with your events or logins table. For a rolling window instead of calendar days, filter sessions to started_at >= CURRENT_DATE - INTERVAL '30 days' and group by date."
+        }
+      ]
+    }
+  }
+]

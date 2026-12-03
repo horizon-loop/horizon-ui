@@ -1,0 +1,96 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "license",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "license",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "question"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "How should we handle the new AGPL dependency?",
+          "description": "AGPL may impose source-disclosure obligations when the software is distributed or offered over a network. Choose the option that fits your licensing requirements.",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep the AGPL dependency",
+              "description": "Retain the new dependency under its current license.",
+              "pros": [
+                "No migration work",
+                "Keep current features and updates"
+              ],
+              "cons": [
+                "May require AGPL compliance and affect project licensing"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "Confirm compatibility with your distribution model and compliance obligations."
+            },
+            {
+              "id": "replace",
+              "label": "Replace it",
+              "description": "Find a permissively licensed alternative and migrate to it.",
+              "pros": [
+                "Avoid introducing AGPL obligations",
+                "May provide a maintained, compatible path"
+              ],
+              "cons": [
+                "Requires evaluation and migration work"
+              ],
+              "recommended": true,
+              "effort": "medium",
+              "detail": "Assess feature parity, maintenance, and license compatibility."
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor an older MIT version",
+              "description": "Use and maintain a prior release available under MIT, after verifying its license and provenance.",
+              "pros": [
+                "Preserve a permissive license",
+                "Potentially minimize immediate code changes"
+              ],
+              "cons": [
+                "Misses upstream fixes and updates",
+                "Creates ongoing maintenance and security backport work"
+              ],
+              "recommended": false,
+              "effort": "medium",
+              "detail": "Verify the exact version's license and plan how to handle security updates."
+            }
+          ],
+          "multiple": false,
+          "allowOther": false,
+          "allowMore": false,
+          "value": [],
+          "status": "open",
+          "thread": [],
+          "onSubmit": {
+            "event": {
+              "name": "license_choice",
+              "context": {
+                "value": {
+                  "@path": "/question/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

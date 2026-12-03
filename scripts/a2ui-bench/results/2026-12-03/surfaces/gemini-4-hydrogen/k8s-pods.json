@@ -1,0 +1,218 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "checkout_pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "checkout_pods",
+      "path": "/pods",
+      "value": [
+        {
+          "id": "pod_1",
+          "name": "checkout-api-7d9c4b8f6-xk2lp",
+          "status": "CrashLoopBackOff",
+          "restarts": 7,
+          "lastRestart": "4m ago",
+          "reason": "OOMKilled (Exit 137)",
+          "node": "ip-10-24-18-92"
+        },
+        {
+          "id": "pod_2",
+          "name": "payment-worker-5f8b9c7d4-9m4qv",
+          "status": "Running",
+          "restarts": 2,
+          "lastRestart": "19m ago",
+          "reason": "Liveness probe failed",
+          "node": "ip-10-24-12-41"
+        },
+        {
+          "id": "pod_3",
+          "name": "cart-sync-6c4d8e9f5-2w8zt",
+          "status": "Running",
+          "restarts": 1,
+          "lastRestart": "38m ago",
+          "reason": "Error (Exit 1)",
+          "node": "ip-10-24-15-07"
+        },
+        {
+          "id": "pod_4",
+          "name": "tax-calculator-8b7a6c5d4-r6n3j",
+          "status": "ImagePullBackOff",
+          "restarts": 3,
+          "lastRestart": "51m ago",
+          "reason": "ErrImagePull",
+          "node": "ip-10-24-18-92"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "checkout_pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summary_row",
+            "pods_card"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "summary_row",
+          "component": "Row",
+          "children": [
+            "stat_restarted_pods",
+            "stat_total_restarts",
+            "stat_unhealthy"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "stat_restarted_pods",
+          "component": "Stat",
+          "label": "Restarted Pods (1h)",
+          "value": "4",
+          "tone": "warning",
+          "icon": "Box",
+          "weight": 1
+        },
+        {
+          "id": "stat_total_restarts",
+          "component": "Stat",
+          "label": "Total Restarts",
+          "value": "13",
+          "tone": "danger",
+          "icon": "RotateCw",
+          "weight": 1
+        },
+        {
+          "id": "stat_unhealthy",
+          "component": "Stat",
+          "label": "Currently Unhealthy",
+          "value": "2",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "pods_card",
+          "component": "Card",
+          "title": "checkout Namespace — Restarted Pods",
+          "description": "Pods with one or more container restarts in the last 60 minutes.",
+          "actions": "header_actions",
+          "child": "pods_grid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "header_actions",
+          "component": "Row",
+          "children": [
+            "ns_badge",
+            "refresh_btn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "ns_badge",
+          "component": "Badge",
+          "label": "ns: checkout",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "refresh_btn",
+          "component": "IconButton",
+          "icon": "RefreshCw",
+          "label": "Refresh pods",
+          "variant": "secondary",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refreshPods",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        },
+        {
+          "id": "pods_grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Pod",
+              "minWidth": 220,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 150,
+              "sortable": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 95,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last Restart",
+              "width": 120,
+              "sortable": true
+            },
+            {
+              "key": "reason",
+              "header": "Last Reason",
+              "minWidth": 170,
+              "sortable": true
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "width": 140,
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspectPod",
+              "context": {
+                "namespace": "checkout"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

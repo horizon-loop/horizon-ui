@@ -1,0 +1,150 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "overviewCard",
+            "exampleCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "overviewCard",
+          "component": "Card",
+          "title": "Exponential Backoff with Jitter",
+          "description": "A retry strategy for handling transient failures without overwhelming downstream services.",
+          "child": "overviewBody"
+        },
+        {
+          "id": "overviewBody",
+          "component": "Column",
+          "children": [
+            "explanationMd",
+            "tipAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "explanationMd",
+          "component": "Markdown",
+          "source": "### What it is\n**Exponential backoff** increases the wait time between retries exponentially after each failure (e.g., `100ms`, `200ms`, `400ms`, `800ms`), giving a struggling service time to recover.\n\n**Jitter** adds randomness to that delay. Without jitter, many clients that failed at the same time will retry in lockstep—creating a **thundering herd** that spikes load again.\n\n### When to use it\n- **Transient network or server errors:** HTTP `429` (Too Many Requests), `502`, `503`, `504`, or connection timeouts.\n- **Rate-limited APIs:** When a `Retry-After` header is not provided.\n- **Idempotent operations:** Reads (`GET`) or writes with idempotency keys.\n\n### When NOT to use it\n- **Permanent client errors:** `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, or `404 Not Found` will not succeed on retry.\n- **Non-idempotent writes without keys:** Retrying a payment or creation request without an idempotency key risks duplicate side effects.\n- **User-facing synchronous paths with tight SLAs:** Long backoff chains can block UI responsiveness; fail fast or use a circuit breaker instead."
+        },
+        {
+          "id": "tipAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Best Practice: Full Jitter + Cap",
+          "text": "Always cap the maximum delay (maxDelay) and limit total retry attempts. Full Jitter (random between 0 and min(maxDelay, baseDelay * 2^attempt)) spreads retries evenly and reduces total work."
+        },
+        {
+          "id": "exampleCard",
+          "component": "Card",
+          "title": "Implementation & Retry Schedule",
+          "description": "Full Jitter algorithm and sample delay progression (base = 100ms, cap = 5000ms)",
+          "child": "exampleTabs"
+        },
+        {
+          "id": "exampleTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "TypeScript Example",
+              "child": "codeExample"
+            },
+            {
+              "title": "Sample Progression",
+              "child": "scheduleGrid"
+            }
+          ]
+        },
+        {
+          "id": "codeExample",
+          "component": "CodeBlock",
+          "language": "typescript",
+          "filename": "retryWithBackoff.ts",
+          "showLineNumbers": true,
+          "code": "async function retryWithBackoff<T>(\n  fn: () => Promise<T>,\n  maxAttempts = 5,\n  baseDelayMs = 100,\n  maxDelayMs = 5000\n): Promise<T> {\n  for (let attempt = 0; attempt < maxAttempts; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === maxAttempts - 1) throw err;\n      const expDelay = Math.min(maxDelayMs, baseDelayMs * 2 ** attempt);\n      const jitterDelay = Math.random() * expDelay;\n      await new Promise((r) => setTimeout(r, jitterDelay));\n    }\n  }\n  throw new Error(\"Unreachable\");\n}"
+        },
+        {
+          "id": "scheduleGrid",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "attempt",
+              "header": "Attempt",
+              "align": "center"
+            },
+            {
+              "key": "expWindow",
+              "header": "Capped Window (ms)",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "fullJitter",
+              "header": "Full Jitter Range",
+              "mono": true
+            },
+            {
+              "key": "sampleWait",
+              "header": "Example Wait",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "attempt": "1",
+              "expWindow": "100",
+              "fullJitter": "0 - 100 ms",
+              "sampleWait": "64 ms"
+            },
+            {
+              "id": "r2",
+              "attempt": "2",
+              "expWindow": "200",
+              "fullJitter": "0 - 200 ms",
+              "sampleWait": "142 ms"
+            },
+            {
+              "id": "r3",
+              "attempt": "3",
+              "expWindow": "400",
+              "fullJitter": "0 - 400 ms",
+              "sampleWait": "215 ms"
+            },
+            {
+              "id": "r4",
+              "attempt": "4",
+              "expWindow": "800",
+              "fullJitter": "0 - 800 ms",
+              "sampleWait": "590 ms"
+            },
+            {
+              "id": "r5",
+              "attempt": "5",
+              "expWindow": "1600",
+              "fullJitter": "0 - 1600 ms",
+              "sampleWait": "980 ms"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

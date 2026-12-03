@@ -1,0 +1,273 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rebasePush",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "approval": {
+          "decision": "",
+          "note": ""
+        },
+        "atStake": [
+          {
+            "id": "k1",
+            "sha": "9f21c0b",
+            "subject": "feat: batch webhook retries (rebuilt)",
+            "author": "you",
+            "fate": "kept — new SHA"
+          },
+          {
+            "id": "k2",
+            "sha": "c47ae81",
+            "subject": "fix: cancel stale webhooks (rebuilt)",
+            "author": "you",
+            "fate": "kept — new SHA"
+          },
+          {
+            "id": "k3",
+            "sha": "2d0b9f4",
+            "subject": "chore: bump Go to 1.24 (rebuilt)",
+            "author": "you",
+            "fate": "kept — new SHA"
+          },
+          {
+            "id": "d1",
+            "sha": "7b4d019",
+            "subject": "fix: retry queue poison messages",
+            "author": "m.oss",
+            "fate": "discarded from remote"
+          },
+          {
+            "id": "d2",
+            "sha": "e5c2a77",
+            "subject": "docs: webhook runbook",
+            "author": "s.ray",
+            "fate": "discarded from remote"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rebasePush",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "leadAlert",
+            "stateCard",
+            "riskCard",
+            "decision",
+            "saferBtn",
+            "footnote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "pill"
+          ],
+          "gap": 3,
+          "align": "center",
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Force-push check — main vs origin/main",
+          "variant": "body"
+        },
+        {
+          "id": "pill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "diverged",
+          "detail": "ahead 3 · behind 2"
+        },
+        {
+          "id": "leadAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Short answer: not yet",
+          "text": "Your rebase left 2 teammate commits out of local main. Force-pushing now would discard them from origin, not just republish your 3 commits."
+        },
+        {
+          "id": "stateCard",
+          "component": "Card",
+          "title": "Branch state",
+          "description": "after git pull --rebase",
+          "child": "stateGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "stateGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Local main",
+              "value": "f3d81aa — 3 commits, SHAs rebuilt by the rebase"
+            },
+            {
+              "key": "origin/main",
+              "value": "7b4d019 — 2 newer commits from m.oss and s.ray"
+            },
+            {
+              "key": "Divergence",
+              "value": "ahead 3 · behind 2 → a plain push is rejected; only force works"
+            },
+            {
+              "key": "Tracking main",
+              "value": "3 people (you, m.oss, s.ray) — last pull 6h ago"
+            },
+            {
+              "key": "Open PR",
+              "value": "#482, pinned to origin/main at 7b4d019"
+            },
+            {
+              "key": "Safe route",
+              "value": "git merge origin/main → resolve → push, no force"
+            }
+          ]
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "title": "The risk, spelled out",
+          "description": "what git push --force-with-lease origin main would do",
+          "child": "riskCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "riskCol",
+          "component": "Column",
+          "children": [
+            "riskMd",
+            "riskDivider",
+            "gridTitle",
+            "discardGrid",
+            "noteInline"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "riskMd",
+          "component": "Markdown",
+          "source": "Your 3 commits land under new SHAs — that part is routine. The danger: **2 teammate commits your rebase left out get dropped from origin** (m.oss and s.ray hit a non-fast-forward on their next pull; PR #482 and its CI go stale), **anyone who already pulled the old refs** gets duplicate, competing commits on their next push, and only **--force-with-lease** (never bare --force) is acceptable, since it refuses if origin moved again. The discard list below is not empty."
+        },
+        {
+          "id": "riskDivider",
+          "component": "Divider",
+          "axis": "horizontal"
+        },
+        {
+          "id": "gridTitle",
+          "component": "Text",
+          "text": "Commits at stake (5)",
+          "variant": "caption"
+        },
+        {
+          "id": "discardGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "sha",
+              "header": "SHA",
+              "mono": true,
+              "width": 100
+            },
+            {
+              "key": "subject",
+              "header": "Commit"
+            },
+            {
+              "key": "author",
+              "header": "Author",
+              "width": 90
+            },
+            {
+              "key": "fate",
+              "header": "After force-push",
+              "width": 180
+            }
+          ],
+          "rows": {
+            "@path": "/atStake"
+          },
+          "density": "compact",
+          "stickyHeader": true
+        },
+        {
+          "id": "noteInline",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Irreversible on a shared branch",
+          "text": "Dropped commits survive only in reflogs and clones for weeks; rewriting history under teammates is the classic source of merge mess."
+        },
+        {
+          "id": "decision",
+          "component": "PermissionPrompt",
+          "title": "Approve the force-push?",
+          "assistantName": "Horizon",
+          "description": "Nothing runs until you decide. Deny and I take the safe route instead.",
+          "action": {
+            "tool": "git push",
+            "summary": "Rewrite origin/main to local main — drops 2 teammate commits",
+            "command": "git push --force-with-lease origin main",
+            "files": [],
+            "risk": "high"
+          },
+          "decided": {
+            "@path": "/approval/decision"
+          },
+          "decidedNote": {
+            "@path": "/approval/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "force_push_decision",
+              "context": {
+                "decision": {
+                  "@path": "/approval/decision"
+                },
+                "note": {
+                  "@path": "/approval/note"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "saferBtn",
+          "component": "Button",
+          "label": "Safe route: merge origin/main into main first",
+          "variant": "secondary",
+          "leading": "GitBranch",
+          "action": {
+            "event": {
+              "name": "choose_safe_route",
+              "context": {
+                "route": "merge-origin"
+              }
+            }
+          }
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Nothing has been pushed. If those 2 commits are actually yours and were re-applied in the rebase, say so — then --force-with-lease is fine."
+        }
+      ]
+    }
+  }
+]

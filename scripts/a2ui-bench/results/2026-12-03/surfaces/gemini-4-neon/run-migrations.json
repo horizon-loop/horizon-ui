@@ -1,0 +1,359 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "staging_migrations",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "staging_migrations",
+      "value": {
+        "steps": [
+          {
+            "id": "inspect",
+            "label": "Inspect pending",
+            "description": "3 migrations queued",
+            "status": "done"
+          },
+          {
+            "id": "snapshot",
+            "label": "Create snapshot",
+            "description": "snap-20250512-1429",
+            "status": "done"
+          },
+          {
+            "id": "migrate",
+            "label": "Apply migrations",
+            "description": "3 applied in 4.1s",
+            "status": "done"
+          },
+          {
+            "id": "verify",
+            "label": "Verify schema",
+            "description": "Integrity checks passed",
+            "status": "done"
+          }
+        ],
+        "calls": {
+          "inspect": {
+            "id": "call_1",
+            "tool": "db.migrate.status",
+            "title": "Check pending migrations on staging",
+            "args": {
+              "env": "staging",
+              "database": "staging-postgres-01"
+            },
+            "result": "Database: staging-postgres-01 (PostgreSQL 16.2)\n3 pending migrations found:\n  1. 20250512141005_add_workspace_quotas\n  2. 20250512141840_index_audit_events_created_at\n  3. 20250512143022_backfill_billing_tier_enum",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 420
+          },
+          "snapshot": {
+            "id": "call_2",
+            "tool": "db.snapshot.create",
+            "title": "Take pre-migration snapshot",
+            "args": {
+              "cluster": "staging-postgres-01",
+              "tag": "pre-migrate-20250512"
+            },
+            "result": "Snapshot snap-20250512-1429 created (14.2 GB, incremental)",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 1580
+          },
+          "migrate": {
+            "id": "call_3",
+            "tool": "db.migrate.apply",
+            "title": "Apply 3 pending migrations",
+            "args": {
+              "env": "staging",
+              "lockTimeoutMs": 5000,
+              "transactional": true
+            },
+            "result": "Applying 20250512141005_add_workspace_quotas ... OK (840ms)\nApplying 20250512141840_index_audit_events_created_at ... OK (2410ms)\nApplying 20250512143022_backfill_billing_tier_enum ... OK (850ms)\nAll 3 migrations applied cleanly.",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 4100
+          },
+          "verify": {
+            "id": "call_4",
+            "tool": "db.schema.verify",
+            "title": "Verify schema checksum and constraints",
+            "args": {
+              "env": "staging",
+              "checkConstraints": true
+            },
+            "result": "Schema version: 20250512143022\nPending migrations: 0\nInvalid indexes: 0\nConstraint validation: PASSED",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 310
+          }
+        },
+        "migrations": [
+          {
+            "id": "20250512141005",
+            "name": "add_workspace_quotas",
+            "duration": "840 ms",
+            "changes": "+2 tables, +1 FK",
+            "status": "Applied"
+          },
+          {
+            "id": "20250512141840",
+            "name": "index_audit_events_created_at",
+            "duration": "2.41 s",
+            "changes": "+1 concurrent index",
+            "status": "Applied"
+          },
+          {
+            "id": "20250512143022",
+            "name": "backfill_billing_tier_enum",
+            "duration": "850 ms",
+            "changes": "12,480 rows updated",
+            "status": "Applied"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "staging_migrations",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "pipelineCard",
+            "stepsCard",
+            "summaryCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "children": [
+            "dbChip",
+            "envBadge"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "dbChip",
+          "component": "ResourceChip",
+          "name": "staging-postgres-01",
+          "monogram": "PG",
+          "color": "cat-2"
+        },
+        {
+          "id": "envBadge",
+          "component": "Badge",
+          "label": "Staging",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Migrations complete",
+          "detail": "3 applied · 6.4s"
+        },
+        {
+          "id": "pipelineCard",
+          "component": "Card",
+          "title": "Migration pipeline",
+          "description": "Applying 3 pending schema migrations to staging-postgres-01",
+          "child": "pipelineCol",
+          "padding": "md"
+        },
+        {
+          "id": "pipelineCol",
+          "component": "Column",
+          "children": [
+            "progressSteps",
+            "progressBar"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "progressSteps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "progressBar",
+          "component": "ProgressBar",
+          "value": 100,
+          "max": 100,
+          "tone": "success",
+          "size": "sm",
+          "label": "4 of 4 stages complete",
+          "showValue": true
+        },
+        {
+          "id": "stepsCard",
+          "component": "Card",
+          "title": "Step-by-step execution",
+          "description": "Tool calls and output captured as each stage ran",
+          "child": "stepsCol",
+          "padding": "md"
+        },
+        {
+          "id": "stepsCol",
+          "component": "Column",
+          "children": [
+            "toolStep1",
+            "toolStep2",
+            "toolStep3",
+            "toolStep4"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "toolStep1",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/inspect"
+          }
+        },
+        {
+          "id": "toolStep2",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/snapshot"
+          }
+        },
+        {
+          "id": "toolStep3",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/migrate"
+          }
+        },
+        {
+          "id": "toolStep4",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/verify"
+          }
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Applied migrations",
+          "description": "Schema head is now 20250512143022 (snapshot snap-20250512-1429 available for rollback)",
+          "child": "migrationsGrid",
+          "footer": "summaryFooter",
+          "padding": "md"
+        },
+        {
+          "id": "migrationsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "id",
+              "header": "Version",
+              "width": 150,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "name",
+              "header": "Migration",
+              "minWidth": 220,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "changes",
+              "header": "Changes",
+              "minWidth": 160
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "width": 100,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 100,
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/migrations"
+          },
+          "density": "compact"
+        },
+        {
+          "id": "summaryFooter",
+          "component": "Row",
+          "children": [
+            "rollbackBtn",
+            "smokeTestBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "rollbackBtn",
+          "component": "Button",
+          "label": "Rollback to snapshot",
+          "variant": "secondary",
+          "leading": "RotateCcw",
+          "action": {
+            "event": {
+              "name": "rollback_migrations",
+              "context": {
+                "env": "staging",
+                "snapshot": "snap-20250512-1429"
+              }
+            }
+          }
+        },
+        {
+          "id": "smokeTestBtn",
+          "component": "Button",
+          "label": "Run staging smoke tests",
+          "variant": "primary",
+          "leading": "Play",
+          "action": {
+            "event": {
+              "name": "run_smoke_tests",
+              "context": {
+                "env": "staging",
+                "schemaVersion": "20250512143022"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

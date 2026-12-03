@@ -2,94 +2,95 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "lru_review",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "lruReview",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "lruReview",
       "components": [
         {
           "id": "root",
+          "component": "Column",
+          "children": [
+            "review"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "review",
           "component": "ReviewFinding",
-          "active": "f1",
-          "applyHint": "Apply fix patches src/cache/lru.ts",
           "findings": [
             {
               "id": "f1",
               "severity": "blocker",
-              "title": "set() evicts a live entry when overwriting an existing key at capacity",
+              "title": "Byte count is never decremented on eviction",
               "file": "src/cache/lru.ts",
-              "line": 40,
-              "endLine": 42,
-              "reviewer": "Review",
+              "line": 84,
+              "endLine": 88,
+              "reviewer": "assistant",
               "category": "correctness",
-              "code": "    if (this.map.size >= this.max) {\n      this.evictOldest();\n    }\n    this.map.delete(key);\n    this.map.set(key, value);",
-              "codeStart": 40,
-              "reasoning": "When the cache is full and `key` already exists, the size check runs before the key is looked up, so `evictOldest()` removes an unrelated entry even though no new slot is needed. Overwriting a hot key therefore silently drops another hot key.",
+              "code": "  evict(): void {\n    const victim = this.tail;\n    this.map.delete(victim.key);\n    this.removeNode(victim);\n  }",
+              "codeStart": 84,
+              "reasoning": "evict() removes the entry but never subtracts victim.bytes from this.bytes. The size counter only grows, so after a few evictions set() evicts on every call and the cache holds almost nothing.",
               "fix": [
-                "-    if (this.map.size >= this.max) {",
-                "+    if (!this.map.has(key) && this.map.size >= this.max) {",
-                "       this.evictOldest();",
-                "     }"
+                "  evict(): void {",
+                "    const victim = this.tail;",
+                "    this.map.delete(victim.key);",
+                "    this.bytes -= victim.bytes;",
+                "    this.removeNode(victim);",
+                "  }"
               ],
-              "fixStart": 40,
+              "fixStart": 84,
               "status": "open"
             },
             {
               "id": "f2",
               "severity": "major",
-              "title": "TTL check compares against createdAt, so refreshed entries expire early",
+              "title": "Overwriting an existing key does not refresh its recency",
               "file": "src/cache/lru.ts",
-              "line": 58,
+              "line": 52,
+              "endLine": 58,
+              "reviewer": "assistant",
               "category": "correctness",
-              "code": "    if (Date.now() - entry.createdAt > this.ttlMs) {",
-              "codeStart": 58,
-              "reasoning": "`get()` measures age from `createdAt` and ignores `expiresAt`, which `set()` already writes. Per-entry TTLs passed to `set()` are ignored, and entries can be served or dropped at the wrong time.",
+              "code": "  set(key: string, value: Buffer): void {\n    const node = this.map.get(key);\n    if (node) node.value = value;\n    else this.insert(key, value);\n  }",
+              "codeStart": 52,
+              "reasoning": "When the key already exists, set() replaces the value but leaves the node where it is. A hot key that is rewritten often can still be evicted first, because only get() moves nodes to the head.",
               "fix": [
-                "-    if (Date.now() - entry.createdAt > this.ttlMs) {",
-                "+    if (Date.now() > entry.expiresAt) {"
+                "  set(key: string, value: Buffer): void {",
+                "    const node = this.map.get(key);",
+                "    if (node) {",
+                "      this.bytes += value.length - node.value.length;",
+                "      node.value = value;",
+                "      this.moveToHead(node);",
+                "    } else this.insert(key, value);",
+                "  }"
               ],
-              "fixStart": 58,
+              "fixStart": 52,
               "status": "open"
             },
             {
               "id": "f3",
-              "severity": "major",
-              "title": "Expired entries are never pruned and keep their capacity slot",
-              "file": "src/cache/lru.ts",
-              "line": 64,
-              "category": "correctness",
-              "code": "    if (expired) {\n      return undefined;\n    }",
-              "codeStart": 64,
-              "reasoning": "An expired entry is reported as a miss but stays in the map. It counts toward `max`, so eviction removes live entries while dead ones sit in the cache. Delete the entry on expiry, or sweep on `set()`.",
-              "status": "open"
-            },
-            {
-              "id": "f4",
-              "severity": "minor",
-              "title": "maxBytes option is accepted but never used",
-              "file": "src/cache/lru.ts",
-              "line": 12,
-              "category": "correctness",
-              "code": "  maxBytes?: number;",
-              "codeStart": 12,
-              "reasoning": "The option is typed and documented, but the limit is only counted in entries. Callers who set `maxBytes` expect size-based eviction and will get unbounded memory use for large values.",
-              "status": "open"
-            },
-            {
-              "id": "f5",
               "severity": "nit",
-              "title": "Leftover debug log in the hot path",
+              "title": "TTL check uses >= so entries expire one tick early",
               "file": "src/cache/lru.ts",
               "line": 61,
+              "endLine": 61,
+              "reviewer": "assistant",
               "category": "style",
-              "code": "    console.log('cache miss', key);",
+              "code": "    if (Date.now() - node.at >= this.ttlMs) return undefined;",
               "codeStart": 61,
-              "reasoning": "This runs on every miss and floods production logs. Remove it or route it through the logger at debug level.",
+              "reasoning": "An entry is treated as expired at exactly ttlMs, which is one tick earlier than the documented semantics of expiring after ttlMs has elapsed. Minor, but worth matching the docs.",
               "fix": [
-                "-    console.log('cache miss', key);"
+                "    if (Date.now() - node.at > this.ttlMs) return undefined;"
               ],
               "fixStart": 61,
               "status": "open"
             }
-          ]
+          ],
+          "applyHint": "Apply fix edits src/cache/lru.ts in place"
         }
       ]
     }

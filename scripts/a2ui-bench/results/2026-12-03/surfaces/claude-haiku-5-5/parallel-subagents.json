@@ -3,23 +3,35 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "subagent_status",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "subagent_status",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "notice"
+            "notice",
+            "followup"
           ],
-          "gap": 2
+          "gap": 3
         },
         {
           "id": "notice",
-          "component": "EmptyState",
-          "icon": "Info",
-          "title": "No sub-agent status to show",
-          "description": "I can't find a docs rewrite split across four sub-agents in this conversation, so I have no record of what each one is doing. I haven't started any sub-agents here, and I can't see live status from them. If they were started in another session or tool, check that tool's agent panel. If you'd like me to plan a split now, tell me the docs scope and I'll lay out the four parts.",
-          "size": "md"
+          "component": "Banner",
+          "tone": "info",
+          "title": "No sub-agents to report on",
+          "text": "I have no record of splitting the docs rewrite across four sub-agents, so I can't report what each one is doing. I can't see their status from this session."
+        },
+        {
+          "id": "followup",
+          "component": "Text",
+          "text": "If they were started in another session, check that session's agent panel. Or paste their outputs here and I'll summarize them and merge the results.",
+          "variant": "body"
         }
       ]
     }

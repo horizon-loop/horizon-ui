@@ -1,0 +1,79 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "certsSurface",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "certificates": [
+          {
+            "id": "c1",
+            "name": "Frontend API",
+            "domain": "api.example.com",
+            "expires": "2023-12-20",
+            "daysRemaining": 5
+          },
+          {
+            "id": "c2",
+            "name": "Auth Service",
+            "domain": "auth.example.com",
+            "expires": "2023-12-25",
+            "daysRemaining": 10
+          },
+          {
+            "id": "c3",
+            "name": "Payments",
+            "domain": "pay.example.com",
+            "expires": "2023-12-28",
+            "daysRemaining": 13
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "grid"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "header",
+          "component": "Text",
+          "text": "TLS Certificates Expiring in Next 30 Days",
+          "variant": "body"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Name"
+            },
+            {
+              "key": "domain",
+              "header": "Domain"
+            },
+            {
+              "key": "expires",
+              "header": "Expires"
+            },
+            {
+              "key": "daysRemaining",
+              "header": "Days Remaining"
+            }
+          ],
+          "rows": {
+            "@path": "/certificates"
+          },
+          "selectable": false,
+          "density": "compact",
+          "maxHeight": 400
+        }
+      ]
+    }
+  }
+]

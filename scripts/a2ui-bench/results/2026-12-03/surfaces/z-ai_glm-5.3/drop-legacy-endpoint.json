@@ -1,0 +1,250 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "del_orders",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "del_orders",
+      "path": "/",
+      "value": {
+        "callers": [
+          {
+            "id": "svc_report",
+            "file": "src/services/reports/order_report.ts",
+            "line": 82,
+            "method": "GET",
+            "usage": "Daily orders export job",
+            "type": "service"
+          },
+          {
+            "id": "svc_billing",
+            "file": "src/services/billing/bill_run.ts",
+            "line": 140,
+            "method": "POST",
+            "usage": "Creates an order per invoice line",
+            "type": "service"
+          },
+          {
+            "id": "web_api",
+            "file": "web/src/api/orders.ts",
+            "line": 23,
+            "method": "GET, POST",
+            "usage": "Shared web client wrapper",
+            "type": "frontend"
+          },
+          {
+            "id": "ios_list",
+            "file": "mobile/ios/Orders/OrderList.swift",
+            "line": 56,
+            "method": "GET",
+            "usage": "iOS order list screen",
+            "type": "mobile"
+          },
+          {
+            "id": "e2e_flow",
+            "file": "tests/e2e/orders_flow.spec.ts",
+            "line": 12,
+            "method": "GET, POST",
+            "usage": "End-to-end checkout flow",
+            "type": "test"
+          }
+        ],
+        "scope": [
+          {
+            "key": "Route handler",
+            "value": "src/routes/orders.ts",
+            "mono": true
+          },
+          {
+            "key": "Registered at",
+            "value": "src/app.ts:47",
+            "mono": true
+          },
+          {
+            "key": "Tests",
+            "value": "src/routes/__tests__/orders.test.ts",
+            "mono": true
+          },
+          {
+            "key": "Traffic (last 30d)",
+            "value": "~1,240 requests/day"
+          },
+          {
+            "key": "Last deploy",
+            "value": "Nov 30, 2025 14:05 UTC"
+          }
+        ],
+        "deleteAction": {
+          "tool": "delete_endpoint",
+          "summary": "Delete the /v1/orders route: handler, registration and tests",
+          "files": [
+            "src/routes/orders.ts",
+            "src/app.ts",
+            "src/routes/__tests__/orders.test.ts"
+          ],
+          "risk": "medium"
+        },
+        "delete": {
+          "decision": null,
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "del_orders",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headRow",
+            "impactBanner",
+            "callersCard",
+            "scopeCard",
+            "deletePrompt"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "titleBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Delete /v1/orders",
+          "variant": "body"
+        },
+        {
+          "id": "titleBadge",
+          "component": "Badge",
+          "label": "Breaking change",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "Warning"
+        },
+        {
+          "id": "impactBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Not safe to delete yet",
+          "text": "5 places still call /v1/orders: 2 backend services, the web client, the iOS app and one e2e test. Live traffic is ~1,240 requests/day."
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "What still calls /v1/orders",
+          "description": "Repo-wide scan on main (commit 4f7c2e1)",
+          "child": "callersGrid",
+          "padding": "md"
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "file",
+              "header": "File",
+              "mono": true,
+              "sortable": true,
+              "minWidth": 220
+            },
+            {
+              "key": "line",
+              "header": "Line",
+              "align": "right",
+              "width": 70,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "method",
+              "header": "Methods",
+              "width": 110,
+              "mono": true
+            },
+            {
+              "key": "usage",
+              "header": "Usage",
+              "minWidth": 200
+            },
+            {
+              "key": "type",
+              "header": "Area",
+              "width": 100
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "sort": {
+            "key": "file",
+            "dir": "asc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "scopeCard",
+          "component": "Card",
+          "title": "What gets deleted",
+          "description": "Handler, tests and the registration line in app.ts",
+          "child": "scopeGrid",
+          "padding": "md"
+        },
+        {
+          "id": "scopeGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/scope"
+          }
+        },
+        {
+          "id": "deletePrompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "@path": "/deleteAction"
+          },
+          "title": "Delete /v1/orders?",
+          "description": "Removes src/routes/orders.ts, its tests and the registration in src/app.ts. The 5 callers above will fail until they are migrated.",
+          "assistantName": "Horizon",
+          "decided": {
+            "@path": "/delete/decision"
+          },
+          "decidedNote": {
+            "@path": "/delete/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "delete_orders_endpoint",
+              "context": {
+                "endpoint": "/v1/orders",
+                "decision": {
+                  "@path": "/delete/decision"
+                },
+                "note": {
+                  "@path": "/delete/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

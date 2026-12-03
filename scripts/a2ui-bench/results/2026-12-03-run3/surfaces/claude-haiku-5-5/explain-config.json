@@ -1,0 +1,111 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig_explain",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "grid",
+            "note"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "variant": "body",
+          "text": "Here's what each setting in a typical tsconfig does. I don't have your file, so these are sample values. Paste yours and I'll go through the exact ones."
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "setting",
+              "header": "Setting",
+              "mono": true,
+              "width": 180
+            },
+            {
+              "key": "value",
+              "header": "Value",
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "effect",
+              "header": "What it does"
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "setting": "target",
+              "value": "ES2022",
+              "effect": "JavaScript version the output is compiled to."
+            },
+            {
+              "id": "r2",
+              "setting": "module",
+              "value": "ESNext",
+              "effect": "Module format of the emitted import and export statements."
+            },
+            {
+              "id": "r3",
+              "setting": "moduleResolution",
+              "value": "bundler",
+              "effect": "How imports are located on disk and in node_modules."
+            },
+            {
+              "id": "r4",
+              "setting": "strict",
+              "value": "true",
+              "effect": "Turns on the full set of strict type checks."
+            },
+            {
+              "id": "r5",
+              "setting": "noImplicitAny",
+              "value": "true",
+              "effect": "Errors when a type is silently inferred as any."
+            },
+            {
+              "id": "r6",
+              "setting": "strictNullChecks",
+              "value": "true",
+              "effect": "Makes null and undefined their own types, checked everywhere."
+            },
+            {
+              "id": "r7",
+              "setting": "esModuleInterop",
+              "value": "true",
+              "effect": "Lets default imports work with CommonJS packages."
+            },
+            {
+              "id": "r8",
+              "setting": "skipLibCheck",
+              "value": "true",
+              "effect": "Skips type checking of .d.ts files, for faster builds."
+            },
+            {
+              "id": "r9",
+              "setting": "noEmit",
+              "value": "true",
+              "effect": "Type-checks only; writes no JavaScript files."
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "text": "strict covers noImplicitAny and strictNullChecks, so you only need to set them separately if you turn strict off."
+        }
+      ]
+    }
+  }
+]

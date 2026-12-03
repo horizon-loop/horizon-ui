@@ -1,0 +1,72 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dau_sql",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dau_sql",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "queryCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "queryCard",
+          "component": "Card",
+          "title": "Daily Active Users (Last 30 Days)",
+          "description": "Counts distinct active users per UTC day over a rolling 30-day window.",
+          "child": "cardBody"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "sqlCode",
+            "explanation",
+            "perfNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "sqlCode",
+          "component": "CodeBlock",
+          "code": "SELECT\n  DATE_TRUNC('day', occurred_at)::date AS activity_date,\n  COUNT(DISTINCT user_id) AS daily_active_users\nFROM user_events\nWHERE occurred_at >= CURRENT_DATE - INTERVAL '30 days'\n  AND occurred_at < CURRENT_DATE + INTERVAL '1 day'\nGROUP BY 1\nORDER BY 1 DESC;",
+          "language": "plain",
+          "filename": "dau_last_30_days.sql",
+          "showLineNumbers": true,
+          "label": "SQL query for daily active users",
+          "onInsert": {
+            "event": {
+              "name": "insert_query",
+              "context": {
+                "filename": "dau_last_30_days.sql"
+              }
+            }
+          }
+        },
+        {
+          "id": "explanation",
+          "component": "Markdown",
+          "source": "### How it works\n- **Date bucketing:** `DATE_TRUNC('day', occurred_at)::date` groups every event timestamp into its calendar day.\n- **Deduplication:** `COUNT(DISTINCT user_id)` counts each user once per day regardless of how many events they triggered.\n- **Rolling window:** Filtering on `occurred_at >= CURRENT_DATE - INTERVAL '30 days'` limits the scan to the last 30 days through today.\n- **Ordering:** `ORDER BY 1 DESC` returns the most recent day first."
+        },
+        {
+          "id": "perfNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Performance tip",
+          "text": "Add a composite index on (occurred_at, user_id) so the database can satisfy the range filter and distinct count without a full table scan.",
+          "icon": "Sparkles"
+        }
+      ]
+    }
+  }
+]

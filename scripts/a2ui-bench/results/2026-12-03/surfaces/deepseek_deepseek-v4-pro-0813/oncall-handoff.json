@@ -1,0 +1,208 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "oncall",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "oncall",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "card_incidents",
+            "card_alerts",
+            "card_watch"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "badge"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "On-call handoff",
+          "variant": "body"
+        },
+        {
+          "id": "badge",
+          "component": "Badge",
+          "label": "Live snapshot",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "stat_incidents",
+            "stat_alerts",
+            "stat_budget",
+            "stat_mtta"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "stat_incidents",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "3",
+          "delta": 50,
+          "tone": "danger",
+          "icon": "warning"
+        },
+        {
+          "id": "stat_alerts",
+          "component": "Stat",
+          "label": "Alerts (24h)",
+          "value": "47",
+          "delta": -12,
+          "tone": "warning",
+          "icon": "notifications"
+        },
+        {
+          "id": "stat_budget",
+          "component": "Stat",
+          "label": "Error budget",
+          "value": "82%",
+          "delta": -4,
+          "tone": "accent",
+          "icon": "star"
+        },
+        {
+          "id": "stat_mtta",
+          "component": "Stat",
+          "label": "MTTA",
+          "value": "14m",
+          "delta": -8,
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "card_incidents",
+          "component": "Card",
+          "title": "Open incidents",
+          "child": "table_incidents"
+        },
+        {
+          "id": "table_incidents",
+          "component": "ResourceTable",
+          "rows": [
+            {
+              "id": "INC-2041",
+              "name": "Checkout API latency",
+              "type": "Service",
+              "status": "error",
+              "updated": "2m ago"
+            },
+            {
+              "id": "INC-2038",
+              "name": "Webhook delivery failures",
+              "type": "Integration",
+              "status": "warning",
+              "updated": "18m ago"
+            },
+            {
+              "id": "INC-2035",
+              "name": "Cache eviction spike",
+              "type": "Datastore",
+              "status": "warning",
+              "updated": "44m ago"
+            }
+          ]
+        },
+        {
+          "id": "card_alerts",
+          "component": "Card",
+          "title": "Noisiest alerts (24h)",
+          "child": "timeline_alerts"
+        },
+        {
+          "id": "timeline_alerts",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "a1",
+              "title": "High CPU on api-east-1",
+              "time": "23 occurrences",
+              "description": "Paging at 78% sustained; tied to INC-2041.",
+              "status": "active",
+              "icon": "warning"
+            },
+            {
+              "id": "a2",
+              "title": "Disk usage > 80% on db-replica-2",
+              "time": "9 occurrences",
+              "description": "Growth at 2%/day; a cleanup job is needed this week.",
+              "status": "pending",
+              "icon": "warning"
+            },
+            {
+              "id": "a3",
+              "title": "Webhook 5xx spike",
+              "time": "7 occurrences",
+              "description": "Clustered around the last deploy window.",
+              "status": "error",
+              "icon": "error"
+            }
+          ]
+        },
+        {
+          "id": "card_watch",
+          "component": "Card",
+          "title": "Watch these",
+          "child": "col_watch"
+        },
+        {
+          "id": "col_watch",
+          "component": "Column",
+          "children": [
+            "alert_deploy",
+            "alert_deprecation",
+            "alert_traffic"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "alert_deploy",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Deploy in progress",
+          "text": "Release 2.8.0 rolling to canary (54%). Watch checkout error rate before promoting.",
+          "icon": "warning"
+        },
+        {
+          "id": "alert_deprecation",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Deprecation deadline",
+          "text": "Search API v1 shuts down Friday 18:00 UTC. Two jobs still on v1 — migrate before Friday.",
+          "icon": "info"
+        },
+        {
+          "id": "alert_traffic",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Traffic forecast",
+          "text": "Evening peak expected ~23:00 UTC. Autoscaler is warming a third replica now.",
+          "icon": "star"
+        }
+      ]
+    }
+  }
+]

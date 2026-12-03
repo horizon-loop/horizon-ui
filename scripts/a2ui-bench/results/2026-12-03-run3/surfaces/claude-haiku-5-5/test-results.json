@@ -1,0 +1,142 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth_tests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "summaryRow",
+            "toolRun",
+            "failuresTitle",
+            "failuresAccordion",
+            "rerunBtn"
+          ]
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "totalStat",
+            "passedStat",
+            "failedStat",
+            "durationStat"
+          ]
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Tests",
+          "value": "42",
+          "icon": "Check"
+        },
+        {
+          "id": "passedStat",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "39",
+          "tone": "success"
+        },
+        {
+          "id": "failedStat",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "3",
+          "tone": "danger"
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "4.82",
+          "unit": "s"
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "run_auth_tests",
+            "tool": "vitest",
+            "title": "Unit tests: packages/auth",
+            "status": "error",
+            "durationMs": 4820,
+            "args": {
+              "path": "packages/auth"
+            },
+            "result": "42 tests, 39 passed, 3 failed",
+            "resultKind": "text"
+          }
+        },
+        {
+          "id": "failuresTitle",
+          "component": "Divider",
+          "label": "3 failed"
+        },
+        {
+          "id": "failuresAccordion",
+          "component": "Accordion",
+          "type": "multiple",
+          "variant": "card",
+          "value": [
+            "f1"
+          ],
+          "items": [
+            {
+              "value": "f1",
+              "title": "session refresh rotates the refresh token",
+              "meta": "session.test.ts:88",
+              "content": "f1Body"
+            },
+            {
+              "value": "f2",
+              "title": "rejects a password reset link after 15 minutes",
+              "meta": "reset.test.ts:41",
+              "content": "f2Body"
+            },
+            {
+              "value": "f3",
+              "title": "maps the GitHub OAuth provider scopes",
+              "meta": "oauth.test.ts:112",
+              "content": "f3Body"
+            }
+          ]
+        },
+        {
+          "id": "f1Body",
+          "component": "Markdown",
+          "source": "**AssertionError:** expected `'rt_v1'` to equal `'rt_v2'`\n\nThe test fakes the clock to 2024-03-01, but `TokenStore` reads `Date.now()` from the real clock. The rotation check sees the old token as still valid and skips issuing a new refresh token.\n\n**Fix:** inject the clock into `TokenStore`, or fake `Date` in the test setup."
+        },
+        {
+          "id": "f2Body",
+          "component": "Markdown",
+          "source": "**AssertionError:** expected status `401`, received `200`\n\nThe reset link TTL was raised from 15 to 30 minutes in `auth.config.ts`, but the test still assumes 15. The link at minute 16 is still valid, so the request succeeds.\n\n**Fix:** update the test to read the TTL from config instead of hardcoding it."
+        },
+        {
+          "id": "f3Body",
+          "component": "Markdown",
+          "source": "**TypeError:** Cannot read properties of undefined (reading 'scopes')\n\n`providers.get('github')` returns `undefined`. The provider key was renamed to `gh` in the last config change, so the lookup misses and the test dereferences a missing object.\n\n**Fix:** rename the key back to `github`, or update the lookup and the test to use `gh`."
+        },
+        {
+          "id": "rerunBtn",
+          "component": "Button",
+          "label": "Re-run failed tests",
+          "variant": "primary",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "rerun_failed_auth_tests",
+              "context": {
+                "package": "packages/auth"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

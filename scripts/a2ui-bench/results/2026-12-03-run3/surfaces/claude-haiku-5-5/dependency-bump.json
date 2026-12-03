@@ -1,0 +1,163 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "dep_bump_report",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "notice",
+            "stats",
+            "bumpGrid",
+            "failSummary",
+            "whatBroke"
+          ]
+        },
+        {
+          "id": "notice",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Sample results",
+          "text": "I can't run commands or read your repo from here, so these numbers are made up to show the report. Run the upgrade and test commands yourself to get real results."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statBumped",
+            "statPassed",
+            "statFailed"
+          ]
+        },
+        {
+          "id": "statBumped",
+          "component": "Stat",
+          "label": "Minor bumps",
+          "value": "14"
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Tests passed",
+          "value": "412 / 418"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Tests failing",
+          "value": "6",
+          "tone": "danger"
+        },
+        {
+          "id": "bumpGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "package",
+              "header": "Package",
+              "sortable": true
+            },
+            {
+              "key": "from",
+              "header": "From",
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "to",
+              "header": "To",
+              "mono": true,
+              "width": 120
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 160
+            }
+          ],
+          "rows": [
+            {
+              "id": "r1",
+              "package": "react-dom",
+              "from": "18.2.0",
+              "to": "18.3.1",
+              "status": "ok"
+            },
+            {
+              "id": "r2",
+              "package": "react-router-dom",
+              "from": "6.22.3",
+              "to": "6.28.0",
+              "status": "4 tests failing"
+            },
+            {
+              "id": "r3",
+              "package": "date-fns",
+              "from": "3.3.1",
+              "to": "3.6.0",
+              "status": "2 tests failing"
+            },
+            {
+              "id": "r4",
+              "package": "vite",
+              "from": "5.1.4",
+              "to": "5.4.11",
+              "status": "ok"
+            },
+            {
+              "id": "r5",
+              "package": "zod",
+              "from": "3.22.4",
+              "to": "3.23.8",
+              "status": "ok"
+            },
+            {
+              "id": "r6",
+              "package": "@tanstack/react-query",
+              "from": "5.24.1",
+              "to": "5.62.0",
+              "status": "ok"
+            },
+            {
+              "id": "r7",
+              "package": "typescript",
+              "from": "5.3.3",
+              "to": "5.6.3",
+              "status": "ok"
+            },
+            {
+              "id": "r8",
+              "package": "eslint",
+              "from": "8.57.0",
+              "to": "8.57.1",
+              "status": "ok"
+            }
+          ],
+          "sort": {
+            "key": "status",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "maxHeight": 320
+        },
+        {
+          "id": "failSummary",
+          "component": "ErrorCard",
+          "title": "6 tests failing after the bumps",
+          "message": "Two upgrades cause all six failures: react-router-dom 6.28 and date-fns 3.6.",
+          "stack": "FAIL src/routes/nav.test.tsx\n  ● navigate() › keeps search params\n    TypeError: Cannot read properties of undefined (reading 'pathname')\n\nFAIL src/lib/format.test.ts\n  ● formatDate() › uses the 'do' token\n    Expected: \"1st\"\n    Received: \"1do\""
+        },
+        {
+          "id": "whatBroke",
+          "component": "Markdown",
+          "source": "## What broke\n\n- **react-router-dom 6.22 → 6.28**: `navigate()` now returns a different value in tests that mock the router, so 4 tests in `nav.test.tsx` fail. Probably a fix in your test helper, not in app code.\n- **date-fns 3.3 → 3.6**: the `do` ordinal token behaves differently in `formatDate`, so 2 tests in `format.test.ts` fail. Either update the expected strings or pin `date-fns` to 3.3.1.\n\nEverything else (react-dom, vite, zod, react-query, typescript, eslint) passed without changes."
+        }
+      ]
+    }
+  }
+]

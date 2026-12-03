@@ -1,0 +1,379 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "inv",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "inv",
+      "path": "/",
+      "value": {
+        "workspace": "Acme Product",
+        "invites": [
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          },
+          {
+            "email": "",
+            "role": "member"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "inv",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "inviteCard",
+            "actionsTray"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Workspace invitations",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Add three people to Acme Product and choose a role for each invite.",
+          "variant": "caption"
+        },
+        {
+          "id": "inviteCard",
+          "component": "Card",
+          "title": "Invite three teammates",
+          "description": "Each person gets their own role before the invite is sent.",
+          "child": "inviteList",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "inviteList",
+          "component": "Column",
+          "children": [
+            "inviteOneRow",
+            "inviteTwoRow",
+            "inviteThreeRow"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "inviteOneRow",
+          "component": "Row",
+          "children": [
+            "inviteOneEmailField",
+            "inviteOneRoleField"
+          ],
+          "gap": 3,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "inviteOneEmailField",
+          "component": "FormField",
+          "label": "Email 1",
+          "child": "inviteOneEmail",
+          "hint": "We will send the invitation here.",
+          "required": true
+        },
+        {
+          "id": "inviteOneEmail",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/0/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "inviteOneRoleField",
+          "component": "FormField",
+          "label": "Role 1",
+          "child": "inviteOneRole",
+          "hint": "Admins manage settings; viewers are read-only.",
+          "required": true
+        },
+        {
+          "id": "inviteOneRole",
+          "component": "Select",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full workspace settings and member management."
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Can create and edit workspace content."
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to workspace content."
+            }
+          ],
+          "value": {
+            "@path": "/invites/0/role"
+          },
+          "placeholder": "Choose a role",
+          "required": true
+        },
+        {
+          "id": "inviteTwoRow",
+          "component": "Row",
+          "children": [
+            "inviteTwoEmailField",
+            "inviteTwoRoleField"
+          ],
+          "gap": 3,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "inviteTwoEmailField",
+          "component": "FormField",
+          "label": "Email 2",
+          "child": "inviteTwoEmail",
+          "hint": "We will send the invitation here.",
+          "required": true
+        },
+        {
+          "id": "inviteTwoEmail",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/1/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "inviteTwoRoleField",
+          "component": "FormField",
+          "label": "Role 2",
+          "child": "inviteTwoRole",
+          "hint": "Admins manage settings; viewers are read-only.",
+          "required": true
+        },
+        {
+          "id": "inviteTwoRole",
+          "component": "Select",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full workspace settings and member management."
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Can create and edit workspace content."
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to workspace content."
+            }
+          ],
+          "value": {
+            "@path": "/invites/1/role"
+          },
+          "placeholder": "Choose a role",
+          "required": true
+        },
+        {
+          "id": "inviteThreeRow",
+          "component": "Row",
+          "children": [
+            "inviteThreeEmailField",
+            "inviteThreeRoleField"
+          ],
+          "gap": 3,
+          "align": "center",
+          "wrap": true
+        },
+        {
+          "id": "inviteThreeEmailField",
+          "component": "FormField",
+          "label": "Email 3",
+          "child": "inviteThreeEmail",
+          "hint": "We will send the invitation here.",
+          "required": true
+        },
+        {
+          "id": "inviteThreeEmail",
+          "component": "TextField",
+          "value": {
+            "@path": "/invites/2/email"
+          },
+          "placeholder": "name@company.com",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email address."
+            }
+          ]
+        },
+        {
+          "id": "inviteThreeRoleField",
+          "component": "FormField",
+          "label": "Role 3",
+          "child": "inviteThreeRole",
+          "hint": "Admins manage settings; viewers are read-only.",
+          "required": true
+        },
+        {
+          "id": "inviteThreeRole",
+          "component": "Select",
+          "options": [
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Full workspace settings and member management."
+            },
+            {
+              "value": "member",
+              "label": "Member",
+              "description": "Can create and edit workspace content."
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access to workspace content."
+            }
+          ],
+          "value": {
+            "@path": "/invites/2/role"
+          },
+          "placeholder": "Choose a role",
+          "required": true
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "sendButton"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "sendButton",
+          "component": "Button",
+          "label": "Send 3 invitations",
+          "variant": "primary",
+          "size": "md",
+          "leading": "send",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "sendInvites",
+              "context": {
+                "workspace": {
+                  "@path": "/workspace"
+                },
+                "invites": {
+                  "@path": "/invites"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/0/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email for person 1 before sending."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/1/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email for person 2 before sending."
+            },
+            {
+              "condition": {
+                "@call": "email",
+                "args": {
+                  "value": {
+                    "@path": "/invites/2/email"
+                  }
+                }
+              },
+              "message": "Enter a valid email for person 3 before sending."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

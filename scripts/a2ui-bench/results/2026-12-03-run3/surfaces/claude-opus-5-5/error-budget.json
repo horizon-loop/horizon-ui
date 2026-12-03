@@ -1,0 +1,285 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "search_slo",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "search_slo",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "statsRow",
+            "budgetCard",
+            "trendCard",
+            "incidentsCard",
+            "forecastAlert",
+            "actions"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "headerLeft",
+            "statusPill"
+          ]
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "svcChip",
+            "headerText"
+          ]
+        },
+        {
+          "id": "svcChip",
+          "component": "ResourceChip",
+          "name": "search-api",
+          "color": "cat-3"
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Availability SLO 99.9% · June 1–30 · Day 18 of 30"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Burning fast",
+          "detail": "1.08× rate"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statRemaining",
+            "statConsumed",
+            "statBurn"
+          ]
+        },
+        {
+          "id": "statRemaining",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Budget remaining",
+          "value": "35%",
+          "unit": "≈ 15.1 min",
+          "tone": "warning",
+          "icon": "Gauge",
+          "spark": [
+            100,
+            98,
+            97,
+            97,
+            95,
+            94,
+            93,
+            80,
+            78,
+            77,
+            76,
+            75,
+            61,
+            59,
+            52,
+            48,
+            40,
+            35
+          ]
+        },
+        {
+          "id": "statConsumed",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Failed requests",
+          "value": "268k",
+          "unit": "of 412k allowed",
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "statBurn",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Current availability",
+          "value": "99.935%",
+          "unit": "target 99.9%",
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "title": "Error budget this month",
+          "description": "412M requests served so far · 0.1% may fail",
+          "child": "budgetCol"
+        },
+        {
+          "id": "budgetCol",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "budgetBar",
+            "elapsedBar"
+          ]
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "label": "Budget consumed",
+          "value": 65,
+          "max": 100,
+          "tone": "warning",
+          "size": "md"
+        },
+        {
+          "id": "elapsedBar",
+          "component": "ProgressBar",
+          "label": "Month elapsed",
+          "value": 60,
+          "max": 100,
+          "tone": "ink",
+          "size": "sm"
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "Remaining budget, daily",
+          "description": "Jun 1 → Jun 18",
+          "child": "trendLine"
+        },
+        {
+          "id": "trendLine",
+          "component": "Sparkline",
+          "data": [
+            100,
+            98,
+            97,
+            97,
+            95,
+            94,
+            93,
+            80,
+            78,
+            77,
+            76,
+            75,
+            61,
+            59,
+            52,
+            48,
+            40,
+            35
+          ],
+          "tone": "warning",
+          "height": 64
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "What spent the budget",
+          "child": "incidentsTimeline"
+        },
+        {
+          "id": "incidentsTimeline",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "i1",
+              "title": "Index shard rebalance stalled",
+              "time": "Jun 8 · 14:02–14:41",
+              "description": "503s from 2 of 12 shards · 13% of budget",
+              "status": "done"
+            },
+            {
+              "id": "i2",
+              "title": "Deploy v4.12.0 elevated 5xx",
+              "time": "Jun 13 · 09:15–09:52",
+              "description": "Rolled back to v4.11.3 · 14% of budget",
+              "status": "done"
+            },
+            {
+              "id": "i3",
+              "title": "Slow-query timeouts on autocomplete",
+              "time": "Jun 15 – now",
+              "description": "Intermittent p99 > 2s timeouts · 17% of budget so far",
+              "status": "active"
+            },
+            {
+              "id": "i4",
+              "title": "Background errors",
+              "time": "Jun 1–18",
+              "description": "Baseline client/upstream failures · 21% of budget",
+              "status": "done"
+            }
+          ]
+        },
+        {
+          "id": "forecastAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "On track to run out around Jun 28",
+          "text": "At the 3-day burn rate (2.4×), the remaining 35% lasts about 10 days. Fixing the autocomplete timeouts would bring the burn rate back under 1×."
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "btnAlert",
+            "btnInvestigate"
+          ]
+        },
+        {
+          "id": "btnAlert",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Set burn-rate alert",
+          "leading": "Bell",
+          "action": {
+            "event": {
+              "name": "set_burn_alert",
+              "context": {
+                "service": "search-api"
+              }
+            }
+          }
+        },
+        {
+          "id": "btnInvestigate",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Investigate autocomplete timeouts",
+          "leading": "Search",
+          "action": {
+            "event": {
+              "name": "investigate_incident",
+              "context": {
+                "service": "search-api",
+                "incident": "i3"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

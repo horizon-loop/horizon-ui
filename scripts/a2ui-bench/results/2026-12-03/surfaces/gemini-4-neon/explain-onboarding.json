@@ -1,0 +1,855 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboarding_w1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onboarding_w1",
+      "path": "/",
+      "value": {
+        "planItems": [
+          {
+            "id": "d1_sso",
+            "label": "Day 1: Complete Okta SSO, 1Password & hardware key setup",
+            "status": "done",
+            "detail": "Required before cloning private repositories"
+          },
+          {
+            "id": "d1_buddy",
+            "label": "Day 1: Coffee chat with your buddy (Maya Lin)",
+            "status": "done",
+            "detail": "Walk through team norms and local environment"
+          },
+          {
+            "id": "d2_local",
+            "label": "Day 2: Clone core-api and run local dev stack",
+            "status": "active",
+            "detail": "Run ./scripts/bootstrap.sh and verify make test-smoke passes"
+          },
+          {
+            "id": "d2_access",
+            "label": "Day 2: Request AWS Staging & Datadog access",
+            "status": "pending",
+            "detail": "Requires manager approval via IT access bundle"
+          },
+          {
+            "id": "d3_arch",
+            "label": "Day 3: Architecture walkthrough with Elena Rostova",
+            "status": "pending",
+            "detail": "Overview of core-api, event bus, and deployment pipeline"
+          },
+          {
+            "id": "d4_pr",
+            "label": "Day 4: Pick a good-first-issue and open your first PR",
+            "status": "pending",
+            "detail": "Pair with Maya on review and CI checks"
+          },
+          {
+            "id": "d5_retro",
+            "label": "Day 5: End-of-week check-in with David Okafor",
+            "status": "pending",
+            "detail": "Share onboarding feedback and align on Week 2 goals"
+          }
+        ],
+        "envSpecs": [
+          {
+            "key": "Runtime Manager",
+            "value": "mise (Node 22, Go 1.23, Python 3.12)",
+            "mono": true,
+            "group": "Toolchain"
+          },
+          {
+            "key": "Container Runtime",
+            "value": "OrbStack or Docker Desktop (8GB+ RAM)",
+            "mono": false,
+            "group": "Toolchain"
+          },
+          {
+            "key": "Git Signing",
+            "value": "SSH commit signing enabled via 1Password",
+            "mono": false,
+            "group": "Security"
+          },
+          {
+            "key": "Local API URL",
+            "value": "http://localhost:8080",
+            "mono": true,
+            "group": "Endpoints"
+          },
+          {
+            "key": "Local Web Console",
+            "value": "http://localhost:3000",
+            "mono": true,
+            "group": "Endpoints"
+          }
+        ],
+        "accessRows": [
+          {
+            "id": "acc_okta",
+            "name": "Okta SSO & Google Workspace",
+            "type": "Identity",
+            "status": "ok",
+            "updated": "Provisioned",
+            "size": "Active"
+          },
+          {
+            "id": "acc_github",
+            "name": "GitHub (org/platform-team)",
+            "type": "Source Control",
+            "status": "ok",
+            "updated": "Provisioned",
+            "size": "Write"
+          },
+          {
+            "id": "acc_linear",
+            "name": "Linear & Notion Workspace",
+            "type": "Planning",
+            "status": "ok",
+            "updated": "Provisioned",
+            "size": "Member"
+          },
+          {
+            "id": "acc_slack",
+            "name": "Slack Enterprise Grid",
+            "type": "Messaging",
+            "status": "ok",
+            "updated": "Provisioned",
+            "size": "Member"
+          },
+          {
+            "id": "acc_aws",
+            "name": "AWS SSO (Staging & Sandbox)",
+            "type": "Cloud",
+            "status": "warning",
+            "updated": "Needs approval",
+            "size": "Pending"
+          },
+          {
+            "id": "acc_datadog",
+            "name": "Datadog & Prod Read-Only Logs",
+            "type": "Observability",
+            "status": "warning",
+            "updated": "Needs approval",
+            "size": "Pending"
+          },
+          {
+            "id": "acc_k8s",
+            "name": "Kubernetes Staging Cluster",
+            "type": "Infra",
+            "status": "syncing",
+            "updated": "In progress",
+            "size": "Syncing"
+          }
+        ],
+        "channels": [
+          {
+            "key": "#eng-onboarding",
+            "value": "New-hire questions, setup help, and onboarding docs",
+            "mono": true
+          },
+          {
+            "key": "#platform-team",
+            "value": "Daily standups, PR reviews, and team announcements",
+            "mono": true
+          },
+          {
+            "key": "#help-it",
+            "value": "Laptop issues, VPN, Okta, and software licenses",
+            "mono": true
+          },
+          {
+            "key": "#incidents",
+            "value": "Read-only feed of production alerts and incident threads",
+            "mono": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboarding_w1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "welcomeBanner",
+            "onboardingTabs",
+            "footerTray"
+          ]
+        },
+        {
+          "id": "welcomeBanner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Welcome to Platform Engineering",
+          "text": "Here is your first-week guide covering local setup, system access, and the teammates who will help you get started."
+        },
+        {
+          "id": "onboardingTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "Week 1 Plan",
+              "child": "planTab"
+            },
+            {
+              "title": "Local Setup",
+              "child": "setupTab"
+            },
+            {
+              "title": "Access & Accounts",
+              "child": "accessTab"
+            },
+            {
+              "title": "Who to Talk To",
+              "child": "peopleTab"
+            }
+          ]
+        },
+        {
+          "id": "planTab",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "weekProgress",
+            "weekChecklist",
+            "firstPrAlert"
+          ]
+        },
+        {
+          "id": "weekProgress",
+          "component": "ProgressBar",
+          "label": "Week 1 Onboarding Progress",
+          "value": 2,
+          "max": 7,
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "weekChecklist",
+          "component": "PlanChecklist",
+          "title": "First-Week Milestones",
+          "items": {
+            "@path": "/planItems"
+          },
+          "onToggle": {
+            "event": {
+              "name": "toggle_plan_item",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "firstPrAlert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Week 1 Goal",
+          "text": "Ship your first small pull request (look for issues tagged good-first-issue in core-api) before Friday.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "setupTab",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "reposCard",
+            "bootstrapCode",
+            "envSpecsCard"
+          ]
+        },
+        {
+          "id": "reposCard",
+          "component": "Card",
+          "title": "Core Repositories",
+          "description": "Start by cloning core-api and infra-config.",
+          "child": "reposRow"
+        },
+        {
+          "id": "reposRow",
+          "component": "Row",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "repoCoreApi",
+            "repoWebApp",
+            "repoInfraConfig",
+            "repoDocs"
+          ]
+        },
+        {
+          "id": "repoCoreApi",
+          "component": "ResourceChip",
+          "name": "org/core-api",
+          "color": "cat-1",
+          "onClick": {
+            "event": {
+              "name": "open_repo",
+              "context": {
+                "repo": "org/core-api"
+              }
+            }
+          }
+        },
+        {
+          "id": "repoWebApp",
+          "component": "ResourceChip",
+          "name": "org/console-web",
+          "color": "cat-2",
+          "onClick": {
+            "event": {
+              "name": "open_repo",
+              "context": {
+                "repo": "org/console-web"
+              }
+            }
+          }
+        },
+        {
+          "id": "repoInfraConfig",
+          "component": "ResourceChip",
+          "name": "org/infra-config",
+          "color": "cat-3",
+          "onClick": {
+            "event": {
+              "name": "open_repo",
+              "context": {
+                "repo": "org/infra-config"
+              }
+            }
+          }
+        },
+        {
+          "id": "repoDocs",
+          "component": "ResourceChip",
+          "name": "org/eng-handbook",
+          "color": "cat-4",
+          "onClick": {
+            "event": {
+              "name": "open_repo",
+              "context": {
+                "repo": "org/eng-handbook"
+              }
+            }
+          }
+        },
+        {
+          "id": "bootstrapCode",
+          "component": "CodeBlock",
+          "filename": "setup.sh",
+          "language": "bash",
+          "showLineNumbers": true,
+          "code": "# 1. Authenticate GitHub CLI & clone main repo\ngh auth login\ngh repo clone org/core-api && cd core-api\n\n# 2. Install toolchains (mise) and dependencies\n./scripts/bootstrap.sh\n\n# 3. Start local Postgres, Redis, and API server\nmake dev-up && make test-smoke"
+        },
+        {
+          "id": "envSpecsCard",
+          "component": "Card",
+          "title": "Required Tooling & Defaults",
+          "child": "envSpecsGrid"
+        },
+        {
+          "id": "envSpecsGrid",
+          "component": "PropertyGrid",
+          "collapsibleGroups": false,
+          "rows": {
+            "@path": "/envSpecs"
+          }
+        },
+        {
+          "id": "accessTab",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "accessAlert",
+            "accessTableCard"
+          ]
+        },
+        {
+          "id": "accessAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "2 permissions need approval",
+          "text": "AWS Staging SSO and Datadog Read-Only Logs require manager sign-off. Use Request Pending Access below to submit the bundle.",
+          "icon": "Warning"
+        },
+        {
+          "id": "accessTableCard",
+          "component": "Card",
+          "title": "System & Tool Access",
+          "description": "Current provisioning status for your developer accounts.",
+          "child": "accessTable"
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/accessRows"
+          }
+        },
+        {
+          "id": "peopleTab",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "peopleGrid",
+            "channelsCard"
+          ]
+        },
+        {
+          "id": "peopleGrid",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "personBuddy",
+            "personManager",
+            "personTechLead",
+            "personInfra"
+          ]
+        },
+        {
+          "id": "personBuddy",
+          "component": "Card",
+          "padding": "md",
+          "child": "buddyRow"
+        },
+        {
+          "id": "buddyRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "buddyInfo",
+            "buddyBtn"
+          ]
+        },
+        {
+          "id": "buddyInfo",
+          "component": "Row",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "buddyAvatar",
+            "buddyDetails"
+          ]
+        },
+        {
+          "id": "buddyAvatar",
+          "component": "Avatar",
+          "name": "Maya Lin",
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "buddyDetails",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "buddyHeader",
+            "buddyDesc"
+          ]
+        },
+        {
+          "id": "buddyHeader",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "buddyName",
+            "buddyBadge"
+          ]
+        },
+        {
+          "id": "buddyName",
+          "component": "Text",
+          "text": "Maya Lin",
+          "variant": "body"
+        },
+        {
+          "id": "buddyBadge",
+          "component": "Badge",
+          "label": "Onboarding Buddy",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "buddyDesc",
+          "component": "Text",
+          "text": "Day-to-day questions, local setup snags, codebase walkthrough, and pairing on your first PR.",
+          "variant": "caption"
+        },
+        {
+          "id": "buddyBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "size": "sm",
+          "label": "Schedule 1:1",
+          "action": {
+            "event": {
+              "name": "contact_person",
+              "context": {
+                "person": "Maya Lin",
+                "channel": "calendar"
+              }
+            }
+          }
+        },
+        {
+          "id": "personManager",
+          "component": "Card",
+          "padding": "md",
+          "child": "managerRow"
+        },
+        {
+          "id": "managerRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "managerInfo",
+            "managerBtn"
+          ]
+        },
+        {
+          "id": "managerInfo",
+          "component": "Row",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "managerAvatar",
+            "managerDetails"
+          ]
+        },
+        {
+          "id": "managerAvatar",
+          "component": "Avatar",
+          "name": "David Okafor",
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "managerDetails",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "managerHeader",
+            "managerDesc"
+          ]
+        },
+        {
+          "id": "managerHeader",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "managerName",
+            "managerBadge"
+          ]
+        },
+        {
+          "id": "managerName",
+          "component": "Text",
+          "text": "David Okafor",
+          "variant": "body"
+        },
+        {
+          "id": "managerBadge",
+          "component": "Badge",
+          "label": "Engineering Manager",
+          "tone": "accent",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "managerDesc",
+          "component": "Text",
+          "text": "30-60-90 day goals, team rituals, access approvals, and equipment requests.",
+          "variant": "caption"
+        },
+        {
+          "id": "managerBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "size": "sm",
+          "label": "Message",
+          "action": {
+            "event": {
+              "name": "contact_person",
+              "context": {
+                "person": "David Okafor",
+                "channel": "slack"
+              }
+            }
+          }
+        },
+        {
+          "id": "personTechLead",
+          "component": "Card",
+          "padding": "md",
+          "child": "leadRow"
+        },
+        {
+          "id": "leadRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "leadInfo",
+            "leadBtn"
+          ]
+        },
+        {
+          "id": "leadInfo",
+          "component": "Row",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "leadAvatar",
+            "leadDetails"
+          ]
+        },
+        {
+          "id": "leadAvatar",
+          "component": "Avatar",
+          "name": "Elena Rostova",
+          "size": 40,
+          "status": "away"
+        },
+        {
+          "id": "leadDetails",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "leadHeader",
+            "leadDesc"
+          ]
+        },
+        {
+          "id": "leadHeader",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "leadName",
+            "leadBadge"
+          ]
+        },
+        {
+          "id": "leadName",
+          "component": "Text",
+          "text": "Elena Rostova",
+          "variant": "body"
+        },
+        {
+          "id": "leadBadge",
+          "component": "Badge",
+          "label": "Staff Engineer / Tech Lead",
+          "tone": "info",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "leadDesc",
+          "component": "Text",
+          "text": "System architecture, RFC process, service boundaries, and code review standards.",
+          "variant": "caption"
+        },
+        {
+          "id": "leadBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "size": "sm",
+          "label": "Message",
+          "action": {
+            "event": {
+              "name": "contact_person",
+              "context": {
+                "person": "Elena Rostova",
+                "channel": "slack"
+              }
+            }
+          }
+        },
+        {
+          "id": "personInfra",
+          "component": "Card",
+          "padding": "md",
+          "child": "infraRow"
+        },
+        {
+          "id": "infraRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "infraInfo",
+            "infraBtn"
+          ]
+        },
+        {
+          "id": "infraInfo",
+          "component": "Row",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "infraAvatar",
+            "infraDetails"
+          ]
+        },
+        {
+          "id": "infraAvatar",
+          "component": "Avatar",
+          "name": "Samir Patel",
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "infraDetails",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "infraHeader",
+            "infraDesc"
+          ]
+        },
+        {
+          "id": "infraHeader",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "infraName",
+            "infraBadge"
+          ]
+        },
+        {
+          "id": "infraName",
+          "component": "Text",
+          "text": "Samir Patel",
+          "variant": "body"
+        },
+        {
+          "id": "infraBadge",
+          "component": "Badge",
+          "label": "DevOps & Security",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "infraDesc",
+          "component": "Text",
+          "text": "AWS SSO roles, Kubernetes staging access, VPN troubleshooting, and secrets management.",
+          "variant": "caption"
+        },
+        {
+          "id": "infraBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "size": "sm",
+          "label": "Message",
+          "action": {
+            "event": {
+              "name": "contact_person",
+              "context": {
+                "person": "Samir Patel",
+                "channel": "slack"
+              }
+            }
+          }
+        },
+        {
+          "id": "channelsCard",
+          "component": "Card",
+          "title": "Key Slack Channels",
+          "child": "channelsGrid"
+        },
+        {
+          "id": "channelsGrid",
+          "component": "PropertyGrid",
+          "collapsibleGroups": false,
+          "rows": {
+            "@path": "/channels"
+          }
+        },
+        {
+          "id": "footerTray",
+          "component": "Tray",
+          "padding": "sm",
+          "children": [
+            "footerRow"
+          ]
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "footerHint",
+            "footerActions"
+          ]
+        },
+        {
+          "id": "footerHint",
+          "component": "Text",
+          "text": "Stuck on anything? Ask in #eng-onboarding or ping Maya.",
+          "variant": "caption"
+        },
+        {
+          "id": "footerActions",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "openDocsBtn",
+            "requestAccessBtn"
+          ]
+        },
+        {
+          "id": "openDocsBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Handbook",
+          "leading": "File",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://handbook.internal.dev/onboarding"
+              }
+            }
+          }
+        },
+        {
+          "id": "requestAccessBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Request Pending Access",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "request_access",
+              "context": {
+                "source": "onboarding_week1"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

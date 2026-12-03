@@ -1,0 +1,250 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docs_agents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docs_agents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "titleRow",
+            "agentsCol",
+            "note"
+          ]
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "titleCol",
+            "overallBadge"
+          ]
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "gap": 1,
+          "children": [
+            "titleText",
+            "subText"
+          ]
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Docs rewrite — sub-agents",
+          "variant": "body"
+        },
+        {
+          "id": "subText",
+          "component": "Text",
+          "text": "Four agents on the v3 documentation, one job each",
+          "variant": "caption"
+        },
+        {
+          "id": "overallBadge",
+          "component": "Badge",
+          "label": "2 acting · 1 waiting · 1 done",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "agentsCol",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "card1",
+            "card2",
+            "card3",
+            "card4"
+          ]
+        },
+        {
+          "id": "card1",
+          "component": "Card",
+          "title": "Outline & IA",
+          "description": "Maps the new page tree before anyone writes prose",
+          "padding": "md",
+          "elevation": 1,
+          "child": "c1body"
+        },
+        {
+          "id": "c1body",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "as1",
+            "prog1"
+          ]
+        },
+        {
+          "id": "as1",
+          "component": "AgentStatus",
+          "name": "outline-agent",
+          "state": "acting",
+          "detail": "Drafting the SDK section outline — 3 of 5 subsections specced",
+          "model": "apollo-deep",
+          "elapsedMs": 254000
+        },
+        {
+          "id": "prog1",
+          "component": "ProgressBar",
+          "value": 12,
+          "max": 28,
+          "tone": "accent",
+          "size": "sm",
+          "label": "Pages outlined",
+          "showValue": true
+        },
+        {
+          "id": "card2",
+          "component": "Card",
+          "title": "Reference scrape",
+          "description": "Pulls signatures and defaults straight from the TypeScript source",
+          "padding": "md",
+          "elevation": 1,
+          "child": "c2body"
+        },
+        {
+          "id": "c2body",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "as2",
+            "prog2"
+          ]
+        },
+        {
+          "id": "as2",
+          "component": "AgentStatus",
+          "name": "reference-agent",
+          "state": "acting",
+          "detail": "Extracting prop tables from src/components/*.tsx",
+          "model": "apollo-fast",
+          "elapsedMs": 198000
+        },
+        {
+          "id": "prog2",
+          "component": "ProgressBar",
+          "value": 9,
+          "max": 14,
+          "tone": "ai",
+          "size": "sm",
+          "label": "Component pages sourced",
+          "showValue": true
+        },
+        {
+          "id": "card3",
+          "component": "Card",
+          "title": "Prose rewrite",
+          "description": "Turns the outline and reference into readable guides",
+          "padding": "md",
+          "elevation": 1,
+          "child": "c3body"
+        },
+        {
+          "id": "c3body",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "as3",
+            "row3"
+          ]
+        },
+        {
+          "id": "as3",
+          "component": "AgentStatus",
+          "name": "prose-agent",
+          "state": "waiting",
+          "detail": "Holding the SDK guide until the outline for that section lands",
+          "model": "apollo-deep",
+          "elapsedMs": 41000
+        },
+        {
+          "id": "row3",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "badge3a",
+            "badge3b"
+          ]
+        },
+        {
+          "id": "badge3a",
+          "component": "Badge",
+          "label": "blocked on Outline & IA",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "badge3b",
+          "component": "Badge",
+          "label": "2 pages rewritten so far",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "card4",
+          "component": "Card",
+          "title": "Links & build check",
+          "description": "Validates cross-links and runs the docs build",
+          "padding": "md",
+          "elevation": 1,
+          "child": "c4body"
+        },
+        {
+          "id": "c4body",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "as4",
+            "prog4"
+          ]
+        },
+        {
+          "id": "as4",
+          "component": "AgentStatus",
+          "name": "build-agent",
+          "state": "done",
+          "detail": "Fixed 34 broken links, build is green",
+          "model": "apollo-fast",
+          "elapsedMs": 132000
+        },
+        {
+          "id": "prog4",
+          "component": "ProgressBar",
+          "value": 34,
+          "max": 34,
+          "tone": "success",
+          "size": "sm",
+          "label": "Links repaired",
+          "showValue": true
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Sequencing",
+          "text": "Prose rewrite unblocks the moment Outline & IA finishes the SDK section; the other three run in parallel."
+        }
+      ]
+    }
+  }
+]

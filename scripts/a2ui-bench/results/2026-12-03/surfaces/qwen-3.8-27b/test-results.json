@@ -1,0 +1,307 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth_tests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "auth_tests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "toolRun",
+            "statsRow",
+            "takeaway",
+            "failuresCard",
+            "detailsCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Auth package — unit tests",
+          "variant": "body"
+        },
+        {
+          "id": "subText",
+          "component": "Text",
+          "text": "pytest tests/auth/ --tb=short · main @ a3f92c1 · just now",
+          "variant": "caption"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "3 failed · 1 error"
+        },
+        {
+          "id": "toolRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "auth_tests_01",
+            "tool": "shell",
+            "title": "pytest tests/auth/ --tb=short",
+            "args": {
+              "command": "pytest tests/auth/ --tb=short",
+              "cwd": "checkout/main"
+            },
+            "status": "error",
+            "durationMs": 4820,
+            "result": "42 passed, 3 failed, 1 error, 2 skipped in 4.82s",
+            "resultKind": "text"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statPassed",
+            "statFailed",
+            "statErr",
+            "statTime"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statPassed",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "42",
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "statFailed",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "3",
+          "tone": "danger",
+          "icon": "error"
+        },
+        {
+          "id": "statErr",
+          "component": "Stat",
+          "label": "Errors",
+          "value": "1",
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "statTime",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "4.82 s",
+          "tone": "neutral",
+          "icon": "event"
+        },
+        {
+          "id": "takeaway",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Takeaway",
+          "text": "One real bug in token_store.rotate(), plus two test-harness issues: a missing PolicyMiddleware in the test fixture and a stale fixture name from #482."
+        },
+        {
+          "id": "failuresCard",
+          "component": "Card",
+          "title": "What failed",
+          "description": "Of 48 tests: 42 passed · 3 failed · 1 error · 2 skipped",
+          "child": "failuresGrid",
+          "footer": "actionsRow"
+        },
+        {
+          "id": "failuresGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "test",
+              "header": "Test",
+              "width": 300,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 90
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "width": 100,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "issue",
+              "header": "Why it failed"
+            }
+          ],
+          "rows": [
+            {
+              "id": "f1",
+              "test": "test_token_refresh.py::test_refresh_rotates_jti",
+              "status": "failed",
+              "duration": "84 ms",
+              "issue": "rotate() never denylists the old jti — both tokens verify until the 15-min TTL"
+            },
+            {
+              "id": "f2",
+              "test": "test_password_policy.py::test_password_below_complexity_rejected",
+              "status": "failed",
+              "duration": "46 ms",
+              "issue": "expected 400, got 201 — PolicyMiddleware missing from the test app fixture"
+            },
+            {
+              "id": "f3",
+              "test": "test_mfa.py::test_totp_window_tolerance",
+              "status": "failed",
+              "duration": "52 ms",
+              "issue": "wall-skew fixture ticks in 30 s; a 29 s skew lands between ticks (flaky)"
+            },
+            {
+              "id": "f4",
+              "test": "test_session.py",
+              "status": "error",
+              "duration": "—",
+              "issue": "fixture 'auth_client' not found (renamed to 'authenticated_client' in #482)"
+            }
+          ],
+          "density": "comfortable",
+          "stickyHeader": true
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "rerunBtn",
+            "fixBtn"
+          ],
+          "justify": "end",
+          "gap": 3
+        },
+        {
+          "id": "rerunBtn",
+          "component": "Button",
+          "label": "Re-run tests",
+          "variant": "default",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "rerun_tests",
+              "context": {
+                "path": "tests/auth/"
+              }
+            }
+          }
+        },
+        {
+          "id": "fixBtn",
+          "component": "Button",
+          "label": "Apply suggested fixes",
+          "variant": "primary",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "apply_fixes",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "detailsCard",
+          "component": "Card",
+          "title": "Why they failed",
+          "description": "Short tracebacks from the run, with root cause and a suggested fix for each",
+          "child": "tbAccordion"
+        },
+        {
+          "id": "tbAccordion",
+          "component": "Accordion",
+          "type": "single",
+          "items": [
+            {
+              "value": "t1",
+              "title": "test_token_refresh.py — test_refresh_rotates_jti",
+              "meta": "failed · 84 ms",
+              "content": "tb1",
+              "icon": "error"
+            },
+            {
+              "value": "t2",
+              "title": "test_password_policy.py — test_password_below_complexity_rejected",
+              "meta": "failed · 46 ms",
+              "content": "tb2",
+              "icon": "error"
+            },
+            {
+              "value": "t3",
+              "title": "test_mfa.py — test_totp_window_tolerance",
+              "meta": "failed · 52 ms · flaky",
+              "content": "tb3",
+              "icon": "error"
+            },
+            {
+              "value": "t4",
+              "title": "test_session.py — test_session_persisted",
+              "meta": "setup error",
+              "content": "tb4",
+              "icon": "warning"
+            }
+          ]
+        },
+        {
+          "id": "tb1",
+          "component": "CodeBlock",
+          "code": "FAILED tests/auth/test_token_refresh.py::test_refresh_rotates_jti\n\ntests/auth/test_token_refresh.py:58 (test_refresh_rotates_jti)\n    response = client.post(\"/auth/refresh\", json=tokens)\n    assert verify(old.refresh_token, denylist=dl) is False\nE   AssertionError: old refresh token still valid after rotation\n\nRoot cause\n  auth/token_store.py:91 — rotate() mints the new jti but never appends\n  the previous one to the denylist, so both tokens verify until the\n  15-min TTL expires.\n\nSuggested fix\n    def rotate(self, current: Token) -> Token:\n        old_jti = current.claims[\"jti\"]\n        new = self._mint(replaced_by=current)\n        self.denylist.add(old_jti)          # missing line\n        return new",
+          "language": "plain"
+        },
+        {
+          "id": "tb2",
+          "component": "CodeBlock",
+          "code": "FAILED tests/auth/test_password_policy.py::test_password_below_complexity_rejected\n\ntests/auth/test_password_policy.py:34 (test_password_below_complexity_rejected)\n    resp = client.post(\"/auth/register\", json=USER_WEAK)\n    assert resp.status_code == 400\nE   AssertionError: assert 201 == 400\nE    +  where 201 = resp.status_code\n\nRoot cause\n  build_test_app() in conftest.py creates the app without PolicyMiddleware\n  (added in 1.8), so the weak password is accepted and the user is created\n  (201).\n\nSuggested fix\n    # conftest.py → build_test_app()\n    app.use(PolicyMiddleware, min_length=12, required_classes=4)",
+          "language": "plain"
+        },
+        {
+          "id": "tb3",
+          "component": "CodeBlock",
+          "code": "FAILED tests/auth/test_mfa.py::test_totp_window_tolerance   (flaky — 4 of the last 5 CI runs)\n\ntests/auth/test_mfa.py:71 (test_totp_window_tolerance)\n    code = totp_at(secret, t0 + 29)\n    assert verify_totp(code, secret, now=t0) is True\nE   AssertionError\n\nRoot cause\n  The wall-clock fixture advances in 30-second ticks. A 29-s skew lands\n  between ticks, so the ±1-step window check evaluates at the wrong tick\n  and rejects a valid code.\n\nSuggested fix\n  Use continuous clock offsets (freeze_time(delta=\"29 s\")) instead of\n  tick-stepping in the TOTP tests.",
+          "language": "plain"
+        },
+        {
+          "id": "tb4",
+          "component": "CodeBlock",
+          "code": "ERROR tests/auth/test_session.py::test_session_persisted — at setup\n\nfixture 'auth_client' not found\n> Did you mean: 'authenticated_client'?  (renamed in #482)\n\nRoot cause\n  The test still requests the pre-#482 fixture name, so the test body never\n  ran — a harness issue, not an auth bug.\n\nSuggested fix\n    def test_session_persisted(authenticated_client):  # renamed fixture\n        ...",
+          "language": "plain"
+        }
+      ]
+    }
+  }
+]

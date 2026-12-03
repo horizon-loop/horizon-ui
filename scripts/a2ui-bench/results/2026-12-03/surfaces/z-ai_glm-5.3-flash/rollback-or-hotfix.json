@@ -1,0 +1,145 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "incident",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "incident",
+      "path": "/",
+      "value": {
+        "decision": {
+          "choice": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "incident",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "alert",
+            "decisionCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "Incident INC-2041 — refunds failing on Payments v3.2",
+          "text": "Refund endpoint returning 500s at 84% since the 15:04 UTC deploy of v3.2. Checkout, captures and payouts are healthy."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statRate",
+            "statStuck",
+            "statCheckout"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statRate",
+          "component": "Stat",
+          "label": "Refund error rate",
+          "value": "84%",
+          "delta": 61,
+          "tone": "danger"
+        },
+        {
+          "id": "statStuck",
+          "component": "Stat",
+          "label": "Refunds stuck in retry",
+          "value": "1,284",
+          "unit": "txns",
+          "tone": "warning"
+        },
+        {
+          "id": "statCheckout",
+          "component": "Stat",
+          "label": "Checkout success",
+          "value": "99.98%",
+          "delta": 0.1,
+          "tone": "success"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "accent",
+          "title": "Recommended: roll back now, hotfix tomorrow",
+          "text": "Rollback restores refunds in ~20 minutes with minimal risk. Ship v3.2.1 once root cause is confirmed and QA'd — the v3.2 fraud-scoring hooks can stay dark for a day."
+        },
+        {
+          "id": "decisionCard",
+          "component": "DecisionCard",
+          "title": "Rollback or hotfix?",
+          "value": {
+            "@path": "/decision/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "incidentDecision",
+              "context": {
+                "choice": {
+                  "@path": "/decision/choice"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to v3.1.4",
+              "description": "Revert payments-api to the last known-good build. ~20 min: redeploy, cache warm, refund smoke test.",
+              "pros": [
+                "Restores refunds in ~20 minutes",
+                "Known-good build, zero code changes",
+                "No migrations to reverse",
+                "Retry backlog drains automatically after revert"
+              ],
+              "cons": [
+                "v3.2 fraud-scoring hooks go dark",
+                "Reverts the v3.2 webhook retry fix",
+                "You still ship v3.2.1 later — rollback is a stopgap",
+                "Log schema drift between 3.1 and 3.2 events"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "hotfix",
+              "title": "Ship hotfix v3.2.1",
+              "description": "Patch the missing null check on gateway_fee in the refund deserializer. ~4h: fix, QA pass on refund flow, canary, full rollout.",
+              "pros": [
+                "Fixes the root cause permanently",
+                "v3.2 features stay live",
+                "No rollback/forward churn"
+              ],
+              "cons": [
+                "Refunds stay down another 3-5 hours",
+                "Needs root-cause confirmation first — one symptom, unknown depth",
+                "Deploying under pressure risks a second bad build",
+                "Full QA pass on refunds required"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

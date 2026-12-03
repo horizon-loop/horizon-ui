@@ -1,0 +1,332 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "mig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "mig",
+      "value": {
+        "steps": [
+          {
+            "id": "s1",
+            "label": "Inspect pending migrations",
+            "description": "Found 2 pending files on staging-db-01.internal",
+            "status": "done"
+          },
+          {
+            "id": "s2",
+            "label": "Acquire advisory lock & snapshot schema",
+            "description": "Lock pg_advisory_lock(849201) acquired; schema backed up",
+            "status": "done"
+          },
+          {
+            "id": "s3",
+            "label": "Apply 20250411_create_audit_events.sql",
+            "description": "Created table audit_events and 2 indexes (142ms)",
+            "status": "done"
+          },
+          {
+            "id": "s4",
+            "label": "Apply 20250412_add_session_index.sql",
+            "description": "Running CREATE INDEX CONCURRENTLY idx_sessions_user_id",
+            "status": "active"
+          },
+          {
+            "id": "s5",
+            "label": "Verify constraints & release lock",
+            "description": "Waiting for index build to complete",
+            "status": "pending"
+          }
+        ],
+        "calls": {
+          "check": {
+            "id": "c1",
+            "tool": "db.migrate.status",
+            "title": "Check pending migrations",
+            "args": {
+              "env": "staging"
+            },
+            "result": "2 pending: 20250411_create_audit_events.sql, 20250412_add_session_index.sql",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 184
+          },
+          "lock": {
+            "id": "c2",
+            "tool": "db.lock.acquire",
+            "title": "Acquire advisory lock & backup schema",
+            "args": {
+              "env": "staging",
+              "lockId": 849201
+            },
+            "result": "Lock acquired. Snapshot saved to s3://staging-db-backups/pre-20250412.sql",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 912
+          },
+          "mig1": {
+            "id": "c3",
+            "tool": "db.migrate.up",
+            "title": "Run 20250411_create_audit_events.sql",
+            "args": {
+              "env": "staging",
+              "file": "20250411_create_audit_events.sql"
+            },
+            "result": "CREATE TABLE audit_events (0 rows)\nCREATE INDEX idx_audit_actor_ts",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 142
+          },
+          "mig2": {
+            "id": "c4",
+            "tool": "db.migrate.up",
+            "title": "Run 20250412_add_session_index.sql",
+            "args": {
+              "env": "staging",
+              "file": "20250412_add_session_index.sql"
+            },
+            "result": "Building index idx_sessions_user_id concurrently (64% scanned)...",
+            "resultKind": "text",
+            "status": "running",
+            "durationMs": 3040
+          }
+        },
+        "logOutput": "[14:22:01] Connecting to staging-db-01.internal:5432/app_staging...\n[14:22:01] Acquired advisory lock 849201\n[14:22:02] Schema snapshot written (48.2 KB)\n[14:22:02] Applying 20250411_create_audit_events.sql... OK (142ms)\n[14:22:02] Applying 20250412_add_session_index.sql...\n[14:22:05] CREATE INDEX CONCURRENTLY idx_sessions_user_id ON sessions(user_id, created_at); -- 64%"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "mig",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header_row",
+            "progress_card",
+            "tools_card",
+            "log_card",
+            "action_tray"
+          ]
+        },
+        {
+          "id": "header_row",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "header_left",
+            "status_pill"
+          ]
+        },
+        {
+          "id": "header_left",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "env_chip",
+            "agent_status"
+          ]
+        },
+        {
+          "id": "env_chip",
+          "component": "ResourceChip",
+          "name": "staging-postgres",
+          "color": "cat-3"
+        },
+        {
+          "id": "agent_status",
+          "component": "AgentStatus",
+          "state": "acting",
+          "name": "Migrator",
+          "detail": "Applying 20250412_add_session_index.sql",
+          "elapsedMs": 4280,
+          "compact": true
+        },
+        {
+          "id": "status_pill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Running",
+          "detail": "Step 4 of 5"
+        },
+        {
+          "id": "progress_card",
+          "component": "Card",
+          "title": "Migration Pipeline",
+          "description": "Applying 2 pending migrations on staging-db-01.internal",
+          "padding": "md",
+          "child": "progress_col"
+        },
+        {
+          "id": "progress_col",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "overall_bar",
+            "migration_steps"
+          ]
+        },
+        {
+          "id": "overall_bar",
+          "component": "ProgressBar",
+          "value": 68,
+          "max": 100,
+          "tone": "accent",
+          "size": "sm",
+          "label": "Overall progress",
+          "showValue": true
+        },
+        {
+          "id": "migration_steps",
+          "component": "ProgressSteps",
+          "orientation": "vertical",
+          "steps": {
+            "@path": "/steps"
+          }
+        },
+        {
+          "id": "tools_card",
+          "component": "Card",
+          "title": "Executed Commands",
+          "padding": "md",
+          "child": "tools_col"
+        },
+        {
+          "id": "tools_col",
+          "component": "Column",
+          "gap": 2,
+          "children": [
+            "tool_check",
+            "tool_lock",
+            "tool_migrate_1",
+            "tool_migrate_2"
+          ]
+        },
+        {
+          "id": "tool_check",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/check"
+          }
+        },
+        {
+          "id": "tool_lock",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/lock"
+          }
+        },
+        {
+          "id": "tool_migrate_1",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/mig1"
+          }
+        },
+        {
+          "id": "tool_migrate_2",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/calls/mig2"
+          }
+        },
+        {
+          "id": "log_card",
+          "component": "Card",
+          "title": "Live Migration Log",
+          "padding": "md",
+          "child": "log_code"
+        },
+        {
+          "id": "log_code",
+          "component": "CodeBlock",
+          "code": {
+            "@path": "/logOutput"
+          },
+          "language": "plain",
+          "filename": "staging-migrate.log",
+          "showLineNumbers": true,
+          "maxHeight": 220,
+          "label": "Live migration log"
+        },
+        {
+          "id": "action_tray",
+          "component": "Tray",
+          "padding": "sm",
+          "children": [
+            "tray_row"
+          ]
+        },
+        {
+          "id": "tray_row",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "tray_hint",
+            "tray_buttons"
+          ]
+        },
+        {
+          "id": "tray_hint",
+          "component": "Text",
+          "text": "Advisory lock held by migration-runner-7f9b",
+          "variant": "caption"
+        },
+        {
+          "id": "tray_buttons",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "abort_btn",
+            "refresh_btn"
+          ]
+        },
+        {
+          "id": "abort_btn",
+          "component": "Button",
+          "label": "Abort & Rollback",
+          "variant": "danger",
+          "size": "sm",
+          "leading": "Warning",
+          "action": {
+            "event": {
+              "name": "abort_migration",
+              "context": {
+                "env": "staging"
+              }
+            }
+          }
+        },
+        {
+          "id": "refresh_btn",
+          "component": "Button",
+          "label": "Refresh Status",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Refresh",
+          "action": {
+            "event": {
+              "name": "refresh_migration",
+              "context": {
+                "env": "staging"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

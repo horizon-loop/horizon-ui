@@ -1,0 +1,755 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "funnel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "range": "Mon Mar 3 – Sun Mar 9",
+        "totals": {
+          "visitors": 12480,
+          "completed": 3946,
+          "conversionPct": 31.6,
+          "conversionDelta": -1.8,
+          "completedDelta": 6.2
+        },
+        "steps": [
+          {
+            "label": "Visited signup page",
+            "count": 12480,
+            "conv": 100,
+            "drop": 0
+          },
+          {
+            "label": "Clicked 'Create account'",
+            "count": 8912,
+            "conv": 71.4,
+            "drop": 28.6
+          },
+          {
+            "label": "Submitted email",
+            "count": 7540,
+            "conv": 60.4,
+            "drop": 15.4
+          },
+          {
+            "label": "Verified email",
+            "count": 5102,
+            "conv": 40.9,
+            "drop": 32.3
+          },
+          {
+            "label": "Completed profile",
+            "count": 4318,
+            "conv": 34.6,
+            "drop": 15.4
+          },
+          {
+            "label": "Created workspace",
+            "count": 3946,
+            "conv": 31.6,
+            "drop": 8.6
+          }
+        ],
+        "daily": [
+          {
+            "id": "mon",
+            "day": "Mon",
+            "visitors": 1610,
+            "starts": 1120,
+            "completed": 502,
+            "conv": "31.2%"
+          },
+          {
+            "id": "tue",
+            "day": "Tue",
+            "visitors": 1790,
+            "starts": 1260,
+            "completed": 560,
+            "conv": "31.3%"
+          },
+          {
+            "id": "wed",
+            "day": "Wed",
+            "visitors": 1720,
+            "starts": 1210,
+            "completed": 540,
+            "conv": "31.4%"
+          },
+          {
+            "id": "thu",
+            "day": "Thu",
+            "visitors": 1850,
+            "starts": 1300,
+            "completed": 590,
+            "conv": "31.9%"
+          },
+          {
+            "id": "fri",
+            "day": "Fri",
+            "visitors": 1960,
+            "starts": 1390,
+            "completed": 610,
+            "conv": "31.1%"
+          },
+          {
+            "id": "sat",
+            "day": "Sat",
+            "visitors": 1740,
+            "starts": 1240,
+            "completed": 545,
+            "conv": "31.3%"
+          },
+          {
+            "id": "sun",
+            "day": "Sun",
+            "visitors": 1810,
+            "starts": 1392,
+            "completed": 599,
+            "conv": "33.1%"
+          }
+        ],
+        "reasonRows": [
+          {
+            "key": "Email never verified",
+            "value": "2,438 · 54.9%",
+            "group": "Email stage"
+          },
+          {
+            "key": "Form validation errors",
+            "value": "610 · 13.8%",
+            "group": "Signup form"
+          },
+          {
+            "key": "Abandoned at profile",
+            "value": "784 · 17.7%",
+            "group": "Profile stage"
+          },
+          {
+            "key": "Stalled at workspace setup",
+            "value": "372 · 8.4%",
+            "group": "Workspace stage"
+          },
+          {
+            "key": "Other / unknown",
+            "value": "238 · 5.4%",
+            "group": "Other"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "funnel",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "headerRow",
+            "statsRow",
+            "funnelCard",
+            "bottomRow"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Biggest leak: email verification",
+          "text": "32.3% of people who submit an email never verify it (2,438 last week). A resend reminder or magic link could recover most of them."
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "rangeBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Signup funnel — last week",
+          "weight": 1
+        },
+        {
+          "id": "rangeBadge",
+          "component": "Badge",
+          "label": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/range} · ${/totals/conversionPct}% overall"
+            }
+          },
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statVisitors",
+            "statCompleted",
+            "statConv",
+            "statTime"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statVisitors",
+          "component": "Stat",
+          "label": "Visitors",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/totals/visitors"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          },
+          "icon": "person",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "statCompleted",
+          "component": "Stat",
+          "label": "Signups completed",
+          "value": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/totals/completed"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          },
+          "delta": {
+            "@path": "/totals/completedDelta"
+          },
+          "icon": "check",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "statConv",
+          "component": "Stat",
+          "label": "Overall conversion",
+          "value": {
+            "@call": "formatString",
+            "args": {
+              "value": "${/totals/conversionPct}%"
+            }
+          },
+          "delta": {
+            "@path": "/totals/conversionDelta"
+          },
+          "icon": "warning",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "statTime",
+          "component": "Stat",
+          "label": "Avg. time to convert",
+          "value": "4m 12s",
+          "icon": "calendarToday",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Funnel steps",
+          "description": "Where visitors enter and where they leave, last 7 days",
+          "child": "funnelCol",
+          "elevation": 1,
+          "padding": "md"
+        },
+        {
+          "id": "funnelCol",
+          "component": "Column",
+          "children": [
+            "step0",
+            "step1",
+            "step2",
+            "step3",
+            "step4",
+            "step5"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "step0",
+          "component": "Column",
+          "children": [
+            "stepHead0",
+            "stepBar0"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stepHead0",
+          "component": "Row",
+          "children": [
+            "stepLabel0",
+            "stepCount0",
+            "stepDrop0"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "stepLabel0",
+          "component": "Text",
+          "text": {
+            "@path": "/steps/0/label"
+          },
+          "weight": 1
+        },
+        {
+          "id": "stepCount0",
+          "component": "Text",
+          "text": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/steps/0/count"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          }
+        },
+        {
+          "id": "stepDrop0",
+          "component": "Badge",
+          "label": "entry point",
+          "tone": "success",
+          "variant": "soft"
+        },
+        {
+          "id": "stepBar0",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/steps/0/conv"
+          },
+          "max": 100,
+          "showValue": true,
+          "label": {
+            "@path": "/steps/0/label"
+          },
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "step1",
+          "component": "Column",
+          "children": [
+            "stepHead1",
+            "stepBar1"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stepHead1",
+          "component": "Row",
+          "children": [
+            "stepLabel1",
+            "stepCount1",
+            "stepDrop1"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "stepLabel1",
+          "component": "Text",
+          "text": {
+            "@path": "/steps/1/label"
+          },
+          "weight": 1
+        },
+        {
+          "id": "stepCount1",
+          "component": "Text",
+          "text": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/steps/1/count"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          }
+        },
+        {
+          "id": "stepDrop1",
+          "component": "Badge",
+          "label": "-28.6% drop",
+          "tone": "danger",
+          "variant": "soft"
+        },
+        {
+          "id": "stepBar1",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/steps/1/conv"
+          },
+          "max": 100,
+          "showValue": true,
+          "label": {
+            "@path": "/steps/1/label"
+          },
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "step2",
+          "component": "Column",
+          "children": [
+            "stepHead2",
+            "stepBar2"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stepHead2",
+          "component": "Row",
+          "children": [
+            "stepLabel2",
+            "stepCount2",
+            "stepDrop2"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "stepLabel2",
+          "component": "Text",
+          "text": {
+            "@path": "/steps/2/label"
+          },
+          "weight": 1
+        },
+        {
+          "id": "stepCount2",
+          "component": "Text",
+          "text": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/steps/2/count"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          }
+        },
+        {
+          "id": "stepDrop2",
+          "component": "Badge",
+          "label": "-15.4% drop",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "stepBar2",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/steps/2/conv"
+          },
+          "max": 100,
+          "showValue": true,
+          "label": {
+            "@path": "/steps/2/label"
+          },
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "step3",
+          "component": "Column",
+          "children": [
+            "stepHead3",
+            "stepBar3"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stepHead3",
+          "component": "Row",
+          "children": [
+            "stepLabel3",
+            "stepCount3",
+            "stepDrop3"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "stepLabel3",
+          "component": "Text",
+          "text": {
+            "@path": "/steps/3/label"
+          },
+          "weight": 1
+        },
+        {
+          "id": "stepCount3",
+          "component": "Text",
+          "text": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/steps/3/count"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          }
+        },
+        {
+          "id": "stepDrop3",
+          "component": "Badge",
+          "label": "-32.3% drop",
+          "tone": "danger",
+          "variant": "soft"
+        },
+        {
+          "id": "stepBar3",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/steps/3/conv"
+          },
+          "max": 100,
+          "showValue": true,
+          "label": {
+            "@path": "/steps/3/label"
+          },
+          "tone": "danger",
+          "size": "md"
+        },
+        {
+          "id": "step4",
+          "component": "Column",
+          "children": [
+            "stepHead4",
+            "stepBar4"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stepHead4",
+          "component": "Row",
+          "children": [
+            "stepLabel4",
+            "stepCount4",
+            "stepDrop4"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "stepLabel4",
+          "component": "Text",
+          "text": {
+            "@path": "/steps/4/label"
+          },
+          "weight": 1
+        },
+        {
+          "id": "stepCount4",
+          "component": "Text",
+          "text": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/steps/4/count"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          }
+        },
+        {
+          "id": "stepDrop4",
+          "component": "Badge",
+          "label": "-15.4% drop",
+          "tone": "warning",
+          "variant": "soft"
+        },
+        {
+          "id": "stepBar4",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/steps/4/conv"
+          },
+          "max": 100,
+          "showValue": true,
+          "label": {
+            "@path": "/steps/4/label"
+          },
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "step5",
+          "component": "Column",
+          "children": [
+            "stepHead5",
+            "stepBar5"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "stepHead5",
+          "component": "Row",
+          "children": [
+            "stepLabel5",
+            "stepCount5",
+            "stepDrop5"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "stepLabel5",
+          "component": "Text",
+          "text": {
+            "@path": "/steps/5/label"
+          },
+          "weight": 1
+        },
+        {
+          "id": "stepCount5",
+          "component": "Text",
+          "text": {
+            "@call": "formatNumber",
+            "args": {
+              "value": {
+                "@path": "/steps/5/count"
+              },
+              "decimals": 0,
+              "grouping": true
+            }
+          }
+        },
+        {
+          "id": "stepDrop5",
+          "component": "Badge",
+          "label": "-8.6% drop",
+          "tone": "neutral",
+          "variant": "soft"
+        },
+        {
+          "id": "stepBar5",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/steps/5/conv"
+          },
+          "max": 100,
+          "showValue": true,
+          "label": {
+            "@path": "/steps/5/label"
+          },
+          "tone": "success",
+          "size": "md"
+        },
+        {
+          "id": "bottomRow",
+          "component": "Row",
+          "children": [
+            "dailyCard",
+            "reasonsCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "dailyCard",
+          "component": "Card",
+          "title": "Daily signups",
+          "child": "dailyGrid",
+          "elevation": 1,
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "dailyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "day",
+              "header": "Day"
+            },
+            {
+              "key": "visitors",
+              "header": "Visitors",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "starts",
+              "header": "Starts",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "completed",
+              "header": "Completed",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "conv",
+              "header": "Conv.",
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/daily"
+          },
+          "sort": {
+            "key": "day",
+            "dir": "asc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 280
+        },
+        {
+          "id": "reasonsCard",
+          "component": "Card",
+          "title": "Where people drop off",
+          "description": "Share of total drop-offs by reason",
+          "child": "reasonsGrid",
+          "elevation": 1,
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "reasonsGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/reasonRows"
+          },
+          "collapsibleGroups": true
+        }
+      ]
+    }
+  }
+]

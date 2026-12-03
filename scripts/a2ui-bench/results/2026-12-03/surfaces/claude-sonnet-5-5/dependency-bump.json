@@ -3,7 +3,97 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "depbump",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "stats": [
+          {
+            "id": "i1",
+            "title": "Tests passed",
+            "value": "412 / 419",
+            "delta": -1.7,
+            "body": "7 failures across 3 suites after the bump.",
+            "tone": "warning"
+          }
+        ],
+        "tools": [
+          {
+            "id": "t1",
+            "tool": "npm",
+            "title": "npm update (minor only)",
+            "args": {
+              "cwd": "apps/web"
+            },
+            "result": "Updated 14 packages",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 18400
+          },
+          {
+            "id": "t2",
+            "tool": "vitest",
+            "title": "vitest run",
+            "args": {
+              "cwd": "apps/web"
+            },
+            "result": "Test Files 3 failed | 41 passed\nTests 7 failed | 412 passed",
+            "resultKind": "text",
+            "status": "error",
+            "durationMs": 96200,
+            "error": "7 tests failed"
+          }
+        ],
+        "bumps": [
+          {
+            "id": "r1",
+            "pkg": "react-query",
+            "from": "5.28.0",
+            "to": "5.51.1",
+            "culprit": "Yes"
+          }
+        ],
+        "rows": [
+          {
+            "id": "r1",
+            "pkg": "@tanstack/react-query",
+            "from": "5.28.0",
+            "to": "5.51.1",
+            "suite": "useOrders.test.tsx",
+            "failures": "3"
+          },
+          {
+            "id": "r2",
+            "pkg": "zod",
+            "from": "3.22.4",
+            "to": "3.23.8",
+            "suite": "schema.test.ts",
+            "failures": "2"
+          },
+          {
+            "id": "r3",
+            "pkg": "date-fns",
+            "from": "3.3.1",
+            "to": "3.6.0",
+            "suite": "formatters.test.ts",
+            "failures": "2"
+          },
+          {
+            "id": "r4",
+            "pkg": "vite",
+            "from": "5.1.4",
+            "to": "5.4.2",
+            "suite": "-",
+            "failures": "0"
+          },
+          {
+            "id": "r5",
+            "pkg": "typescript",
+            "from": "5.3.3",
+            "to": "5.5.4",
+            "suite": "-",
+            "failures": "0"
+          }
+        ]
+      }
     }
   },
   {
@@ -14,37 +104,32 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "status",
-            "summary",
-            "plan",
-            "bumpGrid",
-            "testRun",
-            "failCard",
-            "diff",
-            "next"
-          ]
+            "banner",
+            "statsRow",
+            "toolsCard",
+            "grid",
+            "findings",
+            "actions"
+          ],
+          "gap": 4
         },
         {
-          "id": "status",
-          "component": "AgentStatus",
-          "state": "done",
-          "name": "Dependency agent",
-          "detail": "Bumped 14 minor versions, ran 312 tests: 3 failed",
-          "model": "apollo-deep",
-          "elapsedMs": 184000
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "7 tests broke after the minor bump",
+          "text": "14 packages updated in apps/web. 3 of them caused failures in 3 suites."
         },
         {
-          "id": "summary",
+          "id": "statsRow",
           "component": "Row",
-          "gap": 4,
-          "wrap": true,
           "children": [
             "s1",
             "s2",
             "s3"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "s1",
@@ -52,56 +137,55 @@
           "label": "Packages bumped",
           "value": "14",
           "icon": "Package",
-          "tone": "info"
+          "tone": "accent"
         },
         {
           "id": "s2",
           "component": "Stat",
-          "label": "Tests passed",
-          "value": "309",
-          "unit": "/ 312",
-          "tone": "success"
+          "label": "Tests passing",
+          "value": "412 / 419",
+          "delta": -1.7,
+          "tone": "warning"
         },
         {
           "id": "s3",
           "component": "Stat",
-          "label": "Tests failed",
+          "label": "Failing suites",
           "value": "3",
           "tone": "danger"
         },
         {
-          "id": "plan",
-          "component": "PlanChecklist",
-          "title": "What I did",
-          "items": [
-            {
-              "id": "p1",
-              "label": "Listed outdated packages in apps/web",
-              "status": "done",
-              "detail": "npm outdated: 14 minor, 5 major (skipped)"
-            },
-            {
-              "id": "p2",
-              "label": "Bumped minor versions and updated lockfile",
-              "status": "done"
-            },
-            {
-              "id": "p3",
-              "label": "Ran type check and unit tests",
-              "status": "done",
-              "detail": "typecheck clean, vitest 3 failures"
-            },
-            {
-              "id": "p4",
-              "label": "Triage failures",
-              "status": "done"
-            }
-          ]
+          "id": "toolsCard",
+          "component": "Card",
+          "title": "Run log",
+          "child": "toolsCol"
         },
         {
-          "id": "bumpGrid",
+          "id": "toolsCol",
+          "component": "Column",
+          "children": [
+            "tool1",
+            "tool2"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "tool1",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/0"
+          }
+        },
+        {
+          "id": "tool2",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tools/1"
+          }
+        },
+        {
+          "id": "grid",
           "component": "DataGrid",
-          "density": "compact",
           "columns": [
             {
               "key": "pkg",
@@ -120,132 +204,90 @@
               "mono": true
             },
             {
-              "key": "risk",
-              "header": "Result"
+              "key": "suite",
+              "header": "Failing suite",
+              "mono": true
+            },
+            {
+              "key": "failures",
+              "header": "Failures",
+              "align": "right",
+              "sortable": true
             }
           ],
-          "rows": [
-            {
-              "id": "r1",
-              "pkg": "react-router-dom",
-              "from": "6.22.0",
-              "to": "6.28.1",
-              "risk": "Broke 2 tests"
-            },
-            {
-              "id": "r2",
-              "pkg": "@tanstack/react-query",
-              "from": "5.28.4",
-              "to": "5.62.7",
-              "risk": "Broke 1 test"
-            },
-            {
-              "id": "r3",
-              "pkg": "zod",
-              "from": "3.22.4",
-              "to": "3.24.1",
-              "risk": "OK"
-            },
-            {
-              "id": "r4",
-              "pkg": "axios",
-              "from": "1.6.7",
-              "to": "1.7.9",
-              "risk": "OK"
-            },
-            {
-              "id": "r5",
-              "pkg": "date-fns",
-              "from": "3.3.1",
-              "to": "3.6.0",
-              "risk": "OK"
-            },
-            {
-              "id": "r6",
-              "pkg": "vite",
-              "from": "5.1.4",
-              "to": "5.4.11",
-              "risk": "OK"
-            },
-            {
-              "id": "r7",
-              "pkg": "vitest",
-              "from": "1.3.1",
-              "to": "1.6.0",
-              "risk": "OK"
-            },
-            {
-              "id": "r8",
-              "pkg": "+ 7 more",
-              "from": "",
-              "to": "",
-              "risk": "OK"
-            }
-          ]
+          "rows": {
+            "@path": "/rows"
+          },
+          "density": "compact"
         },
         {
-          "id": "testRun",
-          "component": "ToolRun",
-          "call": {
-            "id": "t1",
-            "tool": "npm test",
-            "title": "vitest run",
-            "status": "error",
-            "durationMs": 41200,
-            "resultKind": "text",
-            "result": "Test Files  2 failed | 58 passed (60)\nTests  3 failed | 309 passed (312)",
-            "error": "3 tests failed"
+          "id": "findings",
+          "component": "Card",
+          "title": "What broke",
+          "child": "findingsCol"
+        },
+        {
+          "id": "findingsCol",
+          "component": "Column",
+          "children": [
+            "f1",
+            "f2",
+            "f3"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "f1",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "react-query 5.51: useOrders.test.tsx (3)",
+          "text": "Query keys are now compared structurally, so mocks that returned fresh arrays no longer match. Fix the mock key factory."
+        },
+        {
+          "id": "f2",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "zod 3.23: schema.test.ts (2)",
+          "text": "Error messages for invalid unions changed; snapshots expect the old wording. Update the snapshots."
+        },
+        {
+          "id": "f3",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "date-fns 3.6: formatters.test.ts (2)",
+          "text": "Locale week-start output differs for en-GB. Pin the locale in the tests."
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "fixBtn",
+            "revertBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "fixBtn",
+          "component": "Button",
+          "label": "Fix the 7 failing tests",
+          "variant": "accent",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "fix_tests"
+            }
           }
         },
         {
-          "id": "failCard",
-          "component": "Accordion",
-          "type": "multiple",
-          "variant": "card",
-          "value": [
-            "f1"
-          ],
-          "items": [
-            {
-              "value": "f1",
-              "title": "ProtectedRoute redirect (2 tests)",
-              "icon": "Warning",
-              "meta": "react-router-dom",
-              "content": "f1c"
-            },
-            {
-              "value": "f2",
-              "title": "useOrders refetch on focus (1 test)",
-              "icon": "Warning",
-              "meta": "@tanstack/react-query",
-              "content": "f2c"
+          "id": "revertBtn",
+          "component": "Button",
+          "label": "Revert the 3 packages",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "revert_culprits"
             }
-          ]
-        },
-        {
-          "id": "f1c",
-          "component": "Markdown",
-          "source": "**`src/routes/ProtectedRoute.test.tsx`**\n\n- `redirects unauthenticated users to /login`\n- `preserves return path in state`\n\nReact Router 6.28 now warns about unwrapped state updates (`v7_startTransition` future flag), and the tests assert on `console.error` being silent. The redirect itself still works; the failure is the warning."
-        },
-        {
-          "id": "f2c",
-          "component": "Markdown",
-          "source": "**`src/hooks/useOrders.test.ts`**\n\n- `refetches on window focus`\n\nReact Query 5.62 changed when `isFetching` flips during a focus refetch, so the test reads a stale value. Needs `await waitFor(...)` rather than a synchronous assertion."
-        },
-        {
-          "id": "diff",
-          "component": "CodeBlock",
-          "filename": "src/routes/ProtectedRoute.test.tsx",
-          "language": "diff",
-          "variant": "diff",
-          "code": "-  render(<MemoryRouter>{ui}</MemoryRouter>);\n+  render(\n+    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>\n+      {ui}\n+    </MemoryRouter>\n+  );"
-        },
-        {
-          "id": "next",
-          "component": "InlineAlert",
-          "tone": "info",
-          "title": "No breaking regressions in app code",
-          "text": "All 3 failures are test-side. I can apply the fixes above and rerun the suite, or pin react-router-dom and react-query back to their old versions."
+          }
         }
       ]
     }

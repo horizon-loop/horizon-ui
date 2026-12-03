@@ -1,0 +1,281 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "pods": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pods",
+      "path": "/",
+      "value": {
+        "pods": [
+          {
+            "id": "p1",
+            "pod": "checkout-worker-5b6c7d8f9-m4tqr",
+            "restarts": "5",
+            "status": "CrashLoopBackOff",
+            "lastRestart": "6m ago",
+            "node": "ip-10-0-7-88",
+            "age": "6h"
+          },
+          {
+            "id": "p2",
+            "pod": "checkout-api-7d9f8c6b5-x2vqn",
+            "restarts": "3",
+            "status": "Running",
+            "lastRestart": "12m ago",
+            "node": "ip-10-0-4-21",
+            "age": "3d"
+          },
+          {
+            "id": "p3",
+            "pod": "checkout-redis-0",
+            "restarts": "2",
+            "status": "Running",
+            "lastRestart": "27m ago",
+            "node": "ip-10-0-4-21",
+            "age": "12d"
+          },
+          {
+            "id": "p4",
+            "pod": "checkout-consumer-8c9d0e1f2-r5xln",
+            "restarts": "2",
+            "status": "Running",
+            "lastRestart": "45m ago",
+            "node": "ip-10-0-9-14",
+            "age": "1d"
+          },
+          {
+            "id": "p5",
+            "pod": "checkout-api-7d9f8c6b5-h8kzp",
+            "restarts": "1",
+            "status": "Running",
+            "lastRestart": "34m ago",
+            "node": "ip-10-0-7-88",
+            "age": "3d"
+          },
+          {
+            "id": "p6",
+            "pod": "payment-gateway-6f7c8d9b4-q9wjs",
+            "restarts": "1",
+            "status": "Running",
+            "lastRestart": "51m ago",
+            "node": "ip-10-0-9-14",
+            "age": "2d"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headRow",
+            "statsRow",
+            "banner",
+            "podsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "nsBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Pods restarted in the last hour",
+          "variant": "body"
+        },
+        {
+          "id": "nsBadge",
+          "component": "Badge",
+          "label": "checkout",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "Folder"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statPods",
+            "statRestarts",
+            "statCrash"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statPods",
+          "component": "Stat",
+          "label": "Pods restarted",
+          "value": "6",
+          "unit": "pods",
+          "delta": 20,
+          "tone": "info",
+          "icon": "Refresh",
+          "spark": [
+            3,
+            4,
+            2,
+            5,
+            4,
+            6
+          ]
+        },
+        {
+          "id": "statRestarts",
+          "component": "Stat",
+          "label": "Total restarts",
+          "value": "14",
+          "delta": 40,
+          "tone": "warning",
+          "icon": "Refresh",
+          "spark": [
+            1,
+            2,
+            1,
+            3,
+            2,
+            5
+          ]
+        },
+        {
+          "id": "statCrash",
+          "component": "Stat",
+          "label": "CrashLoopBackOff",
+          "value": "1",
+          "unit": "pod",
+          "delta": 0,
+          "tone": "danger",
+          "icon": "warning",
+          "spark": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "1 pod is crash-looping",
+          "text": "checkout-worker-5b6c7d8f9-m4tqr restarted 5 times in 6 minutes; last exit was OOMKilled (exit code 137) at a 512Mi limit."
+        },
+        {
+          "id": "podsCard",
+          "component": "Card",
+          "title": "Restarted pods",
+          "description": "Namespace checkout · last 60 minutes · kubectl get pods -n checkout",
+          "child": "podGrid",
+          "footer": "footerRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "podGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod",
+              "minWidth": 260,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 90,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 160
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "width": 120,
+              "sortable": true
+            },
+            {
+              "key": "node",
+              "header": "Node",
+              "width": 140,
+              "mono": true
+            },
+            {
+              "key": "age",
+              "header": "Age",
+              "width": 80,
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 420
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "logsButton"
+          ],
+          "gap": 2,
+          "justify": "end"
+        },
+        {
+          "id": "logsButton",
+          "component": "Button",
+          "label": "View logs for checkout-worker",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Terminal",
+          "action": {
+            "event": {
+              "name": "view_logs",
+              "context": {
+                "namespace": "checkout",
+                "pod": "checkout-worker-5b6c7d8f9-m4tqr"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

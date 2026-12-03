@@ -2,178 +2,95 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "invoice_null_check",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {
-        "files": [
+      "surfaceId": "invoice_diff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invoice_diff",
+      "path": "/",
+      "value": {
+        "diff": [
           {
-            "path": "src/invoice/parseInvoice.ts",
+            "path": "services/billing/src/invoice.ts",
             "added": 4,
             "removed": 1,
             "hunks": [
               {
                 "id": "h1",
-                "header": "@@ -12,7 +12,10 @@ export function parseInvoice(raw: RawInvoice): Invoice {",
+                "header": "@@ -42,7 +42,10 @@ export function parseInvoice(raw: string): Invoice",
                 "lines": [
-                  " export function parseInvoice(raw: RawInvoice): Invoice {",
-                  "-   const total = raw.items.reduce((sum, it) => sum + it.price * it.qty, 0);",
-                  "+   if (!raw) {",
-                  "+     throw new InvoiceError(\"Invoice payload is null or undefined\");",
-                  "+   }",
-                  "+   const total = raw.items.reduce((sum, it) => sum + it.price * it.qty, 0);",
-                  "   const currency = raw.currency ?? \"USD\";",
-                  "   return { id: raw.id, total, currency, items: raw.items };",
-                  " }"
+                  "  const trimmed = raw.trim();",
+                  "+  if (!trimmed) {",
+                  "+    throw new InvoiceError(\"Empty invoice input\", { code: \"EMPTY_INPUT\" });",
+                  "+  }",
+                  "-  const data = JSON.parse(trimmed);",
+                  "+  let data: unknown;",
+                  "+  try { data = JSON.parse(trimmed); } catch { throw new InvoiceError(\"Malformed JSON\", { code: \"PARSE_ERROR\" }); }",
+                  "  return normalize(data);",
+                  "  // rest unchanged"
                 ],
                 "status": "pending"
               }
             ]
           }
         ]
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invoice_diff",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "reviewCard"
+            "intro",
+            "review"
           ],
-          "justify": "start",
-          "align": "stretch",
-          "weight": 1,
           "gap": 4
         },
         {
-          "id": "reviewCard",
-          "component": "Card",
-          "child": "reviewBody",
-          "weight": 1,
-          "title": "Add null check to parseInvoice",
-          "description": "1 file changed · +4 −1",
-          "actions": "reviewActions",
-          "padding": "md",
-          "elevation": 1,
-          "interactive": false,
-          "disabled": false
+          "id": "intro",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "1 file changed",
+          "text": "Added a null/empty guard to parseInvoice. Review each hunk below."
         },
         {
-          "id": "reviewBody",
-          "component": "Column",
-          "children": [
-            "diffReview"
-          ],
-          "justify": "start",
-          "align": "stretch",
-          "weight": 1,
-          "gap": 4
-        },
-        {
-          "id": "diffReview",
+          "id": "review",
           "component": "DiffReview",
           "files": {
-            "@path": "/files"
+            "@path": "/diff"
           },
           "view": "unified",
           "onHunkDecision": {
             "event": {
               "name": "hunk_decision",
-              "userMessage": "hunk decision",
               "context": {
-                "decision": {
-                  "@path": "/decision"
-                }
+                "hunkId": {
+                  "@path": "/diff/0/hunks/0/id"
+                },
+                "decision": "accept"
               }
             }
           },
           "onAcceptAll": {
             "event": {
               "name": "accept_all",
-              "userMessage": "accept all hunks",
               "context": {}
             }
           },
           "onRejectAll": {
             "event": {
               "name": "reject_all",
-              "userMessage": "reject all hunks",
               "context": {}
             }
-          },
-          "weight": 1
-        },
-        {
-          "id": "reviewActions",
-          "component": "Row",
-          "children": [
-            "acceptAllBtn",
-            "rejectAllBtn"
-          ],
-          "justify": "end",
-          "align": "center",
-          "weight": 1,
-          "gap": 2,
-          "wrap": false
-        },
-        {
-          "id": "acceptAllBtn",
-          "component": "Button",
-          "child": "acceptAllLabel",
-          "variant": "primary",
-          "action": {
-            "event": {
-              "name": "accept_all",
-              "userMessage": "accept all",
-              "context": {
-                "decision": "accept"
-              }
-            }
-          },
-          "weight": 1,
-          "label": "Accept all",
-          "size": "md",
-          "loading": false,
-          "leading": "Check",
-          "fullWidth": false,
-          "disabled": false,
-          "@checks": []
-        },
-        {
-          "id": "rejectAllBtn",
-          "component": "Button",
-          "child": "rejectAllLabel",
-          "variant": "danger",
-          "action": {
-            "event": {
-              "name": "reject_all",
-              "userMessage": "reject all",
-              "context": {
-                "decision": "reject"
-              }
-            }
-          },
-          "weight": 1,
-          "label": "Reject all",
-          "size": "md",
-          "loading": false,
-          "leading": "Close",
-          "fullWidth": false,
-          "disabled": false,
-          "@checks": []
-        },
-        {
-          "id": "acceptAllLabel",
-          "component": "Text",
-          "text": "Accept all",
-          "variant": "body",
-          "weight": 1
-        },
-        {
-          "id": "rejectAllLabel",
-          "component": "Text",
-          "text": "Reject all",
-          "variant": "body",
-          "weight": 1
+          }
         }
       ]
     }

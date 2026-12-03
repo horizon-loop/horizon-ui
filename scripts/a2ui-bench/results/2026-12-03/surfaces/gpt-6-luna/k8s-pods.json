@@ -1,0 +1,109 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "summary",
+            "podsTable"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Checkout namespace · recent restarts",
+          "variant": "body"
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "2 pods restarted in the last hour",
+          "text": "Showing pods with at least one restart since 1 hour ago.",
+          "icon": "RefreshCw"
+        },
+        {
+          "id": "podsTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Pod",
+              "width": 280,
+              "minWidth": 180,
+              "align": "left",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 100,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "width": 170,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 130,
+              "minWidth": 110,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": [
+            {
+              "id": "checkout-api-7c9d8f6b4d-k2mqp",
+              "name": "checkout-api-7c9d8f6b4d-k2mqp",
+              "restarts": "2",
+              "lastRestart": "18 minutes ago",
+              "status": "Running"
+            },
+            {
+              "id": "checkout-worker-5f6c7d9b8c-p4x7n",
+              "name": "checkout-worker-5f6c7d9b8c-p4x7n",
+              "restarts": "1",
+              "lastRestart": "47 minutes ago",
+              "status": "Running"
+            }
+          ],
+          "sort": {
+            "key": "lastRestart",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 360
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docsAgents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "docsAgents",
+      "path": "/",
+      "value": {
+        "overall": {
+          "status": "syncing",
+          "label": "3 of 4 active",
+          "detail": "run 14m 32s"
+        },
+        "agents": {
+          "ia": {
+            "name": "Atlas",
+            "model": "apollo-deep",
+            "state": "done",
+            "detail": "Merged PR #482 · 6 sections, 31 pages, 12 redirects",
+            "elapsedMs": 402000
+          },
+          "qs": {
+            "name": "Bolt",
+            "model": "apollo-fast",
+            "state": "acting",
+            "detail": "Drafting 'Install the SDK' · page 4 of 7",
+            "elapsedMs": 764000
+          },
+          "api": {
+            "name": "Cinder",
+            "model": "apollo-deep",
+            "state": "acting",
+            "detail": "Parsing packages/core · 2,140 of 3,450 exports",
+            "elapsedMs": 588000
+          },
+          "qa": {
+            "name": "Delta",
+            "model": "apollo-fast",
+            "state": "waiting",
+            "detail": "Queued behind Bolt's drafts · pages 1–7",
+            "elapsedMs": 0
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "docsAgents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "cardIA",
+            "cardQS",
+            "cardApi",
+            "cardQA",
+            "noteText"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "titleText",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Docs rewrite · sub-agent status",
+          "variant": "body"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/overall/status"
+          },
+          "label": {
+            "@path": "/overall/label"
+          },
+          "detail": {
+            "@path": "/overall/detail"
+          }
+        },
+        {
+          "id": "cardIA",
+          "component": "Card",
+          "title": "1 · Information architecture",
+          "description": "New TOC and page taxonomy for /docs/next",
+          "child": "iaStatus",
+          "padding": "md"
+        },
+        {
+          "id": "iaStatus",
+          "component": "AgentStatus",
+          "name": {
+            "@path": "/agents/ia/name"
+          },
+          "state": {
+            "@path": "/agents/ia/state"
+          },
+          "detail": {
+            "@path": "/agents/ia/detail"
+          },
+          "model": {
+            "@path": "/agents/ia/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/ia/elapsedMs"
+          }
+        },
+        {
+          "id": "cardQS",
+          "component": "Card",
+          "title": "2 · Quickstart rewrite",
+          "description": "Rewriting the 7 Getting Started pages",
+          "child": "qsStatus",
+          "padding": "md"
+        },
+        {
+          "id": "qsStatus",
+          "component": "AgentStatus",
+          "name": {
+            "@path": "/agents/qs/name"
+          },
+          "state": {
+            "@path": "/agents/qs/state"
+          },
+          "detail": {
+            "@path": "/agents/qs/detail"
+          },
+          "model": {
+            "@path": "/agents/qs/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/qs/elapsedMs"
+          }
+        },
+        {
+          "id": "cardApi",
+          "component": "Card",
+          "title": "3 · API reference",
+          "description": "Regenerating reference pages from JSDoc",
+          "child": "apiStatus",
+          "padding": "md"
+        },
+        {
+          "id": "apiStatus",
+          "component": "AgentStatus",
+          "name": {
+            "@path": "/agents/api/name"
+          },
+          "state": {
+            "@path": "/agents/api/state"
+          },
+          "detail": {
+            "@path": "/agents/api/detail"
+          },
+          "model": {
+            "@path": "/agents/api/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/api/elapsedMs"
+          }
+        },
+        {
+          "id": "cardQA",
+          "component": "Card",
+          "title": "4 · Links & QA",
+          "description": "Cross-links, anchors and snippet checks",
+          "child": "qaStatus",
+          "padding": "md"
+        },
+        {
+          "id": "qaStatus",
+          "component": "AgentStatus",
+          "name": {
+            "@path": "/agents/qa/name"
+          },
+          "state": {
+            "@path": "/agents/qa/state"
+          },
+          "detail": {
+            "@path": "/agents/qa/detail"
+          },
+          "model": {
+            "@path": "/agents/qa/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/qa/elapsedMs"
+          }
+        },
+        {
+          "id": "noteText",
+          "component": "Text",
+          "text": "Snapshot 14:32 UTC · Delta starts as soon as Bolt's drafts land (~6 min).",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

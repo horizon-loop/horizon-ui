@@ -1,0 +1,561 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency_compare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "latency_compare",
+      "value": {
+        "sparks": {
+          "globalP50": [
+            39,
+            40,
+            38,
+            37,
+            39,
+            38,
+            38
+          ],
+          "globalP99": [
+            218,
+            224,
+            229,
+            235,
+            241,
+            248,
+            245
+          ],
+          "usEastP50": [
+            32,
+            31,
+            31,
+            30,
+            31,
+            30,
+            30
+          ],
+          "usEastP99": [
+            172,
+            168,
+            170,
+            165,
+            164,
+            162,
+            160
+          ],
+          "euWestP50": [
+            41,
+            42,
+            40,
+            41,
+            39,
+            40,
+            39
+          ],
+          "euWestP99": [
+            210,
+            215,
+            212,
+            218,
+            214,
+            216,
+            215
+          ],
+          "apSouthP50": [
+            48,
+            49,
+            50,
+            52,
+            51,
+            53,
+            54
+          ],
+          "apSouthP99": [
+            310,
+            325,
+            342,
+            360,
+            385,
+            404,
+            412
+          ]
+        },
+        "table": [
+          {
+            "id": "us-east-1",
+            "region": "us-east-1 (N. Virginia)",
+            "p50": 30,
+            "p50Delta": "-6.3%",
+            "p99": 160,
+            "p99Delta": "-7.0%",
+            "rpm": "18,420",
+            "status": "Healthy"
+          },
+          {
+            "id": "eu-west-1",
+            "region": "eu-west-1 (Ireland)",
+            "p50": 39,
+            "p50Delta": "-2.5%",
+            "p99": 215,
+            "p99Delta": "+2.4%",
+            "rpm": "11,850",
+            "status": "Healthy"
+          },
+          {
+            "id": "ap-southeast-1",
+            "region": "ap-southeast-1 (Singapore)",
+            "p50": 54,
+            "p50Delta": "+12.5%",
+            "p99": 412,
+            "p99Delta": "+24.6%",
+            "rpm": "6,940",
+            "status": "Degraded"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency_compare",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "globalRow",
+            "tableCard",
+            "regionsRow",
+            "alertNote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerCol",
+            "windowBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "headerCol",
+          "component": "Column",
+          "children": [
+            "pageTitle",
+            "pageSubtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "pageTitle",
+          "component": "Text",
+          "text": "API Latency Comparison",
+          "variant": "body"
+        },
+        {
+          "id": "pageSubtitle",
+          "component": "Text",
+          "text": "p50 and p99 response times across production regions (last 7 days)",
+          "variant": "caption"
+        },
+        {
+          "id": "windowBadge",
+          "component": "Badge",
+          "label": "7d Window",
+          "tone": "info",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Activity"
+        },
+        {
+          "id": "globalRow",
+          "component": "Row",
+          "children": [
+            "globalP50Card",
+            "globalP99Card"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "globalP50Card",
+          "component": "Card",
+          "child": "globalP50Stat",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "globalP50Stat",
+          "component": "Stat",
+          "label": "Global Median (p50)",
+          "value": "38",
+          "unit": "ms",
+          "delta": -4.2,
+          "tone": "success",
+          "icon": "Gauge",
+          "spark": {
+            "@path": "/sparks/globalP50"
+          }
+        },
+        {
+          "id": "globalP99Card",
+          "component": "Card",
+          "child": "globalP99Stat",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "globalP99Stat",
+          "component": "Stat",
+          "label": "Global Tail (p99)",
+          "value": "245",
+          "unit": "ms",
+          "delta": 11.8,
+          "tone": "warning",
+          "icon": "TrendingUp",
+          "spark": {
+            "@path": "/sparks/globalP99"
+          }
+        },
+        {
+          "id": "tableCard",
+          "component": "Card",
+          "title": "Regional Breakdown",
+          "description": "Aggregated over 37,210 req/min average throughput",
+          "child": "latencyGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "latencyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "sortable": true,
+              "minWidth": 180
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p50Delta",
+              "header": "p50 Δ",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p99Delta",
+              "header": "p99 Δ",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "rpm",
+              "header": "Throughput (rpm)",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/table"
+          },
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "resizableColumns": true,
+          "stickyHeader": true
+        },
+        {
+          "id": "regionsRow",
+          "component": "Row",
+          "children": [
+            "usEastCard",
+            "euWestCard",
+            "apSouthCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "usEastCard",
+          "component": "Card",
+          "child": "usEastCol",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "usEastCol",
+          "component": "Column",
+          "children": [
+            "usEastHeader",
+            "usEastStats"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "usEastHeader",
+          "component": "Row",
+          "children": [
+            "usEastChip",
+            "usEastStatus"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "usEastChip",
+          "component": "ResourceChip",
+          "name": "us-east-1",
+          "monogram": "US",
+          "color": "cat-1"
+        },
+        {
+          "id": "usEastStatus",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy"
+        },
+        {
+          "id": "usEastStats",
+          "component": "Row",
+          "children": [
+            "usEastP50",
+            "usEastP99"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "usEastP50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "30",
+          "unit": "ms",
+          "delta": -6.3,
+          "tone": "success",
+          "spark": {
+            "@path": "/sparks/usEastP50"
+          },
+          "weight": 1
+        },
+        {
+          "id": "usEastP99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "160",
+          "unit": "ms",
+          "delta": -7,
+          "tone": "success",
+          "spark": {
+            "@path": "/sparks/usEastP99"
+          },
+          "weight": 1
+        },
+        {
+          "id": "euWestCard",
+          "component": "Card",
+          "child": "euWestCol",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "euWestCol",
+          "component": "Column",
+          "children": [
+            "euWestHeader",
+            "euWestStats"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "euWestHeader",
+          "component": "Row",
+          "children": [
+            "euWestChip",
+            "euWestStatus"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "euWestChip",
+          "component": "ResourceChip",
+          "name": "eu-west-1",
+          "monogram": "EU",
+          "color": "cat-2"
+        },
+        {
+          "id": "euWestStatus",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy"
+        },
+        {
+          "id": "euWestStats",
+          "component": "Row",
+          "children": [
+            "euWestP50",
+            "euWestP99"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "euWestP50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "39",
+          "unit": "ms",
+          "delta": -2.5,
+          "tone": "success",
+          "spark": {
+            "@path": "/sparks/euWestP50"
+          },
+          "weight": 1
+        },
+        {
+          "id": "euWestP99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "215",
+          "unit": "ms",
+          "delta": 2.4,
+          "tone": "neutral",
+          "spark": {
+            "@path": "/sparks/euWestP99"
+          },
+          "weight": 1
+        },
+        {
+          "id": "apSouthCard",
+          "component": "Card",
+          "child": "apSouthCol",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "apSouthCol",
+          "component": "Column",
+          "children": [
+            "apSouthHeader",
+            "apSouthStats"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "apSouthHeader",
+          "component": "Row",
+          "children": [
+            "apSouthChip",
+            "apSouthStatus"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "apSouthChip",
+          "component": "ResourceChip",
+          "name": "ap-southeast-1",
+          "monogram": "AP",
+          "color": "cat-5"
+        },
+        {
+          "id": "apSouthStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Elevated"
+        },
+        {
+          "id": "apSouthStats",
+          "component": "Row",
+          "children": [
+            "apSouthP50",
+            "apSouthP99"
+          ],
+          "gap": 3,
+          "align": "start"
+        },
+        {
+          "id": "apSouthP50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "54",
+          "unit": "ms",
+          "delta": 12.5,
+          "tone": "warning",
+          "spark": {
+            "@path": "/sparks/apSouthP50"
+          },
+          "weight": 1
+        },
+        {
+          "id": "apSouthP99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "412",
+          "unit": "ms",
+          "delta": 24.6,
+          "tone": "danger",
+          "spark": {
+            "@path": "/sparks/apSouthP99"
+          },
+          "weight": 1
+        },
+        {
+          "id": "alertNote",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Tail latency regression in ap-southeast-1",
+          "text": "p99 latency in Singapore climbed 24.6% this week (310ms to 412ms), pushing the global p99 above the 220ms SLO target.",
+          "icon": "Warning"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,409 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "nightly_sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "nightly_sync",
+      "value": {
+        "run": {
+          "id": "2026-04-14-0200",
+          "blockingPid": 41892
+        },
+        "workflow": {
+          "nodes": [
+            {
+              "id": "cron_trigger",
+              "label": "02:00 UTC Schedule",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "Triggered on time"
+            },
+            {
+              "id": "extract_pg",
+              "label": "Extract Billing DB",
+              "kind": "tool",
+              "status": "done",
+              "detail": "1.42M rows · 4m 12s"
+            },
+            {
+              "id": "extract_stripe",
+              "label": "Fetch Stripe Events",
+              "kind": "tool",
+              "status": "done",
+              "detail": "84.1k events · 1m 48s"
+            },
+            {
+              "id": "stage_s3",
+              "label": "Stage Parquet to S3",
+              "kind": "tool",
+              "status": "done",
+              "detail": "3.8 GB · 52s"
+            },
+            {
+              "id": "dbt_merge",
+              "label": "Merge fct_orders",
+              "kind": "tool",
+              "status": "error",
+              "detail": "Stuck 48m · Lock timeout (4/5)"
+            },
+            {
+              "id": "dq_checks",
+              "label": "DQ Assertions",
+              "kind": "condition",
+              "status": "idle",
+              "detail": "Waiting on fct_orders"
+            },
+            {
+              "id": "publish_bi",
+              "label": "Refresh BI Extracts",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Pending upstream"
+            }
+          ],
+          "edges": [
+            {
+              "from": "cron_trigger",
+              "to": "extract_pg",
+              "label": "start"
+            },
+            {
+              "from": "cron_trigger",
+              "to": "extract_stripe",
+              "label": "start"
+            },
+            {
+              "from": "extract_pg",
+              "to": "stage_s3",
+              "label": "1.42M rows"
+            },
+            {
+              "from": "extract_stripe",
+              "to": "stage_s3",
+              "label": "84.1k rows"
+            },
+            {
+              "from": "stage_s3",
+              "to": "dbt_merge",
+              "label": "s3://dw-stage"
+            },
+            {
+              "from": "dbt_merge",
+              "to": "dq_checks",
+              "label": "merged"
+            },
+            {
+              "from": "dq_checks",
+              "to": "publish_bi",
+              "label": "pass"
+            }
+          ]
+        },
+        "diagnostics": {
+          "rows": [
+            {
+              "key": "Stalled Step",
+              "value": "dbt_merge (models/marts/fct_orders.sql)",
+              "mono": true,
+              "group": "Step"
+            },
+            {
+              "key": "Wait Reason",
+              "value": "LockNotAvailable on analytics.fct_orders",
+              "mono": true,
+              "group": "Step"
+            },
+            {
+              "key": "Retry Attempt",
+              "value": "4 of 5 (next retry backoff in 1m 40s)",
+              "mono": false,
+              "group": "Step"
+            },
+            {
+              "key": "Blocking PID",
+              "value": "41892 (role: bi_backfill, app: psql)",
+              "mono": true,
+              "group": "Blocker"
+            },
+            {
+              "key": "Blocker State",
+              "value": "idle in transaction since 01:54:11 UTC (59m)",
+              "mono": false,
+              "group": "Blocker"
+            },
+            {
+              "key": "Held Query",
+              "value": "ALTER TABLE analytics.fct_orders VALIDATE CONSTRAINT fk_org_id;",
+              "mono": true,
+              "group": "Blocker"
+            }
+          ]
+        },
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "Nightly schedule triggered",
+            "time": "02:00:02 UTC",
+            "description": "Run #2026-04-14-0200 started by scheduler",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "t2",
+            "title": "Source extractions completed",
+            "time": "02:04:14 UTC",
+            "description": "Billing Postgres (1.42M rows) and Stripe API (84.1k events) extracted",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "t3",
+            "title": "Parquet staging finished",
+            "time": "02:05:06 UTC",
+            "description": "Wrote 24 snappy-compressed partitions (3.8 GB) to s3://dw-stage/2026-04-14",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "t4",
+            "title": "Started Merge fct_orders",
+            "time": "02:05:12 UTC",
+            "description": "Executing incremental merge; requesting AccessExclusiveLock on analytics.fct_orders",
+            "status": "active",
+            "icon": "Terminal"
+          },
+          {
+            "id": "t5",
+            "title": "Stuck waiting on table lock (retry 4/5)",
+            "time": "02:53:31 UTC",
+            "description": "4 consecutive 12m lock timeouts caused by uncommitted session PID 41892",
+            "status": "error",
+            "icon": "Warning"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "nightly_sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "stalledAlert",
+            "workflowCard",
+            "detailsRow"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerLeft",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headerLeft",
+          "component": "Row",
+          "children": [
+            "pipelineChip",
+            "runIdBadge",
+            "runStatusPill"
+          ],
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "pipelineChip",
+          "component": "ResourceChip",
+          "name": "nightly-warehouse-sync",
+          "monogram": "NW",
+          "color": "cat-4"
+        },
+        {
+          "id": "runIdBadge",
+          "component": "Badge",
+          "label": "Run #2026-04-14-0200",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "runStatusPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "Stuck on Merge fct_orders",
+          "detail": "48m 19s"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "cancelRunBtn",
+            "killLockBtn"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "cancelRunBtn",
+          "component": "Button",
+          "label": "Abort Run",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "abort_run",
+              "context": {
+                "runId": {
+                  "@path": "/run/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "killLockBtn",
+          "component": "Button",
+          "label": "Kill Blocker & Resume",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Play",
+          "action": {
+            "event": {
+              "name": "kill_blocker_and_resume",
+              "context": {
+                "runId": {
+                  "@path": "/run/id"
+                },
+                "blockingPid": {
+                  "@path": "/run/blockingPid"
+                },
+                "stepId": "dbt_merge"
+              }
+            }
+          }
+        },
+        {
+          "id": "stalledAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "icon": "Warning",
+          "title": "Run stalled at step 5 of 7: Merge fct_orders",
+          "text": "dbt has been waiting 48m 19s for an AccessExclusiveLock on analytics.fct_orders. Session PID 41892 (bi_backfill) is idle in transaction holding a conflicting lock since 01:54 UTC."
+        },
+        {
+          "id": "workflowCard",
+          "component": "Card",
+          "title": "Nightly Data Sync Workflow",
+          "description": "Live DAG state — upstream ingest finished; pipeline blocked at warehouse merge",
+          "child": "syncGraph",
+          "padding": "md"
+        },
+        {
+          "id": "syncGraph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/workflow/nodes"
+          },
+          "edges": {
+            "@path": "/workflow/edges"
+          },
+          "direction": "horizontal",
+          "onNodeClick": {
+            "event": {
+              "name": "inspect_node",
+              "context": {
+                "runId": {
+                  "@path": "/run/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "detailsRow",
+          "component": "Row",
+          "children": [
+            "blockerCard",
+            "timelineCard"
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "blockerCard",
+          "component": "Card",
+          "title": "Lock & Blocker Diagnostics",
+          "description": "analytics.fct_orders · retry 4 of 5",
+          "child": "blockerCol",
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "blockerCol",
+          "component": "Column",
+          "children": [
+            "slaProgress",
+            "blockerProps"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "slaProgress",
+          "component": "ProgressBar",
+          "value": 48,
+          "max": 60,
+          "tone": "warning",
+          "size": "sm",
+          "label": "60-minute SLA Window (48m consumed)",
+          "showValue": true
+        },
+        {
+          "id": "blockerProps",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/diagnostics/rows"
+          },
+          "collapsibleGroups": false
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Tonight's Run Timeline",
+          "description": "4 completed · 1 stuck · 2 waiting",
+          "child": "runTimeline",
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "runTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,626 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latencyCmp",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "latencyCmp",
+      "path": "/",
+      "value": {
+        "toolCall": {
+          "id": "call_prom_7d",
+          "tool": "prometheus.query_range",
+          "title": "Query API p50 & p99 latency by region (7d)",
+          "args": {
+            "metric": "http_request_duration_ms",
+            "quantiles": [
+              0.5,
+              0.99
+            ],
+            "groupBy": [
+              "region"
+            ],
+            "window": "7d"
+          },
+          "result": "Returned 3 regional series across 7 daily buckets (99.3M total requests)",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 412
+        },
+        "sparks": {
+          "usEastP50": [
+            29,
+            28,
+            28,
+            27,
+            29,
+            26,
+            27
+          ],
+          "usEastP99": [
+            148,
+            142,
+            145,
+            139,
+            144,
+            136,
+            138
+          ],
+          "euWestP50": [
+            35,
+            34,
+            36,
+            34,
+            33,
+            32,
+            33
+          ],
+          "euWestP99": [
+            172,
+            168,
+            175,
+            179,
+            169,
+            164,
+            166
+          ],
+          "apSeP50": [
+            44,
+            45,
+            46,
+            48,
+            47,
+            45,
+            46
+          ],
+          "apSeP99": [
+            218,
+            225,
+            240,
+            312,
+            338,
+            295,
+            289
+          ]
+        },
+        "regionRows": [
+          {
+            "id": "us-east-1",
+            "region": "us-east-1 (N. Virginia)",
+            "requests": "48.2M",
+            "p50": "28 ms",
+            "p50WoW": "-3.4%",
+            "p99": "142 ms",
+            "p99WoW": "-5.1%",
+            "spread": "5.1x",
+            "sloStatus": "99.98% (<250ms)"
+          },
+          {
+            "id": "eu-west-1",
+            "region": "eu-west-1 (Ireland)",
+            "requests": "31.7M",
+            "p50": "34 ms",
+            "p50WoW": "-1.8%",
+            "p99": "171 ms",
+            "p99WoW": "+1.2%",
+            "spread": "5.0x",
+            "sloStatus": "99.94% (<250ms)"
+          },
+          {
+            "id": "ap-southeast-1",
+            "region": "ap-southeast-1 (Singapore)",
+            "requests": "19.4M",
+            "p50": "46 ms",
+            "p50WoW": "+4.5%",
+            "p99": "288 ms",
+            "p99WoW": "+26.3%",
+            "spread": "6.3x",
+            "sloStatus": "98.41% (SLO breach)"
+          }
+        ],
+        "dailyRows": [
+          {
+            "id": "d1",
+            "day": "Mon",
+            "usP50": "29 ms",
+            "usP99": "148 ms",
+            "euP50": "35 ms",
+            "euP99": "172 ms",
+            "apP50": "44 ms",
+            "apP99": "218 ms"
+          },
+          {
+            "id": "d2",
+            "day": "Tue",
+            "usP50": "28 ms",
+            "usP99": "142 ms",
+            "euP50": "34 ms",
+            "euP99": "168 ms",
+            "apP50": "45 ms",
+            "apP99": "225 ms"
+          },
+          {
+            "id": "d3",
+            "day": "Wed",
+            "usP50": "28 ms",
+            "usP99": "145 ms",
+            "euP50": "36 ms",
+            "euP99": "175 ms",
+            "apP50": "46 ms",
+            "apP99": "240 ms"
+          },
+          {
+            "id": "d4",
+            "day": "Thu",
+            "usP50": "27 ms",
+            "usP99": "139 ms",
+            "euP50": "34 ms",
+            "euP99": "179 ms",
+            "apP50": "48 ms",
+            "apP99": "312 ms"
+          },
+          {
+            "id": "d5",
+            "day": "Fri",
+            "usP50": "29 ms",
+            "usP99": "144 ms",
+            "euP50": "33 ms",
+            "euP99": "169 ms",
+            "apP50": "47 ms",
+            "apP99": "338 ms"
+          },
+          {
+            "id": "d6",
+            "day": "Sat",
+            "usP50": "26 ms",
+            "usP99": "136 ms",
+            "euP50": "32 ms",
+            "euP99": "164 ms",
+            "apP50": "45 ms",
+            "apP99": "295 ms"
+          },
+          {
+            "id": "d7",
+            "day": "Sun",
+            "usP50": "27 ms",
+            "usP99": "138 ms",
+            "euP50": "33 ms",
+            "euP99": "166 ms",
+            "apP50": "46 ms",
+            "apP99": "289 ms"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latencyCmp",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "queryTool",
+            "tailAlert",
+            "regionCardsRow",
+            "breakdownCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "queryTool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "tailAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "ap-southeast-1 tail latency regression (+26.3% WoW)",
+          "text": "Median (p50) latency is steady across all three regions (28–46 ms), but ap-southeast-1 p99 jumped from 228 ms to 288 ms starting Thursday, breaching the 250 ms regional p99 target while us-east-1 and eu-west-1 remained within SLO."
+        },
+        {
+          "id": "regionCardsRow",
+          "component": "Row",
+          "children": [
+            "usEastCard",
+            "euWestCard",
+            "apSeCard"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "usEastCard",
+          "component": "Card",
+          "title": "us-east-1",
+          "description": "N. Virginia · 48.2M reqs",
+          "actions": "usEastBadge",
+          "child": "usEastStats",
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "usEastBadge",
+          "component": "Badge",
+          "label": "Within SLO",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "usEastStats",
+          "component": "Column",
+          "children": [
+            "usEastP50",
+            "usEastDiv",
+            "usEastP99"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "usEastP50",
+          "component": "Stat",
+          "label": "p50 Latency (7d avg)",
+          "value": "28",
+          "unit": "ms",
+          "delta": -3.4,
+          "spark": {
+            "@path": "/sparks/usEastP50"
+          },
+          "tone": "success"
+        },
+        {
+          "id": "usEastDiv",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "dashed"
+        },
+        {
+          "id": "usEastP99",
+          "component": "Stat",
+          "label": "p99 Latency (7d avg)",
+          "value": "142",
+          "unit": "ms",
+          "delta": -5.1,
+          "spark": {
+            "@path": "/sparks/usEastP99"
+          },
+          "tone": "info"
+        },
+        {
+          "id": "euWestCard",
+          "component": "Card",
+          "title": "eu-west-1",
+          "description": "Ireland · 31.7M reqs",
+          "actions": "euWestBadge",
+          "child": "euWestStats",
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "euWestBadge",
+          "component": "Badge",
+          "label": "Within SLO",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "euWestStats",
+          "component": "Column",
+          "children": [
+            "euWestP50",
+            "euWestDiv",
+            "euWestP99"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "euWestP50",
+          "component": "Stat",
+          "label": "p50 Latency (7d avg)",
+          "value": "34",
+          "unit": "ms",
+          "delta": -1.8,
+          "spark": {
+            "@path": "/sparks/euWestP50"
+          },
+          "tone": "success"
+        },
+        {
+          "id": "euWestDiv",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "dashed"
+        },
+        {
+          "id": "euWestP99",
+          "component": "Stat",
+          "label": "p99 Latency (7d avg)",
+          "value": "171",
+          "unit": "ms",
+          "delta": 1.2,
+          "spark": {
+            "@path": "/sparks/euWestP99"
+          },
+          "tone": "info"
+        },
+        {
+          "id": "apSeCard",
+          "component": "Card",
+          "title": "ap-southeast-1",
+          "description": "Singapore · 19.4M reqs",
+          "actions": "apSeBadge",
+          "child": "apSeStats",
+          "padding": "md",
+          "weight": 1
+        },
+        {
+          "id": "apSeBadge",
+          "component": "Badge",
+          "label": "p99 Elevated",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "apSeStats",
+          "component": "Column",
+          "children": [
+            "apSeP50",
+            "apSeDiv",
+            "apSeP99"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "apSeP50",
+          "component": "Stat",
+          "label": "p50 Latency (7d avg)",
+          "value": "46",
+          "unit": "ms",
+          "delta": 4.5,
+          "spark": {
+            "@path": "/sparks/apSeP50"
+          },
+          "tone": "neutral"
+        },
+        {
+          "id": "apSeDiv",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "dashed"
+        },
+        {
+          "id": "apSeP99",
+          "component": "Stat",
+          "label": "p99 Latency (7d avg)",
+          "value": "288",
+          "unit": "ms",
+          "delta": 26.3,
+          "spark": {
+            "@path": "/sparks/apSeP99"
+          },
+          "tone": "warning"
+        },
+        {
+          "id": "breakdownCard",
+          "component": "Card",
+          "title": "Regional Comparison & Daily Trend",
+          "description": "Week-over-week comparison across API gateway edge metrics",
+          "actions": "cardActions",
+          "child": "breakdownTabs",
+          "padding": "md"
+        },
+        {
+          "id": "cardActions",
+          "component": "Row",
+          "children": [
+            "refreshBtn",
+            "inspectTracesBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "refreshBtn",
+          "component": "IconButton",
+          "icon": "Refresh",
+          "label": "Refresh latency metrics",
+          "variant": "secondary",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refresh_latency",
+              "context": {
+                "window": "7d"
+              }
+            }
+          }
+        },
+        {
+          "id": "inspectTracesBtn",
+          "component": "Button",
+          "label": "Inspect ap-southeast-1 Traces",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Search",
+          "action": {
+            "event": {
+              "name": "inspect_slow_traces",
+              "context": {
+                "region": "ap-southeast-1",
+                "quantile": "p99",
+                "thresholdMs": 250
+              }
+            }
+          }
+        },
+        {
+          "id": "breakdownTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "size": "sm",
+          "tabs": [
+            {
+              "title": "Regional Summary",
+              "child": "regionGrid"
+            },
+            {
+              "title": "Daily Breakdown (Mon–Sun)",
+              "child": "dailyGrid"
+            }
+          ]
+        },
+        {
+          "id": "regionGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "minWidth": 190,
+              "sortable": true
+            },
+            {
+              "key": "requests",
+              "header": "Requests",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p50WoW",
+              "header": "p50 WoW",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p99",
+              "header": "p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p99WoW",
+              "header": "p99 WoW",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "spread",
+              "header": "p99/p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "sloStatus",
+              "header": "SLO (<250ms p99)",
+              "minWidth": 160
+            }
+          ],
+          "rows": {
+            "@path": "/regionRows"
+          },
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "resizableColumns": true,
+          "onRowActivate": {
+            "event": {
+              "name": "drilldown_region",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "dailyGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "day",
+              "header": "Day",
+              "width": 80
+            },
+            {
+              "key": "usP50",
+              "header": "us-east-1 p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "usP99",
+              "header": "us-east-1 p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "euP50",
+              "header": "eu-west-1 p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "euP99",
+              "header": "eu-west-1 p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "apP50",
+              "header": "ap-southeast-1 p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "apP99",
+              "header": "ap-southeast-1 p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/dailyRows"
+          },
+          "density": "compact",
+          "resizableColumns": true
+        }
+      ]
+    }
+  }
+]

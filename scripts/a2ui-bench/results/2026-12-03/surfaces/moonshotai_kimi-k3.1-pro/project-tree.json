@@ -1,0 +1,242 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "paytree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "paytree",
+      "path": "/",
+      "value": {
+        "nodes": [
+          {
+            "id": "repo",
+            "label": "payments-service",
+            "kind": "folder-open",
+            "icon": "Folder",
+            "status": "none",
+            "children": [
+              {
+                "id": "src",
+                "label": "src",
+                "kind": "source-folder",
+                "status": "none",
+                "children": [
+                  {
+                    "id": "src_payments",
+                    "label": "payments",
+                    "kind": "folder",
+                    "status": "none",
+                    "children": [
+                      {
+                        "id": "payment_service",
+                        "label": "payment.service.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+38 −12",
+                        "badge": "M"
+                      },
+                      {
+                        "id": "payment_controller",
+                        "label": "payment.controller.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      },
+                      {
+                        "id": "payment_schema",
+                        "label": "payment.schema.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+16 −3",
+                        "badge": "M"
+                      },
+                      {
+                        "id": "idempotency_middleware",
+                        "label": "idempotency.middleware.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "meta": "+64",
+                        "badge": "A"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_webhooks",
+                    "label": "webhooks",
+                    "kind": "folder",
+                    "status": "none",
+                    "children": [
+                      {
+                        "id": "stripe_webhook",
+                        "label": "stripe.webhook.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "meta": "+21 −7",
+                        "badge": "M"
+                      },
+                      {
+                        "id": "webhook_types",
+                        "label": "webhook.types.ts",
+                        "kind": "ts",
+                        "status": "none"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "app_module",
+                    "label": "app.module.ts",
+                    "kind": "ts",
+                    "status": "none"
+                  }
+                ]
+              },
+              {
+                "id": "test",
+                "label": "test",
+                "kind": "test-folder",
+                "status": "none",
+                "children": [
+                  {
+                    "id": "payment_service_spec",
+                    "label": "payment.service.spec.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "meta": "+47 −9",
+                    "badge": "M"
+                  },
+                  {
+                    "id": "stripe_webhook_spec",
+                    "label": "stripe.webhook.spec.ts",
+                    "kind": "ts",
+                    "status": "none"
+                  }
+                ]
+              },
+              {
+                "id": "prisma",
+                "label": "prisma",
+                "kind": "folder",
+                "status": "none",
+                "children": [
+                  {
+                    "id": "prisma_schema",
+                    "label": "schema.prisma",
+                    "kind": "file",
+                    "icon": "File",
+                    "status": "none"
+                  }
+                ]
+              },
+              {
+                "id": "package_json",
+                "label": "package.json",
+                "kind": "json",
+                "status": "none"
+              },
+              {
+                "id": "package_lock",
+                "label": "package-lock.json",
+                "kind": "lock",
+                "status": "modified",
+                "meta": "+18 −18",
+                "badge": "M"
+              },
+              {
+                "id": "env_example",
+                "label": ".env.example",
+                "kind": "env",
+                "status": "none"
+              },
+              {
+                "id": "readme",
+                "label": "README.md",
+                "kind": "md",
+                "status": "none"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "paytree",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "structureCard",
+            "legend"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "serviceChip",
+            "changeBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "serviceChip",
+          "component": "ResourceChip",
+          "name": "payments-service",
+          "monogram": "PS",
+          "color": "cat-5"
+        },
+        {
+          "id": "changeBadge",
+          "component": "Badge",
+          "label": "6 changed",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "structureCard",
+          "component": "Card",
+          "title": "Folder structure",
+          "description": "Working tree vs main · 5 modified, 1 added · +204 −49",
+          "child": "paymentsTree",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "paymentsTree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "expanded": [
+            "repo",
+            "src",
+            "src_payments",
+            "src_webhooks",
+            "test",
+            "prisma"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "legend",
+          "component": "Text",
+          "text": "M  Modified    ·    A  Added    ·    Line changes are shown beside each file.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

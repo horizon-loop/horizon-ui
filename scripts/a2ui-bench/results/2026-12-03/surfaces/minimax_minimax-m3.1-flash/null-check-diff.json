@@ -1,0 +1,131 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invoiceFix",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invoiceFix",
+      "path": "/",
+      "value": {
+        "diffFiles": [
+          {
+            "path": "src/utils/parseInvoice.ts",
+            "added": 5,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "hunk-1",
+                "header": "@@ -12,6 +12,11 @@ export function parseInvoice(raw: string): Invoice",
+                "lines": [
+                  "  const trimmed = raw.trim();",
+                  "",
+                  "+ if (!trimmed) {",
+                  "+   throw new Error(\"Invoice data is empty\");",
+                  "+ }",
+                  "+",
+                  "  const document = parse(trimmed);",
+                  "  const fields = document.getElementsByTagName(\"field\");"
+                ],
+                "status": "pending"
+              }
+            ]
+          }
+        ],
+        "reviewSummary": "Added an empty-input guard before parsing.",
+        "selectedHunk": "hunk-1"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invoiceFix",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summary",
+            "diffReview"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "parseInvoice null check",
+          "variant": "body"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "idle",
+          "label": "Awaiting review",
+          "detail": "1 hunk changed"
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Proposed change",
+          "text": "Adds a guard that throws a clear error when the invoice input is null, undefined, or empty, before parsing begins.",
+          "icon": "info"
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/diffFiles"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunk_decision",
+              "context": {
+                "filePath": {
+                  "@path": "/diffFiles/0/path"
+                },
+                "hunkId": {
+                  "@path": "/diffFiles/0/hunks/0/id"
+                }
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "accept_all",
+              "context": {
+                "fileCount": 1
+              }
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "reject_all",
+              "context": {
+                "fileCount": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

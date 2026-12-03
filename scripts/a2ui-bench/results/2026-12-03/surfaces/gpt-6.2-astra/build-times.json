@@ -1,0 +1,196 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "trend",
+            "jobs",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "trend",
+          "component": "Card",
+          "title": "Yes — median CI build time rose 20%",
+          "description": "Last 30 days · Sample CI data",
+          "child": "trendBody"
+        },
+        {
+          "id": "trendBody",
+          "component": "Column",
+          "children": [
+            "summary",
+            "line",
+            "axis"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "summary",
+          "component": "Text",
+          "text": "The median build took 12m 00s in the last 7 days, up 2m 00s from the first 7 days."
+        },
+        {
+          "id": "line",
+          "component": "Sparkline",
+          "data": [
+            9.8,
+            10.1,
+            10,
+            9.7,
+            10.2,
+            9.9,
+            10.3,
+            10.2,
+            10.4,
+            10.1,
+            10.6,
+            10.5,
+            10.3,
+            10.7,
+            10.9,
+            10.6,
+            11,
+            11.2,
+            10.9,
+            11.3,
+            11.4,
+            11.2,
+            11.6,
+            11.7,
+            12,
+            11.9,
+            12.2,
+            11.8,
+            12.1,
+            12.3
+          ],
+          "height": 88,
+          "area": true,
+          "tone": "warning"
+        },
+        {
+          "id": "axis",
+          "component": "Row",
+          "children": [
+            "start",
+            "metric",
+            "end"
+          ],
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "start",
+          "component": "Text",
+          "text": "30 days ago",
+          "variant": "caption"
+        },
+        {
+          "id": "metric",
+          "component": "Text",
+          "text": "Daily median · minutes",
+          "variant": "caption"
+        },
+        {
+          "id": "end",
+          "component": "Text",
+          "text": "Today",
+          "variant": "caption"
+        },
+        {
+          "id": "jobs",
+          "component": "Card",
+          "title": "Slowest jobs",
+          "description": "Ranked by median job duration over the last 30 days. Change compares the last 7 days with the first 7.",
+          "child": "table"
+        },
+        {
+          "id": "table",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Job"
+            },
+            {
+              "key": "median",
+              "header": "Median",
+              "align": "right"
+            },
+            {
+              "key": "p95",
+              "header": "95th percentile",
+              "align": "right"
+            },
+            {
+              "key": "change",
+              "header": "Change",
+              "align": "right"
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "align": "right"
+            }
+          ],
+          "rows": [
+            {
+              "id": "e2e",
+              "name": "Browser end-to-end tests",
+              "median": "8m 42s",
+              "p95": "12m 16s",
+              "change": "+1m 24s",
+              "runs": 412
+            },
+            {
+              "id": "integration",
+              "name": "Integration tests",
+              "median": "6m 18s",
+              "p95": "8m 55s",
+              "change": "+38s",
+              "runs": 508
+            },
+            {
+              "id": "image",
+              "name": "Build container image",
+              "median": "4m 56s",
+              "p95": "7m 02s",
+              "change": "+21s",
+              "runs": 376
+            },
+            {
+              "id": "unit",
+              "name": "Unit tests",
+              "median": "3m 37s",
+              "p95": "4m 48s",
+              "change": "−4s",
+              "runs": 516
+            },
+            {
+              "id": "types",
+              "name": "Type check",
+              "median": "2m 11s",
+              "p95": "2m 54s",
+              "change": "+3s",
+              "runs": 516
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Check browser tests first",
+          "text": "Browser tests were both the slowest job and the one with the largest increase. Jobs can run in parallel, so check whether these tests held up build completion before attributing the slowdown to them."
+        }
+      ]
+    }
+  }
+]

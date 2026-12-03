@@ -1,0 +1,404 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "handoff",
+      "path": "/",
+      "value": {
+        "summary": {
+          "openIncidents": 3,
+          "noisyAlerts": 4,
+          "pages24h": 9,
+          "watchItems": 4
+        },
+        "incidents": [
+          {
+            "id": "INC-4021",
+            "name": "Checkout API latency",
+            "severity": "sev1",
+            "status": "mitigating",
+            "owner": "unassigned",
+            "size": "p99 3.8s (SLO 800ms)",
+            "updated": "12m ago"
+          },
+          {
+            "id": "INC-4025",
+            "name": "Webhook retry storm",
+            "severity": "sev2",
+            "status": "monitoring",
+            "owner": "marc.o",
+            "size": "retries 18k/hr (down from 90k)",
+            "updated": "4h ago"
+          },
+          {
+            "id": "INC-4023",
+            "name": "Search index lag",
+            "severity": "sev3",
+            "status": "investigating",
+            "owner": "priya.k",
+            "size": "replica lag 14m",
+            "updated": "2h ago"
+          }
+        ],
+        "alerts": [
+          {
+            "id": "AL-118",
+            "name": "HighCPU on api-prod-*",
+            "type": "threshold",
+            "status": "warning",
+            "updated": "last fire 8m ago",
+            "size": "142 fires / 4% ack"
+          },
+          {
+            "id": "AL-203",
+            "name": "DiskUsage > 70%",
+            "type": "threshold",
+            "status": "warning",
+            "updated": "last fire 26m ago",
+            "size": "88 fires / 11% ack"
+          },
+          {
+            "id": "AL-311",
+            "name": "RetryQueueDepth",
+            "type": "threshold",
+            "status": "warning",
+            "updated": "last fire 51m ago",
+            "size": "57 fires / 9% ack"
+          },
+          {
+            "id": "AL-097",
+            "name": "SlowQuery count",
+            "type": "threshold",
+            "status": "warning",
+            "updated": "last fire 3h ago",
+            "size": "41 fires / 18% ack"
+          }
+        ],
+        "alertNotes": [
+          {
+            "id": "AL-118",
+            "note": "Fires during every deploy. Raise threshold to 90% or add a deploy silence window."
+          },
+          {
+            "id": "AL-203",
+            "note": "Log volume is expected. Consider an 85% threshold or per-host exclusions."
+          },
+          {
+            "id": "AL-311",
+            "note": "Noisy since the webhook incident. Revisit after INC-4025 closes."
+          },
+          {
+            "id": "AL-097",
+            "note": "Mostly the reporting DB during nightly ETL. Exclude the 02:00-05:00 UTC window."
+          }
+        ],
+        "watch": [
+          {
+            "id": "w1",
+            "name": "Checkout p99 after cache warm",
+            "type": "SLO",
+            "status": "warning",
+            "updated": "12m ago",
+            "size": "3.8s vs 0.8s target"
+          },
+          {
+            "id": "w2",
+            "name": "Search replica lag",
+            "type": "SLO",
+            "status": "warning",
+            "updated": "2h ago",
+            "size": "14m lag, compaction queued"
+          },
+          {
+            "id": "w3",
+            "name": "Provider status (webhooks)",
+            "type": "third-party",
+            "status": "ok",
+            "updated": "30m ago",
+            "size": "degraded earlier, now green"
+          },
+          {
+            "id": "w4",
+            "name": "Nightly ETL at 02:00 UTC",
+            "type": "job",
+            "status": "ok",
+            "updated": "16h ago",
+            "size": "last run 41m, normal"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "INC-4021 declared sev1",
+            "time": "10:42",
+            "description": "Checkout p99 breached SLO after config rollout c-881.",
+            "status": "done"
+          },
+          {
+            "id": "t2",
+            "title": "Rollback applied, partial recovery",
+            "time": "11:15",
+            "description": "p99 dropped to 3.8s but not baseline; cache warm suspected.",
+            "status": "active"
+          },
+          {
+            "id": "t3",
+            "title": "Webhook retries spiking again",
+            "time": "09:03",
+            "description": "INC-4025 resurfaced after provider brownout; watch queue depth.",
+            "status": "error"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "handoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "summaryBanner",
+            "statsRow",
+            "incidentsCard",
+            "alertsCard",
+            "watchCard",
+            "timelineCard"
+          ]
+        },
+        {
+          "id": "summaryBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "On-call handoff ready",
+          "text": "1 sev1 open (Checkout latency), 4 alerts worth tuning, and 2 SLOs trending wrong tonight."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statIncidents",
+            "statPages",
+            "statNoisy",
+            "statWatch"
+          ]
+        },
+        {
+          "id": "statIncidents",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "3",
+          "tone": "danger",
+          "delta": 50,
+          "spark": [
+            1,
+            1,
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "statPages",
+          "component": "Stat",
+          "label": "Pages last 24h",
+          "value": "9",
+          "tone": "warning",
+          "delta": -25,
+          "spark": [
+            14,
+            12,
+            11,
+            10,
+            9
+          ]
+        },
+        {
+          "id": "statNoisy",
+          "component": "Stat",
+          "label": "Noisy alerts (<20% ack)",
+          "value": "4",
+          "tone": "neutral",
+          "spark": [
+            6,
+            6,
+            5,
+            5,
+            4
+          ]
+        },
+        {
+          "id": "statWatch",
+          "component": "Stat",
+          "label": "Watch items",
+          "value": "4",
+          "tone": "accent",
+          "spark": [
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "Open incidents",
+          "description": "Most urgent first — INC-4021 is unassigned",
+          "child": "incidentsGrid"
+        },
+        {
+          "id": "incidentsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "id",
+              "header": "Incident",
+              "width": 110,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "name",
+              "header": "Name",
+              "sortable": true
+            },
+            {
+              "key": "severity",
+              "header": "Severity",
+              "width": 100,
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 130,
+              "sortable": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 120,
+              "sortable": true
+            },
+            {
+              "key": "size",
+              "header": "Impact",
+              "mono": true
+            },
+            {
+              "key": "updated",
+              "header": "Updated",
+              "width": 110,
+              "align": "right"
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 240
+        },
+        {
+          "id": "alertsCard",
+          "component": "Card",
+          "title": "Noisy alerts",
+          "description": "High fire volume, low ack rate — tune or silence before you hand off",
+          "child": "alertsStack"
+        },
+        {
+          "id": "alertsStack",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "alertsTable",
+            "alertsFooter"
+          ]
+        },
+        {
+          "id": "alertsTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/alerts"
+          }
+        },
+        {
+          "id": "alertsFooter",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "silenceButton",
+            "tuneNote"
+          ]
+        },
+        {
+          "id": "silenceButton",
+          "component": "Button",
+          "label": "Silence top offenders",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "notificationsOff",
+          "action": {
+            "event": {
+              "name": "silence_alerts",
+              "context": {
+                "alertIds": {
+                  "@path": "/alerts/id"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "tuneNote",
+          "component": "Text",
+          "text": "Tuning suggestions: AL-118 add deploy silence; AL-203 raise to 85%; AL-311 revisit after INC-4025; AL-097 exclude ETL window.",
+          "variant": "caption"
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "Things to watch",
+          "description": "Not incidents yet, but trending wrong",
+          "child": "watchTable"
+        },
+        {
+          "id": "watchTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/watch"
+          }
+        },
+        {
+          "id": "timelineCard",
+          "component": "Card",
+          "title": "Last 12 hours",
+          "description": "How we got here",
+          "child": "handoffTimeline"
+        },
+        {
+          "id": "handoffTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,105 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "graphCard"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Backend request flow",
+          "variant": "body"
+        },
+        {
+          "id": "graphCard",
+          "component": "Card",
+          "child": "graph",
+          "title": "Request Flow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load Balancer",
+              "kind": "trigger",
+              "status": "idle",
+              "detail": "Receives traffic"
+            },
+            {
+              "id": "api",
+              "label": "API Gateway",
+              "kind": "tool",
+              "status": "idle",
+              "detail": "Routes request"
+            },
+            {
+              "id": "auth",
+              "label": "Auth Service",
+              "kind": "condition",
+              "status": "idle",
+              "detail": "Validates token"
+            },
+            {
+              "id": "logic",
+              "label": "Business Logic",
+              "kind": "agent",
+              "status": "idle",
+              "detail": "Processes request"
+            },
+            {
+              "id": "db",
+              "label": "Database",
+              "kind": "output",
+              "status": "idle",
+              "detail": "Stores/Retrieves data"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "api",
+              "label": ""
+            },
+            {
+              "from": "api",
+              "to": "auth",
+              "label": ""
+            },
+            {
+              "from": "auth",
+              "to": "logic",
+              "label": ""
+            },
+            {
+              "from": "logic",
+              "to": "db",
+              "label": ""
+            }
+          ],
+          "direction": "horizontal"
+        }
+      ]
+    }
+  }
+]

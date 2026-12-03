@@ -2,49 +2,142 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "license_choice",
+      "surfaceId": "dep_licensing",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {},
+      "dataModel": {
+        "dep": {
+          "name": "vectorized-polyfill",
+          "version": "2.3.1",
+          "license": "AGPL-3.0",
+          "reason": "required by @horizon/pipeline-core 4.0.0"
+        },
+        "decision": {
+          "choice": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "dep_licensing",
+      "value": {
+        "dep": {
+          "name": "vectorized-polyfill",
+          "version": "2.3.1",
+          "license": "AGPL-3.0",
+          "reason": "required by @horizon/pipeline-core 4.0.0"
+        },
+        "decision": {
+          "choice": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "dep_licensing",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "alert",
-            "q"
+            "banner",
+            "card"
           ],
+          "gap": 4,
           "justify": "start",
-          "align": "stretch",
-          "weight": 1,
-          "gap": 3
+          "align": "stretch"
         },
         {
-          "id": "alert",
+          "id": "banner",
           "component": "Banner",
           "tone": "warning",
-          "title": "License conflict detected",
-          "text": "The proposed dependency `@acme/pipeline` is AGPL-3.0 licensed, which may conflict with your MIT-licensed product and create copyleft obligations for downstream users.",
-          "weight": 1
+          "title": "Licensing conflict detected",
+          "text": "The new dependency ships under AGPL-3.0, which is not compatible with our project license. Choose how to proceed."
         },
         {
-          "id": "q",
+          "id": "card",
+          "component": "Card",
+          "title": "Dependency license decision",
+          "description": "vectorized-polyfill@2.3.1 · AGPL-3.0",
+          "child": "cardBody",
+          "actions": "licenseBadge",
+          "padding": "md",
+          "elevation": 2
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "depRow",
+            "whyRow",
+            "question"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "depRow",
+          "component": "Row",
+          "children": [
+            "depChip",
+            "depVersion"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "depChip",
+          "component": "ResourceChip",
+          "name": "vectorized-polyfill",
+          "color": "cat-3",
+          "monogram": "vp"
+        },
+        {
+          "id": "depVersion",
+          "component": "Badge",
+          "label": "2.3.1",
+          "tone": "neutral",
+          "variant": "outline",
+          "size": "sm"
+        },
+        {
+          "id": "whyRow",
+          "component": "Text",
+          "text": "Required by @horizon/pipeline-core 4.0.0 to handle the new SIMD transform path.",
+          "variant": "caption"
+        },
+        {
+          "id": "licenseBadge",
+          "component": "Badge",
+          "label": "AGPL-3.0",
+          "tone": "danger",
+          "variant": "solid",
+          "size": "md",
+          "icon": "Warning"
+        },
+        {
+          "id": "question",
           "component": "Question",
-          "title": "How should we handle the AGPL dependency?",
-          "description": "Recommended: vendor an older MIT version. It keeps current functionality (feature parity 98%) with zero licensing risk. Keeping AGPL may require legal sign-off and open-sourcing your core.",
+          "title": "How should we handle the AGPL-licensed dependency?",
+          "description": "Keep as-is is the fastest but changes our license posture; vendor is the safest path to keeping the same behaviour.",
           "options": [
             {
               "id": "keep",
-              "label": "Keep @acme/pipeline (AGPL-3.0)",
-              "description": "Adopt the latest release (v2.4.1) as-is.",
+              "label": "Keep it as-is",
+              "description": "Accept AGPL-3.0 and update our licensing documentation.",
               "pros": [
-                "Latest features (2.4k stars, actively maintained)",
-                "No code changes needed"
+                "No code changes",
+                "Lands immediately",
+                "Full upstream feature set"
               ],
               "cons": [
-                "AGPL-3.0 copyleft may require open-sourcing your codebase",
-                "Requires legal review",
-                "May deter enterprise customers"
+                "Copyleft may apply to distributed builds",
+                "Legal review required",
+                "Conflicts with current project license"
               ],
               "recommended": false,
               "effort": "low"
@@ -52,61 +145,69 @@
             {
               "id": "replace",
               "label": "Replace with a permissive alternative",
-              "description": "Use `libflow` (MIT, v3.0.2) instead.",
+              "description": "Swap in a similarly-functioning library that is MIT or Apache-2.0.",
               "pros": [
-                "Clean MIT license",
-                "Widely adopted in the ecosystem",
-                "No legal risk"
+                "No license exposure",
+                "Community-friendly",
+                "No vendor maintenance burden"
               ],
               "cons": [
-                "API differences — ~2 days of refactor",
-                "Slightly lower throughput (~8%)"
+                "API differences need porting",
+                "Some features may be missing",
+                "Behaviour may shift subtly"
               ],
               "recommended": false,
               "effort": "medium"
             },
             {
               "id": "vendor",
-              "label": "Vendor older MIT version (v1.8.2)",
-              "description": "Vendor the last MIT-licensed release of `@acme/pipeline` (v1.8.2, 14 months old).",
+              "label": "Vendor an older MIT version",
+              "description": "Pin and vendor the last MIT-licensed release (1.8.4) of the same library.",
               "pros": [
-                "No license risk",
-                "Familiar API — minimal refactor",
-                "Keeps you on the same package"
+                "Same codebase, minimal risk",
+                "No license exposure",
+                "Upgrade path tracked upstream"
               ],
               "cons": [
-                "Missing 6 months of bug fixes",
-                "No future updates unless they relicense"
+                "We own the fork maintenance",
+                "Missing fixes since 1.8.4",
+                "Drifts over time"
               ],
               "recommended": true,
-              "effort": "low"
+              "effort": "medium"
             }
           ],
           "multiple": false,
           "allowOther": true,
           "allowMore": true,
-          "value": [],
+          "value": [
+            "vendor"
+          ],
+          "otherText": "",
           "status": "open",
+          "thread": [],
           "onSubmit": {
             "event": {
               "name": "license_decision",
-              "userMessage": "I want to ${value}.",
               "context": {
-                "choice": "${/choice}",
-                "otherText": "${/otherText}"
+                "dep": {
+                  "@path": "/dep"
+                },
+                "choice": {
+                  "@path": "/decision/choice"
+                },
+                "note": {
+                  "@path": "/decision/note"
+                }
               }
             }
           },
           "onReply": {
             "event": {
-              "name": "license_reply",
-              "userMessage": "",
-              "context": {
-                "reply": "${/reply}"
-              }
+              "name": "license_question_reply"
             }
           },
-          "weight": 1
+          "disabled": false
         }
       ]
     }

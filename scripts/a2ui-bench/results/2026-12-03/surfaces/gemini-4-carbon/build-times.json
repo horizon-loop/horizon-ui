@@ -1,0 +1,474 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ci_trends",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ci_trends",
+      "path": "/",
+      "value": {
+        "filter": {
+          "branch": "main"
+        },
+        "selectedJobs": [
+          "job_e2e_shards",
+          "job_rust_workspace"
+        ],
+        "stats": {
+          "medianSpark": [
+            6.8,
+            6.7,
+            6.9,
+            6.8,
+            7,
+            7.2,
+            7.5,
+            7.9,
+            8.1,
+            8.3,
+            8.5,
+            8.6,
+            8.7,
+            8.7
+          ],
+          "p95Spark": [
+            12.1,
+            11.9,
+            12.3,
+            12.2,
+            12.8,
+            13.4,
+            14.1,
+            14.8,
+            15.2,
+            15.6,
+            15.9,
+            16.1,
+            16.2,
+            16.25
+          ],
+          "cacheSpark": [
+            76.3,
+            75.9,
+            76.1,
+            75.4,
+            73.8,
+            70.2,
+            67.9,
+            65.8,
+            64.2,
+            63.5,
+            62.8,
+            62.1,
+            61.9,
+            61.8
+          ]
+        },
+        "trend30d": [
+          6.8,
+          6.7,
+          6.9,
+          6.6,
+          6.8,
+          6.7,
+          6.9,
+          7,
+          6.8,
+          7.1,
+          7,
+          7.2,
+          7.1,
+          7.3,
+          7.5,
+          7.9,
+          8.1,
+          8,
+          8.2,
+          8.4,
+          8.3,
+          8.5,
+          8.4,
+          8.6,
+          8.5,
+          8.7,
+          8.6,
+          8.8,
+          8.7,
+          8.7
+        ],
+        "jobs": [
+          {
+            "id": "job_e2e_shards",
+            "job": "e2e-playwright (4 shards)",
+            "workflow": "ci-main.yml",
+            "median": "11m 18s",
+            "p95": "18m 42s",
+            "delta30d": "+41.2%",
+            "cacheHit": "48.3%",
+            "runs": 1842
+          },
+          {
+            "id": "job_rust_workspace",
+            "job": "cargo-build-release",
+            "workflow": "ci-main.yml",
+            "median": "9m 04s",
+            "p95": "15m 19s",
+            "delta30d": "+33.8%",
+            "cacheHit": "54.1%",
+            "runs": 1842
+          },
+          {
+            "id": "job_docker_api",
+            "job": "docker-image-api",
+            "workflow": "build-images.yml",
+            "median": "7m 45s",
+            "p95": "12m 50s",
+            "delta30d": "+26.5%",
+            "cacheHit": "61.0%",
+            "runs": 964
+          },
+          {
+            "id": "job_integ_pg",
+            "job": "integration-postgres",
+            "workflow": "ci-main.yml",
+            "median": "6m 12s",
+            "p95": "9m 38s",
+            "delta30d": "+11.4%",
+            "cacheHit": "78.5%",
+            "runs": 1842
+          },
+          {
+            "id": "job_web_bundle",
+            "job": "web-typecheck-bundle",
+            "workflow": "ci-main.yml",
+            "median": "4m 29s",
+            "p95": "6m 15s",
+            "delta30d": "+4.2%",
+            "cacheHit": "88.9%",
+            "runs": 1842
+          },
+          {
+            "id": "job_unit_vitest",
+            "job": "unit-tests-vitest",
+            "workflow": "ci-main.yml",
+            "median": "2m 51s",
+            "p95": "4m 08s",
+            "delta30d": "-1.8%",
+            "cacheHit": "93.4%",
+            "runs": 1842
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ci_trends",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "toolQuery",
+            "summaryAlert",
+            "statsRow",
+            "trendCard",
+            "jobsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "toolQuery",
+          "component": "ToolRun",
+          "call": {
+            "id": "call_ci_30d",
+            "tool": "ci.query_pipeline_metrics",
+            "title": "Queried 1,842 CI pipeline runs over the past 30 days",
+            "args": {
+              "window": "30d",
+              "branch": "main",
+              "includeJobs": true
+            },
+            "result": "Median build duration increased +28.4% (6m 46s -> 8m 42s); P95 increased +34.2% (12m 06s -> 16m 15s).",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 384
+          }
+        },
+        {
+          "id": "summaryAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Warning",
+          "title": "Yes — CI build times are up 28.4% over the past 30 days",
+          "text": "Median duration climbed from 6m 46s to 8m 42s with a sharp step-up 15 days ago after Dockerfile and Cargo.lock changes started invalidating shared build caches."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statMedian",
+            "statP95",
+            "statCache"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statMedian",
+          "component": "Stat",
+          "label": "Median Build Time",
+          "value": "8m 42s",
+          "delta": 28.4,
+          "tone": "warning",
+          "spark": {
+            "@path": "/stats/medianSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statP95",
+          "component": "Stat",
+          "label": "P95 Build Time",
+          "value": "16m 15s",
+          "delta": 34.2,
+          "tone": "danger",
+          "spark": {
+            "@path": "/stats/p95Spark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statCache",
+          "component": "Stat",
+          "label": "Cache Hit Rate",
+          "value": "61.8%",
+          "delta": -14.5,
+          "tone": "warning",
+          "spark": {
+            "@path": "/stats/cacheSpark"
+          },
+          "weight": 1
+        },
+        {
+          "id": "trendCard",
+          "component": "Card",
+          "title": "30-Day Build Duration Trend",
+          "description": "Daily median workflow duration in minutes (6.8m -> 8.7m)",
+          "actions": "branchFilter",
+          "child": "trendBody",
+          "padding": "md"
+        },
+        {
+          "id": "branchFilter",
+          "component": "SegmentedControl",
+          "options": [
+            {
+              "value": "main",
+              "label": "main"
+            },
+            {
+              "value": "all",
+              "label": "All branches"
+            }
+          ],
+          "value": {
+            "@path": "/filter/branch"
+          },
+          "size": "sm"
+        },
+        {
+          "id": "trendBody",
+          "component": "Column",
+          "children": [
+            "trendSparkline",
+            "trendAxisRow"
+          ],
+          "gap": 2,
+          "align": "stretch"
+        },
+        {
+          "id": "trendSparkline",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend30d"
+          },
+          "height": 84,
+          "tone": "warning",
+          "area": true,
+          "animate": true
+        },
+        {
+          "id": "trendAxisRow",
+          "component": "Row",
+          "children": [
+            "axisStart",
+            "axisEvent",
+            "axisEnd"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "axisStart",
+          "component": "Text",
+          "text": "30d ago · 6m 46s",
+          "variant": "caption"
+        },
+        {
+          "id": "axisEvent",
+          "component": "Badge",
+          "label": "15d ago: base image & lockfile bump (-14.5% cache hits)",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "axisEnd",
+          "component": "Text",
+          "text": "Today · 8m 42s",
+          "variant": "caption"
+        },
+        {
+          "id": "jobsCard",
+          "component": "Card",
+          "title": "Slowest CI Jobs",
+          "description": "Ranked by P95 duration over the past 30 days — select jobs to inspect cache keys",
+          "child": "jobsGrid",
+          "footer": "jobsFooter",
+          "padding": "md"
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "job",
+              "header": "Job",
+              "minWidth": 200,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "workflow",
+              "header": "Workflow",
+              "width": 140,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "median",
+              "header": "Median",
+              "width": 95,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p95",
+              "header": "P95",
+              "width": 95,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "delta30d",
+              "header": "30d Change",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "cacheHit",
+              "header": "Cache Hit",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "width": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/jobs"
+          },
+          "sort": {
+            "key": "p95",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedJobs"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspectJob",
+              "context": {
+                "branch": {
+                  "@path": "/filter/branch"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "jobsFooter",
+          "component": "Row",
+          "children": [
+            "footerNote",
+            "analyzeBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "footerNote",
+          "component": "Text",
+          "text": "e2e-playwright and cargo-build-release account for 79% of the added build time.",
+          "variant": "caption"
+        },
+        {
+          "id": "analyzeBtn",
+          "component": "Button",
+          "label": "Inspect Cache Misses",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Sparkles",
+          "action": {
+            "event": {
+              "name": "inspectCacheRegression",
+              "context": {
+                "branch": {
+                  "@path": "/filter/branch"
+                },
+                "selectedJobs": {
+                  "@path": "/selectedJobs"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

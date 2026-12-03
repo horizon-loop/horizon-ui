@@ -2,120 +2,153 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "slo",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+      "surfaceId": "errbudget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "burn": [
+          100,
+          97,
+          94,
+          90,
+          87,
+          81,
+          76,
+          71,
+          66,
+          62,
+          58,
+          55,
+          52,
+          49,
+          46,
+          43
+        ]
+      }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "slo",
+      "surfaceId": "errbudget",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
             "card",
-            "note"
-          ]
+            "alert"
+          ],
+          "gap": 4
         },
         {
           "id": "card",
           "component": "Card",
-          "title": "search-service error budget",
-          "description": "SLO 99.9% availability, 30-day window (sample data)",
+          "title": "Search service error budget",
+          "description": "99.9% availability SLO, 30-day window",
           "child": "body"
         },
         {
           "id": "body",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "statsRow",
+            "stats",
             "bar",
-            "trend"
-          ]
+            "spark",
+            "props"
+          ],
+          "gap": 4
         },
         {
-          "id": "statsRow",
+          "id": "stats",
           "component": "Row",
-          "gap": 6,
           "children": [
             "remaining",
-            "used",
-            "burn"
-          ]
+            "consumed",
+            "projected"
+          ],
+          "gap": 6,
+          "wrap": true
         },
         {
           "id": "remaining",
           "component": "Stat",
           "label": "Budget remaining",
-          "value": "38.4",
+          "value": "43",
           "unit": "%",
+          "delta": -3.2,
           "tone": "warning",
-          "delta": -12.5,
-          "icon": "Gauge"
+          "icon": "Warning"
         },
         {
-          "id": "used",
+          "id": "consumed",
           "component": "Stat",
           "label": "Downtime allowed left",
-          "value": "16.6",
-          "unit": "min of 43.2",
+          "value": "18.6",
+          "unit": "min",
           "tone": "neutral"
         },
         {
-          "id": "burn",
+          "id": "projected",
           "component": "Stat",
-          "label": "Current availability",
-          "value": "99.94",
+          "label": "Projected at month end",
+          "value": "-8",
           "unit": "%",
-          "tone": "success",
-          "delta": 0.02
+          "tone": "danger"
         },
         {
           "id": "bar",
           "component": "ProgressBar",
-          "label": "Budget consumed (day 19 of 30)",
-          "value": 61.6,
+          "value": 57,
           "max": 100,
           "tone": "warning",
-          "size": "md"
+          "label": "Budget consumed",
+          "showValue": true
         },
         {
-          "id": "trend",
+          "id": "spark",
           "component": "Sparkline",
-          "data": [
-            100,
-            97,
-            95,
-            91,
-            88,
-            80,
-            74,
-            70,
-            62,
-            55,
-            52,
-            49,
-            46,
-            44,
-            43,
-            41,
-            40,
-            39,
-            38.4
-          ],
+          "data": {
+            "@path": "/burn"
+          },
           "tone": "warning",
+          "area": true,
           "height": 48
         },
         {
-          "id": "note",
+          "id": "props",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "SLO target",
+              "value": "99.9%"
+            },
+            {
+              "key": "Current availability",
+              "value": "99.943%",
+              "mono": true
+            },
+            {
+              "key": "Total budget",
+              "value": "43.2 min",
+              "mono": true
+            },
+            {
+              "key": "Consumed",
+              "value": "24.6 min",
+              "mono": true
+            },
+            {
+              "key": "Days left in window",
+              "value": "14"
+            }
+          ]
+        },
+        {
+          "id": "alert",
           "component": "InlineAlert",
           "tone": "warning",
-          "title": "Burning faster than planned",
-          "text": "61.6% consumed at 63% of the window, mostly from the May 14 index rebuild incident (about 14 min). At the current rate the budget lasts until roughly day 28."
+          "title": "Burn rate is above sustainable",
+          "text": "At the current pace the budget runs out in about 11 days, before the month ends. Consider pausing risky releases to search until the burn rate slows."
         }
       ]
     }

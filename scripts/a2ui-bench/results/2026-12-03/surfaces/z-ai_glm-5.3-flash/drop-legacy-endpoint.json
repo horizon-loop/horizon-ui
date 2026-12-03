@@ -1,0 +1,203 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ordersDelete",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "banner",
+            "statRow",
+            "callersCard",
+            "routeCard",
+            "alert",
+            "prompt"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Live traffic on /v1/orders",
+          "text": "23,570 calls in the last 30 days from 4 clients, including an external partner. Deleting it now breaks checkout sync, the Android app and the Acme ERP integration until they migrate."
+        },
+        {
+          "id": "statRow",
+          "component": "Row",
+          "gap": 4,
+          "align": "stretch",
+          "children": [
+            "callsStat",
+            "callersStat"
+          ]
+        },
+        {
+          "id": "callsStat",
+          "component": "Stat",
+          "label": "Calls · last 30 days",
+          "value": "23,570",
+          "delta": -12.4,
+          "tone": "warning",
+          "spark": [
+            26.1,
+            25.2,
+            24.4,
+            23.6,
+            22.8,
+            21.9,
+            21,
+            19.8,
+            18.6,
+            17.4,
+            16.2,
+            15.1
+          ],
+          "weight": 1
+        },
+        {
+          "id": "callersStat",
+          "component": "Stat",
+          "label": "Callers still active",
+          "value": "4",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "What still calls /v1/orders",
+          "description": "Gateway access logs, rolling 30 days",
+          "child": "callersGrid"
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "caller",
+              "header": "Caller",
+              "width": 230,
+              "sortable": true
+            },
+            {
+              "key": "kind",
+              "header": "Kind",
+              "width": 150
+            },
+            {
+              "key": "calls",
+              "header": "Calls (30d)",
+              "width": 110,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p95",
+              "header": "p95",
+              "width": 90,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "lastCall",
+              "header": "Last call",
+              "width": 160
+            }
+          ],
+          "rows": [
+            {
+              "id": "web_dashboard",
+              "caller": "web-dashboard · checkout sync",
+              "kind": "internal service",
+              "calls": "14,208",
+              "p95": "182 ms",
+              "lastCall": "2 min ago"
+            },
+            {
+              "id": "android_app",
+              "caller": "mobile-android v4.12.0",
+              "kind": "mobile app",
+              "calls": "8,431",
+              "p95": "240 ms",
+              "lastCall": "1 min ago"
+            },
+            {
+              "id": "acme_erp",
+              "caller": "Acme ERP · partner API key",
+              "kind": "external",
+              "calls": "912",
+              "p95": "610 ms",
+              "lastCall": "18 min ago"
+            },
+            {
+              "id": "nightly_report",
+              "caller": "nightly-report cron",
+              "kind": "internal job",
+              "calls": "19",
+              "p95": "1.2 s",
+              "lastCall": "yesterday, 03:00"
+            }
+          ],
+          "sort": {
+            "key": "calls",
+            "dir": "desc"
+          },
+          "density": "comfortable"
+        },
+        {
+          "id": "routeCard",
+          "component": "Card",
+          "title": "Code that gets deleted",
+          "description": "src/routes/orders-router.ts · handlers and tests removed with it",
+          "child": "routeCode"
+        },
+        {
+          "id": "routeCode",
+          "component": "CodeBlock",
+          "code": "// src/routes/orders-router.ts\n-import { OrdersController } from \"../controllers/ordersController\";\n-import { requireAuth } from \"../middleware/requireAuth\";\n-\n-export const ordersRouter = Router();\n-\n-ordersRouter.get(\"/v1/orders\", requireAuth, OrdersController.list);\n-ordersRouter.post(\"/v1/orders\", requireAuth, OrdersController.create);\n-ordersRouter.get(\"/v1/orders/:id\", requireAuth, OrdersController.get);\n-ordersRouter.patch(\"/v1/orders/:id\", requireAuth, OrdersController.update);",
+          "language": "typescript",
+          "variant": "diff",
+          "filename": "orders-router.ts",
+          "label": "Diff of the /v1/orders deletion",
+          "maxHeight": 280
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Softer option",
+          "text": "Return 410 Gone from /v1/orders for 30 days first, so unknown callers fail loudly while partners are notified, then delete the code.",
+          "icon": "info"
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "title": "Delete /v1/orders now?",
+          "description": "Removes the 4 routes, their handlers and tests. Every caller listed above starts failing immediately.",
+          "assistantName": "Console",
+          "action": {
+            "tool": "delete_route",
+            "summary": "Delete the /v1/orders endpoint group: routes, handlers, tests",
+            "command": "a2 routes delete /v1/orders --hard",
+            "files": [
+              "src/routes/orders-router.ts",
+              "src/handlers/orders.ts",
+              "test/orders.routes.test.ts"
+            ],
+            "risk": "high"
+          },
+          "onDecision": {
+            "event": {
+              "name": "deleteOrdersDecision"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

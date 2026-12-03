@@ -1,0 +1,166 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "budget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "budget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "summaryCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "summaryCard",
+          "component": "Card",
+          "title": "Search service error budget",
+          "description": "99.9% availability SLO · month to date",
+          "child": "content",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "content",
+          "component": "Column",
+          "children": [
+            "topline",
+            "remaining",
+            "burnProgress",
+            "metrics",
+            "forecast"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "topline",
+          "component": "Row",
+          "children": [
+            "remainingBadge",
+            "healthPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "remainingBadge",
+          "component": "Badge",
+          "label": "62.5% remaining",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "healthPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy",
+          "detail": "0.83× burn rate"
+        },
+        {
+          "id": "remaining",
+          "component": "Stat",
+          "label": "Error budget left",
+          "value": "27m 00s",
+          "unit": "of 43m 12s this month",
+          "tone": "success",
+          "icon": "Check",
+          "spark": [
+            100,
+            96,
+            92,
+            88,
+            83,
+            78,
+            73,
+            69,
+            65,
+            62.5
+          ]
+        },
+        {
+          "id": "burnProgress",
+          "component": "Column",
+          "children": [
+            "progressLabels",
+            "progressBar"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "progressLabels",
+          "component": "Row",
+          "children": [
+            "consumed",
+            "elapsed"
+          ],
+          "justify": "spaceBetween",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "consumed",
+          "component": "Text",
+          "text": "16m 12s consumed · 37.5%",
+          "variant": "caption"
+        },
+        {
+          "id": "elapsed",
+          "component": "Text",
+          "text": "45% of month elapsed",
+          "variant": "caption"
+        },
+        {
+          "id": "progressBar",
+          "component": "ProgressBar",
+          "value": 37.5,
+          "max": 100,
+          "tone": "accent",
+          "size": "md",
+          "label": "Monthly error budget consumed",
+          "showValue": false
+        },
+        {
+          "id": "metrics",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "SLO target",
+              "value": "99.9% availability"
+            },
+            {
+              "key": "Availability so far",
+              "value": "99.9167%"
+            },
+            {
+              "key": "Current burn rate",
+              "value": "0.83×"
+            },
+            {
+              "key": "Projected month-end",
+              "value": "7m 12s remaining"
+            }
+          ]
+        },
+        {
+          "id": "forecast",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "On track",
+          "text": "Budget is being consumed more slowly than time is elapsing; no SLO breach is projected this month.",
+          "icon": "Check"
+        }
+      ]
+    }
+  }
+]

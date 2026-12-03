@@ -1,0 +1,179 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triageTokens",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "triageTokens",
+      "value": {
+        "usage": {
+          "input": 1842500,
+          "output": 412800,
+          "cached": 964000,
+          "cost": 18.42,
+          "budget": 50,
+          "history": [
+            2140000,
+            1980000,
+            2450000,
+            2110000,
+            2320000,
+            1890000,
+            2255300
+          ]
+        },
+        "summaryRows": [
+          {
+            "key": "Model",
+            "value": "apollo-fast-v2",
+            "mono": true,
+            "group": "Execution"
+          },
+          {
+            "key": "Triage runs",
+            "value": "148",
+            "mono": true,
+            "group": "Execution"
+          },
+          {
+            "key": "Avg tokens / run",
+            "value": "15,239",
+            "mono": true,
+            "group": "Execution"
+          },
+          {
+            "key": "Cache hit rate",
+            "value": "52.3%",
+            "mono": true,
+            "group": "Efficiency"
+          },
+          {
+            "key": "Daily budget",
+            "value": "$50.00 USD",
+            "mono": true,
+            "group": "Budget"
+          },
+          {
+            "key": "Remaining",
+            "value": "$31.58 USD",
+            "mono": true,
+            "group": "Budget"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triageTokens",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "usageCard",
+            "breakdownCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "agentChip",
+            "budgetBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "agentChip",
+          "component": "ResourceChip",
+          "name": "triage-agent",
+          "monogram": "TA",
+          "color": "cat-2"
+        },
+        {
+          "id": "budgetBadge",
+          "component": "Badge",
+          "label": "Within budget (36.8%)",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "title": "Triage Agent Token Usage",
+          "description": "Today's consumption against the $50.00 daily budget",
+          "child": "usageCol",
+          "padding": "md"
+        },
+        {
+          "id": "usageCol",
+          "component": "Column",
+          "children": [
+            "tokenUsage",
+            "budgetAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "tokenUsage",
+          "component": "TokenUsage",
+          "input": {
+            "@path": "/usage/input"
+          },
+          "output": {
+            "@path": "/usage/output"
+          },
+          "cached": {
+            "@path": "/usage/cached"
+          },
+          "cost": {
+            "@path": "/usage/cost"
+          },
+          "currency": "USD",
+          "budget": {
+            "@path": "/usage/budget"
+          },
+          "period": "Today (UTC)",
+          "history": {
+            "@path": "/usage/history"
+          }
+        },
+        {
+          "id": "budgetAlert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Within daily budget",
+          "text": "$18.42 of $50.00 spent today ($31.58 remaining). At the current rate, projected end-of-day spend is ~$24.60.",
+          "icon": "Check"
+        },
+        {
+          "id": "breakdownCard",
+          "component": "Card",
+          "title": "Today's Breakdown",
+          "child": "summaryGrid",
+          "padding": "md"
+        },
+        {
+          "id": "summaryGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/summaryRows"
+          },
+          "collapsibleGroups": true
+        }
+      ]
+    }
+  }
+]

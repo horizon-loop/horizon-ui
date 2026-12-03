@@ -1,0 +1,286 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latencyCompare",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "latencyCompare",
+      "path": "/",
+      "value": {
+        "regions": [
+          {
+            "id": "us-east",
+            "name": "us-east-1",
+            "p50": 182,
+            "p99": 1240,
+            "changeP50": 4.2,
+            "changeP99": 8.7,
+            "requests": "18.4M",
+            "status": "ok"
+          },
+          {
+            "id": "eu-west",
+            "name": "eu-west-1",
+            "p50": 214,
+            "p99": 1685,
+            "changeP50": -2.6,
+            "changeP99": 11.4,
+            "requests": "12.7M",
+            "status": "warning"
+          },
+          {
+            "id": "ap-south",
+            "name": "ap-south-1",
+            "p50": 256,
+            "p99": 2310,
+            "changeP50": 9.8,
+            "changeP99": 18.2,
+            "requests": "9.6M",
+            "status": "warning"
+          }
+        ],
+        "weekLabel": "This week",
+        "updatedAt": "2024-06-17T09:42:00Z",
+        "selectedMetric": "p99"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latencyCompare",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "period",
+            "divider",
+            "summary",
+            "table",
+            "insight",
+            "divider2",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "title",
+            "spacer",
+            "status"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "API latency by region",
+          "variant": "body"
+        },
+        {
+          "id": "spacer",
+          "component": "Column",
+          "children": [],
+          "weight": 1
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "All regions reporting",
+          "detail": "Updated 3 min ago"
+        },
+        {
+          "id": "period",
+          "component": "Text",
+          "text": "This week · Jun 11–17, 2024 · p50 vs p99 latency (ms)",
+          "variant": "caption"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Region comparison"
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "children": [
+            "p50Stat",
+            "p99Stat",
+            "tailStat"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "p50Stat",
+          "component": "Stat",
+          "label": "Median p50",
+          "value": "184 ms",
+          "delta": 3.8,
+          "tone": "accent",
+          "icon": "Sparkles",
+          "spark": [
+            176,
+            180,
+            178,
+            186,
+            182,
+            185,
+            184
+          ]
+        },
+        {
+          "id": "p99Stat",
+          "component": "Stat",
+          "label": "Median p99",
+          "value": "1.68 s",
+          "delta": 12.8,
+          "tone": "warning",
+          "icon": "Warning",
+          "spark": [
+            1420,
+            1490,
+            1460,
+            1580,
+            1620,
+            1710,
+            1680
+          ]
+        },
+        {
+          "id": "tailStat",
+          "component": "Stat",
+          "label": "Tail spread",
+          "value": "9.1×",
+          "delta": 2.1,
+          "tone": "danger",
+          "icon": "FastForward"
+        },
+        {
+          "id": "table",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 180,
+              "minWidth": 140,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "ratio",
+              "header": "p99 / p50",
+              "width": 110,
+              "minWidth": 90,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "p99Delta",
+              "header": "p99 vs last week",
+              "width": 150,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110,
+              "minWidth": 90,
+              "align": "center",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "us-east",
+              "region": "us-east-1",
+              "p50": 182,
+              "p99": 1240,
+              "ratio": 6.8,
+              "p99Delta": 8.7,
+              "status": "ok"
+            },
+            {
+              "id": "eu-west",
+              "region": "eu-west-1",
+              "p50": 214,
+              "p99": 1685,
+              "ratio": 7.9,
+              "p99Delta": 11.4,
+              "status": "warning"
+            },
+            {
+              "id": "ap-south",
+              "region": "ap-south-1",
+              "p50": 256,
+              "p99": 2310,
+              "ratio": 9,
+              "p99Delta": 18.2,
+              "status": "warning"
+            }
+          ],
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        },
+        {
+          "id": "insight",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Tail latency is rising fastest in ap-south-1",
+          "text": "p99 is up 18.2% week over week and is 9.0× its p50 — the widest spread of the three regions. eu-west-1 also shows elevated tail latency (+11.4%).",
+          "icon": "Warning"
+        },
+        {
+          "id": "divider2",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Context"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Percentiles are computed from 5-minute rolling windows across all API endpoints, excluding health checks and cached responses. Traffic: us-east-1 18.4M · eu-west-1 12.7M · ap-south-1 9.6M requests.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

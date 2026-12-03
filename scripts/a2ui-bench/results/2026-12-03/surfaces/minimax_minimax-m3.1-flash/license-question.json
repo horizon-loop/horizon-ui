@@ -1,0 +1,212 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "licenseDecision",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "dependency": {
+          "name": "@acme/telemetry-core",
+          "version": "4.2.0",
+          "license": "AGPL-3.0",
+          "repository": "github.com/acme/telemetry-core",
+          "usage": "Runtime dependency for metrics collection and event batching"
+        },
+        "recommendation": "vendor",
+        "selected": [
+          "vendor"
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "licenseDecision",
+      "path": "/",
+      "value": {
+        "dependency": {
+          "name": "@acme/telemetry-core",
+          "version": "4.2.0",
+          "license": "AGPL-3.0",
+          "repository": "github.com/acme/telemetry-core",
+          "usage": "Runtime dependency for metrics collection and event batching"
+        },
+        "recommendation": "vendor",
+        "selected": [
+          "vendor"
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "licenseDecision",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "detailCard",
+            "choice",
+            "moreActions"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "New AGPL dependency",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Choose how to handle @acme/telemetry-core 4.2.0 (AGPL-3.0) before it lands in the project.",
+          "variant": "caption"
+        },
+        {
+          "id": "detailCard",
+          "component": "Card",
+          "child": "detailBody",
+          "title": "Dependency details",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "detailBody",
+          "component": "Column",
+          "children": [
+            "depName",
+            "depMeta",
+            "depUsage",
+            "licenseRow"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "depName",
+          "component": "Text",
+          "text": "@acme/telemetry-core",
+          "variant": "body"
+        },
+        {
+          "id": "depMeta",
+          "component": "Text",
+          "text": "v4.2.0 • github.com/acme/telemetry-core",
+          "variant": "caption"
+        },
+        {
+          "id": "depUsage",
+          "component": "Text",
+          "text": "Used for runtime metrics collection and event batching.",
+          "variant": "caption"
+        },
+        {
+          "id": "licenseRow",
+          "component": "Row",
+          "children": [
+            "licenseBadge",
+            "licenseText"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "licenseBadge",
+          "component": "Badge",
+          "label": "AGPL-3.0",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "licenseText",
+          "component": "Text",
+          "text": "Copyleft may affect how this dependency is distributed.",
+          "variant": "caption"
+        },
+        {
+          "id": "choice",
+          "component": "Question",
+          "title": "How should we handle the AGPL dependency?",
+          "description": "Recommendation: vendor the older MIT version — it avoids AGPL obligations while keeping the integration stable. Keeping it is only appropriate if you are prepared to comply with AGPL terms.",
+          "options": [
+            {
+              "id": "keep",
+              "label": "Keep it",
+              "description": "Stay on @acme/telemetry-core 4.2.0 under AGPL-3.0.",
+              "pros": [
+                "Latest features and fixes",
+                "No migration work"
+              ],
+              "cons": [
+                "AGPL obligations for distributed software",
+                "Ongoing compliance review needed"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "replace",
+              "label": "Replace it",
+              "description": "Swap in a different telemetry library with a permissive license.",
+              "pros": [
+                "Clean license posture",
+                "Long-term maintainability"
+              ],
+              "cons": [
+                "Engineering effort",
+                "Behaviour and API changes to handle"
+              ],
+              "recommended": false,
+              "effort": "high"
+            },
+            {
+              "id": "vendor",
+              "label": "Vendor an older MIT version",
+              "description": "Vendor telemetry-core 3.4.7 (MIT) into the repository and pin it.",
+              "pros": [
+                "No AGPL obligations",
+                "Stable, already-tested API"
+              ],
+              "cons": [
+                "Fixes must be maintained internally",
+                "Misses 4.x improvements"
+              ],
+              "recommended": true,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/selected"
+          },
+          "status": "open",
+          "allowOther": true
+        },
+        {
+          "id": "moreActions",
+          "component": "Button",
+          "label": "Show legal notes",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "show_legal_notes",
+              "context": {
+                "dependency": {
+                  "@path": "/dependency/name"
+                },
+                "recommendation": {
+                  "@path": "/recommendation"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

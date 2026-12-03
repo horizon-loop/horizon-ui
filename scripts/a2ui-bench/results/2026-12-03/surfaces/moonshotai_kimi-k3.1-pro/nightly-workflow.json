@@ -1,0 +1,472 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "sync",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "sync",
+      "path": "/",
+      "value": {
+        "workflow": {
+          "nodes": [
+            {
+              "id": "schedule",
+              "label": "Nightly trigger",
+              "kind": "trigger",
+              "status": "done",
+              "detail": "Cron completed · 02:00 UTC"
+            },
+            {
+              "id": "extract",
+              "label": "Extract sources",
+              "kind": "tool",
+              "status": "done",
+              "detail": "1,842,316 rows · 4m 12s"
+            },
+            {
+              "id": "quality_gate",
+              "label": "Quality gate",
+              "kind": "condition",
+              "status": "done",
+              "detail": "Schema + freshness passed · 12 quarantined"
+            },
+            {
+              "id": "warehouse_load",
+              "label": "Load warehouse",
+              "kind": "tool",
+              "status": "running",
+              "detail": "STUCK HERE · Table-lock wait · 47m"
+            },
+            {
+              "id": "publish",
+              "label": "Publish outputs",
+              "kind": "output",
+              "status": "idle",
+              "detail": "3 dashboards + 2 reverse-ETL jobs queued"
+            }
+          ],
+          "edges": [
+            {
+              "from": "schedule",
+              "to": "extract",
+              "label": "start"
+            },
+            {
+              "from": "extract",
+              "to": "quality_gate",
+              "label": "1.84M rows"
+            },
+            {
+              "from": "quality_gate",
+              "to": "warehouse_load",
+              "label": "passed"
+            },
+            {
+              "from": "warehouse_load",
+              "to": "publish",
+              "label": "after commit"
+            }
+          ]
+        },
+        "blocker": {
+          "rows": [
+            {
+              "key": "Run ID",
+              "value": "run_2025_03_08_0200",
+              "mono": true,
+              "group": "Lock wait"
+            },
+            {
+              "key": "Blocked stage",
+              "value": "warehouse_load · stage 4 of 5",
+              "group": "Lock wait"
+            },
+            {
+              "key": "Waiting session",
+              "value": "warehouse_loader · PID 39184",
+              "mono": true,
+              "group": "Lock wait"
+            },
+            {
+              "key": "Requested lock",
+              "value": "ROW EXCLUSIVE",
+              "mono": true,
+              "group": "Lock wait"
+            },
+            {
+              "key": "Lock holder",
+              "value": "nightly_partition_maintenance · PID 48219",
+              "mono": true,
+              "group": "Lock wait"
+            },
+            {
+              "key": "Holder lock",
+              "value": "ACCESS EXCLUSIVE · held for 47m",
+              "mono": true,
+              "group": "Lock wait"
+            },
+            {
+              "key": "Target table",
+              "value": "analytics.fact_events",
+              "mono": true,
+              "group": "Lock wait"
+            },
+            {
+              "key": "Staged batch",
+              "value": "1,842,304 rows · 412 MB · intact",
+              "group": "Impact"
+            },
+            {
+              "key": "Downstream impact",
+              "value": "3 dashboards and 2 reverse-ETL jobs waiting",
+              "group": "Impact"
+            },
+            {
+              "key": "SLA",
+              "value": "03:30 UTC · 27 minutes remaining",
+              "group": "Impact"
+            },
+            {
+              "key": "On-call owner",
+              "value": "Data Platform",
+              "group": "Impact"
+            }
+          ]
+        },
+        "run": {
+          "timeline": [
+            {
+              "id": "t1",
+              "title": "Scheduled run started",
+              "time": "02:00 UTC",
+              "description": "Trigger fired for run_2025_03_08_0200.",
+              "status": "done"
+            },
+            {
+              "id": "t2",
+              "title": "Source extracts completed",
+              "time": "02:04 UTC",
+              "description": "1,842,316 rows read from Postgres, Stripe and the event stream.",
+              "status": "done"
+            },
+            {
+              "id": "t3",
+              "title": "Quality gate passed",
+              "time": "02:12 UTC",
+              "description": "No schema errors; 12 rows quarantined. 1,842,304 rows staged for loading.",
+              "status": "done"
+            },
+            {
+              "id": "t4",
+              "title": "Warehouse load blocked",
+              "time": "02:16 UTC",
+              "description": "Loader PID 39184 began waiting for a write lock on analytics.fact_events. No progress for 47 minutes.",
+              "status": "active"
+            },
+            {
+              "id": "t5",
+              "title": "Publish outputs",
+              "time": "Pending",
+              "description": "Dashboard refreshes and reverse-ETL syncs will start after the warehouse transaction commits.",
+              "status": "pending"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "sync",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "runBanner",
+            "statsRow",
+            "workflowCard",
+            "blockerCard",
+            "historyCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleStack",
+            "runPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "titleStack",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "subtitleText"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Nightly data sync",
+          "variant": "body"
+        },
+        {
+          "id": "subtitleText",
+          "component": "Text",
+          "text": "Production · analytics_pipeline · Runs daily at 02:00 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "runPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Stuck",
+          "detail": "47m without progress"
+        },
+        {
+          "id": "runBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Tonight's run is stuck at Warehouse load",
+          "text": "1.84M rows are staged, but the loader has made no progress since 02:16 UTC. It is waiting for a lock on analytics.fact_events held by nightly_partition_maintenance (PID 48219). Downstream publishing has not started.",
+          "action": "inspectLockButton"
+        },
+        {
+          "id": "inspectLockButton",
+          "component": "Button",
+          "label": "Inspect warehouse lock",
+          "variant": "primary",
+          "leading": "search",
+          "action": {
+            "event": {
+              "name": "inspect_lock",
+              "context": {
+                "run_id": "run_2025_03_08_0200",
+                "holder_pid": 48219,
+                "table": "analytics.fact_events"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "elapsedCard",
+            "blockedCard",
+            "rowsCard",
+            "slaCard"
+          ],
+          "gap": 3,
+          "wrap": true,
+          "align": "stretch"
+        },
+        {
+          "id": "elapsedCard",
+          "component": "Card",
+          "child": "elapsedStat",
+          "padding": "sm",
+          "elevation": 0,
+          "weight": 1
+        },
+        {
+          "id": "elapsedStat",
+          "component": "Stat",
+          "label": "Run elapsed",
+          "value": "1h 03m",
+          "tone": "neutral"
+        },
+        {
+          "id": "blockedCard",
+          "component": "Card",
+          "child": "blockedStat",
+          "padding": "sm",
+          "elevation": 0,
+          "weight": 1
+        },
+        {
+          "id": "blockedStat",
+          "component": "Stat",
+          "label": "Time blocked",
+          "value": "47m",
+          "tone": "warning"
+        },
+        {
+          "id": "rowsCard",
+          "component": "Card",
+          "child": "rowsStat",
+          "padding": "sm",
+          "elevation": 0,
+          "weight": 1
+        },
+        {
+          "id": "rowsStat",
+          "component": "Stat",
+          "label": "Rows staged",
+          "value": "1.84M",
+          "tone": "info"
+        },
+        {
+          "id": "slaCard",
+          "component": "Card",
+          "child": "slaStat",
+          "padding": "sm",
+          "elevation": 0,
+          "weight": 1
+        },
+        {
+          "id": "slaStat",
+          "component": "Stat",
+          "label": "SLA remaining",
+          "value": "27m",
+          "tone": "warning"
+        },
+        {
+          "id": "workflowCard",
+          "component": "Card",
+          "title": "Tonight's workflow",
+          "description": "run_2025_03_08_0200 · Last heartbeat 03:03:05 UTC",
+          "child": "workflowGraph",
+          "actions": "graphBadge",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "graphBadge",
+          "component": "Badge",
+          "label": "1 stage blocked",
+          "tone": "warning",
+          "variant": "soft",
+          "icon": "Warning"
+        },
+        {
+          "id": "workflowGraph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/workflow/nodes"
+          },
+          "edges": {
+            "@path": "/workflow/edges"
+          },
+          "direction": "horizontal",
+          "onNodeClick": {
+            "event": {
+              "name": "workflow_node_selected",
+              "context": {
+                "run_id": "run_2025_03_08_0200"
+              }
+            }
+          }
+        },
+        {
+          "id": "blockerCard",
+          "component": "Card",
+          "title": "Current blocker",
+          "description": "Stage 4 of 5 · Warehouse load · warehouse_loader",
+          "child": "blockerBody",
+          "footer": "blockerActions",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "blockerBody",
+          "component": "Column",
+          "children": [
+            "blockerAlert",
+            "blockerProperties"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "blockerAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Waiting for write access since 02:16:05 UTC",
+          "text": "Loader session PID 39184 needs ROW EXCLUSIVE on analytics.fact_events. PID 48219 (nightly_partition_maintenance) is holding ACCESS EXCLUSIVE. The staged batch is intact and no rollback has occurred.",
+          "icon": "Warning"
+        },
+        {
+          "id": "blockerProperties",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/blocker/rows"
+          },
+          "collapsibleGroups": false
+        },
+        {
+          "id": "blockerActions",
+          "component": "Row",
+          "children": [
+            "viewHolderButton",
+            "openLogsButton"
+          ],
+          "justify": "end",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "viewHolderButton",
+          "component": "Button",
+          "label": "View holder query",
+          "variant": "ghost",
+          "action": {
+            "event": {
+              "name": "view_holder_query",
+              "context": {
+                "pid": 48219,
+                "job": "nightly_partition_maintenance"
+              }
+            }
+          }
+        },
+        {
+          "id": "openLogsButton",
+          "component": "Button",
+          "label": "Open loader logs",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "open_run_logs",
+              "context": {
+                "run_id": "run_2025_03_08_0200",
+                "stage": "warehouse_load"
+              }
+            }
+          }
+        },
+        {
+          "id": "historyCard",
+          "component": "Card",
+          "title": "Run activity",
+          "description": "Tonight · All times UTC",
+          "child": "runTimeline",
+          "padding": "md",
+          "elevation": 0
+        },
+        {
+          "id": "runTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/run/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

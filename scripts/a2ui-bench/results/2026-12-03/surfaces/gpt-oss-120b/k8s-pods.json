@@ -1,0 +1,100 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods_surface",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "pods": [
+          {
+            "id": "pod1",
+            "name": "checkout-api-7d9f8b5c9-qlkz2",
+            "status": "Running",
+            "restarts": 2,
+            "age": "25m"
+          },
+          {
+            "id": "pod2",
+            "name": "checkout-worker-5f9c9d6t-krp9v",
+            "status": "CrashLoopBackOff",
+            "restarts": 5,
+            "age": "45m"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "card1"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Pods restarted in the last hour (checkout namespace)",
+          "variant": "body"
+        },
+        {
+          "id": "card1",
+          "component": "Card",
+          "title": "Pods",
+          "child": "grid1",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "grid1",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Name",
+              "width": 200,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 150,
+              "minWidth": 80,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "width": 100,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "age",
+              "header": "Age",
+              "width": 100,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "selectable": false,
+          "density": "compact",
+          "maxHeight": 400
+        }
+      ]
+    }
+  }
+]

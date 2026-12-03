@@ -1,0 +1,173 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "options": [
+          {
+            "id": "redis",
+            "title": "Redis Streams",
+            "description": "Durable streams with consumer groups, pending-entry recovery, and replay.",
+            "pros": [
+              "Low-latency enqueue and consume",
+              "Consumer groups support multiple workers",
+              "Useful replay and inspection capabilities"
+            ],
+            "cons": [
+              "Persistence, trimming, and failover need careful configuration",
+              "More operational ownership than a managed queue"
+            ],
+            "recommended": false,
+            "effort": "medium"
+          },
+          {
+            "id": "sqs",
+            "title": "Amazon SQS",
+            "description": "Managed queue with visibility timeouts, retries, and dead-letter queue support.",
+            "pros": [
+              "Little queue infrastructure to operate",
+              "Built-in redrive policies and DLQs",
+              "Scales independently of the application"
+            ],
+            "cons": [
+              "AWS dependency and per-request cost",
+              "At-least-once delivery means workers must be idempotent",
+              "Less convenient for ad hoc replay"
+            ],
+            "recommended": true,
+            "effort": "low"
+          },
+          {
+            "id": "postgres",
+            "title": "Postgres table",
+            "description": "Claim jobs transactionally, for example with SELECT FOR UPDATE SKIP LOCKED.",
+            "pros": [
+              "No new infrastructure if Postgres is already operated",
+              "Jobs can share transactions with application data",
+              "Easy to inspect and query"
+            ],
+            "cons": [
+              "Polling adds load and latency",
+              "Queue traffic can contend with application queries",
+              "Retries, cleanup, and operational tooling are custom"
+            ],
+            "recommended": false,
+            "effort": "medium"
+          }
+        ],
+        "choice": "sqs"
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "intro",
+            "options",
+            "recommendation",
+            "note"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Choose an email worker queue",
+          "variant": "body"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "Compare delivery, operational overhead, and fit. Any option should be paired with idempotent email handling, bounded retries, and a dead-letter path."
+        },
+        {
+          "id": "options",
+          "component": "DecisionCard",
+          "title": "Queue backend",
+          "options": [
+            {
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "Durable streams with consumer groups, pending-entry recovery, and replay.",
+              "pros": [
+                "Low-latency enqueue and consume",
+                "Consumer groups support multiple workers",
+                "Useful replay and inspection capabilities"
+              ],
+              "cons": [
+                "Persistence, trimming, and failover need careful configuration",
+                "More operational ownership than a managed queue"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Managed queue with visibility timeouts, retries, and dead-letter queue support.",
+              "pros": [
+                "Little queue infrastructure to operate",
+                "Built-in redrive policies and DLQs",
+                "Scales independently of the application"
+              ],
+              "cons": [
+                "AWS dependency and per-request cost",
+                "At-least-once delivery means workers must be idempotent",
+                "Less convenient for ad hoc replay"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "postgres",
+              "title": "Postgres table",
+              "description": "Claim jobs transactionally, for example with SELECT FOR UPDATE SKIP LOCKED.",
+              "pros": [
+                "No new infrastructure if Postgres is already operated",
+                "Jobs can share transactions with application data",
+                "Easy to inspect and query"
+              ],
+              "cons": [
+                "Polling adds load and latency",
+                "Queue traffic can contend with application queries",
+                "Retries, cleanup, and operational tooling are custom"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "queue_choice_confirmed",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "recommendation",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Recommendation: SQS",
+          "text": "For a typical cloud email worker, SQS is a strong default: managed durability, visibility-timeout retries, and DLQ redrive with little infrastructure to operate. Redis Streams fits teams already running Redis that need low latency or replay. A Postgres table fits modest volumes where transactional simplicity outweighs polling and database contention.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Choose an option in the card, then confirm to record your pick.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

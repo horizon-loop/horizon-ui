@@ -1,0 +1,98 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "subtext",
+            "flagsTable"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Fully rolled out feature flags",
+          "variant": "body"
+        },
+        {
+          "id": "subtext",
+          "component": "Text",
+          "text": "Flags at 100% rollout for more than 90 days (as of June 15, 2025).",
+          "variant": "caption"
+        },
+        {
+          "id": "flagsTable",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Feature flag",
+              "width": 210,
+              "minWidth": 150,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "rolledOut",
+              "header": "Fully rolled out",
+              "width": 150,
+              "minWidth": 130,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days at 100%",
+              "width": 120,
+              "minWidth": 100,
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "new_checkout_flow",
+              "name": "new_checkout_flow",
+              "rolledOut": "Jan 10, 2025",
+              "days": "156 days"
+            },
+            {
+              "id": "search_v2",
+              "name": "search_v2",
+              "rolledOut": "Feb 1, 2025",
+              "days": "134 days"
+            },
+            {
+              "id": "team_invites",
+              "name": "team_invites",
+              "rolledOut": "Mar 1, 2025",
+              "days": "106 days"
+            }
+          ],
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

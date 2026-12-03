@@ -1,0 +1,292 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "bug": {
+          "title": "",
+          "severity": "",
+          "steps": "",
+          "screenshotName": "",
+          "submitted": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bug",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "",
+          "steps": "",
+          "screenshotName": "",
+          "submitted": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bug",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "sub",
+            "ffTitle",
+            "ffSeverity",
+            "ffSteps",
+            "ffShot",
+            "submitRow"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Text",
+          "text": "File a bug report",
+          "variant": "body"
+        },
+        {
+          "id": "sub",
+          "component": "Text",
+          "text": "Tell us what went wrong. Fill in the fields below and submit.",
+          "variant": "caption"
+        },
+        {
+          "id": "ffTitle",
+          "component": "FormField",
+          "label": "Title",
+          "required": true,
+          "hint": "A short summary of the problem",
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "label": "Title",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Crash when opening settings on Android",
+          "variant": "shortText",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "A title is required"
+            }
+          ]
+        },
+        {
+          "id": "ffSeverity",
+          "component": "FormField",
+          "label": "Severity",
+          "required": true,
+          "child": "severityGroup"
+        },
+        {
+          "id": "severityGroup",
+          "component": "RadioGroup",
+          "options": [
+            {
+              "value": "blocker",
+              "label": "Blocker",
+              "description": "App unusable, no workaround"
+            },
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "Major feature broken"
+            },
+            {
+              "value": "major",
+              "label": "Major",
+              "description": "Significant impact, workaround exists"
+            },
+            {
+              "value": "minor",
+              "label": "Minor",
+              "description": "Small issue or cosmetic"
+            }
+          ],
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "orientation": "vertical",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/severity"
+                  }
+                }
+              },
+              "message": "Pick a severity"
+            }
+          ]
+        },
+        {
+          "id": "ffSteps",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "required": true,
+          "hint": "Numbered steps, what you expected, and what happened instead",
+          "child": "stepsInput"
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Open the app\\n2. Tap Settings\\n3. ...\\nExpected: ...\\nActual: ...",
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 10,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Please describe how to reproduce the bug"
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  },
+                  "min": 10,
+                  "max": 4000
+                }
+              },
+              "message": "Give at least 10 characters of detail"
+            }
+          ]
+        },
+        {
+          "id": "ffShot",
+          "component": "FormField",
+          "label": "Screenshot",
+          "hint": "PNG, JPG or GIF, up to 10 MB",
+          "child": "shotDrop"
+        },
+        {
+          "id": "shotDrop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here",
+          "hint": "or click to browse your files",
+          "accept": "image/png,image/jpeg,image/gif,image/webp",
+          "multiple": false,
+          "status": "idle",
+          "onFiles": {
+            "event": {
+              "name": "screenshotPicked",
+              "context": {
+                "files": "files"
+              }
+            }
+          }
+        },
+        {
+          "id": "submitRow",
+          "component": "Row",
+          "children": [
+            "submitBtn"
+          ],
+          "justify": "end",
+          "gap": 2
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Submit bug report",
+          "leading": "error",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "fileBug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                },
+                "screenshot": {
+                  "@path": "/bug/screenshotName"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/title"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/severity"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/steps"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Title, severity and steps are all required"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

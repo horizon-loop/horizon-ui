@@ -1,0 +1,256 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "hook",
+      "path": "/",
+      "value": {
+        "webhook": {
+          "url": "",
+          "events": [],
+          "secret": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "hook",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "notice",
+            "detailsCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Add a webhook",
+          "variant": "body"
+        },
+        {
+          "id": "notice",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "We'll sign each delivery",
+          "text": "Enter the endpoint URL, choose the events to send, and provide the secret used to verify signatures."
+        },
+        {
+          "id": "detailsCard",
+          "component": "Card",
+          "title": "Webhook details",
+          "description": "Deliveries are sent as HTTPS POST requests.",
+          "child": "formColumn",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "formColumn",
+          "component": "Column",
+          "children": [
+            "urlFormField",
+            "eventsFormField",
+            "secretFormField",
+            "actionsTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "urlFormField",
+          "component": "FormField",
+          "label": "Endpoint URL",
+          "child": "urlField",
+          "hint": "Must be a publicly reachable http(s) endpoint.",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "urlField",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/url"
+          },
+          "placeholder": "https://example.com/webhooks/deployments",
+          "variant": "shortText",
+          "size": "md",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  }
+                }
+              },
+              "message": "Enter a webhook URL."
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/url"
+                  },
+                  "pattern": "^https?://.+$"
+                }
+              },
+              "message": "Use a full http(s) URL."
+            }
+          ]
+        },
+        {
+          "id": "eventsFormField",
+          "component": "FormField",
+          "label": "Events to send",
+          "child": "eventsPicker",
+          "hint": "Choose one or more events. We'll send a separate delivery for each.",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "eventsPicker",
+          "component": "ChoicePicker",
+          "label": "Events",
+          "variant": "multipleSelection",
+          "options": [
+            {
+              "label": "Deployment succeeded",
+              "value": "deployment.succeeded"
+            },
+            {
+              "label": "Deployment failed",
+              "value": "deployment.failed"
+            },
+            {
+              "label": "Build completed",
+              "value": "build.completed"
+            },
+            {
+              "label": "Pull request opened",
+              "value": "pull_request.opened"
+            },
+            {
+              "label": "Pull request merged",
+              "value": "pull_request.merged"
+            }
+          ],
+          "value": {
+            "@path": "/webhook/events"
+          },
+          "displayStyle": "chips",
+          "filterable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/events"
+                  }
+                }
+              },
+              "message": "Select at least one event."
+            }
+          ]
+        },
+        {
+          "id": "secretFormField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "child": "secretField",
+          "hint": "Use at least 16 characters. Store it safely; you'll need it to verify signatures.",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "secretField",
+          "component": "TextField",
+          "value": {
+            "@path": "/webhook/secret"
+          },
+          "placeholder": "whsec_...",
+          "variant": "obscured",
+          "size": "md",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/secret"
+                  }
+                }
+              },
+              "message": "Enter a signing secret."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/webhook/secret"
+                  },
+                  "min": 16
+                }
+              },
+              "message": "Use a secret of at least 16 characters."
+            }
+          ]
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "submitButton"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "Add webhook",
+          "variant": "primary",
+          "size": "md",
+          "leading": "send",
+          "fullWidth": true,
+          "action": {
+            "event": {
+              "name": "addWebhook",
+              "context": {
+                "url": {
+                  "@path": "/webhook/url"
+                },
+                "events": {
+                  "@path": "/webhook/events"
+                },
+                "secret": {
+                  "@path": "/webhook/secret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

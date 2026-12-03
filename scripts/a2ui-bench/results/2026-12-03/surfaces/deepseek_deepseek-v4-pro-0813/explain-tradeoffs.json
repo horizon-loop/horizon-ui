@@ -1,0 +1,37 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "compareMarkdown"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Server-Side Rendering vs Static Generation",
+          "variant": "body"
+        },
+        {
+          "id": "compareMarkdown",
+          "component": "Markdown",
+          "source": "| Aspect | Server-Side Rendering (SSR) | Static Generation (SSG) |\n| --- | --- | --- |\n| Build time | Pages render on each request | Pages render at build time |\n| Speed (first load) | Slightly slower; must wait for server | Fastest; pre-built HTML |\n| Speed (subsequent) | Good, usually cached | Same static files |\n| Data freshness | Always up to date | Stale until next rebuild |\n| Server cost | Higher per request | Low; just CDN |\n| Scaling | Needs server capacity | Scales by serving files |\n| SEO | Good, fresh HTML | Excellent, fast HTML |\n| Best for | Personalized/dynamic pages | Public marketing pages |\n\n**Pros of SSR for a marketing site**\n- Always current content without redeploys.\n- Can personalize per visitor or A/B test server-side.\n- Good for pages with frequently changing data.\n\n**Cons of SSR**\n- More server compute and cost per request.\n- Slightly higher latency than a cached static file.\n- Requires a running Node/server process.\n\n**Pros of SSG for a marketing site**\n- Blazing fast first load, easy CDN caching.\n- Lower infrastructure cost and simpler scaling.\n- Excellent for mostly static content like landing pages, docs, blog.\n\n**Cons of SSG**\n- Content becomes stale until the next build.\n- Build time grows with page count.\n- Personalization requires client-side hydration or edge functions.\n\n**Recommendation for a marketing site**\nChoose **SSG** for the public marketing pages unless the content changes very frequently or requires per-visitor personalization. Use **SSR** selectively for dynamic routes such as previews, gated content, or personalized campaigns."
+        }
+      ]
+    }
+  }
+]

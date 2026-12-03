@@ -1,0 +1,139 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backoff_guide",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "plan": [
+          {
+            "id": "step1",
+            "label": "Understand exponential backoff",
+            "status": "done"
+          },
+          {
+            "id": "step2",
+            "label": "Add jitter to prevent stampedes",
+            "status": "done"
+          },
+          {
+            "id": "step3",
+            "label": "Know when to apply it",
+            "status": "done"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "plan",
+            "explanation",
+            "example",
+            "usage"
+          ],
+          "justify": "start",
+          "align": "start",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Exponential Backoff with Jitter",
+          "variant": "caption",
+          "weight": 1
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "A reliable pattern for retrying failed operations in distributed systems.",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "items": {
+            "@path": "/plan"
+          },
+          "title": "Key Concepts",
+          "variant": "list",
+          "weight": 1
+        },
+        {
+          "id": "explanation",
+          "component": "Card",
+          "child": "explanationText",
+          "weight": 1,
+          "title": "What is it?",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "explanationText",
+          "component": "Markdown",
+          "source": "### Exponential Backoff with Jitter\n\n- **Exponential Backoff**: The retry delay increases by a factor (usually 2) after each failure. For example: 1s, 2s, 4s, 8s.\n- **Jitter**: A random amount of time is added to the delay to prevent multiple clients from retrying at the exact same moment, which can cause a thundering herd problem.\n\nThe formula is often:\n`delay = (base * (2 ^ attempt)) + random(0, jitter)`",
+          "streaming": false,
+          "weight": 1
+        },
+        {
+          "id": "example",
+          "component": "CodeBlock",
+          "code": "import random\nimport time\n\ndef retry_with_backoff(func, max_retries=5, base_delay=1.0, jitter=0.5):\n    for attempt in range(max_retries):\n        try:\n            return func()\n        except Exception as e:\n            if attempt == max_retries - 1:\n                raise e\n            \n            # Calculate exponential backoff with jitter\n            delay = base_delay * (2 ** attempt)\n            delay += random.uniform(0, jitter)\n            \n            print(f\"Attempt {attempt + 1} failed. Retrying in {delay:.2f}s...\")\n            time.sleep(delay)",
+          "language": "python",
+          "filename": "retry_utils.py",
+          "variant": "code",
+          "showLineNumbers": true,
+          "wrap": false,
+          "maxHeight": 300,
+          "label": "Python retry example",
+          "applied": false,
+          "weight": 1
+        },
+        {
+          "id": "usage",
+          "component": "Accordion",
+          "items": [
+            {
+              "value": "when",
+              "title": "When should I use it?",
+              "content": "usageWhen"
+            },
+            {
+              "value": "avoid",
+              "title": "When to avoid it",
+              "content": "usageAvoid"
+            }
+          ],
+          "type": "single",
+          "variant": "card",
+          "value": [
+            "when"
+          ],
+          "weight": 1
+        },
+        {
+          "id": "usageWhen",
+          "component": "Markdown",
+          "source": "- Transient network failures\n- Temporary resource exhaustion (rate limits)\n- API calls that might be temporarily unavailable\n- Database operations during brief maintenance windows",
+          "streaming": false,
+          "weight": 1
+        },
+        {
+          "id": "usageAvoid",
+          "component": "Markdown",
+          "source": "- Operations that are idempotent only with specific conditions\n- Critical paths where total delay exceeds user patience\n- Systems with very strict latency SLAs (consider circuit breakers instead)\n- Non-retryable errors (e.g., 4xx HTTP status codes that indicate bad requests)",
+          "streaming": false,
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

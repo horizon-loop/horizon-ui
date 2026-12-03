@@ -1,0 +1,153 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "hook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "url": "",
+        "events": [],
+        "signingSecret": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Add a webhook",
+          "child": "fields",
+          "footer": "actions"
+        },
+        {
+          "id": "fields",
+          "component": "Column",
+          "children": [
+            "urlField",
+            "eventsField",
+            "secretField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "urlField",
+          "component": "FormField",
+          "label": "Endpoint URL",
+          "required": true,
+          "child": "url"
+        },
+        {
+          "id": "url",
+          "component": "TextField",
+          "value": {
+            "@path": "/url"
+          },
+          "placeholder": "https://example.com/webhooks",
+          "mono": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/url"
+                  },
+                  "pattern": "^https://[^/\\s?#]+(?:[/?][^\\s#]*)?$"
+                }
+              },
+              "message": "Enter an HTTPS URL for the receiving endpoint."
+            }
+          ]
+        },
+        {
+          "id": "eventsField",
+          "component": "FormField",
+          "label": "Events to send",
+          "hint": "Enter each event by name.",
+          "required": true,
+          "child": "events"
+        },
+        {
+          "id": "events",
+          "component": "TagInput",
+          "value": {
+            "@path": "/events"
+          },
+          "placeholder": "e.g., order.created",
+          "required": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/events"
+                  }
+                }
+              },
+              "message": "Add at least one event."
+            }
+          ]
+        },
+        {
+          "id": "secretField",
+          "component": "FormField",
+          "label": "Signing secret",
+          "hint": "Use a random secret unique to this webhook. Your endpoint uses it to verify deliveries.",
+          "required": true,
+          "child": "secret"
+        },
+        {
+          "id": "secret",
+          "component": "TextField",
+          "variant": "obscured",
+          "value": {
+            "@path": "/signingSecret"
+          },
+          "placeholder": "Enter signing secret",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/signingSecret"
+                  }
+                }
+              },
+              "message": "Enter a signing secret."
+            }
+          ]
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "addHook"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "addHook",
+          "component": "Button",
+          "label": "Add webhook",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "addWebhook",
+              "context": {
+                "url": {
+                  "@path": "/url"
+                },
+                "events": {
+                  "@path": "/events"
+                },
+                "signingSecret": {
+                  "@path": "/signingSecret"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

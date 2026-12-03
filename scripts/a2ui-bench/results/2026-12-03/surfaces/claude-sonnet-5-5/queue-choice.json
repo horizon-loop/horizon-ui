@@ -5,7 +5,7 @@
       "surfaceId": "queue",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "choice": "sqs"
+        "choice": ""
       }
     }
   },
@@ -17,86 +17,86 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
             "intro",
             "decision"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "intro",
-          "component": "Text",
-          "text": "Three options for the email worker's job queue. I recommend SQS: email is low-volume, retry-tolerant work, so managed durability and a dead-letter queue beat running more infrastructure."
+          "component": "Markdown",
+          "source": "**Job queue for the email worker.** Email jobs are retry-heavy, low-throughput and need delayed sends, so durability and operational cost matter more than raw speed. Pick the approach you want to build."
         },
         {
           "id": "decision",
           "component": "DecisionCard",
-          "title": "Pick a queue for the email worker",
+          "title": "Choose a queue backend",
           "value": {
             "@path": "/choice"
           },
+          "options": [
+            {
+              "id": "postgres",
+              "title": "Postgres table (SKIP LOCKED)",
+              "description": "A jobs table polled by workers using FOR UPDATE SKIP LOCKED, in the database you already run.",
+              "pros": [
+                "No new infrastructure",
+                "Enqueue inside the same transaction as the business write",
+                "Easy to inspect and retry with SQL"
+              ],
+              "cons": [
+                "Polling adds load at high volume",
+                "Table bloat needs vacuum tuning",
+                "You build retries and backoff yourself"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "Consumer groups with XADD/XREADGROUP and acknowledgements, with pending-entry reclaim for failed workers.",
+              "pros": [
+                "Very low latency and high throughput",
+                "Consumer groups built in",
+                "Simple to scale workers"
+              ],
+              "cons": [
+                "Durability depends on AOF/replication setup",
+                "No native delayed jobs",
+                "Another stateful service to run"
+              ],
+              "effort": "medium"
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Managed queue with visibility timeouts, delay queues and dead-letter queues.",
+              "pros": [
+                "Fully managed and highly durable",
+                "Native delays and DLQ",
+                "Scales without tuning"
+              ],
+              "cons": [
+                "Cloud lock-in",
+                "At-least-once delivery requires idempotent jobs",
+                "Harder to inspect and replay locally",
+                "Per-request cost"
+              ],
+              "effort": "medium"
+            }
+          ],
           "onConfirm": {
             "event": {
-              "name": "queue_chosen",
+              "name": "confirmQueue",
               "context": {
                 "choice": {
                   "@path": "/choice"
                 }
               }
             }
-          },
-          "options": [
-            {
-              "id": "sqs",
-              "title": "Amazon SQS",
-              "description": "Managed queue with visibility timeouts, retries and a dead-letter queue built in.",
-              "recommended": true,
-              "effort": "low",
-              "pros": [
-                "No servers to run or patch",
-                "Built-in retries and DLQ",
-                "Scales to any volume",
-                "Pay per request, cheap at email volumes"
-              ],
-              "cons": [
-                "AWS lock-in",
-                "At-least-once delivery, so handlers must be idempotent",
-                "Standard queues don't guarantee ordering"
-              ]
-            },
-            {
-              "id": "redis",
-              "title": "Redis Streams",
-              "description": "Consumer groups on a Redis stream, with acknowledgements and pending-entry reclaim.",
-              "effort": "medium",
-              "pros": [
-                "Very low latency",
-                "Ordering within a stream",
-                "Good fit if Redis is already deployed"
-              ],
-              "cons": [
-                "Durability depends on persistence config",
-                "You build retry, backoff and DLQ logic yourself",
-                "Memory-bound, so backlogs cost RAM"
-              ]
-            },
-            {
-              "id": "postgres",
-              "title": "Postgres table",
-              "description": "A jobs table polled with SELECT ... FOR UPDATE SKIP LOCKED.",
-              "effort": "medium",
-              "pros": [
-                "No new infrastructure",
-                "Enqueue in the same transaction as your data",
-                "Easy to inspect and query with SQL"
-              ],
-              "cons": [
-                "Polling adds load and latency",
-                "Table bloat needs vacuum tuning",
-                "Throughput ceiling at high volume"
-              ]
-            }
-          ]
+          }
         }
       ]
     }

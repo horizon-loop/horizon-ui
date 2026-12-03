@@ -1,0 +1,297 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "userServicePlan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "firstCut": []
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "arch",
+            "steps_card",
+            "decision"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "I haven't opened the file yet, so this plan rests on the responsibilities a 2,000-line user service usually mixes: profile, auth, preferences, validation, persistence, hashing, audit and email. **Nothing has been changed.** Once you confirm the boundaries, I'll read the file and check each assumption against the real method list."
+        },
+        {
+          "id": "arch",
+          "component": "Blueprint",
+          "title": "Proposed split of UserService",
+          "height": 460,
+          "groups": [
+            {
+              "id": "domain",
+              "label": "Domain modules"
+            },
+            {
+              "id": "infra",
+              "label": "Infrastructure"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "facade",
+              "label": "UserService",
+              "detail": "public API, delegates only",
+              "kind": "service"
+            },
+            {
+              "id": "profile",
+              "label": "UserProfile",
+              "detail": "name, avatar, locale",
+              "kind": "function",
+              "group": "domain"
+            },
+            {
+              "id": "auth",
+              "label": "UserAuth",
+              "detail": "login, tokens, password reset",
+              "kind": "function",
+              "group": "domain"
+            },
+            {
+              "id": "prefs",
+              "label": "UserPreferences",
+              "detail": "settings, opt-ins",
+              "kind": "function",
+              "group": "domain"
+            },
+            {
+              "id": "validation",
+              "label": "UserValidation",
+              "detail": "pure input rules, no I/O",
+              "kind": "library",
+              "group": "domain"
+            },
+            {
+              "id": "repo",
+              "label": "UserRepository",
+              "detail": "queries, transactions",
+              "kind": "store",
+              "group": "infra"
+            },
+            {
+              "id": "hasher",
+              "label": "PasswordHasher",
+              "detail": "hash, verify, pepper",
+              "kind": "library",
+              "group": "infra"
+            },
+            {
+              "id": "audit",
+              "label": "AuditLog",
+              "detail": "append-only events",
+              "kind": "stream",
+              "group": "infra"
+            },
+            {
+              "id": "mailer",
+              "label": "Mailer",
+              "detail": "SMTP, templates",
+              "kind": "external",
+              "group": "infra"
+            }
+          ],
+          "edges": [
+            {
+              "from": "facade",
+              "to": "profile",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "auth",
+              "kind": "dependency"
+            },
+            {
+              "from": "facade",
+              "to": "prefs",
+              "kind": "dependency"
+            },
+            {
+              "from": "profile",
+              "to": "validation",
+              "kind": "dependency"
+            },
+            {
+              "from": "auth",
+              "to": "validation",
+              "kind": "dependency"
+            },
+            {
+              "from": "profile",
+              "to": "repo",
+              "kind": "data",
+              "label": "read/write"
+            },
+            {
+              "from": "auth",
+              "to": "repo",
+              "kind": "data",
+              "label": "credentials"
+            },
+            {
+              "from": "prefs",
+              "to": "repo",
+              "kind": "data",
+              "label": "settings"
+            },
+            {
+              "from": "auth",
+              "to": "hasher",
+              "kind": "dependency",
+              "label": "hash"
+            },
+            {
+              "from": "auth",
+              "to": "audit",
+              "kind": "async",
+              "label": "login events"
+            },
+            {
+              "from": "profile",
+              "to": "audit",
+              "kind": "async",
+              "label": "changes"
+            },
+            {
+              "from": "auth",
+              "to": "mailer",
+              "kind": "async",
+              "label": "reset email"
+            }
+          ]
+        },
+        {
+          "id": "steps_card",
+          "component": "Card",
+          "title": "Migration steps",
+          "description": "Each step ships on its own and keeps the public API unchanged.",
+          "child": "plan"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "variant": "list",
+          "items": [
+            {
+              "id": "s1",
+              "label": "Map every method to a responsibility",
+              "status": "active",
+              "detail": "List public methods, the fields each touches, and its callers"
+            },
+            {
+              "id": "s2",
+              "label": "Pin behaviour with characterisation tests",
+              "status": "pending",
+              "detail": "Cover the public API before moving any code"
+            },
+            {
+              "id": "s3",
+              "label": "Extract UserValidation",
+              "status": "pending",
+              "detail": "Pure functions, lowest risk, good first cut"
+            },
+            {
+              "id": "s4",
+              "label": "Extract PasswordHasher and AuditLog",
+              "status": "pending",
+              "detail": "Thin wrappers with no behaviour change"
+            },
+            {
+              "id": "s5",
+              "label": "Extract UserRepository",
+              "status": "pending",
+              "detail": "Move queries behind one interface, one table at a time"
+            },
+            {
+              "id": "s6",
+              "label": "Split UserProfile, UserAuth, UserPreferences",
+              "status": "pending",
+              "detail": "Each module gets its own tests"
+            },
+            {
+              "id": "s7",
+              "label": "Reduce UserService to a facade",
+              "status": "pending",
+              "detail": "Delete dead paths and check callers still compile"
+            }
+          ]
+        },
+        {
+          "id": "decision",
+          "component": "Question",
+          "title": "Where should the first cut go?",
+          "description": "I recommend validation: it is pure, so a mistake is cheap to find.",
+          "options": [
+            {
+              "id": "validation",
+              "label": "UserValidation first",
+              "description": "Pure rules, no I/O",
+              "pros": [
+                "Little risk",
+                "Quick to verify"
+              ],
+              "cons": [
+                "Small payoff on its own"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "repo",
+              "label": "UserRepository first",
+              "description": "Unblocks the other modules",
+              "pros": [
+                "Largest coupling removed"
+              ],
+              "cons": [
+                "Touches every data path",
+                "Needs tests first"
+              ],
+              "effort": "high"
+            },
+            {
+              "id": "auth",
+              "label": "UserAuth first",
+              "description": "Isolates the security-sensitive code",
+              "pros": [
+                "Highest review value"
+              ],
+              "cons": [
+                "Depends on hasher and audit being split"
+              ],
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/firstCut"
+          },
+          "status": "open",
+          "onSubmit": {
+            "event": {
+              "name": "firstCutChosen",
+              "context": {
+                "firstCut": {
+                  "@path": "/firstCut"
+                }
+              },
+              "userMessage": "Start with the chosen cut."
+            }
+          }
+        }
+      ]
+    }
+  }
+]

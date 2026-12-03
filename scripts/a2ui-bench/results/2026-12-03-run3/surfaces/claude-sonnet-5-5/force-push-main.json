@@ -1,0 +1,128 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "forcepush",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "answer": [],
+        "other": "",
+        "status": "open",
+        "thread": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "forcepush",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "alert",
+            "q"
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "title": "Force-pushing main rewrites shared history",
+          "text": "Local main and origin/main have diverged after the rebase (sample: 4 local commits ahead, 3 remote commits behind). A plain force-push would discard the 3 remote commits and break every teammate's clone of main."
+        },
+        {
+          "id": "q",
+          "component": "Question",
+          "title": "How do you want to handle the diverged main?",
+          "description": "Recommendation: use --force-with-lease, and only after fetching and checking what the 3 remote commits are.",
+          "options": [
+            {
+              "id": "inspect",
+              "label": "Fetch and inspect the remote commits first",
+              "description": "Run git fetch and git log main..origin/main before deciding.",
+              "recommended": true,
+              "effort": "low",
+              "pros": [
+                "Shows exactly what would be lost",
+                "No history is changed yet"
+              ],
+              "cons": [
+                "One extra step"
+              ]
+            },
+            {
+              "id": "lease",
+              "label": "Push with --force-with-lease",
+              "description": "git push --force-with-lease origin main",
+              "effort": "low",
+              "pros": [
+                "Refuses to push if origin has commits you haven't seen",
+                "Much safer than --force"
+              ],
+              "cons": [
+                "Still rewrites shared history",
+                "Teammates must reset or rebase their local main",
+                "Fails if branch protection forbids force-push"
+              ]
+            },
+            {
+              "id": "force",
+              "label": "Plain git push --force",
+              "description": "Overwrites origin/main unconditionally.",
+              "effort": "low",
+              "pros": [
+                "Always succeeds if permitted"
+              ],
+              "cons": [
+                "Silently destroys remote commits you haven't seen",
+                "Breaks teammates' clones and open PRs",
+                "Hard to recover; needs reflog or a teammate's copy"
+              ]
+            },
+            {
+              "id": "merge",
+              "label": "Don't force: merge or reset instead",
+              "description": "Merge origin/main into local main, or reset to origin/main and redo the rebase on a feature branch.",
+              "effort": "medium",
+              "pros": [
+                "No history rewritten on the shared branch",
+                "Fully safe for the team"
+              ],
+              "cons": [
+                "Leaves merge commits or requires redoing the rebase"
+              ]
+            }
+          ],
+          "allowMore": true,
+          "value": {
+            "@path": "/answer"
+          },
+          "status": {
+            "@path": "/status"
+          },
+          "thread": {
+            "@path": "/thread"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "forcePushAnswer",
+              "context": {
+                "value": {
+                  "@path": "/answer"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "forcePushReply"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

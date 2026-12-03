@@ -1,0 +1,536 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "week1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "week1",
+      "path": "/",
+      "value": {
+        "step": 0
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "week1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "welcome",
+            "buddyAlert",
+            "weekStepper"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "heading",
+            "weekBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "heading",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Welcome to the Platform team 👋",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "A five-day path from laptop setup to your first reviewed pull request.",
+          "variant": "caption"
+        },
+        {
+          "id": "weekBadge",
+          "component": "Badge",
+          "label": "Week 1 · Start here",
+          "tone": "ai",
+          "variant": "soft",
+          "size": "md",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "welcome",
+          "component": "Markdown",
+          "source": "**By Friday:** your local environment runs, least-privilege access is approved, you have met your four go-to people, and a small PR is in review. Work through the steps in order and move on when each goal is met."
+        },
+        {
+          "id": "buddyAlert",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Your first stop for questions",
+          "text": "Message Alex Rivera (@alex) in #platform-team. If you are blocked for 30 minutes, ask for help—there is no need to debug alone. For laptop, Okta or SSO issues, use #it-help.",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "weekStepper",
+          "component": "Stepper",
+          "steps": [
+            {
+              "id": "setup",
+              "label": "Set up",
+              "description": "Day 1 · Run the app and tests"
+            },
+            {
+              "id": "access",
+              "label": "Get access",
+              "description": "Days 1–2 · Request only what you need"
+            },
+            {
+              "id": "people",
+              "label": "Meet the team",
+              "description": "Days 2–3 · Book four conversations"
+            },
+            {
+              "id": "finish",
+              "label": "Ship and wrap up",
+              "description": "Days 3–5 · Open a small PR and demo"
+            }
+          ],
+          "current": {
+            "@path": "/step"
+          },
+          "children": [
+            "setupStep",
+            "accessStep",
+            "peopleStep",
+            "finishStep"
+          ],
+          "onFinish": {
+            "event": {
+              "name": "finish_week_one",
+              "context": {
+                "lastStep": {
+                  "@path": "/step"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "setupStep",
+          "component": "Column",
+          "children": [
+            "setupCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "setupCard",
+          "component": "Card",
+          "title": "Day 1 · Get running locally",
+          "description": "Plan 60–90 minutes. Alex Rivera is your setup buddy.",
+          "child": "setupContent",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "setupContent",
+          "component": "Column",
+          "children": [
+            "setupMarkdown",
+            "setupCode",
+            "setupExpected",
+            "setupHelp"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "setupMarkdown",
+          "component": "Markdown",
+          "source": "**Goal:** run the web app and its tests before lunch.\n\n1. Sign in to **Okta**, then accept the **GitHub Acme** invitation.\n2. Install **1Password**, unlock the Platform vault, and add your SSH key.\n3. From a macOS or Linux terminal, run:"
+        },
+        {
+          "id": "setupCode",
+          "component": "CodeBlock",
+          "code": "git clone git@github.com:acme/platform.git\ncd platform\n\n# Installs the pinned Node/pnpm versions and dependencies\n./scripts/bootstrap\ncp .env.example .env.local\n\n# Start the app at http://localhost:3000\npnpm dev\n\n# In a second terminal, verify the web suite\npnpm test --filter web",
+          "language": "bash",
+          "filename": "Terminal · platform setup",
+          "variant": "code",
+          "wrap": true,
+          "maxHeight": 280,
+          "label": "Local development setup commands"
+        },
+        {
+          "id": "setupExpected",
+          "component": "Markdown",
+          "source": "**You are done when:** `http://localhost:3000` loads, SSO login works, and the web tests are green. The bootstrap script pins **Node 20** and **pnpm 9**, so do not install global versions."
+        },
+        {
+          "id": "setupHelp",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "If bootstrap fails",
+          "text": "Send the full error plus the output of `pnpm doctor` to #it-help. Do not paste credentials, tokens or the contents of .env.local into Slack.",
+          "icon": "Terminal"
+        },
+        {
+          "id": "accessStep",
+          "component": "Column",
+          "children": [
+            "accessCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "accessCard",
+          "component": "Card",
+          "title": "Days 1–2 · Request the right access",
+          "description": "Use least privilege. Production write access is not needed this week.",
+          "child": "accessContent",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "accessContent",
+          "component": "Column",
+          "children": [
+            "accessMarkdown",
+            "accessGrid",
+            "accessWarning",
+            "accessActions"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "accessMarkdown",
+          "component": "Markdown",
+          "source": "Open **Okta → Access Requests**, search for each system below, and select the listed role. Add **“Week-one onboarding — Platform team”** as the reason. GitHub and Vercel usually provision automatically; AWS and Datadog need an approver."
+        },
+        {
+          "id": "accessGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "system",
+              "header": "System",
+              "width": 130,
+              "sortable": true
+            },
+            {
+              "key": "access",
+              "header": "Request this",
+              "minWidth": 220
+            },
+            {
+              "key": "owner",
+              "header": "Approver / help",
+              "width": 180
+            },
+            {
+              "key": "eta",
+              "header": "Expected",
+              "width": 210
+            }
+          ],
+          "rows": [
+            {
+              "id": "github",
+              "system": "GitHub",
+              "access": "Acme org + Platform team",
+              "owner": "Priya · #it-help",
+              "eta": "After Okta · about 2 hours"
+            },
+            {
+              "id": "onepassword",
+              "system": "1Password",
+              "access": "Platform engineering vault",
+              "owner": "Priya · #it-help",
+              "eta": "Same day"
+            },
+            {
+              "id": "aws",
+              "system": "AWS",
+              "access": "Developer: sandbox + dev only",
+              "owner": "Maya Chen",
+              "eta": "Manager approval · same day"
+            },
+            {
+              "id": "vercel",
+              "system": "Vercel",
+              "access": "Preview deployments",
+              "owner": "Auto-provisioned",
+              "eta": "After GitHub access"
+            },
+            {
+              "id": "datadog",
+              "system": "Datadog",
+              "access": "Read-only logs + dashboards",
+              "owner": "Leo Martins",
+              "eta": "Approval · within 1 day"
+            },
+            {
+              "id": "sentry",
+              "system": "Sentry",
+              "access": "Platform project · read/write",
+              "owner": "Leo Martins",
+              "eta": "After GitHub access"
+            }
+          ],
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 330
+        },
+        {
+          "id": "accessWarning",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Two items may need a nudge",
+          "text": "Ask Maya to approve AWS and Leo to approve Datadog. If GitHub is still unavailable after two hours, post your Okta request ID in #it-help. Never share an existing account or personal access token.",
+          "icon": "Warning"
+        },
+        {
+          "id": "accessActions",
+          "component": "Row",
+          "children": [
+            "accessButton"
+          ],
+          "justify": "start",
+          "gap": 2
+        },
+        {
+          "id": "accessButton",
+          "component": "Button",
+          "label": "Open access portal",
+          "variant": "primary",
+          "leading": "lockOpen",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://acme.okta.com/app/UserHome"
+              }
+            }
+          }
+        },
+        {
+          "id": "peopleStep",
+          "component": "Column",
+          "children": [
+            "peopleCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "peopleCard",
+          "component": "Card",
+          "title": "Days 2–3 · Know who to talk to",
+          "description": "Book these conversations now; use Slack for quick blockers.",
+          "child": "peopleContent",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "peopleContent",
+          "component": "Column",
+          "children": [
+            "peopleIntro",
+            "contactsGrid",
+            "ritualsDivider",
+            "ritualsMarkdown"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "peopleIntro",
+          "component": "Markdown",
+          "source": "Accept the intro invites in your calendar, or book the listed time directly. Bring one question to each conversation and write down the follow-up owner."
+        },
+        {
+          "id": "contactsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "person",
+              "header": "Person",
+              "minWidth": 220,
+              "sortable": true
+            },
+            {
+              "key": "topic",
+              "header": "What to ask about",
+              "minWidth": 260
+            },
+            {
+              "key": "when",
+              "header": "When",
+              "width": 150
+            },
+            {
+              "key": "contact",
+              "header": "Where",
+              "width": 210
+            }
+          ],
+          "rows": [
+            {
+              "id": "alex",
+              "person": "Alex Rivera · Onboarding buddy",
+              "topic": "Setup, daily blockers, first-pass PR review",
+              "when": "Daily · 15 min",
+              "contact": "Slack @alex · #platform-team"
+            },
+            {
+              "id": "maya",
+              "person": "Maya Chen · Engineering manager",
+              "topic": "Priorities, expectations and how to escalate",
+              "when": "Tuesday · 30 min",
+              "contact": "Calendar invite · @maya"
+            },
+            {
+              "id": "priya",
+              "person": "Priya Shah · IT and security",
+              "topic": "Laptop, Okta, GitHub and AWS access",
+              "when": "As needed",
+              "contact": "#it-help · about 30 min response"
+            },
+            {
+              "id": "leo",
+              "person": "Leo Martins · Tech lead",
+              "topic": "Architecture, codebase tour and final review",
+              "when": "Thursday · 45 min",
+              "contact": "Calendar invite · @leo"
+            }
+          ],
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 320
+        },
+        {
+          "id": "ritualsDivider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Team rituals"
+        },
+        {
+          "id": "ritualsMarkdown",
+          "component": "Markdown",
+          "source": "- **Daily stand-up:** 09:45; the Zoom link is pinned in `#platform-team`. Friday is async.\n- **Backlog refinement:** Wednesday 14:00; observe how work is sized and prioritized.\n- **Friday demo:** 15:30; a 60-second “what I set up and learned” is enough.\n\nFor credentials, vulnerabilities or customer data, open a private security ticket rather than posting in Slack."
+        },
+        {
+          "id": "finishStep",
+          "component": "Column",
+          "children": [
+            "finishCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "finishCard",
+          "component": "Card",
+          "title": "Days 3–5 · Make a small, safe contribution",
+          "description": "Aim for a reviewed draft PR, not a large feature or a production deployment.",
+          "child": "finishContent",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "finishContent",
+          "component": "Column",
+          "children": [
+            "finishMarkdown",
+            "finishChecklist",
+            "issueLink",
+            "finishSuccess"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "finishMarkdown",
+          "component": "Markdown",
+          "source": "Choose a **`good-first-issue`** ticket with Leo. Keep the change under roughly **200 lines**, include a test, and attach a screenshot for UI work. Use the preview deployment for verification; do not deploy to production this week."
+        },
+        {
+          "id": "finishChecklist",
+          "component": "PlanChecklist",
+          "title": "Your path to Friday",
+          "variant": "list",
+          "items": [
+            {
+              "id": "issue",
+              "label": "Choose a starter issue with Leo",
+              "status": "active",
+              "detail": "Suggested: WEB-124 — add an empty state to the service tokens page."
+            },
+            {
+              "id": "draft",
+              "label": "Create a branch and open a draft PR",
+              "status": "pending",
+              "detail": "Branch from main, link WEB-124 and describe what you tested."
+            },
+            {
+              "id": "verify",
+              "label": "Add a test and verify the preview",
+              "status": "pending",
+              "detail": "Run pnpm test --filter web; attach a screenshot for the empty state."
+            },
+            {
+              "id": "review",
+              "label": "Request two-stage review",
+              "status": "pending",
+              "detail": "Ask Alex for a first pass, then Leo for final review. Address feedback in small commits."
+            },
+            {
+              "id": "wrap",
+              "label": "Demo and close the loop on Friday",
+              "status": "pending",
+              "detail": "Share one thing you learned and post one documentation improvement in #platform-team."
+            }
+          ],
+          "onToggle": {
+            "event": {
+              "name": "toggle_week_one_item",
+              "context": {
+                "plan": "week1",
+                "step": {
+                  "@path": "/step"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "issueLink",
+          "component": "Link",
+          "label": "Browse good-first-issue tickets",
+          "href": "https://github.com/acme/platform/issues?q=label%3Agood-first-issue",
+          "external": true
+        },
+        {
+          "id": "finishSuccess",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Friday definition of done",
+          "text": "The local app and tests run, core access works, four intro conversations are booked, and your draft or merged PR has feedback. Send Maya a short retro: what helped, what confused you, and one improvement you made.",
+          "icon": "Check"
+        }
+      ]
+    }
+  }
+]

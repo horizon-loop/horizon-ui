@@ -1,0 +1,88 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "push",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "question",
+            "risk",
+            "prompt"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "Should I force-push the rebased main branch?",
+          "description": "Choose whether to overwrite origin/main with your rebased local history.",
+          "options": [
+            {
+              "id": "force",
+              "label": "Force-push with lease",
+              "description": "Update origin/main only if it still matches the remote state I last fetched.",
+              "pros": [
+                "Publishes the rebased history"
+              ],
+              "cons": [
+                "Rewrites shared branch history; teammates' commits may become unreachable from main and collaborators may need to rebase or reset"
+              ],
+              "recommended": true,
+              "effort": "low",
+              "detail": "Safer than an unconditional force push, but still replaces remote history."
+            },
+            {
+              "id": "dont",
+              "label": "Don't force-push",
+              "description": "Keep origin/main unchanged for now.",
+              "pros": [
+                "Avoids overwriting remote commits"
+              ],
+              "cons": [
+                "The branches remain diverged until reconciled"
+              ],
+              "recommended": false,
+              "effort": "low",
+              "detail": "Inspect the divergence and coordinate with collaborators first."
+            }
+          ],
+          "multiple": false,
+          "allowOther": false,
+          "allowMore": false,
+          "value": [],
+          "status": "open",
+          "thread": [],
+          "onSubmit": {
+            "event": {
+              "name": "push_decision",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "risk",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Risk: remote history can be replaced",
+          "text": "A force-push rewrites origin/main. Commits present on the remote but not in your rebased local branch can be displaced, disrupting anyone who based work on them. Prefer --force-with-lease over --force; it refuses if the remote moved since your last fetch, but does not prevent overwriting commits already missing from your local view.",
+          "icon": "Warning"
+        },
+        {
+          "id": "prompt",
+          "component": "Text",
+          "text": "No push has been performed. Please choose above; inspect the divergence or coordinate first if you're unsure.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

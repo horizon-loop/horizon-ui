@@ -1,0 +1,201 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "userServicePlan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "userServicePlan",
+      "path": "/",
+      "value": {
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Map the god file: index every public symbol, dependency and call site in the 2,000-line UserService.",
+            "status": "done",
+            "detail": "AST scan + grep; 47 public methods, 13 dependencies, 312 call sites"
+          },
+          {
+            "id": "p2",
+            "label": "Cluster methods by cohesion (LAD) and by domain language.",
+            "status": "active",
+            "detail": "Clusters found: identity, sessions, permissions, tokens, audit, validation"
+          },
+          {
+            "id": "p3",
+            "label": "Draft module boundaries: UserServiceCore, IdentityService, SessionService, PermissionService, TokenService, AuditService.",
+            "status": "pending",
+            "detail": "Each under ~250 lines; 1-to-1 with a bounded context"
+          },
+          {
+            "id": "p4",
+            "label": "Draw the dependency graph and find back-edges (cycle breaks needed: audit<->identity).",
+            "status": "pending",
+            "detail": "2 back-edges found; fix via events"
+          },
+          {
+            "id": "p5",
+            "label": "Pick the public seam: define a UserService interface so call sites do not change.",
+            "status": "pending",
+            "detail": "Facade keeps the 312 call sites stable"
+          },
+          {
+            "id": "p6",
+            "label": "Write the migration order: extract lowest-coupling module first (Audit), last the highest (Identity).",
+            "status": "pending",
+            "detail": "Lowest cyclomatic complexity first"
+          },
+          {
+            "id": "p7",
+            "label": "Define invariants + tests to add per extraction (snapshot + feature tests).",
+            "status": "pending",
+            "detail": "Golden tests before each cut"
+          },
+          {
+            "id": "p8",
+            "label": "Estimate review/rollout: 6 PRs, each small, each reversible.",
+            "status": "pending",
+            "detail": "One module per PR, feature-flagged"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "userServicePlan",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 6,
+          "children": [
+            "title",
+            "status",
+            "planCard",
+            "approachCard",
+            "risksCard"
+          ],
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Split UserService (2,000 lines) into focused modules",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "statusPill",
+            "divider",
+            "note"
+          ],
+          "align": "center"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "syncing",
+          "label": "Planning",
+          "detail": "No code changed yet"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "vertical"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "text": "Plan is a sequence of small, reversible extractions behind a stable public seam.",
+          "variant": "caption"
+        },
+        {
+          "id": "planCard",
+          "component": "Card",
+          "title": "Plan",
+          "description": "Order matters: lowest-coupling module first, highest last.",
+          "child": "planChecklist",
+          "elevation": 1
+        },
+        {
+          "id": "planChecklist",
+          "component": "PlanChecklist",
+          "title": "Module-split plan",
+          "items": {
+            "@path": "/plan"
+          },
+          "variant": "list"
+        },
+        {
+          "id": "approachCard",
+          "component": "Card",
+          "title": "Approach",
+          "description": "Why this order is safe",
+          "child": "approachBody",
+          "elevation": 1
+        },
+        {
+          "id": "approachBody",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "approachMd"
+          ]
+        },
+        {
+          "id": "approachMd",
+          "component": "Markdown",
+          "source": "- **Stable facade.** Keep `UserService` as the public entrypoint; internals move behind it so 312 call sites never change.\n- **Cohesion first.** Split by domain (identity, sessions, permissions, tokens, audit), not by size — each module maps to one bounded context.\n- **Cycle-free.** Draw the dependency graph up front; break the two back-edges with events instead of imports.\n- **One module per PR.** Six small, reversible, feature-flagged PRs instead of one big-bang refactor."
+        },
+        {
+          "id": "risksCard",
+          "component": "Card",
+          "title": "Risks & guardrails",
+          "description": "What could go wrong, and how the plan catches it",
+          "child": "risksBody",
+          "elevation": 1
+        },
+        {
+          "id": "risksBody",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "risk1",
+            "risk2",
+            "risk3"
+          ]
+        },
+        {
+          "id": "risk1",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Hidden coupling",
+          "text": "Back-edges (audit<->identity) would break extraction — resolved with events before cutting."
+        },
+        {
+          "id": "risk2",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Behavior drift",
+          "text": "Golden snapshot tests capture current behavior before each extraction."
+        },
+        {
+          "id": "risk3",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Reversibility",
+          "text": "Each PR is small and behind a feature flag — any module can roll back independently."
+        }
+      ]
+    }
+  }
+]

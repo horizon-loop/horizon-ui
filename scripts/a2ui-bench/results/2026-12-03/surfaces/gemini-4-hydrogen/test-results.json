@@ -1,0 +1,257 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth_tests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "auth_tests",
+      "path": "/toolCall",
+      "value": {
+        "id": "run_1",
+        "tool": "run_tests",
+        "title": "vitest run packages/auth",
+        "args": {
+          "package": "@acme/auth",
+          "unitOnly": true
+        },
+        "result": "14 passed, 2 failed (16 total) in 1.42s",
+        "resultKind": "text",
+        "status": "error",
+        "durationMs": 1420,
+        "error": "2 unit tests failed"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "auth_tests",
+      "path": "/suites",
+      "value": [
+        {
+          "id": "s1",
+          "suite": "jwt-verify.test.ts",
+          "passed": 5,
+          "failed": 0,
+          "duration": "210ms",
+          "status": "ok"
+        },
+        {
+          "id": "s2",
+          "suite": "pkce.test.ts",
+          "passed": 4,
+          "failed": 0,
+          "duration": "185ms",
+          "status": "ok"
+        },
+        {
+          "id": "s3",
+          "suite": "token-refresh.test.ts",
+          "passed": 3,
+          "failed": 1,
+          "duration": "540ms",
+          "status": "error"
+        },
+        {
+          "id": "s4",
+          "suite": "session-store.test.ts",
+          "passed": 2,
+          "failed": 1,
+          "duration": "485ms",
+          "status": "error"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "auth_tests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "testRun",
+            "summaryBanner",
+            "statsRow",
+            "resultsTabs"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "testRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "summaryBanner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "2 of 16 unit tests failed in @acme/auth",
+          "text": "Failures occurred in token-refresh.test.ts and session-store.test.ts.",
+          "action": "rerunBtn"
+        },
+        {
+          "id": "rerunBtn",
+          "component": "Button",
+          "label": "Re-run failed",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "RefreshCw",
+          "action": {
+            "event": {
+              "name": "rerun_failed",
+              "context": {
+                "package": "auth"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "passedStat",
+            "failedStat",
+            "durationStat"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "passedStat",
+          "component": "Stat",
+          "label": "Passed",
+          "value": "14",
+          "tone": "success",
+          "icon": "Check",
+          "weight": 1
+        },
+        {
+          "id": "failedStat",
+          "component": "Stat",
+          "label": "Failed",
+          "value": "2",
+          "tone": "danger",
+          "icon": "AlertTriangle",
+          "weight": 1
+        },
+        {
+          "id": "durationStat",
+          "component": "Stat",
+          "label": "Duration",
+          "value": "1.42s",
+          "tone": "neutral",
+          "icon": "Clock",
+          "weight": 1
+        },
+        {
+          "id": "resultsTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "Failures (2)",
+              "child": "failuresCol"
+            },
+            {
+              "title": "All Suites (4)",
+              "child": "suitesGrid"
+            }
+          ]
+        },
+        {
+          "id": "failuresCol",
+          "component": "Column",
+          "children": [
+            "failCard1",
+            "failCard2"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "failCard1",
+          "component": "ErrorCard",
+          "title": "refreshAccessToken > rejects expired refresh token with TokenExpiredError",
+          "message": "Expected error name TokenExpiredError, but received JsonWebTokenError. Advancing the mock clock by 8d triggered signature max-age validation before the expiry check.",
+          "stack": "AssertionError: expected 'JsonWebTokenError' to equal 'TokenExpiredError' at packages/auth/src/token-refresh.test.ts:48:11",
+          "onRetry": {
+            "event": {
+              "name": "rerun_single_test",
+              "context": {
+                "file": "packages/auth/src/token-refresh.test.ts",
+                "line": 48
+              }
+            }
+          }
+        },
+        {
+          "id": "failCard2",
+          "component": "ErrorCard",
+          "title": "SessionStore.revokeAll > clears active Redis keys for user",
+          "message": "Expected 0 remaining keys, but received 2. The SCAN cursor loop exited early when the key count matched the batch size.",
+          "stack": "AssertionError: expected 2 to deeply equal 0 at packages/auth/src/session-store.test.ts:112:5",
+          "onRetry": {
+            "event": {
+              "name": "rerun_single_test",
+              "context": {
+                "file": "packages/auth/src/session-store.test.ts",
+                "line": 112
+              }
+            }
+          }
+        },
+        {
+          "id": "suitesGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "suite",
+              "header": "Suite",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "passed",
+              "header": "Passed",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "failed",
+              "header": "Failed",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "duration",
+              "header": "Duration",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/suites"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

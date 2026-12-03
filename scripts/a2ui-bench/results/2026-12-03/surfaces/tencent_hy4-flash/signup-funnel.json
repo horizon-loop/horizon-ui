@@ -1,0 +1,390 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signup",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "signup",
+      "path": "/",
+      "value": {
+        "title": "## Signup funnel",
+        "range": "Jul 6–12, 2026",
+        "insight": "The biggest drop-off is before signup starts: 61.7% of landing visitors (29,760) leave without clicking Get started. The next largest leak is the account form at 34.0%.",
+        "summary": {
+          "visitors": "48,210",
+          "visitorDelta": -4.2,
+          "starts": "18,450",
+          "startDelta": 2.8,
+          "completed": "6,410",
+          "completeDelta": 6.1,
+          "conversion": "13.3%",
+          "conversionDelta": 0.9
+        },
+        "funnelNodes": [
+          {
+            "id": "landing",
+            "label": "Landing · 48,210",
+            "kind": "trigger",
+            "status": "done",
+            "detail": "100% of visitors"
+          },
+          {
+            "id": "start",
+            "label": "Get started · 18,450",
+            "kind": "agent",
+            "status": "done",
+            "detail": "38.3% of visitors clicked CTA"
+          },
+          {
+            "id": "created",
+            "label": "Account created · 12,180",
+            "kind": "tool",
+            "status": "done",
+            "detail": "66.0% step conversion"
+          },
+          {
+            "id": "verified",
+            "label": "Email verified · 8,940",
+            "kind": "condition",
+            "status": "done",
+            "detail": "73.4% step conversion"
+          },
+          {
+            "id": "signedup",
+            "label": "Signed up · 6,410",
+            "kind": "output",
+            "status": "done",
+            "detail": "13.3% overall conversion"
+          }
+        ],
+        "funnelEdges": [
+          {
+            "from": "landing",
+            "to": "start",
+            "label": "29,760 lost · 38.3% continue"
+          },
+          {
+            "from": "start",
+            "to": "created",
+            "label": "6,270 lost · 66.0% continue"
+          },
+          {
+            "from": "created",
+            "to": "verified",
+            "label": "3,240 lost · 73.4% continue"
+          },
+          {
+            "from": "verified",
+            "to": "signedup",
+            "label": "2,530 lost · 71.7% continue"
+          }
+        ],
+        "dropoffs": [
+          {
+            "id": "d1",
+            "stage": "Landing → Get started",
+            "users": "48,210 → 18,450",
+            "stepConv": "38.3%",
+            "dropOff": "29,760",
+            "dropPct": "61.7%",
+            "note": "Biggest leak"
+          },
+          {
+            "id": "d2",
+            "stage": "Get started → Account created",
+            "users": "18,450 → 12,180",
+            "stepConv": "66.0%",
+            "dropOff": "6,270",
+            "dropPct": "34.0%",
+            "note": "Form abandonment"
+          },
+          {
+            "id": "d3",
+            "stage": "Email verified → Signed up",
+            "users": "8,940 → 6,410",
+            "stepConv": "71.7%",
+            "dropOff": "2,530",
+            "dropPct": "28.3%",
+            "note": "Profile step"
+          },
+          {
+            "id": "d4",
+            "stage": "Account created → Email verified",
+            "users": "12,180 → 8,940",
+            "stepConv": "73.4%",
+            "dropOff": "3,240",
+            "dropPct": "26.6%",
+            "note": "Verification email"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "signup",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "alert",
+            "summaryRow",
+            "funnelCard",
+            "dropoffCard",
+            "footnote"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "titleMarkdown",
+            "rangeBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "titleMarkdown",
+          "component": "Markdown",
+          "source": {
+            "@path": "/title"
+          }
+        },
+        {
+          "id": "rangeBadge",
+          "component": "Badge",
+          "label": {
+            "@path": "/range"
+          },
+          "tone": "info",
+          "variant": "soft",
+          "icon": "calendarToday"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Where people drop off",
+          "text": {
+            "@path": "/insight"
+          },
+          "icon": "warning"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "statVisitors",
+            "statStarts",
+            "statComplete",
+            "statConversion"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statVisitors",
+          "component": "Stat",
+          "label": "Visitors",
+          "value": {
+            "@path": "/summary/visitors"
+          },
+          "delta": {
+            "@path": "/summary/visitorDelta"
+          },
+          "spark": [
+            48200,
+            49650,
+            50110,
+            51140,
+            49880,
+            47890,
+            48210
+          ],
+          "tone": "neutral",
+          "icon": "visibility",
+          "weight": 1
+        },
+        {
+          "id": "statStarts",
+          "component": "Stat",
+          "label": "Started signup",
+          "value": {
+            "@path": "/summary/starts"
+          },
+          "delta": {
+            "@path": "/summary/startDelta"
+          },
+          "spark": [
+            16520,
+            17100,
+            17890,
+            18240,
+            17680,
+            17410,
+            18450
+          ],
+          "tone": "accent",
+          "icon": "arrowForward",
+          "weight": 1
+        },
+        {
+          "id": "statComplete",
+          "component": "Stat",
+          "label": "Signed up",
+          "value": {
+            "@path": "/summary/completed"
+          },
+          "delta": {
+            "@path": "/summary/completeDelta"
+          },
+          "spark": [
+            5480,
+            5730,
+            6010,
+            6320,
+            6190,
+            6480,
+            6410
+          ],
+          "tone": "success",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "statConversion",
+          "component": "Stat",
+          "label": "Visitor → signup",
+          "value": {
+            "@path": "/summary/conversion"
+          },
+          "delta": {
+            "@path": "/summary/conversionDelta"
+          },
+          "spark": [
+            11.4,
+            11.5,
+            12,
+            12.3,
+            12.4,
+            13.5,
+            13.3
+          ],
+          "tone": "ai",
+          "icon": "star",
+          "weight": 1
+        },
+        {
+          "id": "funnelCard",
+          "component": "Card",
+          "title": "Funnel stages",
+          "description": "Unique users, last week",
+          "child": "funnelGraph",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "funnelGraph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/funnelNodes"
+          },
+          "edges": {
+            "@path": "/funnelEdges"
+          },
+          "direction": "horizontal"
+        },
+        {
+          "id": "dropoffCard",
+          "component": "Card",
+          "title": "Drop-off by step",
+          "description": "Sorted by percentage lost",
+          "child": "dropoffGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "dropoffGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "stage",
+              "header": "Step",
+              "width": 260,
+              "sortable": true
+            },
+            {
+              "key": "users",
+              "header": "Users",
+              "width": 180,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "stepConv",
+              "header": "Step conv.",
+              "width": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "dropOff",
+              "header": "Lost",
+              "width": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "dropPct",
+              "header": "Drop-off",
+              "width": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "note",
+              "header": "Note",
+              "width": 180,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/dropoffs"
+          },
+          "sort": {
+            "key": "dropPct",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 360
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "Counts are unique users. Step percentages are relative to the previous stage.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

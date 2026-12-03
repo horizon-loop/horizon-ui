@@ -1,0 +1,166 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "revenue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Top 10 customers by monthly revenue",
+          "description": "June 2026 vs. May 2026 · USD · Sample data",
+          "child": "report"
+        },
+        {
+          "id": "report",
+          "component": "Column",
+          "children": [
+            "summary",
+            "ranking"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "summary",
+          "component": "Text",
+          "text": "Eight of June’s top ten customers grew revenue from May. Northstar Logistics led at $248,000 and had the largest dollar increase (+$28,000)."
+        },
+        {
+          "id": "ranking",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "Rank",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "customer",
+              "header": "Customer"
+            },
+            {
+              "key": "june",
+              "header": "June revenue",
+              "align": "right"
+            },
+            {
+              "key": "may",
+              "header": "May revenue",
+              "align": "right"
+            },
+            {
+              "key": "change",
+              "header": "Change ($)",
+              "align": "right"
+            },
+            {
+              "key": "percent",
+              "header": "Change (%)",
+              "align": "right"
+            }
+          ],
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "rows": [
+            {
+              "id": "northstar",
+              "rank": 1,
+              "customer": "Northstar Logistics",
+              "june": "$248,000",
+              "may": "$220,000",
+              "change": "+$28,000",
+              "percent": "+12.7%"
+            },
+            {
+              "id": "meridian",
+              "rank": 2,
+              "customer": "Meridian Health",
+              "june": "$231,000",
+              "may": "$210,000",
+              "change": "+$21,000",
+              "percent": "+10.0%"
+            },
+            {
+              "id": "atlas",
+              "rank": 3,
+              "customer": "Atlas Manufacturing",
+              "june": "$204,000",
+              "may": "$212,500",
+              "change": "−$8,500",
+              "percent": "−4.0%"
+            },
+            {
+              "id": "cedar",
+              "rank": 4,
+              "customer": "Cedar Ridge Energy",
+              "june": "$189,000",
+              "may": "$180,000",
+              "change": "+$9,000",
+              "percent": "+5.0%"
+            },
+            {
+              "id": "harbor",
+              "rank": 5,
+              "customer": "Harbor Retail Group",
+              "june": "$176,000",
+              "may": "$160,000",
+              "change": "+$16,000",
+              "percent": "+10.0%"
+            },
+            {
+              "id": "summit",
+              "rank": 6,
+              "customer": "Summit Financial",
+              "june": "$165,000",
+              "may": "$150,000",
+              "change": "+$15,000",
+              "percent": "+10.0%"
+            },
+            {
+              "id": "alder",
+              "rank": 7,
+              "customer": "Alder Telecom",
+              "june": "$153,000",
+              "may": "$170,000",
+              "change": "−$17,000",
+              "percent": "−10.0%"
+            },
+            {
+              "id": "brightwater",
+              "rank": 8,
+              "customer": "Brightwater Foods",
+              "june": "$147,000",
+              "may": "$140,000",
+              "change": "+$7,000",
+              "percent": "+5.0%"
+            },
+            {
+              "id": "fieldstone",
+              "rank": 9,
+              "customer": "Fieldstone Systems",
+              "june": "$138,000",
+              "may": "$120,000",
+              "change": "+$18,000",
+              "percent": "+15.0%"
+            },
+            {
+              "id": "westbridge",
+              "rank": 10,
+              "customer": "Westbridge Media",
+              "june": "$126,000",
+              "may": "$125,000",
+              "change": "+$1,000",
+              "percent": "+0.8%"
+            }
+          ],
+          "density": "comfortable",
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

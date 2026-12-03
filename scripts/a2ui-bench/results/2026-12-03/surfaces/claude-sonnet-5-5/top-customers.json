@@ -2,89 +2,89 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "topCustomers",
+      "surfaceId": "topcust",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "rows": [
+        "customers": [
           {
             "id": "c1",
             "rank": "1",
-            "customer": "Northwind Logistics",
+            "name": "Northwind Logistics",
             "mrr": "$48,200",
-            "prev": "$43,900",
-            "change": "+9.8%"
+            "prev": "$44,100",
+            "change": "+9.3%"
           },
           {
             "id": "c2",
             "rank": "2",
-            "customer": "Acme Corp",
+            "name": "Helix Biotech",
             "mrr": "$41,750",
-            "prev": "$41,750",
-            "change": "0.0%"
+            "prev": "$40,900",
+            "change": "+2.1%"
           },
           {
             "id": "c3",
             "rank": "3",
-            "customer": "Globex Industries",
+            "name": "Acme Retail Group",
             "mrr": "$37,400",
-            "prev": "$33,100",
-            "change": "+13.0%"
+            "prev": "$39,800",
+            "change": "-6.0%"
           },
           {
             "id": "c4",
             "rank": "4",
-            "customer": "Initech",
-            "mrr": "$32,900",
-            "prev": "$35,200",
-            "change": "-6.5%"
+            "name": "Lumen Energy",
+            "mrr": "$33,900",
+            "prev": "$31,200",
+            "change": "+8.7%"
           },
           {
             "id": "c5",
             "rank": "5",
-            "customer": "Umbrella Health",
-            "mrr": "$29,300",
-            "prev": "$27,800",
-            "change": "+5.4%"
+            "name": "Orbital Systems",
+            "mrr": "$29,650",
+            "prev": "$29,650",
+            "change": "0.0%"
           },
           {
             "id": "c6",
             "rank": "6",
-            "customer": "Stark Dynamics",
-            "mrr": "$26,850",
-            "prev": "$24,100",
-            "change": "+11.4%"
+            "name": "Pinecrest Health",
+            "mrr": "$26,300",
+            "prev": "$23,500",
+            "change": "+11.9%"
           },
           {
             "id": "c7",
             "rank": "7",
-            "customer": "Wayne Enterprises",
-            "mrr": "$24,500",
-            "prev": "$25,900",
-            "change": "-5.4%"
+            "name": "Vantage Financial",
+            "mrr": "$24,800",
+            "prev": "$26,100",
+            "change": "-5.0%"
           },
           {
             "id": "c8",
             "rank": "8",
-            "customer": "Hooli",
-            "mrr": "$21,200",
-            "prev": "$20,600",
-            "change": "+2.9%"
+            "name": "Kite Media",
+            "mrr": "$21,450",
+            "prev": "$19,900",
+            "change": "+7.8%"
           },
           {
             "id": "c9",
             "rank": "9",
-            "customer": "Soylent Foods",
-            "mrr": "$18,900",
-            "prev": "$18,300",
-            "change": "+3.3%"
+            "name": "Brightpath Education",
+            "mrr": "$19,200",
+            "prev": "$18,700",
+            "change": "+2.7%"
           },
           {
             "id": "c10",
             "rank": "10",
-            "customer": "Vandelay Imports",
-            "mrr": "$16,400",
-            "prev": "$17,700",
-            "change": "-7.3%"
+            "name": "Tandem Manufacturing",
+            "mrr": "$17,900",
+            "prev": "$19,400",
+            "change": "-7.7%"
           }
         ]
       }
@@ -93,71 +93,71 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "topCustomers",
+      "surfaceId": "topcust",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
             "summary",
             "card"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "summary",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "s1",
-            "s2",
-            "s3"
-          ]
+            "statTotal",
+            "statGrowth",
+            "statDown"
+          ],
+          "gap": 4,
+          "wrap": true
         },
         {
-          "id": "s1",
+          "id": "statTotal",
           "component": "Stat",
-          "label": "Top 10 MRR",
-          "value": "$297,400",
-          "delta": 4.6,
+          "label": "Top 10 monthly revenue",
+          "value": "$300,550",
+          "delta": 3.6,
+          "tone": "success",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "statGrowth",
+          "component": "Stat",
+          "label": "Customers growing",
+          "value": "6 of 10",
           "tone": "success"
         },
         {
-          "id": "s2",
+          "id": "statDown",
           "component": "Stat",
-          "label": "Growing",
-          "value": "7",
-          "unit": "customers",
-          "tone": "success"
-        },
-        {
-          "id": "s3",
-          "component": "Stat",
-          "label": "Declining",
-          "value": "3",
-          "unit": "customers",
+          "label": "Customers declining",
+          "value": "3 of 10",
           "tone": "danger"
         },
         {
           "id": "card",
           "component": "Card",
           "title": "Top 10 customers by monthly revenue",
-          "description": "This month vs. last month (sample data)",
+          "description": "Current month vs. last month",
           "child": "grid"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "density": "compact",
           "columns": [
             {
               "key": "rank",
               "header": "#",
-              "width": 48
+              "width": 50
             },
             {
-              "key": "customer",
-              "header": "Customer"
+              "key": "name",
+              "header": "Customer",
+              "sortable": true
             },
             {
               "key": "mrr",
@@ -179,8 +179,10 @@
             }
           ],
           "rows": {
-            "@path": "/rows"
-          }
+            "@path": "/customers"
+          },
+          "density": "comfortable",
+          "stickyHeader": true
         }
       ]
     }

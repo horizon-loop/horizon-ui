@@ -1,0 +1,147 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "force_push_main",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "force_push_main",
+      "path": "/",
+      "value": {
+        "approval": {
+          "decided": "",
+          "decidedNote": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "force_push_main",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "gitCheckRun",
+            "riskCard",
+            "forcePushPrompt"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "gitCheckRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "call_git_status",
+            "tool": "bash",
+            "title": "Inspect branch divergence against origin/main",
+            "args": {
+              "command": "git status -sb"
+            },
+            "result": "## main...origin/main [ahead 4, behind 3]",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 84
+          }
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "title": "Force-Push Risk Assessment",
+          "description": "Rebasing rewrote 3 commits that are already published on origin/main.",
+          "child": "riskContent",
+          "padding": "md"
+        },
+        {
+          "id": "riskContent",
+          "component": "Column",
+          "children": [
+            "dangerAlert",
+            "branchProps"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "dangerAlert",
+          "component": "InlineAlert",
+          "tone": "danger",
+          "icon": "Warning",
+          "title": "Rewriting shared history on the default branch",
+          "text": "Force-pushing main overwrites 3 published commits on origin/main with new SHAs. Teammates who pulled main will hit diverged histories and duplicate commits if they pull or merge, open PRs and CI pipelines referencing those SHAs may break, and any unfetched commits on origin/main would be wiped out without a lease check."
+        },
+        {
+          "id": "branchProps",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Target branch",
+              "value": "origin/main (default)",
+              "mono": true
+            },
+            {
+              "key": "Divergence",
+              "value": "4 local commits ahead, 3 remote commits to overwrite",
+              "mono": false
+            },
+            {
+              "key": "Rewritten remote SHAs",
+              "value": "d41e90a, 9b02c11, 77c4e82",
+              "mono": true
+            },
+            {
+              "key": "Lease protection",
+              "value": "--force-with-lease aborts if origin/main moved since your last fetch",
+              "mono": false
+            },
+            {
+              "key": "Safer alternative",
+              "value": "Deny below, push to a new branch, and merge via pull request",
+              "mono": false
+            }
+          ]
+        },
+        {
+          "id": "forcePushPrompt",
+          "component": "PermissionPrompt",
+          "title": "Approve force-push to origin/main?",
+          "description": "Nothing has been pushed yet. Only allow this if main is unshared or your team expects a history rewrite.",
+          "assistantName": "Console Agent",
+          "action": {
+            "tool": "bash",
+            "summary": "Force-push rebased main with remote lease check",
+            "command": "git push --force-with-lease origin main",
+            "files": [
+              "refs/remotes/origin/main"
+            ],
+            "risk": "high"
+          },
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "forcePushDecision",
+              "context": {
+                "decided": {
+                  "@path": "/approval/decided"
+                },
+                "note": {
+                  "@path": "/approval/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

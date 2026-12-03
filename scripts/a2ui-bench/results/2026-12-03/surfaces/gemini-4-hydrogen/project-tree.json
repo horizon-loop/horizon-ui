@@ -1,0 +1,252 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "payments_tree",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "payments_tree",
+      "path": "/tree",
+      "value": {
+        "selected": "src_handlers_refund_ts",
+        "nodes": [
+          {
+            "id": "root_payments",
+            "label": "payments-service",
+            "kind": "module",
+            "status": "none",
+            "meta": "main",
+            "children": [
+              {
+                "id": "src",
+                "label": "src",
+                "kind": "source-folder",
+                "status": "modified",
+                "children": [
+                  {
+                    "id": "src_handlers",
+                    "label": "handlers",
+                    "kind": "folder-open",
+                    "status": "modified",
+                    "children": [
+                      {
+                        "id": "src_handlers_charge_ts",
+                        "label": "charge.ts",
+                        "kind": "ts",
+                        "status": "none",
+                        "meta": "4.2 KB"
+                      },
+                      {
+                        "id": "src_handlers_refund_ts",
+                        "label": "refund.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "M",
+                        "meta": "+42 -11"
+                      },
+                      {
+                        "id": "src_handlers_webhook_ts",
+                        "label": "webhook.ts",
+                        "kind": "ts",
+                        "status": "added",
+                        "badge": "A",
+                        "meta": "+118"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_models",
+                    "label": "models",
+                    "kind": "folder",
+                    "status": "modified",
+                    "children": [
+                      {
+                        "id": "src_models_ledger_ts",
+                        "label": "ledger.ts",
+                        "kind": "ts",
+                        "status": "modified",
+                        "badge": "M",
+                        "meta": "+15 -4"
+                      },
+                      {
+                        "id": "src_models_legacy_token_ts",
+                        "label": "legacyToken.ts",
+                        "kind": "ts",
+                        "status": "deleted",
+                        "badge": "D",
+                        "meta": "-64"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "src_index_ts",
+                    "label": "index.ts",
+                    "kind": "ts",
+                    "status": "none",
+                    "meta": "1.1 KB"
+                  }
+                ]
+              },
+              {
+                "id": "tests",
+                "label": "tests",
+                "kind": "test-folder",
+                "status": "modified",
+                "children": [
+                  {
+                    "id": "tests_refund_test_ts",
+                    "label": "refund.test.ts",
+                    "kind": "ts",
+                    "status": "modified",
+                    "badge": "M",
+                    "meta": "+28 -6"
+                  },
+                  {
+                    "id": "tests_webhook_test_ts",
+                    "label": "webhook.test.ts",
+                    "kind": "ts",
+                    "status": "added",
+                    "badge": "A",
+                    "meta": "+85"
+                  }
+                ]
+              },
+              {
+                "id": "config",
+                "label": "config",
+                "kind": "folder",
+                "status": "none",
+                "children": [
+                  {
+                    "id": "config_stripe_yaml",
+                    "label": "stripe.yaml",
+                    "kind": "yaml",
+                    "status": "none"
+                  }
+                ]
+              },
+              {
+                "id": "package_json",
+                "label": "package.json",
+                "kind": "json",
+                "status": "none"
+              },
+              {
+                "id": "dockerfile",
+                "label": "Dockerfile",
+                "kind": "docker",
+                "status": "none"
+              },
+              {
+                "id": "readme_md",
+                "label": "README.md",
+                "kind": "md",
+                "status": "none"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "payments_tree",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "mainCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "mainCard",
+          "component": "Card",
+          "title": "payments-service",
+          "description": "Working tree · 6 changed files",
+          "actions": "headerActions",
+          "child": "cardBody",
+          "padding": "md"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "modBadge",
+            "addBadge",
+            "delBadge"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "modBadge",
+          "component": "Badge",
+          "label": "3 modified",
+          "tone": "warning",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "addBadge",
+          "component": "Badge",
+          "label": "2 added",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "delBadge",
+          "component": "Badge",
+          "label": "1 deleted",
+          "tone": "danger",
+          "variant": "soft",
+          "size": "sm"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "repoTree"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "repoTree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree/nodes"
+          },
+          "selected": {
+            "@path": "/tree/selected"
+          },
+          "expanded": [
+            "root_payments",
+            "src",
+            "src_handlers",
+            "src_models",
+            "tests"
+          ],
+          "indentGuides": true,
+          "onActivate": {
+            "event": {
+              "name": "openFile",
+              "context": {
+                "selected": {
+                  "@path": "/tree/selected"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queuepick",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "queueChoice": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "queuepick",
+      "path": "/",
+      "value": {
+        "queueChoice": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queuepick",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "queue_card"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Job queue for the email worker — three candidates compared. Postgres is my recommendation: the worker and its data already live there, and transactional enqueue avoids the dual-write problem entirely.",
+          "variant": "body"
+        },
+        {
+          "id": "queue_card",
+          "component": "DecisionCard",
+          "title": "Pick the job queue for the email worker",
+          "options": [
+            {
+              "id": "postgres_jobs",
+              "title": "Postgres table queue",
+              "description": "A jobs table worked by SELECT ... FOR UPDATE SKIP LOCKED consumers.",
+              "pros": [
+                "Enqueue in the same transaction as the data that generates the email — no dual-write",
+                "Zero new infrastructure; backups, monitoring and access control already exist",
+                "Full SQL visibility into queue depth and history"
+              ],
+              "cons": [
+                "Polling workers add steady read load to the database",
+                "Job rows need cleanup or the table bloats",
+                "Throughput ceiling around a few thousand jobs/sec"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Managed FIFO/standard queues with consumer-style worker polling.",
+              "pros": [
+                "Fully managed, scales with no capacity planning",
+                "First-class dead-letter queues and redrive policies",
+                "Pay-per-request pricing, cheap at email-worker volumes"
+              ],
+              "cons": [
+                "New AWS dependency: credentials, IAM, SDK in the worker",
+                "At-least-once delivery means senders must be idempotent",
+                "Enqueueing can’t join your Postgres transaction — dual-write returns"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            },
+            {
+              "id": "redis_streams",
+              "title": "Redis Streams",
+              "description": "Streams with consumer groups; XACK/XAUTOCLAIM for reliability.",
+              "pros": [
+                "Very high throughput with sub-millisecond latency",
+                "Consumer groups give ack, pending-entry lists and retry semantics",
+                "Compact and simple to run beside existing Redis if you have it"
+              ],
+              "cons": [
+                "Another stateful service to deploy, persist and back up",
+                "Messages lost on crash unless you tune AOF/RDB carefully",
+                "Queue depth and backlog monitoring are DIY"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/queueChoice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "queueChosen",
+              "context": {
+                "choice": {
+                  "@path": "/queueChoice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

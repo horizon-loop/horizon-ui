@@ -1,0 +1,282 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rel42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rel42",
+      "value": null
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rel42",
+      "path": "/",
+      "value": {
+        "release": {
+          "version": "4.2.0",
+          "date": "2025-05-20",
+          "highlights": "Added streaming diff review with hunk-level approvals, introduced parallel query caching for 38% lower p95 latency, and upgraded webhook signature verification to v2.",
+          "breakingChanges": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rel42",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "releaseCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "releaseCard",
+          "component": "Card",
+          "title": "Release Notes — 4.2",
+          "description": "Review and edit the drafted changelog entry before publishing to subscribers.",
+          "actions": "draftBadge",
+          "child": "formBody",
+          "footer": "formFooter",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "draftBadge",
+          "component": "Badge",
+          "label": "AI Draft",
+          "tone": "ai",
+          "variant": "soft",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "formBody",
+          "component": "Column",
+          "children": [
+            "metaRow",
+            "highlightsField",
+            "dividerLine",
+            "breakingField"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "metaRow",
+          "component": "Row",
+          "children": [
+            "versionField",
+            "dateField"
+          ],
+          "gap": 4,
+          "align": "start",
+          "wrap": true
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "hint": "Semantic release tag",
+          "required": true,
+          "child": "versionInput",
+          "weight": 1
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/release/version"
+          },
+          "placeholder": "4.2.0",
+          "mono": true,
+          "leading": "GitBranch",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  }
+                }
+              },
+              "message": "Version is required."
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  },
+                  "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[a-zA-Z0-9.-]+)?$"
+                }
+              },
+              "message": "Use semantic versioning (e.g. 4.2.0)."
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release Date",
+          "hint": "Scheduled publication date",
+          "required": true,
+          "child": "dateInput",
+          "weight": 1
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/release/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/date"
+                  }
+                }
+              },
+              "message": "Release date is required."
+            }
+          ]
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "hint": "Summary of new features, performance improvements, and key fixes in 4.2",
+          "required": true,
+          "child": "highlightsInput"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/highlights"
+          },
+          "placeholder": "Describe the key features and improvements in 4.2...",
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 10,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/highlights"
+                  }
+                }
+              },
+              "message": "Release highlights are required."
+            }
+          ]
+        },
+        {
+          "id": "dividerLine",
+          "component": "Divider",
+          "axis": "horizontal",
+          "variant": "solid"
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking Changes",
+          "hint": "Displays a migration notice banner in the changelog and CLI upgrade prompt",
+          "orientation": "horizontal",
+          "child": "breakingSwitch"
+        },
+        {
+          "id": "breakingSwitch",
+          "component": "Switch",
+          "checked": {
+            "@path": "/release/breakingChanges"
+          },
+          "label": "Includes breaking API or configuration changes"
+        },
+        {
+          "id": "formFooter",
+          "component": "Row",
+          "children": [
+            "saveDraftBtn",
+            "publishBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "saveDraftBtn",
+          "component": "Button",
+          "label": "Save Draft",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "save_release_draft",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breakingChanges": {
+                  "@path": "/release/breakingChanges"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "publishBtn",
+          "component": "Button",
+          "label": "Publish 4.2 Notes",
+          "variant": "primary",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "publish_release_notes",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "breakingChanges": {
+                  "@path": "/release/breakingChanges"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

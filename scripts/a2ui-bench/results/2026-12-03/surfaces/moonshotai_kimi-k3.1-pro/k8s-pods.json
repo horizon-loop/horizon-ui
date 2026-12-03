@@ -1,0 +1,208 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pods",
+      "path": "/",
+      "value": {
+        "pods": [
+          {
+            "id": "checkout-worker-6c884f57d9-j7t4q",
+            "pod": "checkout-worker-6c884f57d9-j7t4q",
+            "status": "CrashLoopBackOff",
+            "restarts": 5,
+            "lastRestart": "14:27 UTC · 5m ago",
+            "reason": "Back-off restarting failed container"
+          },
+          {
+            "id": "checkout-api-7f9c6d4b8f-k2m9p",
+            "pod": "checkout-api-7f9c6d4b8f-k2m9p",
+            "status": "Running",
+            "restarts": 2,
+            "lastRestart": "14:18 UTC · 14m ago",
+            "reason": "OOMKilled"
+          },
+          {
+            "id": "payment-sync-58d9c7b6f4-x8n2r",
+            "pod": "payment-sync-58d9c7b6f4-x8n2r",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "13:54 UTC · 38m ago",
+            "reason": "Liveness probe failed"
+          },
+          {
+            "id": "inventory-consumer-7dd95cf88b-m4v6c",
+            "pod": "inventory-consumer-7dd95cf88b-m4v6c",
+            "status": "Running",
+            "restarts": 1,
+            "lastRestart": "13:41 UTC · 51m ago",
+            "reason": "OOMKilled"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "gridCard",
+            "attentionAlert"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "titleBlock",
+            "headerActions"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "titleBlock",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Pods restarted in the last hour",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Namespace: checkout · Window: 13:32–14:32 UTC · Snapshot: 14:32 UTC",
+          "variant": "caption"
+        },
+        {
+          "id": "headerActions",
+          "component": "Row",
+          "children": [
+            "summaryBadge",
+            "refreshButton"
+          ],
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "summaryBadge",
+          "component": "Badge",
+          "label": "4 pods · 9 restarts",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "Refresh"
+        },
+        {
+          "id": "refreshButton",
+          "component": "IconButton",
+          "icon": "Refresh",
+          "label": "Refresh pod restart data",
+          "variant": "secondary",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "refreshPods",
+              "context": {
+                "namespace": "checkout",
+                "window": "1h"
+              }
+            }
+          }
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Restarted pods",
+          "description": "Pods with at least one container restart during the selected window",
+          "child": "podsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "podsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "pod",
+              "header": "Pod",
+              "minWidth": 280,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 170,
+              "minWidth": 150,
+              "sortable": true
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts (1h)",
+              "width": 130,
+              "minWidth": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart",
+              "width": 190,
+              "minWidth": 180,
+              "sortable": true
+            },
+            {
+              "key": "reason",
+              "header": "Last reason",
+              "minWidth": 240,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable",
+          "maxHeight": 360
+        },
+        {
+          "id": "attentionAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "1 pod needs attention",
+          "text": "checkout-worker-6c884f57d9-j7t4q is in CrashLoopBackOff after 5 restarts. The other 3 pods are Running.",
+          "icon": "Warning"
+        }
+      ]
+    }
+  }
+]

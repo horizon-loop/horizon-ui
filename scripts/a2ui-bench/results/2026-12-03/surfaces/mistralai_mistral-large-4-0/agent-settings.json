@@ -1,0 +1,236 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "s1",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "model": "apollo-deep",
+        "temperature": 0.7,
+        "tools": [
+          "read_file",
+          "edit_file",
+          "write_file",
+          "run_terminal",
+          "run_tests",
+          "git_commit"
+        ],
+        "canPush": false
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "s1",
+      "path": "/",
+      "value": {
+        "model": "apollo-deep",
+        "temperature": 0.7,
+        "tools": [
+          "read_file",
+          "edit_file",
+          "write_file",
+          "run_terminal",
+          "run_tests",
+          "git_commit"
+        ],
+        "canPush": false
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "s1",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card",
+            "tray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Agent settings",
+          "description": "Model, sampling and permissions for this agent.",
+          "child": "formCol",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "children": [
+            "modelField",
+            "tempField",
+            "toolsField",
+            "pushField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "modelField",
+          "component": "FormField",
+          "label": "Model",
+          "hint": "The model this agent uses for every turn.",
+          "child": "modelSelect",
+          "required": true
+        },
+        {
+          "id": "modelSelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "apollo-deep",
+              "label": "apollo-deep",
+              "description": "Deep reasoning, slower, best for complex changes"
+            },
+            {
+              "value": "apollo-balanced",
+              "label": "apollo-balanced",
+              "description": "Balanced speed and quality"
+            },
+            {
+              "value": "apollo-fast",
+              "label": "apollo-fast",
+              "description": "Fastest, best for small edits"
+            }
+          ],
+          "value": {
+            "@path": "/model"
+          },
+          "size": "md"
+        },
+        {
+          "id": "tempField",
+          "component": "FormField",
+          "label": "Temperature",
+          "hint": "Higher values make responses more creative, lower values more deterministic.",
+          "child": "tempSlider"
+        },
+        {
+          "id": "tempSlider",
+          "component": "Slider",
+          "min": 0,
+          "max": 2,
+          "steps": 20,
+          "value": {
+            "@path": "/temperature"
+          },
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "toolsField",
+          "component": "FormField",
+          "label": "Allowed tools",
+          "hint": "Tools the agent may call without asking for approval.",
+          "child": "toolsPicker"
+        },
+        {
+          "id": "toolsPicker",
+          "component": "ChoicePicker",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "label": "Tools",
+          "options": [
+            {
+              "label": "Read files",
+              "value": "read_file"
+            },
+            {
+              "label": "Edit files",
+              "value": "edit_file"
+            },
+            {
+              "label": "Write files",
+              "value": "write_file"
+            },
+            {
+              "label": "Run terminal",
+              "value": "run_terminal"
+            },
+            {
+              "label": "Run tests",
+              "value": "run_tests"
+            },
+            {
+              "label": "Web search",
+              "value": "web_search"
+            },
+            {
+              "label": "Git commit",
+              "value": "git_commit"
+            },
+            {
+              "label": "Git push",
+              "value": "git_push"
+            }
+          ],
+          "value": {
+            "@path": "/tools"
+          }
+        },
+        {
+          "id": "pushField",
+          "component": "FormField",
+          "label": "Git permissions",
+          "hint": "Whether the agent may push commits to the remote without approval.",
+          "child": "pushSwitch"
+        },
+        {
+          "id": "pushSwitch",
+          "component": "Switch",
+          "label": "Allow git push",
+          "checked": {
+            "@path": "/canPush"
+          },
+          "size": "md"
+        },
+        {
+          "id": "tray",
+          "component": "Tray",
+          "children": [
+            "saveBtn"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "saveBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Save settings",
+          "size": "md",
+          "fullWidth": true,
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "saveSettings",
+              "context": {
+                "model": {
+                  "@path": "/model"
+                },
+                "temperature": {
+                  "@path": "/temperature"
+                },
+                "tools": {
+                  "@path": "/tools"
+                },
+                "canPush": {
+                  "@path": "/canPush"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

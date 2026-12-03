@@ -1,0 +1,65 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "site",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "recommendation",
+            "comparison",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "recommendation",
+          "component": "Markdown",
+          "source": "**Use static generation for most marketing pages.** If visitors see the same headline, product details, and call to action, generate the page when an editor publishes it rather than when a visitor opens it. Reserve server-side rendering for pages whose initial content must reflect live data or the individual visitor."
+        },
+        {
+          "id": "comparison",
+          "component": "DecisionCard",
+          "title": "Rendering options for your marketing site",
+          "options": [
+            {
+              "id": "ssg",
+              "title": "Static generation (SSG)",
+              "description": "Build HTML ahead of time and serve it from a content delivery network (CDN). A good fit for landing pages, blog posts, and case studies.",
+              "recommended": true,
+              "pros": [
+                "Visitors can get HTML from a nearby CDN location without waiting for a server to render it.",
+                "Campaign traffic spikes add little rendering cost, and published pages can stay online during a CMS outage."
+              ],
+              "cons": [
+                "Edits are not visible until the affected pages regenerate and cached copies refresh. Full rebuilds can slow publishing on large sites.",
+                "Visitor-specific offers need separate page variants or a widget that loads after the page arrives."
+              ]
+            },
+            {
+              "id": "ssr",
+              "title": "Server-side rendering (SSR)",
+              "description": "Generate HTML when a request arrives, unless a cache already has a suitable response. A good fit for a page that must show an account-specific price on first load.",
+              "pros": [
+                "An uncached response can use current data without waiting for a rebuild.",
+                "The server can tailor the first page a visitor sees to their session, without a second browser request."
+              ],
+              "cons": [
+                "On a cache miss, the visitor waits for rendering and any data lookups. A slow or unavailable backend can delay or prevent delivery.",
+                "Uncached traffic increases compute costs. Personalized pages need careful cache rules so one visitor never receives another’s offer."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "component": "Markdown",
+          "source": "**SEO and interactivity:** Both approaches can deliver crawlable HTML, and either can support forms and analytics. A lead form alone is not a reason to use SSR: keep the landing page static and send submissions to a server endpoint."
+        }
+      ]
+    }
+  }
+]

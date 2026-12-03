@@ -1,0 +1,235 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invoice_diff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "files": [
+          {
+            "path": "src/billing/parseInvoice.ts",
+            "added": 9,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "h1",
+                "header": "@@ -1,4 +1,10 @@ export function parseInvoice(raw: string): Invoice {",
+                "status": "pending",
+                "lines": [
+                  " export function parseInvoice(raw: string): Invoice {",
+                  "+  if (raw == null || raw.trim() === \"\") {",
+                  "+    throw new InvoiceParseError(\"Invoice payload was empty\");",
+                  "+  }",
+                  "+",
+                  "   const parsed = JSON.parse(raw);",
+                  "   return normalize(parsed);",
+                  " }"
+                ]
+              },
+              {
+                "id": "h2",
+                "header": "@@ -20,6 +26,13 @@ function totalOf(parsed: InvoicePayload): number {",
+                "status": "pending",
+                "lines": [
+                  "   if (!parsed) return 0;",
+                  "+",
+                  "+  if (parsed.lines == null) {",
+                  "+    return 0;",
+                  "+  }",
+                  "+",
+                  "   const subtotal = parsed.lines.reduce((sum, line) => sum + line.amount, 0);",
+                  "   return subtotal + (parsed.tax ?? 0);",
+                  " }"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "src/billing/parseInvoice.test.ts",
+            "added": 15,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "h3",
+                "header": "@@ -42,2 +42,17 @@ describe(\"parseInvoice\", () => {",
+                "status": "pending",
+                "lines": [
+                  " });",
+                  "+",
+                  "+describe(\"parseInvoice null guards\", () => {",
+                  "+  it(\"throws on an empty payload\", () => {",
+                  "+    expect(() => parseInvoice(\"\")).toThrow(/empty/);",
+                  "+  });",
+                  "+",
+                  "+  it(\"throws on null\", () => {",
+                  "+    expect(() => parseInvoice(null as unknown as string)).toThrow(/empty/);",
+                  "+  });",
+                  "+",
+                  "+  it(\"returns 0 when lines are missing\", () => {",
+                  "+    expect(totalOf({ id: \"inv_1\" } as InvoicePayload)).toBe(0);",
+                  "+  });",
+                  "+});"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "invoice_diff",
+      "path": "/",
+      "value": {
+        "files": [
+          {
+            "path": "src/billing/parseInvoice.ts",
+            "added": 9,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "h1",
+                "header": "@@ -1,4 +1,10 @@ export function parseInvoice(raw: string): Invoice {",
+                "status": "pending",
+                "lines": [
+                  " export function parseInvoice(raw: string): Invoice {",
+                  "+  if (raw == null || raw.trim() === \"\") {",
+                  "+    throw new InvoiceParseError(\"Invoice payload was empty\");",
+                  "+  }",
+                  "+",
+                  "   const parsed = JSON.parse(raw);",
+                  "   return normalize(parsed);",
+                  " }"
+                ]
+              },
+              {
+                "id": "h2",
+                "header": "@@ -20,6 +26,13 @@ function totalOf(parsed: InvoicePayload): number {",
+                "status": "pending",
+                "lines": [
+                  "   if (!parsed) return 0;",
+                  "+",
+                  "+  if (parsed.lines == null) {",
+                  "+    return 0;",
+                  "+  }",
+                  "+",
+                  "   const subtotal = parsed.lines.reduce((sum, line) => sum + line.amount, 0);",
+                  "   return subtotal + (parsed.tax ?? 0);",
+                  " }"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "src/billing/parseInvoice.test.ts",
+            "added": 15,
+            "removed": 0,
+            "hunks": [
+              {
+                "id": "h3",
+                "header": "@@ -42,2 +42,17 @@ describe(\"parseInvoice\", () => {",
+                "status": "pending",
+                "lines": [
+                  " });",
+                  "+",
+                  "+describe(\"parseInvoice null guards\", () => {",
+                  "+  it(\"throws on an empty payload\", () => {",
+                  "+    expect(() => parseInvoice(\"\")).toThrow(/empty/);",
+                  "+  });",
+                  "+",
+                  "+  it(\"throws on null\", () => {",
+                  "+    expect(() => parseInvoice(null as unknown as string)).toThrow(/empty/);",
+                  "+  });",
+                  "+",
+                  "+  it(\"returns 0 when lines are missing\", () => {",
+                  "+    expect(totalOf({ id: \"inv_1\" } as InvoicePayload)).toBe(0);",
+                  "+  });",
+                  "+});"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invoice_diff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleRow",
+            "diff",
+            "note"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "titleRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "badge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Add a null check to parseInvoice",
+          "variant": "body"
+        },
+        {
+          "id": "badge",
+          "component": "Badge",
+          "label": "2 files · +24 −0",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "GitBranch",
+          "size": "sm"
+        },
+        {
+          "id": "diff",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunkDecision",
+              "context": {}
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "acceptAll",
+              "context": {}
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "rejectAll",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "icon": "info",
+          "title": "Scope",
+          "text": "Guards cover an empty/null payload and missing line items. JSON.parse can still throw on malformed JSON — that path stays in the existing catch block. Accept individual hunks, or take all three with Accept all."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,166 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flags",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "f1",
+            "flag": "new_checkout_flow",
+            "owner": "payments",
+            "rolledOut": "2024-11-02",
+            "days": 214,
+            "refs": 14
+          },
+          {
+            "id": "f2",
+            "flag": "dark_mode_v2",
+            "owner": "web-platform",
+            "rolledOut": "2024-12-15",
+            "days": 171,
+            "refs": 9
+          },
+          {
+            "id": "f3",
+            "flag": "search_rerank_model",
+            "owner": "search",
+            "rolledOut": "2025-01-08",
+            "days": 147,
+            "refs": 6
+          },
+          {
+            "id": "f4",
+            "flag": "async_invoice_export",
+            "owner": "billing",
+            "rolledOut": "2025-02-03",
+            "days": 121,
+            "refs": 4
+          },
+          {
+            "id": "f5",
+            "flag": "sso_saml_enforcement",
+            "owner": "identity",
+            "rolledOut": "2025-02-19",
+            "days": 105,
+            "refs": 11
+          },
+          {
+            "id": "f6",
+            "flag": "edge_cache_headers",
+            "owner": "infra",
+            "rolledOut": "2025-03-01",
+            "days": 95,
+            "refs": 3
+          }
+        ],
+        "selected": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "summary",
+            "card"
+          ]
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "badge",
+            "note"
+          ]
+        },
+        {
+          "id": "badge",
+          "component": "Badge",
+          "label": "6 flags",
+          "tone": "warning",
+          "icon": "Flag"
+        },
+        {
+          "id": "note",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Fully rolled out (100%) for more than 90 days. Sample data."
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Stale feature flags",
+          "description": "Candidates for cleanup: remove the flag and its dead code paths.",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "density": "compact",
+          "rows": {
+            "@path": "/rows"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "flag",
+              "header": "Flag",
+              "mono": true,
+              "sortable": true,
+              "minWidth": 200
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "sortable": true
+            },
+            {
+              "key": "rolledOut",
+              "header": "100% since",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "days",
+              "header": "Days",
+              "sortable": true,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "refs",
+              "header": "Code refs",
+              "sortable": true,
+              "align": "right",
+              "mono": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

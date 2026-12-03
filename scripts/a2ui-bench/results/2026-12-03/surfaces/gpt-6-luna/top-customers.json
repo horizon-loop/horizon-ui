@@ -1,0 +1,134 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "customers",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "subheading",
+            "table"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Top 10 customers by monthly revenue",
+          "variant": "body"
+        },
+        {
+          "id": "subheading",
+          "component": "Text",
+          "text": "Current month vs. previous month · sorted by current revenue",
+          "variant": "caption"
+        },
+        {
+          "id": "table",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "customer",
+              "header": "Customer",
+              "width": 210,
+              "minWidth": 150,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "revenue",
+              "header": "This month",
+              "width": 130,
+              "minWidth": 110,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "change",
+              "header": "Change vs. last month",
+              "width": 170,
+              "minWidth": 150,
+              "align": "right",
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "1",
+              "customer": "Acme Industries",
+              "revenue": "$482,600",
+              "change": "+$38,400 (+8.6%)"
+            },
+            {
+              "id": "2",
+              "customer": "Northstar Health",
+              "revenue": "$417,250",
+              "change": "+$12,250 (+3.0%)"
+            },
+            {
+              "id": "3",
+              "customer": "Vertex Financial",
+              "revenue": "$389,800",
+              "change": "−$21,200 (−5.2%)"
+            },
+            {
+              "id": "4",
+              "customer": "Meridian Cloud",
+              "revenue": "$356,400",
+              "change": "+$26,400 (+8.0%)"
+            },
+            {
+              "id": "5",
+              "customer": "Pioneer Logistics",
+              "revenue": "$328,950",
+              "change": "+$8,950 (+2.8%)"
+            },
+            {
+              "id": "6",
+              "customer": "Helio Energy",
+              "revenue": "$301,700",
+              "change": "−$18,300 (−5.7%)"
+            },
+            {
+              "id": "7",
+              "customer": "Cedar & Co.",
+              "revenue": "$278,500",
+              "change": "+$14,500 (+5.5%)"
+            },
+            {
+              "id": "8",
+              "customer": "Atlas Retail Group",
+              "revenue": "$254,300",
+              "change": "+$4,300 (+1.7%)"
+            },
+            {
+              "id": "9",
+              "customer": "BluePeak Telecom",
+              "revenue": "$231,900",
+              "change": "−$9,100 (−3.8%)"
+            },
+            {
+              "id": "10",
+              "customer": "Summit BioSystems",
+              "revenue": "$209,450",
+              "change": "+$19,450 (+10.2%)"
+            }
+          ],
+          "sort": {
+            "key": "revenue",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

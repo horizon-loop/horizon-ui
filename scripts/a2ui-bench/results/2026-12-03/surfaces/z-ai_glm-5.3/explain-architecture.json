@@ -1,0 +1,358 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "reqpath",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "reqpath",
+      "path": "/",
+      "value": {
+        "view": {
+          "flow": "read",
+          "step": 0,
+          "level": ""
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load balancer",
+              "kind": "service",
+              "group": "edge",
+              "detail": "TLS termination, health checks, least-connections routing"
+            },
+            {
+              "id": "gw",
+              "label": "API gateway",
+              "kind": "service",
+              "group": "edge",
+              "detail": "JWT auth, rate limits, request routing"
+            },
+            {
+              "id": "orders",
+              "label": "Orders service",
+              "kind": "service",
+              "group": "app",
+              "detail": "Handlers, validation, business logic"
+            },
+            {
+              "id": "worker",
+              "label": "Worker",
+              "kind": "service",
+              "group": "app",
+              "detail": "Emails, webhooks, exports"
+            },
+            {
+              "id": "cache",
+              "label": "Redis cache",
+              "kind": "store",
+              "group": "data",
+              "detail": "60 s TTL, 82% hit rate"
+            },
+            {
+              "id": "db",
+              "label": "PostgreSQL",
+              "kind": "store",
+              "group": "data",
+              "detail": "Primary plus 2 read replicas"
+            },
+            {
+              "id": "queue",
+              "label": "Kafka",
+              "kind": "stream",
+              "group": "data",
+              "detail": "Topic: orders.events"
+            }
+          ],
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "app",
+              "label": "Application tier"
+            },
+            {
+              "id": "data",
+              "label": "Data tier"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "gw",
+              "label": "HTTPS"
+            },
+            {
+              "from": "gw",
+              "to": "orders",
+              "label": "REST"
+            },
+            {
+              "from": "orders",
+              "to": "cache",
+              "label": "GET"
+            },
+            {
+              "from": "orders",
+              "to": "db",
+              "label": "SQL"
+            },
+            {
+              "from": "orders",
+              "to": "queue",
+              "label": "publish"
+            },
+            {
+              "from": "queue",
+              "to": "worker",
+              "label": "consume"
+            },
+            {
+              "from": "worker",
+              "to": "db",
+              "label": "write"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read",
+              "label": "Read: GET /orders/{id}",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "TLS terminates here; the least-busy healthy gateway pod is picked"
+                },
+                {
+                  "from": "gw",
+                  "to": "orders",
+                  "text": "JWT verified, rate limit checked, route matched"
+                },
+                {
+                  "from": "orders",
+                  "to": "cache",
+                  "text": "Cache key checked first - a hit returns in about 2 ms; 82% of reads stop here"
+                },
+                {
+                  "from": "orders",
+                  "to": "db",
+                  "text": "On a miss: a parameterized query runs on a read replica"
+                },
+                {
+                  "from": "db",
+                  "to": "orders",
+                  "text": "Rows returned, then cached with a 60 s TTL"
+                },
+                {
+                  "from": "orders",
+                  "to": "gw",
+                  "text": "Response serialized; trace span closed"
+                },
+                {
+                  "from": "gw",
+                  "to": "lb",
+                  "text": "200 OK back to the client - 84 ms p95 end to end"
+                }
+              ]
+            },
+            {
+              "id": "write",
+              "label": "Write: POST /orders",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "Same edge path: TLS termination and routing"
+                },
+                {
+                  "from": "gw",
+                  "to": "orders",
+                  "text": "Auth, schema validation, idempotency key checked"
+                },
+                {
+                  "from": "orders",
+                  "to": "db",
+                  "text": "One transaction on the primary: INSERT order, UPDATE stock"
+                },
+                {
+                  "from": "orders",
+                  "to": "queue",
+                  "text": "OrderCreated published only after the commit succeeds"
+                },
+                {
+                  "from": "queue",
+                  "to": "worker",
+                  "text": "Worker consumes the event and sends the confirmation email"
+                },
+                {
+                  "from": "orders",
+                  "to": "gw",
+                  "text": "201 Created returned as soon as the DB commit lands"
+                }
+              ]
+            }
+          ]
+        },
+        "hops": [
+          {
+            "id": "hop_lb",
+            "title": "Load balancer",
+            "time": "0-2 ms",
+            "description": "TLS terminates at the edge; least-connections routing picks a healthy gateway pod.",
+            "status": "done",
+            "icon": "Lock"
+          },
+          {
+            "id": "hop_gw",
+            "title": "API gateway",
+            "time": "+1 ms",
+            "description": "JWT verified, rate limits checked, request routed to the orders service.",
+            "status": "done",
+            "icon": "Settings"
+          },
+          {
+            "id": "hop_cache",
+            "title": "Redis cache",
+            "time": "+2 ms on hit",
+            "description": "The handler checks the cache first - 82% of reads never go further.",
+            "status": "done",
+            "icon": "FastForward"
+          },
+          {
+            "id": "hop_db",
+            "title": "PostgreSQL replica",
+            "time": "+8 ms p95",
+            "description": "On a miss, a parameterized query runs on a replica; the result is cached for 60 s.",
+            "status": "done",
+            "icon": "Search"
+          },
+          {
+            "id": "hop_res",
+            "title": "Response",
+            "time": "84 ms total",
+            "description": "The result is serialized, traced, and returned through gateway and load balancer.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "hop_async",
+            "title": "Async side effects",
+            "time": "after the 200",
+            "description": "Writes publish OrderCreated to Kafka; a worker sends email and webhooks off the critical path.",
+            "status": "pending",
+            "icon": "Mail"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "reqpath",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro_md",
+            "blueprint",
+            "stats_row",
+            "hops_card"
+          ],
+          "gap": 6,
+          "align": "stretch"
+        },
+        {
+          "id": "intro_md",
+          "component": "Markdown",
+          "source": "Every request follows the same path: the **load balancer** terminates TLS and picks a healthy instance, the **API gateway** authenticates and rate-limits, the **orders service** runs the business logic, and reads check **Redis** before they touch **PostgreSQL**. Writes commit on the primary and publish an event, so slow side effects never delay the response.\n\nPick a flow in the canvas below and step through the request hop by hop."
+        },
+        {
+          "id": "blueprint",
+          "component": "Blueprint",
+          "title": "Request path: load balancer to database",
+          "nodes": {
+            "@path": "/graph/nodes"
+          },
+          "groups": {
+            "@path": "/graph/groups"
+          },
+          "edges": {
+            "@path": "/graph/edges"
+          },
+          "flows": {
+            "@path": "/graph/flows"
+          },
+          "flow": {
+            "@path": "/view/flow"
+          },
+          "step": {
+            "@path": "/view/step"
+          },
+          "level": {
+            "@path": "/view/level"
+          },
+          "height": 360
+        },
+        {
+          "id": "stats_row",
+          "component": "Row",
+          "children": [
+            "cache_stat",
+            "latency_stat",
+            "rps_stat"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "cache_stat",
+          "component": "Stat",
+          "label": "Cache hit rate",
+          "value": "82%",
+          "delta": 3.1,
+          "tone": "success",
+          "icon": "FastForward"
+        },
+        {
+          "id": "latency_stat",
+          "component": "Stat",
+          "label": "p95 end-to-end",
+          "value": "84 ms",
+          "delta": -5.2,
+          "tone": "accent"
+        },
+        {
+          "id": "rps_stat",
+          "component": "Stat",
+          "label": "Peak RPS",
+          "value": "12.4k",
+          "delta": 8.7,
+          "tone": "accent"
+        },
+        {
+          "id": "hops_card",
+          "component": "Card",
+          "title": "The journey, hop by hop",
+          "description": "Timings are p95 for a typical read request",
+          "child": "hops_timeline",
+          "padding": "md"
+        },
+        {
+          "id": "hops_timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/hops"
+          }
+        }
+      ]
+    }
+  }
+]

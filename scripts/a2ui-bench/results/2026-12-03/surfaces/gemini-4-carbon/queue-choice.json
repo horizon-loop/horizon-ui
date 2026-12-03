@@ -1,0 +1,192 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "email_queue",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "email_queue",
+      "path": "/",
+      "value": {
+        "queueChoice": "postgres",
+        "comparisonRows": [
+          {
+            "id": "r1",
+            "dimension": "Enqueue Latency",
+            "postgres": "1–5 ms (local tx)",
+            "sqs": "15–40 ms (HTTPS)",
+            "redis": "< 1 ms (in-memory)"
+          },
+          {
+            "id": "r2",
+            "dimension": "Throughput Ceiling",
+            "postgres": "~1k–3k jobs/s",
+            "sqs": "Unlimited (managed)",
+            "redis": "50k+ jobs/s"
+          },
+          {
+            "id": "r3",
+            "dimension": "Transactional Outbox",
+            "postgres": "Native (same ACID tx)",
+            "sqs": "Requires outbox poller",
+            "redis": "Requires outbox poller"
+          },
+          {
+            "id": "r4",
+            "dimension": "Durability",
+            "postgres": "WAL + disk replicas",
+            "sqs": "Multi-AZ replicated",
+            "redis": "AOF fsync (risk window)"
+          },
+          {
+            "id": "r5",
+            "dimension": "Retries & DLQ",
+            "postgres": "SQL attempt counter",
+            "sqs": "Built-in visibility + DLQ",
+            "redis": "XPENDING + XCLAIM custom"
+          },
+          {
+            "id": "r6",
+            "dimension": "New Infrastructure",
+            "postgres": "None (uses existing DB)",
+            "sqs": "IAM + Terraform queue",
+            "redis": "Redis instance / cluster"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "email_queue",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "decision",
+            "matrixCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Choose a Job Queue for the Email Worker",
+          "value": {
+            "@path": "/queueChoice"
+          },
+          "options": [
+            {
+              "id": "postgres",
+              "title": "Postgres Table (FOR UPDATE SKIP LOCKED)",
+              "description": "Store queued emails in a dedicated jobs table inside the existing database and poll with SKIP LOCKED workers.",
+              "recommended": true,
+              "effort": "low",
+              "pros": [
+                "Atomic enqueue in the same transaction as user signup or order creation",
+                "Zero new infrastructure, credentials, or network hops to manage",
+                "Trivial inspection, replay, and auditing with standard SQL queries"
+              ],
+              "cons": [
+                "Polling and row churn add vacuum overhead above ~2,000 emails/sec",
+                "Delayed/scheduled retries and DLQ state require ~60 lines of SQL logic"
+              ]
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS (Standard Queue + DLQ)",
+              "description": "Offload email dispatch to a fully managed AWS queue with native visibility timeouts and dead-letter handling.",
+              "recommended": false,
+              "effort": "medium",
+              "pros": [
+                "Built-in exponential visibility timeout, redrive policy, and DLQ",
+                "absorbs massive burst traffic (campaigns, digests) without touching DB CPU",
+                "Zero broker maintenance and pay-per-request pricing"
+              ],
+              "cons": [
+                "Cannot enqueue atomically with DB writes without an outbox relay",
+                "Higher per-message network latency (15–40 ms) and local dev needs LocalStack or mocks"
+              ]
+            },
+            {
+              "id": "redis",
+              "title": "Redis Streams (Consumer Groups)",
+              "description": "Push email payloads to an append-only Redis stream consumed via XREADGROUP and acknowledged with XACK.",
+              "recommended": false,
+              "effort": "medium",
+              "pros": [
+                "Sub-millisecond enqueue and instant push-like delivery via blocking reads",
+                "High throughput with lightweight consumer group fan-out"
+              ],
+              "cons": [
+                "Memory-bound storage makes large HTML/attachment payloads or long backlogs costly",
+                "Stuck worker recovery (XAUTOCLAIM) and DLQ routing must be hand-rolled",
+                "AOF persistence can still lose recent jobs on an unclean failover"
+              ]
+            }
+          ],
+          "onConfirm": {
+            "event": {
+              "name": "confirmQueueChoice",
+              "context": {
+                "selectedQueue": {
+                  "@path": "/queueChoice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "matrixCard",
+          "component": "Card",
+          "title": "Side-by-Side Comparison",
+          "description": "Operational trade-offs for transactional and bulk email workloads",
+          "padding": "none",
+          "child": "comparisonGrid"
+        },
+        {
+          "id": "comparisonGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "dimension",
+              "header": "Dimension",
+              "width": 180,
+              "sortable": false
+            },
+            {
+              "key": "postgres",
+              "header": "Postgres Table",
+              "width": 210,
+              "sortable": false
+            },
+            {
+              "key": "sqs",
+              "header": "AWS SQS",
+              "width": 210,
+              "sortable": false
+            },
+            {
+              "key": "redis",
+              "header": "Redis Streams",
+              "width": 210,
+              "sortable": false
+            }
+          ],
+          "rows": {
+            "@path": "/comparisonRows"
+          },
+          "density": "compact",
+          "resizableColumns": true
+        }
+      ]
+    }
+  }
+]

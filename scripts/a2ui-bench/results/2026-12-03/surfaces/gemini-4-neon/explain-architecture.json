@@ -1,0 +1,349 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backend_flow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "backend_flow",
+      "value": {
+        "blueprint": {
+          "flow": "read_miss",
+          "step": 0,
+          "level": "",
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge & Ingress"
+            },
+            {
+              "id": "app",
+              "label": "Application Tier"
+            },
+            {
+              "id": "data",
+              "label": "Data & Messaging"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client",
+              "detail": "Web or mobile caller",
+              "kind": "external"
+            },
+            {
+              "id": "lb",
+              "label": "Load Balancer",
+              "detail": "Envoy L7 proxy & TLS termination",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "gateway",
+              "label": "API Gateway",
+              "detail": "Auth, rate limiting, trace IDs",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "auth",
+              "label": "Auth Service",
+              "detail": "JWT validation & RBAC policies",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "api",
+              "label": "Core API Service",
+              "detail": "Business logic & validation",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "cache",
+              "label": "Redis Cache",
+              "detail": "Hot read cache & sessions",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "db",
+              "label": "PostgreSQL Primary",
+              "detail": "Pooled via PgBouncer",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "queue",
+              "label": "Kafka Event Bus",
+              "detail": "Async domain events & audit",
+              "kind": "stream",
+              "group": "data"
+            }
+          ],
+          "edges": [
+            {
+              "from": "client",
+              "to": "lb",
+              "label": "HTTPS",
+              "kind": "data"
+            },
+            {
+              "from": "lb",
+              "to": "gateway",
+              "label": "HTTP/2",
+              "kind": "data"
+            },
+            {
+              "from": "gateway",
+              "to": "auth",
+              "label": "gRPC verify",
+              "kind": "dependency"
+            },
+            {
+              "from": "gateway",
+              "to": "api",
+              "label": "Route",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "cache",
+              "label": "GET / SET",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "db",
+              "label": "SQL (pooled)",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "queue",
+              "label": "Publish",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read_miss",
+              "label": "Read Request (Cache Miss)",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "Client opens HTTPS connection; Load Balancer terminates TLS and picks a healthy ingress target."
+                },
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "Request is proxied over HTTP/2 with trace headers and client IP attached."
+                },
+                {
+                  "from": "gateway",
+                  "to": "auth",
+                  "text": "API Gateway checks rate limits and validates the bearer JWT with Auth Service."
+                },
+                {
+                  "from": "gateway",
+                  "to": "api",
+                  "text": "Authorized request is routed to an instance of the Core API Service."
+                },
+                {
+                  "from": "api",
+                  "to": "cache",
+                  "text": "Core API checks Redis for the requested entity and receives a cache miss."
+                },
+                {
+                  "from": "api",
+                  "to": "db",
+                  "text": "Core API queries PostgreSQL through PgBouncer, backfills Redis, and returns 200 OK."
+                }
+              ]
+            },
+            {
+              "id": "write_flow",
+              "label": "Write Request (Mutation)",
+              "steps": [
+                {
+                  "from": "client",
+                  "to": "lb",
+                  "text": "Client sends POST/PUT mutation over HTTPS."
+                },
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "Load Balancer forwards the request to the API Gateway."
+                },
+                {
+                  "from": "gateway",
+                  "to": "api",
+                  "text": "Gateway enforces write scopes and forwards the payload to Core API."
+                },
+                {
+                  "from": "api",
+                  "to": "db",
+                  "text": "Core API validates input and commits the transaction to PostgreSQL Primary."
+                },
+                {
+                  "from": "api",
+                  "to": "cache",
+                  "text": "Core API invalidates affected keys in Redis to prevent stale reads."
+                },
+                {
+                  "from": "api",
+                  "to": "queue",
+                  "text": "Core API publishes a domain event to Kafka for async downstream consumers."
+                }
+              ]
+            }
+          ]
+        },
+        "hops": [
+          {
+            "key": "1. Load Balancer (Envoy)",
+            "value": "Terminates TLS 1.3, runs health checks, distributes traffic across AZs (~2 ms)",
+            "mono": false,
+            "group": "Edge & Ingress"
+          },
+          {
+            "key": "2. API Gateway",
+            "value": "Injects X-Request-Id, enforces token bucket rate limits, verifies JWT (~4 ms)",
+            "mono": false,
+            "group": "Edge & Ingress"
+          },
+          {
+            "key": "3. Core API Service",
+            "value": "Deserializes JSON, runs domain rules, manages circuit breakers (~5 ms)",
+            "mono": false,
+            "group": "Application Tier"
+          },
+          {
+            "key": "4. Redis Cache",
+            "value": "Sub-millisecond lookup before hitting disk; TTL-based eviction (~1 ms)",
+            "mono": false,
+            "group": "Data & Messaging"
+          },
+          {
+            "key": "5. PostgreSQL (PgBouncer)",
+            "value": "Transaction-pooled SQL execution with indexed reads and WAL durability (~6 ms)",
+            "mono": false,
+            "group": "Data & Messaging"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backend_flow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "archBlueprint",
+            "metricsRow",
+            "hopsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "archBlueprint",
+          "component": "Blueprint",
+          "title": "Backend Request Architecture",
+          "nodes": {
+            "@path": "/blueprint/nodes"
+          },
+          "groups": {
+            "@path": "/blueprint/groups"
+          },
+          "edges": {
+            "@path": "/blueprint/edges"
+          },
+          "flows": {
+            "@path": "/blueprint/flows"
+          },
+          "flow": {
+            "@path": "/blueprint/flow"
+          },
+          "step": {
+            "@path": "/blueprint/step"
+          },
+          "level": {
+            "@path": "/blueprint/level"
+          },
+          "height": 460,
+          "onNodeClick": {
+            "event": {
+              "name": "inspect_node",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "children": [
+            "statLatency",
+            "statCache",
+            "statPool"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statLatency",
+          "component": "Stat",
+          "label": "Median Latency (p50)",
+          "value": "18 ms",
+          "delta": -6.2,
+          "tone": "success",
+          "icon": "Activity",
+          "weight": 1
+        },
+        {
+          "id": "statCache",
+          "component": "Stat",
+          "label": "Redis Hit Rate",
+          "value": "91.4%",
+          "delta": 2.1,
+          "tone": "info",
+          "icon": "Database",
+          "weight": 1
+        },
+        {
+          "id": "statPool",
+          "component": "Stat",
+          "label": "DB Pool Utilization",
+          "value": "34%",
+          "delta": 1.4,
+          "tone": "neutral",
+          "icon": "Server",
+          "weight": 1
+        },
+        {
+          "id": "hopsCard",
+          "component": "Card",
+          "title": "Request Hops Breakdown",
+          "description": "Step-by-step responsibilities and typical latency from ingress to PostgreSQL",
+          "child": "hopsGrid"
+        },
+        {
+          "id": "hopsGrid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/hops"
+          },
+          "collapsibleGroups": true
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,298 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "releaseNotes",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "release": {
+          "version": "4.2",
+          "date": "2026-03-24",
+          "highlights": "Faster workspace sync\nNew onboarding flow\nImproved accessibility",
+          "hasBreakingChanges": false,
+          "breakingChanges": ""
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "formCard",
+            "footerTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Release notes — v4.2",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Draft the notes for the next release.",
+          "variant": "caption"
+        },
+        {
+          "id": "formCard",
+          "component": "Card",
+          "child": "formBody",
+          "title": "Release details",
+          "description": "Version, release date, highlights, and breaking change status.",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "formBody",
+          "component": "Column",
+          "children": [
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingSection",
+            "breakingField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "child": "versionInput",
+          "hint": "Semantic version, e.g. 4.2.0",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/release/version"
+          },
+          "placeholder": "4.2.0",
+          "variant": "shortText",
+          "size": "md",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  }
+                }
+              },
+              "message": "Version is required"
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/release/version"
+                  },
+                  "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+                }
+              },
+              "message": "Use a version such as 4.2.0"
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "child": "dateInput",
+          "hint": "ISO 8601 date or date and time",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/release/date"
+          },
+          "enableDate": true,
+          "enableTime": false,
+          "label": "Release date",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/date"
+                  }
+                }
+              },
+              "message": "Release date is required"
+            }
+          ]
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "child": "highlightsInput",
+          "hint": "One highlight per line",
+          "required": true,
+          "orientation": "vertical"
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/highlights"
+          },
+          "placeholder": "Faster workspace sync\nNew onboarding flow\nImproved accessibility",
+          "minRows": 5,
+          "maxRows": 10,
+          "autoGrow": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/release/highlights"
+                  }
+                }
+              },
+              "message": "Add at least one highlight"
+            }
+          ]
+        },
+        {
+          "id": "breakingSection",
+          "component": "Column",
+          "children": [
+            "breakingLabel",
+            "breakingToggle"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "breakingLabel",
+          "component": "Text",
+          "text": "Breaking changes",
+          "variant": "body"
+        },
+        {
+          "id": "breakingToggle",
+          "component": "Switch",
+          "checked": {
+            "@path": "/release/hasBreakingChanges"
+          },
+          "label": "Contains breaking changes",
+          "size": "md",
+          "@checks": []
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "child": "breakingInput",
+          "hint": "Describe the change, the impact, and the migration path",
+          "orientation": "vertical"
+        },
+        {
+          "id": "breakingInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/release/breakingChanges"
+          },
+          "placeholder": "What breaks, who is affected, and how to migrate.",
+          "minRows": 4,
+          "maxRows": 10,
+          "autoGrow": true,
+          "disabled": true,
+          "@checks": []
+        },
+        {
+          "id": "footerTray",
+          "component": "Tray",
+          "children": [
+            "footerHint",
+            "saveDraftButton"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "footerHint",
+          "component": "Text",
+          "text": "Draft autosaved locally",
+          "variant": "caption"
+        },
+        {
+          "id": "saveDraftButton",
+          "component": "Button",
+          "child": "saveDraftLabel",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "save_release_draft",
+              "context": {
+                "version": {
+                  "@path": "/release/version"
+                },
+                "date": {
+                  "@path": "/release/date"
+                },
+                "highlights": {
+                  "@path": "/release/highlights"
+                },
+                "hasBreakingChanges": {
+                  "@path": "/release/hasBreakingChanges"
+                },
+                "breakingChanges": {
+                  "@path": "/release/breakingChanges"
+                }
+              }
+            }
+          },
+          "size": "md",
+          "fullWidth": false,
+          "@checks": []
+        },
+        {
+          "id": "saveDraftLabel",
+          "component": "Text",
+          "text": "Save draft",
+          "variant": "body"
+        }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "releaseNotes",
+      "path": "/",
+      "value": {
+        "release": {
+          "version": "4.2",
+          "date": "2026-03-24",
+          "highlights": "Faster workspace sync\nNew onboarding flow\nImproved accessibility",
+          "hasBreakingChanges": false,
+          "breakingChanges": ""
+        }
+      }
+    }
+  }
+]

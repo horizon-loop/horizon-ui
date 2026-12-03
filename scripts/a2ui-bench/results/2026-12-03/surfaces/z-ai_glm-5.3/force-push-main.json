@@ -1,0 +1,212 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "forcepush",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "forcepush",
+      "path": "/",
+      "value": {
+        "permission": {
+          "decision": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "forcepush",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "divergeBanner",
+            "compareCard",
+            "riskCard",
+            "prompt"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "divergeBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "main is diverged from origin/main",
+          "text": "The rebase rewrote 3 commits that were already pushed. I won't push until you approve — a force-push replaces shared history."
+        },
+        {
+          "id": "compareCard",
+          "component": "Card",
+          "title": "What diverged",
+          "description": "Same three commits, new SHAs: your rebased copies vs. the originals teammates see on origin/main.",
+          "child": "compareColumn",
+          "padding": "md"
+        },
+        {
+          "id": "compareColumn",
+          "component": "Column",
+          "children": [
+            "compareGrid"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "compareGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "side",
+              "header": "Side",
+              "width": 150
+            },
+            {
+              "key": "sha",
+              "header": "Commit",
+              "mono": true,
+              "width": 110
+            },
+            {
+              "key": "message",
+              "header": "Message"
+            },
+            {
+              "key": "author",
+              "header": "Author",
+              "width": 100
+            },
+            {
+              "key": "when",
+              "header": "When",
+              "width": 110
+            }
+          ],
+          "rows": [
+            {
+              "id": "l1",
+              "side": "local (rebased)",
+              "sha": "f3a9c21",
+              "message": "feat: streaming job scheduler",
+              "author": "you",
+              "when": "2 min ago"
+            },
+            {
+              "id": "l2",
+              "side": "local (rebased)",
+              "sha": "8d4e77b",
+              "message": "fix: retry backoff for 429s",
+              "author": "you",
+              "when": "2 min ago"
+            },
+            {
+              "id": "l3",
+              "side": "local (rebased)",
+              "sha": "c07f5aa",
+              "message": "chore: bump proto to 2.4.1",
+              "author": "you",
+              "when": "2 min ago"
+            },
+            {
+              "id": "o1",
+              "side": "origin/main",
+              "sha": "a41c8e9",
+              "message": "feat: streaming job scheduler",
+              "author": "you",
+              "when": "yesterday"
+            },
+            {
+              "id": "o2",
+              "side": "origin/main",
+              "sha": "b2d63f0",
+              "message": "fix: retry backoff for 429s",
+              "author": "you",
+              "when": "yesterday"
+            },
+            {
+              "id": "o3",
+              "side": "origin/main",
+              "sha": "e958713",
+              "message": "chore: bump proto to 2.4.1",
+              "author": "you",
+              "when": "yesterday"
+            }
+          ],
+          "density": "compact",
+          "sort": {
+            "key": "side",
+            "dir": "asc"
+          }
+        },
+        {
+          "id": "riskCard",
+          "component": "Card",
+          "title": "The risk, spelled out",
+          "child": "riskColumn",
+          "padding": "md"
+        },
+        {
+          "id": "riskColumn",
+          "component": "Column",
+          "children": [
+            "risksMd",
+            "saferAlert"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "risksMd",
+          "component": "Markdown",
+          "source": "Force-push does not add commits — it swaps the remote's history for yours. Concretely:\n\n- **Every clone of main breaks.** The old SHAs (a41c8e9, b2d63f0, e958713) stop existing. Teammates who pulled them get a diverged history and must recover by hand (git reset --hard origin/main), losing local work in the worst case.\n- **Unseen commits are destroyed.** My last fetch was 40 minutes ago; anything pushed to origin/main since then is not in your history, and the force-push deletes it with no easy way back.\n- **PRs and CI churn.** Open PRs and running pipelines diff against SHAs that vanish: confusing diffs, failed or rerun builds.\n- **Branch protection may refuse you.** Most teams block force-pushes to main; the server can reject the push even after you approve."
+        },
+        {
+          "id": "saferAlert",
+          "component": "InlineAlert",
+          "tone": "accent",
+          "title": "How I'd run it — and when I wouldn't",
+          "text": "I'd use git push --force-with-lease (the command in the approval below): the lease aborts if origin/main moved since the last fetch. If a teammate has already built on the old main, choose Deny with a note and I'll undo the rebase from the reflog and set up a revert or merge instead."
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "git",
+            "summary": "Force-push main to origin, replacing the remote's 3 old commits with your 3 rebased ones",
+            "command": "git push --force-with-lease origin main",
+            "files": [],
+            "risk": "high"
+          },
+          "title": "Force-push main to origin/main?",
+          "description": "You asked me to check first, so nothing has been pushed yet. Allow to proceed, or Deny and I'll propose a non-rewriting fix.",
+          "assistantName": "Console Assistant",
+          "decided": {
+            "@path": "/permission/decision"
+          },
+          "decidedNote": {
+            "@path": "/permission/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "forcePushDecision",
+              "context": {
+                "decision": {
+                  "@path": "/permission/decision"
+                },
+                "note": {
+                  "@path": "/permission/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

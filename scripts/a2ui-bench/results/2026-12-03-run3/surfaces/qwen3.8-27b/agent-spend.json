@@ -1,0 +1,198 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage_tokens",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": false,
+      "dataModel": {
+        "usage": {
+          "input": 412000,
+          "output": 128500,
+          "cached": 86000,
+          "cost": 14.62,
+          "currency": "USD",
+          "budget": 25,
+          "period": "Today",
+          "history": [
+            2.1,
+            3.4,
+            2.8,
+            4,
+            3.2,
+            5.1,
+            4
+          ]
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "usageCard",
+            "budgetCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 3
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "child": "usageInner",
+          "title": "Triage agent",
+          "description": "Tokens and spend, today",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "usageInner",
+          "component": "Column",
+          "children": [
+            "usageRow",
+            "tokenUsage"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 3
+        },
+        {
+          "id": "usageRow",
+          "component": "Row",
+          "children": [
+            "inputStat",
+            "outputStat",
+            "cachedStat"
+          ],
+          "justify": "start",
+          "align": "center",
+          "gap": 6
+        },
+        {
+          "id": "inputStat",
+          "component": "Stat",
+          "label": "Input tokens",
+          "value": "412,000",
+          "delta": 0.9,
+          "tone": "neutral",
+          "icon": "arrowBack",
+          "weight": 1
+        },
+        {
+          "id": "outputStat",
+          "component": "Stat",
+          "label": "Output tokens",
+          "value": "128,500",
+          "delta": -1.4,
+          "tone": "accent",
+          "icon": "arrowForward",
+          "weight": 1
+        },
+        {
+          "id": "cachedStat",
+          "component": "Stat",
+          "label": "Cached",
+          "value": "86,000",
+          "delta": 12.4,
+          "tone": "info",
+          "icon": "check",
+          "weight": 1
+        },
+        {
+          "id": "tokenUsage",
+          "component": "TokenUsage",
+          "input": {
+            "@path": "/usage/input"
+          },
+          "output": {
+            "@path": "/usage/output"
+          },
+          "cached": {
+            "@path": "/usage/cached"
+          },
+          "cost": {
+            "@path": "/usage/cost"
+          },
+          "currency": "USD",
+          "budget": {
+            "@path": "/usage/budget"
+          },
+          "period": "Today",
+          "history": [
+            2.1,
+            3.4,
+            2.8,
+            4,
+            3.2,
+            5.1,
+            4
+          ]
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "child": "budgetInner",
+          "title": "Budget",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "budgetInner",
+          "component": "Column",
+          "children": [
+            "costStat",
+            "bar",
+            "statusPill",
+            "note"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "gap": 2
+        },
+        {
+          "id": "costStat",
+          "component": "Stat",
+          "label": "Spend today",
+          "value": "$14.62",
+          "delta": 3.1,
+          "spark": [
+            2.1,
+            3.4,
+            2.8,
+            4,
+            3.2,
+            5.1,
+            4
+          ],
+          "tone": "success",
+          "icon": "payment"
+        },
+        {
+          "id": "bar",
+          "component": "ProgressBar",
+          "value": 58.5,
+          "max": 100,
+          "tone": "success",
+          "size": "md",
+          "label": "58.5% of $25.00 daily budget",
+          "showValue": true
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Within budget",
+          "detail": "$10.38 remaining"
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "success",
+          "text": "On track: projected to close the day at ~$15.80, under the $25.00 budget.",
+          "icon": "check"
+        }
+      ]
+    }
+  }
+]

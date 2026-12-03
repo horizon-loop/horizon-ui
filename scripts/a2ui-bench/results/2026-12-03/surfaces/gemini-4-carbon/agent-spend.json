@@ -1,0 +1,272 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "triage_tokens",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "triage_tokens",
+      "path": "/",
+      "value": {
+        "usage": {
+          "input": 1420800,
+          "output": 198450,
+          "cached": 890200,
+          "cost": 6.84,
+          "currency": "USD",
+          "budget": 15,
+          "period": "Today (00:00–now UTC)",
+          "history": [
+            5.12,
+            6.45,
+            7.9,
+            6.18,
+            8.42,
+            5.6,
+            6.84
+          ]
+        },
+        "sparks": {
+          "total": [
+            1820,
+            2140,
+            2690,
+            2080,
+            2890,
+            1950,
+            2509
+          ],
+          "runs": [
+            240,
+            285,
+            340,
+            275,
+            368,
+            260,
+            312
+          ],
+          "cache": [
+            31,
+            33,
+            30,
+            34,
+            35,
+            34,
+            35.5
+          ]
+        },
+        "breakdown": [
+          {
+            "id": "step_classify",
+            "stage": "Intent & severity classification",
+            "model": "apollo-fast",
+            "runs": 312,
+            "tokens": "1,104,200",
+            "cached": "54.2%",
+            "cost": "$2.18"
+          },
+          {
+            "id": "step_dedupe",
+            "stage": "Duplicate & related issue lookup",
+            "model": "apollo-fast",
+            "runs": 312,
+            "tokens": "892,650",
+            "cached": "28.4%",
+            "cost": "$2.06"
+          },
+          {
+            "id": "step_route",
+            "stage": "Owner routing & summary draft",
+            "model": "apollo-deep",
+            "runs": 184,
+            "tokens": "512,600",
+            "cached": "7.6%",
+            "cost": "$2.60"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "triage_tokens",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "budgetAlert",
+            "statsRow",
+            "usageCard",
+            "breakdownCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "budgetAlert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "icon": "Check",
+          "title": "Within daily budget — $6.84 of $15.00 spent (45.6%)",
+          "text": "triage-agent has used 2,509,450 total tokens across 312 runs today, leaving $8.16 in remaining daily budget."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotalTokens",
+            "statRuns",
+            "statCacheHit"
+          ],
+          "gap": 3,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "statTotalTokens",
+          "component": "Stat",
+          "label": "Total Tokens Today",
+          "value": "2.51M",
+          "delta": -4.2,
+          "tone": "success",
+          "spark": {
+            "@path": "/sparks/total"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statRuns",
+          "component": "Stat",
+          "label": "Tickets Triaged",
+          "value": "312",
+          "delta": 8.4,
+          "tone": "info",
+          "spark": {
+            "@path": "/sparks/runs"
+          },
+          "weight": 1
+        },
+        {
+          "id": "statCacheHit",
+          "component": "Stat",
+          "label": "Cached Input Share",
+          "value": "38.5%",
+          "delta": 3.1,
+          "tone": "ai",
+          "spark": {
+            "@path": "/sparks/cache"
+          },
+          "weight": 1
+        },
+        {
+          "id": "usageCard",
+          "component": "Card",
+          "title": "Triage Agent Spend & Token Totals",
+          "description": "7-day daily cost trend and token split for triage-agent",
+          "actions": "budgetBadge",
+          "child": "tokenUsage",
+          "padding": "md"
+        },
+        {
+          "id": "budgetBadge",
+          "component": "Badge",
+          "label": "$8.16 remaining",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "tokenUsage",
+          "component": "TokenUsage",
+          "input": {
+            "@path": "/usage/input"
+          },
+          "output": {
+            "@path": "/usage/output"
+          },
+          "cached": {
+            "@path": "/usage/cached"
+          },
+          "cost": {
+            "@path": "/usage/cost"
+          },
+          "currency": {
+            "@path": "/usage/currency"
+          },
+          "budget": {
+            "@path": "/usage/budget"
+          },
+          "period": {
+            "@path": "/usage/period"
+          },
+          "history": {
+            "@path": "/usage/history"
+          }
+        },
+        {
+          "id": "breakdownCard",
+          "component": "Card",
+          "title": "Breakdown by Triage Stage",
+          "description": "Token consumption and spend across today's pipeline steps",
+          "child": "breakdownGrid",
+          "padding": "none"
+        },
+        {
+          "id": "breakdownGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "stage",
+              "header": "Pipeline Stage",
+              "sortable": true
+            },
+            {
+              "key": "model",
+              "header": "Model",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "runs",
+              "header": "Runs",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "tokens",
+              "header": "Total Tokens",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "cached",
+              "header": "Cache Rate",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "cost",
+              "header": "Cost",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/breakdown"
+          },
+          "density": "compact"
+        }
+      ]
+    }
+  }
+]

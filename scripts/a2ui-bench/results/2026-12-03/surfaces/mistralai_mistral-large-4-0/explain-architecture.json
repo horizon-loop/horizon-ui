@@ -1,0 +1,307 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "backend_flow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "backend_flow",
+      "path": "/",
+      "value": {
+        "diagram": {
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "services",
+              "label": "Services"
+            },
+            {
+              "id": "data",
+              "label": "Data and Storage"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load Balancer",
+              "detail": "TLS termination, health checks, round-robin across healthy upstreams",
+              "kind": "external",
+              "group": "edge"
+            },
+            {
+              "id": "gateway",
+              "label": "API Gateway",
+              "detail": "Routing by path and host, rate limiting, request validation",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "auth",
+              "label": "Auth Service",
+              "detail": "JWT verification, session lookup, scopes",
+              "kind": "service",
+              "group": "services"
+            },
+            {
+              "id": "api",
+              "label": "API Servers",
+              "detail": "Business logic, aggregates reads and writes, emits jobs",
+              "kind": "service",
+              "group": "services"
+            },
+            {
+              "id": "worker",
+              "label": "Background Workers",
+              "detail": "Consume jobs: emails, reports, indexing",
+              "kind": "agent",
+              "group": "services"
+            },
+            {
+              "id": "cache",
+              "label": "Redis Cache",
+              "detail": "Hot reads, sessions, rate-limit counters",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "queue",
+              "label": "Message Queue",
+              "detail": "Durable buffer between API and workers",
+              "kind": "stream",
+              "group": "data"
+            },
+            {
+              "id": "db",
+              "label": "Primary DB",
+              "detail": "PostgreSQL, single writer for all mutations",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "replica",
+              "label": "Read Replica",
+              "detail": "Streaming replication, serves read-only traffic",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "blob",
+              "label": "Object Storage",
+              "detail": "Uploads, avatars, exports via signed URLs",
+              "kind": "store",
+              "group": "data"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "gateway",
+              "label": "HTTPS 443",
+              "kind": "data"
+            },
+            {
+              "from": "gateway",
+              "to": "auth",
+              "label": "verify token",
+              "kind": "async"
+            },
+            {
+              "from": "gateway",
+              "to": "api",
+              "label": "route",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "cache",
+              "label": "GET SET",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "db",
+              "label": "SQL query",
+              "kind": "data"
+            },
+            {
+              "from": "db",
+              "to": "replica",
+              "label": "stream WAL",
+              "kind": "async"
+            },
+            {
+              "from": "api",
+              "to": "queue",
+              "label": "enqueue job",
+              "kind": "async"
+            },
+            {
+              "from": "queue",
+              "to": "worker",
+              "label": "consume",
+              "kind": "async"
+            },
+            {
+              "from": "worker",
+              "to": "db",
+              "label": "write results",
+              "kind": "data"
+            },
+            {
+              "from": "api",
+              "to": "blob",
+              "label": "signed URL",
+              "kind": "data"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read_request",
+              "label": "A read request, end to end",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "TLS terminates at the load balancer, which picks a healthy gateway instance."
+                },
+                {
+                  "from": "gateway",
+                  "to": "auth",
+                  "text": "The gateway validates the JWT and attaches the user scopes."
+                },
+                {
+                  "from": "gateway",
+                  "to": "api",
+                  "text": "The request is routed by path and host to an API server."
+                },
+                {
+                  "from": "api",
+                  "to": "cache",
+                  "text": "The API checks Redis first for hot data."
+                },
+                {
+                  "from": "api",
+                  "to": "db",
+                  "text": "On a cache miss, the API queries the primary database or the read replica."
+                },
+                {
+                  "from": "api",
+                  "to": "gateway",
+                  "text": "The response streams back through the gateway to the client."
+                }
+              ]
+            },
+            {
+              "id": "write_request",
+              "label": "A write request",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gateway",
+                  "text": "Same edge path: load balancer to gateway."
+                },
+                {
+                  "from": "gateway",
+                  "to": "api",
+                  "text": "Routed to an API server, which opens a transaction."
+                },
+                {
+                  "from": "api",
+                  "to": "db",
+                  "text": "The mutation commits on the primary database only."
+                },
+                {
+                  "from": "db",
+                  "to": "replica",
+                  "text": "The WAL streams to the read replica for reporting traffic."
+                },
+                {
+                  "from": "api",
+                  "to": "queue",
+                  "text": "Side effects such as emails and webhooks are enqueued, not done inline."
+                },
+                {
+                  "from": "queue",
+                  "to": "worker",
+                  "text": "Workers process the job and write results back to the database."
+                }
+              ]
+            }
+          ]
+        },
+        "walkthrough": "# How a request travels through our backend\n\n**1. Load balancer (edge).** Every request first hits the load balancer. It terminates TLS, checks which gateway instances are healthy, and forwards the request to one of them over an internal connection.\n\n**2. API gateway.** The gateway is the single front door: it routes by path and host, enforces rate limits, validates payloads, and asks the auth service to verify the caller token.\n\n**3. Auth service.** The gateway calls the auth service to validate the JWT and fetch the user scopes. The result is attached to the request so downstream services do not re-authenticate.\n\n**4. API servers.** Business logic lives here. The API server reads from the cache first, and only on a cache miss does it query the database.\n\n**5. Cache (Redis).** Hot data, sessions and rate-limit counters are served from Redis in single-digit milliseconds, absorbing most read traffic.\n\n**6. Database.** The primary database is the single writer. All mutations commit there inside a transaction; heavy read-only reports go to the read replica, which follows the primary via streaming WAL replication.\n\n**7. Queue and workers.** Slow or side-effect work such as emails, reports and indexing is enqueued instead of done inline. Background workers consume the queue and write their results back to the database.\n\n**8. Response.** The API server assembles the response, updates the cache, and streams it back through the gateway and load balancer to the client. Pick a flow in the diagram above to step through a read or a write."
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "backend_flow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "blueprint",
+            "divider",
+            "md"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Request lifecycle: load balancer to database",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Pick a flow in the diagram to step through a read or a write request, hop by hop.",
+          "variant": "caption"
+        },
+        {
+          "id": "blueprint",
+          "component": "Blueprint",
+          "title": "Backend topology",
+          "nodes": {
+            "@path": "/diagram/nodes"
+          },
+          "groups": {
+            "@path": "/diagram/groups"
+          },
+          "edges": {
+            "@path": "/diagram/edges"
+          },
+          "flows": {
+            "@path": "/diagram/flows"
+          },
+          "height": 480
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Walkthrough"
+        },
+        {
+          "id": "md",
+          "component": "Markdown",
+          "source": {
+            "@path": "/walkthrough"
+          }
+        }
+      ]
+    }
+  }
+]

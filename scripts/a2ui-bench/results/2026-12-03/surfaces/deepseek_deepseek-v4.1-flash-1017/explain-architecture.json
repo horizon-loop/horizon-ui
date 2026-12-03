@@ -1,0 +1,380 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "reqflow",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "reqflow",
+      "path": "/",
+      "value": {
+        "intro": "The short version: a request crosses four layers, and each one answers a single question. The load balancer terminates TLS and picks a pod. The gateway decides whether the request is allowed in and how fast. Auth decides who is asking. The service decides what data to read or write. Reads pass through Redis before Postgres; writes commit to Postgres before anything is published to Kafka. Play a flow in the diagram to step through the calls in order, then compare it with the trace underneath.",
+        "bp": {
+          "flow": "read",
+          "step": 0,
+          "level": "",
+          "groups": [
+            {
+              "id": "edge",
+              "label": "Edge"
+            },
+            {
+              "id": "app",
+              "label": "Application"
+            },
+            {
+              "id": "data",
+              "label": "Data"
+            },
+            {
+              "id": "async",
+              "label": "Async"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "lb",
+              "label": "Load Balancer",
+              "detail": "nginx-ingress, TLS 1.3 termination, round-robin over 6 pods",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "gw",
+              "label": "API Gateway",
+              "detail": "Kong: routing, rate limits of 100 rps per key, request ids, retries",
+              "kind": "service",
+              "group": "edge"
+            },
+            {
+              "id": "auth",
+              "label": "Auth Middleware",
+              "detail": "RS256 JWT verified against a 5 minute JWKS cache",
+              "kind": "function",
+              "group": "app"
+            },
+            {
+              "id": "orders",
+              "label": "Orders API",
+              "detail": "Go 1.22, 3 replicas, p99 40 ms, pgxpool of 40 connections",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "users",
+              "label": "Users API",
+              "detail": "Owns profiles and permissions",
+              "kind": "service",
+              "group": "app"
+            },
+            {
+              "id": "redis",
+              "label": "Redis",
+              "detail": "Session and response cache, 15 minute TTL",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "pg",
+              "label": "Postgres 16",
+              "detail": "Primary plus 2 read replicas behind pgbouncer",
+              "kind": "store",
+              "group": "data"
+            },
+            {
+              "id": "kafka",
+              "label": "Kafka",
+              "detail": "order.events, 12 partitions, keyed by order id",
+              "kind": "stream",
+              "group": "async"
+            },
+            {
+              "id": "worker",
+              "label": "Fulfilment Worker",
+              "detail": "Consumes order.events, reserves stock, writes shipments",
+              "kind": "service",
+              "group": "async"
+            }
+          ],
+          "edges": [
+            {
+              "from": "lb",
+              "to": "gw",
+              "label": "HTTP/2 :443",
+              "kind": "data"
+            },
+            {
+              "from": "gw",
+              "to": "auth",
+              "label": "route match",
+              "kind": "dependency"
+            },
+            {
+              "from": "auth",
+              "to": "orders",
+              "label": "X-User-Id",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "redis",
+              "label": "GET order id",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "pg",
+              "label": "SELECT / INSERT",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "kafka",
+              "label": "publish order.created",
+              "kind": "async"
+            },
+            {
+              "from": "kafka",
+              "to": "worker",
+              "label": "consume",
+              "kind": "async"
+            },
+            {
+              "from": "worker",
+              "to": "pg",
+              "label": "UPDATE shipments",
+              "kind": "data"
+            },
+            {
+              "from": "orders",
+              "to": "users",
+              "label": "permissions",
+              "kind": "dependency"
+            }
+          ],
+          "flows": [
+            {
+              "id": "read",
+              "label": "Read path: GET /orders/{id}",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "TLS ends here. The load balancer keeps the HTTP/2 stream, sets X-Forwarded-For and the request id, and picks a healthy gateway pod."
+                },
+                {
+                  "from": "gw",
+                  "to": "auth",
+                  "text": "Kong matches /orders/* to the orders service, applies the per-key rate limit, and runs the auth plugin before any byte reaches the app."
+                },
+                {
+                  "from": "auth",
+                  "to": "orders",
+                  "text": "The JWT signature is checked against cached JWKS keys; the claims are flattened into X-User-Id and X-Scopes headers and the request is proxied upstream."
+                },
+                {
+                  "from": "orders",
+                  "to": "redis",
+                  "text": "The handler checks Redis for the order key first. A hit comes back in about 2 ms and Postgres is never opened."
+                },
+                {
+                  "from": "orders",
+                  "to": "pg",
+                  "text": "On a miss it does a single index scan on the primary by id, then writes the serialized row back to Redis with a 900 second TTL."
+                }
+              ]
+            },
+            {
+              "id": "write",
+              "label": "Write path: POST /orders",
+              "steps": [
+                {
+                  "from": "lb",
+                  "to": "gw",
+                  "text": "Same TLS and routing path. Writes additionally get a body size limit and a 30 second timeout at the gateway."
+                },
+                {
+                  "from": "gw",
+                  "to": "auth",
+                  "text": "Rate limit and auth run exactly as for reads. The write path has no separate authentication."
+                },
+                {
+                  "from": "auth",
+                  "to": "orders",
+                  "text": "The scopes claim must contain orders:write, otherwise the gateway short-circuits with 403 before the handler runs."
+                },
+                {
+                  "from": "orders",
+                  "to": "pg",
+                  "text": "One transaction inserts the order, its items and an outbox row, then commits. The response body is built from the committed rows."
+                },
+                {
+                  "from": "orders",
+                  "to": "kafka",
+                  "text": "Only after commit does the outbox relay publish order.created, at least once, keyed by order id so per-order ordering holds."
+                },
+                {
+                  "from": "kafka",
+                  "to": "worker",
+                  "text": "The fulfilment consumer group picks up the partition. A redelivery is possible, so the handler is idempotent on order id."
+                },
+                {
+                  "from": "worker",
+                  "to": "pg",
+                  "text": "Stock is reserved and a shipment row is written. The HTTP response the client got never waited for any of this."
+                }
+              ]
+            },
+            {
+              "id": "cache",
+              "label": "Why Redis sits in front",
+              "steps": [
+                {
+                  "from": "orders",
+                  "to": "redis",
+                  "text": "Orders are read roughly 40 times more often than they are written, and the same order is usually read again within seconds of the write."
+                },
+                {
+                  "from": "orders",
+                  "to": "pg",
+                  "text": "That read-mostly shape makes a 15 minute TTL worth it: about 92 percent of reads never reach Postgres, which is what keeps the pool at 40 connections instead of 400."
+                }
+              ]
+            }
+          ]
+        },
+        "trace": [
+          {
+            "id": "t1",
+            "title": "Load balancer",
+            "time": "t+0.0 ms",
+            "description": "TLS 1.3 session resumed, HTTP/2 stream opened, X-Forwarded-For and X-Request-Id set",
+            "status": "done"
+          },
+          {
+            "id": "t2",
+            "title": "Kong gateway",
+            "time": "t+1.2 ms",
+            "description": "Route /orders/* matched, rate limit at 7 of 100 rps, request id req_9f2c stamped",
+            "status": "done"
+          },
+          {
+            "id": "t3",
+            "title": "Auth plugin",
+            "time": "t+2.0 ms",
+            "description": "RS256 signature verified against cached JWKS, scopes include orders:read",
+            "status": "done"
+          },
+          {
+            "id": "t4",
+            "title": "Orders API handler",
+            "time": "t+3.1 ms",
+            "description": "Path parameter decoded, pgxpool connection acquired, 3 of 40 busy",
+            "status": "done"
+          },
+          {
+            "id": "t5",
+            "title": "Redis GET order:ord_8842",
+            "time": "t+3.4 ms",
+            "description": "MISS: 0.3 ms round trip, nothing to serve",
+            "status": "done"
+          },
+          {
+            "id": "t6",
+            "title": "Postgres primary",
+            "time": "t+12.6 ms",
+            "description": "SELECT orders JOIN order_items WHERE id = $1, index scan, 4 rows, 9.1 ms execution",
+            "status": "done"
+          },
+          {
+            "id": "t7",
+            "title": "Serialize, cache, respond",
+            "time": "t+38.4 ms",
+            "description": "1.4 KB JSON marshalled, SETEX with 900 s TTL, Cache-Control private max-age 15",
+            "status": "done"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "reqflow",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "bp",
+            "traceCard",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": {
+            "@path": "/intro"
+          }
+        },
+        {
+          "id": "bp",
+          "component": "Blueprint",
+          "title": "Orders backend: request path",
+          "nodes": {
+            "@path": "/bp/nodes"
+          },
+          "groups": {
+            "@path": "/bp/groups"
+          },
+          "edges": {
+            "@path": "/bp/edges"
+          },
+          "flows": {
+            "@path": "/bp/flows"
+          },
+          "flow": {
+            "@path": "/bp/flow"
+          },
+          "step": {
+            "@path": "/bp/step"
+          },
+          "level": {
+            "@path": "/bp/level"
+          },
+          "height": 470
+        },
+        {
+          "id": "traceCard",
+          "component": "Card",
+          "title": "Trace: GET /orders/ord_8842, cache miss",
+          "description": "Seven spans across the four layers",
+          "child": "trace",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "trace",
+          "component": "Timeline",
+          "items": {
+            "@path": "/trace"
+          }
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "The layer people forget",
+          "text": "The load balancer is the only hop that cannot be skipped and the only one with no application code in it. Anything you debug about a request's identity, such as the client IP, the scheme or the request id, is decided there and only forwarded afterwards."
+        }
+      ]
+    }
+  }
+]

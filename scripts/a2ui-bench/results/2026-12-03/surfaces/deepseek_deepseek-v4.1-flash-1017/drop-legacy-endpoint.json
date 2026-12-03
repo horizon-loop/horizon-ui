@@ -1,0 +1,248 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ordersApi",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "ordersApi",
+      "path": "/",
+      "value": {
+        "decision": "",
+        "decidedNote": "",
+        "callers": [
+          {
+            "id": "web-checkout",
+            "caller": "web-checkout",
+            "type": "service",
+            "rpd": "128.4k",
+            "owner": "team-payments",
+            "lastSeen": "2 min ago"
+          },
+          {
+            "id": "mobile-ios",
+            "caller": "mobile-ios",
+            "type": "app",
+            "rpd": "41.0k",
+            "owner": "team-mobile",
+            "lastSeen": "9 min ago"
+          },
+          {
+            "id": "partner-gateway",
+            "caller": "partner-gateway",
+            "type": "external",
+            "rpd": "6.2k",
+            "owner": "acme-integrations",
+            "lastSeen": "1 hr ago"
+          },
+          {
+            "id": "data-sync-cron",
+            "caller": "data-sync-cron",
+            "type": "job",
+            "rpd": "24",
+            "owner": "team-data",
+            "lastSeen": "3 hr ago"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "ordersApi",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "stats",
+            "callersCard",
+            "endpointCard",
+            "approval"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Destructive change needs your approval",
+          "text": "Deleting /v1/orders is irreversible. Four callers still send about 175k requests a day to it — review them below, then approve or deny."
+        },
+        {
+          "id": "stats",
+          "component": "Row",
+          "children": [
+            "statReq",
+            "statCallers",
+            "statOwner",
+            "statSince"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statReq",
+          "component": "Stat",
+          "label": "Requests per day",
+          "value": "175.6k",
+          "delta": -3.2,
+          "tone": "warning"
+        },
+        {
+          "id": "statCallers",
+          "component": "Stat",
+          "label": "Callers still active",
+          "value": "4",
+          "unit": "services",
+          "tone": "danger"
+        },
+        {
+          "id": "statOwner",
+          "component": "Stat",
+          "label": "Owning team",
+          "value": "team-payments",
+          "tone": "neutral"
+        },
+        {
+          "id": "statSince",
+          "component": "Stat",
+          "label": "In production since",
+          "value": "2022-08-14",
+          "tone": "neutral"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "Still calling /v1/orders",
+          "description": "API gateway access log, last 24 hours.",
+          "padding": "md",
+          "child": "callersBody"
+        },
+        {
+          "id": "callersBody",
+          "component": "Column",
+          "children": [
+            "callersGrid",
+            "migrationNote"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "caller",
+              "header": "Caller",
+              "minWidth": 180,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "type",
+              "header": "Type",
+              "width": 110
+            },
+            {
+              "key": "rpd",
+              "header": "Req/day",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 170
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last seen",
+              "width": 130
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "density": "compact",
+          "selectable": false,
+          "stickyHeader": true,
+          "resizableColumns": false,
+          "maxHeight": 280
+        },
+        {
+          "id": "migrationNote",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Suggested order",
+          "text": "Move web-checkout and mobile-ios to /v2/orders first, then confirm with acme-integrations before you drop the route. data-sync-cron is already 404-tolerant.",
+          "icon": "info"
+        },
+        {
+          "id": "endpointCard",
+          "component": "Card",
+          "title": "What gets removed",
+          "description": "The route handler, its OpenAPI entry and the gateway mapping.",
+          "padding": "md",
+          "child": "endpointCode"
+        },
+        {
+          "id": "endpointCode",
+          "component": "CodeBlock",
+          "code": "// services/checkout/routes.ts\nrouter.delete('/v1/orders/:id', requireScope('orders:write'), async (req, res) => {\n  const order = await orders.find(req.params.id);\n  if (!order) return res.status(404).json({ error: 'not_found' });\n  await orders.cancel(order.id);\n  res.status(204).end();\n});",
+          "language": "typescript",
+          "filename": "services/checkout/routes.ts",
+          "variant": "code",
+          "showLineNumbers": true,
+          "maxHeight": 220
+        },
+        {
+          "id": "approval",
+          "component": "PermissionPrompt",
+          "action": {
+            "tool": "delete_endpoint",
+            "summary": "Delete DELETE /v1/orders and remove its route registration, OpenAPI entry and gateway mapping.",
+            "command": "apollo tool delete_endpoint --route DELETE:/v1/orders",
+            "files": [
+              "services/checkout/routes.ts",
+              "services/checkout/openapi.yaml",
+              "api/gateway/routes.yaml"
+            ],
+            "risk": "high"
+          },
+          "title": "Delete /v1/orders?",
+          "description": "Traffic still arriving on this route will start returning 404 the moment the change lands.",
+          "assistantName": "Apollo",
+          "decided": {
+            "@path": "/decision"
+          },
+          "decidedNote": {
+            "@path": "/decidedNote"
+          },
+          "onDecision": {
+            "event": {
+              "name": "endpoint.delete.decision",
+              "context": {
+                "endpoint": "DELETE /v1/orders",
+                "decision": {
+                  "@path": "/decision"
+                },
+                "note": {
+                  "@path": "/decidedNote"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

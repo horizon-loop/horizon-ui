@@ -1,0 +1,439 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "handoff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "handoff",
+      "path": "/",
+      "value": {
+        "incidents": [
+          {
+            "id": "INC-4821",
+            "severity": "SEV-1",
+            "service": "checkout-api",
+            "summary": "Elevated 5xx after canary; currently 3.8%, down from 14%",
+            "state": "Mitigating",
+            "age": "47m",
+            "owner": "Maya"
+          },
+          {
+            "id": "INC-4817",
+            "severity": "SEV-2",
+            "service": "payments-worker",
+            "summary": "Queue lag 6m 12s; consumer scaling is not keeping up",
+            "state": "Monitoring",
+            "age": "2h 18m",
+            "owner": "Luis"
+          },
+          {
+            "id": "INC-4809",
+            "severity": "SEV-3",
+            "service": "search-indexer",
+            "summary": "Document freshness at 22m in eu-west; no customer pages yet",
+            "state": "Investigating",
+            "age": "5h 06m",
+            "owner": "Unassigned"
+          }
+        ],
+        "noise": [
+          {
+            "id": "noise_cpu",
+            "alert": "CPUThrottlingHigh",
+            "service": "checkout-api",
+            "pages": 63,
+            "pattern": "92% auto-resolve in <2m",
+            "guidance": "Use incident-scoped silence only; keep the SEV-1 page enabled."
+          },
+          {
+            "id": "noise_disk",
+            "alert": "DiskSpacePredicted",
+            "service": "batch-01",
+            "pages": 18,
+            "pattern": "16 duplicates for /var/log",
+            "guidance": "Snooze for 1h after the 19:30 logrotate fix; verify two clean evaluations."
+          },
+          {
+            "id": "noise_restarts",
+            "alert": "PodRestartLoop",
+            "service": "recommendations",
+            "pages": 11,
+            "pattern": "Deploy-only; no customer impact",
+            "guidance": "Confirm the 20:00 deploy freeze; require 3 restarts before paging."
+          }
+        ],
+        "watch": [
+          {
+            "id": "watch_checkout",
+            "title": "Checkout canary decision",
+            "time": "Now · 17:40 UTC",
+            "description": "p95 is 812ms and 5xx is 3.8%. Roll back if p95 stays above 850ms or 5xx above 5% for 10 minutes.",
+            "status": "active"
+          },
+          {
+            "id": "watch_logrotate",
+            "title": "Verify batch-01 log rotation",
+            "time": "19:30 UTC",
+            "description": "Confirm /var/log drops below 70%, then lift the silence only after two clean alert evaluations.",
+            "status": "pending"
+          },
+          {
+            "id": "watch_payments",
+            "title": "Payments deploy window",
+            "time": "20:00 UTC",
+            "description": "payments-worker v2.14.0 is blocked while queue lag exceeds 5m. Current lag is 6m 12s; keep the freeze in place.",
+            "status": "pending"
+          },
+          {
+            "id": "watch_search",
+            "title": "EU search reindex",
+            "time": "02:00 UTC",
+            "description": "Expect a CPU spike. Page only if freshness exceeds 30m; current freshness is 22m. Take ownership of INC-4809 at shift start.",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "handoff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "sevBanner",
+            "metricsCard",
+            "incidentsCard",
+            "noiseCard",
+            "watchCard",
+            "notesAlert",
+            "actionTray"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "headerMarkdown",
+            "handoffStatus"
+          ],
+          "align": "center",
+          "justify": "spaceBetween",
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "headerMarkdown",
+          "component": "Markdown",
+          "source": "# On-call handoff\n**Shift:** 18:00–06:00 UTC · **Prepared:** 17:40 UTC  \n**Primary:** Maya → you · **Secondary:** Priya · **Escalation:** #incident-response",
+          "weight": 1
+        },
+        {
+          "id": "handoffStatus",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Handoff ready",
+          "detail": "1 SEV-1 · 1 unassigned"
+        },
+        {
+          "id": "sevBanner",
+          "component": "Banner",
+          "tone": "danger",
+          "title": "SEV-1 mitigation in progress",
+          "text": "checkout-api 5xx has fallen from 14% to 3.8%. Keep INC-4821 open until errors stay below 1% for 15 minutes; the next canary decision is due now."
+        },
+        {
+          "id": "metricsCard",
+          "component": "Card",
+          "child": "metricsRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "metricsRow",
+          "component": "Row",
+          "children": [
+            "openStat",
+            "pagesStat",
+            "watchStat"
+          ],
+          "gap": 6,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "openStat",
+          "component": "Stat",
+          "label": "Open incidents",
+          "value": "3",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "pagesStat",
+          "component": "Stat",
+          "label": "Pages · last 24h",
+          "value": "92",
+          "delta": -18,
+          "tone": "success",
+          "spark": [
+            122,
+            116,
+            130,
+            108,
+            101,
+            97,
+            92
+          ],
+          "weight": 1
+        },
+        {
+          "id": "watchStat",
+          "component": "Stat",
+          "label": "Timed watch items",
+          "value": "4",
+          "tone": "warning",
+          "icon": "Visibility",
+          "weight": 1
+        },
+        {
+          "id": "incidentsCard",
+          "component": "Card",
+          "title": "Open incidents",
+          "description": "3 active · 1 unassigned · Snapshot at 17:40 UTC",
+          "child": "incidentsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "incidentsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "severity",
+              "header": "Severity",
+              "width": 90,
+              "sortable": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 140,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "summary",
+              "header": "Summary",
+              "width": 340,
+              "minWidth": 280
+            },
+            {
+              "key": "state",
+              "header": "State",
+              "width": 110,
+              "sortable": true
+            },
+            {
+              "key": "age",
+              "header": "Age",
+              "width": 90,
+              "align": "right"
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 110,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/incidents"
+          },
+          "sort": {
+            "key": "severity",
+            "dir": "asc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "maxHeight": 250
+        },
+        {
+          "id": "noiseCard",
+          "component": "Card",
+          "title": "Noisy alerts",
+          "description": "3 groups produced all 92 pages in the last 24h · page volume is down 18%",
+          "child": "noiseGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "noiseGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "alert",
+              "header": "Alert",
+              "width": 180,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 140,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "pages",
+              "header": "Pages / 24h",
+              "width": 110,
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "pattern",
+              "header": "Noise pattern",
+              "width": 220,
+              "minWidth": 180
+            },
+            {
+              "key": "guidance",
+              "header": "Handoff guidance",
+              "width": 330,
+              "minWidth": 260
+            }
+          ],
+          "rows": {
+            "@path": "/noise"
+          },
+          "sort": {
+            "key": "pages",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "maxHeight": 240
+        },
+        {
+          "id": "watchCard",
+          "component": "Card",
+          "title": "Watch next",
+          "description": "All times UTC · Thresholds below are explicit rollback, freeze or paging conditions",
+          "child": "watchTimeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "watchTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/watch"
+          }
+        },
+        {
+          "id": "notesAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Two handoff gotchas",
+          "text": "Checkout5xx can self-resolve during deploys: attach an incident link to any silence. Do not disable DiskSpacePredicted globally. Take ownership of INC-4809, and escalate if either SEV-1 or SEV-2 goes 20 minutes without an update.",
+          "icon": "Warning"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "actionRow"
+          ],
+          "padding": "sm",
+          "radius": "tray"
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "dashboardButton",
+            "runbookButton",
+            "ackButton"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "dashboardButton",
+          "component": "Button",
+          "label": "Live dashboard",
+          "variant": "secondary",
+          "leading": "visibility",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://grafana.example.com/d/oncall-handoff"
+              }
+            }
+          }
+        },
+        {
+          "id": "runbookButton",
+          "component": "Button",
+          "label": "Handoff runbook",
+          "variant": "secondary",
+          "leading": "info",
+          "action": {
+            "functionCall": {
+              "@call": "openUrl",
+              "args": {
+                "url": "https://runbooks.example.com/oncall/handoff"
+              }
+            }
+          }
+        },
+        {
+          "id": "ackButton",
+          "component": "Button",
+          "label": "Acknowledge handoff",
+          "variant": "primary",
+          "leading": "check",
+          "action": {
+            "event": {
+              "name": "acknowledge_handoff",
+              "context": {
+                "shift": "18:00–06:00 UTC",
+                "snapshot": "17:40 UTC",
+                "incidentIds": [
+                  "INC-4821",
+                  "INC-4817",
+                  "INC-4809"
+                ],
+                "watchItemIds": [
+                  "watch_checkout",
+                  "watch_logrotate",
+                  "watch_payments",
+                  "watch_search"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

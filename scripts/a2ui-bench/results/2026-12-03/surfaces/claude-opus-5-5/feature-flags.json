@@ -2,194 +2,159 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "staleflags",
+      "surfaceId": "flags",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "staleflags",
+      "surfaceId": "flags",
       "path": "/",
       "value": {
-        "selected": [],
         "flags": [
           {
             "id": "f1",
             "key": "new-checkout-flow",
-            "service": "web-storefront",
-            "owner": "Priya Nair",
-            "rolledOut": "2024-08-14",
-            "days": 302,
-            "refs": 14,
-            "lastChanged": "2024-08-14"
+            "owner": "payments",
+            "rollout": "100%",
+            "since": "2024-01-08",
+            "days": 312,
+            "refs": 14
           },
           {
             "id": "f2",
-            "key": "payments-v2-routing",
-            "service": "payments-api",
-            "owner": "Marcus Lee",
-            "rolledOut": "2024-10-02",
-            "days": 253,
-            "refs": 9,
-            "lastChanged": "2024-10-02"
+            "key": "dark-mode-v2",
+            "owner": "web-platform",
+            "rollout": "100%",
+            "since": "2024-03-19",
+            "days": 241,
+            "refs": 9
           },
           {
             "id": "f3",
-            "key": "search-autocomplete-ml",
-            "service": "search-svc",
-            "owner": "Dana Kim",
-            "rolledOut": "2024-11-19",
-            "days": 205,
-            "refs": 6,
-            "lastChanged": "2024-12-03"
+            "key": "search-typeahead",
+            "owner": "discovery",
+            "rollout": "100%",
+            "since": "2024-04-02",
+            "days": 227,
+            "refs": 6
           },
           {
             "id": "f4",
-            "key": "dark-mode-default",
-            "service": "web-app",
-            "owner": "Tom Alvarez",
-            "rolledOut": "2024-12-10",
-            "days": 184,
-            "refs": 22,
-            "lastChanged": "2024-12-10"
+            "key": "grpc-billing-client",
+            "owner": "billing",
+            "rollout": "100%",
+            "since": "2024-05-21",
+            "days": 178,
+            "refs": 22
           },
           {
             "id": "f5",
-            "key": "async-invoice-export",
-            "service": "billing-worker",
-            "owner": "Marcus Lee",
-            "rolledOut": "2025-01-07",
-            "days": 156,
-            "refs": 3,
-            "lastChanged": "2025-01-07"
+            "key": "async-image-resize",
+            "owner": "media",
+            "rollout": "100%",
+            "since": "2024-06-14",
+            "days": 154,
+            "refs": 4
           },
           {
             "id": "f6",
-            "key": "grpc-inventory-client",
-            "service": "inventory-svc",
-            "owner": "Sofia Rossi",
-            "rolledOut": "2025-01-28",
-            "days": 135,
-            "refs": 5,
-            "lastChanged": "2025-02-11"
+            "key": "onboarding-checklist",
+            "owner": "growth",
+            "rollout": "100%",
+            "since": "2024-07-30",
+            "days": 108,
+            "refs": 11
           },
           {
             "id": "f7",
-            "key": "onboarding-checklist-v3",
-            "service": "web-app",
-            "owner": "Priya Nair",
-            "rolledOut": "2025-02-17",
-            "days": 115,
-            "refs": 11,
-            "lastChanged": "2025-02-17"
-          },
-          {
-            "id": "f8",
-            "key": "rate-limit-redis-cluster",
-            "service": "api-gateway",
-            "owner": "Ivan Petrov",
-            "rolledOut": "2025-03-04",
-            "days": 100,
-            "refs": 4,
-            "lastChanged": "2025-03-04"
+            "key": "rate-limit-v3",
+            "owner": "api-gateway",
+            "rollout": "100%",
+            "since": "2024-08-12",
+            "days": 95,
+            "refs": 7
           }
-        ]
+        ],
+        "selected": []
       }
     }
   },
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "staleflags",
+      "surfaceId": "flags",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "stats",
-            "alert",
-            "flagsCard"
-          ]
+            "note",
+            "card"
+          ],
+          "gap": 4
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
             "statCount",
-            "statRefs",
-            "statOldest"
-          ]
+            "statOldest",
+            "statRefs"
+          ],
+          "gap": 4
         },
         {
           "id": "statCount",
           "component": "Stat",
-          "weight": 1,
-          "label": "Flags at 100% for over 90 days",
-          "value": "8",
+          "label": "Stale flags (100% > 90 days)",
+          "value": "7",
           "icon": "Flag",
-          "tone": "warning"
-        },
-        {
-          "id": "statRefs",
-          "component": "Stat",
-          "weight": 1,
-          "label": "Code references to remove",
-          "value": "74",
-          "icon": "File"
+          "tone": "warning",
+          "weight": 1
         },
         {
           "id": "statOldest",
           "component": "Stat",
-          "weight": 1,
-          "label": "Oldest",
-          "value": "302",
+          "label": "Oldest at 100%",
+          "value": "312",
           "unit": "days",
-          "icon": "Clock"
+          "tone": "danger",
+          "weight": 1
         },
         {
-          "id": "alert",
+          "id": "statRefs",
+          "component": "Stat",
+          "label": "Code references to clean up",
+          "value": "73",
+          "tone": "neutral",
+          "weight": 1
+        },
+        {
+          "id": "note",
           "component": "InlineAlert",
           "tone": "info",
-          "title": "Ready for cleanup",
-          "text": "These flags are on for 100% of traffic in every environment, and none has had a targeting rule change in the last 90 days. You can safely remove them from the code and archive them."
+          "title": "Cleanup candidates",
+          "text": "These flags serve the same variant to every user. Removing them and their code paths reduces evaluation overhead and dead code."
         },
         {
-          "id": "flagsCard",
+          "id": "card",
           "component": "Card",
           "title": "Fully rolled-out flags",
-          "description": "At 100% in production for over 90 days · as of Jun 10, 2025",
+          "description": "100% rollout for more than 90 days, sorted by age",
           "child": "grid",
-          "footer": "footerBar"
+          "footer": "footer"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "rows": {
-            "@path": "/flags"
-          },
-          "selectable": true,
-          "selected": {
-            "@path": "/selected"
-          },
-          "sort": {
-            "key": "days",
-            "dir": "desc"
-          },
-          "density": "compact",
           "columns": [
             {
               "key": "key",
               "header": "Flag",
               "mono": true,
-              "sortable": true,
-              "minWidth": 200
-            },
-            {
-              "key": "service",
-              "header": "Service",
               "sortable": true
             },
             {
@@ -198,13 +163,18 @@
               "sortable": true
             },
             {
-              "key": "rolledOut",
-              "header": "Reached 100%",
+              "key": "rollout",
+              "header": "Rollout",
+              "align": "right"
+            },
+            {
+              "key": "since",
+              "header": "At 100% since",
               "sortable": true
             },
             {
               "key": "days",
-              "header": "Days at 100%",
+              "header": "Days",
               "align": "right",
               "sortable": true
             },
@@ -213,29 +183,37 @@
               "header": "Code refs",
               "align": "right",
               "sortable": true
-            },
-            {
-              "key": "lastChanged",
-              "header": "Last rule change",
-              "sortable": true
             }
-          ]
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "density": "compact",
+          "stickyHeader": true
         },
         {
-          "id": "footerBar",
+          "id": "footer",
           "component": "Row",
-          "justify": "end",
-          "gap": 2,
           "children": [
             "exportBtn",
-            "ticketBtn"
-          ]
+            "cleanupBtn"
+          ],
+          "gap": 2,
+          "justify": "end"
         },
         {
           "id": "exportBtn",
           "component": "Button",
-          "variant": "ghost",
           "label": "Export CSV",
+          "variant": "secondary",
           "leading": "Download",
           "action": {
             "event": {
@@ -244,16 +222,16 @@
           }
         },
         {
-          "id": "ticketBtn",
+          "id": "cleanupBtn",
           "component": "Button",
+          "label": "Create cleanup tasks",
           "variant": "primary",
-          "label": "Create cleanup tickets for selected flags",
-          "leading": "Check",
+          "leading": "Sparkles",
           "action": {
             "event": {
-              "name": "create_cleanup_tickets",
+              "name": "create_cleanup_tasks",
               "context": {
-                "flagIds": {
+                "flags": {
                   "@path": "/selected"
                 }
               }

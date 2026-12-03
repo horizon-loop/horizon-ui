@@ -2,72 +2,66 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "certs",
+      "surfaceId": "tls",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
     }
   },
   {
     "version": "1.0",
     "updateDataModel": {
-      "surfaceId": "certs",
+      "surfaceId": "tls",
       "path": "/",
       "value": {
-        "selected": [],
-        "rows": [
+        "certs": [
           {
             "id": "c1",
-            "domain": "api.payments.acme.io",
+            "domain": "api.acme.io",
             "issuer": "Let's Encrypt R11",
+            "env": "production",
             "expires": "2025-06-14",
-            "days": 3,
-            "renewal": "Failed (DNS-01)",
-            "env": "prod"
+            "daysLeft": 3,
+            "autoRenew": "Failing"
           },
           {
             "id": "c2",
-            "domain": "*.internal.acme.io",
-            "issuer": "Acme Internal CA",
-            "expires": "2025-06-17",
-            "days": 6,
-            "renewal": "Manual",
-            "env": "prod"
+            "domain": "auth.acme.io",
+            "issuer": "DigiCert TLS RSA SHA256 2020",
+            "env": "production",
+            "expires": "2025-06-19",
+            "daysLeft": 8,
+            "autoRenew": "Off"
           },
           {
             "id": "c3",
-            "domain": "auth.acme.io",
-            "issuer": "DigiCert G2",
-            "expires": "2025-06-22",
-            "days": 11,
-            "renewal": "Manual",
-            "env": "prod"
+            "domain": "*.staging.acme.io",
+            "issuer": "Let's Encrypt R10",
+            "env": "staging",
+            "expires": "2025-06-24",
+            "daysLeft": 13,
+            "autoRenew": "On"
           },
           {
             "id": "c4",
-            "domain": "grafana.ops.acme.io",
-            "issuer": "Let's Encrypt R10",
-            "expires": "2025-06-26",
-            "days": 15,
-            "renewal": "Scheduled",
-            "env": "ops"
+            "domain": "grafana.internal.acme.io",
+            "issuer": "Acme Internal CA",
+            "env": "internal",
+            "expires": "2025-07-02",
+            "daysLeft": 21,
+            "autoRenew": "Off"
           },
           {
             "id": "c5",
-            "domain": "staging.acme.io",
-            "issuer": "Let's Encrypt R11",
-            "expires": "2025-07-02",
-            "days": 21,
-            "renewal": "Scheduled",
-            "env": "staging"
-          },
-          {
-            "id": "c6",
             "domain": "cdn.acme.io",
-            "issuer": "Sectigo RSA DV",
+            "issuer": "Amazon RSA 2048 M02",
+            "env": "production",
             "expires": "2025-07-08",
-            "days": 27,
-            "renewal": "Manual",
-            "env": "prod"
+            "daysLeft": 27,
+            "autoRenew": "On"
           }
+        ],
+        "selected": [
+          "c1",
+          "c2"
         ]
       }
     }
@@ -75,84 +69,72 @@
   {
     "version": "1.0",
     "updateComponents": {
-      "surfaceId": "certs",
+      "surfaceId": "tls",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "alert",
+            "banner",
             "stats",
             "tableCard"
-          ]
+          ],
+          "gap": 4
         },
         {
-          "id": "alert",
+          "id": "banner",
           "component": "Banner",
-          "tone": "danger",
-          "title": "Auto-renewal failed for api.payments.acme.io",
-          "text": "DNS-01 challenge failed 3 times since Jun 9. The certificate expires in 3 days."
+          "tone": "warning",
+          "title": "5 certificates expire within 30 days",
+          "text": "2 production certificates expire in under 10 days and will not renew automatically."
         },
         {
           "id": "stats",
           "component": "Row",
-          "gap": 3,
           "children": [
-            "statTotal",
-            "stat7",
-            "statManual"
-          ]
+            "stCritical",
+            "stSoon",
+            "stAuto"
+          ],
+          "gap": 3
         },
         {
-          "id": "statTotal",
+          "id": "stCritical",
           "component": "Stat",
-          "label": "Expiring in 30 days",
-          "value": "6",
-          "icon": "Lock",
+          "label": "Expiring in ≤ 7 days",
+          "value": "1",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "stSoon",
+          "component": "Stat",
+          "label": "Expiring in 8–30 days",
+          "value": "4",
           "tone": "warning",
           "weight": 1
         },
         {
-          "id": "stat7",
+          "id": "stAuto",
           "component": "Stat",
-          "label": "Within 7 days",
-          "value": "2",
-          "icon": "Warning",
-          "tone": "danger",
-          "weight": 1
-        },
-        {
-          "id": "statManual",
-          "component": "Stat",
-          "label": "Need manual renewal",
-          "value": "3",
-          "icon": "Settings",
+          "label": "Auto-renew healthy",
+          "value": "2 of 5",
           "tone": "info",
+          "icon": "Check",
           "weight": 1
         },
         {
           "id": "tableCard",
           "component": "Card",
-          "title": "Certificates expiring before Jul 11, 2025",
-          "description": "Scanned 142 certificates across prod, staging and ops",
+          "title": "Expiring certificates",
+          "description": "Scanned across all load balancers and ingress controllers · sorted by days left",
           "child": "grid",
-          "footer": "actionsRow"
+          "footer": "footer"
         },
         {
           "id": "grid",
           "component": "DataGrid",
-          "rows": {
-            "@path": "/rows"
-          },
-          "selectable": true,
-          "selected": {
-            "@path": "/selected"
-          },
-          "sort": {
-            "key": "days",
-            "dir": "asc"
-          },
           "columns": [
             {
               "key": "domain",
@@ -163,13 +145,12 @@
             },
             {
               "key": "env",
-              "header": "Env",
+              "header": "Environment",
               "sortable": true
             },
             {
               "key": "issuer",
-              "header": "Issuer",
-              "sortable": true
+              "header": "Issuer"
             },
             {
               "key": "expires",
@@ -178,33 +159,45 @@
               "mono": true
             },
             {
-              "key": "days",
+              "key": "daysLeft",
               "header": "Days left",
               "align": "right",
               "sortable": true
             },
             {
-              "key": "renewal",
-              "header": "Renewal",
-              "sortable": true
+              "key": "autoRenew",
+              "header": "Auto-renew"
             }
-          ]
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "density": "compact",
+          "stickyHeader": true
         },
         {
-          "id": "actionsRow",
+          "id": "footer",
           "component": "Row",
-          "gap": 2,
-          "justify": "end",
           "children": [
             "exportBtn",
             "renewBtn"
-          ]
+          ],
+          "gap": 2,
+          "justify": "end"
         },
         {
           "id": "exportBtn",
           "component": "Button",
-          "variant": "secondary",
           "label": "Export CSV",
+          "variant": "ghost",
           "leading": "Download",
           "action": {
             "event": {
@@ -215,8 +208,8 @@
         {
           "id": "renewBtn",
           "component": "Button",
-          "variant": "primary",
           "label": "Renew selected",
+          "variant": "primary",
           "leading": "Refresh",
           "action": {
             "event": {

@@ -1,0 +1,136 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "authtests",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "run": {
+          "id": "t1",
+          "tool": "bash",
+          "title": "go test ./auth/... -v",
+          "status": "error",
+          "durationMs": 4820,
+          "result": "ok   auth/token   0.412s\nFAIL auth/session 1.903s\nFAIL auth/oauth   2.311s\n\n21 passed, 3 failed, 1 skipped",
+          "resultKind": "text"
+        },
+        "rows": [
+          {
+            "id": "1",
+            "suite": "auth/session",
+            "test": "TestSessionExpiry",
+            "reason": "expected session expired after 30m, got active",
+            "location": "session_test.go:88"
+          },
+          {
+            "id": "2",
+            "suite": "auth/session",
+            "test": "TestRefreshRotatesToken",
+            "reason": "nil pointer dereference in Store.Rotate",
+            "location": "store.go:142"
+          },
+          {
+            "id": "3",
+            "suite": "auth/oauth",
+            "test": "TestCallbackInvalidState",
+            "reason": "expected ErrInvalidState, got nil",
+            "location": "callback_test.go:57"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "authtests",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "run",
+            "summary",
+            "grid",
+            "cause"
+          ]
+        },
+        {
+          "id": "run",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/run"
+          }
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "b1",
+            "b2",
+            "b3"
+          ]
+        },
+        {
+          "id": "b1",
+          "component": "Badge",
+          "label": "21 passed",
+          "tone": "success"
+        },
+        {
+          "id": "b2",
+          "component": "Badge",
+          "label": "3 failed",
+          "tone": "danger"
+        },
+        {
+          "id": "b3",
+          "component": "Badge",
+          "label": "1 skipped",
+          "tone": "neutral"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "compact",
+          "columns": [
+            {
+              "key": "suite",
+              "header": "Suite",
+              "mono": true,
+              "width": 130
+            },
+            {
+              "key": "test",
+              "header": "Test",
+              "mono": true,
+              "width": 230
+            },
+            {
+              "key": "reason",
+              "header": "Why it failed"
+            },
+            {
+              "key": "location",
+              "header": "Location",
+              "mono": true,
+              "width": 170
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          }
+        },
+        {
+          "id": "cause",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Likely causes",
+          "text": "Session expiry uses a real clock rather than an injected one, Store.Rotate doesn't guard against a missing session, and the OAuth callback skips state validation when the cookie is absent."
+        }
+      ]
+    }
+  }
+]

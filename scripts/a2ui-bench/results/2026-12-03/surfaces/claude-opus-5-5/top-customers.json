@@ -12,106 +12,96 @@
       "surfaceId": "topcust",
       "path": "/",
       "value": {
-        "rows": [
+        "customers": [
           {
             "id": "c1",
-            "rank": "1",
+            "rank": 1,
             "customer": "Northwind Logistics",
             "plan": "Enterprise",
             "mrr": "$48,200",
-            "prev": "$45,900",
-            "change": "+$2,300",
-            "pct": "▲ +5.0%"
+            "prev": "$45,100",
+            "change": "+6.9%"
           },
           {
             "id": "c2",
-            "rank": "2",
+            "rank": 2,
             "customer": "Acme Robotics",
             "plan": "Enterprise",
             "mrr": "$41,750",
-            "prev": "$42,300",
-            "change": "−$550",
-            "pct": "▼ −1.3%"
+            "prev": "$42,900",
+            "change": "-2.7%"
           },
           {
             "id": "c3",
-            "rank": "3",
-            "customer": "Helios Energy",
+            "rank": 3,
+            "customer": "Helix Health",
             "plan": "Enterprise",
-            "mrr": "$38,900",
-            "prev": "$33,100",
-            "change": "+$5,800",
-            "pct": "▲ +17.5%"
+            "mrr": "$38,400",
+            "prev": "$33,600",
+            "change": "+14.3%"
           },
           {
             "id": "c4",
-            "rank": "4",
-            "customer": "Bluefin Analytics",
+            "rank": 4,
+            "customer": "Globex Retail",
             "plan": "Enterprise",
-            "mrr": "$34,400",
-            "prev": "$34,400",
-            "change": "$0",
-            "pct": "— 0.0%"
+            "mrr": "$35,900",
+            "prev": "$35,900",
+            "change": "0.0%"
           },
           {
             "id": "c5",
-            "rank": "5",
-            "customer": "Kestrel Health",
-            "plan": "Enterprise",
+            "rank": 5,
+            "customer": "Initech Finance",
+            "plan": "Business",
             "mrr": "$31,250",
             "prev": "$29,800",
-            "change": "+$1,450",
-            "pct": "▲ +4.9%"
+            "change": "+4.9%"
           },
           {
             "id": "c6",
-            "rank": "6",
-            "customer": "Orbital Media",
-            "plan": "Business",
-            "mrr": "$27,600",
-            "prev": "$30,950",
-            "change": "−$3,350",
-            "pct": "▼ −10.8%"
+            "rank": 6,
+            "customer": "Umbrella Labs",
+            "plan": "Enterprise",
+            "mrr": "$28,600",
+            "prev": "$31,200",
+            "change": "-8.3%"
           },
           {
             "id": "c7",
-            "rank": "7",
-            "customer": "Granite Bank",
-            "plan": "Enterprise",
-            "mrr": "$25,900",
+            "rank": 7,
+            "customer": "Stark Analytics",
+            "plan": "Business",
+            "mrr": "$26,300",
             "prev": "$24,100",
-            "change": "+$1,800",
-            "pct": "▲ +7.5%"
+            "change": "+9.1%"
           },
           {
             "id": "c8",
-            "rank": "8",
-            "customer": "Lumen Retail",
+            "rank": 8,
+            "customer": "Wayne Media",
             "plan": "Business",
-            "mrr": "$22,300",
-            "prev": "$21,700",
-            "change": "+$600",
-            "pct": "▲ +2.8%"
+            "mrr": "$23,850",
+            "prev": "$23,400",
+            "change": "+1.9%"
           },
           {
             "id": "c9",
-            "rank": "9",
-            "customer": "Vertex Games",
+            "rank": 9,
+            "customer": "Cyberdyne Systems",
             "plan": "Business",
-            "mrr": "$19,850",
-            "prev": "$16,400",
-            "change": "+$3,450",
-            "pct": "▲ +21.0%"
+            "mrr": "$21,400",
+            "prev": "$19,200",
+            "change": "+11.5%"
           },
           {
             "id": "c10",
-            "rank": "10",
-            "customer": "Cobalt Freight",
+            "rank": 10,
+            "customer": "Soylent Foods",
             "plan": "Business",
-            "mrr": "$18,400",
-            "prev": "$18,900",
-            "change": "−$500",
-            "pct": "▼ −2.6%"
+            "mrr": "$19,900",
+            "prev": "$20,600",
+            "change": "-3.4%"
           }
         ]
       }
@@ -125,85 +115,79 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "stats",
+            "statsRow",
             "tableCard",
-            "alert"
-          ]
+            "churnAlert"
+          ],
+          "gap": 4
         },
         {
-          "id": "stats",
+          "id": "statsRow",
           "component": "Row",
-          "gap": 3,
           "children": [
             "statTotal",
-            "statUp",
-            "statDown"
-          ]
+            "statGain",
+            "statDrop"
+          ],
+          "gap": 3
         },
         {
           "id": "statTotal",
           "component": "Stat",
-          "weight": 1,
-          "label": "Top-10 MRR",
-          "value": "$308.6k",
-          "delta": 3.7,
+          "label": "Top 10 MRR",
+          "value": "$315.6k",
+          "delta": 3.2,
           "tone": "success",
           "spark": [
-            279.4,
-            285.1,
-            290.8,
-            297.6,
-            297.6,
-            308.6
-          ]
+            288,
+            294,
+            301,
+            299,
+            306,
+            316
+          ],
+          "weight": 1
         },
         {
-          "id": "statUp",
+          "id": "statGain",
           "component": "Stat",
-          "weight": 1,
-          "label": "Biggest gain · Vertex Games",
-          "value": "+$3,450",
-          "delta": 21,
+          "label": "Biggest gain · Helix Health",
+          "value": "$38,400",
+          "delta": 14.3,
           "tone": "success",
-          "icon": "TrendingUp"
+          "weight": 1
         },
         {
-          "id": "statDown",
+          "id": "statDrop",
           "component": "Stat",
-          "weight": 1,
-          "label": "Biggest drop · Orbital Media",
-          "value": "−$3,350",
-          "delta": -10.8,
+          "label": "Biggest drop · Umbrella Labs",
+          "value": "$28,600",
+          "delta": -8.3,
           "tone": "danger",
-          "icon": "TrendingDown"
+          "weight": 1
         },
         {
           "id": "tableCard",
           "component": "Card",
           "title": "Top 10 customers by monthly revenue",
-          "description": "This month vs. last month · 7 up, 3 down or flat",
-          "child": "grid"
+          "description": "This month vs. last month",
+          "child": "customerGrid"
         },
         {
-          "id": "grid",
+          "id": "customerGrid",
           "component": "DataGrid",
-          "density": "compact",
-          "rows": {
-            "@path": "/rows"
-          },
           "columns": [
             {
               "key": "rank",
               "header": "#",
               "width": 48,
-              "align": "right"
+              "align": "right",
+              "sortable": true
             },
             {
               "key": "customer",
               "header": "Customer",
-              "minWidth": 180,
               "sortable": true
             },
             {
@@ -213,36 +197,43 @@
             },
             {
               "key": "mrr",
-              "header": "MRR (this month)",
+              "header": "MRR",
               "align": "right",
-              "mono": true
+              "mono": true,
+              "sortable": true
             },
             {
               "key": "prev",
               "header": "Last month",
               "align": "right",
-              "mono": true
+              "mono": true,
+              "sortable": true
             },
             {
               "key": "change",
               "header": "Change",
               "align": "right",
-              "mono": true
-            },
-            {
-              "key": "pct",
-              "header": "Change %",
-              "align": "right",
-              "mono": true
+              "mono": true,
+              "sortable": true
             }
-          ]
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "sort": {
+            "key": "rank",
+            "dir": "asc"
+          },
+          "density": "compact",
+          "stickyHeader": true
         },
         {
-          "id": "alert",
+          "id": "churnAlert",
           "component": "InlineAlert",
           "tone": "warning",
-          "title": "Orbital Media is down 10.8%",
-          "text": "They cut 40 seats on the Business plan mid-cycle. Worth a check-in from their account manager before renewal."
+          "title": "Watch Umbrella Labs",
+          "text": "Down $2,600 (-8.3%) after reducing seats; Acme Robotics and Soylent Foods also dipped slightly. Seven of the ten grew or held steady.",
+          "icon": "Warning"
         }
       ]
     }

@@ -1,0 +1,180 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queuePick",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "choice": "",
+        "requirements": {
+          "dailyVolume": "48k emails/day",
+          "peak": "~120/min",
+          "latencyBudget": "<5s p95 enqueue-to-pickup",
+          "durability": "at-least-once with retry + DLQ"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queuePick",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle",
+            "statsRow",
+            "divider",
+            "recommendation",
+            "decision"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Job queue for the email worker",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "Compare the three candidates and pick one. Your choice is sent back with the confirm action.",
+          "variant": "caption"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statVolume",
+            "statPeak",
+            "statBudget"
+          ],
+          "gap": 4,
+          "justify": "start"
+        },
+        {
+          "id": "statVolume",
+          "component": "Stat",
+          "label": "Daily volume",
+          "value": "48k emails",
+          "tone": "info",
+          "icon": "mail"
+        },
+        {
+          "id": "statPeak",
+          "component": "Stat",
+          "label": "Peak rate",
+          "value": "≈120/min",
+          "tone": "info",
+          "icon": "fastForward"
+        },
+        {
+          "id": "statBudget",
+          "component": "Stat",
+          "label": "Latency budget",
+          "value": "<5s p95",
+          "tone": "info",
+          "icon": "calendarToday"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Queue options",
+          "variant": "solid"
+        },
+        {
+          "id": "recommendation",
+          "component": "InlineAlert",
+          "tone": "accent",
+          "title": "Recommendation: Amazon SQS",
+          "text": "Fully managed, FIFO + DLQ + redrive out of the box, easily covers 48k emails/day with sub-second pickup. Choose Redis Streams if you need sub-millisecond enqueue and already run Redis; choose a Postgres table only if volume stays low and you want zero new infrastructure.",
+          "icon": "info"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Which queue backs the email worker?",
+          "options": [
+            {
+              "id": "redis-streams",
+              "title": "Redis Streams",
+              "description": "In-memory stream with consumer groups and a pending entries list; you run and tune Redis yourself.",
+              "pros": [
+                "Sub-millisecond enqueue and pickup",
+                "Consumer groups + PEL give at-least-once with automatic retry",
+                "Cheap and familiar if Redis is already in the stack",
+                "Easy local dev, great for tests"
+              ],
+              "cons": [
+                "Memory-first: needs AOF/RDB persistence config to survive crashes",
+                "No native delayed/scheduled jobs (workaround with sorted sets)",
+                "You operate, monitor and scale Redis",
+                "PEL can grow unbounded if workers crash mid-job"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "sqs",
+              "title": "Amazon SQS",
+              "description": "Fully managed queue service; FIFO queues with DLQ and redrive policy, no servers to run.",
+              "pros": [
+                "Zero infrastructure to operate or patch",
+                "Scales to any throughput; 14-day message retention",
+                "FIFO queues, DLQ + redrive policy built in",
+                "At-least-once delivery; visibility timeout handles retries",
+                "Pay per request — cheap at 48k jobs/day"
+              ],
+              "cons": [
+                "Polling can add tens of ms to seconds of pickup latency",
+                "You must make the email worker idempotent (dedupe by message id)",
+                "AWS vendor lock-in",
+                "Cost grows linearly at very high volume"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "postgres-table",
+              "title": "Postgres table (SELECT ... SKIP LOCKED)",
+              "description": "A jobs table polled by workers with SKIP LOCKED; no new infrastructure, transactions with your email rows.",
+              "pros": [
+                "Zero new infra — uses the Postgres you already run",
+                "Job insert can be transactional with the email record",
+                "Exactly the durability Postgres already provides",
+                "Perfect for low-to-moderate volume"
+              ],
+              "cons": [
+                "Polling load and bloat/vacuum pressure at high throughput",
+                "No built-in DLQ, delay or retry without extra tables and cron",
+                "Does not scale to millions of jobs/day",
+                "Latency floor of your poll interval"
+              ],
+              "recommended": false,
+              "effort": "medium"
+            }
+          ],
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "queuePicked",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,232 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flags90",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flags90",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "mainCard",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statCount",
+            "statOldest",
+            "statTotal"
+          ],
+          "gap": 4,
+          "align": "start"
+        },
+        {
+          "id": "statCount",
+          "component": "Stat",
+          "label": "Flags past 90 days at 100%",
+          "value": "8",
+          "tone": "accent",
+          "icon": "Check"
+        },
+        {
+          "id": "statOldest",
+          "component": "Stat",
+          "label": "Longest at 100%",
+          "value": "210 days",
+          "tone": "neutral",
+          "icon": "fastForward"
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Fully rolled out (prod)",
+          "value": "19 of 48",
+          "tone": "neutral"
+        },
+        {
+          "id": "mainCard",
+          "component": "Card",
+          "title": "Feature flags fully rolled out for more than 90 days",
+          "description": "Production · as of Jun 30, 2025",
+          "child": "flagGrid",
+          "footer": "actionRow",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "flagGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "flag",
+              "header": "Flag",
+              "minWidth": 230,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "team",
+              "header": "Owner",
+              "minWidth": 140,
+              "sortable": true
+            },
+            {
+              "key": "type",
+              "header": "Type",
+              "width": 110,
+              "sortable": true
+            },
+            {
+              "key": "since",
+              "header": "At 100% since",
+              "width": 130,
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days at 100%",
+              "width": 130,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "f1",
+              "flag": "checkout-one-page-flow",
+              "team": "Payments",
+              "type": "release",
+              "since": "2024-12-02",
+              "days": 210
+            },
+            {
+              "id": "f2",
+              "flag": "sso-scim-provisioning",
+              "team": "Identity",
+              "type": "release",
+              "since": "2025-01-08",
+              "days": 173
+            },
+            {
+              "id": "f3",
+              "flag": "search-semantic-ranking",
+              "team": "Search",
+              "type": "release",
+              "since": "2025-01-27",
+              "days": 154
+            },
+            {
+              "id": "f4",
+              "flag": "image-cdn-avif",
+              "team": "Media Infra",
+              "type": "perf",
+              "since": "2025-02-05",
+              "days": 145
+            },
+            {
+              "id": "f5",
+              "flag": "dashboard-nav-v3",
+              "team": "Web Platform",
+              "type": "release",
+              "since": "2025-02-19",
+              "days": 131
+            },
+            {
+              "id": "f6",
+              "flag": "graphql-federated-gateway",
+              "team": "API Platform",
+              "type": "infra",
+              "since": "2025-03-01",
+              "days": 121
+            },
+            {
+              "id": "f7",
+              "flag": "push-notifications-v2",
+              "team": "Mobile",
+              "type": "release",
+              "since": "2025-03-14",
+              "days": 108
+            },
+            {
+              "id": "f8",
+              "flag": "usage-telemetry-sampling",
+              "team": "Observability",
+              "type": "ops",
+              "since": "2025-03-30",
+              "days": 92
+            }
+          ],
+          "sort": {
+            "key": "days",
+            "dir": "desc"
+          },
+          "density": "compact",
+          "stickyHeader": true,
+          "maxHeight": 360
+        },
+        {
+          "id": "actionRow",
+          "component": "Row",
+          "children": [
+            "cleanupBtn",
+            "exportBtn"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "cleanupBtn",
+          "component": "Button",
+          "label": "Queue cleanup review",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "queueCleanup",
+              "context": {
+                "flagCount": 8
+              }
+            }
+          }
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "ghost",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "exportFlags",
+              "context": {
+                "format": "csv"
+              }
+            }
+          }
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Not included",
+          "text": "onboarding-tour-v3 (81 days) and ai-reply-suggestions (44 days) have not reached 90 days yet, and staged flags like beta-search-ui (67% rollout) are not fully rolled out.",
+          "icon": "info"
+        }
+      ]
+    }
+  }
+]

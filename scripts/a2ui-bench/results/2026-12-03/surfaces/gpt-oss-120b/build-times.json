@@ -1,0 +1,124 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "ciSurface",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "trend": [
+          120,
+          130,
+          125,
+          140,
+          150,
+          160,
+          155
+        ],
+        "jobs": [
+          {
+            "id": "1",
+            "name": "test-backend",
+            "duration": 15,
+            "status": "slow"
+          },
+          {
+            "id": "2",
+            "name": "build-frontend",
+            "duration": 12,
+            "status": "slow"
+          },
+          {
+            "id": "3",
+            "name": "lint",
+            "duration": 5,
+            "status": "ok"
+          },
+          {
+            "id": "4",
+            "name": "integration",
+            "duration": 20,
+            "status": "slow"
+          },
+          {
+            "id": "5",
+            "name": "deploy",
+            "duration": 8,
+            "status": "ok"
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerText",
+            "trendSparkline",
+            "jobsGrid"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "text": "CI Build Times Trend (last month)",
+          "variant": "body"
+        },
+        {
+          "id": "trendSparkline",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/trend"
+          },
+          "height": 40,
+          "tone": "info"
+        },
+        {
+          "id": "jobsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Job",
+              "width": 150,
+              "minWidth": 100,
+              "align": "left",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "duration",
+              "header": "Duration (min)",
+              "width": 120,
+              "minWidth": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": false
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 80,
+              "minWidth": 60,
+              "align": "center",
+              "sortable": false,
+              "mono": false
+            }
+          ],
+          "rows": {
+            "@path": "/jobs"
+          },
+          "sort": {
+            "key": "duration",
+            "dir": "desc"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 300
+        }
+      ]
+    }
+  }
+]

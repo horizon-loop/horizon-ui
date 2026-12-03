@@ -1,0 +1,242 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "searchBudget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "searchBudget",
+      "path": "/",
+      "value": {
+        "month": "September 2025",
+        "budgetMinutes": 43.2,
+        "usedMinutes": 12.4,
+        "remainingMinutes": 30.8,
+        "remainingPercent": 71.3,
+        "budgetUsedPercent": 28.7,
+        "availability": 99.94,
+        "slo": 99.9,
+        "periodStart": "2025-09-01",
+        "periodEnd": "2025-09-30",
+        "daysRemaining": 9,
+        "projectedUnusedMinutes": 33
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "searchBudget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "summary",
+            "metrics",
+            "alert",
+            "detail"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "titleCol",
+            "status"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "titleCol",
+          "component": "Column",
+          "children": [
+            "title",
+            "subtitle"
+          ],
+          "gap": 1
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Search service · error budget",
+          "variant": "body"
+        },
+        {
+          "id": "subtitle",
+          "component": "Text",
+          "text": "September 2025 · 9 days remaining",
+          "variant": "caption"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy",
+          "detail": "71% budget left"
+        },
+        {
+          "id": "summary",
+          "component": "Card",
+          "child": "summaryBody",
+          "title": "Budget remaining",
+          "description": "Error budget is the allowed downtime before the availability SLO is breached.",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "summaryBody",
+          "component": "Column",
+          "children": [
+            "remainingStat",
+            "budgetBar",
+            "remainingText"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "remainingStat",
+          "component": "Stat",
+          "label": "Remaining error budget",
+          "value": "30.8 min",
+          "delta": 71.3,
+          "unit": "of monthly budget left",
+          "tone": "success",
+          "icon": "Check",
+          "spark": [
+            12.4,
+            12.1,
+            11.6,
+            11.2,
+            10.4
+          ]
+        },
+        {
+          "id": "budgetBar",
+          "component": "ProgressBar",
+          "value": 71.3,
+          "max": 100,
+          "tone": "success",
+          "size": "md",
+          "label": "Error budget remaining",
+          "showValue": false
+        },
+        {
+          "id": "remainingText",
+          "component": "Text",
+          "text": "30.8 of 43.2 minutes remaining · 71.3% left",
+          "variant": "body"
+        },
+        {
+          "id": "metrics",
+          "component": "Row",
+          "children": [
+            "budgetCard",
+            "sloCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "budgetCard",
+          "component": "Card",
+          "child": "budgetCardBody",
+          "title": "Budget consumed",
+          "padding": "md"
+        },
+        {
+          "id": "budgetCardBody",
+          "component": "Column",
+          "children": [
+            "usedStat",
+            "usedText"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "usedStat",
+          "component": "Stat",
+          "label": "Used this month",
+          "value": "12.4 min",
+          "delta": 28.7,
+          "tone": "info",
+          "icon": "Warning"
+        },
+        {
+          "id": "usedText",
+          "component": "Text",
+          "text": "28.7% of the 43.2 min budget consumed",
+          "variant": "caption"
+        },
+        {
+          "id": "sloCard",
+          "component": "Card",
+          "child": "sloCardBody",
+          "title": "Availability vs SLO",
+          "padding": "md"
+        },
+        {
+          "id": "sloCardBody",
+          "component": "Column",
+          "children": [
+            "availabilityStat",
+            "sloText"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "availabilityStat",
+          "component": "Stat",
+          "label": "Current availability",
+          "value": "99.94%",
+          "delta": 0.04,
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "sloText",
+          "component": "Text",
+          "text": "SLO target: 99.90% · 0.04 points above target",
+          "variant": "caption"
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "On track",
+          "text": "At the current error rate, the service is expected to finish the month with about 33 minutes of budget unused.",
+          "icon": "Check"
+        },
+        {
+          "id": "detail",
+          "component": "Accordion",
+          "items": [
+            {
+              "value": "details",
+              "title": "How this is calculated",
+              "content": "detailBody",
+              "icon": "help",
+              "meta": "SLO 99.9%"
+            }
+          ],
+          "type": "single",
+          "variant": "plain",
+          "value": []
+        },
+        {
+          "id": "detailBody",
+          "component": "Markdown",
+          "source": "**Monthly error budget:** 43.2 min (0.1% of the month)\n\n**Consumed:** 12.4 min\n\n**Remaining:** 30.8 min (71.3%)\n\nThe budget is the permitted downtime before the 99.9% availability SLO is at risk. Current availability is 99.94%."
+        }
+      ]
+    }
+  }
+]

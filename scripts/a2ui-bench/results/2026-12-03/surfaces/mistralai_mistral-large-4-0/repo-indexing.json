@@ -1,0 +1,494 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "idx",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "idx",
+      "path": "/",
+      "value": {
+        "status": "syncing",
+        "progress": 68,
+        "files": "12,480",
+        "filesDelta": 4.2,
+        "symbols": "8,512",
+        "symbolsDelta": 2.8,
+        "vectors": "68%",
+        "vectorsDelta": 12.1,
+        "pkgs": "14",
+        "pkgsDelta": 0,
+        "steps": [
+          {
+            "id": "s1",
+            "label": "Scan workspace",
+            "description": "14 packages, 3 apps, 12,480 files discovered",
+            "status": "done"
+          },
+          {
+            "id": "s2",
+            "label": "Parse sources",
+            "description": "TypeScript, TSX and Go sources parsed with ts-morph / go/ast",
+            "status": "done"
+          },
+          {
+            "id": "s3",
+            "label": "Extract symbols",
+            "description": "8,512 symbols: classes, functions, interfaces, routes",
+            "status": "done"
+          },
+          {
+            "id": "s4",
+            "label": "Build embeddings",
+            "description": "Batch 34/50 - 8,512 of 12,480 files vectorized",
+            "status": "active"
+          },
+          {
+            "id": "s5",
+            "label": "Write index",
+            "description": "Persist .index/ symbol table and vector store",
+            "status": "pending"
+          }
+        ],
+        "tree": [
+          {
+            "id": "root",
+            "label": "acme-platform",
+            "kind": "folder-open",
+            "meta": "monorepo root",
+            "children": [
+              {
+                "id": "apps",
+                "label": "apps",
+                "kind": "folder",
+                "meta": "3 apps",
+                "children": [
+                  {
+                    "id": "web",
+                    "label": "web",
+                    "kind": "source-folder",
+                    "meta": "412 files",
+                    "children": [
+                      {
+                        "id": "webSrc",
+                        "label": "src",
+                        "kind": "tsx",
+                        "meta": "298 files"
+                      },
+                      {
+                        "id": "webCfg",
+                        "label": "next.config.ts",
+                        "kind": "ts",
+                        "meta": "indexed"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "api",
+                    "label": "api",
+                    "kind": "source-folder",
+                    "meta": "268 files",
+                    "children": [
+                      {
+                        "id": "apiRoutes",
+                        "label": "routes",
+                        "kind": "ts",
+                        "meta": "54 files"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "docs",
+                    "label": "docs",
+                    "kind": "md",
+                    "meta": "38 pages"
+                  }
+                ]
+              },
+              {
+                "id": "packages",
+                "label": "packages",
+                "kind": "folder",
+                "meta": "14 packages",
+                "children": [
+                  {
+                    "id": "ui",
+                    "label": "@acme/ui",
+                    "kind": "module",
+                    "meta": "186 files"
+                  },
+                  {
+                    "id": "core",
+                    "label": "@acme/core",
+                    "kind": "module",
+                    "meta": "324 files"
+                  },
+                  {
+                    "id": "auth",
+                    "label": "@acme/auth",
+                    "kind": "module",
+                    "meta": "97 files"
+                  },
+                  {
+                    "id": "billing",
+                    "label": "@acme/billing",
+                    "kind": "module",
+                    "meta": "143 files"
+                  },
+                  {
+                    "id": "shared",
+                    "label": "@acme/shared",
+                    "kind": "module",
+                    "meta": "88 files"
+                  }
+                ]
+              },
+              {
+                "id": "infra",
+                "label": "infra",
+                "kind": "docker",
+                "meta": "12 files"
+              },
+              {
+                "id": "scripts",
+                "label": "scripts",
+                "kind": "shell",
+                "meta": "9 files"
+              }
+            ]
+          }
+        ],
+        "packages": [
+          {
+            "id": "p1",
+            "name": "@acme/ui",
+            "type": "package",
+            "status": "ok",
+            "updated": "2m ago",
+            "size": "1.2 MB"
+          },
+          {
+            "id": "p2",
+            "name": "@acme/core",
+            "type": "package",
+            "status": "syncing",
+            "updated": "just now",
+            "size": "2.8 MB"
+          },
+          {
+            "id": "p3",
+            "name": "@acme/auth",
+            "type": "package",
+            "status": "ok",
+            "updated": "4m ago",
+            "size": "640 KB"
+          },
+          {
+            "id": "p4",
+            "name": "@acme/billing",
+            "type": "package",
+            "status": "syncing",
+            "updated": "just now",
+            "size": "980 KB"
+          },
+          {
+            "id": "p5",
+            "name": "web",
+            "type": "app",
+            "status": "ok",
+            "updated": "6m ago",
+            "size": "3.4 MB"
+          },
+          {
+            "id": "p6",
+            "name": "api",
+            "type": "service",
+            "status": "warning",
+            "updated": "9m ago",
+            "size": "2.1 MB"
+          },
+          {
+            "id": "p7",
+            "name": "docs",
+            "type": "app",
+            "status": "ok",
+            "updated": "11m ago",
+            "size": "410 KB"
+          }
+        ],
+        "timeline": [
+          {
+            "id": "t1",
+            "title": "Workspace scan complete",
+            "time": "10:42:01",
+            "description": "14 packages, 3 apps, 12,480 files discovered across the monorepo",
+            "status": "done"
+          },
+          {
+            "id": "t2",
+            "title": "Parsing sources",
+            "time": "10:42:18",
+            "description": "ts-morph parse of apps/web, apps/api and packages/*",
+            "status": "done"
+          },
+          {
+            "id": "t3",
+            "title": "Symbols extracted",
+            "time": "10:43:05",
+            "description": "8,512 symbols: classes, functions, types, API routes",
+            "status": "done"
+          },
+          {
+            "id": "t4",
+            "title": "Embedding generation running",
+            "time": "10:43:40",
+            "description": "Batch 34/50 - 8,512 of 12,480 files vectorized",
+            "status": "active"
+          },
+          {
+            "id": "t5",
+            "title": "Index write pending",
+            "time": "-",
+            "description": "Will persist .index/ symbol table and vector store",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "idx",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "progressCard",
+            "statsRow",
+            "coverageRow",
+            "activityCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "headLeft",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "headLeft",
+          "component": "Row",
+          "children": [
+            "repoIcon",
+            "titleText"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "repoIcon",
+          "component": "Icon",
+          "name": "folder"
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "acme-platform - monorepo index"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/status"
+          },
+          "label": "Indexing",
+          "detail": "batch 34/50 - 68%"
+        },
+        {
+          "id": "progressCard",
+          "component": "Card",
+          "title": "Indexing progress",
+          "description": "Embeddings are being generated for every discovered file",
+          "child": "progressCol",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "progressCol",
+          "component": "Column",
+          "children": [
+            "progressBar",
+            "steps"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "progressBar",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/progress"
+          },
+          "max": 100,
+          "showValue": true,
+          "label": "Overall progress",
+          "tone": "accent",
+          "size": "md"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "vertical"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statFiles",
+            "statSymbols",
+            "statVectors",
+            "statPkgs"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "label": "Files indexed",
+          "value": {
+            "@path": "/files"
+          },
+          "delta": {
+            "@path": "/filesDelta"
+          },
+          "tone": "success",
+          "icon": "File",
+          "weight": 1
+        },
+        {
+          "id": "statSymbols",
+          "component": "Stat",
+          "label": "Symbols extracted",
+          "value": {
+            "@path": "/symbols"
+          },
+          "delta": {
+            "@path": "/symbolsDelta"
+          },
+          "tone": "accent",
+          "icon": "GitBranch",
+          "weight": 1
+        },
+        {
+          "id": "statVectors",
+          "component": "Stat",
+          "label": "Vector coverage",
+          "value": {
+            "@path": "/vectors"
+          },
+          "delta": {
+            "@path": "/vectorsDelta"
+          },
+          "tone": "ai",
+          "icon": "Sparkles",
+          "weight": 1
+        },
+        {
+          "id": "statPkgs",
+          "component": "Stat",
+          "label": "Packages covered",
+          "value": {
+            "@path": "/pkgs"
+          },
+          "delta": {
+            "@path": "/pkgsDelta"
+          },
+          "tone": "neutral",
+          "icon": "Folder",
+          "weight": 1
+        },
+        {
+          "id": "coverageRow",
+          "component": "Row",
+          "children": [
+            "covCard",
+            "pkgCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "covCard",
+          "component": "Card",
+          "title": "Repository coverage",
+          "description": "Top-level layout of everything scanned so far",
+          "child": "tree",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree"
+          },
+          "expanded": [
+            "root",
+            "apps",
+            "packages"
+          ],
+          "indentGuides": true
+        },
+        {
+          "id": "pkgCard",
+          "component": "Card",
+          "title": "Packages & apps",
+          "description": "Per-package indexing status",
+          "child": "pkgTable",
+          "padding": "md",
+          "elevation": 1,
+          "weight": 1
+        },
+        {
+          "id": "pkgTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/packages"
+          }
+        },
+        {
+          "id": "activityCard",
+          "component": "Card",
+          "title": "Indexing activity",
+          "description": "Live log of the indexing pipeline",
+          "child": "timeline",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        }
+      ]
+    }
+  }
+]

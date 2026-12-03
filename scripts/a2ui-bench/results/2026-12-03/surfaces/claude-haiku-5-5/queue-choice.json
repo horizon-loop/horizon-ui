@@ -2,104 +2,101 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "email_queue_choice",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
-      "dataModel": {
-        "choice": [],
-        "otherText": ""
-      },
+      "surfaceId": "queue_pick",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "queue_pick",
+      "path": "/",
+      "value": {
+        "choice": ""
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queue_pick",
       "components": [
         {
           "id": "root",
           "component": "Column",
           "children": [
-            "queueQuestion"
+            "decision"
           ],
-          "gap": 2
+          "gap": 3
         },
         {
-          "id": "queueQuestion",
-          "component": "Question",
-          "title": "Which queue should the email worker use?",
-          "description": "I recommend the Postgres table. Email jobs are enqueued alongside the rows they belong to, so one transaction covers both, and you add no new system to run.",
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Job queue for the email worker",
           "options": [
             {
-              "id": "redis_streams",
-              "label": "Redis Streams",
-              "description": "Fast consumer groups with acknowledgements, backed by Redis.",
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "Append-only log with consumer groups, acks and pending-entry recovery for retries.",
               "pros": [
-                "Very low latency and high throughput",
-                "Consumer groups, pending-entry list and XCLAIM for retries",
-                "Good fit if Redis already runs in production"
+                "Sub-millisecond enqueue and dequeue",
+                "Consumer groups and retry handling built in",
+                "Fits if Redis is already in the stack"
               ],
               "cons": [
-                "Another stateful system to run, back up and monitor",
-                "Durability depends on AOF/replica settings",
-                "Enqueue is not transactional with your Postgres writes"
+                "Another stateful service to run and back up",
+                "Memory-bound, so durability depends on AOF or RDB config",
+                "No built-in dead-letter queue"
               ],
-              "effort": "medium",
-              "detail": "Stream per job type, XREADGROUP in the worker, XAUTOCLAIM for stuck messages."
+              "recommended": false,
+              "effort": "medium"
             },
             {
               "id": "sqs",
-              "label": "Amazon SQS",
-              "description": "Fully managed queue with a visibility timeout and a built-in dead-letter queue.",
+              "title": "Amazon SQS",
+              "description": "Managed queue with visibility timeouts, redrive to a dead-letter queue and no servers to run.",
               "pros": [
-                "No servers to operate, scales with the load",
+                "Fully managed, scales without capacity planning",
                 "Built-in dead-letter queue and redrive policy",
-                "At-least-once delivery with per-message visibility timeout"
+                "Durable across availability zones by default"
               ],
               "cons": [
-                "Enqueue is not transactional with your database writes",
-                "Per-request cost, and standard queues can deliver out of order",
-                "Needs IAM roles, queue policies and local emulation for tests"
+                "Ties the worker to AWS and adds per-request cost",
+                "Standard queues are at-least-once, so emails may send twice",
+                "Polling latency is higher than Redis"
               ],
-              "effort": "medium",
-              "detail": "One standard queue plus a DLQ, long polling in the worker, idempotency keys in the email log."
+              "recommended": false,
+              "effort": "low"
             },
             {
-              "id": "postgres_table",
-              "label": "Postgres table",
-              "description": "A jobs table claimed with SELECT ... FOR UPDATE SKIP LOCKED.",
+              "id": "postgres",
+              "title": "Postgres table",
+              "description": "A jobs table claimed with SELECT ... FOR UPDATE SKIP LOCKED, in the database the app already uses.",
               "pros": [
-                "Enqueue in the same transaction as the business write",
-                "No new infrastructure, backups and tooling already in place",
-                "Easy to inspect, retry and cancel jobs with SQL"
+                "No new infrastructure, and jobs commit with the data that created them",
+                "Transactional enqueue avoids lost or orphaned emails",
+                "Easy to inspect, retry and cancel with plain SQL"
               ],
               "cons": [
-                "Polling adds load; throughput tops out well below a broker",
-                "You write the retry, backoff and cleanup logic yourself",
-                "Needs an index and a vacuum plan as the table grows"
+                "Polling load on the database at high throughput",
+                "You build retries, backoff and cleanup yourself",
+                "Not built for very high message rates"
               ],
               "recommended": true,
-              "effort": "low",
-              "detail": "jobs(id, kind, payload, run_at, attempts, locked_until); claim with SKIP LOCKED, retry with run_at backoff."
+              "effort": "low"
             }
           ],
           "value": {
             "@path": "/choice"
           },
-          "multiple": false,
-          "allowOther": true,
-          "allowMore": true,
-          "otherText": {
-            "@path": "/otherText"
-          },
-          "status": "open",
-          "thread": [],
-          "onSubmit": {
+          "onConfirm": {
             "event": {
-              "name": "email_queue_choice",
+              "name": "pick_queue",
               "context": {
                 "choice": {
                   "@path": "/choice"
-                },
-                "otherText": {
-                  "@path": "/otherText"
                 }
-              },
-              "userMessage": "I pick the queue option above."
+              }
             }
           }
         }

@@ -1,0 +1,280 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bug",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "",
+          "steps": "",
+          "screenshot": []
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bug",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "card"
+          ]
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "File a bug",
+          "description": "Describe the problem so the team can reproduce it.",
+          "child": "form",
+          "footer": "actions"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "shotField"
+          ]
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "required": true,
+          "hint": "A short summary of what went wrong.",
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Checkout button does nothing on Safari",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Add a title."
+            },
+            {
+              "condition": {
+                "@call": "length",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  },
+                  "max": 120
+                }
+              },
+              "message": "Keep the title under 120 characters."
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "required": true,
+          "child": "severityInput"
+        },
+        {
+          "id": "severityInput",
+          "component": "RadioGroup",
+          "orientation": "horizontal",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "options": [
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "Outage or data loss"
+            },
+            {
+              "value": "major",
+              "label": "Major",
+              "description": "Feature broken, no workaround"
+            },
+            {
+              "value": "minor",
+              "label": "Minor",
+              "description": "Has a workaround"
+            },
+            {
+              "value": "trivial",
+              "label": "Trivial",
+              "description": "Cosmetic"
+            }
+          ],
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/severity"
+                  }
+                }
+              },
+              "message": "Pick a severity."
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "required": true,
+          "hint": "Number each step, then add the expected and actual result.",
+          "child": "stepsInput"
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "minRows": 5,
+          "placeholder": "1. Go to /checkout\n2. Click \"Pay now\"\n\nExpected: payment dialog opens\nActual: nothing happens",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Add steps to reproduce."
+            }
+          ]
+        },
+        {
+          "id": "shotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "hint": "PNG, JPG or GIF, up to 10 MB.",
+          "child": "shotInput"
+        },
+        {
+          "id": "shotInput",
+          "component": "FileDrop",
+          "title": "Drop a screenshot or click to browse",
+          "accept": "image/png,image/jpeg,image/gif",
+          "multiple": false,
+          "status": "idle",
+          "onFiles": {
+            "event": {
+              "name": "attach_screenshot"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "cancelBtn",
+            "submitBtn"
+          ]
+        },
+        {
+          "id": "cancelBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Cancel",
+          "action": {
+            "event": {
+              "name": "cancel_bug"
+            }
+          }
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "File bug",
+          "leading": "Bug",
+          "action": {
+            "event": {
+              "name": "submit_bug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "and",
+                "args": {
+                  "values": [
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/title"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/severity"
+                        }
+                      }
+                    },
+                    {
+                      "@call": "required",
+                      "args": {
+                        "value": {
+                          "@path": "/bug/steps"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "message": "Fill in the title, severity and steps."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

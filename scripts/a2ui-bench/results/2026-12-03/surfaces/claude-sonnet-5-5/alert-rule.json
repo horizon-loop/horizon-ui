@@ -5,10 +5,11 @@
       "surfaceId": "alert",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
       "dataModel": {
-        "name": "High error rate",
-        "threshold": 5,
-        "minutes": 5,
-        "channel": "pagerduty"
+        "alert": {
+          "threshold": 5,
+          "minutes": 5,
+          "name": "High error rate"
+        }
       }
     }
   },
@@ -20,108 +21,123 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
             "card"
-          ]
+          ],
+          "gap": 4
         },
         {
           "id": "card",
           "component": "Card",
           "title": "Error rate alert",
-          "description": "Page me when the error rate stays above the threshold for the chosen duration.",
+          "description": "Page the on-call engineer when errors stay elevated.",
           "child": "form",
           "footer": "actions"
         },
         {
           "id": "form",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "fName",
-            "fThreshold",
-            "fMinutes",
-            "fChannel",
+            "nameField",
+            "thresholdField",
+            "minutesField",
             "summary"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "nameField",
+          "component": "FormField",
+          "label": "Alert name",
+          "child": "nameInput",
+          "required": true
+        },
+        {
+          "id": "nameInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/alert/name"
+          },
+          "placeholder": "Alert name",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/name"
+                  }
+                }
+              },
+              "message": "Name is required"
+            }
           ]
         },
         {
-          "id": "fName",
-          "component": "FormField",
-          "label": "Alert name",
-          "child": "name"
-        },
-        {
-          "id": "name",
-          "component": "TextField",
-          "value": {
-            "@path": "/name"
-          }
-        },
-        {
-          "id": "fThreshold",
+          "id": "thresholdField",
           "component": "FormField",
           "label": "Error rate threshold",
-          "hint": "Alert fires when errors exceed this share of requests.",
-          "child": "threshold"
+          "hint": "Alert when the error rate is above this percentage.",
+          "child": "thresholdInput",
+          "required": true
         },
         {
-          "id": "threshold",
+          "id": "thresholdInput",
           "component": "NumberField",
           "value": {
-            "@path": "/threshold"
+            "@path": "/alert/threshold"
           },
           "min": 0.1,
           "max": 100,
           "step": 0.5,
-          "unit": "%"
+          "unit": "%",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0.1,
+                  "max": 100
+                }
+              },
+              "message": "Enter a value between 0.1 and 100"
+            }
+          ]
         },
         {
-          "id": "fMinutes",
+          "id": "minutesField",
           "component": "FormField",
           "label": "Sustained for",
-          "hint": "The rate must stay above the threshold this long.",
-          "child": "minutes"
+          "hint": "How long the rate must stay above the threshold before paging.",
+          "child": "minutesInput",
+          "required": true
         },
         {
-          "id": "minutes",
+          "id": "minutesInput",
           "component": "NumberField",
           "value": {
-            "@path": "/minutes"
+            "@path": "/alert/minutes"
           },
           "min": 1,
           "max": 120,
           "step": 1,
-          "unit": "min"
-        },
-        {
-          "id": "fChannel",
-          "component": "FormField",
-          "label": "Page via",
-          "child": "channel"
-        },
-        {
-          "id": "channel",
-          "component": "Select",
-          "value": {
-            "@path": "/channel"
-          },
-          "options": [
+          "unit": "min",
+          "@checks": [
             {
-              "value": "pagerduty",
-              "label": "PagerDuty"
-            },
-            {
-              "value": "opsgenie",
-              "label": "Opsgenie"
-            },
-            {
-              "value": "sms",
-              "label": "SMS"
-            },
-            {
-              "value": "slack",
-              "label": "Slack #oncall"
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/minutes"
+                  },
+                  "min": 1,
+                  "max": 120
+                }
+              },
+              "message": "Enter 1 to 120 minutes"
             }
           ]
         },
@@ -129,42 +145,39 @@
           "id": "summary",
           "component": "InlineAlert",
           "tone": "info",
+          "title": "Summary",
           "text": {
             "@call": "formatString",
             "args": {
-              "value": "Page when error rate is above ${/threshold}% for ${/minutes} minutes."
+              "value": "Page on-call when the error rate is above ${/alert/threshold}% for ${/alert/minutes} minutes."
             }
           }
         },
         {
           "id": "actions",
-          "component": "Row",
-          "justify": "end",
+          "component": "Tray",
           "children": [
-            "create"
+            "saveBtn"
           ]
         },
         {
-          "id": "create",
+          "id": "saveBtn",
           "component": "Button",
-          "variant": "primary",
           "label": "Create alert",
+          "variant": "primary",
           "leading": "Bell",
           "action": {
             "event": {
-              "name": "create_alert",
+              "name": "createAlert",
               "context": {
                 "name": {
-                  "@path": "/name"
+                  "@path": "/alert/name"
                 },
                 "threshold": {
-                  "@path": "/threshold"
+                  "@path": "/alert/threshold"
                 },
                 "minutes": {
-                  "@path": "/minutes"
-                },
-                "channel": {
-                  "@path": "/channel"
+                  "@path": "/alert/minutes"
                 }
               }
             }

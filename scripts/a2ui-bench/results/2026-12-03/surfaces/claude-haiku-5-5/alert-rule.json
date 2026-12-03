@@ -2,39 +2,56 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "errorRateAlert",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
-        "alert": {
-          "threshold": 5,
-          "minutes": 10
-        }
-      },
+      "surfaceId": "alertSetup",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "alertSetup",
+      "path": "/",
+      "value": {
+        "threshold": 5,
+        "minutes": 10
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "alertSetup",
       "components": [
         {
           "id": "root",
-          "component": "Card",
-          "title": "New alert: error rate",
-          "description": "Page you when the error rate stays above the threshold for the set time.",
-          "padding": "md",
-          "child": "formCol"
+          "component": "Column",
+          "children": [
+            "alertCard"
+          ],
+          "gap": 3
         },
         {
-          "id": "formCol",
+          "id": "alertCard",
+          "component": "Card",
+          "title": "Error rate alert",
+          "description": "Page me when errors stay above the threshold.",
+          "child": "alertBody"
+        },
+        {
+          "id": "alertBody",
           "component": "Column",
-          "gap": 4,
           "children": [
             "thresholdField",
-            "durationField",
-            "summary",
-            "actions"
-          ]
+            "minutesField",
+            "createAlert"
+          ],
+          "gap": 3
         },
         {
           "id": "thresholdField",
           "component": "FormField",
           "label": "Error rate threshold",
-          "hint": "Share of requests that fail, in percent.",
+          "hint": "Percent of requests failing",
           "required": true,
           "child": "thresholdInput"
         },
@@ -42,113 +59,77 @@
           "id": "thresholdInput",
           "component": "NumberField",
           "value": {
-            "@path": "/alert/threshold"
+            "@path": "/threshold"
           },
           "min": 0,
           "max": 100,
           "step": 0.5,
           "unit": "%",
-          "size": "md",
-          "mono": true,
           "@checks": [
             {
               "condition": {
                 "@call": "numeric",
                 "args": {
                   "value": {
-                    "@path": "/alert/threshold"
+                    "@path": "/threshold"
                   },
                   "min": 0,
                   "max": 100
                 }
               },
-              "message": "Enter a threshold between 0 and 100."
+              "message": "Enter a value between 0 and 100"
             }
           ]
         },
         {
-          "id": "durationField",
+          "id": "minutesField",
           "component": "FormField",
-          "label": "Stays above threshold for",
-          "hint": "The alert fires only after the error rate has been above the threshold this long.",
+          "label": "Sustained for",
+          "hint": "Minutes above the threshold before paging",
           "required": true,
-          "child": "durationInput"
+          "child": "minutesInput"
         },
         {
-          "id": "durationInput",
+          "id": "minutesInput",
           "component": "NumberField",
           "value": {
-            "@path": "/alert/minutes"
+            "@path": "/minutes"
           },
           "min": 1,
           "max": 1440,
           "step": 1,
           "unit": "min",
-          "size": "md",
-          "mono": true,
           "@checks": [
             {
               "condition": {
                 "@call": "numeric",
                 "args": {
                   "value": {
-                    "@path": "/alert/minutes"
+                    "@path": "/minutes"
                   },
                   "min": 1,
                   "max": 1440
                 }
               },
-              "message": "Enter between 1 and 1440 minutes."
+              "message": "Enter between 1 and 1440 minutes"
             }
           ]
         },
         {
-          "id": "summary",
-          "component": "Text",
-          "variant": "caption",
-          "text": {
-            "@call": "formatString",
-            "args": {
-              "value": "You will be paged when the error rate is above ${/alert/threshold}% for ${/alert/minutes} minutes."
-            }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "Row",
-          "justify": "end",
-          "gap": 2,
-          "children": [
-            "cancelButton",
-            "createButton"
-          ]
-        },
-        {
-          "id": "cancelButton",
-          "component": "Button",
-          "label": "Cancel",
-          "variant": "ghost",
-          "action": {
-            "event": {
-              "name": "cancel_alert"
-            }
-          }
-        },
-        {
-          "id": "createButton",
+          "id": "createAlert",
           "component": "Button",
           "label": "Create alert",
           "variant": "primary",
-          "leading": "Check",
+          "fullWidth": true,
           "action": {
             "event": {
-              "name": "create_error_rate_alert",
+              "name": "createAlert",
               "context": {
-                "thresholdPercent": {
-                  "@path": "/alert/threshold"
+                "threshold": {
+                  "@path": "/threshold"
                 },
-                "forMinutes": {
-                  "@path": "/alert/minutes"
+                "minutes": {
+                  "@path": "/minutes"
                 }
               }
             }

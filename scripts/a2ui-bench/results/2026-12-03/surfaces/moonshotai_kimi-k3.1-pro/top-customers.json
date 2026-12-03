@@ -1,0 +1,250 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "topcust",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "topcust",
+      "path": "/",
+      "value": {
+        "customers": [
+          {
+            "id": "northstar",
+            "rank": 1,
+            "customer": "Northstar Health",
+            "mrr": "$186,400",
+            "previous": "$171,200",
+            "change": "+$15,200",
+            "percent": "+8.9%"
+          },
+          {
+            "id": "acme",
+            "rank": 2,
+            "customer": "Acme Financial",
+            "mrr": "$162,800",
+            "previous": "$168,900",
+            "change": "-$6,100",
+            "percent": "-3.6%"
+          },
+          {
+            "id": "vertex",
+            "rank": 3,
+            "customer": "Vertex Logistics",
+            "mrr": "$148,250",
+            "previous": "$132,400",
+            "change": "+$15,850",
+            "percent": "+12.0%"
+          },
+          {
+            "id": "bluepeak",
+            "rank": 4,
+            "customer": "BluePeak Retail",
+            "mrr": "$137,900",
+            "previous": "$129,800",
+            "change": "+$8,100",
+            "percent": "+6.2%"
+          },
+          {
+            "id": "orbitcloud",
+            "rank": 5,
+            "customer": "OrbitCloud",
+            "mrr": "$126,500",
+            "previous": "$119,700",
+            "change": "+$6,800",
+            "percent": "+5.7%"
+          },
+          {
+            "id": "cedar",
+            "rank": 6,
+            "customer": "Cedar & Co.",
+            "mrr": "$114,750",
+            "previous": "$121,250",
+            "change": "-$6,500",
+            "percent": "-5.4%"
+          },
+          {
+            "id": "lumen",
+            "rank": 7,
+            "customer": "Lumen Energy",
+            "mrr": "$109,300",
+            "previous": "$96,400",
+            "change": "+$12,900",
+            "percent": "+13.4%"
+          },
+          {
+            "id": "alloy",
+            "rank": 8,
+            "customer": "Alloy Manufacturing",
+            "mrr": "$98,700",
+            "previous": "$94,200",
+            "change": "+$4,500",
+            "percent": "+4.8%"
+          },
+          {
+            "id": "harbor",
+            "rank": 9,
+            "customer": "Harbor & Finch",
+            "mrr": "$92,400",
+            "previous": "$86,100",
+            "change": "+$6,300",
+            "percent": "+7.3%"
+          },
+          {
+            "id": "helio",
+            "rank": 10,
+            "customer": "Helio Mobility",
+            "mrr": "$88,150",
+            "previous": "$92,300",
+            "change": "-$4,150",
+            "percent": "-4.5%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "topcust",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "mainCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "mainCard",
+          "component": "Card",
+          "title": "Top 10 customers by monthly revenue",
+          "description": "March 2025 compared with February 2025 • MRR in USD, excluding one-time charges",
+          "child": "content",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "content",
+          "component": "Column",
+          "children": [
+            "summary",
+            "revenueGrid",
+            "moverInsight"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "children": [
+            "totalStat",
+            "netStat",
+            "growingStat"
+          ],
+          "gap": 4,
+          "align": "stretch",
+          "wrap": true
+        },
+        {
+          "id": "totalStat",
+          "component": "Stat",
+          "label": "Top-10 MRR",
+          "value": "$1.265M",
+          "delta": 4.4,
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "netStat",
+          "component": "Stat",
+          "label": "Net change vs February",
+          "value": "+$52,900",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "growingStat",
+          "component": "Stat",
+          "label": "Customers growing",
+          "value": "7 of 10",
+          "tone": "info",
+          "weight": 1
+        },
+        {
+          "id": "revenueGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "rank",
+              "header": "#",
+              "width": 52,
+              "align": "center",
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "customer",
+              "header": "Customer",
+              "width": 220,
+              "minWidth": 160,
+              "sortable": false
+            },
+            {
+              "key": "mrr",
+              "header": "March MRR",
+              "width": 140,
+              "align": "right",
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "previous",
+              "header": "February MRR",
+              "width": 140,
+              "align": "right",
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "change",
+              "header": "Change",
+              "width": 140,
+              "align": "right",
+              "sortable": false,
+              "mono": true
+            },
+            {
+              "key": "percent",
+              "header": "MoM",
+              "width": 100,
+              "align": "right",
+              "sortable": false,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/customers"
+          },
+          "selectable": false,
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "compact",
+          "maxHeight": 560
+        },
+        {
+          "id": "moverInsight",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "What changed",
+          "text": "Vertex Logistics drove the largest dollar gain (+$15,850), while Lumen Energy grew fastest (+13.4%). Acme Financial saw the largest decline (-$6,100)."
+        }
+      ]
+    }
+  }
+]

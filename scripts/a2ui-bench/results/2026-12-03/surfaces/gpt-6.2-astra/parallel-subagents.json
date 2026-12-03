@@ -1,0 +1,57 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "docs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Docs rewrite",
+          "description": "Sample status snapshot · 3 working, 1 waiting",
+          "child": "agents"
+        },
+        {
+          "id": "agents",
+          "component": "Column",
+          "children": [
+            "quickstart",
+            "reference",
+            "guides",
+            "review"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "quickstart",
+          "component": "AgentStatus",
+          "name": "Quickstart writer",
+          "state": "acting",
+          "detail": "Testing the revised install steps in a clean project, from setup through the first successful request."
+        },
+        {
+          "id": "reference",
+          "component": "AgentStatus",
+          "name": "API reference editor",
+          "state": "acting",
+          "detail": "Checking parameter names and defaults against the API schema and correcting the request examples."
+        },
+        {
+          "id": "guides",
+          "component": "AgentStatus",
+          "name": "Migration guide writer",
+          "state": "acting",
+          "detail": "Replacing the old configuration walkthrough with before-and-after examples for each renamed setting."
+        },
+        {
+          "id": "review",
+          "component": "AgentStatus",
+          "name": "Docs reviewer",
+          "state": "waiting",
+          "detail": "Waiting for the API reference headings to be finalized before checking links from the quickstart and migration guide."
+        }
+      ]
+    }
+  }
+]

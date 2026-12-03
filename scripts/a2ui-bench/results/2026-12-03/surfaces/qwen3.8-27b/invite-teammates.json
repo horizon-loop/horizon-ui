@@ -4,337 +4,227 @@
     "createSurface": {
       "surfaceId": "invite",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": true,
       "dataModel": {
-        "team": [
+        "members": [
           {
-            "id": "ava",
-            "name": "Ava Chen",
-            "email": "ava.chen@acme.dev",
-            "title": "Staff Product Engineer",
-            "role": "member"
+            "name": "Ada Lovelace",
+            "email": "ada@horizon.dev",
+            "role": ""
           },
           {
-            "id": "marco",
-            "name": "Marco Ruiz",
-            "email": "marco.r@acme.dev",
-            "title": "DevOps Lead",
-            "role": "admin"
+            "name": "Alan Turing",
+            "email": "alan@horizon.dev",
+            "role": ""
           },
           {
-            "id": "priya",
-            "name": "Priya Nair",
-            "email": "priya.nair@acme.dev",
-            "title": "Design Manager",
-            "role": "guest"
+            "name": "Grace Hopper",
+            "email": "grace@horizon.dev",
+            "role": ""
           }
         ],
-        "submitting": false
-      },
+        "invited": []
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "invite",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "children": [
-            "inviteCard",
-            "tray"
-          ],
-          "justify": "start",
-          "align": "stretch",
-          "weight": 1,
-          "gap": 6
-        },
-        {
-          "id": "inviteCard",
-          "component": "Card",
-          "child": "inviteList",
-          "weight": 1,
-          "title": "Invite teammates",
-          "description": "Pick a role for each new member before sending their invite.",
-          "actions": "sendInvites",
-          "footer": "footNote",
-          "padding": "md",
-          "elevation": 2,
-          "interactive": false,
-          "disabled": false
-        },
-        {
-          "id": "inviteList",
-          "component": "Column",
-          "children": [
-            "inviteRow1",
-            "inviteRow2",
-            "inviteRow3"
-          ],
-          "justify": "start",
-          "align": "stretch",
-          "weight": 1,
-          "gap": 4
-        },
-        {
-          "id": "inviteRow1",
-          "component": "Row",
-          "children": [
-            "avatar1",
-            "meta1",
-            "role1"
-          ],
-          "justify": "spaceBetween",
-          "align": "center",
-          "weight": 1,
           "gap": 3,
-          "wrap": false
-        },
-        {
-          "id": "avatar1",
-          "component": "Avatar",
-          "name": "Ava Chen",
-          "src": "",
-          "size": 40,
-          "status": "offline",
-          "bot": false
-        },
-        {
-          "id": "meta1",
-          "component": "Column",
           "children": [
-            "name1",
-            "title1"
+            "inviteBanner",
+            "member0",
+            "member1",
+            "member2",
+            "inviteActions"
+          ]
+        },
+        {
+          "id": "inviteBanner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Invite 3 teammates",
+          "text": "Each invited member needs a role before sending."
+        },
+        {
+          "id": "member0",
+          "component": "FormField",
+          "label": "1. Ada Lovelace — ada@horizon.dev",
+          "child": "role0",
+          "required": true,
+          "validation": "error"
+        },
+        {
+          "id": "role0",
+          "component": "Select",
+          "options": [
+            {
+              "value": "owner",
+              "label": "Owner",
+              "description": "Full control, billing and members"
+            },
+            {
+              "value": "admin",
+              "label": "Admin",
+              "description": "Manage members and settings"
+            },
+            {
+              "value": "editor",
+              "label": "Editor",
+              "description": "Create and edit content"
+            },
+            {
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
+            }
           ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 0
+          "value": {
+            "@path": "/members/0/role"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/members/0/role"
+                  }
+                }
+              },
+              "message": "Pick a role"
+            }
+          ]
         },
         {
-          "id": "name1",
-          "component": "Text",
-          "text": "Ava Chen",
-          "variant": "body"
-        },
-        {
-          "id": "title1",
-          "component": "Text",
-          "text": "ava.chen@acme.dev · Staff Product Engineer",
-          "variant": "caption"
+          "id": "member1",
+          "component": "FormField",
+          "label": "2. Alan Turing — alan@horizon.dev",
+          "child": "role1",
+          "required": true,
+          "validation": "error"
         },
         {
           "id": "role1",
           "component": "Select",
           "options": [
             {
+              "value": "owner",
+              "label": "Owner",
+              "description": "Full control, billing and members"
+            },
+            {
               "value": "admin",
               "label": "Admin",
-              "description": "Full access, can manage members and billing",
-              "disabled": false
+              "description": "Manage members and settings"
             },
             {
-              "value": "member",
-              "label": "Member",
-              "description": "Create and edit workspace content",
-              "disabled": false
+              "value": "editor",
+              "label": "Editor",
+              "description": "Create and edit content"
             },
             {
-              "value": "guest",
-              "label": "Guest",
-              "description": "Read-only access to shared items",
-              "disabled": false
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
             }
           ],
-          "value": "member",
-          "placeholder": "",
-          "size": "md",
-          "disabled": false,
-          "required": false
+          "value": {
+            "@path": "/members/1/role"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/members/1/role"
+                  }
+                }
+              },
+              "message": "Pick a role"
+            }
+          ]
         },
         {
-          "id": "inviteRow2",
-          "component": "Row",
-          "children": [
-            "avatar2",
-            "meta2",
-            "role2"
-          ],
-          "justify": "spaceBetween",
-          "align": "center",
-          "weight": 1,
-          "gap": 3,
-          "wrap": false
-        },
-        {
-          "id": "avatar2",
-          "component": "Avatar",
-          "name": "Marco Ruiz",
-          "src": "",
-          "size": 40,
-          "status": "offline",
-          "bot": false
-        },
-        {
-          "id": "meta2",
-          "component": "Column",
-          "children": [
-            "name2",
-            "title2"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 0
-        },
-        {
-          "id": "name2",
-          "component": "Text",
-          "text": "Marco Ruiz",
-          "variant": "body"
-        },
-        {
-          "id": "title2",
-          "component": "Text",
-          "text": "marco.r@acme.dev · DevOps Lead",
-          "variant": "caption"
+          "id": "member2",
+          "component": "FormField",
+          "label": "3. Grace Hopper — grace@horizon.dev",
+          "child": "role2",
+          "required": true,
+          "validation": "error"
         },
         {
           "id": "role2",
           "component": "Select",
           "options": [
             {
+              "value": "owner",
+              "label": "Owner",
+              "description": "Full control, billing and members"
+            },
+            {
               "value": "admin",
               "label": "Admin",
-              "description": "Full access, can manage members and billing",
-              "disabled": false
+              "description": "Manage members and settings"
             },
             {
-              "value": "member",
-              "label": "Member",
-              "description": "Create and edit workspace content",
-              "disabled": false
+              "value": "editor",
+              "label": "Editor",
+              "description": "Create and edit content"
             },
             {
-              "value": "guest",
-              "label": "Guest",
-              "description": "Read-only access to shared items",
-              "disabled": false
+              "value": "viewer",
+              "label": "Viewer",
+              "description": "Read-only access"
             }
           ],
-          "value": "member",
-          "placeholder": "",
-          "size": "md",
-          "disabled": false,
-          "required": false
+          "value": {
+            "@path": "/members/2/role"
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/members/2/role"
+                  }
+                }
+              },
+              "message": "Pick a role"
+            }
+          ]
         },
         {
-          "id": "inviteRow3",
+          "id": "inviteActions",
           "component": "Row",
+          "gap": 2,
+          "justify": "end",
           "children": [
-            "avatar3",
-            "meta3",
-            "role3"
-          ],
-          "justify": "spaceBetween",
-          "align": "center",
-          "weight": 1,
-          "gap": 3,
-          "wrap": false
-        },
-        {
-          "id": "avatar3",
-          "component": "Avatar",
-          "name": "Priya Nair",
-          "src": "",
-          "size": 40,
-          "status": "offline",
-          "bot": false
-        },
-        {
-          "id": "meta3",
-          "component": "Column",
-          "children": [
-            "name3",
-            "title3"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 1,
-          "gap": 0
-        },
-        {
-          "id": "name3",
-          "component": "Text",
-          "text": "Priya Nair",
-          "variant": "body"
-        },
-        {
-          "id": "title3",
-          "component": "Text",
-          "text": "priya.nair@acme.dev · Design Manager",
-          "variant": "caption"
-        },
-        {
-          "id": "role3",
-          "component": "Select",
-          "options": [
-            {
-              "value": "admin",
-              "label": "Admin",
-              "description": "Full access, can manage members and billing",
-              "disabled": false
-            },
-            {
-              "value": "member",
-              "label": "Member",
-              "description": "Create and edit workspace content",
-              "disabled": false
-            },
-            {
-              "value": "guest",
-              "label": "Guest",
-              "description": "Read-only access to shared items",
-              "disabled": false
-            }
-          ],
-          "value": "member",
-          "placeholder": "",
-          "size": "md",
-          "disabled": false,
-          "required": false
-        },
-        {
-          "id": "tray",
-          "component": "Tray",
-          "children": [
-            "footNote"
-          ],
-          "padding": "sm",
-          "radius": "tray"
-        },
-        {
-          "id": "footNote",
-          "component": "Text",
-          "text": "Invites are sent by email. Members can be changed to another role any time from Settings → People.",
-          "variant": "caption"
+            "sendInvites"
+          ]
         },
         {
           "id": "sendInvites",
           "component": "Button",
           "variant": "primary",
+          "label": "Send invitations",
+          "leading": "send",
           "action": {
             "event": {
-              "name": "sendInvites",
-              "userMessage": "Send the invites.",
+              "name": "send_invitations",
               "context": {
-                "ava": "member",
-                "marco": "admin",
-                "priya": "guest"
+                "members": {
+                  "@path": "/members"
+                }
               }
             }
-          },
-          "label": "Send invites",
-          "size": "md",
-          "loading": false,
-          "leading": "Mail",
-          "fullWidth": false,
-          "disabled": false
+          }
         }
       ]
     }

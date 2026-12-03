@@ -2,326 +2,147 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "ratePager",
+      "surfaceId": "alert_rule",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "sendDataModel": false,
-      "dataModel": {
-        "alert": {
-          "errorRate": 2.5,
-          "minutes": 5,
-          "severity": "critical"
-        },
-        "channels": {
-          "paging": true,
-          "sms": true,
-          "email": false,
-          "incident": true
-        },
-        "summary": ""
-      },
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "alert_rule",
+      "path": "/",
+      "value": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "alert_rule",
       "components": [
         {
           "id": "root",
           "component": "Column",
+          "gap": 4,
           "children": [
-            "preview",
+            "banner",
             "formCard",
-            "actionsBar"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 2
+            "trayBar"
+          ]
         },
         {
-          "id": "preview",
-          "component": "Stat",
-          "label": "Page when",
-          "value": "4% errors for 10 min",
-          "delta": 4.1,
-          "unit": "",
-          "spark": [
-            0.4,
-            0.6,
-            0.5,
-            0.9,
-            1.2,
-            2.1,
-            4.2,
-            4.5
-          ],
-          "tone": "danger",
-          "icon": "warning",
-          "weight": 0
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Snooze window",
+          "text": "This rule pages you only after the error rate holds above the threshold for the whole window, so a one-minute spike won't page you."
         },
         {
           "id": "formCard",
           "component": "Card",
-          "child": "formCol",
-          "weight": 0,
-          "title": "Alert routing",
-          "description": "Pages you from PagerDuty when the condition holds.",
+          "title": "Error-rate page alert",
+          "description": "Threshold and sustained duration for the paging rule",
           "padding": "md",
           "elevation": 1,
-          "interactive": false,
-          "disabled": false
+          "child": "formBody"
         },
         {
-          "id": "formCol",
+          "id": "formBody",
           "component": "Column",
+          "gap": 3,
           "children": [
-            "fieldThreshold",
-            "fieldDuration",
-            "severityRow",
-            "channelsRow"
-          ],
-          "justify": "start",
-          "align": "start",
-          "weight": 0,
-          "gap": 2
-        },
-        {
-          "id": "fieldThreshold",
-          "component": "FormField",
-          "label": "Error-rate threshold",
-          "child": "thresholdInput",
-          "hint": "Page if sustained above this %",
-          "validation": "none",
-          "required": true,
-          "orientation": "vertical",
-          "weight": 0
-        },
-        {
-          "id": "thresholdInput",
-          "component": "NumberField",
-          "value": 2.5,
-          "min": 0.1,
-          "max": 100,
-          "step": 0.1,
-          "unit": "%",
-          "size": "md",
-          "mono": false,
-          "disabled": false,
-          "weight": 0,
-          "@checks": [
-            {
-              "condition": {
-                "@call": "numeric",
-                "args": {
-                  "value": {
-                    "@path": "/alert/errorRate"
-                  },
-                  "min": 0.1,
-                  "max": 100
-                }
-              },
-              "message": "Must be between 0.1% and 100%"
-            }
+            "thresholdField",
+            "windowField"
           ]
         },
         {
-          "id": "fieldDuration",
+          "id": "thresholdField",
           "component": "FormField",
-          "label": "Sustained for",
-          "child": "durationInput",
-          "hint": "Minutes the rate must stay above the threshold",
-          "validation": "none",
-          "required": true,
-          "orientation": "vertical",
-          "weight": 0
+          "label": "Error-rate threshold",
+          "hint": "Page when the error rate is above this value",
+          "child": "thresholdInput"
         },
         {
-          "id": "durationInput",
+          "id": "thresholdInput",
+          "component": "Slider",
+          "min": 1,
+          "max": 50,
+          "value": 5,
+          "steps": 49,
+          "showValue": true,
+          "tone": "accent"
+        },
+        {
+          "id": "windowField",
+          "component": "FormField",
+          "label": "Sustained for (minutes)",
+          "hint": "The error rate must stay above the threshold this long before you're paged",
+          "child": "windowInput"
+        },
+        {
+          "id": "windowInput",
           "component": "NumberField",
           "value": 5,
           "min": 1,
           "max": 60,
           "step": 1,
           "unit": "min",
-          "size": "md",
-          "mono": false,
-          "disabled": false,
-          "weight": 0,
-          "@checks": [
-            {
-              "condition": {
-                "@call": "numeric",
-                "args": {
-                  "value": {
-                    "@path": "/alert/minutes"
-                  },
-                  "min": 1,
-                  "max": 60
-                }
-              },
-              "message": "Between 1 and 60 minutes"
-            }
-          ]
+          "mono": true
         },
         {
-          "id": "severityRow",
-          "component": "FormField",
-          "label": "Severity",
-          "child": "severityPicker",
-          "hint": "How urgently it escalates",
-          "validation": "none",
-          "required": false,
-          "orientation": "vertical",
-          "weight": 0
-        },
-        {
-          "id": "severityPicker",
-          "component": "Select",
-          "options": [
-            {
-              "value": "critical",
-              "label": "Critical — page immediately",
-              "description": "Pages on-call, auto-opens incident",
-              "disabled": false
-            },
-            {
-              "value": "warning",
-              "label": "Warning — notify only",
-              "description": "Posts to channel, no page",
-              "disabled": false
-            },
-            {
-              "value": "info",
-              "label": "Info",
-              "description": "Logged, no notification",
-              "disabled": false
-            }
-          ],
-          "value": {
-            "@path": "/alert/severity"
-          },
-          "size": "md",
-          "disabled": false,
-          "required": false,
-          "weight": 0,
-          "@checks": []
-        },
-        {
-          "id": "channelsRow",
-          "component": "FormField",
-          "label": "Notify via",
-          "child": "channelsPicker",
-          "hint": "Where the page is delivered",
-          "validation": "none",
-          "required": true,
-          "orientation": "vertical",
-          "weight": 0
-        },
-        {
-          "id": "channelsPicker",
-          "component": "ChoicePicker",
-          "label": "Channels",
-          "variant": "multipleSelection",
-          "options": [
-            {
-              "label": "PagerDuty",
-              "value": "paging"
-            },
-            {
-              "label": "SMS",
-              "value": "sms"
-            },
-            {
-              "label": "Email",
-              "value": "email"
-            },
-            {
-              "label": "Slack incident",
-              "value": "incident"
-            }
-          ],
-          "value": [
-            "paging",
-            "sms",
-            "incident"
-          ],
-          "displayStyle": "chips",
-          "filterable": false,
-          "weight": 0,
-          "@checks": []
-        },
-        {
-          "id": "actionsBar",
-          "component": "Row",
+          "id": "trayBar",
+          "component": "Tray",
           "children": [
-            "createButton",
-            "cancelButton"
+            "summary",
+            "createBtn",
+            "cancelBtn"
           ],
-          "justify": "end",
-          "align": "center",
-          "weight": 0,
-          "gap": 2,
-          "wrap": false
+          "padding": "sm"
         },
         {
-          "id": "createButton",
+          "id": "summary",
+          "component": "Text",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page me when the error rate stays above ${/rule/threshold}% for ${/rule/windowMin} min in a row."
+            }
+          },
+          "variant": "body"
+        },
+        {
+          "id": "createBtn",
           "component": "Button",
-          "child": "createLabel",
+          "label": "Create alert",
           "variant": "primary",
+          "leading": "check",
           "action": {
             "event": {
-              "name": "createAlert",
-              "userMessage": "Create the alert with these settings.",
+              "name": "create_alert",
               "context": {
-                "errorRate": {
-                  "@path": "/alert/errorRate"
+                "threshold": {
+                  "@path": "/rule/threshold"
                 },
-                "minutes": {
-                  "@path": "/alert/minutes"
-                },
-                "severity": {
-                  "@path": "/alert/severity"
+                "windowMin": {
+                  "@path": "/rule/windowMin"
                 }
               }
             }
           },
-          "weight": 0,
-          "label": "Create alert",
-          "size": "md",
-          "loading": false,
-          "leading": "check",
-          "fullWidth": false,
-          "disabled": false,
-          "@checks": []
+          "size": "md"
         },
         {
-          "id": "createLabel",
-          "component": "Text",
-          "text": "Create alert",
-          "variant": "body",
-          "weight": 0
-        },
-        {
-          "id": "cancelButton",
+          "id": "cancelBtn",
           "component": "Button",
-          "child": "cancelLabel",
-          "variant": "ghost",
+          "label": "Cancel",
+          "variant": "borderless",
           "action": {
             "event": {
               "name": "cancel",
-              "userMessage": "Cancel creating the alert.",
               "context": {}
             }
           },
-          "weight": 0,
-          "label": "Cancel",
-          "size": "md",
-          "loading": false,
-          "fullWidth": false,
-          "disabled": false,
-          "@checks": []
-        },
-        {
-          "id": "cancelLabel",
-          "component": "Text",
-          "text": "Cancel",
-          "variant": "body",
-          "weight": 0
+          "size": "md"
         }
       ]
     }

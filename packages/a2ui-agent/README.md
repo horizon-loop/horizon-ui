@@ -18,7 +18,7 @@ import { systemPrompt, strictSchema, fromStrict, validate } from "@horizonloop/a
 const response = await openai.chat.completions.create({
   model,
   messages: [
-    { role: "system", content: systemPrompt({ surfaceId: "deploy", strict: true }) },
+    { role: "system", content: systemPrompt({ surfaceId: "deploy", encoding: "strict" }) },
     { role: "user", content: "Ship the checkout fix to production." },
   ],
   response_format: { type: "json_schema", json_schema: { name: "a2ui_messages", strict: true, schema: strictSchema() } },
@@ -33,12 +33,38 @@ if (!ok) {
 processor.processMessages(messages); // a @horizonloop/a2ui processor
 ```
 
-- `systemPrompt({ components?, surfaceId?, strict? })`: the A2UI 1.0 message rules, the catalog's guidance, its functions, and every component with its props in a compact type notation. About 8,500 tokens for the whole catalog (characters / 4); pass `components` to keep only the ones you need (Column, Row, Text, Button, Card and Stat: about 2,200). `strict: true` explains the `strictSchema()` encoding.
+- `systemPrompt({ components?, surfaceId?, encoding? })`: the A2UI 1.0 message rules, the catalog's guidance, its functions, and every component with its props in a compact type notation. About 8,500 tokens for the whole catalog (characters / 4); pass `components` to keep only the ones you need (Column, Row, Text, Button, Card and Stat: about 2,200). `encoding: "strict"` or `"compact"` explains the `strictSchema()` or `compactSchema()` encoding.
 - `messageSchema({ components? })`: JSON Schema (draft 2020-12) for one message array: `createSurface`, `updateComponents`, `updateDataModel`, `deleteSurface`. Each component is a `oneOf` branch closed to its own props; bindings (`{"@path": ...}`), function calls (`{"@call": ..., "args": ...}`), actions and `@checks` are typed as in the A2UI spec.
 - `envelopeSchema({ components? })`: the same array as `{ "messages": [...] }`, for APIs that want an object at the root.
 - `strictSchema({ components?, descriptions? })`: the envelope in the subset OpenAI's strict structured outputs accept. Decode answers with `fromStrict()`.
-- `validate(input, { strict = true })`: accepts a message array, `{ "messages": [...] }`, one message, or JSON text or JSONL. Returns `{ ok, errors: [{ message, componentId?, path? }], messages }`. It checks every component's props (all bad props at once, with the type the catalog expects), each bound prop against the data the binding points at, then the whole sequence through `@horizonloop/a2ui`'s processor with A2UI strict validation: surfaces, a root, dangling references, orphans, and the children a ButtonGroup or FormField accepts. `strict: false` allows orphans, dangling references and a missing root.
+- `compactSchema({ components? })`: a small encoding for structured-output APIs that reject large or recursive schemas, such as Anthropic's (no recursion, at most 24 optional and 16 union-typed parameters). Decode answers with `fromCompact()`. See below.
+- `validate(input, { strict = true })`: accepts a message array, `{ "messages": [...] }`, one message, or JSON text or JSONL. Returns `{ ok, errors: [{ message, componentId?, path? }], messages, normalized }`. It checks every component's props (all bad props at once, with the type the catalog expects), each bound prop against the data the binding points at, then the whole sequence through `@horizonloop/a2ui`'s processor with A2UI strict validation: surfaces, a root, dangling references, orphans, and the children a ButtonGroup or FormField accepts. `strict: false` allows orphans, dangling references and a missing root. A `messages` field sent as JSON text instead of an array (models sometimes stringify large tool arguments) is unwrapped, and `normalized` says so; it is empty for well-formed input.
 - `catalog`, `catalogId`, `componentNames`: the catalog itself.
+
+## Compact schema
+
+Anthropic's structured outputs (`output_config.format`) and strict tools compile the schema into a grammar and reject anything larger than a few dozen optional or union-typed parameters, or any recursive definition. The catalog schema has hundreds of both, so `compactSchema()` constrains the shape and leaves the props to `validate()`:
+
+```json
+{ "messages": [
+  { "type": "createSurface", "surfaceId": "deploy", "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json", "path": "", "value": "", "components": [] },
+  { "type": "updateComponents", "surfaceId": "deploy", "catalogId": "", "path": "", "value": "", "components": [
+    { "id": "root", "component": "Column", "props": "{\"children\": [\"title\"]}" },
+    { "id": "title", "component": "Text", "props": "{\"text\": \"Deploying\"}" } ] } ] }
+```
+
+Every field is required (unused strings are `""`, unused components `[]`), `value` is JSON text (the `updateDataModel` value, or `createSurface`'s initial data model), and `props` is the JSON text of a component's other props, children included. The grammar guarantees the envelope, the message kinds, valid ids and catalog component names; `fromCompact()` parses the JSON text back into plain A2UI, and `validate()` checks the props. Use it with `systemPrompt({ encoding: "compact" })`:
+
+```ts
+const response = await anthropic.messages.create({
+  model, max_tokens: 16000,
+  system: systemPrompt({ encoding: "compact" }),
+  messages: [{ role: "user", content: "Ship the checkout fix to production." }],
+  output_config: { format: { type: "json_schema", schema: compactSchema() } },
+});
+const messages = fromCompact(response.content.find((b) => b.type === "text").text);
+const { ok, errors } = validate(messages);
+```
 
 ## Tools
 
@@ -46,12 +72,13 @@ processor.processMessages(messages); // a @horizonloop/a2ui processor
 import { tools } from "@horizonloop/a2ui-agent";
 
 tools.anthropic();                          // { name: "send_surface", description, input_schema }
+tools.anthropic({ compact: true });         // compactSchema() with strict: true; decode the input with fromCompact()
 tools.openai();                             // Chat Completions: { type: "function", function: { ... } }
 tools.openai({ api: "responses" });         // Responses API: { type: "function", name, ... }
 tools.openai({ strict: true });             // strictSchema() with strict: true; decode the arguments with fromStrict()
 ```
 
-The tool's input is `{ "messages": [...] }`. All take `components` to trim the catalog. The Anthropic tool is not `strict`: Anthropic's structured outputs and strict tools allow 24 optional and 16 union-typed parameters and no recursive definitions, far below this catalog, so the schema guides Claude without constraining it. Check the input with `validate()`. Claude Opus 5.5 and Sonnet 5.5 reject a forced `tool_choice`; keep it `auto` (the system prompt tells the model to call `send_surface`).
+The tool's input is `{ "messages": [...] }`. All take `components` to trim the catalog. The default Anthropic tool is not `strict`: Anthropic's structured outputs and strict tools allow 24 optional and 16 union-typed parameters and no recursive definitions, far below this catalog, so the full schema guides Claude without constraining it; check the input with `validate()`. `tools.anthropic({ compact: true })` is strict and enforced. Claude Opus 5.5 and Sonnet 5.5 reject a forced `tool_choice`; keep it `auto` (the system prompt tells the model to call `send_surface`).
 
 ## Limits of the schemas
 

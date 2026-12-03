@@ -1,0 +1,183 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tsconfig_guide",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tsconfig_guide",
+      "path": "/",
+      "value": {
+        "toolCall": {
+          "id": "call_tsconfig_1",
+          "tool": "read_file",
+          "title": "Read tsconfig.json",
+          "args": {
+            "path": "tsconfig.json"
+          },
+          "result": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"lib\": [\"ES2022\", \"DOM\", \"DOM.Iterable\"],\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"Bundler\",\n    \"jsx\": \"react-jsx\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"skipLibCheck\": true,\n    \"paths\": { \"@/*\": [\"./src/*\"] }\n  },\n  \"include\": [\"src\"],\n  \"exclude\": [\"node_modules\", \"dist\"]\n}",
+          "resultKind": "json",
+          "status": "success",
+          "durationMs": 12
+        },
+        "settings": [
+          {
+            "id": "target",
+            "option": "target",
+            "value": "\"ES2022\"",
+            "summary": "Targets modern JS syntax (top-level await, native class fields)."
+          },
+          {
+            "id": "lib",
+            "option": "lib",
+            "value": "[\"ES2022\", \"DOM\", ...]",
+            "summary": "Loads built-in type definitions for ES2022 and browser DOM APIs."
+          },
+          {
+            "id": "module",
+            "option": "module",
+            "value": "\"ESNext\"",
+            "summary": "Keeps native ES import/export statements for the bundler."
+          },
+          {
+            "id": "moduleResolution",
+            "option": "moduleResolution",
+            "value": "\"Bundler\"",
+            "summary": "Matches bundler lookup rules (package.json exports, extensionless imports)."
+          },
+          {
+            "id": "jsx",
+            "option": "jsx",
+            "value": "\"react-jsx\"",
+            "summary": "Uses React's automatic JSX runtime so files don't need import React."
+          },
+          {
+            "id": "strict",
+            "option": "strict",
+            "value": "true",
+            "summary": "Turns on all strict type checks (strictNullChecks, noImplicitAny, etc.)."
+          },
+          {
+            "id": "noUncheckedIndexedAccess",
+            "option": "noUncheckedIndexedAccess",
+            "value": "true",
+            "summary": "Treats array and object index reads as possibly undefined."
+          },
+          {
+            "id": "isolatedModules",
+            "option": "isolatedModules",
+            "value": "true",
+            "summary": "Requires each file to be safely transpilable on its own (needed by esbuild/SWC)."
+          },
+          {
+            "id": "noEmit",
+            "option": "noEmit",
+            "value": "true",
+            "summary": "Type-checks only without writing JS files; the bundler handles build output."
+          },
+          {
+            "id": "skipLibCheck",
+            "option": "skipLibCheck",
+            "value": "true",
+            "summary": "Skips checking .d.ts files in node_modules to speed up compilation."
+          },
+          {
+            "id": "paths",
+            "option": "paths",
+            "value": "{\"@/*\": [\"./src/*\"]}",
+            "summary": "Maps @/ import aliases to ./src/."
+          },
+          {
+            "id": "include",
+            "option": "include",
+            "value": "[\"src\"]",
+            "summary": "Limits type-checking to files inside src/."
+          },
+          {
+            "id": "exclude",
+            "option": "exclude",
+            "value": "[\"node_modules\", \"dist\"]",
+            "summary": "Skips dependencies and build output directories."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig_guide",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "readTsconfig",
+            "configCard"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "readTsconfig",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "strictBadge",
+          "component": "Badge",
+          "label": "Strict · No Emit",
+          "tone": "success",
+          "variant": "soft",
+          "size": "sm",
+          "icon": "Check"
+        },
+        {
+          "id": "configCard",
+          "component": "Card",
+          "title": "tsconfig.json",
+          "description": "13 settings — type-checking only, bundler-handled React + ES2022 build",
+          "actions": "strictBadge",
+          "child": "settingsGrid",
+          "padding": "md"
+        },
+        {
+          "id": "settingsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "option",
+              "header": "Setting",
+              "width": 210,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "value",
+              "header": "Value",
+              "width": 180,
+              "mono": true
+            },
+            {
+              "key": "summary",
+              "header": "What it does",
+              "minWidth": 280
+            }
+          ],
+          "rows": {
+            "@path": "/settings"
+          },
+          "density": "compact",
+          "resizableColumns": true,
+          "stickyHeader": true
+        }
+      ]
+    }
+  }
+]

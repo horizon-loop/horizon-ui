@@ -1,0 +1,143 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "release",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "draft": {
+          "version": "4.2",
+          "date": "",
+          "highlights": "",
+          "breakingChanges": false
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "title": "Release notes",
+          "actions": "draftBadge",
+          "child": "fields",
+          "footer": "footer",
+          "padding": "lg"
+        },
+        {
+          "id": "draftBadge",
+          "component": "Badge",
+          "label": "Draft",
+          "tone": "neutral",
+          "variant": "outline"
+        },
+        {
+          "id": "fields",
+          "component": "Column",
+          "children": [
+            "details",
+            "highlightField",
+            "breakingField"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "details",
+          "component": "Row",
+          "children": [
+            "versionField",
+            "dateField"
+          ],
+          "gap": 4,
+          "wrap": true,
+          "align": "start"
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "child": "version",
+          "weight": 1
+        },
+        {
+          "id": "version",
+          "component": "TextField",
+          "value": {
+            "@path": "/draft/version"
+          },
+          "mono": true
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "child": "date",
+          "weight": 1
+        },
+        {
+          "id": "date",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/draft/date"
+          },
+          "enableDate": true,
+          "enableTime": false
+        },
+        {
+          "id": "highlightField",
+          "component": "FormField",
+          "label": "Highlights",
+          "child": "highlights"
+        },
+        {
+          "id": "highlights",
+          "component": "TextArea",
+          "value": {
+            "@path": "/draft/highlights"
+          },
+          "placeholder": "List the features, improvements, and fixes users should know about. Use one line per highlight.",
+          "minRows": 4,
+          "maxRows": 12,
+          "autoGrow": true
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "hint": "Turn on if users need to change existing code or configuration to upgrade.",
+          "child": "breaking",
+          "orientation": "horizontal"
+        },
+        {
+          "id": "breaking",
+          "component": "Switch",
+          "checked": {
+            "@path": "/draft/breakingChanges"
+          }
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "children": [
+            "save"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "save",
+          "component": "Button",
+          "label": "Save draft",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "saveReleaseDraft",
+              "context": {
+                "draft": {
+                  "@path": "/draft"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -2,292 +2,146 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "userServicePlan",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
-        "firstCut": []
-      },
+      "surfaceId": "user_split",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "user_split",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
             "intro",
-            "arch",
-            "steps_card",
-            "decision"
-          ]
+            "plan",
+            "actions"
+          ],
+          "gap": 4
         },
         {
           "id": "intro",
           "component": "Markdown",
-          "source": "I haven't opened the file yet, so this plan rests on the responsibilities a 2,000-line user service usually mixes: profile, auth, preferences, validation, persistence, hashing, audit and email. **Nothing has been changed.** Once you confirm the boundaries, I'll read the file and check each assumption against the real method list."
-        },
-        {
-          "id": "arch",
-          "component": "Blueprint",
-          "title": "Proposed split of UserService",
-          "height": 460,
-          "groups": [
-            {
-              "id": "domain",
-              "label": "Domain modules"
-            },
-            {
-              "id": "infra",
-              "label": "Infrastructure"
-            }
-          ],
-          "nodes": [
-            {
-              "id": "facade",
-              "label": "UserService",
-              "detail": "public API, delegates only",
-              "kind": "service"
-            },
-            {
-              "id": "profile",
-              "label": "UserProfile",
-              "detail": "name, avatar, locale",
-              "kind": "function",
-              "group": "domain"
-            },
-            {
-              "id": "auth",
-              "label": "UserAuth",
-              "detail": "login, tokens, password reset",
-              "kind": "function",
-              "group": "domain"
-            },
-            {
-              "id": "prefs",
-              "label": "UserPreferences",
-              "detail": "settings, opt-ins",
-              "kind": "function",
-              "group": "domain"
-            },
-            {
-              "id": "validation",
-              "label": "UserValidation",
-              "detail": "pure input rules, no I/O",
-              "kind": "library",
-              "group": "domain"
-            },
-            {
-              "id": "repo",
-              "label": "UserRepository",
-              "detail": "queries, transactions",
-              "kind": "store",
-              "group": "infra"
-            },
-            {
-              "id": "hasher",
-              "label": "PasswordHasher",
-              "detail": "hash, verify, pepper",
-              "kind": "library",
-              "group": "infra"
-            },
-            {
-              "id": "audit",
-              "label": "AuditLog",
-              "detail": "append-only events",
-              "kind": "stream",
-              "group": "infra"
-            },
-            {
-              "id": "mailer",
-              "label": "Mailer",
-              "detail": "SMTP, templates",
-              "kind": "external",
-              "group": "infra"
-            }
-          ],
-          "edges": [
-            {
-              "from": "facade",
-              "to": "profile",
-              "kind": "dependency"
-            },
-            {
-              "from": "facade",
-              "to": "auth",
-              "kind": "dependency"
-            },
-            {
-              "from": "facade",
-              "to": "prefs",
-              "kind": "dependency"
-            },
-            {
-              "from": "profile",
-              "to": "validation",
-              "kind": "dependency"
-            },
-            {
-              "from": "auth",
-              "to": "validation",
-              "kind": "dependency"
-            },
-            {
-              "from": "profile",
-              "to": "repo",
-              "kind": "data",
-              "label": "read/write"
-            },
-            {
-              "from": "auth",
-              "to": "repo",
-              "kind": "data",
-              "label": "credentials"
-            },
-            {
-              "from": "prefs",
-              "to": "repo",
-              "kind": "data",
-              "label": "settings"
-            },
-            {
-              "from": "auth",
-              "to": "hasher",
-              "kind": "dependency",
-              "label": "hash"
-            },
-            {
-              "from": "auth",
-              "to": "audit",
-              "kind": "async",
-              "label": "login events"
-            },
-            {
-              "from": "profile",
-              "to": "audit",
-              "kind": "async",
-              "label": "changes"
-            },
-            {
-              "from": "auth",
-              "to": "mailer",
-              "kind": "async",
-              "label": "reset email"
-            }
-          ]
-        },
-        {
-          "id": "steps_card",
-          "component": "Card",
-          "title": "Migration steps",
-          "description": "Each step ships on its own and keeps the public API unchanged.",
-          "child": "plan"
+          "source": "Plan to split the 2,000-line `UserService` into focused modules. Nothing is changed yet. This is the order I would work in."
         },
         {
           "id": "plan",
           "component": "PlanChecklist",
+          "title": "UserService split",
           "variant": "list",
           "items": [
             {
-              "id": "s1",
-              "label": "Map every method to a responsibility",
+              "id": "audit",
+              "label": "Map the 2,000 lines by responsibility",
+              "status": "done",
+              "detail": "Auth, profile, preferences, sessions and admin logic are mixed in one class.",
+              "children": []
+            },
+            {
+              "id": "callers",
+              "label": "Find shared state and callers",
               "status": "active",
-              "detail": "List public methods, the fields each touches, and its callers"
+              "detail": "Check DB pool, cache and event bus usage, plus the 14 files that import UserService.",
+              "children": [
+                {
+                  "id": "shared",
+                  "label": "List shared fields",
+                  "status": "done",
+                  "detail": "dbPool, userCache, eventBus",
+                  "children": []
+                },
+                {
+                  "id": "imports",
+                  "label": "Trace imports from 14 files",
+                  "status": "pending",
+                  "detail": "",
+                  "children": []
+                }
+              ]
             },
             {
-              "id": "s2",
-              "label": "Pin behaviour with characterisation tests",
+              "id": "tests",
+              "label": "Add characterization tests",
               "status": "pending",
-              "detail": "Cover the public API before moving any code"
+              "detail": "Lock current behaviour for login, profile update and token refresh before moving code.",
+              "children": []
             },
             {
-              "id": "s3",
-              "label": "Extract UserValidation",
+              "id": "auth",
+              "label": "Extract UserAuthService",
               "status": "pending",
-              "detail": "Pure functions, lowest risk, good first cut"
+              "detail": "Login, password reset, MFA (about 520 lines).",
+              "children": []
             },
             {
-              "id": "s4",
-              "label": "Extract PasswordHasher and AuditLog",
+              "id": "profile",
+              "label": "Extract UserProfileService",
               "status": "pending",
-              "detail": "Thin wrappers with no behaviour change"
+              "detail": "Get and update profile, avatar, locale (about 430 lines).",
+              "children": []
             },
             {
-              "id": "s5",
-              "label": "Extract UserRepository",
+              "id": "prefs",
+              "label": "Extract PreferenceStore",
               "status": "pending",
-              "detail": "Move queries behind one interface, one table at a time"
+              "detail": "Notification and display settings (about 280 lines).",
+              "children": []
             },
             {
-              "id": "s6",
-              "label": "Split UserProfile, UserAuth, UserPreferences",
+              "id": "sessions",
+              "label": "Extract SessionManager",
               "status": "pending",
-              "detail": "Each module gets its own tests"
+              "detail": "Issue, refresh and revoke tokens (about 340 lines).",
+              "children": []
             },
             {
-              "id": "s7",
-              "label": "Reduce UserService to a facade",
+              "id": "admin",
+              "label": "Move admin and audit code",
               "status": "pending",
-              "detail": "Delete dead paths and check callers still compile"
+              "detail": "About 430 lines into AdminService.",
+              "children": []
+            },
+            {
+              "id": "facade",
+              "label": "Keep UserService as a thin facade",
+              "status": "pending",
+              "detail": "Delegates to the new modules so existing imports keep working.",
+              "children": []
             }
           ]
         },
         {
-          "id": "decision",
-          "component": "Question",
-          "title": "Where should the first cut go?",
-          "description": "I recommend validation: it is pure, so a mistake is cheap to find.",
-          "options": [
-            {
-              "id": "validation",
-              "label": "UserValidation first",
-              "description": "Pure rules, no I/O",
-              "pros": [
-                "Little risk",
-                "Quick to verify"
-              ],
-              "cons": [
-                "Small payoff on its own"
-              ],
-              "recommended": true,
-              "effort": "low"
-            },
-            {
-              "id": "repo",
-              "label": "UserRepository first",
-              "description": "Unblocks the other modules",
-              "pros": [
-                "Largest coupling removed"
-              ],
-              "cons": [
-                "Touches every data path",
-                "Needs tests first"
-              ],
-              "effort": "high"
-            },
-            {
-              "id": "auth",
-              "label": "UserAuth first",
-              "description": "Isolates the security-sensitive code",
-              "pros": [
-                "Highest review value"
-              ],
-              "cons": [
-                "Depends on hasher and audit being split"
-              ],
-              "effort": "medium"
-            }
+          "id": "actions",
+          "component": "Row",
+          "children": [
+            "approve",
+            "revise"
           ],
-          "value": {
-            "@path": "/firstCut"
-          },
-          "status": "open",
-          "onSubmit": {
+          "gap": 2
+        },
+        {
+          "id": "approve",
+          "component": "Button",
+          "label": "Approve plan",
+          "variant": "primary",
+          "action": {
             "event": {
-              "name": "firstCutChosen",
-              "context": {
-                "firstCut": {
-                  "@path": "/firstCut"
-                }
-              },
-              "userMessage": "Start with the chosen cut."
+              "name": "approve_plan",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "revise",
+          "component": "Button",
+          "label": "Revise",
+          "variant": "secondary",
+          "action": {
+            "event": {
+              "name": "revise_plan",
+              "context": {}
             }
           }
         }

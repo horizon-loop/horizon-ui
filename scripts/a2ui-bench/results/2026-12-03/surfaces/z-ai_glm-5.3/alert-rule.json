@@ -1,0 +1,213 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "erralert",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "erralert",
+      "path": "/",
+      "value": {
+        "alert": {
+          "name": "High error rate",
+          "threshold": 5,
+          "duration": 10
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "erralert",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Create error rate alert",
+          "description": "Pages the on-call engineer when the error rate stays above your threshold.",
+          "child": "form_col",
+          "footer": "actions_row",
+          "padding": "lg"
+        },
+        {
+          "id": "form_col",
+          "component": "Column",
+          "children": [
+            "name_field",
+            "threshold_field",
+            "duration_field",
+            "trigger_note",
+            "paging_note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "name_field",
+          "component": "FormField",
+          "label": "Alert name",
+          "child": "name_input",
+          "required": true
+        },
+        {
+          "id": "name_input",
+          "component": "TextField",
+          "value": {
+            "@path": "/alert/name"
+          },
+          "placeholder": "e.g. Checkout 5xx spike",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/name"
+                  }
+                }
+              },
+              "message": "Give the alert a name"
+            }
+          ]
+        },
+        {
+          "id": "threshold_field",
+          "component": "FormField",
+          "label": "Error rate threshold",
+          "hint": "Share of requests returning 5xx. Drag to set.",
+          "child": "threshold_slider"
+        },
+        {
+          "id": "threshold_slider",
+          "component": "Slider",
+          "min": 0,
+          "max": 20,
+          "value": {
+            "@path": "/alert/threshold"
+          },
+          "steps": 40,
+          "showValue": true,
+          "marks": [
+            1,
+            5,
+            10,
+            15,
+            20
+          ],
+          "tone": "accent",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0.5,
+                  "max": 100
+                }
+              },
+              "message": "Use at least 0.5% — anything lower pages on noise."
+            }
+          ]
+        },
+        {
+          "id": "duration_field",
+          "component": "FormField",
+          "label": "Stays above for",
+          "hint": "The rate must stay above the threshold this long before paging.",
+          "child": "duration_input"
+        },
+        {
+          "id": "duration_input",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/duration"
+          },
+          "min": 1,
+          "max": 120,
+          "step": 1,
+          "unit": "min",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/duration"
+                  },
+                  "min": 1,
+                  "max": 120
+                }
+              },
+              "message": "Use 1–120 minutes."
+            }
+          ]
+        },
+        {
+          "id": "trigger_note",
+          "component": "InlineAlert",
+          "tone": "accent",
+          "title": "Trigger condition",
+          "icon": "notifications",
+          "text": {
+            "@call": "formatString",
+            "args": {
+              "value": "Page on-call when the error rate stays above ${/alert/threshold}% for ${/alert/duration} min."
+            }
+          }
+        },
+        {
+          "id": "paging_note",
+          "component": "Text",
+          "text": "When it fires: pages the on-call rotation (SMS + push) and posts to #incidents.",
+          "variant": "caption"
+        },
+        {
+          "id": "actions_row",
+          "component": "Row",
+          "children": [
+            "create_button"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "create_button",
+          "component": "Button",
+          "label": "Create alert",
+          "variant": "primary",
+          "leading": "notifications",
+          "action": {
+            "event": {
+              "name": "create_error_rate_alert",
+              "context": {
+                "name": {
+                  "@path": "/alert/name"
+                },
+                "threshold": {
+                  "@path": "/alert/threshold"
+                },
+                "durationMinutes": {
+                  "@path": "/alert/duration"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

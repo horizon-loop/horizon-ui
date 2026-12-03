@@ -1,0 +1,186 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "release_notes_42",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "release_notes_42",
+      "path": "/",
+      "value": {
+        "draft": {
+          "version": "4.2.0",
+          "date": "2025-07-24",
+          "highlights": "",
+          "breakingChanges": false
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "release_notes_42",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerTitle",
+            "headerSubtitle",
+            "versionField",
+            "dateField",
+            "highlightsField",
+            "breakingField",
+            "actionsTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerTitle",
+          "component": "Text",
+          "text": "Release notes — version 4.2",
+          "variant": "body"
+        },
+        {
+          "id": "headerSubtitle",
+          "component": "Text",
+          "text": "Draft the notes before publishing.",
+          "variant": "caption"
+        },
+        {
+          "id": "versionField",
+          "component": "FormField",
+          "label": "Version",
+          "child": "versionInput",
+          "required": true
+        },
+        {
+          "id": "versionInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/draft/version"
+          },
+          "placeholder": "e.g. 4.2.0",
+          "variant": "shortText",
+          "size": "md",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/draft/version"
+                  }
+                }
+              },
+              "message": "Version is required."
+            }
+          ]
+        },
+        {
+          "id": "dateField",
+          "component": "FormField",
+          "label": "Release date",
+          "child": "dateInput",
+          "hint": "Planned publication date in ISO format."
+        },
+        {
+          "id": "dateInput",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/draft/date"
+          },
+          "enableDate": true,
+          "enableTime": false
+        },
+        {
+          "id": "highlightsField",
+          "component": "FormField",
+          "label": "Highlights",
+          "child": "highlightsInput",
+          "required": true,
+          "hint": "Use blank lines between highlights."
+        },
+        {
+          "id": "highlightsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/draft/highlights"
+          },
+          "placeholder": "Summarize the main features and improvements in this release.",
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 10,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/draft/highlights"
+                  }
+                }
+              },
+              "message": "Highlights are required."
+            }
+          ]
+        },
+        {
+          "id": "breakingField",
+          "component": "FormField",
+          "label": "Breaking changes",
+          "child": "breakingToggle",
+          "hint": "Enable to include a breaking changes section in the release notes."
+        },
+        {
+          "id": "breakingToggle",
+          "component": "Switch",
+          "checked": {
+            "@path": "/draft/breakingChanges"
+          },
+          "label": "Include breaking changes section",
+          "size": "md"
+        },
+        {
+          "id": "actionsTray",
+          "component": "Tray",
+          "children": [
+            "saveButton"
+          ],
+          "padding": "md"
+        },
+        {
+          "id": "saveButton",
+          "component": "Button",
+          "label": "Save draft",
+          "variant": "primary",
+          "size": "md",
+          "action": {
+            "event": {
+              "name": "saveReleaseNotesDraft",
+              "context": {
+                "version": {
+                  "@path": "/draft/version"
+                },
+                "date": {
+                  "@path": "/draft/date"
+                },
+                "highlights": {
+                  "@path": "/draft/highlights"
+                },
+                "breakingChanges": {
+                  "@path": "/draft/breakingChanges"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

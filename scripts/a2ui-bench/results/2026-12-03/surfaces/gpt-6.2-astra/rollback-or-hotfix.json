@@ -1,0 +1,91 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "refunds",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "choice": ""
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "recommendation",
+            "options",
+            "retryGuard",
+            "verify"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "recommendation",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Prefer rollback if the refund errors started with v3.2",
+          "text": "Compare refund 500 rates by version. If the previous release was healthy and can process the current schema and in-flight refunds, roll back. If both versions are failing, check the payment processor before changing code."
+        },
+        {
+          "id": "options",
+          "component": "DecisionCard",
+          "title": "Payments v3.2: recovery options",
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "reviewRecoveryPlan",
+              "context": {
+                "approach": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "rollback",
+              "title": "Roll back to the last healthy release",
+              "description": "Low effort: roughly 10–30 minutes with a tested rollback procedure and a ready artifact.",
+              "effort": "low",
+              "recommended": true,
+              "pros": [
+                "Restores the known-good refund path without waiting for a diagnosis."
+              ],
+              "cons": [
+                "Lower risk only if the old code can read v3.2 writes and queued jobs. Otherwise it may mishandle in-flight refunds.",
+                "Also removes unrelated v3.2 fixes."
+              ]
+            },
+            {
+              "id": "hotfix",
+              "title": "Patch the refund path on v3.2",
+              "description": "Medium effort: roughly 1–3 hours if the cause is already isolated; diagnosis can take longer. Favor this if rollback is incompatible.",
+              "effort": "medium",
+              "pros": [
+                "Preserves v3.2 changes and limits the code change to refunds."
+              ],
+              "cons": [
+                "Higher risk: a rushed fix can clear the 500 while still issuing a duplicate refund.",
+                "Customers remain affected during development. Test retries after processor acceptance, then canary before expanding."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retryGuard",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "A 500 does not mean the refund failed",
+          "text": "Hold automatic retries for ambiguous requests. Match each refund to the processor record before replaying it; retry only confirmed failures using the original idempotency key."
+        },
+        {
+          "id": "verify",
+          "component": "Text",
+          "text": "Verify recovery on either path: refund 500s should return to baseline, and processor refund amounts and IDs should match the ledger without duplicates."
+        }
+      ]
+    }
+  }
+]

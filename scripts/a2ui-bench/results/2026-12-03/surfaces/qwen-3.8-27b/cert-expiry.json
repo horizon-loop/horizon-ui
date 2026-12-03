@@ -1,0 +1,307 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "tls_expiry",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "tls_expiry",
+      "path": "/",
+      "value": {
+        "certs": [
+          {
+            "id": "c1",
+            "host": "api.acme.io",
+            "issuer": "Let's Encrypt R11",
+            "expires": "2026-01-14",
+            "days": 4,
+            "env": "prod",
+            "status": "critical"
+          },
+          {
+            "id": "c2",
+            "host": "pay.acme.io",
+            "issuer": "DigiCert SHA2 Secure",
+            "expires": "2026-01-21",
+            "days": 11,
+            "env": "prod",
+            "status": "warning"
+          },
+          {
+            "id": "c3",
+            "host": "staging.acme.io",
+            "issuer": "Let's Encrypt E5",
+            "expires": "2026-01-27",
+            "days": 17,
+            "env": "staging",
+            "status": "warning"
+          },
+          {
+            "id": "c4",
+            "host": "cdn.assets.acme.io",
+            "issuer": "Sectigo RSA DV",
+            "expires": "2026-02-02",
+            "days": 23,
+            "env": "prod",
+            "status": "ok"
+          },
+          {
+            "id": "c5",
+            "host": "metrics.acme.io",
+            "issuer": "Acme Internal CA",
+            "expires": "2026-02-06",
+            "days": 27,
+            "env": "internal",
+            "status": "ok"
+          },
+          {
+            "id": "c6",
+            "host": "webhooks.acme.io",
+            "issuer": "Let's Encrypt R11",
+            "expires": "2026-02-08",
+            "days": 29,
+            "env": "prod",
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tls_expiry",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "scanRun",
+            "headerRow",
+            "banner",
+            "statsRow",
+            "certCard",
+            "note"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "scanRun",
+          "component": "ToolRun",
+          "call": {
+            "id": "scan1",
+            "tool": "tls.certscan",
+            "title": "Certificate inventory scan",
+            "args": {
+              "window": "30d",
+              "scope": "*.acme.io"
+            },
+            "result": "42 certificates audited across 12 services · 6 expire within 30 days",
+            "resultKind": "text",
+            "status": "success",
+            "durationMs": 3214
+          }
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "statusPill"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "TLS certificate expiry · next 30 days",
+          "variant": "body"
+        },
+        {
+          "id": "statusPill",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "6 need attention"
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "1 production certificate expires in 4 days",
+          "text": "api.acme.io (Let's Encrypt R11) is not on the ACME auto-renew list. Renew it before 2026-01-14 to avoid an outage.",
+          "action": "quickRenewBtn"
+        },
+        {
+          "id": "quickRenewBtn",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Renew now",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "renewCerts",
+              "context": {
+                "scope": "host",
+                "host": "api.acme.io"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statTotal",
+            "statCritical",
+            "statProd"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statTotal",
+          "component": "Stat",
+          "label": "Expiring ≤ 30 days",
+          "value": "6",
+          "tone": "warning",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statCritical",
+          "component": "Stat",
+          "label": "Critical (≤ 7 days)",
+          "value": "1",
+          "tone": "danger",
+          "icon": "Warning",
+          "weight": 1
+        },
+        {
+          "id": "statProd",
+          "component": "Stat",
+          "label": "In production",
+          "value": "4",
+          "tone": "info",
+          "icon": "Settings",
+          "weight": 1
+        },
+        {
+          "id": "certCard",
+          "component": "Card",
+          "title": "Certificates expiring within 30 days",
+          "description": "Sorted by days remaining, as reported by the 2026-01-10 scan.",
+          "child": "certGrid",
+          "footer": "cardFooterRow",
+          "elevation": 1
+        },
+        {
+          "id": "certGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "host",
+              "header": "Host",
+              "width": 210,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "width": 210,
+              "sortable": true
+            },
+            {
+              "key": "expires",
+              "header": "Expires",
+              "width": 120,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "days",
+              "header": "Days left",
+              "width": 100,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "env",
+              "header": "Environment",
+              "width": 120,
+              "sortable": true
+            },
+            {
+              "key": "status",
+              "header": "Status",
+              "width": 110,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "days",
+            "dir": "asc"
+          },
+          "stickyHeader": true,
+          "maxHeight": 380,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "openCertificate",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "cardFooterRow",
+          "component": "Row",
+          "children": [
+            "autoRenewNote",
+            "renewAllBtn"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "autoRenewNote",
+          "component": "Text",
+          "text": "4 of 6 rely on ACME auto-renew · api.acme.io and metrics.acme.io are renewed manually",
+          "variant": "caption"
+        },
+        {
+          "id": "renewAllBtn",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Renew all 6 expiring",
+          "action": {
+            "event": {
+              "name": "renewCerts",
+              "context": {
+                "scope": "all",
+                "window": "30d"
+              }
+            }
+          }
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "title": "Recommendation",
+          "text": "Add api.acme.io to the cert-manager auto-renew list and rotate the internal CA for metrics.acme.io so future expirations need no manual action."
+        }
+      ]
+    }
+  }
+]

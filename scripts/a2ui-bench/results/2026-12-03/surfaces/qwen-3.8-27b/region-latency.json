@@ -1,0 +1,434 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency_week",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency_week",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "subhead",
+            "cardsRow",
+            "dailyCard",
+            "tailRow",
+            "insightAlert"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "headerRight"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "API latency — p50 vs p99",
+          "variant": "body"
+        },
+        {
+          "id": "headerRight",
+          "component": "Row",
+          "children": [
+            "weekBadge",
+            "grafanaLink"
+          ],
+          "gap": 2,
+          "align": "center"
+        },
+        {
+          "id": "weekBadge",
+          "component": "Badge",
+          "label": "Sep 15 – 21 · 7 days",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "grafanaLink",
+          "component": "Link",
+          "label": "Open Grafana",
+          "href": "https://grafana.internal.example/d/api-latency",
+          "external": true,
+          "muted": true
+        },
+        {
+          "id": "subhead",
+          "component": "Text",
+          "text": "API gateway · 3 regions · weekly averages, latency in ms",
+          "variant": "caption"
+        },
+        {
+          "id": "cardsRow",
+          "component": "Row",
+          "children": [
+            "cardUse",
+            "cardEu",
+            "cardAp"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "cardUse",
+          "component": "Card",
+          "title": "us-east-1",
+          "description": "N. Virginia",
+          "child": "colUse",
+          "weight": 1,
+          "elevation": 1
+        },
+        {
+          "id": "colUse",
+          "component": "Column",
+          "children": [
+            "stat_us_p50",
+            "stat_us_p99"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat_us_p50",
+          "component": "Stat",
+          "label": "p50 median",
+          "value": "83",
+          "unit": "ms",
+          "delta": -4.5,
+          "tone": "success",
+          "spark": [
+            86,
+            84,
+            85,
+            83,
+            82,
+            80,
+            81
+          ]
+        },
+        {
+          "id": "stat_us_p99",
+          "component": "Stat",
+          "label": "p99 tail",
+          "value": "206",
+          "unit": "ms",
+          "delta": 3.8,
+          "tone": "info",
+          "spark": [
+            204,
+            198,
+            207,
+            215,
+            221,
+            196,
+            199
+          ]
+        },
+        {
+          "id": "cardEu",
+          "component": "Card",
+          "title": "eu-west-1",
+          "description": "Ireland",
+          "child": "colEu",
+          "weight": 1,
+          "elevation": 1
+        },
+        {
+          "id": "colEu",
+          "component": "Column",
+          "children": [
+            "stat_eu_p50",
+            "stat_eu_p99"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat_eu_p50",
+          "component": "Stat",
+          "label": "p50 median",
+          "value": "94",
+          "unit": "ms",
+          "delta": -2.1,
+          "tone": "success",
+          "spark": [
+            96,
+            95,
+            97,
+            94,
+            93,
+            91,
+            92
+          ]
+        },
+        {
+          "id": "stat_eu_p99",
+          "component": "Stat",
+          "label": "p99 tail",
+          "value": "255",
+          "unit": "ms",
+          "delta": 1.4,
+          "tone": "neutral",
+          "spark": [
+            258,
+            251,
+            264,
+            255,
+            262,
+            247,
+            250
+          ]
+        },
+        {
+          "id": "cardAp",
+          "component": "Card",
+          "title": "ap-southeast-1",
+          "description": "Singapore",
+          "child": "colAp",
+          "weight": 1,
+          "elevation": 1
+        },
+        {
+          "id": "colAp",
+          "component": "Column",
+          "children": [
+            "stat_ap_p50",
+            "stat_ap_p99"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "stat_ap_p50",
+          "component": "Stat",
+          "label": "p50 median",
+          "value": "151",
+          "unit": "ms",
+          "delta": 9.6,
+          "tone": "warning",
+          "spark": [
+            142,
+            145,
+            148,
+            158,
+            163,
+            151,
+            149
+          ]
+        },
+        {
+          "id": "stat_ap_p99",
+          "component": "Stat",
+          "label": "p99 tail",
+          "value": "458",
+          "unit": "ms",
+          "delta": 21.3,
+          "tone": "danger",
+          "spark": [
+            388,
+            402,
+            431,
+            512,
+            547,
+            449,
+            428
+          ]
+        },
+        {
+          "id": "dailyCard",
+          "component": "Card",
+          "title": "Daily breakdown",
+          "description": "Per-day p50 / p99, ms",
+          "child": "grid",
+          "padding": "md"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "day",
+              "header": "Day",
+              "width": 84,
+              "sortable": true
+            },
+            {
+              "key": "us_p50",
+              "header": "us-east-1 · p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "us_p99",
+              "header": "us-east-1 · p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "eu_p50",
+              "header": "eu-west-1 · p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "eu_p99",
+              "header": "eu-west-1 · p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "ap_p50",
+              "header": "ap-southeast-1 · p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "ap_p99",
+              "header": "ap-southeast-1 · p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": [
+            {
+              "id": "mon",
+              "day": "Mon 15",
+              "us_p50": 86,
+              "us_p99": 204,
+              "eu_p50": 96,
+              "eu_p99": 258,
+              "ap_p50": 142,
+              "ap_p99": 388
+            },
+            {
+              "id": "tue",
+              "day": "Tue 16",
+              "us_p50": 84,
+              "us_p99": 198,
+              "eu_p50": 95,
+              "eu_p99": 251,
+              "ap_p50": 145,
+              "ap_p99": 402
+            },
+            {
+              "id": "wed",
+              "day": "Wed 17",
+              "us_p50": 85,
+              "us_p99": 207,
+              "eu_p50": 97,
+              "eu_p99": 264,
+              "ap_p50": 148,
+              "ap_p99": 431
+            },
+            {
+              "id": "thu",
+              "day": "Thu 18",
+              "us_p50": 83,
+              "us_p99": 215,
+              "eu_p50": 94,
+              "eu_p99": 255,
+              "ap_p50": 158,
+              "ap_p99": 512
+            },
+            {
+              "id": "fri",
+              "day": "Fri 19",
+              "us_p50": 82,
+              "us_p99": 221,
+              "eu_p50": 93,
+              "eu_p99": 262,
+              "ap_p50": 163,
+              "ap_p99": 547
+            },
+            {
+              "id": "sat",
+              "day": "Sat 20",
+              "us_p50": 80,
+              "us_p99": 196,
+              "eu_p50": 91,
+              "eu_p99": 247,
+              "ap_p50": 151,
+              "ap_p99": 449
+            },
+            {
+              "id": "sun",
+              "day": "Sun 21",
+              "us_p50": 81,
+              "us_p99": 199,
+              "eu_p50": 92,
+              "eu_p99": 250,
+              "ap_p50": 149,
+              "ap_p99": 428
+            }
+          ],
+          "density": "compact",
+          "stickyHeader": true,
+          "resizableColumns": true,
+          "selectable": false
+        },
+        {
+          "id": "tailRow",
+          "component": "Row",
+          "children": [
+            "tailLabel",
+            "pillUs",
+            "pillEu",
+            "pillAp"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "tailLabel",
+          "component": "Text",
+          "text": "p99/p50 tail ratio vs last week",
+          "variant": "caption"
+        },
+        {
+          "id": "pillUs",
+          "component": "DeltaPill",
+          "value": "2.5×",
+          "delta": 1.2,
+          "tone": "neutral"
+        },
+        {
+          "id": "pillEu",
+          "component": "DeltaPill",
+          "value": "2.7×",
+          "delta": 3.4,
+          "tone": "neutral"
+        },
+        {
+          "id": "pillAp",
+          "component": "DeltaPill",
+          "value": "3.0×",
+          "delta": 9.1,
+          "tone": "danger"
+        },
+        {
+          "id": "insightAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "ap-southeast-1 p99 above its 400 ms SLO",
+          "text": "Since Thu Sep 18, Singapore p99 has held above 400 ms (peak 547 ms Fri). The us and eu tails are flat this week: the median gap is partly structural (trans-Pacific RTT), but the tail increase since Thursday is not — worth checking cold starts, autoscaling lag and edge cache-hit rate in that region."
+        }
+      ]
+    }
+  }
+]

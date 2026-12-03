@@ -1,0 +1,155 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agentSettings",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agentSettings",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "status",
+            "settingsCard",
+            "permissionsCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Agent settings",
+          "variant": "body"
+        },
+        {
+          "id": "status",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Active",
+          "detail": "Configuration loaded"
+        },
+        {
+          "id": "settingsCard",
+          "component": "Card",
+          "title": "Runtime",
+          "child": "settingsGrid",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "settingsGrid",
+          "component": "PropertyGrid",
+          "rows": [
+            {
+              "key": "Model",
+              "value": "Claude Sonnet 4",
+              "mono": false,
+              "group": "Model behavior"
+            },
+            {
+              "key": "Temperature",
+              "value": "0.2",
+              "mono": true,
+              "group": "Model behavior"
+            },
+            {
+              "key": "Max output tokens",
+              "value": "8,192",
+              "mono": true,
+              "group": "Model behavior"
+            }
+          ]
+        },
+        {
+          "id": "permissionsCard",
+          "component": "Card",
+          "title": "Permissions",
+          "description": "Tools and repository access available to this agent",
+          "child": "permissions",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "permissions",
+          "component": "Column",
+          "children": [
+            "toolsLabel",
+            "tools",
+            "gitPush"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "toolsLabel",
+          "component": "Text",
+          "text": "Allowed tools",
+          "variant": "caption"
+        },
+        {
+          "id": "tools",
+          "component": "Row",
+          "children": [
+            "toolSearch",
+            "toolFiles",
+            "toolTerminal",
+            "toolTests",
+            "toolBrowser"
+          ],
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "toolSearch",
+          "component": "Badge",
+          "label": "Search",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "toolFiles",
+          "component": "Badge",
+          "label": "Read / write files",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "toolTerminal",
+          "component": "Badge",
+          "label": "Terminal",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "toolTests",
+          "component": "Badge",
+          "label": "Run tests",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "toolBrowser",
+          "component": "Badge",
+          "label": "Web browsing",
+          "tone": "info",
+          "variant": "soft"
+        },
+        {
+          "id": "gitPush",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Git push disabled",
+          "text": "This agent may inspect and modify the working tree, but cannot push commits to a remote repository.",
+          "icon": "GitBranch"
+        }
+      ]
+    }
+  }
+]

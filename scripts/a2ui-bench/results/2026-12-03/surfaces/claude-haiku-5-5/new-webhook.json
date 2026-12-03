@@ -2,70 +2,64 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "webhook_form",
+      "surfaceId": "webhook",
       "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
-      "dataModel": {
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "webhook",
+      "path": "/",
+      "value": {
         "webhook": {
           "url": "",
           "events": [],
           "secret": ""
         }
-      },
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "webhook",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 2,
           "children": [
-            "webhook_card"
-          ]
+            "title",
+            "urlField",
+            "eventsField",
+            "secretField",
+            "saveButton"
+          ],
+          "gap": 3
         },
         {
-          "id": "webhook_card",
-          "component": "Card",
-          "title": "Add a webhook",
-          "description": "Send events from this project to an HTTPS endpoint.",
-          "child": "webhook_body",
-          "footer": "webhook_footer"
+          "id": "title",
+          "component": "Text",
+          "text": "Add a webhook",
+          "variant": "body"
         },
         {
-          "id": "webhook_body",
-          "component": "Column",
-          "gap": 4,
-          "children": [
-            "url_field",
-            "events_field",
-            "secret_field"
-          ]
-        },
-        {
-          "id": "url_field",
+          "id": "urlField",
           "component": "FormField",
-          "label": "Payload URL",
-          "hint": "The HTTPS endpoint that receives POST requests.",
+          "label": "Endpoint URL",
           "required": true,
-          "child": "url_input"
+          "child": "urlInput",
+          "hint": "HTTPS endpoint that receives the POST requests"
         },
         {
-          "id": "url_input",
+          "id": "urlInput",
           "component": "TextField",
           "value": {
             "@path": "/webhook/url"
           },
           "placeholder": "https://example.com/hooks/deploy",
-          "mono": true,
           "@checks": [
-            {
-              "condition": {
-                "@call": "required",
-                "args": {
-                  "value": {
-                    "@path": "/webhook/url"
-                  }
-                }
-              },
-              "message": "Enter a payload URL"
-            },
             {
               "condition": {
                 "@call": "regex",
@@ -73,7 +67,7 @@
                   "value": {
                     "@path": "/webhook/url"
                   },
-                  "pattern": "^https://.+"
+                  "pattern": "^https://"
                 }
               },
               "message": "Use an https:// URL"
@@ -81,38 +75,34 @@
           ]
         },
         {
-          "id": "events_field",
+          "id": "eventsField",
           "component": "FormField",
           "label": "Events",
-          "hint": "Choose which events send a delivery.",
           "required": true,
-          "child": "events_input"
+          "child": "eventsInput",
+          "hint": "Which events send a request"
         },
         {
-          "id": "events_input",
+          "id": "eventsInput",
           "component": "ChoicePicker",
           "variant": "multipleSelection",
           "displayStyle": "checkbox",
           "options": [
             {
-              "label": "Push",
-              "value": "push"
+              "label": "Deploy succeeded",
+              "value": "deploy.succeeded"
             },
             {
-              "label": "Pull request",
-              "value": "pull_request"
+              "label": "Deploy failed",
+              "value": "deploy.failed"
             },
             {
-              "label": "Deployment",
-              "value": "deployment"
+              "label": "Build started",
+              "value": "build.started"
             },
             {
-              "label": "Issue comment",
-              "value": "issue_comment"
-            },
-            {
-              "label": "Release",
-              "value": "release"
+              "label": "Build finished",
+              "value": "build.finished"
             }
           ],
           "value": {
@@ -133,65 +123,43 @@
           ]
         },
         {
-          "id": "secret_field",
+          "id": "secretField",
           "component": "FormField",
           "label": "Signing secret",
-          "hint": "Used to sign each payload with HMAC SHA-256. At least 16 characters.",
           "required": true,
-          "child": "secret_input"
+          "child": "secretInput",
+          "hint": "Used to sign each payload with HMAC-SHA256"
         },
         {
-          "id": "secret_input",
+          "id": "secretInput",
           "component": "TextField",
-          "variant": "obscured",
           "value": {
             "@path": "/webhook/secret"
           },
-          "mono": true,
+          "variant": "obscured",
+          "placeholder": "whsec_...",
           "@checks": [
             {
               "condition": {
-                "@call": "length",
+                "@call": "required",
                 "args": {
                   "value": {
                     "@path": "/webhook/secret"
-                  },
-                  "min": 16
+                  }
                 }
               },
-              "message": "Use at least 16 characters"
+              "message": "A signing secret is required"
             }
           ]
         },
         {
-          "id": "webhook_footer",
-          "component": "Row",
-          "justify": "end",
-          "gap": 2,
-          "children": [
-            "cancel_btn",
-            "save_btn"
-          ]
-        },
-        {
-          "id": "cancel_btn",
-          "component": "Button",
-          "label": "Cancel",
-          "variant": "ghost",
-          "action": {
-            "event": {
-              "name": "cancel_webhook"
-            }
-          }
-        },
-        {
-          "id": "save_btn",
+          "id": "saveButton",
           "component": "Button",
           "label": "Create webhook",
           "variant": "primary",
           "action": {
             "event": {
-              "name": "create_webhook",
+              "name": "createWebhook",
               "context": {
                 "url": {
                   "@path": "/webhook/url"

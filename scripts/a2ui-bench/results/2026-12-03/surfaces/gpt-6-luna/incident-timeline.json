@@ -1,0 +1,96 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "outage",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "outage",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "heading",
+            "summary",
+            "duration",
+            "events"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "heading",
+          "component": "Text",
+          "text": "Database outage — incident timeline",
+          "variant": "body"
+        },
+        {
+          "id": "summary",
+          "component": "InlineAlert",
+          "tone": "success",
+          "title": "Recovered",
+          "text": "Last night’s primary database outage lasted 47 minutes. Service recovered after failing over to the standby and rebuilding connection capacity.",
+          "icon": "Check"
+        },
+        {
+          "id": "duration",
+          "component": "Badge",
+          "label": "47 min",
+          "tone": "success",
+          "variant": "soft"
+        },
+        {
+          "id": "events",
+          "component": "Timeline",
+          "items": [
+            {
+              "id": "alert",
+              "title": "First alert: elevated database errors",
+              "time": "11:42 PM",
+              "description": "Monitoring detected a sharp rise in connection timeouts and 5xx responses from the primary database. On-call engineer paged.",
+              "status": "done",
+              "icon": "Warning"
+            },
+            {
+              "id": "triage",
+              "title": "Incident declared; triage begins",
+              "time": "11:46 PM",
+              "description": "On-call confirmed primary database connections were saturated. API latency climbed; writes began failing intermittently.",
+              "status": "done",
+              "icon": "Search"
+            },
+            {
+              "id": "mitigation",
+              "title": "Traffic reduced and failover initiated",
+              "time": "12:01 AM",
+              "description": "Background workers were paused to reduce load. The team promoted the healthy standby and redirected application traffic.",
+              "status": "done",
+              "icon": "Refresh"
+            },
+            {
+              "id": "recovery",
+              "title": "Database service restored",
+              "time": "12:21 AM",
+              "description": "Connections stabilized on the standby. Error rates returned to baseline and queued writes began draining.",
+              "status": "done",
+              "icon": "Check"
+            },
+            {
+              "id": "resolved",
+              "title": "Incident resolved; monitoring continued",
+              "time": "12:29 AM",
+              "description": "Recovery checks passed across the API and database. Incident closed after a short observation period; follow-up review scheduled.",
+              "status": "done",
+              "icon": "Check"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

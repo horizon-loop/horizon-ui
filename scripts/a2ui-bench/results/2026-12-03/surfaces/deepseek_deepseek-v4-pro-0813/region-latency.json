@@ -1,0 +1,176 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "latency",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "use1",
+            "region": "us-east-1",
+            "p50": 42,
+            "p99": 187,
+            "delta50": "-3.2%",
+            "delta99": "-5.1%",
+            "requests": "12.4M"
+          },
+          {
+            "id": "euw1",
+            "region": "eu-west-1",
+            "p50": 48,
+            "p99": 203,
+            "delta50": "+1.4%",
+            "delta99": "+2.8%",
+            "requests": "8.1M"
+          },
+          {
+            "id": "apse1",
+            "region": "ap-southeast-1",
+            "p50": 71,
+            "p99": 312,
+            "delta50": "-0.8%",
+            "delta99": "+4.2%",
+            "requests": "6.7M"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "API Latency by Region — This Week",
+          "description": "p50 and p99 across our three production regions",
+          "child": "cardBody",
+          "padding": "md"
+        },
+        {
+          "id": "cardBody",
+          "component": "Column",
+          "children": [
+            "statsRow",
+            "grid"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statP50",
+            "statP99",
+            "statWorst"
+          ],
+          "gap": 3,
+          "wrap": true
+        },
+        {
+          "id": "statP50",
+          "component": "Stat",
+          "label": "Lowest p50 · us-east-1",
+          "value": "42 ms",
+          "delta": -3.2,
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "statP99",
+          "component": "Stat",
+          "label": "Lowest p99 · us-east-1",
+          "value": "187 ms",
+          "delta": -5.1,
+          "tone": "success",
+          "icon": "check"
+        },
+        {
+          "id": "statWorst",
+          "component": "Stat",
+          "label": "Highest p99 · ap-southeast-1",
+          "value": "312 ms",
+          "delta": 4.2,
+          "tone": "warning",
+          "icon": "warning"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "width": 180,
+              "mono": true
+            },
+            {
+              "key": "p50",
+              "header": "p50 (ms)",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "p99",
+              "header": "p99 (ms)",
+              "width": 100,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "delta50",
+              "header": "Δ p50",
+              "width": 90,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "delta99",
+              "header": "Δ p99",
+              "width": 90,
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "requests",
+              "header": "Requests",
+              "width": 100,
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "sort": {
+            "key": "p99",
+            "dir": "asc"
+          },
+          "stickyHeader": true,
+          "density": "comfortable"
+        }
+      ]
+    }
+  }
+]

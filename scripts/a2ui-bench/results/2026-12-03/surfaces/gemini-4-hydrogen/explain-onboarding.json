@@ -1,0 +1,446 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onboarding",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onboarding",
+      "value": {
+        "checklist": [
+          {
+            "id": "day1_accounts",
+            "label": "Verify SSO, GitHub, and Slack accounts",
+            "status": "done",
+            "detail": "Completed during IT orientation"
+          },
+          {
+            "id": "day1_access",
+            "label": "Request staging & prod-readonly access",
+            "status": "active",
+            "detail": "Submit via Access tab below"
+          },
+          {
+            "id": "day2_local",
+            "label": "Run local bootstrap script & start services",
+            "status": "pending",
+            "detail": "Takes ~15 minutes on M-series Mac"
+          },
+          {
+            "id": "day3_pr",
+            "label": "Ship a starter PR from the good-first-issue queue",
+            "status": "pending",
+            "detail": "Pair with your onboarding buddy"
+          }
+        ],
+        "accessList": [
+          {
+            "id": "github",
+            "name": "GitHub Enterprise (@acme/platform)",
+            "type": "Source Control",
+            "status": "ok",
+            "updated": "Active",
+            "size": "Member"
+          },
+          {
+            "id": "aws_staging",
+            "name": "AWS Staging (us-east-1)",
+            "type": "Cloud",
+            "status": "warning",
+            "updated": "Pending approval",
+            "size": "Developer"
+          },
+          {
+            "id": "k8s_prod",
+            "name": "Kubernetes Prod-Readonly",
+            "type": "Cluster",
+            "status": "warning",
+            "updated": "Not requested",
+            "size": "Viewer"
+          },
+          {
+            "id": "datadog",
+            "name": "Datadog Observability",
+            "type": "Monitoring",
+            "status": "ok",
+            "updated": "Active",
+            "size": "Standard"
+          },
+          {
+            "id": "vault",
+            "name": "HashiCorp Vault (Dev)",
+            "type": "Secrets",
+            "status": "syncing",
+            "updated": "Provisioning",
+            "size": "Reader"
+          }
+        ],
+        "teamPeople": [
+          {
+            "name": "Maya Lin"
+          },
+          {
+            "name": "Devon Brooks"
+          },
+          {
+            "name": "Priya Nair"
+          },
+          {
+            "name": "Samir Patel"
+          },
+          {
+            "name": "Elena Rostova"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onboarding",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "welcomeBanner",
+            "weekChecklist",
+            "mainTabs"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "welcomeBanner",
+          "component": "Banner",
+          "tone": "info",
+          "title": "Welcome to Platform Core",
+          "text": "Your first-week guide to local setup, system access, and the people who can unblock you."
+        },
+        {
+          "id": "weekChecklist",
+          "component": "PlanChecklist",
+          "title": "First-Week Milestones",
+          "items": {
+            "@path": "/checklist"
+          },
+          "variant": "list",
+          "onToggle": {
+            "event": {
+              "name": "toggle_milestone"
+            }
+          }
+        },
+        {
+          "id": "mainTabs",
+          "component": "Tabs",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "1. Local Setup",
+              "child": "setupTab"
+            },
+            {
+              "title": "2. Access & Tools",
+              "child": "accessTab"
+            },
+            {
+              "title": "3. Who to Talk To",
+              "child": "contactsTab"
+            }
+          ]
+        },
+        {
+          "id": "setupTab",
+          "component": "Column",
+          "children": [
+            "setupAlert",
+            "setupCode",
+            "setupReposRow"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "setupAlert",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Prerequisites",
+          "text": "Install Docker Desktop and 1Password CLI from Self Service before running the bootstrap script.",
+          "icon": "Terminal"
+        },
+        {
+          "id": "setupCode",
+          "component": "CodeBlock",
+          "filename": "bootstrap.sh",
+          "language": "bash",
+          "showLineNumbers": true,
+          "code": "# Clone the core monorepo and run the dev bootstrap\ngit clone git@github.com:acme/platform-core.git\ncd platform-core\n./scripts/bootstrap.sh --profile=backend\n\n# Verify local stack health\ndevctl doctor"
+        },
+        {
+          "id": "setupReposRow",
+          "component": "Row",
+          "children": [
+            "repoCore",
+            "repoInfra",
+            "repoDocs"
+          ],
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "repoCore",
+          "component": "ResourceChip",
+          "name": "acme/platform-core",
+          "color": "cat-1"
+        },
+        {
+          "id": "repoInfra",
+          "component": "ResourceChip",
+          "name": "acme/infra-terraform",
+          "color": "cat-2"
+        },
+        {
+          "id": "repoDocs",
+          "component": "ResourceChip",
+          "name": "acme/eng-handbook",
+          "color": "cat-3"
+        },
+        {
+          "id": "accessTab",
+          "component": "Column",
+          "children": [
+            "accessTable",
+            "accessTray"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/accessList"
+          }
+        },
+        {
+          "id": "accessTray",
+          "component": "Tray",
+          "children": [
+            "requestAccessBtn"
+          ],
+          "padding": "sm"
+        },
+        {
+          "id": "requestAccessBtn",
+          "component": "Button",
+          "label": "Request Pending Access",
+          "variant": "primary",
+          "leading": "Lock",
+          "action": {
+            "event": {
+              "name": "request_pending_access"
+            }
+          }
+        },
+        {
+          "id": "contactsTab",
+          "component": "Column",
+          "children": [
+            "teamHeaderRow",
+            "contactLeadCard",
+            "contactBuddyCard",
+            "contactSecurityCard"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "teamHeaderRow",
+          "component": "Row",
+          "children": [
+            "teamHeaderText",
+            "teamAvatars"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "teamHeaderText",
+          "component": "Text",
+          "text": "Core Team & Key Contacts",
+          "variant": "body"
+        },
+        {
+          "id": "teamAvatars",
+          "component": "AvatarStack",
+          "people": {
+            "@path": "/teamPeople"
+          },
+          "max": 5,
+          "size": 24
+        },
+        {
+          "id": "contactLeadCard",
+          "component": "Card",
+          "child": "contactLeadRow",
+          "padding": "sm"
+        },
+        {
+          "id": "contactLeadRow",
+          "component": "Row",
+          "children": [
+            "contactLeadAvatar",
+            "contactLeadInfo",
+            "contactLeadBadge"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "contactLeadAvatar",
+          "component": "Avatar",
+          "name": "Maya Lin",
+          "size": 32,
+          "status": "online"
+        },
+        {
+          "id": "contactLeadInfo",
+          "component": "Column",
+          "children": [
+            "contactLeadName",
+            "contactLeadTopics"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "contactLeadName",
+          "component": "Text",
+          "text": "Maya Lin — Engineering Manager (@maya)",
+          "variant": "body"
+        },
+        {
+          "id": "contactLeadTopics",
+          "component": "Text",
+          "text": "Roadmap priorities, 30/60/90-day goals, and team rituals.",
+          "variant": "caption"
+        },
+        {
+          "id": "contactLeadBadge",
+          "component": "Badge",
+          "label": "Manager",
+          "tone": "accent",
+          "variant": "soft"
+        },
+        {
+          "id": "contactBuddyCard",
+          "component": "Card",
+          "child": "contactBuddyRow",
+          "padding": "sm"
+        },
+        {
+          "id": "contactBuddyRow",
+          "component": "Row",
+          "children": [
+            "contactBuddyAvatar",
+            "contactBuddyInfo",
+            "contactBuddyBadge"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "contactBuddyAvatar",
+          "component": "Avatar",
+          "name": "Devon Brooks",
+          "size": 32,
+          "status": "online"
+        },
+        {
+          "id": "contactBuddyInfo",
+          "component": "Column",
+          "children": [
+            "contactBuddyName",
+            "contactBuddyTopics"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "contactBuddyName",
+          "component": "Text",
+          "text": "Devon Brooks — Staff Engineer (@devon)",
+          "variant": "body"
+        },
+        {
+          "id": "contactBuddyTopics",
+          "component": "Text",
+          "text": "Onboarding buddy: local dev issues, codebase tour, and your first PR review.",
+          "variant": "caption"
+        },
+        {
+          "id": "contactBuddyBadge",
+          "component": "Badge",
+          "label": "Buddy",
+          "tone": "success",
+          "variant": "soft"
+        },
+        {
+          "id": "contactSecurityCard",
+          "component": "Card",
+          "child": "contactSecurityRow",
+          "padding": "sm"
+        },
+        {
+          "id": "contactSecurityRow",
+          "component": "Row",
+          "children": [
+            "contactSecurityAvatar",
+            "contactSecurityInfo",
+            "contactSecurityBadge"
+          ],
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "contactSecurityAvatar",
+          "component": "Avatar",
+          "name": "Priya Nair",
+          "size": 32,
+          "status": "away"
+        },
+        {
+          "id": "contactSecurityInfo",
+          "component": "Column",
+          "children": [
+            "contactSecurityName",
+            "contactSecurityTopics"
+          ],
+          "gap": 1,
+          "weight": 1
+        },
+        {
+          "id": "contactSecurityName",
+          "component": "Text",
+          "text": "Priya Nair — Infra & Security Lead (@priya)",
+          "variant": "body"
+        },
+        {
+          "id": "contactSecurityTopics",
+          "component": "Text",
+          "text": "AWS/Kubernetes IAM approvals, Vault secrets, and #help-infra escalations.",
+          "variant": "caption"
+        },
+        {
+          "id": "contactSecurityBadge",
+          "component": "Badge",
+          "label": "Infra",
+          "tone": "info",
+          "variant": "soft"
+        }
+      ]
+    }
+  }
+]

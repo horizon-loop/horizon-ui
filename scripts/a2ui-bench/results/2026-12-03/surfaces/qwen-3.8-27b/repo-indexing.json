@@ -1,0 +1,457 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "repo_index",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "repo_index",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "header",
+            "indexMeta",
+            "agent",
+            "stages",
+            "statsRow",
+            "coverageRow",
+            "langCard",
+            "readyBanner"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "children": [
+            "repoChip",
+            "headerText",
+            "readyPill"
+          ],
+          "gap": 3,
+          "align": "center",
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "repoChip",
+          "component": "ResourceChip",
+          "name": "orbit",
+          "color": "cat-2"
+        },
+        {
+          "id": "headerText",
+          "component": "Text",
+          "text": "Monorepo index — orbit",
+          "variant": "body"
+        },
+        {
+          "id": "readyPill",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Ready"
+        },
+        {
+          "id": "indexMeta",
+          "component": "Text",
+          "text": "main @ 4f2c9d1 · 939 files · 46,208 symbols · 12,431 chunks · indexed 2m ago in 38s",
+          "variant": "caption"
+        },
+        {
+          "id": "agent",
+          "component": "AgentStatus",
+          "state": "done",
+          "name": "monorepo-indexer",
+          "detail": "orbit · main @ 4f2c9d1",
+          "model": "atlas-code-2",
+          "elapsedMs": 38000,
+          "compact": true
+        },
+        {
+          "id": "stages",
+          "component": "ProgressSteps",
+          "orientation": "horizontal",
+          "steps": [
+            {
+              "id": "scan",
+              "label": "Scan",
+              "description": "939 files · 8 workspaces",
+              "status": "done"
+            },
+            {
+              "id": "parse",
+              "label": "Parse",
+              "description": "AST for 938 files",
+              "status": "done"
+            },
+            {
+              "id": "symbols",
+              "label": "Symbols",
+              "description": "46,208 extracted",
+              "status": "done"
+            },
+            {
+              "id": "embed",
+              "label": "Embed",
+              "description": "12,431 chunks",
+              "status": "done"
+            },
+            {
+              "id": "ready",
+              "label": "Ready",
+              "description": "graph + vectors stored",
+              "status": "done"
+            }
+          ]
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "filesStat",
+            "symbolsStat",
+            "spacesStat",
+            "timeStat"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "filesStat",
+          "component": "Stat",
+          "label": "Files",
+          "value": "939",
+          "icon": "folder",
+          "tone": "neutral"
+        },
+        {
+          "id": "symbolsStat",
+          "component": "Stat",
+          "label": "Symbols",
+          "value": "46,208",
+          "icon": "settings",
+          "tone": "accent",
+          "spark": [
+            14,
+            120,
+            380,
+            742,
+            1180,
+            1460
+          ]
+        },
+        {
+          "id": "spacesStat",
+          "component": "Stat",
+          "label": "Workspaces",
+          "value": "8",
+          "icon": "GitBranch",
+          "tone": "info"
+        },
+        {
+          "id": "timeStat",
+          "component": "Stat",
+          "label": "Elapsed",
+          "value": "38s",
+          "icon": "check",
+          "tone": "success"
+        },
+        {
+          "id": "coverageRow",
+          "component": "Row",
+          "children": [
+            "treeCard",
+            "packagesCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "treeCard",
+          "component": "Card",
+          "title": "Covered",
+          "description": "Where the index looks",
+          "child": "tree",
+          "padding": "md"
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "indentGuides": true,
+          "expanded": [
+            "repo",
+            "apps",
+            "packages"
+          ],
+          "nodes": [
+            {
+              "id": "repo",
+              "label": "orbit",
+              "kind": "folder-open",
+              "meta": "939 files",
+              "children": [
+                {
+                  "id": "apps",
+                  "label": "apps",
+                  "kind": "folder-open",
+                  "meta": "296 files",
+                  "children": [
+                    {
+                      "id": "web",
+                      "label": "web",
+                      "kind": "module",
+                      "meta": "Next.js · 142"
+                    },
+                    {
+                      "id": "mobile",
+                      "label": "mobile",
+                      "kind": "module",
+                      "meta": "React Native · 96"
+                    },
+                    {
+                      "id": "admin",
+                      "label": "admin",
+                      "kind": "module",
+                      "meta": "Remix · 58"
+                    }
+                  ]
+                },
+                {
+                  "id": "packages",
+                  "label": "packages",
+                  "kind": "folder-open",
+                  "meta": "583 files",
+                  "children": [
+                    {
+                      "id": "ui",
+                      "label": "@orbit/ui",
+                      "kind": "module",
+                      "meta": "design system · 210"
+                    },
+                    {
+                      "id": "api",
+                      "label": "@orbit/api",
+                      "kind": "module",
+                      "meta": "tRPC · 187"
+                    },
+                    {
+                      "id": "db",
+                      "label": "@orbit/db",
+                      "kind": "module",
+                      "meta": "Prisma · 122"
+                    },
+                    {
+                      "id": "auth",
+                      "label": "@orbit/auth",
+                      "kind": "module",
+                      "meta": "sessions · 64"
+                    }
+                  ]
+                },
+                {
+                  "id": "infra",
+                  "label": "infra",
+                  "kind": "folder",
+                  "meta": "Terraform · 42"
+                },
+                {
+                  "id": "github",
+                  "label": ".github",
+                  "kind": "folder",
+                  "meta": "CI · 18"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "packagesCard",
+          "component": "Card",
+          "title": "Workspaces",
+          "description": "8 workspaces on main @ 4f2c9d1",
+          "child": "pkgTable",
+          "padding": "md"
+        },
+        {
+          "id": "pkgTable",
+          "component": "ResourceTable",
+          "rows": [
+            {
+              "id": "web",
+              "name": "apps/web",
+              "type": "app",
+              "status": "ok",
+              "updated": "2d ago",
+              "size": "142 files"
+            },
+            {
+              "id": "mobile",
+              "name": "apps/mobile",
+              "type": "app",
+              "status": "ok",
+              "updated": "2d ago",
+              "size": "96 files"
+            },
+            {
+              "id": "admin",
+              "name": "apps/admin",
+              "type": "app",
+              "status": "warning",
+              "updated": "stale lockfile",
+              "size": "58 files"
+            },
+            {
+              "id": "ui",
+              "name": "@orbit/ui",
+              "type": "package",
+              "status": "ok",
+              "updated": "2d ago",
+              "size": "210 files"
+            },
+            {
+              "id": "api",
+              "name": "@orbit/api",
+              "type": "package",
+              "status": "ok",
+              "updated": "2d ago",
+              "size": "187 files"
+            },
+            {
+              "id": "db",
+              "name": "@orbit/db",
+              "type": "package",
+              "status": "ok",
+              "updated": "2d ago",
+              "size": "122 files"
+            },
+            {
+              "id": "auth",
+              "name": "@orbit/auth",
+              "type": "package",
+              "status": "ok",
+              "updated": "2d ago",
+              "size": "64 files"
+            },
+            {
+              "id": "infra",
+              "name": "infra",
+              "type": "infra",
+              "status": "ok",
+              "updated": "2d ago",
+              "size": "42 files"
+            }
+          ]
+        },
+        {
+          "id": "langCard",
+          "component": "Card",
+          "title": "By language",
+          "description": "938 of 939 files parsed · 1 lockfile skipped",
+          "child": "langRow",
+          "padding": "md"
+        },
+        {
+          "id": "langRow",
+          "component": "Row",
+          "children": [
+            "langTs",
+            "langTsx",
+            "langRust",
+            "langPy",
+            "langYaml",
+            "langTf",
+            "langSql",
+            "langCss"
+          ],
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "langTs",
+          "component": "Tag",
+          "label": "TypeScript · 600",
+          "color": "cat-1"
+        },
+        {
+          "id": "langTsx",
+          "component": "Tag",
+          "label": "TSX · 158",
+          "color": "cat-2"
+        },
+        {
+          "id": "langRust",
+          "component": "Tag",
+          "label": "Rust · 48",
+          "color": "cat-3"
+        },
+        {
+          "id": "langPy",
+          "component": "Tag",
+          "label": "Python · 36",
+          "color": "cat-4"
+        },
+        {
+          "id": "langYaml",
+          "component": "Tag",
+          "label": "YAML · 42",
+          "color": "cat-5"
+        },
+        {
+          "id": "langTf",
+          "component": "Tag",
+          "label": "Terraform · 24",
+          "color": "cat-6"
+        },
+        {
+          "id": "langSql",
+          "component": "Tag",
+          "label": "SQL · 12",
+          "color": "cat-7"
+        },
+        {
+          "id": "langCss",
+          "component": "Tag",
+          "label": "CSS · 18",
+          "color": "cat-8"
+        },
+        {
+          "id": "readyBanner",
+          "component": "Banner",
+          "tone": "success",
+          "title": "Index ready",
+          "text": "Symbol graph and vector chunks stored — ask me about code, APIs, architecture or tests in orbit.",
+          "action": "askButton",
+          "onDismiss": {
+            "event": {
+              "name": "dismiss_index_note",
+              "context": {
+                "surface": "repo_index"
+              }
+            }
+          }
+        },
+        {
+          "id": "askButton",
+          "component": "Button",
+          "label": "Ask about the repo",
+          "variant": "primary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "ask_about_repo",
+              "context": {
+                "repo": "orbit",
+                "ref": "main @ 4f2c9d1"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

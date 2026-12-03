@@ -1,0 +1,195 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug_report",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "bug": {
+          "title": "",
+          "severity": "major",
+          "steps": ""
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "bugCard"
+          ]
+        },
+        {
+          "id": "bugCard",
+          "component": "Card",
+          "title": "File a bug",
+          "description": "Describe what went wrong, how to reproduce it, and attach a screenshot.",
+          "child": "formCol",
+          "footer": "submitRow"
+        },
+        {
+          "id": "formCol",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "shotField"
+          ]
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "required": true,
+          "hint": "A short summary of the problem",
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "Checkout fails when the cart has more than 10 items",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Add a title"
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "child": "severityInput"
+        },
+        {
+          "id": "severityInput",
+          "component": "RadioGroup",
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "orientation": "horizontal",
+          "options": [
+            {
+              "value": "critical",
+              "label": "Critical",
+              "description": "Data loss or total outage"
+            },
+            {
+              "value": "major",
+              "label": "Major",
+              "description": "Core flow broken"
+            },
+            {
+              "value": "minor",
+              "label": "Minor",
+              "description": "Workaround exists"
+            },
+            {
+              "value": "trivial",
+              "label": "Trivial",
+              "description": "Cosmetic"
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "required": true,
+          "hint": "Numbered steps, then expected and actual results",
+          "child": "stepsInput"
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Open the cart\n2. Add 11 items\n3. Press Checkout",
+          "minRows": 4,
+          "mono": false,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Describe the steps"
+            }
+          ]
+        },
+        {
+          "id": "shotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "hint": "Optional, but it helps a lot",
+          "child": "shotInput"
+        },
+        {
+          "id": "shotInput",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here",
+          "hint": "PNG, JPG or GIF, up to 10 MB",
+          "accept": "image/*",
+          "status": "idle",
+          "onFiles": {
+            "event": {
+              "name": "bug_screenshot_added",
+              "userMessage": "Attach screenshot"
+            }
+          }
+        },
+        {
+          "id": "submitRow",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "submitBtn"
+          ]
+        },
+        {
+          "id": "submitBtn",
+          "component": "Button",
+          "label": "File bug",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "file_bug",
+              "userMessage": "File this bug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

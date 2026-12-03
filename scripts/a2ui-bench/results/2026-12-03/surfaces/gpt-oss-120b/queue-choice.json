@@ -1,0 +1,94 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queueSel",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {},
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "titleText",
+            "queueDecision"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "Select Job Queue for Email Worker",
+          "variant": "body"
+        },
+        {
+          "id": "queueDecision",
+          "component": "DecisionCard",
+          "title": "Job Queue Options",
+          "options": [
+            {
+              "id": "redis",
+              "title": "Redis Streams",
+              "description": "Fast in‑memory stream with consumer groups.",
+              "pros": [
+                "Low latency",
+                "Supports auto‑acknowledge",
+                "Scalable"
+              ],
+              "cons": [
+                "Volatile, needs persistence layer",
+                "Operational complexity"
+              ],
+              "recommended": false
+            },
+            {
+              "id": "sqs",
+              "title": "AWS SQS",
+              "description": "Managed queue with at‑least‑once delivery.",
+              "pros": [
+                "Fully managed",
+                "Durable",
+                "Easy scaling"
+              ],
+              "cons": [
+                "Higher latency",
+                "Costs per request",
+                "AWS lock‑in"
+              ],
+              "recommended": true
+            },
+            {
+              "id": "postgres",
+              "title": "Postgres Table",
+              "description": "Simple relational table with advisory locks.",
+              "pros": [
+                "Transactional consistency",
+                "Easy query",
+                "Existing DB"
+              ],
+              "cons": [
+                "Manual scaling",
+                "Potential contention",
+                "Less performant"
+              ],
+              "recommended": false
+            }
+          ],
+          "value": {
+            "@path": "/selectedOption"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "queueSelected",
+              "context": {
+                "selection": {
+                  "@path": "/selectedOption"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -12,10 +12,7 @@
       "surfaceId": "ssr_vs_ssg",
       "path": "/",
       "value": {
-        "choice": {
-          "value": [],
-          "otherText": ""
-        }
+        "choice": "ssg"
       }
     }
   },
@@ -27,103 +24,87 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
-            "compareCard",
-            "question"
-          ]
+            "intro",
+            "decision",
+            "notes"
+          ],
+          "gap": 4
         },
         {
-          "id": "compareCard",
-          "component": "Card",
-          "title": "SSR vs static generation",
-          "description": "For a marketing site where most pages change only when someone edits them",
-          "child": "compareMd"
+          "id": "intro",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Recommendation: static generation with on-demand revalidation",
+          "text": "The marketing site has 142 pages and mostly CMS-driven content that changes a few times a day. Static generation gives the fastest load times and lowest hosting cost; incremental revalidation covers content edits without a full rebuild."
         },
         {
-          "id": "compareMd",
-          "component": "Markdown",
-          "source": "| | Static generation (SSG) | Server-side rendering (SSR) |\n|---|---|---|\n| **When HTML is built** | Once, at build time | On every request |\n| **Time to first byte** | ~20–50 ms from a CDN edge | ~150–600 ms, depends on the origin and data fetches |\n| **Core Web Vitals / SEO** | Excellent and predictable | Good, but varies with server load |\n| **Content freshness** | Stale until the next build (or ISR revalidation) | Always current |\n| **Personalisation** | Client-side or edge middleware only | Native: per-user, geo, A/B on the server |\n| **Hosting cost** | Very low: static files on a CDN | Higher: compute for every uncached request |\n| **Traffic spikes** (launches, ads) | Absorbed by the CDN | Needs autoscaling and caching |\n| **Build time** | Grows with page count (~6 min for 1,200 pages) | Fast builds |\n| **Failure modes** | Failed build means the old site stays up | An origin or CMS outage means 5xx errors |\n\n**Bottom line:** marketing pages are read-heavy and change rarely, so static generation, with incremental revalidation for pages that need fresher content, gives the best speed, cost and reliability. Use SSR only for the few routes that need per-request data."
-        },
-        {
-          "id": "question",
-          "component": "Question",
-          "title": "Which rendering strategy should the marketing site use?",
-          "description": "I recommend a hybrid: static by default, with ISR for CMS-driven pages. It stays fast and cheap, and CMS edits show up within about a minute without a full rebuild.",
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Rendering strategy for the marketing site",
+          "value": {
+            "@path": "/choice"
+          },
           "options": [
             {
               "id": "ssg",
-              "label": "Static generation",
-              "description": "Build every page at deploy time and serve it from the CDN.",
+              "title": "Static generation (SSG + ISR)",
+              "description": "Pre-render every page at build time and serve from the CDN; revalidate pages on CMS publish webhooks.",
               "pros": [
-                "Fastest TTFB and best Core Web Vitals",
-                "Lowest hosting cost; no servers to scale",
-                "Very resilient: no origin is needed at request time"
+                "Fastest TTFB (~40 ms from CDN edge)",
+                "Best Core Web Vitals and SEO",
+                "Minimal server cost and no runtime to scale",
+                "Resilient: pages stay up if the CMS or API is down"
               ],
               "cons": [
-                "Content is stale until the next deploy",
-                "Build time grows with page count",
-                "Personalisation must run on the client or at the edge"
+                "Build time grows with page count (~3.5 min today)",
+                "Content updates lag until revalidation runs",
+                "Personalisation needs client-side or edge logic"
               ],
-              "effort": "low",
-              "detail": "Works with the current Next.js setup"
+              "recommended": true,
+              "effort": "low"
             },
             {
               "id": "ssr",
-              "label": "Server-side rendering",
-              "description": "Render each page on request on the server.",
+              "title": "Server-side rendering (SSR)",
+              "description": "Render each page on request on Node servers or edge functions, with fresh data every time.",
               "pros": [
-                "Content is always fresh",
-                "Easy per-user, geo and A/B personalisation",
-                "Fast builds whatever the page count"
+                "Always-fresh content, no rebuilds",
+                "Easy per-request personalisation and A/B tests",
+                "Handles large or dynamic page sets (search, filters)"
               ],
               "cons": [
-                "Slower, less predictable TTFB",
-                "Compute cost on every request",
-                "Tied to the uptime of the origin and the CMS"
+                "Slower TTFB (~180-350 ms) and variance under load",
+                "Ongoing compute cost and scaling to manage",
+                "Outage in CMS/API takes pages down unless cached",
+                "More caching complexity to match SSG speed"
               ],
-              "effort": "medium",
-              "detail": "Needs autoscaling and a caching layer"
-            },
-            {
-              "id": "hybrid",
-              "label": "Hybrid: SSG + ISR, SSR where needed",
-              "description": "Static pages that revalidate on a timer or on CMS webhooks; SSR for pricing by region and a few dynamic routes.",
-              "pros": [
-                "Near-static speed, with content updates in about 60 s",
-                "Rebuilds only the pages that changed",
-                "SSR only where it adds value"
-              ],
-              "cons": [
-                "Two rendering modes for the team to understand",
-                "Cache invalidation needs care"
-              ],
-              "effort": "medium",
-              "recommended": true,
-              "detail": "About 12 routes to configure for revalidation"
+              "recommended": false,
+              "effort": "medium"
             }
           ],
-          "allowOther": true,
-          "allowMore": true,
-          "value": {
-            "@path": "/choice/value"
-          },
-          "otherText": {
-            "@path": "/choice/otherText"
-          },
-          "onSubmit": {
+          "onConfirm": {
             "event": {
               "name": "choose_rendering_strategy",
               "context": {
-                "value": {
-                  "@path": "/choice/value"
-                },
-                "otherText": {
-                  "@path": "/choice/otherText"
+                "choice": {
+                  "@path": "/choice"
                 }
               }
             }
           }
+        },
+        {
+          "id": "notes",
+          "component": "Card",
+          "title": "At a glance",
+          "child": "compare_md"
+        },
+        {
+          "id": "compare_md",
+          "component": "Markdown",
+          "source": "| | SSG + ISR | SSR |\n|---|---|---|\n| Time to first byte | ~40 ms | ~180-350 ms |\n| Content freshness | Seconds after publish webhook | Immediate |\n| Hosting cost (est.) | ~$20/mo | ~$180/mo |\n| Personalisation | Edge/client only | Native |\n| Failure mode | Serves last good page | Errors if backend fails |\n\nA hybrid also works: keep marketing pages static and server-render only the pricing calculator and gated pages."
         }
       ]
     }

@@ -2,108 +2,34 @@
   {
     "version": "1.0",
     "createSurface": {
-      "surfaceId": "tsconfig_explain",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "surfaceId": "tsconfig",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "tsconfig",
       "components": [
         {
           "id": "root",
           "component": "Column",
-          "gap": 3,
           "children": [
-            "intro",
-            "grid",
-            "note"
-          ]
-        },
-        {
-          "id": "intro",
-          "component": "Text",
-          "variant": "body",
-          "text": "Here's what each setting in a typical tsconfig does. I don't have your file, so these are sample values. Paste yours and I'll go through the exact ones."
-        },
-        {
-          "id": "grid",
-          "component": "DataGrid",
-          "columns": [
-            {
-              "key": "setting",
-              "header": "Setting",
-              "mono": true,
-              "width": 180
-            },
-            {
-              "key": "value",
-              "header": "Value",
-              "mono": true,
-              "width": 120
-            },
-            {
-              "key": "effect",
-              "header": "What it does"
-            }
+            "card"
           ],
-          "rows": [
-            {
-              "id": "r1",
-              "setting": "target",
-              "value": "ES2022",
-              "effect": "JavaScript version the output is compiled to."
-            },
-            {
-              "id": "r2",
-              "setting": "module",
-              "value": "ESNext",
-              "effect": "Module format of the emitted import and export statements."
-            },
-            {
-              "id": "r3",
-              "setting": "moduleResolution",
-              "value": "bundler",
-              "effect": "How imports are located on disk and in node_modules."
-            },
-            {
-              "id": "r4",
-              "setting": "strict",
-              "value": "true",
-              "effect": "Turns on the full set of strict type checks."
-            },
-            {
-              "id": "r5",
-              "setting": "noImplicitAny",
-              "value": "true",
-              "effect": "Errors when a type is silently inferred as any."
-            },
-            {
-              "id": "r6",
-              "setting": "strictNullChecks",
-              "value": "true",
-              "effect": "Makes null and undefined their own types, checked everywhere."
-            },
-            {
-              "id": "r7",
-              "setting": "esModuleInterop",
-              "value": "true",
-              "effect": "Lets default imports work with CommonJS packages."
-            },
-            {
-              "id": "r8",
-              "setting": "skipLibCheck",
-              "value": "true",
-              "effect": "Skips type checking of .d.ts files, for faster builds."
-            },
-            {
-              "id": "r9",
-              "setting": "noEmit",
-              "value": "true",
-              "effect": "Type-checks only; writes no JavaScript files."
-            }
-          ]
+          "gap": 3
         },
         {
-          "id": "note",
-          "component": "InlineAlert",
-          "tone": "info",
-          "text": "strict covers noImplicitAny and strictNullChecks, so you only need to set them separately if you turn strict off."
+          "id": "card",
+          "component": "Card",
+          "title": "tsconfig.json settings",
+          "child": "body",
+          "padding": "md"
+        },
+        {
+          "id": "body",
+          "component": "Markdown",
+          "source": "Sample config, values made up:\n\n- **target** (ES2022): JavaScript version the output is compiled to.\n- **module** (ESNext): module system of the emitted code.\n- **moduleResolution** (bundler): how imports are located.\n- **strict** (true): turns on all strict type checks.\n- **jsx** (react-jsx): JSX transform for React.\n- **outDir** (dist): folder for compiled files.\n- **rootDir** (src): root folder of source files.\n- **noEmit** (true): type-check only, writes no files.\n- **esModuleInterop** (true): allows default imports from CommonJS modules.\n- **skipLibCheck** (true): skips type checking of .d.ts files, which speeds builds.\n- **paths** (@/* to src/*): import aliases."
         }
       ]
     }

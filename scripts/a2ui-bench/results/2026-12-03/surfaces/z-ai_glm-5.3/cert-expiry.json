@@ -1,0 +1,280 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "certs",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "certs",
+      "path": "/",
+      "value": {
+        "selected": [],
+        "certs": [
+          {
+            "id": "cert_api",
+            "host": "api.acme.dev",
+            "issuer": "Let's Encrypt R11",
+            "source": "ingress-nginx",
+            "expires": "2025-11-08",
+            "daysLeft": 3,
+            "autoRenew": "Off"
+          },
+          {
+            "id": "cert_grafana",
+            "host": "grafana.internal.acme.dev",
+            "issuer": "Let's Encrypt R11",
+            "source": "ingress-nginx",
+            "expires": "2025-11-14",
+            "daysLeft": 9,
+            "autoRenew": "On"
+          },
+          {
+            "id": "cert_vault",
+            "host": "vault.acme.dev",
+            "issuer": "Amazon RSA 2048 M02",
+            "source": "AWS ACM",
+            "expires": "2025-11-19",
+            "daysLeft": 14,
+            "autoRenew": "On"
+          },
+          {
+            "id": "cert_staging",
+            "host": "staging.acme.dev",
+            "issuer": "Let's Encrypt R11",
+            "source": "traefik",
+            "expires": "2025-11-26",
+            "daysLeft": 21,
+            "autoRenew": "On"
+          },
+          {
+            "id": "cert_mail",
+            "host": "mail.acme.dev",
+            "issuer": "ZeroSSL RSA",
+            "source": "cert-manager",
+            "expires": "2025-12-03",
+            "daysLeft": 28,
+            "autoRenew": "Off"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "certs",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "banner",
+            "statsRow",
+            "certsCard",
+            "footnote"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "api.acme.dev expires in 3 days",
+          "text": "Auto-renew is off for this certificate - renew it now to avoid TLS errors on the production API.",
+          "action": "renewNowBtn",
+          "onDismiss": {
+            "event": {
+              "name": "bannerDismissed"
+            }
+          }
+        },
+        {
+          "id": "renewNowBtn",
+          "component": "Button",
+          "label": "Renew now",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "renewNow",
+              "context": {
+                "id": "cert_api",
+                "host": "api.acme.dev"
+              }
+            }
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "stat_expiring",
+            "stat_week",
+            "stat_ok"
+          ],
+          "gap": 4,
+          "wrap": true
+        },
+        {
+          "id": "stat_expiring",
+          "component": "Stat",
+          "label": "Expiring within 30 days",
+          "value": "5",
+          "icon": "lock",
+          "tone": "warning",
+          "weight": 1
+        },
+        {
+          "id": "stat_week",
+          "component": "Stat",
+          "label": "Expiring within 7 days",
+          "value": "1",
+          "icon": "warning",
+          "tone": "danger",
+          "weight": 1
+        },
+        {
+          "id": "stat_ok",
+          "component": "Stat",
+          "label": "Valid beyond 30 days",
+          "value": "12",
+          "icon": "check",
+          "tone": "success",
+          "weight": 1
+        },
+        {
+          "id": "certsCard",
+          "component": "Card",
+          "title": "Expiring certificates",
+          "description": "5 of 17 monitored certificates need attention, sorted by days left",
+          "child": "certsBody",
+          "footer": "footerRow",
+          "padding": "md"
+        },
+        {
+          "id": "certsBody",
+          "component": "Column",
+          "children": [
+            "renewAlert",
+            "grid"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "renewAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Auto-renewal failing for grafana.internal.acme.dev",
+          "text": "cert-manager retried 4 times in the last hour; the DNS-01 challenge fails with NXDOMAIN on _acme-challenge.grafana.internal.acme.dev.",
+          "icon": "warning"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "host",
+              "header": "Host",
+              "width": 240,
+              "minWidth": 160,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "issuer",
+              "header": "Issuer",
+              "width": 170,
+              "minWidth": 120,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "source",
+              "header": "Deployed on",
+              "width": 150,
+              "align": "left"
+            },
+            {
+              "key": "expires",
+              "header": "Expires (UTC)",
+              "width": 140,
+              "align": "left",
+              "sortable": true
+            },
+            {
+              "key": "daysLeft",
+              "header": "Days left",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "autoRenew",
+              "header": "Auto-renew",
+              "width": 110,
+              "align": "left",
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/certs"
+          },
+          "sort": {
+            "key": "daysLeft",
+            "dir": "asc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "openCert"
+            }
+          }
+        },
+        {
+          "id": "footerRow",
+          "component": "Row",
+          "children": [
+            "renewSelBtn"
+          ],
+          "justify": "end"
+        },
+        {
+          "id": "renewSelBtn",
+          "component": "Button",
+          "label": "Renew selected",
+          "variant": "secondary",
+          "size": "sm",
+          "leading": "refresh",
+          "action": {
+            "event": {
+              "name": "renewSelected",
+              "context": {
+                "ids": {
+                  "@path": "/selected"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "footnote",
+          "component": "Text",
+          "text": "All 12 other monitored certificates are valid beyond 30 days. Last scanned 2 minutes ago across 3 clusters.",
+          "variant": "caption"
+        }
+      ]
+    }
+  }
+]

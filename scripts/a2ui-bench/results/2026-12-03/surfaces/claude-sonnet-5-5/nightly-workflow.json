@@ -3,73 +3,65 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "nightlySync",
-      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
-    }
-  },
-  {
-    "version": "1.0",
-    "updateDataModel": {
-      "surfaceId": "nightlySync",
-      "path": "/",
-      "value": {
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
         "nodes": [
           {
-            "id": "schedule",
+            "id": "trigger",
             "label": "Nightly schedule",
             "kind": "trigger",
             "status": "done",
-            "detail": "02:00 UTC cron"
+            "detail": "02:00 UTC"
           },
           {
             "id": "extract",
             "label": "Extract from Postgres",
             "kind": "tool",
             "status": "done",
-            "detail": "4.2M rows in 6m 12s"
+            "detail": "4.2M rows"
           },
           {
             "id": "validate",
             "label": "Validate schema",
             "kind": "condition",
             "status": "done",
-            "detail": "0 violations"
+            "detail": "Passed"
           },
           {
             "id": "transform",
             "label": "Transform and dedupe",
             "kind": "agent",
-            "status": "running",
-            "detail": "Stuck at 62% for 47 min"
+            "status": "error",
+            "detail": "Stuck: lock wait 47m"
           },
           {
             "id": "load",
-            "label": "Load into warehouse",
+            "label": "Load to warehouse",
             "kind": "tool",
             "status": "idle",
-            "detail": "Waiting on transform"
+            "detail": "Waiting"
           },
           {
             "id": "report",
-            "label": "Publish sync report",
+            "label": "Publish report",
             "kind": "output",
             "status": "idle",
-            "detail": "Not started"
+            "detail": "Waiting"
           }
         ],
         "edges": [
           {
-            "from": "schedule",
+            "from": "trigger",
             "to": "extract"
           },
           {
             "from": "extract",
-            "to": "validate",
-            "label": "4.2M rows"
+            "to": "validate"
           },
           {
             "from": "validate",
             "to": "transform",
-            "label": "pass"
+            "label": "valid"
           },
           {
             "from": "transform",
@@ -83,33 +75,28 @@
         "steps": [
           {
             "id": "s1",
-            "label": "Schedule",
-            "status": "done"
-          },
-          {
-            "id": "s2",
             "label": "Extract",
             "status": "done"
           },
           {
-            "id": "s3",
+            "id": "s2",
             "label": "Validate",
             "status": "done"
           },
           {
-            "id": "s4",
+            "id": "s3",
             "label": "Transform",
-            "status": "active",
-            "description": "Stalled"
+            "status": "error",
+            "description": "Blocked"
           },
           {
-            "id": "s5",
+            "id": "s4",
             "label": "Load",
             "status": "pending"
           },
           {
-            "id": "s6",
-            "label": "Report",
+            "id": "s5",
+            "label": "Publish",
             "status": "pending"
           }
         ]
@@ -124,80 +111,58 @@
         {
           "id": "root",
           "component": "Column",
-          "gap": 4,
           "children": [
+            "title",
             "banner",
-            "status",
-            "stepsCard",
             "graphCard",
-            "retry"
-          ]
+            "progressCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Nightly data sync: tonight's run",
+          "variant": "body"
         },
         {
           "id": "banner",
           "component": "Banner",
-          "tone": "warning",
-          "title": "Tonight's run is stuck",
-          "text": "The Transform and dedupe step has made no progress for 47 minutes. Load and Report have not started."
-        },
-        {
-          "id": "status",
-          "component": "AgentStatus",
-          "name": "Sync agent",
-          "state": "waiting",
-          "detail": "Transform: no heartbeat since 02:51 UTC, likely blocked on a warehouse lock",
-          "elapsedMs": 3420000
-        },
-        {
-          "id": "stepsCard",
-          "component": "Card",
-          "title": "Run progress",
-          "child": "steps"
-        },
-        {
-          "id": "steps",
-          "component": "ProgressSteps",
-          "steps": {
-            "@path": "/steps"
-          }
+          "tone": "danger",
+          "title": "Run stuck at Transform and dedupe",
+          "text": "The transform step has waited 47 minutes on a table lock held by a long-running analytics query. Load and Publish have not started."
         },
         {
           "id": "graphCard",
           "component": "Card",
-          "title": "Nightly data sync workflow",
-          "description": "Blocked at Transform and dedupe",
+          "title": "Workflow",
+          "description": "Run started 02:00 UTC",
           "child": "graph"
         },
         {
           "id": "graph",
           "component": "WorkflowGraph",
-          "direction": "horizontal",
           "nodes": {
             "@path": "/nodes"
           },
           "edges": {
             "@path": "/edges"
-          }
+          },
+          "direction": "horizontal"
         },
         {
-          "id": "retry",
-          "component": "Row",
-          "justify": "end",
-          "children": [
-            "retryBtn"
-          ]
+          "id": "progressCard",
+          "component": "Card",
+          "title": "Run progress",
+          "child": "progress"
         },
         {
-          "id": "retryBtn",
-          "component": "Button",
-          "variant": "primary",
-          "label": "Restart transform step",
-          "leading": "RefreshCw",
-          "action": {
-            "event": {
-              "name": "restartTransform"
-            }
-          }
+          "id": "progress",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
         }
       ]
     }

@@ -1,0 +1,471 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "onb",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "onb",
+      "path": "/",
+      "value": {
+        "timeline": [
+          {
+            "id": "d1",
+            "title": "Day 1 — Laptop, accounts, hello",
+            "time": "Mon 09:30",
+            "description": "Badge and laptop, then GitHub, Slack and email. Coffee with Marco at 10:00, team standup at 10:30.",
+            "status": "done",
+            "icon": "Check"
+          },
+          {
+            "id": "d2",
+            "title": "Day 2 — Get it running locally",
+            "time": "Tue",
+            "description": "Clone the monorepo, pull your .env, run pnpm dev. Marco pairs with you until the app boots.",
+            "status": "active",
+            "icon": "Terminal"
+          },
+          {
+            "id": "d3",
+            "title": "Day 3 — Architecture and design tour",
+            "time": "Wed",
+            "description": "System walkthrough with Priya at 11:00, component library tour with Lea at 14:00.",
+            "status": "pending",
+            "icon": "GitBranch"
+          },
+          {
+            "id": "d4",
+            "title": "Day 4 — Shadow on-call",
+            "time": "Thu 10:00",
+            "description": "Sit in on the shift handover with Marco. Read the runbook end to end, ask what's missing.",
+            "status": "pending",
+            "icon": "Warning"
+          },
+          {
+            "id": "d5",
+            "title": "Day 5 — Ship something small",
+            "time": "Fri",
+            "description": "Take a good-first-issue, open a PR, get one review, merge it before you log off.",
+            "status": "pending",
+            "icon": "Sparkles"
+          }
+        ],
+        "plan": [
+          {
+            "id": "toolchain",
+            "label": "Install the toolchain (Node 22, pnpm, Docker Desktop)",
+            "status": "done",
+            "detail": "brew bundle --file=./Brewfile"
+          },
+          {
+            "id": "repo",
+            "label": "Clone the monorepo and open it in your editor",
+            "status": "done",
+            "detail": "git clone git@github.com:northwind/console.git"
+          },
+          {
+            "id": "env",
+            "label": "Get your .env from the 1Password Team vault",
+            "status": "active",
+            "detail": "Waiting on the vault invite from Dana"
+          },
+          {
+            "id": "tests",
+            "label": "Run the test suite green at least once",
+            "status": "pending",
+            "detail": "pnpm test --filter @northwind/api"
+          },
+          {
+            "id": "ship",
+            "label": "Ship your first change (a docs fix counts)",
+            "status": "pending",
+            "detail": "Grab a good-first-issue from the board"
+          },
+          {
+            "id": "oncall",
+            "label": "Shadow one on-call shift",
+            "status": "pending",
+            "detail": "Thursday 10:00 with Marco"
+          }
+        ],
+        "systems": [
+          {
+            "id": "github",
+            "name": "GitHub · northwind org",
+            "type": "Source",
+            "status": "ok",
+            "updated": "2h ago",
+            "size": "write"
+          },
+          {
+            "id": "aws",
+            "name": "AWS · staging account",
+            "type": "Cloud",
+            "status": "syncing",
+            "updated": "requested today",
+            "size": "read"
+          },
+          {
+            "id": "datadog",
+            "name": "Datadog",
+            "type": "Observability",
+            "status": "ok",
+            "updated": "yesterday",
+            "size": "read"
+          },
+          {
+            "id": "pagerduty",
+            "name": "PagerDuty",
+            "type": "On-call",
+            "status": "warning",
+            "updated": "needs schedule",
+            "size": "shadow"
+          },
+          {
+            "id": "figma",
+            "name": "Figma · Console",
+            "type": "Design",
+            "status": "ok",
+            "updated": "3d ago",
+            "size": "comment"
+          },
+          {
+            "id": "onepw",
+            "name": "1Password · Team vault",
+            "type": "Secrets",
+            "status": "error",
+            "updated": "invite pending",
+            "size": "—"
+          }
+        ],
+        "people": [
+          {
+            "name": "Dana Whitfield",
+            "role": "Your manager · Eng Lead",
+            "note": "1:1 every Monday 11:00. No agenda needed — bring whatever confused you that week.",
+            "tag": "Manager"
+          },
+          {
+            "name": "Marco Reyes",
+            "role": "Onboarding buddy · Senior Engineer",
+            "note": "Your default ask for anything, all week. Sits next to you on Tuesday while the app boots.",
+            "tag": "Buddy"
+          },
+          {
+            "name": "Priya Nair",
+            "role": "Platform · CI and deploys",
+            "note": "Owns the deploy pipeline and the staging cluster. Ask her before you touch either.",
+            "tag": "Platform"
+          },
+          {
+            "name": "Sam Okafor",
+            "role": "Product · Console area",
+            "note": "Tell them what was confusing on day one — they write all of it down.",
+            "tag": "Product"
+          },
+          {
+            "name": "Lea Fischer",
+            "role": "Design systems",
+            "note": "Gives you the component library tour on Wednesday afternoon.",
+            "tag": "Design"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "onb",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "welcomeCard",
+            "tabs",
+            "actionTray"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "welcomeCard",
+          "component": "Card",
+          "title": "Welcome aboard, Priya",
+          "description": "Your first week at Northwind — setup, access and who to talk to.",
+          "child": "welcomeBody",
+          "padding": "lg",
+          "elevation": 1
+        },
+        {
+          "id": "welcomeBody",
+          "component": "Column",
+          "children": [
+            "welcomeMd",
+            "welcomeBadges"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "welcomeMd",
+          "component": "Markdown",
+          "source": "You are not expected to ship anything this week. Get the app running, meet five people, and ask every question that crosses your mind — the notes you take now are worth more than any code you write."
+        },
+        {
+          "id": "welcomeBadges",
+          "component": "Row",
+          "children": [
+            "badgeStart",
+            "badgeBuddy",
+            "badgeManager"
+          ],
+          "gap": 2,
+          "wrap": true
+        },
+        {
+          "id": "badgeStart",
+          "component": "Badge",
+          "label": "Starts Mon 09:30",
+          "tone": "info",
+          "variant": "soft",
+          "icon": "calendarToday"
+        },
+        {
+          "id": "badgeBuddy",
+          "component": "Badge",
+          "label": "Buddy: Marco Reyes",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "person"
+        },
+        {
+          "id": "badgeManager",
+          "component": "Badge",
+          "label": "Manager: Dana Whitfield",
+          "tone": "neutral",
+          "variant": "soft",
+          "icon": "accountCircle"
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "size": "md",
+          "variant": "pill",
+          "tabs": [
+            {
+              "title": "Week plan",
+              "child": "planTimeline"
+            },
+            {
+              "title": "Setup checklist",
+              "child": "setupChecklist"
+            },
+            {
+              "title": "Access",
+              "child": "accessPane"
+            },
+            {
+              "title": "People",
+              "child": "peoplePane"
+            }
+          ]
+        },
+        {
+          "id": "planTimeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/timeline"
+          }
+        },
+        {
+          "id": "setupChecklist",
+          "component": "PlanChecklist",
+          "title": "Setup checklist",
+          "variant": "list",
+          "items": {
+            "@path": "/plan"
+          },
+          "onToggle": {
+            "event": {
+              "name": "toggle_plan",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "accessPane",
+          "component": "Column",
+          "children": [
+            "accessIntro",
+            "accessTable"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "accessIntro",
+          "component": "Text",
+          "text": "Requests go through Okta and usually land within a day. Anything amber or red below — tell Marco and he will chase it for you.",
+          "variant": "caption"
+        },
+        {
+          "id": "accessTable",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/systems"
+          }
+        },
+        {
+          "id": "peoplePane",
+          "component": "Column",
+          "children": [
+            "peopleIntro",
+            "peopleList"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "peopleIntro",
+          "component": "Text",
+          "text": "Five people are worth more than any wiki this week. Book 20 minutes with each and ask what they wish they had known on day one.",
+          "variant": "caption"
+        },
+        {
+          "id": "peopleList",
+          "component": "Column",
+          "gap": 3,
+          "children": {
+            "componentId": "personRow",
+            "path": "/people"
+          }
+        },
+        {
+          "id": "personRow",
+          "component": "Row",
+          "children": [
+            "personAvatar",
+            "personInfo",
+            "personTag"
+          ],
+          "gap": 3,
+          "align": "center"
+        },
+        {
+          "id": "personAvatar",
+          "component": "Avatar",
+          "name": {
+            "@path": "name"
+          },
+          "size": 32
+        },
+        {
+          "id": "personInfo",
+          "component": "Column",
+          "children": [
+            "personName",
+            "personRole",
+            "personNote"
+          ],
+          "gap": 0,
+          "weight": 1
+        },
+        {
+          "id": "personName",
+          "component": "Text",
+          "text": {
+            "@path": "name"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "personRole",
+          "component": "Text",
+          "text": {
+            "@path": "role"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "personNote",
+          "component": "Text",
+          "text": {
+            "@path": "note"
+          },
+          "variant": "caption"
+        },
+        {
+          "id": "personTag",
+          "component": "Tag",
+          "label": {
+            "@path": "tag"
+          },
+          "icon": "person"
+        },
+        {
+          "id": "actionTray",
+          "component": "Tray",
+          "children": [
+            "trayRow"
+          ],
+          "padding": "md",
+          "radius": "tray"
+        },
+        {
+          "id": "trayRow",
+          "component": "Row",
+          "children": [
+            "trayHint",
+            "trayButtons"
+          ],
+          "gap": 3,
+          "align": "center",
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "trayHint",
+          "component": "Text",
+          "text": "Everything here also lives in #new-hires — ask there and someone answers within minutes.",
+          "variant": "caption"
+        },
+        {
+          "id": "trayButtons",
+          "component": "Row",
+          "children": [
+            "btnStart",
+            "btnAsk"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "btnStart",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Start Day 1",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "start_day_one",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "btnAsk",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Ask Marco",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "ask_buddy",
+              "context": {}
+            }
+          }
+        }
+      ]
+    }
+  }
+]

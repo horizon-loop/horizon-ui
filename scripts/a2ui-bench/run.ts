@@ -1,29 +1,35 @@
 /* The HorizonUI A2UI benchmark: how well models write valid HorizonUI surfaces from @horizonloop/a2ui-agent's system prompt
  * and schema. Every model × prompt gets the kit's systemPrompt plus the user prompt; the answer is validated strictly with the
- * kit's validator, and an invalid answer gets one repair turn with the validator's errors. Records first-try and repaired
- * validity, latency, tokens, cost, components used and catalog coverage, and saves every valid surface's messages.
+ * kit's validator, and an invalid answer gets one repair turn with the validator's errors. Records first-try (raw and after
+ * normalization) and repaired validity, latency, tokens, cost, components used and catalog coverage, and saves every valid
+ * surface's messages.
  *
  * Providers (models.json):
- * - anthropic: the Messages API with the kit's send_surface tool (tools.anthropic()) and tool_choice auto. Native structured
- *   outputs cannot carry this schema (they allow 24 optional and 16 union-typed parameters and no recursion), and the
- *   5.5 models reject forced tool choice, so the tool schema guides the model without constraining it. The system prompt
- *   and tool are cached (cache_control on the system block). A reply in text instead of a tool call is scored too.
+ * - anthropic: the Messages API with native structured outputs (output_config.format) and the kit's compactSchema(),
+ *   decoded with fromCompact(). The full catalog schema is beyond Anthropic's structured-output limits (no recursion, 24
+ *   optional and 16 union-typed parameters); the compact one has none of those. If the API rejects it, the model falls back
+ *   to the send_surface tool (tools.anthropic(), tool_choice auto: the 5.5 models reject forced tool choice). The system
+ *   prompt is cached (cache_control on the system block).
  * - openai-compatible: chat completions with response_format json_schema (strictSchema({ descriptions: false })), which
  *   vLLM enforces; endpoint-level body fields (titan: enable_thinking false) are merged into every request.
- * A model whose API rejects the tool or schema falls back to the schema in the prompt and is flagged.
+ * A model whose API rejects the tool too answers with the schema in the prompt and is flagged.
  *
- * Usage: npx tsx scripts/a2ui-bench/run.ts [--dry-run] [--models a,b] [--prompts id,id] [--limit N] [--budget USD] [--publish]
+ * Usage: npx tsx scripts/a2ui-bench/run.ts [--dry-run] [--models a,b] [--prompts id,id] [--limit N] [--budget USD|endpoint=USD,...] [--keep FILE] [--publish]
  *   --dry-run   no network: scores the 24 scripted scenarios (site/src/a2ui/live/scenarios.ts) as if a model had answered them
- *   --budget    stop starting new runs once the recorded cost reaches this many USD (default 25)
+ *   --budget    per endpoint, stop starting new runs once its recorded cost reaches this many USD (default 25 each);
+ *               "google=1.5,cerebras=8" sets endpoints separately, a bare number applies to every endpoint
+ *   --keep      a results file whose models that are not run now are carried into these results (rows and summaries)
+ *   --resume    reuse the answered rows in results/<date>.partial.jsonl, which a live run appends to as it goes, and run
+ *               only the rest (an interrupted run loses nothing it paid for)
  *   --publish   also write site/public/a2ui/bench/results.json (implied by a full live run)
  * Keys: ANTHROPIC_API_KEY in .env.bench at the repo root (git-ignored); titan's key from the macOS Keychain. Neither is printed. */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import {
-  catalogId, componentNames, envelopeSchema, fromStrict, strictSchema, systemPrompt, tools, validate, type Schema, type ValidationResult,
+  catalogId, compactSchema, componentNames, envelopeSchema, fromCompact, fromStrict, strictSchema, systemPrompt, tools, validate, type Schema, type ValidationResult,
 } from "../../packages/a2ui-agent/src/index";
 import { SCENARIOS } from "../../site/src/a2ui/live/scenarios";
 import { answerMessages } from "./answers";
@@ -31,26 +37,40 @@ import { answerMessages } from "./answers";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ANTHROPIC_VERSION = "2026-10-21";
-const MAX_TOKENS = { anthropic: 32000, "openai-compatible": 16000 };
+const MAX_TOKENS = { anthropic: 32000, "openai-compatible": 16000, "openai-codex": 32000, google: 32000 };
 const REQUEST_TIMEOUT_MS = 600_000;
 const MAX_RETRIES = 4;
 // vLLM bills nothing per token; the schema only shapes decoding. No descriptions: the system prompt has them.
 const STRICT_SCHEMA = strictSchema({ descriptions: false });
 const TOOL = tools.anthropic();
+const COMPACT_SCHEMA = compactSchema();
 /* The prompts ask about systems the model cannot see. Without this, careful models answer "I have no data" with an empty
  * state, which says nothing about how they build surfaces. Appended to the kit's system prompt and recorded in the method. */
 const BENCH_CONTEXT = "## Context\nYou are the assistant in a developer console demo. When a request needs data, files or results you do not have, make up realistic sample values and build the surface with them, as if your tools had returned them. Answer with a surface only.";
 
-type Provider = "anthropic" | "openai-compatible";
-interface Endpoint { name: string; provider: Provider; baseUrl: string; key: { env?: string; keychain?: string }; concurrency: number; body: Record<string, unknown> }
+type Provider = "anthropic" | "openai-compatible" | "openai-codex" | "google";
+/** billing "subscription": calls go through a ChatGPT/Gemini subscription login; "self-hosted": our own GPU. Neither has
+ * a per-token cost to record. */
+interface Endpoint {
+  name: string; provider: Provider; baseUrl: string; key: { env?: string; keychain?: string; omp?: string }; concurrency: number;
+  body: Record<string, unknown>; billing: "api" | "subscription" | "self-hosted";
+}
 interface Price { input: number; cacheWrite: number; cacheRead: number; output: number }
 interface BenchPrompt { id: string; kind: string; prompt: string; expect?: string[] }
-interface BenchModel { id: string; label: string; endpoint: string; tier: string; openWeight: boolean; weights?: string; effort?: string; price?: Price }
-/** tool: Anthropic send_surface tool; strict: json_schema strictSchema(); prompt: schema in the prompt; replay: dry run. */
-type Mode = "tool" | "strict" | "prompt" | "replay";
+/** encoding: the schema the model answers in, when it differs from its endpoint's default (titan strict, others compact). */
+interface BenchModel { id: string; label: string; endpoint: string; tier: string; openWeight: boolean; weights?: string; effort?: string; price?: Price; encoding?: "strict" | "compact" }
+/** compact: Anthropic structured outputs with compactSchema(); tool: Anthropic send_surface tool; strict: json_schema
+ * strictSchema(); prompt: schema in the prompt; replay: dry run. */
+type Mode = "compact" | "tool" | "strict" | "prompt" | "replay";
 interface Usage { inputTokens: number; cacheWriteTokens: number; cacheReadTokens: number; outputTokens: number; reasoningTokens: number; costUsd: number | null }
-/** `raw`: the start of an invalid answer as the model sent it, for reading failures; left out of the site copy. */
-interface Turn { valid: boolean; errors: string[]; latencyMs: number; usage: Usage | null; answeredWith: "tool" | "text"; stopReason: string | null; raw?: string }
+/** valid: well-formed as sent. normalizedValid: valid once the validator repaired the envelope (`normalized` says how,
+ * e.g. messages sent as JSON text). `raw`: the start of an invalid answer, for reading failures; left out of the site copy. */
+interface Turn {
+  valid: boolean; normalizedValid: boolean; normalized: string[]; errors: string[]; latencyMs: number; usage: Usage | null;
+  answeredWith: "tool" | "text"; stopReason: string | null; raw?: string;
+  /** The upstream provider that served the answer, when a router reports it (OpenRouter's `provider`). */
+  servedBy?: string;
+}
 interface Row {
   model: string; prompt: string; kind: string; mode: Mode;
   firstTry: Turn | null; repair: Turn | null;
@@ -86,13 +106,17 @@ function loadModels(): { checked: string; endpoints: Map<string, Endpoint>; mode
   if (!isObject(raw) || typeof raw.checked !== "string" || !isObject(raw.endpoints) || !Array.isArray(raw.models)) throw new Error("models.json: needs checked, endpoints and models");
   const endpoints = new Map<string, Endpoint>();
   for (const [name, e] of Object.entries(raw.endpoints)) {
-    if (!isObject(e) || (e.provider !== "anthropic" && e.provider !== "openai-compatible") || typeof e.baseUrl !== "string" || !isObject(e.key)) {
-      throw new Error(`models.json endpoints.${name}: needs provider (anthropic or openai-compatible), baseUrl and key`);
+    if (!isObject(e) || (e.provider !== "anthropic" && e.provider !== "openai-compatible" && e.provider !== "openai-codex" && e.provider !== "google") || typeof e.baseUrl !== "string" || !isObject(e.key)) {
+      throw new Error(`models.json endpoints.${name}: needs provider (anthropic, openai-compatible, openai-codex or google), baseUrl and key`);
     }
     endpoints.set(name, {
       name, provider: e.provider, baseUrl: e.baseUrl.replace(/\/$/, ""),
-      key: { env: typeof e.key.env === "string" ? e.key.env : undefined, keychain: typeof e.key.keychain === "string" ? e.key.keychain : undefined },
+      key: {
+        env: typeof e.key.env === "string" ? e.key.env : undefined, keychain: typeof e.key.keychain === "string" ? e.key.keychain : undefined,
+        omp: typeof e.key.omp === "string" ? e.key.omp : undefined,
+      },
       concurrency: typeof e.concurrency === "number" && e.concurrency >= 1 ? e.concurrency : 1, body: isObject(e.body) ? e.body : {},
+      billing: e.billing === "subscription" || e.billing === "self-hosted" ? e.billing : "api",
     });
   }
   const models = raw.models.map((m, i): BenchModel => {
@@ -107,6 +131,7 @@ function loadModels(): { checked: string; endpoints: Map<string, Endpoint>; mode
     return {
       id: m.id, label: m.label, endpoint: m.endpoint, tier: m.tier, openWeight: m.openWeight,
       weights: typeof m.weights === "string" ? m.weights : undefined, effort: typeof m.effort === "string" ? m.effort : undefined, price,
+      encoding: m.encoding === "strict" || m.encoding === "compact" ? m.encoding : undefined,
     };
   });
   return { checked: raw.checked, endpoints, models };
@@ -133,7 +158,13 @@ function readKey(endpoint: Endpoint, env: Record<string, string>): string {
     // Read the way omp does; the key stays in memory only.
     return execFileSync("security", ["find-generic-password", "-s", endpoint.key.keychain, "-w"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   }
+  if (endpoint.key.omp) return ompToken(endpoint.key.omp);
   throw new Error(`${endpoint.name}: no key source`);
+}
+
+/** An OAuth token from omp's login for `provider`; omp refreshes it when it has expired. Never printed or stored. */
+function ompToken(provider: string): string {
+  return execFileSync("omp", ["token", provider], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 }
 
 function parseArgs(argv: string[]) {
@@ -154,8 +185,22 @@ function parseArgs(argv: string[]) {
   };
   return {
     dryRun: argv.includes("--dry-run"), publish: argv.includes("--publish"),
-    models: list("--models"), prompts: list("--prompts"), limit: positive("--limit"), budget: positive("--budget") ?? 25,
+    models: list("--models"), prompts: list("--prompts"), limit: positive("--limit"), budgets: budgets(value("--budget")), keep: value("--keep"),
+    resume: argv.includes("--resume"),
   };
+}
+
+/** "8" (every endpoint) or "google=1.5,cerebras=8": the budget in USD per endpoint name, "*" for the rest. */
+function budgets(spec: string | undefined): Map<string, number> {
+  const out = new Map<string, number>([["*", 25]]);
+  if (!spec) return out;
+  for (const part of spec.split(",").map((s) => s.trim()).filter(Boolean)) {
+    const [name, usd] = part.includes("=") ? part.split("=") : ["*", part];
+    const n = Number(usd);
+    if (!(n > 0)) throw new Error(`--budget: ${part} is not a positive amount`);
+    out.set(name.trim(), n);
+  }
+  return out;
 }
 
 // ---------- scoring (shared by the dry run and live runs) ----------
@@ -171,17 +216,22 @@ function extractJson(text: string): string {
   return start >= 0 && end > start ? trimmed.slice(start, end + 1) : trimmed;
 }
 
-/** A tool input is validated as is; strict-schema text is decoded first; any other text is parsed as A2UI JSON. */
+/** A tool input is validated as is; strict- and compact-schema text is decoded first; any other text is parsed as A2UI JSON. */
 function score(answer: Answer, mode: Mode): ValidationResult {
-  if (answer.via === "tool") return validate(answer.payload);
+  if (answer.via === "tool") return mode === "compact" ? decodeAndValidate(() => fromCompact(answer.payload)) : validate(answer.payload);
   const text = typeof answer.payload === "string" ? answer.payload : "";
-  if (!text.trim()) return { ok: false, errors: [{ message: `The reply has no answer (stop reason ${answer.stopReason ?? "unknown"})` }], messages: [] };
-  if (mode !== "strict") return validate(extractJson(text));
+  if (!text.trim()) return { ok: false, errors: [{ message: `The reply has no answer (stop reason ${answer.stopReason ?? "unknown"})` }], messages: [], normalized: [] };
+  if (mode === "strict") return decodeAndValidate(() => fromStrict(extractJson(text)));
+  if (mode === "compact") return decodeAndValidate(() => fromCompact(extractJson(text)));
+  return validate(extractJson(text));
+}
+
+function decodeAndValidate(decode: () => unknown[]): ValidationResult {
   let messages: unknown[];
   try {
-    messages = fromStrict(extractJson(text));
+    messages = decode();
   } catch (error) {
-    return { ok: false, errors: [{ message: `The answer does not decode: ${error instanceof Error ? error.message : String(error)}` }], messages: [] };
+    return { ok: false, errors: [{ message: `The answer does not decode: ${error instanceof Error ? error.message : String(error)}` }], messages: [], normalized: [] };
   }
   return validate(messages);
 }
@@ -215,11 +265,11 @@ class HttpError extends Error {
 
 /** What one turn produced, and how to continue the conversation with a repair request. */
 interface Answer {
-  payload: unknown; via: "tool" | "text"; usage: Usage | null; latencyMs: number; stopReason: string | null;
+  payload: unknown; via: "tool" | "text"; usage: Usage | null; latencyMs: number; stopReason: string | null; servedBy?: string;
   followUp: (note: string) => unknown[];
 }
 
-async function post(url: string, headers: Record<string, string>, body: unknown): Promise<{ json: unknown; latencyMs: number }> {
+async function post(url: string, headers: Record<string, string>, body: unknown): Promise<{ json: unknown; text: string; latencyMs: number }> {
   const payload = JSON.stringify(body);
   let lastError = "";
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -240,7 +290,7 @@ async function post(url: string, headers: Record<string, string>, body: unknown)
     } catch {
       json = undefined;
     }
-    if (res.ok) return { json, latencyMs };
+    if (res.ok) return { json, text, latencyMs };
     const message = String(pick(json, "error", "message") ?? text.slice(0, 400));
     // 529 is Anthropic's "overloaded".
     if (res.status === 429 || res.status >= 500) {
@@ -265,7 +315,10 @@ async function anthropicTurn(endpoint: Endpoint, key: string, model: BenchModel,
     // The breakpoint on the system block caches the tool definition too: tools come first in the prefix.
     system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
     ...(mode === "tool" ? { tools: [TOOL], tool_choice: { type: "auto" } } : {}),
-    ...(model.effort ? { output_config: { effort: model.effort } } : {}),
+    // Effort and the structured-output format share output_config.
+    ...(model.effort || mode === "compact"
+      ? { output_config: { ...(model.effort ? { effort: model.effort } : {}), ...(mode === "compact" ? { format: { type: "json_schema", schema: COMPACT_SCHEMA } } : {}) } }
+      : {}),
     ...endpoint.body,
   });
   const content = Array.isArray(pick(json, "content")) ? pick(json, "content") : [];
@@ -290,7 +343,9 @@ async function anthropicTurn(endpoint: Endpoint, key: string, model: BenchModel,
 async function openaiTurn(endpoint: Endpoint, key: string, model: BenchModel, mode: Mode, system: string, messages: unknown[]): Promise<Answer> {
   const { json, latencyMs } = await post(`${endpoint.baseUrl}/chat/completions`, { authorization: `Bearer ${key}` }, {
     model: model.id, max_tokens: MAX_TOKENS["openai-compatible"], messages: [{ role: "system", content: system }, ...messages],
+    ...(model.effort ? { reasoning_effort: model.effort } : {}),
     ...(mode === "strict" ? { response_format: { type: "json_schema", json_schema: { name: "a2ui_messages", strict: true, schema: STRICT_SCHEMA } } } : {}),
+    ...(mode === "compact" ? { response_format: { type: "json_schema", json_schema: { name: "a2ui_messages", strict: true, schema: COMPACT_SCHEMA } } } : {}),
     ...endpoint.body,
   });
   const content = pick(json, "choices", 0, "message", "content");
@@ -301,10 +356,95 @@ async function openaiTurn(endpoint: Endpoint, key: string, model: BenchModel, mo
     outputTokens: num(pick(u, "completion_tokens")), reasoningTokens: num(pick(u, "completion_tokens_details", "reasoning_tokens")),
   };
   const stopReason = pick(json, "choices", 0, "finish_reason");
+  // OpenRouter reports what the request cost and which provider served it; prefer that to list prices.
+  const reported = pick(u, "cost");
+  const servedBy = pick(json, "provider");
   return {
-    payload: text, via: "text", latencyMs, usage: { ...tokens, costUsd: cost(model.price, tokens) },
+    payload: text, via: "text", latencyMs, usage: { ...tokens, costUsd: typeof reported === "number" ? reported : cost(model.price, tokens) },
+    ...(typeof servedBy === "string" ? { servedBy } : {}),
     stopReason: typeof stopReason === "string" ? stopReason : null,
     followUp: (note) => [...messages, { role: "assistant", content: text }, { role: "user", content: note }],
+  };
+}
+
+/** The ChatGPT Codex Responses backend, the way omp calls it with a ChatGPT login: the OAuth token, the account id from
+ * its claims, server-sent events. Structured outputs go in text.format. */
+async function codexTurn(endpoint: Endpoint, _key: string, model: BenchModel, mode: Mode, system: string, messages: unknown[]): Promise<Answer> {
+  // A fresh token per request: omp refreshes it when it expires during a long run.
+  const token = endpoint.key.omp ? ompToken(endpoint.key.omp) : _key;
+  const claims: unknown = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8") || "{}");
+  const account = pick(claims, "https://api.openai.com/auth", "chatgpt_account_id");
+  const input = messages.filter(isObject).map((m) => ({
+    role: m.role, content: [{ type: m.role === "assistant" ? "output_text" : "input_text", text: typeof m.content === "string" ? m.content : "" }],
+  }));
+  const { text: stream, latencyMs } = await post(`${endpoint.baseUrl}/codex/responses`, {
+    authorization: `Bearer ${token}`, ...(typeof account === "string" ? { "chatgpt-account-id": account } : {}),
+    originator: "omp", version: "0.172.0", "user-agent": "horizonui-a2ui-bench", accept: "text/event-stream",
+  }, {
+    model: model.id, instructions: system, input, stream: true, store: false,
+    ...(model.effort ? { reasoning: { effort: model.effort } } : {}),
+    ...(mode === "compact" ? { text: { format: { type: "json_schema", name: "a2ui_messages", strict: true, schema: COMPACT_SCHEMA } } } : {}),
+    ...endpoint.body,
+  });
+  const events = stream.split("\n\n").map((chunk) => {
+    const data = chunk.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("");
+    try {
+      return data ? JSON.parse(data) : undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  const failure = events.find((e) => pick(e, "type") === "response.failed" || pick(e, "type") === "error");
+  if (failure) throw new Error(`codex: ${String(pick(failure, "response", "error", "message") ?? pick(failure, "message") ?? "response failed")}`);
+  const response = pick(events.find((e) => pick(e, "type") === "response.completed" || pick(e, "type") === "response.incomplete"), "response");
+  const output = pick(response, "output");
+  const text = (Array.isArray(output) ? output : []).flatMap((o) => {
+    const content = pick(o, "content");
+    return Array.isArray(content) ? content : [];
+  }).filter((c) => pick(c, "type") === "output_text").map((c) => String(pick(c, "text") ?? "")).join("");
+  const u = pick(response, "usage");
+  const cached = num(pick(u, "input_tokens_details", "cached_tokens"));
+  const tokens = {
+    inputTokens: num(pick(u, "input_tokens")) - cached, cacheWriteTokens: 0, cacheReadTokens: cached,
+    outputTokens: num(pick(u, "output_tokens")), reasoningTokens: num(pick(u, "output_tokens_details", "reasoning_tokens")),
+  };
+  const status = pick(response, "status");
+  return {
+    payload: text, via: "text", latencyMs, usage: { ...tokens, costUsd: endpoint.billing === "subscription" ? null : cost(model.price, tokens) },
+    stopReason: typeof status === "string" ? status : null,
+    followUp: (note) => [...messages, { role: "assistant", content: text }, { role: "user", content: note }],
+  };
+}
+
+/** The Gemini API's generateContent with JSON output constrained by responseJsonSchema. Thinking depth follows the
+ * model's effort (thinkingLevel); thought parts are left out of the answer but go back unchanged in a repair turn. */
+async function googleTurn(endpoint: Endpoint, key: string, model: BenchModel, mode: Mode, system: string, messages: unknown[]): Promise<Answer> {
+  // A repair turn carries the model's own content (with its thought signatures) as returned.
+  const contents = messages.filter(isObject).map((m) => (isObject(m.raw) ? m.raw : { role: m.role === "assistant" ? "model" : "user", parts: [{ text: typeof m.content === "string" ? m.content : "" }] }));
+  const { json, latencyMs } = await post(`${endpoint.baseUrl}/models/${model.id}:generateContent`, { "x-goog-api-key": key }, {
+    systemInstruction: { parts: [{ text: system }] }, contents,
+    generationConfig: {
+      maxOutputTokens: MAX_TOKENS.google,
+      ...(mode === "compact" ? { responseMimeType: "application/json", responseJsonSchema: COMPACT_SCHEMA } : {}),
+      ...(model.effort ? { thinkingConfig: { thinkingLevel: model.effort } } : {}),
+    },
+    ...endpoint.body,
+  });
+  const content = pick(json, "candidates", 0, "content");
+  const parts = pick(content, "parts");
+  const text = (Array.isArray(parts) ? parts : []).filter((p) => isObject(p) && p.thought !== true && typeof p.text === "string").map((p) => String(pick(p, "text"))).join("");
+  const u = pick(json, "usageMetadata");
+  const cached = num(pick(u, "cachedContentTokenCount"));
+  const tokens = {
+    inputTokens: num(pick(u, "promptTokenCount")) - cached, cacheWriteTokens: 0, cacheReadTokens: cached,
+    // Gemini bills thinking at the output price; outputTokens includes it, reasoningTokens says how much of it it was.
+    outputTokens: num(pick(u, "candidatesTokenCount")) + num(pick(u, "thoughtsTokenCount")), reasoningTokens: num(pick(u, "thoughtsTokenCount")),
+  };
+  const finish = pick(json, "candidates", 0, "finishReason");
+  return {
+    payload: text, via: "text", latencyMs, usage: { ...tokens, costUsd: cost(model.price, tokens) },
+    stopReason: typeof finish === "string" ? finish : null,
+    followUp: (note) => [...messages, { role: "assistant", content: text, raw: isObject(content) ? content : undefined }, { role: "user", content: note }],
   };
 }
 
@@ -329,7 +469,12 @@ const addUsage = (a: Usage | null, b: Usage | null): Usage | null => (!a ? b : !
 });
 
 interface ModelState { model: BenchModel; endpoint: Endpoint | null; key: string; mode: Mode; fallbackReason: string | null }
-interface Context { surfaceDir: string; budget: number; spent: number }
+interface Context { surfaceDir: string; budgets: Map<string, number>; spent: Map<string, number> }
+
+/** Models fill prompts like "rotate the Stripe keys" with realistic made-up keys; mask anything key-shaped before it is written,
+ * so published answers never look like leaked credentials (and pass push protection). */
+const SECRET_SHAPES = /\b((?:sk|rk|pk|whsec)_(?:live|test)_|ghp_|gho_|github_pat_|xox[abpr]-|AKIA|AIza|sk-(?:ant-|proj-|or-)?)[A-Za-z0-9_-]{12,}/g;
+const maskSecrets = (json: string) => json.replace(SECRET_SHAPES, (_match, prefix: string) => `${prefix}••••`);
 
 function finish(state: ModelState, p: BenchPrompt, mode: Mode, first: Turn, firstResult: ValidationResult, repair: Turn | null, repairResult: ValidationResult | null, ctx: Context): Row {
   const final = repairResult ?? firstResult;
@@ -337,12 +482,12 @@ function finish(state: ModelState, p: BenchPrompt, mode: Mode, first: Turn, firs
   if (final.ok) {
     const file = join(ctx.surfaceDir, state.model.id.replace(/[^\w.-]+/g, "_"), `${p.id}.json`);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${JSON.stringify(final.messages, null, 2)}\n`);
+    writeFileSync(file, maskSecrets(`${JSON.stringify(final.messages, null, 2)}\n`));
     surface = file.slice(ROOT.length);
   }
   const components = componentsUsed(final.messages);
   return {
-    model: state.model.id, prompt: p.id, kind: p.kind, mode, firstTry: first, repair, valid: final.ok, repaired: !first.valid && final.ok,
+    model: state.model.id, prompt: p.id, kind: p.kind, mode, firstTry: first, repair, valid: final.ok, repaired: !first.normalizedValid && final.ok,
     latencyMs: first.latencyMs + (repair?.latencyMs ?? 0), usage: addUsage(first.usage, repair?.usage ?? null),
     components, expectHit: p.expect?.length ? p.expect.filter((c) => components.includes(c)).length / p.expect.length : null,
     surface, failure: null,
@@ -358,31 +503,37 @@ async function runLive(state: ModelState, p: BenchPrompt, ctx: Context): Promise
   const mode = state.mode;
   const endpoint = state.endpoint;
   if (!endpoint) throw new Error(`${state.model.id}: no endpoint`);
-  if (ctx.spent >= ctx.budget) return failed(state, p, mode, `skipped: the recorded cost reached the $${ctx.budget} budget`);
+  const budget = ctx.budgets.get(endpoint.name) ?? ctx.budgets.get("*") ?? 25;
+  const spend = (usage: Usage | null) => ctx.spent.set(endpoint.name, (ctx.spent.get(endpoint.name) ?? 0) + (usage?.costUsd ?? 0));
+  if ((ctx.spent.get(endpoint.name) ?? 0) >= budget) return failed(state, p, mode, `skipped: the recorded cost reached the $${budget} budget`);
   // The same system prompt for every prompt of a model, so the cached prefix (tool + system) is reused.
-  let system = `${systemPrompt({ strict: mode === "strict" })}\n\n${BENCH_CONTEXT}`;
+  let system = `${systemPrompt({ encoding: mode === "strict" ? "strict" : mode === "compact" ? "compact" : "a2ui" })}\n\n${BENCH_CONTEXT}`;
   if (mode === "prompt") system += `\n\n## Output schema\nReply with the JSON object only, no prose or code fences, following this JSON Schema:\n${JSON.stringify(promptSchema())}`;
-  const turn = endpoint.provider === "anthropic" ? anthropicTurn : openaiTurn;
+  const turn = { anthropic: anthropicTurn, "openai-compatible": openaiTurn, "openai-codex": codexTurn, google: googleTurn }[endpoint.provider];
   const toTurn = (a: Answer, r: ValidationResult): Turn => ({
-    valid: r.ok, errors: errorLines(r), latencyMs: a.latencyMs, usage: a.usage, answeredWith: a.via, stopReason: a.stopReason,
+    valid: r.ok && r.normalized.length === 0, normalizedValid: r.ok, normalized: r.normalized,
+    errors: errorLines(r), latencyMs: a.latencyMs, usage: a.usage, answeredWith: a.via, stopReason: a.stopReason, ...(a.servedBy ? { servedBy: a.servedBy } : {}),
     ...(r.ok ? {} : { raw: (typeof a.payload === "string" ? a.payload : JSON.stringify(a.payload) ?? "").slice(0, 1500) }),
   });
   try {
     const a = await turn(endpoint, state.key, state.model, mode, system, [{ role: "user", content: p.prompt }]);
-    ctx.spent += a.usage?.costUsd ?? 0;
+    spend(a.usage);
     const firstResult = score(a, mode);
     if (firstResult.ok) return finish(state, p, mode, toTurn(a, firstResult), firstResult, null, null, ctx);
     const b = await turn(endpoint, state.key, state.model, mode, system, a.followUp(repairPrompt(firstResult)));
-    ctx.spent += b.usage?.costUsd ?? 0;
+    spend(b.usage);
     const repairResult = score(b, mode);
     return finish(state, p, mode, toTurn(a, firstResult), firstResult, toTurn(b, repairResult), repairResult, ctx);
   } catch (error) {
-    // A 400 about the tool or the schema: this API will not take it, so the model answers with the schema in the prompt.
-    if (error instanceof HttpError && error.status === 400 && mode !== "prompt" && /schema|tool|response_format|grammar|json/i.test(error.message)) {
-      if (state.mode !== "prompt") {
-        state.mode = "prompt";
+    // A 400 about the schema or tool: this API will not take it. Compact falls back to the tool, the tool to the schema
+    // in the prompt.
+    if (error instanceof HttpError && error.status === 400 && mode !== "prompt" && /schema|tool|response_format|grammar|json|output_config|format/i.test(error.message)) {
+      // Only the Anthropic endpoint has a tool path; others go straight to the schema in the prompt.
+      const next: Mode = mode === "compact" && endpoint.provider === "anthropic" ? "tool" : "prompt";
+      if (state.mode === mode) {
+        state.mode = next;
         state.fallbackReason = error.message;
-        console.log(`  ! ${state.model.id} rejects the ${mode === "tool" ? "tool" : "schema"} (${error.message.slice(0, 200)}); falling back to the schema in the prompt`);
+        console.log(`  ! ${state.model.id} rejects the ${mode === "compact" ? "compact schema" : mode === "tool" ? "tool" : "schema"} (${error.message.slice(0, 300)}); falling back to ${next === "tool" ? "the send_surface tool" : "the schema in the prompt"}`);
       }
       return runLive(state, p, ctx);
     }
@@ -396,7 +547,10 @@ function runDry(state: ModelState, p: BenchPrompt, ctx: Context): Row {
   const started = performance.now();
   const answer: Answer = { payload: { messages: answerMessages(scenario, p.id) }, via: "tool", usage: null, latencyMs: 0, stopReason: null, followUp: () => [] };
   const result = score(answer, "replay");
-  const first: Turn = { valid: result.ok, errors: errorLines(result), latencyMs: Math.round(performance.now() - started), usage: null, answeredWith: "tool", stopReason: null };
+  const first: Turn = {
+    valid: result.ok && result.normalized.length === 0, normalizedValid: result.ok, normalized: result.normalized, errors: errorLines(result),
+    latencyMs: Math.round(performance.now() - started), usage: null, answeredWith: "tool", stopReason: null,
+  };
   return finish(state, p, "replay", first, result, null, null, ctx);
 }
 
@@ -430,13 +584,16 @@ function summarize(state: ModelState, rows: Row[]) {
   const m = state.model;
   return {
     id: m.id, label: m.label, endpoint: m.endpoint, provider: state.endpoint?.provider ?? null, tier: m.tier, openWeight: m.openWeight,
-    weights: m.weights ?? null, effort: m.effort ?? null, price: m.price ?? null,
+    weights: m.weights ?? null, effort: m.effort ?? null, price: m.price ?? null, billing: state.endpoint?.billing ?? null,
     mode: state.mode, schemaFallback: state.mode === "prompt", fallbackReason: state.fallbackReason,
     runs: mine.length, failures: mine.length - answered.length,
     firstTryValid: answered.filter((r) => r.firstTry?.valid).length, firstTryRate: rate(answered.filter((r) => r.firstTry?.valid).length, answered.length),
+    normalizedFirstTryValid: answered.filter((r) => r.firstTry?.normalizedValid).length,
+    normalizedFirstTryRate: rate(answered.filter((r) => r.firstTry?.normalizedValid).length, answered.length),
     valid: answered.filter((r) => r.valid).length, validRate: rate(answered.filter((r) => r.valid).length, answered.length),
     repaired: answered.filter((r) => r.repaired).length,
     answeredWithText: answered.filter((r) => r.firstTry?.answeredWith === "text").length,
+    servedBy: [...new Set(answered.flatMap((r) => [r.firstTry?.servedBy, r.repair?.servedBy]).filter((s): s is string => typeof s === "string"))].sort(),
     meanLatencyMs: firstLatency.length ? Math.round(firstLatency.reduce((a, b) => a + b, 0) / firstLatency.length) : null,
     medianLatencyMs: median(firstLatency),
     avgInputTokens: answered.length ? Math.round(sum((u) => u.inputTokens + u.cacheWriteTokens + u.cacheReadTokens) / answered.length) : null,
@@ -456,17 +613,57 @@ async function servedModels(endpoint: Endpoint, key: string): Promise<string[]> 
   return Array.isArray(data) ? data.map((m) => pick(m, "id")).filter((id): id is string => typeof id === "string") : [];
 }
 
+/** The models of an earlier results file that are not run now, with their rows, plus the rows of models that are run now
+ * for prompts not run now (a partial rerun replaces only its own prompts). Files from before normalization was scored get
+ * its fields: those answers were judged as sent, so normalized equals raw. */
+function carryOver(file: string, running: Set<string>, promptsNow: Set<string>): { models: Record<string, unknown>[]; rows: Record<string, unknown>[] } {
+  const doc = readJson(file);
+  const from = pick(doc, "generatedAt");
+  const list = (key: string): unknown[] => {
+    const value = pick(doc, key);
+    return Array.isArray(value) ? value : [];
+  };
+  const models = list("models").filter(isObject).filter((m) => typeof m.id === "string" && !running.has(m.id));
+  const kept = new Set(models.map((m) => m.id));
+  const turn = (t: unknown) => (isObject(t) ? { normalizedValid: t.valid, normalized: [], ...t } : t);
+  const rows = list("rows").filter(isObject)
+    .filter((r) => kept.has(r.model) || (typeof r.model === "string" && running.has(r.model) && typeof r.prompt === "string" && !promptsNow.has(r.prompt)))
+    .map((r) => ({ ...r, firstTry: turn(r.firstTry), repair: turn(r.repair) }));
+  return {
+    // Summaries written before billing was recorded: a priced model was billed per token, titan is self-hosted.
+    models: models.map((m) => ({
+      normalizedFirstTryValid: m.firstTryValid, normalizedFirstTryRate: m.firstTryRate, ...m,
+      billing: m.billing ?? (typeof m.costUsd === "number" ? "api" : m.provider === "openai-compatible" ? "self-hosted" : null),
+      carriedFrom: m.carriedFrom ?? from,
+    })),
+    rows,
+  };
+}
+
+/** A carried row in the shape this script writes; summaries read only these fields. */
+function isRow(r: Record<string, unknown>): r is Record<string, unknown> & Row {
+  return typeof r.model === "string" && typeof r.prompt === "string" && typeof r.valid === "boolean" && typeof r.repaired === "boolean"
+    && Array.isArray(r.components) && (r.firstTry === null || isObject(r.firstTry));
+}
+
+/** A row without the raw answer excerpts, for the published copy. */
+function withoutRaw(row: Row | Record<string, unknown>): Record<string, unknown> {
+  const strip = (t: unknown) => (isObject(t) ? Object.fromEntries(Object.entries(t).filter(([k]) => k !== "raw")) : t);
+  return { ...row, firstTry: strip(row.firstTry), repair: strip(row.repair) };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const date = new Date().toISOString().slice(0, 10);
   const name = args.dryRun ? `${date}-dry-run` : date;
   const resultsDir = join(HERE, "results");
-  const ctx: Context = { surfaceDir: join(resultsDir, name, "surfaces"), budget: args.budget, spent: 0 };
+  const ctx: Context = { surfaceDir: join(resultsDir, name, "surfaces"), budgets: args.budgets, spent: new Map() };
 
   const { checked, endpoints, models: allModels } = loadModels();
-  let prompts: BenchPrompt[] = args.dryRun
+  const allPrompts: BenchPrompt[] = args.dryRun
     ? SCENARIOS.map((s) => ({ id: s.id, kind: s.kind, prompt: s.prompt, expect: [...new Set(s.components.map((c) => c.component))] }))
     : loadPrompts();
+  let prompts = allPrompts;
   if (args.prompts) {
     const unknown = args.prompts.filter((id) => !prompts.some((p) => p.id === id));
     if (unknown.length) throw new Error(`unknown prompt ids: ${unknown.join(", ")}`);
@@ -486,7 +683,8 @@ async function main() {
       const endpoint = endpoints.get(model.endpoint);
       if (!endpoint) continue;
       if (!keys.has(endpoint.name)) keys.set(endpoint.name, readKey(endpoint, env));
-      states.push({ model, endpoint, key: keys.get(endpoint.name) ?? "", mode: endpoint.provider === "anthropic" ? "tool" : "strict", fallbackReason: null });
+      // titan keeps the full strict schema: with compactSchema() Qwen3.8 27B did worse (props as JSON text are harder for it).
+      states.push({ model, endpoint, key: keys.get(endpoint.name) ?? "", mode: model.encoding ?? (endpoint.provider === "openai-compatible" ? "strict" : "compact"), fallbackReason: null });
     }
     // Self-hosted gateways serve what is loaded right now: run the listed models they serve.
     for (const endpoint of endpoints.values()) {
@@ -500,20 +698,41 @@ async function main() {
   }
 
   const rows: Row[] = [];
+  // Live runs append each row as it lands, so an interrupted run can be resumed without paying for its answers twice.
+  const checkpoint = join(resultsDir, `${name}.partial.jsonl`);
+  const done = new Set<string>();
+  if (args.resume && existsSync(checkpoint)) {
+    const running = new Set(states.map((s) => s.model.id));
+    for (const line of readFileSync(checkpoint, "utf8").split("\n").filter(Boolean)) {
+      const row: unknown = JSON.parse(line);
+      if (!isObject(row) || !isRow(row) || row.failure !== null || !running.has(row.model) || !prompts.some((p) => p.id === row.prompt)) continue;
+      rows.push(row);
+      done.add(`${row.model}|${row.prompt}`);
+      const endpoint = states.find((s) => s.model.id === row.model)?.endpoint?.name ?? "";
+      ctx.spent.set(endpoint, (ctx.spent.get(endpoint) ?? 0) + (row.usage?.costUsd ?? 0));
+    }
+    console.log(`Resuming: ${done.size} answered rows from ${checkpoint.slice(ROOT.length)}`);
+  } else if (!args.dryRun) {
+    mkdirSync(resultsDir, { recursive: true });
+    writeFileSync(checkpoint, "");
+  }
   const log = (row: Row) => {
     rows.push(row);
+    if (!args.dryRun) appendFileSync(checkpoint, `${JSON.stringify(row)}\n`);
     const mark = row.failure ? "!" : row.firstTry?.valid ? "✓" : row.valid ? "↻" : "✗";
     const spend = row.usage?.costUsd !== null && row.usage?.costUsd !== undefined ? `, $${row.usage.costUsd.toFixed(4)}` : "";
     console.log(`${mark} ${row.model.padEnd(28)} ${row.prompt.padEnd(26)} ${row.failure ?? `${row.components.length} components, ${row.latencyMs} ms${spend}`}`);
   };
-  console.log(`${args.dryRun ? "Dry run: " : ""}${states.length} model(s) × ${prompts.length} prompt(s)${args.dryRun ? "" : `, budget $${args.budget}`}`);
+  console.log(`${args.dryRun ? "Dry run: " : ""}${states.length} model(s) × ${prompts.length} prompt(s)${args.dryRun ? "" : `, budget ${[...args.budgets].map(([k, v]) => `${k}=$${v}`).join(", ")}`}`);
   if (args.dryRun) {
     for (const state of states) for (const p of prompts) log(runDry(state, p, ctx));
   } else {
     // One pool per endpoint at its own concurrency. Each model's first prompt runs before the rest, so a model whose API
     // rejects the tool or schema switches mode once, not mid-batch.
     await Promise.all([...endpoints.values()].map(async (endpoint) => {
-      const jobs = states.filter((s) => s.endpoint === endpoint).flatMap((state) => prompts.map((p) => ({ state, p })));
+      // Prompt-major order: models take turns, so a budget stop cuts every model short evenly, not the last one entirely.
+      const mine = states.filter((s) => s.endpoint === endpoint);
+      const jobs = prompts.flatMap((p) => mine.map((state) => ({ state, p }))).filter((j) => !done.has(`${j.state.model.id}|${j.p.id}`));
       await pool(jobs.filter((j) => j.p === prompts[0]), endpoint.concurrency, async (j) => log(await runLive(j.state, j.p, ctx)));
       await pool(jobs.filter((j) => j.p !== prompts[0]), endpoint.concurrency, async (j) => log(await runLive(j.state, j.p, ctx)));
     }));
@@ -521,6 +740,9 @@ async function main() {
 
   const order = new Map(prompts.map((p, i) => [p.id, i]));
   rows.sort((a, b) => a.model.localeCompare(b.model) || (order.get(a.prompt) ?? 0) - (order.get(b.prompt) ?? 0));
+  const carried = args.keep ? carryOver(args.keep, new Set(states.map((s) => s.model.id)), new Set(prompts.map((p) => p.id))) : { models: [], rows: [] };
+  // A model run on some prompts now is summarized over all its rows: today's and the carried ones.
+  const allRows = [...rows, ...carried.rows.filter(isRow)];
   const prompt = systemPrompt();
   const kitPackage = readJson(join(ROOT, "packages/a2ui-agent/package.json"));
   const a2uiPackage = readJson(join(ROOT, "packages/a2ui/package.json"));
@@ -530,40 +752,53 @@ async function main() {
       summary: args.dryRun
         ? "Dry run: the 24 scripted scenarios, each sent as one answer (createSurface, the data model, every component), scored like a model's answer. No model was called."
         : "Each model answers each prompt once with the kit's system prompt. An invalid answer gets one repair turn with the validator's errors. Every answer is validated with the kit's validator in strict mode (the renderer's own checks).",
-      anthropic: `Messages API (anthropic-version ${ANTHROPIC_VERSION}) with the kit's send_surface tool, tool_choice auto, effort as listed per model, adaptive thinking on (the default), the system prompt and tool cached. The tool schema is not enforced: Anthropic's structured outputs allow 24 optional and 16 union-typed parameters and no recursive schemas, far below this catalog, and the 5.5 models reject forced tool choice. A text reply instead of a tool call is parsed and scored. The repair turn answers the tool call with an error tool_result. Cost is computed from the API's usage at the listed prices.`,
-      openaiCompatible: "Chat completions on titan (GPUStack over vLLM 0.33, one GPU box, concurrency 2) with response_format json_schema strictSchema({ descriptions: false }), which vLLM enforces with constrained decoding; thinking off (chat_template_kwargs.enable_thinking false); answers decoded with fromStrict(). Self-hosted: no per-token cost.",
+      anthropic: `Messages API (anthropic-version ${ANTHROPIC_VERSION}) with native structured outputs: output_config.format json_schema with the kit's compactSchema(), which the API enforces with constrained decoding. Each message is a flat object with every field present and each component's props as JSON text; answers are decoded with fromCompact() and then validated, so a bad prop inside the JSON text still fails. Effort as listed per model, adaptive thinking on (the default), the system prompt cached. The full catalog schema cannot be used here: Anthropic's structured outputs allow no recursive definitions and at most 24 optional and 16 union-typed parameters. Cost is computed from the API's usage at the listed prices.`,
+      openaiCompatible: "Chat completions on titan (GPUStack over vLLM 0.33, one GPU box, concurrency 2) with response_format json_schema strictSchema({ descriptions: false }), which vLLM is asked to enforce with constrained decoding; thinking off (chat_template_kwargs.enable_thinking false); answers decoded with fromStrict(). Self-hosted: no per-token cost. With compactSchema() instead, Qwen3.8 27B scored 16/40 first try and 28/40 after repair, so titan uses the full strict schema.",
+      openaiCodex: "GPT models through a ChatGPT subscription login (omp's openai-codex OAuth token) on the Codex Responses backend, the way omp calls it, at concurrency 2: structured outputs with text.format json_schema compactSchema() (strict), effort as listed, decoded with fromCompact(). Billed by the subscription, so no cost is recorded (billing: subscription). Latency is the subscription backend's, including its queueing, not the public API's.",
+      google: "Gemini API (generativelanguage.googleapis.com v1beta generateContent) with responseMimeType application/json and responseJsonSchema compactSchema(), thinkingLevel as listed per model, concurrency 4, decoded with fromCompact(). Cost is computed from usageMetadata (thinking tokens at the output price) at the listed prices.",
+      cerebras: "Cerebras API (api.cerebras.ai, OpenAI-compatible chat completions, concurrency 2) with response_format json_schema compactSchema(), decoded with fromCompact(); gpt-oss-120b at reasoning_effort medium, Qwen3.8 27B with its default thinking. Cerebras rejects the full strict schema (more than 500 object properties, recursive definitions), so both use the compact one. Qwen3.8 27B here is the unquantized counterpart of titan's INT4 model. Cost is computed from the API's usage at the listed prices.",
+      openrouter: "OpenRouter (openrouter.ai, OpenAI-compatible chat completions, concurrency 8) for open-weight models, a family with no direct route here, with provider.require_parameters so only providers that honor response_format serve the request, and response_format json_schema compactSchema() (a 4-prompt smoke found it at least as good as strictSchema() for every model tried), decoded with fromCompact(). The provider that served each answer is recorded. Cost is OpenRouter's reported usage.cost.",
       context: BENCH_CONTEXT,
-      firstTry: "valid on the first answer", valid: "valid after at most one repair turn", latency: "of the first answer",
+      firstTry: "valid on the first answer, exactly as sent",
+      normalizedFirstTry: "valid on the first answer once the validator unwrapped a messages field sent as JSON text instead of an array (a known way large tool arguments arrive); such answers need no repair turn",
+      valid: "valid after at most one repair turn", latency: "of the first answer",
       coverage: "distinct catalog components in the model's valid answers", expectHit: "share of the prompt's expected components the answer used",
+      carriedOver: carried.models.length ? `Results for ${carried.models.map((m) => pick(m, "id")).join(", ")} come from an earlier run (${args.keep ? JSON.stringify(pick(readJson(args.keep), "generatedAt")) : ""}) and were not rerun.` : null,
       modelsChecked: checked, maxTokens: MAX_TOKENS,
     },
     versions: {
       kit: pick(kitPackage, "version"), a2ui: pick(a2uiPackage, "version"), catalogId, protocol: "1.0", node: process.version,
-      systemPromptTokens: Math.round(prompt.length / 4), toolSchemaBytes: JSON.stringify(TOOL.input_schema).length, strictSchemaBytes: JSON.stringify(STRICT_SCHEMA).length,
+      systemPromptTokens: Math.round(prompt.length / 4), compactSchemaBytes: JSON.stringify(COMPACT_SCHEMA).length,
+      toolSchemaBytes: JSON.stringify(TOOL.input_schema).length, strictSchemaBytes: JSON.stringify(STRICT_SCHEMA).length,
     },
-    kinds: [...new Set(prompts.map((p) => p.kind))],
-    prompts: prompts.map((p) => ({ id: p.id, kind: p.kind, prompt: p.prompt, expect: p.expect ?? [] })),
-    models: states.map((s) => summarize(s, rows)),
-    totalCostUsd: round(rows.reduce((total, r) => total + (r.usage?.costUsd ?? 0), 0), 4),
-    rows,
+    // With carried results the file covers every prompt, not only the ones run now.
+    kinds: [...new Set((args.keep ? allPrompts : prompts).map((p) => p.kind))],
+    prompts: (args.keep ? allPrompts : prompts).map((p) => ({ id: p.id, kind: p.kind, prompt: p.prompt, expect: p.expect ?? [] })),
+    models: [...states.map((s) => summarize(s, allRows)), ...carried.models],
+    // Every answer in the file, carried ones included; the console line below reports this run's spend alone.
+    totalCostUsd: round(allRows.reduce((total, r) => total + (r.usage?.costUsd ?? 0), 0), 4),
+    rows: [...rows, ...carried.rows],
   };
   mkdirSync(resultsDir, { recursive: true });
   const file = join(resultsDir, `${name}.json`);
-  writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`);
+  writeFileSync(file, maskSecrets(`${JSON.stringify(results, null, 2)}\n`));
+  // Every row is in the results now; the checkpoint would only offer them to a later --resume by mistake.
+  if (!args.dryRun) rmSync(checkpoint, { force: true });
   console.log(`\nWrote ${file.slice(ROOT.length)}`);
   const full = !args.dryRun && !args.models && !args.prompts && !args.limit;
   if (args.publish || full) {
     const site = join(ROOT, "site/public/a2ui/bench/results.json");
     mkdirSync(dirname(site), { recursive: true });
-    const published = { ...results, rows: results.rows.map((r) => ({ ...r, firstTry: r.firstTry && { ...r.firstTry, raw: undefined }, repair: r.repair && { ...r.repair, raw: undefined } })) };
-    writeFileSync(site, `${JSON.stringify(published, null, 2)}\n`);
+    const published = { ...results, rows: results.rows.map(withoutRaw) };
+    writeFileSync(site, maskSecrets(`${JSON.stringify(published, null, 2)}\n`));
     console.log(`Wrote ${site.slice(ROOT.length)}`);
   }
-  for (const m of results.models) {
-    const answered = m.runs - m.failures;
-    console.log(`${m.id}: ${m.valid}/${answered} valid (${m.firstTryValid} first try, ${m.repaired} repaired), mean ${m.meanLatencyMs} ms, coverage ${m.coverage.used}/${m.coverage.of}${m.costUsd === null ? "" : `, $${m.costUsd}`}${m.schemaFallback ? ", schema in prompt" : ""}${m.failures ? `, ${m.failures} failed` : ""}`);
+  for (const state of states) {
+    const s = summarize(state, allRows);
+    console.log(`${s.id}: ${s.valid}/${s.runs - s.failures} valid (${s.firstTryValid} first try as sent, ${s.normalizedFirstTryValid} after normalization, ${s.repaired} repaired), mean ${s.meanLatencyMs} ms, coverage ${s.coverage.used}/${s.coverage.of}${s.costUsd === null ? "" : `, $${s.costUsd}`}${s.provider === "anthropic" && s.mode !== "compact" ? `, mode ${s.mode}` : ""}${s.failures ? `, ${s.failures} failed` : ""}`);
   }
-  console.log(`Total recorded cost: $${results.totalCostUsd}`);
+  if (carried.models.length) console.log(`Carried over from ${args.keep}: ${carried.models.map((m) => pick(m, "id")).join(", ")}`);
+  console.log(`Recorded cost of this run: $${round(rows.reduce((total, r) => total + (r.usage?.costUsd ?? 0), 0), 4)}; all answers in the file: $${results.totalCostUsd}`);
 }
 
 await main();

@@ -1,0 +1,181 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "invoice_null_check",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "sendDataModel": true,
+      "dataModel": {
+        "files": [
+          {
+            "path": "src/invoice/parseInvoice.ts",
+            "added": 4,
+            "removed": 1,
+            "hunks": [
+              {
+                "id": "h1",
+                "header": "@@ -12,7 +12,10 @@ export function parseInvoice(raw: RawInvoice): Invoice {",
+                "lines": [
+                  " export function parseInvoice(raw: RawInvoice): Invoice {",
+                  "-   const total = raw.items.reduce((sum, it) => sum + it.price * it.qty, 0);",
+                  "+   if (!raw) {",
+                  "+     throw new InvoiceError(\"Invoice payload is null or undefined\");",
+                  "+   }",
+                  "+   const total = raw.items.reduce((sum, it) => sum + it.price * it.qty, 0);",
+                  "   const currency = raw.currency ?? \"USD\";",
+                  "   return { id: raw.id, total, currency, items: raw.items };",
+                  " }"
+                ],
+                "status": "pending"
+              }
+            ]
+          }
+        ]
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "reviewCard"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "reviewCard",
+          "component": "Card",
+          "child": "reviewBody",
+          "weight": 1,
+          "title": "Add null check to parseInvoice",
+          "description": "1 file changed · +4 −1",
+          "actions": "reviewActions",
+          "padding": "md",
+          "elevation": 1,
+          "interactive": false,
+          "disabled": false
+        },
+        {
+          "id": "reviewBody",
+          "component": "Column",
+          "children": [
+            "diffReview"
+          ],
+          "justify": "start",
+          "align": "stretch",
+          "weight": 1,
+          "gap": 4
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunk_decision",
+              "userMessage": "hunk decision",
+              "context": {
+                "decision": {
+                  "@path": "/decision"
+                }
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "accept_all",
+              "userMessage": "accept all hunks",
+              "context": {}
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "reject_all",
+              "userMessage": "reject all hunks",
+              "context": {}
+            }
+          },
+          "weight": 1
+        },
+        {
+          "id": "reviewActions",
+          "component": "Row",
+          "children": [
+            "acceptAllBtn",
+            "rejectAllBtn"
+          ],
+          "justify": "end",
+          "align": "center",
+          "weight": 1,
+          "gap": 2,
+          "wrap": false
+        },
+        {
+          "id": "acceptAllBtn",
+          "component": "Button",
+          "child": "acceptAllLabel",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "accept_all",
+              "userMessage": "accept all",
+              "context": {
+                "decision": "accept"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Accept all",
+          "size": "md",
+          "loading": false,
+          "leading": "Check",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "rejectAllBtn",
+          "component": "Button",
+          "child": "rejectAllLabel",
+          "variant": "danger",
+          "action": {
+            "event": {
+              "name": "reject_all",
+              "userMessage": "reject all",
+              "context": {
+                "decision": "reject"
+              }
+            }
+          },
+          "weight": 1,
+          "label": "Reject all",
+          "size": "md",
+          "loading": false,
+          "leading": "Close",
+          "fullWidth": false,
+          "disabled": false,
+          "@checks": []
+        },
+        {
+          "id": "acceptAllLabel",
+          "component": "Text",
+          "text": "Accept all",
+          "variant": "body",
+          "weight": 1
+        },
+        {
+          "id": "rejectAllLabel",
+          "component": "Text",
+          "text": "Reject all",
+          "variant": "body",
+          "weight": 1
+        }
+      ]
+    }
+  }
+]

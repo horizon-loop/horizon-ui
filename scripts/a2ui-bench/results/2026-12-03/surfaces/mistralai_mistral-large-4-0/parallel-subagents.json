@@ -1,0 +1,229 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "agents",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "agents": [
+          {
+            "name": "Outline agent",
+            "model": "apollo-deep",
+            "state": "acting",
+            "elapsedMs": 41200,
+            "detail": "Rebuilding the information architecture: merging 14 overlapping guides into 6 task-based sections and drafting the new nav tree."
+          },
+          {
+            "name": "Draft agent",
+            "model": "apollo-deep",
+            "state": "acting",
+            "elapsedMs": 38700,
+            "detail": "Rewriting the 6 core guides in parallel, one worker per page, keeping code samples verbatim."
+          },
+          {
+            "name": "Voice agent",
+            "model": "apollo-fast",
+            "state": "thinking",
+            "elapsedMs": 12400,
+            "detail": "Auditing tone across the rewrite: flagged 31 passages that still read like release notes instead of a tutorial."
+          },
+          {
+            "name": "QA agent",
+            "model": "apollo-fast",
+            "state": "waiting",
+            "elapsedMs": 0,
+            "detail": "Queued behind the drafts: will run link checks, snippet compilation and spell-check once pages start landing."
+          }
+        ],
+        "events": [
+          {
+            "id": "e1",
+            "title": "Outline agent merged guides 4, 5 and 9 into one task page",
+            "time": "2 min ago",
+            "status": "done",
+            "icon": "GitBranch"
+          },
+          {
+            "id": "e2",
+            "title": "Draft agent finished the Quickstart rewrite",
+            "time": "4 min ago",
+            "status": "done",
+            "icon": "File"
+          },
+          {
+            "id": "e3",
+            "title": "Voice agent found 31 tone outliers in the draft set",
+            "time": "6 min ago",
+            "status": "active",
+            "icon": "Sparkles"
+          },
+          {
+            "id": "e4",
+            "title": "QA agent standing by for the first landed pages",
+            "time": "now",
+            "status": "pending",
+            "icon": "Check"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "agents",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headRow",
+            "agentsRow",
+            "divider",
+            "timeline"
+          ],
+          "gap": 4,
+          "justify": "start",
+          "align": "stretch"
+        },
+        {
+          "id": "headRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "overallBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Docs rewrite — four sub-agents",
+          "variant": "body"
+        },
+        {
+          "id": "overallBadge",
+          "component": "Badge",
+          "label": "3 active · 1 waiting",
+          "tone": "ai",
+          "variant": "solid",
+          "size": "md",
+          "icon": "Sparkles"
+        },
+        {
+          "id": "agentsRow",
+          "component": "Row",
+          "children": [
+            "agent1",
+            "agent2",
+            "agent3",
+            "agent4"
+          ],
+          "gap": 3,
+          "wrap": true,
+          "align": "stretch"
+        },
+        {
+          "id": "agent1",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/0/state"
+          },
+          "name": {
+            "@path": "/agents/0/name"
+          },
+          "detail": {
+            "@path": "/agents/0/detail"
+          },
+          "model": {
+            "@path": "/agents/0/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/0/elapsedMs"
+          },
+          "compact": false,
+          "weight": 1
+        },
+        {
+          "id": "agent2",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/1/state"
+          },
+          "name": {
+            "@path": "/agents/1/name"
+          },
+          "detail": {
+            "@path": "/agents/1/detail"
+          },
+          "model": {
+            "@path": "/agents/1/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/1/elapsedMs"
+          },
+          "compact": false,
+          "weight": 1
+        },
+        {
+          "id": "agent3",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/2/state"
+          },
+          "name": {
+            "@path": "/agents/2/name"
+          },
+          "detail": {
+            "@path": "/agents/2/detail"
+          },
+          "model": {
+            "@path": "/agents/2/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/2/elapsedMs"
+          },
+          "compact": false,
+          "weight": 1
+        },
+        {
+          "id": "agent4",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/agents/3/state"
+          },
+          "name": {
+            "@path": "/agents/3/name"
+          },
+          "detail": {
+            "@path": "/agents/3/detail"
+          },
+          "model": {
+            "@path": "/agents/3/model"
+          },
+          "elapsedMs": {
+            "@path": "/agents/3/elapsedMs"
+          },
+          "compact": false,
+          "weight": 1
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "axis": "horizontal",
+          "label": "Recent activity",
+          "variant": "solid"
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/events"
+          }
+        }
+      ]
+    }
+  }
+]

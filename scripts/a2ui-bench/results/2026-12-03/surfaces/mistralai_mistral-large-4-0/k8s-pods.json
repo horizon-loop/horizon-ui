@@ -1,0 +1,192 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pods",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pods",
+      "path": "/",
+      "value": {
+        "namespace": "checkout",
+        "window": "last 60 minutes",
+        "pods": [
+          {
+            "id": "p1",
+            "name": "checkout-api-6f4c9d8b7-x2v1k",
+            "status": "Running",
+            "restarts": "7",
+            "lastRestart": "6m ago",
+            "reason": "OOMKilled"
+          },
+          {
+            "id": "p2",
+            "name": "checkout-payment-5b8d7f9c4-q7r2w",
+            "status": "CrashLoopBackOff",
+            "restarts": "5",
+            "lastRestart": "2m ago",
+            "reason": "Back-off restarting failed container"
+          },
+          {
+            "id": "p3",
+            "name": "checkout-cart-79c6b5d4f-m3n8p",
+            "status": "Running",
+            "restarts": "4",
+            "lastRestart": "21m ago",
+            "reason": "Readiness probe failed"
+          },
+          {
+            "id": "p4",
+            "name": "checkout-web-58d9c7b6f-k4t9l",
+            "status": "Running",
+            "restarts": "3",
+            "lastRestart": "34m ago",
+            "reason": "Liveness probe failed"
+          },
+          {
+            "id": "p5",
+            "name": "checkout-inventory-66f8c9d2b-z1x5c",
+            "status": "CrashLoopBackOff",
+            "restarts": "2",
+            "lastRestart": "41m ago",
+            "reason": "ConfigMap missing key"
+          },
+          {
+            "id": "p6",
+            "name": "checkout-search-8d7b6f5a3-s6v8n",
+            "status": "Running",
+            "restarts": "2",
+            "lastRestart": "55m ago",
+            "reason": "OOMKilled"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pods",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "summaryRow",
+            "gridCard"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "title",
+            "nsBadge"
+          ],
+          "justify": "spaceBetween",
+          "align": "center"
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Pods restarted in namespace \"checkout\" (last 60 minutes)",
+          "variant": "body"
+        },
+        {
+          "id": "nsBadge",
+          "component": "Badge",
+          "label": "checkout",
+          "tone": "accent",
+          "variant": "soft",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "summaryRow",
+          "component": "Row",
+          "children": [
+            "statPods",
+            "statRestarts",
+            "statCrashloops"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "statPods",
+          "component": "Stat",
+          "label": "Pods restarted",
+          "value": "6",
+          "tone": "warning",
+          "icon": "Warning"
+        },
+        {
+          "id": "statRestarts",
+          "component": "Stat",
+          "label": "Total restarts",
+          "value": "23",
+          "tone": "danger",
+          "icon": "Refresh"
+        },
+        {
+          "id": "statCrashloops",
+          "component": "Stat",
+          "label": "CrashLoopBackOff",
+          "value": "2",
+          "tone": "danger",
+          "icon": "Error"
+        },
+        {
+          "id": "gridCard",
+          "component": "Card",
+          "title": "Restarted pods",
+          "description": "Pods in the checkout namespace with at least one restart in the last hour",
+          "child": "podGrid",
+          "padding": "md"
+        },
+        {
+          "id": "podGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "name",
+              "header": "Pod",
+              "mono": true
+            },
+            {
+              "key": "status",
+              "header": "Status"
+            },
+            {
+              "key": "restarts",
+              "header": "Restarts",
+              "align": "right"
+            },
+            {
+              "key": "lastRestart",
+              "header": "Last restart"
+            },
+            {
+              "key": "reason",
+              "header": "Reason"
+            }
+          ],
+          "rows": {
+            "@path": "/pods"
+          },
+          "sort": {
+            "key": "restarts",
+            "dir": "desc"
+          },
+          "density": "comfortable",
+          "stickyHeader": true,
+          "maxHeight": 420
+        }
+      ]
+    }
+  }
+]

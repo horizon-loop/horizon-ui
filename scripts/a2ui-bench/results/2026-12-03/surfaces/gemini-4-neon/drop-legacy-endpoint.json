@@ -1,0 +1,222 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "delete_orders_endpoint",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "delete_orders_endpoint",
+      "value": {
+        "callers": [
+          {
+            "id": "c1",
+            "caller": "checkout-web",
+            "kind": "Frontend",
+            "requests": "14,820",
+            "lastSeen": "2m ago",
+            "source": "src/api/orders.ts:42"
+          },
+          {
+            "id": "c2",
+            "caller": "billing-worker",
+            "kind": "Background Job",
+            "requests": "3,410",
+            "lastSeen": "5m ago",
+            "source": "jobs/invoice_sync.go:118"
+          },
+          {
+            "id": "c3",
+            "caller": "mobile-ios-v2",
+            "kind": "Mobile Client",
+            "requests": "1,195",
+            "lastSeen": "11m ago",
+            "source": "OrderService.swift:89"
+          },
+          {
+            "id": "c4",
+            "caller": "partner-webhook-relay",
+            "kind": "Internal Service",
+            "requests": "240",
+            "lastSeen": "38m ago",
+            "source": "relay/handlers/order.py:64"
+          }
+        ],
+        "trafficSpark": [
+          22100,
+          21400,
+          20900,
+          20500,
+          20100,
+          19800,
+          19665
+        ],
+        "deleteAction": {
+          "tool": "delete_endpoint",
+          "summary": "Remove /v1/orders route handler, OpenAPI spec entry, and integration tests",
+          "command": "git rm api/v1/orders.ts api/v1/orders.test.ts && npm run openapi:prune -- /v1/orders",
+          "files": [
+            "api/v1/orders.ts",
+            "api/v1/orders.test.ts",
+            "api/router.ts",
+            "openapi/v1.yaml"
+          ],
+          "risk": "high"
+        },
+        "approval": {
+          "decided": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "delete_orders_endpoint",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "warningBanner",
+            "statsRow",
+            "callersCard",
+            "deletePrompt"
+          ]
+        },
+        {
+          "id": "warningBanner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": "Active traffic still hitting /v1/orders",
+          "text": "4 callers sent 19,665 requests to /v1/orders in the last 24 hours. Deleting this endpoint now will break those clients unless they are migrated to /v2/orders first."
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "statCallers",
+            "statTraffic",
+            "statFiles"
+          ]
+        },
+        {
+          "id": "statCallers",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Active Callers",
+          "value": "4",
+          "tone": "warning",
+          "icon": "Warning"
+        },
+        {
+          "id": "statTraffic",
+          "component": "Stat",
+          "weight": 1,
+          "label": "24h Traffic",
+          "value": "19.7k",
+          "unit": "req",
+          "delta": -4.2,
+          "tone": "neutral",
+          "spark": {
+            "@path": "/trafficSpark"
+          }
+        },
+        {
+          "id": "statFiles",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Files Affected",
+          "value": "4",
+          "tone": "danger",
+          "icon": "File"
+        },
+        {
+          "id": "callersCard",
+          "component": "Card",
+          "title": "Callers of /v1/orders",
+          "description": "Services and clients observed calling /v1/orders in the last 24 hours.",
+          "padding": "md",
+          "child": "callersGrid"
+        },
+        {
+          "id": "callersGrid",
+          "component": "DataGrid",
+          "density": "comfortable",
+          "stickyHeader": true,
+          "columns": [
+            {
+              "key": "caller",
+              "header": "Caller",
+              "sortable": true
+            },
+            {
+              "key": "kind",
+              "header": "Type",
+              "sortable": true
+            },
+            {
+              "key": "requests",
+              "header": "Req / 24h",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "lastSeen",
+              "header": "Last Seen",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "source",
+              "header": "Reference",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/callers"
+          },
+          "sort": {
+            "key": "requests",
+            "dir": "desc"
+          }
+        },
+        {
+          "id": "deletePrompt",
+          "component": "PermissionPrompt",
+          "title": "Approve deletion of /v1/orders?",
+          "description": "This removes the /v1/orders handler, unregisters the route, and updates the v1 OpenAPI specification.",
+          "action": {
+            "@path": "/deleteAction"
+          },
+          "decided": {
+            "@path": "/approval/decided"
+          },
+          "decidedNote": {
+            "@path": "/approval/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "delete_orders_decision",
+              "context": {
+                "decision": {
+                  "@path": "/approval/decided"
+                },
+                "note": {
+                  "@path": "/approval/note"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

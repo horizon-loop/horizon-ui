@@ -1,0 +1,146 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "alertForm",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {
+        "alert": {
+          "threshold": 5,
+          "duration": 10
+        }
+      },
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "card"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "child": "formColumn",
+          "title": "Error Rate Alert",
+          "description": "Set the threshold and duration for paging when error rate exceeds the limit.",
+          "padding": "md"
+        },
+        {
+          "id": "formColumn",
+          "component": "Column",
+          "children": [
+            "thresholdField",
+            "durationField",
+            "createBtn"
+          ],
+          "gap": 2
+        },
+        {
+          "id": "thresholdField",
+          "component": "FormField",
+          "label": "Error rate threshold (%)",
+          "child": "thresholdInput"
+        },
+        {
+          "id": "thresholdInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/threshold"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 0.1,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  }
+                }
+              },
+              "message": "Required"
+            },
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/threshold"
+                  },
+                  "min": 0,
+                  "max": 100
+                }
+              },
+              "message": "Must be between 0 and 100"
+            }
+          ]
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "label": "Duration (minutes)",
+          "child": "durationInput"
+        },
+        {
+          "id": "durationInput",
+          "component": "NumberField",
+          "value": {
+            "@path": "/alert/duration"
+          },
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/alert/duration"
+                  }
+                }
+              },
+              "message": "Required"
+            },
+            {
+              "condition": {
+                "@call": "numeric",
+                "args": {
+                  "value": {
+                    "@path": "/alert/duration"
+                  },
+                  "min": 1,
+                  "max": 1440
+                }
+              },
+              "message": "Must be between 1 and 1440"
+            }
+          ]
+        },
+        {
+          "id": "createBtn",
+          "component": "Button",
+          "label": "Create Alert",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "createAlert",
+              "context": {
+                "threshold": {
+                  "@path": "/alert/threshold"
+                },
+                "duration": {
+                  "@path": "/alert/duration"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

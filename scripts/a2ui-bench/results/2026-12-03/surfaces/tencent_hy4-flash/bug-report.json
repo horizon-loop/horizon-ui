@@ -1,0 +1,303 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "bug",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+      "dataModel": {}
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "bug",
+      "path": "/",
+      "value": {
+        "bug": {
+          "title": "",
+          "severity": "",
+          "steps": "",
+          "screenshot": {
+            "status": "idle"
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "bug",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "intro",
+            "bugCard"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "# File a bug\nShare the details below so the team can reproduce and fix it."
+        },
+        {
+          "id": "bugCard",
+          "component": "Card",
+          "title": "Bug report",
+          "description": "Tell us what happened and how to reproduce it.",
+          "child": "formStack",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "formStack",
+          "component": "Column",
+          "children": [
+            "titleField",
+            "severityField",
+            "stepsField",
+            "screenshotField",
+            "actionsRow"
+          ],
+          "gap": 4,
+          "align": "stretch"
+        },
+        {
+          "id": "titleField",
+          "component": "FormField",
+          "label": "Title",
+          "hint": "A short summary of the problem.",
+          "required": true,
+          "orientation": "vertical",
+          "child": "titleInput"
+        },
+        {
+          "id": "titleInput",
+          "component": "TextField",
+          "value": {
+            "@path": "/bug/title"
+          },
+          "placeholder": "e.g. Checkout total is wrong after promo code",
+          "variant": "shortText",
+          "size": "md",
+          "clearable": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Add a short title."
+            }
+          ]
+        },
+        {
+          "id": "severityField",
+          "component": "FormField",
+          "label": "Severity",
+          "hint": "Choose the impact level.",
+          "required": true,
+          "orientation": "vertical",
+          "child": "severitySelect"
+        },
+        {
+          "id": "severitySelect",
+          "component": "Select",
+          "options": [
+            {
+              "value": "critical",
+              "label": "Critical — production blocked"
+            },
+            {
+              "value": "high",
+              "label": "High — major workflow broken"
+            },
+            {
+              "value": "medium",
+              "label": "Medium — workaround exists"
+            },
+            {
+              "value": "low",
+              "label": "Low — minor issue"
+            }
+          ],
+          "value": {
+            "@path": "/bug/severity"
+          },
+          "placeholder": "Choose severity",
+          "size": "md",
+          "required": true,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/severity"
+                  }
+                }
+              },
+              "message": "Choose a severity."
+            }
+          ]
+        },
+        {
+          "id": "stepsField",
+          "component": "FormField",
+          "label": "Steps to reproduce",
+          "hint": "Number the steps and include expected vs actual result.",
+          "required": true,
+          "orientation": "vertical",
+          "child": "stepsInput"
+        },
+        {
+          "id": "stepsInput",
+          "component": "TextArea",
+          "value": {
+            "@path": "/bug/steps"
+          },
+          "placeholder": "1. Go to the checkout page\n2. Apply a promo code\n3. Submit the order\n\nExpected: discounted total\nActual: full-price total",
+          "autoGrow": true,
+          "minRows": 4,
+          "maxRows": 10,
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Add steps to reproduce."
+            }
+          ]
+        },
+        {
+          "id": "screenshotField",
+          "component": "FormField",
+          "label": "Screenshot",
+          "hint": "Attach an image that shows the problem.",
+          "required": true,
+          "orientation": "vertical",
+          "child": "screenshotDrop"
+        },
+        {
+          "id": "screenshotDrop",
+          "component": "FileDrop",
+          "title": "Drop a screenshot here",
+          "hint": "PNG, JPG, GIF or WebP up to 10 MB",
+          "accept": "image/png,image/jpeg,image/gif,image/webp",
+          "multiple": false,
+          "status": {
+            "@path": "/bug/screenshot/status"
+          },
+          "onFiles": {
+            "event": {
+              "name": "screenshotSelected",
+              "context": {
+                "field": "screenshot",
+                "status": {
+                  "@path": "/bug/screenshot/status"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "actionsRow",
+          "component": "Row",
+          "children": [
+            "submitButton"
+          ],
+          "justify": "end",
+          "align": "center",
+          "gap": 2
+        },
+        {
+          "id": "submitButton",
+          "component": "Button",
+          "label": "File bug",
+          "variant": "primary",
+          "size": "md",
+          "leading": "send",
+          "action": {
+            "event": {
+              "name": "fileBug",
+              "context": {
+                "title": {
+                  "@path": "/bug/title"
+                },
+                "severity": {
+                  "@path": "/bug/severity"
+                },
+                "steps": {
+                  "@path": "/bug/steps"
+                },
+                "screenshot": {
+                  "@path": "/bug/screenshot"
+                }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/title"
+                  }
+                }
+              },
+              "message": "Add a title before filing."
+            },
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/severity"
+                  }
+                }
+              },
+              "message": "Choose a severity before filing."
+            },
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/bug/steps"
+                  }
+                }
+              },
+              "message": "Add reproduction steps before filing."
+            },
+            {
+              "condition": {
+                "@call": "regex",
+                "args": {
+                  "value": {
+                    "@path": "/bug/screenshot/status"
+                  },
+                  "pattern": "^(uploading|done)$"
+                }
+              },
+              "message": "Attach a screenshot before filing."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

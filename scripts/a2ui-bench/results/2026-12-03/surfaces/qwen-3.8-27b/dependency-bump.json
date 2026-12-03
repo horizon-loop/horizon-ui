@@ -1,0 +1,417 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "depBump",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "depBump",
+      "path": "/",
+      "value": {
+        "installRun": {
+          "id": "run_install",
+          "tool": "terminal",
+          "title": "pnpm install",
+          "args": {
+            "cwd": "apps/web"
+          },
+          "result": "7 updated, 89 added — Done in 6.21s",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 6210
+        },
+        "diffFiles": [
+          {
+            "path": "package.json",
+            "added": 7,
+            "removed": 7,
+            "hunks": [
+              {
+                "id": "h_main",
+                "header": " dependencies (runtime)",
+                "status": "accepted",
+                "lines": [
+                  "   \"dependencies\": {",
+                  "-    \"express\": \"^4.18.2\",",
+                  "+    \"express\": \"^4.21.2\",",
+                  "-    \"react\": \"^18.2.0\",",
+                  "+    \"react\": \"^18.3.1\",",
+                  "-    \"react-dom\": \"^18.2.0\",",
+                  "+    \"react-dom\": \"^18.3.1\",",
+                  "-    \"zod\": \"^3.22.4\"",
+                  "+    \"zod\": \"^3.24.1\""
+                ]
+              },
+              {
+                "id": "h_dev",
+                "header": " dependencies (dev)",
+                "status": "accepted",
+                "lines": [
+                  "   \"devDependencies\": {",
+                  "-    \"@types/node\": \"^20.11.30\",",
+                  "+    \"@types/node\": \"^20.17.9\",",
+                  "-    \"typescript\": \"^5.3.3\",",
+                  "+    \"typescript\": \"^5.7.3\",",
+                  "-    \"vitest\": \"^2.0.5\"",
+                  "+    \"vitest\": \"^2.1.9\""
+                ]
+              }
+            ]
+          }
+        ],
+        "testRun": {
+          "id": "run_tests",
+          "tool": "terminal",
+          "title": "pnpm vitest run",
+          "args": {
+            "cwd": "apps/web"
+          },
+          "result": "Test Files  4 failed | 9 passed (13)\n     Tests  7 failed | 207 passed (214)\n  Duration  14.82s",
+          "resultKind": "text",
+          "status": "error",
+          "durationMs": 14820
+        },
+        "failTests": [
+          {
+            "id": "t1",
+            "test": "clears cookies after sign-out",
+            "file": "src/auth/session.spec.ts:48",
+            "cause": "react 18.3.1",
+            "error": "'act' is not exported from 'react-dom/test-utils'"
+          },
+          {
+            "id": "t2",
+            "test": "refreshes token on 401",
+            "file": "src/auth/session.spec.ts:91",
+            "cause": "react 18.3.1",
+            "error": "'act' is not exported from 'react-dom/test-utils'"
+          },
+          {
+            "id": "t3",
+            "test": "renders cart badge",
+            "file": "src/ui/CartBadge.test.tsx:21",
+            "cause": "react 18.3.1",
+            "error": "'act' is not exported from 'react-dom/test-utils'"
+          },
+          {
+            "id": "t4",
+            "test": "parses EU invoice XML",
+            "file": "src/billing/invoice.test.ts:33",
+            "cause": "typescript 5.7.3",
+            "error": "TS2322: 'string' is not assignable to type 'CountryCode'"
+          },
+          {
+            "id": "t5",
+            "test": "computes VAT from country code",
+            "file": "src/billing/invoice.test.ts:58",
+            "cause": "typescript 5.7.3",
+            "error": "TS2345: argument of type 'string' is not assignable to parameter"
+          },
+          {
+            "id": "t6",
+            "test": "rejects expired token",
+            "file": "src/api/middleware.spec.ts:17",
+            "cause": "express 4.21.2",
+            "error": "cannot read properties of undefined (reading 'status')"
+          },
+          {
+            "id": "t7",
+            "test": "logs request id on 5xx",
+            "file": "src/api/middleware.spec.ts:44",
+            "cause": "express 4.21.2",
+            "error": "AssertionError: expected 401, got 500"
+          }
+        ],
+        "rootCause": "## 7 failures · 3 root causes — all mechanical\n\n**1 · express 4.18 → 4.21** — 2 failures in `src/api/middleware.spec.ts`\n4.21 errors set `statusCode` instead of `status`. The logging middleware reads `err.status`, gets `undefined` and rethrows → 500 instead of 401. Fix: `err.statusCode ?? err.status`.\n\n**2 · react 18.2 → 18.3** — 3 failures across auth + cart tests\n`act` moved: `react-dom/test-utils` no longer re-exports it in 18.3. Import `act` from `react` instead.\n\n**3 · typescript 5.3 → 5.7** — 2 failures in `src/billing/invoice.test.ts`\n5.5 tightened union inference: `country` parameters typed `string` no longer narrow to `CountryCode`. Annotate the parameters.\n\nvitest 2.1.9 and zod 3.24.1 are clean — no failure traces back to them.",
+        "decision": {
+          "value": []
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "depBump",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "headerRow",
+            "statsRow",
+            "bumpsCard",
+            "testsCard",
+            "causesCard",
+            "decide"
+          ],
+          "gap": 4
+        },
+        {
+          "id": "headerRow",
+          "component": "Row",
+          "children": [
+            "agentStatus",
+            "runPill"
+          ],
+          "gap": 2,
+          "align": "center",
+          "justify": "spaceBetween"
+        },
+        {
+          "id": "agentStatus",
+          "component": "AgentStatus",
+          "state": "done",
+          "name": "Horizon",
+          "detail": "Bumped 7 minor deps in apps/web · 214 tests ran · 7 failing",
+          "model": "apollo-deep",
+          "elapsedMs": 21400
+        },
+        {
+          "id": "runPill",
+          "component": "StatusPill",
+          "status": "error",
+          "label": "7 tests failing",
+          "detail": "4 of 13 files"
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "children": [
+            "statDeps",
+            "statPass",
+            "statFail"
+          ],
+          "gap": 3,
+          "align": "stretch"
+        },
+        {
+          "id": "statDeps",
+          "component": "Stat",
+          "label": "Dependencies bumped",
+          "value": "7",
+          "tone": "success",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "statPass",
+          "component": "Stat",
+          "label": "Tests passed",
+          "value": "207",
+          "tone": "success",
+          "icon": "Check"
+        },
+        {
+          "id": "statFail",
+          "component": "Stat",
+          "label": "Tests failed",
+          "value": "7",
+          "tone": "danger",
+          "icon": "Warning"
+        },
+        {
+          "id": "bumpsCard",
+          "component": "Card",
+          "title": "Dependency bumps",
+          "description": "apps/web · 7 packages moved within their majors",
+          "child": "bumpsBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "bumpsBody",
+          "component": "Column",
+          "children": [
+            "installRun",
+            "diffReview"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "installRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/installRun"
+          }
+        },
+        {
+          "id": "diffReview",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/diffFiles"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "hunk_decision",
+              "context": {
+                "state": "hunk"
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "accept_all_bumps",
+              "context": {}
+            }
+          },
+          "onRejectAll": {
+            "event": {
+              "name": "reject_all_bumps",
+              "context": {}
+            }
+          }
+        },
+        {
+          "id": "testsCard",
+          "component": "Card",
+          "title": "Test run",
+          "description": "pnpm vitest run · apps/web",
+          "child": "testsBody",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "testsBody",
+          "component": "Column",
+          "children": [
+            "testRun",
+            "failGrid",
+            "gridNote"
+          ],
+          "gap": 3
+        },
+        {
+          "id": "testRun",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/testRun"
+          }
+        },
+        {
+          "id": "failGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "test",
+              "header": "Test",
+              "width": 230,
+              "sortable": true
+            },
+            {
+              "key": "file",
+              "header": "File",
+              "width": 230,
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "cause",
+              "header": "Bumped dep",
+              "width": 150,
+              "sortable": true
+            },
+            {
+              "key": "error",
+              "header": "Failure",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/failTests"
+          },
+          "stickyHeader": true,
+          "density": "compact"
+        },
+        {
+          "id": "gridNote",
+          "component": "Text",
+          "text": "Only 4 of 13 test files are affected; the other 9 pass unchanged against the new versions.",
+          "variant": "caption"
+        },
+        {
+          "id": "causesCard",
+          "component": "Card",
+          "title": "What broke, and why",
+          "description": "Every failure traces back to one of three bumps",
+          "child": "causesMd",
+          "padding": "md",
+          "elevation": 1
+        },
+        {
+          "id": "causesMd",
+          "component": "Markdown",
+          "source": {
+            "@path": "/rootCause"
+          }
+        },
+        {
+          "id": "decide",
+          "component": "Question",
+          "title": "How should I proceed?",
+          "description": "All 7 failures are small call-site fixes. I would patch them and re-run the suite.",
+          "options": [
+            {
+              "id": "patch",
+              "label": "Patch the call sites",
+              "description": "Fix the act import, read err.statusCode, annotate the country params. ~20 lines across 4 files.",
+              "pros": [
+                "Keeps all 7 bumps",
+                "Back to green in ~1 min"
+              ],
+              "cons": [
+                "Touches 4 test files"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "revert_express",
+              "label": "Pin express back to 4.18.2",
+              "description": "Keep the other 6 bumps; the 2 middleware tests pass as-is.",
+              "pros": [
+                "No app-code changes"
+              ],
+              "cons": [
+                "Defers the 4.21 migration and its security fixes"
+              ],
+              "recommended": false,
+              "effort": "low"
+            },
+            {
+              "id": "revert_all",
+              "label": "Revert the whole bump",
+              "description": "Restore the pre-bump lockfile state.",
+              "pros": [
+                "Zero risk"
+              ],
+              "cons": [
+                "Loses express 4.21 and zod 3.24 fixes"
+              ],
+              "recommended": false,
+              "effort": "low"
+            }
+          ],
+          "value": {
+            "@path": "/decision/value"
+          },
+          "allowMore": true,
+          "onSubmit": {
+            "event": {
+              "name": "decide_next_step",
+              "context": {
+                "value": {
+                  "@path": "/decision/value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

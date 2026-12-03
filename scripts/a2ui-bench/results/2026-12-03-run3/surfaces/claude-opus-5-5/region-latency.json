@@ -1,0 +1,363 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "latency",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "latency",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "use1",
+            "region": "us-east-1",
+            "requests": "412.8M",
+            "p50": "42 ms",
+            "p50Delta": "-4.5%",
+            "p99": "318 ms",
+            "p99Delta": "+2.3%",
+            "ratio": "7.6×",
+            "errors": "0.08%"
+          },
+          {
+            "id": "euw1",
+            "region": "eu-west-1",
+            "requests": "236.4M",
+            "p50": "47 ms",
+            "p50Delta": "-2.1%",
+            "p99": "284 ms",
+            "p99Delta": "-6.0%",
+            "ratio": "6.0×",
+            "errors": "0.06%"
+          },
+          {
+            "id": "apse1",
+            "region": "ap-southeast-1",
+            "requests": "128.1M",
+            "p50": "69 ms",
+            "p50Delta": "+9.5%",
+            "p99": "642 ms",
+            "p99Delta": "+31.6%",
+            "ratio": "9.3×",
+            "errors": "0.21%"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "latency",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "header",
+            "regionRow",
+            "alert",
+            "tableCard"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "titleText",
+            "periodBadge"
+          ]
+        },
+        {
+          "id": "titleText",
+          "component": "Text",
+          "text": "**API latency by region** — p50 vs p99, Mon–Sun this week, compared with last week"
+        },
+        {
+          "id": "periodBadge",
+          "component": "Badge",
+          "label": "This week",
+          "tone": "neutral",
+          "icon": "Calendar"
+        },
+        {
+          "id": "regionRow",
+          "component": "Row",
+          "gap": 3,
+          "children": [
+            "cardUse1",
+            "cardEuw1",
+            "cardApse1"
+          ]
+        },
+        {
+          "id": "cardUse1",
+          "component": "Card",
+          "title": "us-east-1",
+          "description": "412.8M requests",
+          "weight": 1,
+          "actions": "pillUse1",
+          "child": "colUse1"
+        },
+        {
+          "id": "pillUse1",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy"
+        },
+        {
+          "id": "colUse1",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "use1p50",
+            "use1p99"
+          ]
+        },
+        {
+          "id": "use1p50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "42",
+          "unit": "ms",
+          "delta": -4.5,
+          "tone": "success",
+          "spark": [
+            44,
+            43,
+            45,
+            42,
+            41,
+            42,
+            40
+          ]
+        },
+        {
+          "id": "use1p99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "318",
+          "unit": "ms",
+          "delta": 2.3,
+          "tone": "warning",
+          "spark": [
+            305,
+            312,
+            330,
+            318,
+            309,
+            322,
+            326
+          ]
+        },
+        {
+          "id": "cardEuw1",
+          "component": "Card",
+          "title": "eu-west-1",
+          "description": "236.4M requests",
+          "weight": 1,
+          "actions": "pillEuw1",
+          "child": "colEuw1"
+        },
+        {
+          "id": "pillEuw1",
+          "component": "StatusPill",
+          "status": "ok",
+          "label": "Healthy"
+        },
+        {
+          "id": "colEuw1",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "euw1p50",
+            "euw1p99"
+          ]
+        },
+        {
+          "id": "euw1p50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "47",
+          "unit": "ms",
+          "delta": -2.1,
+          "tone": "success",
+          "spark": [
+            49,
+            48,
+            47,
+            48,
+            46,
+            47,
+            46
+          ]
+        },
+        {
+          "id": "euw1p99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "284",
+          "unit": "ms",
+          "delta": -6,
+          "tone": "success",
+          "spark": [
+            301,
+            296,
+            290,
+            282,
+            279,
+            280,
+            275
+          ]
+        },
+        {
+          "id": "cardApse1",
+          "component": "Card",
+          "title": "ap-southeast-1",
+          "description": "128.1M requests",
+          "weight": 1,
+          "actions": "pillApse1",
+          "child": "colApse1"
+        },
+        {
+          "id": "pillApse1",
+          "component": "StatusPill",
+          "status": "warning",
+          "label": "Degraded"
+        },
+        {
+          "id": "colApse1",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "apse1p50",
+            "apse1p99"
+          ]
+        },
+        {
+          "id": "apse1p50",
+          "component": "Stat",
+          "label": "p50",
+          "value": "69",
+          "unit": "ms",
+          "delta": 9.5,
+          "tone": "warning",
+          "spark": [
+            62,
+            63,
+            64,
+            70,
+            73,
+            72,
+            71
+          ]
+        },
+        {
+          "id": "apse1p99",
+          "component": "Stat",
+          "label": "p99",
+          "value": "642",
+          "unit": "ms",
+          "delta": 31.6,
+          "tone": "danger",
+          "spark": [
+            488,
+            495,
+            510,
+            690,
+            742,
+            701,
+            668
+          ]
+        },
+        {
+          "id": "alert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "ap-southeast-1 tail latency regressed",
+          "text": "p99 rose 31.6% starting Thursday, while p50 moved only 9.5% — the gap (9.3× p50) points to a tail issue such as cold DB connections or a slow downstream dependency rather than overall load. us-east-1 and eu-west-1 are within normal range."
+        },
+        {
+          "id": "tableCard",
+          "component": "Card",
+          "title": "Side-by-side comparison",
+          "description": "Week-over-week change in parentheses columns",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "compact",
+          "sort": {
+            "key": "p99",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "region",
+              "header": "Region",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "requests",
+              "header": "Requests",
+              "align": "right",
+              "sortable": true
+            },
+            {
+              "key": "p50",
+              "header": "p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p50Delta",
+              "header": "p50 Δ",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "p99",
+              "header": "p99",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "p99Delta",
+              "header": "p99 Δ",
+              "align": "right",
+              "mono": true
+            },
+            {
+              "key": "ratio",
+              "header": "p99 / p50",
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "errors",
+              "header": "Error rate",
+              "align": "right",
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          }
+        }
+      ]
+    }
+  }
+]

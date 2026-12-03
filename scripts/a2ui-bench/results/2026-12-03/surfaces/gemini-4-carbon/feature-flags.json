@@ -1,0 +1,346 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "staleFlags",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "staleFlags",
+      "path": "/",
+      "value": {
+        "toolCall": {
+          "id": "call_ff_stale_90d",
+          "tool": "flags.listRollouts",
+          "title": "Query feature flags at 100% rollout > 90 days",
+          "args": {
+            "environment": "production",
+            "minRolloutPercent": 100,
+            "minDaysAtCurrentState": 90
+          },
+          "result": "Found 7 feature flags matching criteria across 5 services (34 code references).",
+          "resultKind": "text",
+          "status": "success",
+          "durationMs": 184
+        },
+        "selectedFlags": [
+          "ff_1",
+          "ff_2",
+          "ff_3"
+        ],
+        "flags": [
+          {
+            "id": "ff_1",
+            "flagKey": "checkout.stripe_elements_v3",
+            "service": "billing-api",
+            "owner": "@payments-core",
+            "rolledOutDate": "2024-07-11",
+            "daysAt100": 248,
+            "codeRefs": 9,
+            "evaluations24h": "1.4M"
+          },
+          {
+            "id": "ff_2",
+            "flagKey": "auth.passkey_enrollment",
+            "service": "identity-svc",
+            "owner": "@iam-team",
+            "rolledOutDate": "2024-08-19",
+            "daysAt100": 209,
+            "codeRefs": 6,
+            "evaluations24h": "890k"
+          },
+          {
+            "id": "ff_3",
+            "flagKey": "search.hybrid_reranker",
+            "service": "catalog-search",
+            "owner": "@relevance",
+            "rolledOutDate": "2024-09-04",
+            "daysAt100": 193,
+            "codeRefs": 7,
+            "evaluations24h": "3.2M"
+          },
+          {
+            "id": "ff_4",
+            "flagKey": "web.dark_mode_tokens_v2",
+            "service": "console-web",
+            "owner": "@design-systems",
+            "rolledOutDate": "2024-10-14",
+            "daysAt100": 153,
+            "codeRefs": 4,
+            "evaluations24h": "620k"
+          },
+          {
+            "id": "ff_5",
+            "flagKey": "ingest.kafka_zstd_batch",
+            "service": "event-router",
+            "owner": "@data-infra",
+            "rolledOutDate": "2024-11-02",
+            "daysAt100": 134,
+            "codeRefs": 3,
+            "evaluations24h": "9.8M"
+          },
+          {
+            "id": "ff_6",
+            "flagKey": "billing.prorated_seat_sync",
+            "service": "billing-api",
+            "owner": "@payments-core",
+            "rolledOutDate": "2024-11-26",
+            "daysAt100": 110,
+            "codeRefs": 3,
+            "evaluations24h": "210k"
+          },
+          {
+            "id": "ff_7",
+            "flagKey": "org.audit_log_csv_stream",
+            "service": "console-web",
+            "owner": "@enterprise",
+            "rolledOutDate": "2024-12-09",
+            "daysAt100": 97,
+            "codeRefs": 2,
+            "evaluations24h": "48k"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "staleFlags",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 4,
+          "align": "stretch",
+          "children": [
+            "queryTool",
+            "statsRow",
+            "cleanupAlert",
+            "flagsCard"
+          ]
+        },
+        {
+          "id": "queryTool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/toolCall"
+          }
+        },
+        {
+          "id": "statsRow",
+          "component": "Row",
+          "gap": 3,
+          "align": "stretch",
+          "children": [
+            "statCount",
+            "statOldest",
+            "statRefs"
+          ]
+        },
+        {
+          "id": "statCount",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Stale 100% Flags",
+          "value": "7",
+          "unit": "> 90d",
+          "tone": "warning",
+          "icon": "Warning"
+        },
+        {
+          "id": "statOldest",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Longest at 100%",
+          "value": "248",
+          "unit": "days",
+          "tone": "danger",
+          "icon": "Settings"
+        },
+        {
+          "id": "statRefs",
+          "component": "Stat",
+          "weight": 1,
+          "label": "Code References",
+          "value": "34",
+          "unit": "files",
+          "tone": "info",
+          "icon": "File"
+        },
+        {
+          "id": "cleanupAlert",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "icon": "Sparkles",
+          "title": "Ready for flag retirement",
+          "text": "All 7 flags below have remained at 100% in production with zero overrides or rule changes for over 90 days. Select flags to generate code-cleanup pull requests."
+        },
+        {
+          "id": "flagsCard",
+          "component": "Card",
+          "title": "Feature flags at 100% rollout (> 90 days)",
+          "description": "Production environment - Sorted by days since full rollout",
+          "padding": "md",
+          "actions": "cardBadge",
+          "child": "flagsGrid",
+          "footer": "cardFooter"
+        },
+        {
+          "id": "cardBadge",
+          "component": "Badge",
+          "label": "production - 100%",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check"
+        },
+        {
+          "id": "flagsGrid",
+          "component": "DataGrid",
+          "columns": [
+            {
+              "key": "flagKey",
+              "header": "Flag Key",
+              "minWidth": 230,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "service",
+              "header": "Service",
+              "width": 135,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "owner",
+              "header": "Owner",
+              "width": 140,
+              "sortable": true
+            },
+            {
+              "key": "rolledOutDate",
+              "header": "100% Since",
+              "width": 115,
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "daysAt100",
+              "header": "Days at 100%",
+              "width": 120,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "codeRefs",
+              "header": "Refs",
+              "width": 80,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            },
+            {
+              "key": "evaluations24h",
+              "header": "Evals (24h)",
+              "width": 110,
+              "align": "right",
+              "sortable": true,
+              "mono": true
+            }
+          ],
+          "rows": {
+            "@path": "/flags"
+          },
+          "sort": {
+            "key": "daysAt100",
+            "dir": "desc"
+          },
+          "selectable": true,
+          "selected": {
+            "@path": "/selectedFlags"
+          },
+          "resizableColumns": true,
+          "stickyHeader": true,
+          "density": "comfortable",
+          "onRowActivate": {
+            "event": {
+              "name": "inspect_flag",
+              "context": {
+                "selectedFlags": {
+                  "@path": "/selectedFlags"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "cardFooter",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "gap": 3,
+          "children": [
+            "selectionHint",
+            "footerButtons"
+          ]
+        },
+        {
+          "id": "selectionHint",
+          "component": "Text",
+          "text": "Select rows to retire stale conditionals and archive flag definitions.",
+          "variant": "caption"
+        },
+        {
+          "id": "footerButtons",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "exportBtn",
+            "cleanupPrBtn"
+          ]
+        },
+        {
+          "id": "exportBtn",
+          "component": "Button",
+          "label": "Export CSV",
+          "variant": "secondary",
+          "size": "sm",
+          "action": {
+            "event": {
+              "name": "export_stale_flags",
+              "context": {
+                "flags": {
+                  "@path": "/flags"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "cleanupPrBtn",
+          "component": "Button",
+          "label": "Draft Cleanup PRs",
+          "variant": "primary",
+          "size": "sm",
+          "leading": "GitBranch",
+          "action": {
+            "event": {
+              "name": "draft_cleanup_prs",
+              "context": {
+                "selectedFlags": {
+                  "@path": "/selectedFlags"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]
