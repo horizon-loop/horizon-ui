@@ -29,9 +29,13 @@ a2ui_version=$(node -p 'require("./packages/a2ui/package.json").version')
 a2ui_peer=$(node -p 'require("./packages/a2ui/package.json").peerDependencies["@horizonloop/ui"]')
 [ "$a2ui_version" = "$version" ] || fail "@horizonloop/a2ui is $a2ui_version, @horizonloop/ui is $version"
 [ "$a2ui_peer" = "^$version" ] || fail "@horizonloop/a2ui peers on @horizonloop/ui $a2ui_peer, expected ^$version"
-echo "version $version at $(git rev-parse --short HEAD)"
+# The agent packages version on their own: a kit fix ships without a new @horizonloop/ui.
+agent_version=$(node -p 'require("./packages/a2ui-agent/package.json").version')
+mcp_version=$(node -p 'require("./packages/mcp/package.json").version')
+echo "version $version (a2ui-agent $agent_version, mcp $mcp_version) at $(git rev-parse --short HEAD)"
 
-published() { npm view "$1@$version" version >/dev/null 2>&1; }
+# published <package> [version]: is that version on npm? The version defaults to the library's.
+published() { npm view "$1@${2:-$version}" version >/dev/null 2>&1; }
 
 if [ -z "$dry_run" ]; then
   say "Checking the npm login"
@@ -62,16 +66,16 @@ else
 fi
 
 # The agent packages: the kit builds on @horizonloop/a2ui; the MCP server bundles the docs data and needs dist/horizon-ui.css.
-say "@horizonloop/a2ui-agent $version"
-if published @horizonloop/a2ui-agent; then
+say "@horizonloop/a2ui-agent $agent_version"
+if published @horizonloop/a2ui-agent "$agent_version"; then
   echo "already on npm, skipped"
 else
   npm run build -w @horizonloop/a2ui-agent
   npm publish -w @horizonloop/a2ui-agent --access public $dry_run
 fi
 
-say "@horizonloop/mcp $version"
-if published @horizonloop/mcp; then
+say "@horizonloop/mcp $mcp_version"
+if published @horizonloop/mcp "$mcp_version"; then
   echo "already on npm, skipped"
 else
   [ -f dist/horizon-ui.css ] || npm run build
@@ -86,10 +90,11 @@ if [ -n "$dry_run" ]; then
 fi
 
 say "Checking the registry"
-for pkg in @horizonloop/ui @horizonloop/a2ui @horizonloop/a2ui-agent @horizonloop/mcp; do
+for entry in "@horizonloop/ui $version" "@horizonloop/a2ui $version" "@horizonloop/a2ui-agent $agent_version" "@horizonloop/mcp $mcp_version"; do
+  set -- $entry
   for _ in 1 2 3 4 5 6; do
-    published "$pkg" && break
+    published "$1" "$2" && break
     sleep 10
   done
-  published "$pkg" && echo "$pkg@$version is live" || fail "$pkg@$version is not visible on npm yet; check again with: npm view $pkg version"
+  published "$1" "$2" && echo "$1@$2 is live" || fail "$1@$2 is not visible on npm yet; check again with: npm view $1 version"
 done
