@@ -30,9 +30,11 @@ export interface InstallGuide {
   /** The hero's install card: the line(s) that add the library. */
   quick: { language: Language; code: string };
   steps: InstallStep[];
+  /** The package that renders agents' A2UI surfaces with HorizonUI on this platform; absent where there is none yet. */
+  a2ui?: string;
   /** A second way to use the platform (iOS: Compose Multiplatform next to SwiftUI): `label` names this guide's own
    * way, and the tab shows a switch between the two. */
-  alt?: { label: string; altLabel: string; stack: string; quick: { language: Language; code: string }; steps: InstallStep[] };
+  alt?: { label: string; altLabel: string; stack: string; quick: { language: Language; code: string }; steps: InstallStep[]; a2ui?: string };
 }
 
 const SWIFT_PACKAGE = `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}")`;
@@ -42,7 +44,7 @@ const SWIFT_PACKAGE = `.package(url: "https://github.com/horizon-loop/horizon-na
  * tokenizer, as in SNIPPETS. */
 export const INSTALL_GUIDES: InstallGuide[] = [
   {
-    id: "web", label: "Web", stack: "React 19 · Tailwind 4",
+    id: "web", label: "Web", stack: "React 19 · Tailwind 4", a2ui: "@horizonloop/a2ui",
     quick: { language: "bash", code: "npm i @horizonloop/ui" },
     steps: [
       { title: "Install the package", file: "Terminal", language: "bash", code: "npm i @horizonloop/ui" },
@@ -54,7 +56,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
     ],
   },
   {
-    id: "android", label: "Android", stack: "Kotlin · Jetpack Compose",
+    id: "android", label: "Android", stack: "Kotlin · Jetpack Compose", a2ui: "horizon-compose-a2ui",
     quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
     steps: [
       {
@@ -90,7 +92,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
     ],
   },
   {
-    id: "ios", label: "iOS", stack: "Swift · SwiftUI",
+    id: "ios", label: "iOS", stack: "Swift · SwiftUI", a2ui: "HorizonA2UI",
     quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonMobile` },
     steps: [
       {
@@ -126,7 +128,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
     },
   },
   {
-    id: "macos", label: "macOS", stack: "Swift · SwiftUI",
+    id: "macos", label: "macOS", stack: "Swift · SwiftUI", a2ui: "HorizonA2UI",
     quick: { language: "kotlin", code: `${SWIFT_PACKAGE}\n// product: HorizonDesktop` },
     steps: [
       {
@@ -144,7 +146,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
     ],
   },
   {
-    id: "rust", label: "Rust", stack: "Rust 1.98 · GPUI · macOS",
+    id: "rust", label: "Rust", stack: "Rust 1.98 · GPUI · macOS", a2ui: "horizon-a2ui",
     quick: { language: "plain", code: GPUI_DEPENDENCY },
     steps: [
       {

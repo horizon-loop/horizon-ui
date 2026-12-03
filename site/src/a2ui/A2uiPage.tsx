@@ -1,12 +1,19 @@
 import { Fragment, useState } from "react";
 import { IconButton, Icons, SYNTAX_CLASS, SegmentedControl, highlight, toast } from "@horizonloop/ui";
-import type { Language } from "@horizonloop/ui";
+import type { Language, Theme } from "@horizonloop/ui";
 // @horizonloop/a2ui from this checkout's source, as the playground and the tests use it.
 import { FAMILIES, catalogDocument } from "../../../packages/a2ui/src/index";
 import { SiteChrome, siteHref } from "../shared/Chrome";
 import { AGENT_LINKS, CATALOG_URL, PROTOCOL, RENDERERS } from "./guides";
 import type { RendererGuide } from "./guides";
 import { Playground } from "./Playground";
+import type { PlaygroundLoad } from "./Playground";
+import { Samples } from "./Samples";
+import { AgentWindow, HeroStage } from "./live/LiveAgent";
+import type { WindowAgent } from "./live/LiveAgent";
+import { formatMessages, surfaceMessages } from "./live/hooks";
+import type { Scenario } from "./live/scenario";
+import { KINDS, SCENARIOS } from "./live/scenarios";
 
 const COMPONENTS = FAMILIES.reduce((n, f) => n + f.components.length, 0);
 
@@ -30,25 +37,51 @@ function Code({ code, language, label }: { code: string; language: Language; lab
   );
 }
 
-function Hero() {
+function Hero({ theme }: { theme: Theme }) {
   return (
-    <header className="a2-hero wrap">
-      <p className="eyebrow">Generative UI · A2UI 1.0</p>
-      <h1 className="display h1">Agents answer <span className="dim">in HorizonUI.</span></h1>
-      <p className="lede">
-        HorizonUI is an A2UI catalog. An agent sends a surface as a flat list of HorizonUI components and a data model; your app
-        draws it with HorizonUI on the web, in SwiftUI, in Compose and on GPUI, light or dark, and sends the user&apos;s actions back.
-      </p>
-      <div className="a2-catalog">
-        <span className="a2-catalog-tag">Catalog</span>
-        <a className="mono" href={siteHref("a2ui", "catalog")}>{CATALOG_URL}</a>
-        <IconButton variant="ghost" size="sm" label="Copy the catalog URL" icon={<Icons.Copy />} onClick={() => copyText(CATALOG_URL)} />
+    <header className="a2l-hero">
+      <div className="a2l-sky" aria-hidden="true" />
+      <div className="wrap a2l-herohead">
+        <p className="eyebrow">Generative UI · A2UI 1.0</p>
+        <h1 className="display h1">Agents answer <span className="dim">in HorizonUI.</span></h1>
+        <p className="lede">
+          HorizonUI is an A2UI catalog. An agent sends a surface as a flat list of HorizonUI components and a data model; your app
+          draws it with HorizonUI on the web, in SwiftUI, in Compose and on GPUI, light or dark, and sends the user&apos;s actions back.
+        </p>
+        <div className="a2-catalog">
+          <span className="a2-catalog-tag">Catalog</span>
+          <a className="mono" href={siteHref("a2ui", "catalog")}>{CATALOG_URL}</a>
+          <IconButton variant="ghost" size="sm" label="Copy the catalog URL" icon={<Icons.Copy />} onClick={() => copyText(CATALOG_URL)} />
+        </div>
+        <div className="ctas">
+          <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="#samples">Browse the samples<Icons.ArrowRight aria-hidden="true" /></a>
+          <a className="pill pill-key hz-key hz-focus-ring" href="#playground">Open the playground</a>
+        </div>
       </div>
-      <div className="ctas">
-        <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="#playground">Try the playground<Icons.ArrowRight aria-hidden="true" /></a>
-        <a className="pill pill-key hz-key hz-focus-ring" href="#renderers">Install a renderer</a>
-      </div>
+      <div className="wrap"><HeroStage scenarios={SCENARIOS} theme={theme} /></div>
     </header>
+  );
+}
+
+/** Out of phase: each window starts on its own scenario, a little later than the last, at its own pace. */
+const WINDOWS: WindowAgent[] = [
+  { name: "Vega", model: "vega-fast", delay: 0, timing: { typeMs: 22, thinkMs: 800, streamMs: 260 } },
+  { name: "Orion", model: "orion-deep", delay: 2400, timing: { thinkMs: 1800, streamMs: 420, liveTicks: 9 } },
+  { name: "Lyra", model: "lyra-mini", delay: 1100, timing: { typeMs: 34, streamMs: 300 } },
+  { name: "Atlas", model: "atlas-balanced", delay: 3500, timing: { streamMs: 360, liveTicks: 6 } },
+].map((w, i, all) => ({ ...w, startAt: 1 + Math.round(((i + 1) * SCENARIOS.length) / (all.length + 1)) }));
+
+function AgentsAtWork({ theme }: { theme: Theme }) {
+  return (
+    <section className="sect wrap" id="agents-at-work">
+      <div className="head2">
+        <div><p className="eyebrow">Agents at work</p><h2 className="display h2">Four agents, <span className="dim">four surfaces.</span></h2></div>
+        <p className="sub">Scripted agents answering different prompts at once, each over its own A2UI stream. They pause while off screen.</p>
+      </div>
+      <div className="a2l-wins">
+        {WINDOWS.map((w) => <AgentWindow key={w.name} agent={w} scenarios={SCENARIOS} theme={theme} />)}
+      </div>
+    </section>
   );
 }
 
@@ -130,17 +163,31 @@ function AgentSide() {
 }
 
 export function A2uiPage() {
+  const [load, setLoad] = useState<PlaygroundLoad>();
+  const open = (s: Scenario) => {
+    setLoad((last) => ({ serial: (last?.serial ?? 0) + 1, label: s.title, text: formatMessages(surfaceMessages(s)) }));
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => document.getElementById("playground")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));
+  };
   return (
     <SiteChrome page="a2ui">
       {(theme) => (
         <main className="a2-page">
-          <Hero />
+          <Hero theme={theme} />
+          <AgentsAtWork theme={theme} />
+          <section className="sect wrap" id="samples">
+            <div className="head2">
+              <div><p className="eyebrow">Samples</p><h2 className="display h2">{SCENARIOS.length} answers, <span className="dim">drawn from messages.</span></h2></div>
+              <p className="sub">Every scenario the agents play, rendered from its messages with strict validation. Open one in the playground to edit it.</p>
+            </div>
+            <Samples scenarios={SCENARIOS} kinds={KINDS} theme={theme} onOpen={open} />
+          </section>
           <section className="sect wrap" id="playground">
             <div className="head2">
               <div><p className="eyebrow">Playground</p><h2 className="display h2">Paste messages, <span className="dim">see the surface.</span></h2></div>
-              <p className="sub">A2UI 1.0 messages, drawn live by @horizonloop/a2ui. Start from a fixture, edit it, and watch the actions the surface sends.</p>
+              <p className="sub">A2UI 1.0 messages, drawn live by @horizonloop/a2ui. Start from a fixture or a sample, edit it, and watch the actions the surface sends.</p>
             </div>
-            <Playground siteTheme={theme} />
+            <Playground siteTheme={theme} load={load} />
           </section>
           <Supported />
           <Renderers />

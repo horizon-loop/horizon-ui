@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   AgentStatus, AppFrame, Badge, Breadcrumbs, Button, ChatThread, CodeEditor, ContextMeter, DiffReview, DockPanel, EditorTabs, IconButton, Icons, PathBar,
   PermissionPrompt, ProblemsList, PromptComposer, Sheet, StatusBar, StatusBarItem, StatusDot, Terminal, Tree, TitleBar, highlight,
@@ -130,10 +131,14 @@ const TABS = [
 
 type Tool = "console" | "issues";
 
+/** A live agent for the Apollo panel, supplied by the host (horizonui.dev's hero): its status line, its thread, and
+ * the text it is typing into the composer. */
+export interface AdeLiveAgent { status: ReactNode; thread: ReactNode; composerText: string }
+
 /** The IDE with an Apollo chat docked on the right. Everything is prop-driven; nothing is fetched or simulated.
  * `container` keeps the Review changes sheet inside a mock (a transformed element) and leaves the page around it usable;
- * `onSettings` is the title bar's Settings key. */
-export function AdeScreen({ container, onSettings }: { container?: HTMLElement | null; onSettings?: () => void } = {}) {
+ * `onSettings` is the title bar's Settings key; `live` replaces the panel's demo status, thread and composer text. */
+export function AdeScreen({ container, onSettings, live }: { container?: HTMLElement | null; onSettings?: () => void; live?: AdeLiveAgent } = {}) {
   const [tool, setTool] = useState<Tool>("console");
   const [tab, setTab] = useState("invoice");
   const [text, setText] = useState("");
@@ -167,11 +172,11 @@ export function AdeScreen({ container, onSettings }: { container?: HTMLElement |
   const right = (
     <DockPanel title="Apollo" actions={<>{review}{hide(() => setRightOpen(false))}</>}>
       <div className="flex h-full min-h-0 flex-col">
-        <AgentStatus name="Apollo" detail="Editing InvoiceService.kt" state="acting" model={MODEL} elapsedMs={42000} className="shrink-0 px-3.5 pb-2" />
-        <ChatThread assistantName="Apollo" messages={MESSAGES} footer={<PermissionPrompt assistantName="Apollo" description={null} action={{ tool: "bash", summary: "Run the InvoiceService tests", command: "./build test --only InvoiceServiceTest", risk: "medium" }} />} className="min-h-0 flex-1" />
+        {live ? live.status : <AgentStatus name="Apollo" detail="Editing InvoiceService.kt" state="acting" model={MODEL} elapsedMs={42000} className="shrink-0 px-3.5 pb-2" />}
+        {live ? live.thread : <ChatThread assistantName="Apollo" messages={MESSAGES} footer={<PermissionPrompt assistantName="Apollo" description={null} action={{ tool: "bash", summary: "Run the InvoiceService tests", command: "./build test --only InvoiceServiceTest", risk: "medium" }} />} className="min-h-0 flex-1" />}
         <div className="shrink-0 p-3">
           <PromptComposer
-            value={text} onValueChange={setText} assistantName="Apollo" commands={COMMANDS} mentions={MENTIONS} models={MODELS} model={MODEL}
+            value={live ? live.composerText : text} onValueChange={setText} assistantName="Apollo" commands={COMMANDS} mentions={MENTIONS} models={MODELS} model={MODEL}
             attachments={attachments} onAttachmentsChange={setAttachments}
             contextMeter={<ContextMeter compact />}
             placeholder="Ask Apollo, or type / for commands"

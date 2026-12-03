@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
-  Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, PermissionPrompt, SegmentedControl, SettingsLayout, StatusPill,
+  Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, SegmentedControl, SettingsLayout, StatusPill,
   SYNTAX_CLASS, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
 } from "@horizonloop/ui";
 import type { FlowEdge, FlowNode, Theme, ToolRunData } from "@horizonloop/ui";
@@ -14,6 +14,7 @@ import { RELEASE_LINE, SiteChrome, VERSION, siteHref } from "../shared/Chrome";
 import { INSTALL_GUIDES, NATIVE_VERSION, SNIPPETS } from "../shared/snippets";
 import type { InstallGuide } from "../shared/snippets";
 import { Starfield } from "./Starfield";
+import { useHeroAgent } from "./HeroAgent";
 import { TitanCpu, TitanGpu, TitanMemory } from "../titan/Titan";
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -58,6 +59,9 @@ function HeroStage() {
   }, []);
   const canvas = { transform: `scale(${fit.scale})`, left: fit.scale < 1 ? 0 : undefined, ["--edge" as string]: `${fit.edge}px` };
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useEffect(() => setHost(box.current), []);
+  const live = useHeroAgent(host);
   return (
     <div ref={box} className="stage" style={{ height: 760 * fit.scale }}>
       {/* The planet's edge: haze, a sunrise behind it, and the disc with its lit limb on top. Stars and motes are in the page's atmosphere. */}
@@ -70,7 +74,7 @@ function HeroStage() {
         {/* The shadow sits on a wrapper: a filter on .ide itself would be cut away by its fade mask. */}
         <div className="ideshadow">
           <div className="ide">
-            <div className="idewin"><AdeScreen container={sheetHost} onSettings={() => setSettingsOpen(true)} /></div>
+            <div className="idewin"><AdeScreen container={sheetHost} onSettings={() => setSettingsOpen(true)} live={live} /></div>
             {/* The window's Review changes sheet and Settings dialog open here: over the window, clipped and faded with it. */}
             <div ref={setSheetHost} className="idelayer" />
             {/* The window is short and fades out at the bottom, so the settings layout is shorter than the screen's own. */}
@@ -78,7 +82,6 @@ function HeroStage() {
           </div>
         </div>
         <OpenPicker className="lift f-picker" />
-        <div className="lift f-perm"><PermissionPrompt /></div>
         <div className="lift f-tools"><Toolbar /></div>
       </div>
     </div>
@@ -91,7 +94,7 @@ function Hero() {
       <a className="release" href={siteHref("home", "release")}>
         <b className="bg-hz-ai">NEW</b>{RELEASE_LINE}: generative UI with A2UI<Icons.ArrowRight aria-hidden="true" />
       </a>
-      <h1 className="display h1">Tactile UI for AI Agents,<br /><span className="dim">IDEs and dense tools.</span></h1>
+      <h1 className="display h1">Tactile UI for AI Agents,<br /><span className="dim">IDEs, dense tools and A2UI.</span></h1>
       <p className="lede">
         {COMPONENT_COUNT} components on one token set, light and dark, two densities: React for the web, and the same look native on desktop, Android and iOS.
       </p>
@@ -109,7 +112,7 @@ interface InstallGuideState {
   alt: boolean;
   setAlt: (alt: boolean) => void;
   guide: InstallGuide;
-  view: Pick<InstallGuide, "stack" | "quick" | "steps">;
+  view: Pick<InstallGuide, "stack" | "quick" | "steps" | "a2ui">;
 }
 
 function useInstallGuide(): InstallGuideState {
@@ -144,7 +147,7 @@ function GuideHead({ state, label }: { state: InstallGuideState; label: string }
  * line(s) that add the library, with a copy key. The full steps per platform are in the Install section. */
 function HeroInstall() {
   const state = useInstallGuide();
-  const { guide, view } = state;
+  const { guide, view, alt } = state;
   return (
     <div className="hero-install">
       <GuideHead state={state} label="Install for" />
@@ -160,6 +163,14 @@ function HeroInstall() {
         </pre>
         <IconButton variant="ghost" size="sm" label={`Copy the ${guide.label} install`} icon={<Icons.Copy />} onClick={() => copyText(view.quick.code)} />
       </div>
+      {/* Every platform's A2UI renderer, named under its install line; Compose Desktop has none yet. */}
+      <a className="hero-install-a2ui hz-hairline-t" href={siteHref("home", "a2ui")}>
+        <span className="hero-install-a2ui-tag"><Icons.Sparkles aria-hidden="true" />A2UI</span>
+        {view.a2ui
+          ? <span>Renders agents&apos; A2UI surfaces with <code>{view.a2ui}</code></span>
+          : <span>{alt ? "No A2UI renderer for Compose on iOS yet; the SwiftUI way has one" : "No A2UI renderer for Compose Desktop yet; on macOS, use SwiftUI or GPUI"}</span>}
+        <Icons.ArrowRight aria-hidden="true" />
+      </a>
     </div>
   );
 }

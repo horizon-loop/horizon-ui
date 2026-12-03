@@ -44,7 +44,7 @@ interface Rendered {
 }
 
 /** A surface that throws while drawing shows as an alert instead of taking the page down; a new render resets it. */
-class SurfaceBoundary extends Component<{ children: ReactNode }, { error?: string }> {
+export class SurfaceBoundary extends Component<{ children: ReactNode }, { error?: string }> {
   state: { error?: string } = {};
   static getDerivedStateFromError(error: unknown) {
     return { error: error instanceof Error ? error.message : String(error) };
@@ -54,8 +54,11 @@ class SurfaceBoundary extends Component<{ children: ReactNode }, { error?: strin
   }
 }
 
-/** Paste A2UI 1.0 messages (or pick a fixture) and see them drawn by @horizonloop/a2ui, light or dark. */
-export function Playground({ siteTheme }: { siteTheme: Theme }) {
+/** Messages handed to the playground from outside it (a sample card): `serial` changes on every load, even of the same sample. */
+export interface PlaygroundLoad { serial: number; label: string; text: string }
+
+/** Paste A2UI 1.0 messages (or pick a fixture, or load a sample from the page) and see them drawn by @horizonloop/a2ui, light or dark. */
+export function Playground({ siteTheme, load }: { siteTheme: Theme; load?: PlaygroundLoad }) {
   const [fixture, setFixture] = useState(() => {
     const asked = new URLSearchParams(location.search).get("fixture");
     return FIXTURES.some((f) => f.id === asked) ? asked! : FIXTURES[0].id;
@@ -68,6 +71,15 @@ export function Playground({ siteTheme }: { siteTheme: Theme }) {
   const [rendered, setRendered] = useState<Rendered>();
   const [error, setError] = useState<string>();
   useEffect(() => setTheme(siteTheme), [siteTheme]);
+  // The sample last loaded from the page, until a fixture is picked: the picker names it and Reset returns to it.
+  const [sample, setSample] = useState<PlaygroundLoad>();
+  useEffect(() => {
+    if (!load) return;
+    setSample(load);
+    setText(load.text);
+    setSource(load.text);
+    setActions([]);
+  }, [load]);
 
   // Edits render after a short pause, so a half-typed message doesn't flash an error.
   useEffect(() => {
@@ -94,12 +106,20 @@ export function Playground({ siteTheme }: { siteTheme: Theme }) {
   const pick = (id: string) => {
     const next = FIXTURES.find((f) => f.id === id);
     if (!next) return;
+    setSample(undefined);
     setFixture(id);
     setText(next.text);
     setSource(next.text);
     setActions([]);
   };
-  const edited = text !== fixtureText;
+  const base = sample?.text ?? fixtureText;
+  const edited = text !== base;
+  const reset = () => {
+    if (!sample) return pick(fixture);
+    setText(sample.text);
+    setSource(sample.text);
+    setActions([]);
+  };
   const surfaces = rendered?.surfaces ?? [];
 
   return (
@@ -107,11 +127,12 @@ export function Playground({ siteTheme }: { siteTheme: Theme }) {
       <div className="a2-pane">
         <div className="codehead hz-hairline-b">
           <Select
-            aria-label="Example messages" size="sm" className="a2-pick" value={edited ? undefined : fixture} placeholder="Your messages"
+            aria-label="Example messages" size="sm" className="a2-pick" value={edited || sample ? undefined : fixture}
+            placeholder={sample && !edited ? sample.label : "Your messages"}
             onValueChange={pick} options={FIXTURES.map((f) => ({ value: f.id, label: f.id.charAt(0).toUpperCase() + f.id.slice(1).replace(/-/g, " ") }))}
           />
           <span className="a2-headend">
-            {edited && <Button size="sm" variant="ghost" onClick={() => pick(fixture)} leading={<Icons.Undo />}>Reset</Button>}
+            {edited && <Button size="sm" variant="ghost" onClick={reset} leading={<Icons.Undo />}>Reset</Button>}
             <span className="mono">A2UI 1.0 · JSON</span>
           </span>
         </div>
