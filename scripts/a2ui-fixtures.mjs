@@ -12,6 +12,9 @@ if (!existsSync("dist/horizon-ui.css")) {
   process.exit(1);
 }
 const only = process.argv.slice(2);
+// Fixtures framed unlike the preview page's 760 column with 24 padding: the A2UI specification's contact form, as
+// horizon-gpui's kitchensink story (and horizon-zgx's reference) frames it.
+const FRAMES = { "contact-form": { maxWidth: "560px", padding: "16px" } };
 const configFile = "packages/a2ui/preview/vite.config.ts";
 const outDir = mkdtempSync(join(tmpdir(), "hz-a2ui-preview-"));
 await build({ configFile, logLevel: "error", build: { outDir, emptyOutDir: true } });
@@ -34,6 +37,7 @@ try {
       const before = problems.length;
       await page.goto(`${base}?fixture=${name}&theme=${theme}`);
       await page.waitForSelector('#root[data-ready="true"]');
+      if (FRAMES[name]) await page.locator("#root > div > div").evaluate((el, frame) => Object.assign(el.style, frame), FRAMES[name]);
       await page.waitForTimeout(700); // entry animations
       const path = `screenshots/a2ui/${name}-${theme}.png`;
       await page.screenshot({ path, fullPage: true });

@@ -6,7 +6,9 @@
 
 Fixtures: a2ui/fixtures/*.json plus a2ui/parity/fixtures/*.json (fixtures only the comparison draws:
 basic-catalog-all, whose source is horizon-native's ios/Tests/HorizonA2UITests/Fixtures; the copies here and in
-horizon-gpui's kitchensink are refreshed from it first). Expects horizon-native and horizon-gpui next to this repo
+horizon-gpui's kitchensink are refreshed from it first; and contact-form, the A2UI specification's contact form stream
+without its closing deleteSurface, drawn by the web and GPUI only, in a 560px column with 16px padding as horizon-gpui's
+kitchensink story frames it). Expects horizon-native and horizon-gpui next to this repo
 (--native, --gpui). Needs Pillow, Node, cargo, Swift/Xcode with an iOS simulator, and a JDK for Gradle.
 
 Runtimes, each through its own screenshot test, light and dark, 2x:
@@ -58,6 +60,14 @@ PAIRS = (("web", "gpui", "desktop"), ("web", "macos", "desktop"), ("ios", "andro
 GPUI_HEIGHT = 2400  # CSS px; tall enough for every fixture, trimmed afterwards (a shot that fills it is "clipped")
 BEGIN = "<!-- a2ui-parity:generated:begin (scripts/a2ui-parity.py rewrites this part) -->"
 END = "<!-- a2ui-parity:generated:end -->"
+# Fixtures framed in another column width (CSS px; the web's frame: scripts/a2ui-fixtures.mjs `FRAMES`, GPUI's: the
+# kitchensink story) and fixtures only some runtimes draw.
+WIDTHS = {"contact-form": 560}
+ONLY = {"contact-form": ("web", "gpui")}
+
+
+def drawn_by(name, runtime):
+    return runtime in ONLY.get(name, RUNTIMES)
 
 
 # ---------------------------------------------------------------------------------------------------- fixtures
@@ -74,6 +84,8 @@ def sync_native_fixtures(native, gpui):
     notes = []
     source_dir = native / "ios/Tests/HorizonA2UITests/Fixtures"
     for copy in sorted((PARITY / "fixtures").glob("*.json")):
+        if not drawn_by(copy.stem, "ios"):
+            continue
         source = source_dir / copy.name
         if not source.exists():
             notes.append(f"{copy.name}: not in {source_dir.name}; using the copy here")
@@ -118,7 +130,7 @@ def clear(paths):
         path.unlink(missing_ok=True)
 
 
-def collect(source_dir, runtime, fixtures, crop_width=None):
+def collect(source_dir, runtime, fixtures, crop=False):
     target = PARITY / "shots" / runtime
     target.mkdir(parents=True, exist_ok=True)
     for name in fixtures:
@@ -129,7 +141,8 @@ def collect(source_dir, runtime, fixtures, crop_width=None):
             if not src.exists():
                 continue
             image = Image.open(src).convert("RGB")
-            if crop_width and image.width > crop_width:
+            crop_width = WIDTHS.get(name, DESKTOP_WIDTH) * SCALE
+            if crop and image.width > crop_width:
                 image = image.crop((0, 0, crop_width, image.height))
             image.save(dst)
 
@@ -138,7 +151,7 @@ def render_web(fixtures, log, args):
     shots = ROOT / "screenshots/a2ui"
     clear(shots / f"{n}-{t}.png" for n in fixtures for t in THEMES)
     code = run(["npm", "run", "css"], ROOT, log) or run(["npm", "run", "a2ui:fixtures"], ROOT, log)
-    collect(shots, "web", fixtures, crop_width=DESKTOP_WIDTH * SCALE)
+    collect(shots, "web", fixtures, crop=True)
     return code
 
 
@@ -153,10 +166,11 @@ def render_gpui(fixtures, log, args):
     clear(out_dir / f"{n}-{t}.png" for n in fixtures for t in THEMES)
     if code:
         return code
-    for name in fixtures:
+    for name in (n for n in fixtures if drawn_by(n, "gpui")):
         for theme in THEMES:
+            width = WIDTHS.get(name, DESKTOP_WIDTH)
             shot = [str(binary), "shot", f"A2UI/{story_name(name)}", str(out_dir / f"{name}-{theme}.png"),
-                    "--theme", theme, "--width", str(DESKTOP_WIDTH), "--height", str(GPUI_HEIGHT)]
+                    "--theme", theme, "--width", str(width), "--height", str(GPUI_HEIGHT)]
             code |= run(shot, gpui, log)
     return code
 
@@ -393,8 +407,9 @@ def generate(results, fixtures, gaps, sync_notes):
     out += ["## Runs", "", "| Runtime | Status | Shots | Run at | Log |", "|---|---|---|---|---|"]
     for rt in RUNTIMES:
         s = status.get(rt, {})
-        shots = sum((PARITY / "shots" / rt / f"{n}-{t}.png").exists() for n in fixtures for t in THEMES)
-        out.append(f"| {LABELS[rt]} | {s.get('status', 'not run')} | {shots}/{len(fixtures) * 2} | "
+        drawn = [n for n in fixtures if drawn_by(n, rt)]
+        shots = sum((PARITY / "shots" / rt / f"{n}-{t}.png").exists() for n in drawn for t in THEMES)
+        out.append(f"| {LABELS[rt]} | {s.get('status', 'not run')} | {shots}/{len(drawn) * 2} | "
                    f"{s.get('at', '')} | `logs/{rt}.log` |")
     out += ["", "Score: share of pixels whose largest channel differs by more than 24/255 after trimming both shots to "
             "their content and padding to the taller one (see the script's header). close <= 5% (anti-aliasing, "
@@ -405,6 +420,8 @@ def generate(results, fixtures, gaps, sync_notes):
         out += [f"## {name}", "", "Components: " + ", ".join(f"`{c}`" for c in components_used(name)), "",
                 "| Runtime | vs | Theme | Score | Verdict | Height ref → runtime | Sheet |", "|---|---|---|---|---|---|---|"]
         for ref, rt, _kind in PAIRS:
+            if not (drawn_by(name, ref) and drawn_by(name, rt)):
+                continue
             for theme in THEMES:
                 key = f"{name}-{theme}.{ref}-vs-{rt}"
                 r = scores.get(key)
