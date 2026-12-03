@@ -47,7 +47,7 @@ function Hero({ theme }: { theme: Theme }) {
         <h1 className="display h1">Agents answer <span className="dim">in HorizonUI.</span></h1>
         <p className="lede">
           HorizonUI is an A2UI catalog. An agent sends a surface as a flat list of HorizonUI components and a data model; your app
-          draws it with HorizonUI on the web, in SwiftUI, in Compose and on GPUI, light or dark, and sends the user&apos;s actions back.
+          draws it with HorizonUI on the web, in Compose, in SwiftUI, on GPUI and on zgx, light or dark, and sends the user&apos;s actions back.
         </p>
         <div className="a2-catalog">
           <span className="a2-catalog-tag">Catalog</span>

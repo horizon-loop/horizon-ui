@@ -3,7 +3,7 @@ import type { Platform } from "./PlatformIcon";
 
 /** horizon-native's released version (its VERSION_NAME): the Maven Central artifact
  * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
-export const NATIVE_VERSION = "0.3.0";
+export const NATIVE_VERSION = "0.4.0";
 
 /** horizon-gpui's release tag: Rust apps depend on it by git (it isn't on crates.io). Bump it when horizon-gpui tags. */
 export const GPUI_VERSION = "0.3.1";
@@ -128,7 +128,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
         ],
       },
       {
-        id: "kmp", label: "Multiplatform", stack: "Kotlin · Android + iOS", platforms: ["android", "apple"],
+        id: "kmp", label: "Multiplatform", stack: "Kotlin · Android + iOS", platforms: ["android", "apple"], a2ui: "horizon-compose-a2ui",
         quick: { language: "kotlin", code: `// commonMain, Kotlin Multiplatform (Android + iOS)\nimplementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")` },
         steps: [
           {
@@ -151,7 +151,7 @@ export const INSTALL_GUIDES: InstallGuide[] = [
     id: "desktop", label: "Desktop",
     variants: [
       {
-        id: "compose", label: "Compose", stack: "Kotlin · macOS, Windows, Linux", platforms: ["apple", "windows", "linux"],
+        id: "compose", label: "Compose", stack: "Kotlin · macOS, Windows, Linux", platforms: ["apple", "windows", "linux"], a2ui: "horizon-compose-a2ui",
         quick: { language: "kotlin", code: `implementation("com.horizonloop:horizon-compose:${NATIVE_VERSION}")\nimplementation(compose.desktop.currentOs)` },
         steps: [
           {

@@ -427,7 +427,7 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
     `- [Getting started](${siteUrl}docs/#/): install, HorizonProvider, theming and density, the demo rule, the four materials`,
     `- [Components](${siteUrl}docs/#/components): every component by family`,
     `- [Kitchen sink](${siteUrl}kitchensink/): every component, live, light and dark`,
-    `- [A2UI catalog](${siteUrl}a2ui/v1/catalog.json): HorizonUI as an A2UI 1.0 catalog for generative UI, with renderers for web (@horizonloop/a2ui), SwiftUI, Compose and GPUI (${siteUrl}a2ui/)`,
+    `- [A2UI catalog](${siteUrl}a2ui/v1/catalog.json): HorizonUI as an A2UI 1.0 catalog for generative UI, with renderers for web (@horizonloop/a2ui), Compose (Android, desktop, iOS), SwiftUI, GPUI and zgx (${siteUrl}a2ui/)`,
     "",
   ];
   for (const g of CATALOG) {

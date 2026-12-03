@@ -26,6 +26,13 @@ export interface RendererTab {
 const SWIFT_A2UI = (ui: string) => `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}"),
 // HorizonA2UI draws with ${ui}
 .product(name: "HorizonA2UI", package: "horizon-native")`;
+/** The Compose renderer's code, the same on Android, desktop and iOS (horizon-native's horizon-compose-a2ui README). */
+const COMPOSE_USE = `val session = remember { A2uiSession(onSend = { agent.send(it.text) }) }   // actions back to the agent
+LaunchedEffect(agent) { agent.messages.collect { session.process(it) } }   // A2UI 1.0 messages in
+
+HzTheme {
+    Column { session.surfaceIds.forEach { HorizonA2uiSurface(session, it) } }
+}`;
 const SWIFT_USE = (theme: string) => `import HorizonA2UI
 
 let catalogs = HorizonA2UI.catalogs()
@@ -36,8 +43,8 @@ Surface(viewModel: surface, catalogs: catalogs)
     .${theme}()`;
 
 /** The renderers per tab. Native code follows each library's README (horizon-native, horizon-gpui, horizon-zgx's
- * docs/A2UI.md). Swift reads through the Kotlin tokenizer, as on the home page; TOML and Luau are plain. Compose
- * Desktop has no renderer yet, so Desktop starts with SwiftUI. */
+ * docs/A2UI.md). Swift reads through the Kotlin tokenizer, as on the home page; TOML and Luau are plain. The Compose
+ * renderer is Kotlin Multiplatform: one session API on Android, desktop and iOS. */
 export const RENDERERS: RendererTab[] = [
   {
     id: "web", label: "Web",
@@ -64,30 +71,30 @@ export function AgentAnswer() {
     id: "mobile", label: "Mobile",
     variants: [
       {
-        id: "compose", label: "Compose", stack: "horizon-compose-a2ui · androidx.a2ui", platforms: ["android"],
+        id: "compose", label: "Compose", stack: "horizon-compose-a2ui · Kotlin · Android", platforms: ["android"],
         install: { file: "build.gradle.kts", language: "kotlin", code: `implementation("com.horizonloop:horizon-compose-a2ui:${NATIVE_VERSION}")` },
-        use: {
-          file: "AgentAnswer.kt", language: "kotlin",
-          code: `val processor = remember { HorizonA2ui.messageProcessor(context) }
-LaunchedEffect(processor) { processor.collectMessages() }
-LaunchedEffect(agent) { agent.messages.collect { json -> A2uiV10.process(processor, json) } }
-
-val surfaces by processor.activeSurfaces.collectAsState()
-HzTheme {
-    Column { surfaces.forEach { HorizonA2uiSurface(it) } }
-}`,
-        },
+        use: { file: "AgentAnswer.kt", language: "kotlin", code: COMPOSE_USE },
       },
       {
         id: "swiftui", label: "SwiftUI", stack: "HorizonA2UI · A2UI SwiftUI renderer · iOS", platforms: ["apple"],
         install: { file: "Package.swift", language: "kotlin", code: SWIFT_A2UI("HorizonMobile") },
         use: { file: "AgentAnswer.swift", language: "kotlin", code: SWIFT_USE("hzAutomaticTheme") },
       },
+      {
+        id: "kmp", label: "Multiplatform", stack: "horizon-compose-a2ui · Kotlin · Android + iOS", platforms: ["android", "apple"],
+        install: { file: "build.gradle.kts", language: "kotlin", code: `kotlin {\n    sourceSets.commonMain.dependencies {\n        implementation("com.horizonloop:horizon-compose-a2ui:${NATIVE_VERSION}")\n    }\n}` },
+        use: { file: "AgentAnswer.kt", language: "kotlin", code: COMPOSE_USE },
+      },
     ],
   },
   {
     id: "desktop", label: "Desktop",
     variants: [
+      {
+        id: "compose", label: "Compose", stack: "horizon-compose-a2ui · Kotlin · macOS, Windows, Linux", platforms: ["apple", "windows", "linux"],
+        install: { file: "build.gradle.kts", language: "kotlin", code: `implementation("com.horizonloop:horizon-compose-a2ui:${NATIVE_VERSION}")` },
+        use: { file: "AgentAnswer.kt", language: "kotlin", code: COMPOSE_USE },
+      },
       {
         id: "swiftui", label: "SwiftUI", stack: "HorizonA2UI · A2UI SwiftUI renderer · macOS", platforms: ["apple"],
         install: { file: "Package.swift", language: "kotlin", code: SWIFT_A2UI("HorizonDesktop") },
