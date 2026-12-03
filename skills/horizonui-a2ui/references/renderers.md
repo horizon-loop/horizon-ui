@@ -80,7 +80,7 @@ Android only (minSdk 26); the androidx renderer speaks A2UI v0.9.1 and `A2uiV10`
 
 ```toml
 [dependencies]
-horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.3.0" }
+horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.3.1" }
 ```
 
 ```rust

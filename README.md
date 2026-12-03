@@ -39,7 +39,7 @@ import { HorizonProvider, Button } from "@horizonloop/ui";
 The same tokens and looks ship natively from two sibling repositories:
 
 - [horizon-native](https://github.com/horizon-loop/horizon-native): Compose Multiplatform for Android, iOS and desktop (macOS, Windows, Linux) with `implementation("com.horizonloop:horizon-compose:0.3.0")`, and SwiftUI for iOS 17 and macOS 14 as a Swift package (`https://github.com/horizon-loop/horizon-native`, from `0.3.0`, products `HorizonMobile`, `HorizonDesktop` and `HorizonA2UI`); A2UI on Android with `com.horizonloop:horizon-compose-a2ui:0.3.0`.
-- [horizon-gpui](https://github.com/horizon-loop/horizon-gpui): Rust on GPUI, macOS, from a git tag: `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.3.0" }` (A2UI: `horizon-a2ui`, same tag).
+- [horizon-gpui](https://github.com/horizon-loop/horizon-gpui): Rust on GPUI, macOS, from a git tag: `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.3.1" }` (A2UI: `horizon-a2ui`, same tag).
 
 ## Provider, theme and density
 
