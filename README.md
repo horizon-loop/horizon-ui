@@ -6,6 +6,23 @@ HorizonUI is a React 19 design system for desktop tooling and AI-assisted develo
 
 Website: [horizonui.dev](https://horizonui.dev/), with [docs](https://horizonui.dev/docs/) (a page per component: live preview, examples, props, keyboard, runtimes), a [kitchen sink](https://horizonui.dev/kitchensink/) of every component, live, and an [llms.txt](https://horizonui.dev/llms.txt).
 
+## Every platform, one look, generative UI included
+
+The same tokens, components and looks on the web and natively, each with an [A2UI](https://horizonui.dev/a2ui/) renderer, so an agent can answer with HorizonUI on any of them.
+
+| Platform | Framework | Library | A2UI renderer |
+| --- | --- | --- | --- |
+| Web | React 19 · Tailwind 4 | `npm i @horizonloop/ui` | `npm i @horizonloop/a2ui` |
+| Android | Jetpack Compose | [`com.horizonloop:horizon-compose:0.3.0`](https://github.com/horizon-loop/horizon-native) | `com.horizonloop:horizon-compose-a2ui:0.3.0` |
+| iOS 17+ | SwiftUI | [horizon-native](https://github.com/horizon-loop/horizon-native) Swift package, product `HorizonMobile` | product `HorizonA2UI` |
+| Android + iOS | Compose Multiplatform | [`com.horizonloop:horizon-compose:0.3.0`](https://github.com/horizon-loop/horizon-native) in `commonMain` | in progress |
+| macOS 14+ | SwiftUI | [horizon-native](https://github.com/horizon-loop/horizon-native) Swift package, product `HorizonDesktop` | product `HorizonA2UI` |
+| macOS, Windows, Linux | Compose Desktop | [`com.horizonloop:horizon-compose:0.3.0`](https://github.com/horizon-loop/horizon-native) + `compose.desktop.currentOs` | in progress |
+| macOS | Rust · GPUI | [horizon-gpui](https://github.com/horizon-loop/horizon-gpui), git tag `v0.3.1` | `horizon-a2ui`, same tag |
+| macOS, Linux | Luau · zgx | [horizon-zgx](https://github.com/horizon-loop/horizon-zgx) v0.4.0, vendored `horizon/` | `horizon.a2ui`, built in |
+
+Step-by-step installs for each are on [horizonui.dev](https://horizonui.dev/#install); every renderer draws the same [A2UI 1.0 catalog](https://horizonui.dev/a2ui/v1/catalog.json) of 67 components.
+
 ## Install
 
 HorizonUI is published on npm as `@horizonloop/ui`:
@@ -33,13 +50,6 @@ Import the stylesheet once and the components from the package:
 import "@horizonloop/ui/styles.css";
 import { HorizonProvider, Button } from "@horizonloop/ui";
 ```
-
-## Other platforms
-
-The same tokens and looks ship natively from two sibling repositories:
-
-- [horizon-native](https://github.com/horizon-loop/horizon-native): Compose Multiplatform for Android, iOS and desktop (macOS, Windows, Linux) with `implementation("com.horizonloop:horizon-compose:0.3.0")`, and SwiftUI for iOS 17 and macOS 14 as a Swift package (`https://github.com/horizon-loop/horizon-native`, from `0.3.0`, products `HorizonMobile`, `HorizonDesktop` and `HorizonA2UI`); A2UI on Android with `com.horizonloop:horizon-compose-a2ui:0.3.0`.
-- [horizon-gpui](https://github.com/horizon-loop/horizon-gpui): Rust on GPUI, macOS, from a git tag: `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.3.1" }` (A2UI: `horizon-a2ui`, same tag).
 
 ## Provider, theme and density
 
