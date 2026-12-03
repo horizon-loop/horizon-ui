@@ -1,15 +1,16 @@
 # HorizonUI renderers
 
-Each renderer is the platform's official A2UI renderer with HorizonUI drawing the components: data binding, functions,
-checks and actions are the renderer's, so a surface behaves the same everywhere. All of them hold two catalogs, the
-HorizonUI catalog and the A2UI basic catalog, and are checked against the same fixtures.
+Every renderer draws the same surface the same way: data binding, functions, checks and actions follow A2UI 1.0. All
+of them hold two catalogs, the HorizonUI catalog and the A2UI basic catalog, draw all 67 components, and are checked
+against the same fixtures. All are at 0.4.0.
 
-| Platform | Package | Builds on |
+| Platform | Package | Engine |
 |---|---|---|
 | Web (React 19) | `@horizonloop/a2ui` (npm) | `@a2ui/react`, `@a2ui/web_core` |
-| iOS, macOS (SwiftUI) | product `HorizonA2UI` of `https://github.com/horizon-loop/horizon-native` | A2UI SwiftUI renderer |
-| Android (Compose) | `com.horizonloop:horizon-compose-a2ui` (Maven Central) | `androidx.a2ui.compose:compose-ui` |
-| Desktop (Rust, GPUI) | crate `horizon-a2ui` of `https://github.com/horizon-loop/horizon-gpui` | its own A2UI 1.0 processor |
+| iOS, macOS (SwiftUI) | product `HorizonA2UI` of `https://github.com/horizon-loop/horizon-native`, from 0.4.0 | A2UI SwiftUI renderer |
+| Android, desktop JVM, iOS (Compose Multiplatform) | `com.horizonloop:horizon-compose-a2ui:0.4.0` (Maven Central) | its own A2UI 1.0 engine, common Kotlin |
+| macOS (Rust, GPUI) | crate `horizon-a2ui` of `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.0` | its own A2UI 1.0 processor |
+| macOS, Linux (Luau, zgx) | `horizon.a2ui`, built into horizon-zgx v0.4.0 | a Luau port of the GPUI processor |
 
 ## Web
 
@@ -90,6 +91,32 @@ let session = cx.new(|_| A2uiSession::new(MessageProcessor::default(), Rc::new(A
 session.update(cx, |session, cx| session.process_str(jsonl, cx));
 let view = cx.new(|cx| A2uiSurface::new(session.clone(), "main", cx));
 ```
+
+## Luau (zgx)
+
+`horizon.a2ui` ships inside the vendored `horizon/` folder of horizon-zgx v0.4.0 (see runtimes in the `horizonui` skill).
+
+```lua
+local horizon = require("@horizon")
+local a2ui = horizon.a2ui
+
+local session = a2ui.session {
+	id = "chat",                                        -- optional: keeps the user's edits across zgx reloads
+	on_send = function(message, text) send(text) end,   -- actions, agent calls, errors as exact JSON
+}
+session:process(text)                                  -- JSON, an array or JSON Lines; returns the errors
+return a2ui.HzA2uiSurface { session = session, surface = "main", w_full = true }
+```
+
+`validation = "strict"` rejects instead of rendering progressively. The library makes no network or host calls: the
+app owns the transport. Video and AudioPlayer draw an Open link; remote images draw a stand-in.
+
+## Agent side: @horizonloop/a2ui-agent
+
+`@horizonloop/a2ui-agent` (in progress) gives an agent what it needs to send valid HorizonUI surfaces, generated from
+the catalog: `systemPrompt()`, `messageSchema()` (JSON Schema of A2UI 1.0 messages for structured outputs and tool
+inputs), `validate(messages, { strict })` with the renderers' validation, and a CLI:
+`npx @horizonloop/a2ui-agent validate surface.jsonl`. Until it ships, use `@a2ui/agent` as in SKILL.md.
 
 ## Inside an MCP App
 

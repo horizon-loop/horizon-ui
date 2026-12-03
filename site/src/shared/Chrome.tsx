@@ -24,6 +24,7 @@ export const SITE_LINKS = {
   a2ui: "a2ui/",
   catalog: "a2ui/v1/catalog.json",
   install: "install.md",
+  agents: "agents/",
   showcase: "#showcase",
   runtimes: "#runtimes",
   github: REPO,
@@ -40,7 +41,7 @@ export type SiteLink = keyof typeof SITE_LINKS;
 export { VERSION };
 /** The release line shown in the header and the hero, e.g. "v0.2": web and native ship their patches separately. */
 export const RELEASE_LINE = `v${VERSION.split(".").slice(0, 2).join(".")}`;
-export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy";
+export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agents";
 
 const NAV: { label: string; to: SiteLink }[] = [
   { label: "Showcase", to: "showcase" },
@@ -66,6 +67,7 @@ const FOOTER: { title: string; links: { label: string; to: SiteLink }[] }[] = [
     { label: "horizon-zgx · Luau", to: "zgx" },
   ] },
   { title: "For agents", links: [
+    { label: "Agents page", to: "agents" },
     { label: "install.md", to: "install" },
     { label: "llms.txt", to: "llms" },
     { label: "A2UI catalog", to: "catalog" },

@@ -15,7 +15,18 @@ export interface DeltaPillProps {
   ref?: Ref<HTMLSpanElement>;
 }
 
-/** A metric value with its change: mono value plus an arrow and percentage. */
+/** A metric value with its change: mono value plus an arrow and percentage.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <DeltaPill value="1.2M" delta={12.4} />
+ *   <DeltaPill value="342ms" delta={-8.1} />
+ *   <DeltaPill value="4" delta={0} />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/delta-pill.md}
+ */
 export function DeltaPill(props: DeltaPillProps) {
   const demo = isDemo(props);
   const { value = demo ? "1.2k" : undefined, delta = demo ? 12.4 : 0, tone, className, ref } = props;

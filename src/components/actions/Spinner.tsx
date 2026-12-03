@@ -16,7 +16,18 @@ const TONE: Record<NonNullable<SpinnerProps["tone"]>, string> = {
   ai: "text-hz-ai-2",
 };
 
-/** Indeterminate 270 degree arc. Decorative: pair it with a labelled, `aria-busy` parent. */
+/** Indeterminate 270 degree arc. Decorative: pair it with a labelled, `aria-busy` parent.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <span className="text-hz-fg-muted"><Spinner size={20} /></span>
+ *   <Spinner size={20} tone="accent" />
+ *   <Spinner size={20} tone="ai" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/spinner.md}
+ */
 export function Spinner({ size = 14, className, tone = "current", ref }: SpinnerProps) {
   return (
     <svg

@@ -1,0 +1,191 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "slow-queries",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "slow-queries",
+      "path": "/",
+      "value": {
+        "rows": [
+          {
+            "id": "q1",
+            "query": "orders by customer",
+            "p95": "412 ms",
+            "change": "+380%"
+          },
+          {
+            "id": "q2",
+            "query": "invoice lines",
+            "p95": "236 ms",
+            "change": "+210%"
+          },
+          {
+            "id": "q3",
+            "query": "search products",
+            "p95": "88 ms",
+            "change": "+24%"
+          },
+          {
+            "id": "q4",
+            "query": "cart totals",
+            "p95": "41 ms",
+            "change": "+12%"
+          }
+        ],
+        "selected": [
+          "q1"
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "slow-queries",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "badges",
+            "grid",
+            "fix",
+            "actions"
+          ]
+        },
+        {
+          "id": "badges",
+          "component": "Row",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "b1",
+            "b2"
+          ]
+        },
+        {
+          "id": "b1",
+          "component": "Badge",
+          "tone": "danger",
+          "variant": "soft",
+          "label": "2 over 2× slower"
+        },
+        {
+          "id": "b2",
+          "component": "Badge",
+          "tone": "neutral",
+          "label": "since migration 0087"
+        },
+        {
+          "id": "grid",
+          "component": "DataGrid",
+          "density": "compact",
+          "selectable": true,
+          "selected": {
+            "@path": "/selected"
+          },
+          "sort": {
+            "key": "p95",
+            "dir": "desc"
+          },
+          "columns": [
+            {
+              "key": "query",
+              "header": "Query",
+              "minWidth": 140
+            },
+            {
+              "key": "p95",
+              "header": "p95",
+              "width": 80,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            },
+            {
+              "key": "change",
+              "header": "Change",
+              "width": 96,
+              "align": "right",
+              "mono": true,
+              "sortable": true
+            }
+          ],
+          "rows": {
+            "@path": "/rows"
+          },
+          "onRowActivate": {
+            "event": {
+              "name": "queries.open"
+            }
+          }
+        },
+        {
+          "id": "fix",
+          "component": "CodeBlock",
+          "language": "plain",
+          "filename": "0088_index.sql",
+          "code": "-- 0087 dropped this with the old FK\nCREATE INDEX CONCURRENTLY orders_customer_idx\n  ON orders (customer_id, created_at DESC);",
+          "onApply": {
+            "event": {
+              "name": "queries.applyIndex"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "gap": 2,
+          "justify": "end",
+          "children": [
+            "plan",
+            "migrate"
+          ]
+        },
+        {
+          "id": "plan",
+          "component": "Modal",
+          "trigger": "planBtn",
+          "content": "planCode"
+        },
+        {
+          "id": "planBtn",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Query plan",
+          "leading": "Search",
+          "action": {
+            "event": {
+              "name": "queries.plan"
+            }
+          }
+        },
+        {
+          "id": "planCode",
+          "component": "CodeBlock",
+          "language": "plain",
+          "label": "Query plan",
+          "code": "Seq Scan on orders  (cost=0.00..48211.40)\n  Filter: (customer_id = $1)\n  Rows Removed by Filter: 1204331"
+        },
+        {
+          "id": "migrate",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Add migration 0088",
+          "action": {
+            "event": {
+              "name": "queries.migrate"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

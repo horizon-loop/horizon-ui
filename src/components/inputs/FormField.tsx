@@ -36,7 +36,27 @@ const MESSAGE_TONE: Record<Exclude<Validation, "none">, string> = {
 };
 const MESSAGE_ICON = { error: Icons.Error, warning: Icons.Warning, success: Icons.Success } as const;
 
-/** Label, hint and validation message around an input; wires id and aria-describedby through context. */
+/** Label, hint and validation message around an input; wires id and aria-describedby through context.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <FormField label="Branch name" message="Used as the git branch name">
+ *     <TextField defaultValue="feature/rate-table" />
+ *   </FormField>
+ *   <FormField label="Branch name" message="A branch with this name already exists" validation="error" required>
+ *     <TextField defaultValue="main" />
+ *   </FormField>
+ *   <FormField label="Branch name" message="Branch names are usually lowercase" validation="warning">
+ *     <TextField defaultValue="Feature/Rate-Table" />
+ *   </FormField>
+ *   <FormField label="Branch name" message="Name is available" validation="success">
+ *     <TextField defaultValue="feature/rates" />
+ *   </FormField>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/form-field.md}
+ */
 export function FormField(props: FormFieldProps) {
   const demo = isDemo(props);
   const {

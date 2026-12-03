@@ -41,7 +41,20 @@ const PRESSED_LOOK = "translate-y-0 opacity-90";
 const PAD = { none: "p-0", sm: "p-3", md: "p-4", lg: "p-6" } as const;
 const FOOTER = { none: "px-4 pt-3 pb-4", sm: "-mx-3 px-3 pt-3", md: "-mx-4 px-4 pt-3", lg: "-mx-6 px-6 pt-4" } as const;
 
-/** A surface that groups related content. Title row, body and footer are all optional. */
+/** A surface that groups related content. Title row, body and footer are all optional.
+ *
+ * @example
+ * ```tsx
+ * const BODY = <p className="text-hz-md text-hz-fg-muted">All 42 checks passed. Ready to deploy.</p>;
+ *
+ * <>
+ *   {([0, 1, 2] as const).map((e) => (
+ *     <Card key={e} elevation={e} title={`Elevation ${e}`} description={e === 0 ? "Hairline ring only" : "Soft shadow"}>{BODY}</Card>
+ *   ))}
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/card.md}
+ */
 export function Card(props: CardProps) {
   const demo = isDemo(props, ["interactive"]);
   const {

@@ -21,7 +21,18 @@ export interface StatProps {
 
 const SPARK_SERIES = [12, 14, 13, 16, 15, 18, 17, 20, 19, 22, 21, 24, 23, 26, 25, 29];
 
-/** A headline metric: caps label, large value, optional change pill and trend. */
+/** A headline metric: caps label, large value, optional change pill and trend.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Card title={null} description={null}><Stat label="p95 latency" value="182" unit="ms" delta={-4.2} spark={[22, 21, 23, 20, 19, 21, 18, 17, 18, 16, 15, 14]} /></Card>
+ *   <Card title={null} description={null}><Stat label="Apollo runs" value="512" delta={22.5} spark={[3, 5, 4, 8, 7, 11, 10, 14, 13, 17, 16, 21, 20, 24, 23, 28]} /></Card>
+ *   <Card title={null} description={null}><Stat label="Error rate" value="0.8" unit="%" delta={3.1} tone="danger" spark={[2, 3, 2, 4, 3, 5, 4, 6, 5, 7]} /></Card>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/stat.md}
+ */
 export function Stat(props: StatProps) {
   const demo = isDemo(props);
   const { label = demo ? "Tokens today" : undefined, value = demo ? "184,203" : "—", delta = demo ? 8.1 : undefined, unit, spark = demo ? SPARK_SERIES : undefined, tone, icon, className, ref } = props;

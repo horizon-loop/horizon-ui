@@ -27,6 +27,14 @@ export interface DecisionCardProps {
  * A choice for the user to make: one answer from a list of rows, the recommended one starred and picked at first, each row
  * opening to its gains and costs, and a Confirm button. It is Question's single-answer case with Question's rows; use
  * Question for several answers, free text or a thread. Arrow keys move between the answers.
+ *
+ * @example
+ * ```tsx
+ * const noop = () => {};
+ *
+ * <DecisionCard onConfirm={noop} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/decision-card.md}
  */
 export function DecisionCard(props: DecisionCardProps) {
   const demo = isDemo(props);

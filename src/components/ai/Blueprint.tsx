@@ -123,6 +123,12 @@ interface View { zoom: number; x: number; y: number }
  * next ones are faint. Drag to pan, Cmd+scroll or pinch to zoom, double-click a group (or press Enter on its label) to open
  * it and Escape to go back up. Arrow keys move between nodes; + and - zoom, 0 fits. In a narrow column it shows one level at
  * a time, top to bottom, with a breadcrumb, and puts the step text over Back and Next.
+ *
+ * @example
+ * ```tsx
+ * <Blueprint />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/blueprint.md}
  */
 export function Blueprint(props: BlueprintProps) {
   // Where the reader is (level, flow, step) is state, not content: it keeps the demo.

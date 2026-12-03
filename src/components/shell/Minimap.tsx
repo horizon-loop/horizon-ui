@@ -32,7 +32,19 @@ const BAR: Record<SyntaxKind, string> = {
 const CHAR = 0.8;
 const PITCH = 3;
 
-/** A 64px overview of a file: one 2px row per line made of token-coloured bars, with the visible range as a lighter rect. Decorative. */
+/** A 64px overview of a file: one 2px row per line made of token-coloured bars, with the visible range as a lighter rect. Decorative.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <div className="mb-2 text-hz-xs text-hz-fg-subtle">Inside CodeEditor (showMinimap)</div>
+ *   <div className="flex flex-col overflow-hidden rounded-hz-tray bg-hz-surface shadow-hz-2" style={{ height: 300, maxWidth: 640 }}>
+ *     <CodeEditor className="flex-1" showMinimap fontSize={12} />
+ *   </div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/minimap.md}
+ */
 export function Minimap(props: MinimapProps) {
   const demo = isDemo(props, ["viewport"]);
   const { lines = demo ? DEMO_CODE_LINES : [], viewport = demo ? { from: 1, to: 12 } : undefined, className, ref } = props;

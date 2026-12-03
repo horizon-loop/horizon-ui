@@ -33,7 +33,19 @@ export interface TitleBarProps {
 /* Platform chrome mock: the traffic-light hues are fixed on purpose (no theme token represents them). */
 const LIGHTS = ["bg-[oklch(68%_0.2_25)]", "bg-[oklch(80%_0.16_80)]", "bg-[oklch(72%_0.17_150)]"] as const;
 
-/** Window title bar on the canvas: platform controls, project and branch chips, run widget and a row of keys. Needs HorizonProvider. */
+/** Window title bar on the canvas: platform controls, project and branch chips, run widget and a row of keys. Needs HorizonProvider.
+ *
+ * @example
+ * ```tsx
+ * const cap = "text-hz-xs text-hz-fg-subtle";
+ *
+ * <>
+ *   <span className={cap}>mac, idle</span>
+ *   <TitleBar />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/title-bar.md}
+ */
 export function TitleBar(props: TitleBarProps) {
   const demo = isDemo(props, ["platform", "aiActive"]);
   const {

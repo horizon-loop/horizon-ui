@@ -1,0 +1,124 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "cache-decision",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "cache-decision",
+      "path": "/",
+      "value": {
+        "choice": "swr"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "cache-decision",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "measure",
+            "decision"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "Prices change about **twice a day**, but every page asks for them. 61% of p95 time is this one call."
+        },
+        {
+          "id": "measure",
+          "component": "Row",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "d1",
+            "d2"
+          ]
+        },
+        {
+          "id": "d1",
+          "component": "DeltaPill",
+          "value": "p95 840 ms",
+          "delta": 18,
+          "tone": "danger"
+        },
+        {
+          "id": "d2",
+          "component": "DeltaPill",
+          "value": "1.9k req/s",
+          "delta": 7.5,
+          "tone": "neutral"
+        },
+        {
+          "id": "decision",
+          "component": "DecisionCard",
+          "title": "Pick a cache",
+          "value": {
+            "@path": "/choice"
+          },
+          "onConfirm": {
+            "event": {
+              "name": "cache.chosen",
+              "context": {
+                "choice": {
+                  "@path": "/choice"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "id": "swr",
+              "title": "Stale-while-revalidate at the edge",
+              "description": "Serve the cached price and refresh it in the background every minute.",
+              "pros": [
+                "p95 drops to ~40 ms",
+                "No new service"
+              ],
+              "cons": [
+                "Prices can be a minute old"
+              ],
+              "recommended": true,
+              "effort": "low"
+            },
+            {
+              "id": "redis",
+              "title": "Redis in front of the API",
+              "description": "Cache per product; invalidate on price change events.",
+              "pros": [
+                "Always fresh"
+              ],
+              "cons": [
+                "Needs the change events wired up"
+              ],
+              "effort": "medium"
+            },
+            {
+              "id": "precompute",
+              "title": "Precompute a price table",
+              "description": "A job writes every price to a table twice a day.",
+              "pros": [
+                "Simplest reads"
+              ],
+              "cons": [
+                "Misses ad-hoc discounts"
+              ],
+              "effort": "high"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

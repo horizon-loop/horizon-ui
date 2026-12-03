@@ -1,0 +1,47 @@
+{
+  "name": "@horizonloop/mcp",
+  "version": "0.4.0",
+  "type": "module",
+  "description": "HorizonUI for coding agents: an MCP server that searches and reads HorizonUI components, gives install steps and tokens, validates A2UI and renders components and surfaces to PNG.",
+  "homepage": "https://horizonui.dev/agents/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/horizon-loop/horizon-ui.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": "https://github.com/horizon-loop/horizon-ui/issues",
+  "license": "Apache-2.0",
+  "author": "HorizonLoop SRL",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "horizonui",
+    "design-system",
+    "a2ui",
+    "agents"
+  ],
+  "bin": {
+    "horizonui-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "smoke": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright-core": "^1.63.0",
+    "zod": "^3.25.76"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

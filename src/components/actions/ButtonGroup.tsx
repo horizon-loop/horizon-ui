@@ -14,7 +14,24 @@ const ATTACHED =
   "[&>.h-hz-control-md:not(:last-child):not(.px-0)]:ps-[13px] [&>.h-hz-control-md:not(:last-child):not(.px-0)]:pe-[15px] " +
   "[&>.h-hz-control-lg:not(:last-child):not(.px-0)]:ps-[17px] [&>.h-hz-control-lg:not(:last-child):not(.px-0)]:pe-[19px]";
 
-/** Groups related buttons; `attached` joins them into one segmented bar. */
+/** Groups related buttons; `attached` joins them into one segmented bar.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <ButtonGroup attached>
+ *     <Button>Day</Button>
+ *     <Button>Week</Button>
+ *     <Button>Month</Button>
+ *   </ButtonGroup>
+ *   <ButtonGroup attached>
+ *     <Button size="sm" leading={<Icons.Undo />}>Undo</Button>
+ *     <Button size="sm" leading={<Icons.Redo />}>Redo</Button>
+ *   </ButtonGroup>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/button-group.md}
+ */
 export function ButtonGroup(props: ButtonGroupProps) {
   const demo = isDemo(props, ["attached"]);
   const { children, attached, className, ref } = props;

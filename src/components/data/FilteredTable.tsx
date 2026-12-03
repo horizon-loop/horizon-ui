@@ -27,7 +27,28 @@ export interface FilteredTableProps<Row extends { id: string }> {
 
 const DEFAULT_FILTERS: FilterChip[] = [{ id: "f1", field: "status", op: "is", value: "failing" }];
 
-/** A DataGrid under a filter bar: chips narrow rows by substring on their field; "+ Filter" adds a chip. */
+/** A DataGrid under a filter bar: chips narrow rows by substring on their field; "+ Filter" adds a chip.
+ *
+ * @example
+ * ```tsx
+ * type Run = { id: string; name: string; status: "passing" | "failing"; owner: string };
+ *
+ * const RUNS: Run[] = [
+ *   { id: "r1", name: "InvoiceServiceTest", status: "passing", owner: "Ada Lovelace" },
+ *   { id: "r2", name: "PaymentGatewayTest", status: "failing", owner: "Grace Hopper" },
+ *   { id: "r3", name: "RateTableTest", status: "failing", owner: "Alan Turing" },
+ * ];
+ *
+ * const COLUMNS = [
+ *   { key: "name", header: "Test", sortable: true, mono: true, accessor: (r: Run) => r.name },
+ *   { key: "status", header: "Status", accessor: (r: Run) => r.status, render: (r: Run) => <Badge tone={r.status === "passing" ? "success" : "danger"}>{r.status}</Badge> },
+ *   { key: "owner", header: "Owner", accessor: (r: Run) => r.owner },
+ * ];
+ *
+ * <FilteredTable columns={COLUMNS} rows={RUNS} defaultFilters={[{ id: "f1", field: "status", op: "is", value: "failing" }]} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/filtered-table.md}
+ */
 export function FilteredTable<Row extends { id: string }>(props: FilteredTableProps<Row>) {
   const demo = isDemo(props, ["menuOpen", "defaultMenuOpen"]);
   const {

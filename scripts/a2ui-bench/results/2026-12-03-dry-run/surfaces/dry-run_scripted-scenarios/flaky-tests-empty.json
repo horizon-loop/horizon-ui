@@ -1,0 +1,68 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flaky-tests-empty",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flaky-tests-empty",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "empty",
+            "footer"
+          ]
+        },
+        {
+          "id": "empty",
+          "component": "EmptyState",
+          "icon": "Test",
+          "title": "No flaky tests this week",
+          "description": "412 CI runs since Monday, and every failure reproduced on retry.",
+          "actions": "watch"
+        },
+        {
+          "id": "watch",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Tell me when one flakes",
+          "leading": "Bell",
+          "action": {
+            "event": {
+              "name": "tests.watchFlaky"
+            }
+          }
+        },
+        {
+          "id": "footer",
+          "component": "Row",
+          "gap": 2,
+          "justify": "center",
+          "align": "center",
+          "children": [
+            "icon",
+            "caption"
+          ]
+        },
+        {
+          "id": "icon",
+          "component": "Icon",
+          "name": "check"
+        },
+        {
+          "id": "caption",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Last flaky test: CartTest.applyCoupon, 18 days ago"
+        }
+      ]
+    }
+  }
+]

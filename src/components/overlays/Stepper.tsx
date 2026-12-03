@@ -34,7 +34,14 @@ export const DEFAULT_STEPS: StepperStep[] = [
 
 type Status = "done" | "active" | "pending";
 
-/** A numbered wizard: done steps show a check, the current step wears the accent ring, connectors fill as you advance. */
+/** A numbered wizard: done steps show a check, the current step wears the accent ring, connectors fill as you advance.
+ *
+ * @example
+ * ```tsx
+ * <Stepper />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/stepper.md}
+ */
 export function Stepper(props: StepperProps) {
   const demo = isDemo(props);
   const { steps = demo ? DEFAULT_STEPS : [], current, defaultCurrent = demo ? 1 : 0, onCurrentChange, onFinish, children, className, ref } = props;

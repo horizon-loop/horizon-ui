@@ -1,0 +1,167 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "checkout-incident",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "checkout-incident",
+      "path": "/",
+      "value": {
+        "incident": {
+          "status": "error",
+          "statusLabel": "Degraded",
+          "detail": "4.2% errors",
+          "bannerTitle": "INC-1142 · Checkout failing for 4% of orders",
+          "bannerText": "Payment calls time out after the 14:02 config push.",
+          "timeline": [
+            {
+              "id": "e1",
+              "title": "Config push: payments-gateway timeout 30s → 3s",
+              "time": "14:02",
+              "status": "done",
+              "icon": "Settings"
+            },
+            {
+              "id": "e2",
+              "title": "Error rate alert fired",
+              "time": "14:06",
+              "status": "error",
+              "description": "checkout-api 5xx above 2% for 3 minutes"
+            },
+            {
+              "id": "e3",
+              "title": "Apollo traced the timeouts to the push",
+              "time": "14:09",
+              "status": "done",
+              "icon": "Sparkles"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "checkout-incident",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "banner",
+            "pills",
+            "error",
+            "timeline",
+            "actions"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "warning",
+          "title": {
+            "@path": "/incident/bannerTitle"
+          },
+          "text": {
+            "@path": "/incident/bannerText"
+          }
+        },
+        {
+          "id": "pills",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "pill",
+            "svc"
+          ]
+        },
+        {
+          "id": "pill",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/incident/status"
+          },
+          "label": {
+            "@path": "/incident/statusLabel"
+          },
+          "detail": {
+            "@path": "/incident/detail"
+          }
+        },
+        {
+          "id": "svc",
+          "component": "ResourceChip",
+          "name": "checkout-api",
+          "color": "cat-3"
+        },
+        {
+          "id": "error",
+          "component": "ErrorCard",
+          "title": "GatewayTimeout: POST /v1/charges",
+          "message": "The payment gateway did not answer within 3000 ms.",
+          "stack": "GatewayTimeout: no response in 3000 ms\n    at charge (src/payments/gateway.ts:88:11)\n    at placeOrder (src/checkout/order.ts:142:5)\n    at handler (src/routes/checkout.ts:31:9)",
+          "onRetry": {
+            "event": {
+              "name": "incident.retry"
+            }
+          },
+          "onReport": {
+            "event": {
+              "name": "incident.report"
+            }
+          }
+        },
+        {
+          "id": "timeline",
+          "component": "Timeline",
+          "items": {
+            "@path": "/incident/timeline"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "ButtonGroup",
+          "children": [
+            "rollback",
+            "page"
+          ]
+        },
+        {
+          "id": "rollback",
+          "component": "Button",
+          "variant": "danger",
+          "label": "Roll back now",
+          "leading": "Undo",
+          "action": {
+            "event": {
+              "name": "incident.rollback",
+              "context": {
+                "push": "cfg-9921"
+              }
+            }
+          }
+        },
+        {
+          "id": "page",
+          "component": "Button",
+          "variant": "secondary",
+          "label": "Page on-call",
+          "leading": "Bell",
+          "action": {
+            "event": {
+              "name": "incident.page"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -37,7 +37,19 @@ export interface TagInputProps {
 
 const DEFAULT_SUGGESTIONS = ["backend", "infra", "docs", "bug", "feature"];
 
-/** Free-form tags: removable chips plus an inline input. Enter or comma adds, Backspace on empty removes the last; suggestions open in a tray (ArrowUp/Down, Enter, Escape). */
+/** Free-form tags: removable chips plus an inline input. Enter or comma adds, Backspace on empty removes the last; suggestions open in a tray (ArrowUp/Down, Enter, Escape).
+ *
+ * @example
+ * ```tsx
+ * const SUGGESTIONS = ["frontend", "backend", "billing", "urgent", "bug", "docs", "refactor"];
+ *
+ * <>
+ *   <TagInput defaultValue={["billing", "refactor"]} suggestions={SUGGESTIONS} aria-label="Labels" />
+ *   <TagInput defaultValue={[]} placeholder="Add a label" suggestions={SUGGESTIONS} aria-label="Empty labels" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tag-input.md}
+ */
 export function TagInput(props: TagInputProps) {
   const demo = isDemo(props);
   const {

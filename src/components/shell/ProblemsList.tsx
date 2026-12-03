@@ -62,7 +62,14 @@ const problemId = (p: Problem) => `p:${p.id}`;
 
 /** Diagnostics for the project as a tree: a summary header, then problems grouped under collapsible file rows or as a flat list.
  * One tab stop; arrows move, Left and Right collapse, expand and step between a file and its problems, Enter opens, and ArrowRight on a problem
- * with a quick fix moves to its lightbulb (Escape or ArrowLeft comes back). */
+ * with a quick fix moves to its lightbulb (Escape or ArrowLeft comes back).
+ *
+ * @example
+ * ```tsx
+ * <ProblemsList className="flex-1" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/problems-list.md}
+ */
 export function ProblemsList(props: ProblemsListProps) {
   const demo = isDemo(props, ["groupByFile"]);
   const { problems = demo ? DEMO_PROBLEMS : [], groupByFile = true, onOpen, onQuickFix, className, ref } = props;

@@ -28,7 +28,20 @@ export interface InlineEditProps {
 
 const STATE_LOOK = { hover: "bg-hz-hover", pressed: "bg-hz-pressed", focused: "" } as const;
 
-/** Text that turns into an input on click or Enter. Enter (or blur) commits, Escape cancels. */
+/** Text that turns into an input on click or Enter. Enter (or blur) commits, Escape cancels.
+ *
+ * @example
+ * ```tsx
+ * const line = "flex items-center gap-3 text-hz-sm text-hz-fg-muted";
+ *
+ * <>
+ *   <div className={line}>Branch <InlineEdit defaultValue="feature/rate-table" /></div>
+ *   <div className={line}>Run configuration <InlineEdit defaultValue="InvoiceServiceTest" /></div>
+ *   <div className={line}>Scratch file <InlineEdit defaultValue="" placeholder="Untitled" /></div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/inline-edit.md}
+ */
 export function InlineEdit(props: InlineEditProps) {
   const demo = isDemo(props);
   const {

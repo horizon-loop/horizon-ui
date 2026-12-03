@@ -1,0 +1,161 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "release-pipeline",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "release-pipeline",
+      "path": "/",
+      "value": {
+        "steps": [
+          {
+            "id": "build",
+            "label": "Build",
+            "status": "active",
+            "description": "4 targets"
+          },
+          {
+            "id": "test",
+            "label": "Test",
+            "status": "pending"
+          },
+          {
+            "id": "stage",
+            "label": "Staging",
+            "status": "pending"
+          },
+          {
+            "id": "ship",
+            "label": "Ship",
+            "status": "pending"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "tag",
+            "label": "Tag v3.8.0",
+            "kind": "trigger",
+            "status": "done"
+          },
+          {
+            "id": "ci",
+            "label": "Build & test",
+            "kind": "tool",
+            "status": "running",
+            "detail": "GitHub Actions"
+          },
+          {
+            "id": "gate",
+            "label": "Error budget ok?",
+            "kind": "condition",
+            "status": "idle"
+          },
+          {
+            "id": "ship",
+            "label": "Publish",
+            "kind": "output",
+            "status": "idle",
+            "detail": "npm, Homebrew"
+          }
+        ],
+        "edges": [
+          {
+            "from": "tag",
+            "to": "ci"
+          },
+          {
+            "from": "ci",
+            "to": "gate"
+          },
+          {
+            "from": "gate",
+            "to": "ship",
+            "label": "yes"
+          }
+        ],
+        "build": 18
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "release-pipeline",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "header",
+            "steps",
+            "progress",
+            "graph"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "title",
+            "version"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "**Release 3.8**"
+        },
+        {
+          "id": "version",
+          "component": "Badge",
+          "tone": "accent",
+          "variant": "soft",
+          "icon": "GitCommit",
+          "label": "v3.8.0 · 9f2c1ab"
+        },
+        {
+          "id": "steps",
+          "component": "ProgressSteps",
+          "steps": {
+            "@path": "/steps"
+          },
+          "orientation": "horizontal"
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/build"
+          },
+          "max": 100,
+          "size": "sm",
+          "tone": "accent"
+        },
+        {
+          "id": "graph",
+          "component": "WorkflowGraph",
+          "nodes": {
+            "@path": "/nodes"
+          },
+          "edges": {
+            "@path": "/edges"
+          },
+          "direction": "vertical",
+          "onNodeClick": {
+            "event": {
+              "name": "release.nodeOpened"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

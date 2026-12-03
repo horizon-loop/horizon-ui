@@ -28,7 +28,25 @@ function mmss(ms: number) {
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** The agent's live state: an avatar with a state ring, its name, a status label, what it is doing, and elapsed time. */
+/** The agent's live state: an avatar with a state ring, its name, a status label, what it is doing, and elapsed time.
+ *
+ * @example
+ * ```tsx
+ * const ROWS = [
+ *   { state: "idle", elapsedMs: 0 },
+ *   { state: "thinking", elapsedMs: 13000, detail: "Reading InvoiceService.kt" },
+ *   { state: "acting", elapsedMs: 41000, detail: "Editing InvoiceService.kt" },
+ *   { state: "waiting", elapsedMs: 52000, detail: "Approve the edit to InvoiceService.kt" },
+ *   { state: "error", elapsedMs: 65000, detail: "Test run failed: MissingRateException" },
+ *   { state: "done", elapsedMs: 78000, detail: "Edited 2 files" },
+ * ] as const;
+ *
+ * <>
+ *   {ROWS.map((r) => <AgentStatus key={r.state} name="Apollo" model="apollo-deep" state={r.state} elapsedMs={r.elapsedMs} detail={"detail" in r ? r.detail : undefined} />)}
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/agent-status.md}
+ */
 export function AgentStatus(props: AgentStatusProps) {
   const demo = isDemo(props, ["compact"]);
   const { state = demo ? "acting" : "idle", name = demo ? "Apollo" : undefined, detail, elapsedMs, model = demo ? "apollo-deep" : undefined, compact, className, ref } = props;

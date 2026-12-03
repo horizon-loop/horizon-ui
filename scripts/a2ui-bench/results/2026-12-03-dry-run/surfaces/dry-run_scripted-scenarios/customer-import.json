@@ -1,0 +1,130 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "customer-import",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "customer-import",
+      "path": "/",
+      "value": {
+        "upload": {
+          "status": "idle",
+          "progress": 0
+        },
+        "result": {
+          "title": "Waiting for a file",
+          "text": "CSV or XLSX, up to 50 MB. The first row should be headers."
+        },
+        "columns": [
+          {
+            "key": "email",
+            "value": "→ customers.email",
+            "mono": true
+          },
+          {
+            "key": "company",
+            "value": "→ customers.company",
+            "mono": true
+          },
+          {
+            "key": "plan",
+            "value": "→ customers.plan",
+            "mono": true
+          },
+          {
+            "key": "signed_up",
+            "value": "→ customers.created_at",
+            "mono": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "customer-import",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "drop",
+            "result",
+            "mapping",
+            "actions"
+          ]
+        },
+        {
+          "id": "drop",
+          "component": "FileDrop",
+          "title": "Drop customers.csv",
+          "hint": "CSV or XLSX, up to 50 MB",
+          "accept": ".csv,.xlsx",
+          "status": {
+            "@path": "/upload/status"
+          },
+          "progress": {
+            "@path": "/upload/progress"
+          },
+          "onFiles": {
+            "event": {
+              "name": "import.files"
+            }
+          }
+        },
+        {
+          "id": "result",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": {
+            "@path": "/result/title"
+          },
+          "text": {
+            "@path": "/result/text"
+          }
+        },
+        {
+          "id": "mapping",
+          "component": "Card",
+          "title": "Column mapping",
+          "description": "Matched by name; change any before importing.",
+          "child": "grid"
+        },
+        {
+          "id": "grid",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/columns"
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "children": [
+            "import"
+          ]
+        },
+        {
+          "id": "import",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Import 2,418 customers",
+          "leading": "Upload",
+          "action": {
+            "event": {
+              "name": "import.start"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

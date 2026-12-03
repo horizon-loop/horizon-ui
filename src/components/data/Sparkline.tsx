@@ -29,7 +29,30 @@ const PAD = 3;
 /** Drawing width behind a fluid (`"100%"`) sparkline. */
 const FLUID_W = 160;
 
-/** Minimal trend line: one SVG path, optional area fill, and a dot on the last point. */
+/** Minimal trend line: one SVG path, optional area fill, and a dot on the last point.
+ *
+ * @example
+ * ```tsx
+ * const cell = { display: "flex", flexDirection: "column", gap: 4 } as const;
+ *
+ * const UP = [4, 6, 5, 8, 7, 9, 8, 11, 10, 9, 12, 14, 13, 12, 15, 14, 17, 16, 19, 21];
+ *
+ * const DOWN = [22, 21, 23, 20, 19, 21, 18, 17, 18, 16, 15, 14];
+ *
+ * const SPIKY = [3, 4, 3, 9, 4, 3, 5, 12, 4, 3, 4, 8, 3];
+ *
+ * const L = ({ t }: { t: string }) => <span className="text-hz-xs text-hz-fg-subtle">{t}</span>;
+ *
+ * <>
+ *   <div style={cell}><L t="Requests" /><Sparkline data={UP} tone="accent" animate={false} /></div>
+ *   <div style={cell}><L t="Uptime" /><Sparkline data={UP} tone="success" animate={false} /></div>
+ *   <div style={cell}><L t="Errors" /><Sparkline data={SPIKY} tone="danger" animate={false} /></div>
+ *   <div style={cell}><L t="Apollo runs" /><Sparkline data={UP} tone="ai" animate={false} /></div>
+ *   <div style={cell}><L t="Queue" /><Sparkline data={DOWN} tone="neutral" animate={false} /></div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/sparkline.md}
+ */
 export function Sparkline(props: SparklineProps) {
   const demo = isDemo(props, ["width", "height", "area", "animate"]);
   const { data = demo ? DEFAULT_DATA : [], width: widthProp = 120, height = 32, tone = "accent", area = true, animate = true, "aria-label": ariaLabel = "Trend", "aria-hidden": ariaHidden, className, ref } = props;

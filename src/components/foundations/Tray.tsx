@@ -10,7 +10,22 @@ export interface TrayProps extends React.HTMLAttributes<HTMLDivElement> {
   ref?: React.Ref<HTMLDivElement>;
 }
 
-/** Raised tactile container for toolbars, action bars and palettes. */
+/** Raised tactile container for toolbars, action bars and palettes.
+ *
+ * @example
+ * ```tsx
+ * <Tray>
+ *   <Key icon={<Icons.PanelLeft />} label="Toggle sidebar" />
+ *   <Key icon={<Icons.Search />} label="Search" />
+ *   <Groove />
+ *   <Key icon={<Icons.Play />} label="Run" />
+ *   <Key icon={<Icons.Build />} label="Build" pressed />
+ *   <Groove />
+ *   <Kbd keys={["⌘", "K"]} size="md" />
+ * </Tray>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tray.md}
+ */
 export function Tray({ padding = "md", radius = "tray", className, children, ref, ...rest }: TrayProps) {
   return (
     <div ref={ref} className={cn("hz-tray inline-flex items-center gap-2", PAD[padding], RADIUS[radius], className)} {...rest}>

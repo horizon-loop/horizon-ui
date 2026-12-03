@@ -28,7 +28,14 @@ export interface InsightCarouselProps {
 const PAGER_BUTTON = "w-hz-control-sm px-0";
 const DOT = "grid size-hz-control-sm place-items-center rounded-full hz-focus-ring";
 
-/** Metric cards a page at a time, with previous and next buttons, one dot per page and a "Page N of M" status. */
+/** Metric cards a page at a time, with previous and next buttons, one dot per page and a "Page N of M" status.
+ *
+ * @example
+ * ```tsx
+ * <InsightCarousel />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/insight-carousel.md}
+ */
 export function InsightCarousel(props: InsightCarouselProps) {
   const demo = isDemo(props, ["pageSize"]);
   const { insights = demo ? DEMO_INSIGHTS : [], pageSize = 3, page, defaultPage = 0, onPageChange, className, ref } = props;

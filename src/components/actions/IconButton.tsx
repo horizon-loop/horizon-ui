@@ -27,7 +27,18 @@ const SQUARE: Record<ControlSize, string> = {
  * Ghost is not a keycap, so it is sunken explicitly (selected.ts). */
 const SELECTED_AI = "ring-2 ring-hz-ai-2 ring-offset-1 ring-offset-hz-surface";
 
-/** Square icon-only button with an accessible name and a tooltip. Needs HorizonProvider (it owns the Tooltip.Provider). */
+/** Square icon-only button with an accessible name and a tooltip. Needs HorizonProvider (it owns the Tooltip.Provider).
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <IconButton icon={<Icons.Settings />} label="Settings" />
+ *   <IconButton icon={<Icons.Play />} label="Run" variant="secondary" />
+ *   <IconButton icon={<Icons.Sparkles />} label="Ask Apollo" variant="ai" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/icon-button.md}
+ */
 export function IconButton(props: IconButtonProps) {
   const demo = isDemo(props);
   const {

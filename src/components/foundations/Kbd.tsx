@@ -13,7 +13,17 @@ export interface KbdProps {
   ref?: React.Ref<HTMLSpanElement>;
 }
 
-/** Keyboard shortcut rendered as keycaps. */
+/** Keyboard shortcut rendered as keycaps.
+ *
+ * @example
+ * ```tsx
+ * <Inline gap={4}>
+ *   <Kbd keys={["⌘", "K"]} size="sm" />
+ *   <Kbd keys={["⌘", "K"]} size="md" />
+ * </Inline>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/kbd.md}
+ */
 export function Kbd(props: KbdProps) {
   const demo = isDemo(props);
   const { keys = demo ? ["⌘", "K"] : [], size = "sm", className, ref } = props;

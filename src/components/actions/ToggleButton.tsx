@@ -11,7 +11,17 @@ export interface ToggleButtonProps extends Omit<ButtonProps, "variant"> {
   onPressedChange?: (v: boolean) => void;
 }
 
-/** A button that stays on: Radix Toggle semantics (`aria-pressed`). */
+/** A button that stays on: Radix Toggle semantics (`aria-pressed`).
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <ToggleButton>Wrap</ToggleButton>
+ *   <ToggleButton defaultPressed>Match case</ToggleButton>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/toggle-button.md}
+ */
 export function ToggleButton(props: ToggleButtonProps) {
   const demo = isDemo(props);
   const { pressed, defaultPressed, onPressedChange, className, children = demo ? "Wrap lines" : undefined, ...rest } = props;

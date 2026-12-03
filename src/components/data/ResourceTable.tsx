@@ -42,7 +42,24 @@ const COLUMNS: Column<ResourceRow>[] = [
 /* The shimmer sweeps across a syncing row once, as the row appears. */
 const SYNCING_ROW = "relative overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:hz-animate-shimmer after:[animation-iteration-count:1]";
 
-/** Compact resource listing: syncing rows pulse their status dot and shimmer once. */
+/** Compact resource listing: syncing rows pulse their status dot and shimmer once.
+ *
+ * @example
+ * ```tsx
+ * const RESOURCES = [
+ *   { id: "a", name: "billing-api", type: "service", status: "ok" as const, updated: "3 min ago", size: "212 MB" },
+ *   { id: "b", name: "ledger-db", type: "database", status: "syncing" as const, updated: "just now", size: "4.8 GB" },
+ *   { id: "c", name: "invoice-worker", type: "worker", status: "warning" as const, updated: "12 min ago", size: "96 MB" },
+ *   { id: "d", name: "payment-gateway", type: "service", status: "error" as const, updated: "27 min ago", size: "140 MB" },
+ *   { id: "e", name: "report-exports", type: "bucket", status: "ok" as const, updated: "1 h ago", size: "18.2 GB" },
+ *   { id: "f", name: "audit-stream", type: "queue", status: "syncing" as const, updated: "just now" },
+ *   { id: "g", name: "web-console", type: "static site", status: "ok" as const, updated: "2 h ago", size: "8 MB" },
+ * ];
+ *
+ * <ResourceTable rows={RESOURCES} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/resource-table.md}
+ */
 export function ResourceTable(props: ResourceTableProps) {
   const demo = isDemo(props);
   const { rows = demo ? DEFAULT_RESOURCES : [], fill, className, ref } = props;

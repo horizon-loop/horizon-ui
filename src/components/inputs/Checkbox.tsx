@@ -28,7 +28,18 @@ export interface CheckboxProps {
 
 const DRAW = "[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-[180ms]";
 
-/** Checkbox with a well box that turns to ink when checked; the check mark draws in. */
+/** Checkbox with a well box that turns to ink when checked; the check mark draws in.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Checkbox>Optimize imports on the fly</Checkbox>
+ *   <Checkbox defaultChecked description="Runs the formatter before every commit">Format on save</Checkbox>
+ *   <Checkbox defaultChecked="indeterminate">Select all modules</Checkbox>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/checkbox.md}
+ */
 export function Checkbox(props: CheckboxProps) {
   const demo = isDemo(props);
   const {

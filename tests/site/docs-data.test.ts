@@ -1,4 +1,5 @@
 import { buildDocsData, llmsTxt } from "../../scripts/docs-data";
+import { componentMd, readRuntimes } from "../../scripts/agent-docs";
 import { CATALOG, familySlug } from "../../site/src/shared/catalog";
 import { SNIPPETS } from "../../site/src/shared/snippets";
 import runtimes from "../../site/src/docs/runtimes.json";
@@ -35,7 +36,17 @@ test("runtime map and snippets only name catalog components", () => {
   for (const name of Object.keys(SNIPPETS)) expect(names, name).toContain(name);
 });
 
-test("llms.txt links every component", () => {
+test("llms.txt links every component's Markdown page", () => {
   const txt = llmsTxt(data, "https://example.test/");
-  for (const c of data.components) expect(txt).toContain(`[${c.name}](https://example.test/docs/#/components/${c.slug})`);
+  for (const c of data.components) expect(txt).toContain(`[${c.name}](https://example.test/docs/components/${c.slug}.md)`);
+});
+
+test("every component's Markdown page carries its props and examples", () => {
+  const natives = readRuntimes();
+  for (const c of data.components) {
+    const md = componentMd(c, natives, "https://example.test/");
+    expect(md.startsWith(`# ${c.name}\n`), c.name).toBe(true);
+    for (const p of c.props) expect(md, `${c.name}.${p.name}`).toContain(`\`${p.name}\``);
+    if (c.stories.length) expect(md, c.name).toContain("## Examples");
+  }
 });

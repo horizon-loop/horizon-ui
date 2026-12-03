@@ -188,6 +188,25 @@ function HunkView({ hunk, status, view, path, receiptKey, onDecide }: { hunk: Di
 /**
  * A review surface for a multi-file change: file cards of hunks, each with Accept and Reject (shown on hover and whenever
  * focus is inside), unified or split. A decided hunk collapses to a one-line receipt and takes focus.
+ *
+ * @example
+ * ```tsx
+ * const line = (text: string, diff?: "add" | "remove"): CodeLine => ({ ...highlight(text, "kotlin")[0], diff });
+ *
+ * const FILES: DiffFile[] = [
+ *   { path: "billing/RateTable.kt", kind: "kotlin", added: 1, removed: 1, hunks: [
+ *     { id: "h1", header: "@@ -6,3 +6,3 @@ fun lookup", lines: [
+ *       line("    fun lookup(currency: Currency): Rate? {"),
+ *       line("        return cache[currency]", "remove"),
+ *       line("        return cache[currency] ?: source.fetch(currency)", "add"),
+ *       line("    }"),
+ *     ] },
+ *   ] },
+ * ];
+ *
+ * <DiffReview files={FILES} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/diff-review.md}
  */
 export function DiffReview(props: DiffReviewProps) {
   const demo = isDemo(props, ["view", "defaultView"]);

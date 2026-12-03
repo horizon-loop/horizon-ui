@@ -87,7 +87,14 @@ function Capsule({ item, onToggle }: { item: PlanItem; onToggle?: (id: string) =
   );
 }
 
-/** A plan as a checklist: progress header, then rows (or horizontal capsules) whose status marks animate as they change. */
+/** A plan as a checklist: progress header, then rows (or horizontal capsules) whose status marks animate as they change.
+ *
+ * @example
+ * ```tsx
+ * <PlanChecklist />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/plan-checklist.md}
+ */
 export function PlanChecklist(props: PlanChecklistProps) {
   const demo = isDemo(props);
   const { items = demo ? DEMO_PLAN : [], title = demo ? "Plan" : undefined, variant = "list", onToggle, className, ref } = props;

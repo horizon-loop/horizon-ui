@@ -43,7 +43,14 @@ export interface PopoverProps {
 
 const SURFACE = "bg-hz-overlay text-hz-fg rounded-hz-card shadow-hz-3 hz-overlay-motion";
 
-/** Anchored panel opened from a trigger. Content renders through Portal; `ref` is the content element. */
+/** Anchored panel opened from a trigger. Content renders through Portal; `ref` is the content element.
+ *
+ * @example
+ * ```tsx
+ * <Popover defaultOpen side="right" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/popover.md}
+ */
 export function Popover(props: PopoverProps) {
   const demo = isDemo(props, ["arrow", "width", "container", "avoidCollisions"]);
   const {

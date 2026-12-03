@@ -31,7 +31,14 @@ function money(value: number, currency: string): string {
   }
 }
 
-/** Spend and token totals for a period: cost, budget bar, input / output / cached and a trend. */
+/** Spend and token totals for a period: cost, budget bar, input / output / cached and a trend.
+ *
+ * @example
+ * ```tsx
+ * <TokenUsage />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/token-usage.md}
+ */
 export function TokenUsage(props: TokenUsageProps) {
   const demo = isDemo(props);
   const {

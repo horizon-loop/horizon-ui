@@ -27,7 +27,14 @@ export interface BannerProps {
 
 const COLLAPSE_MS = 200;
 
-/** Full-width status strip. Dismissing collapses it out of the layout, then unmounts it. */
+/** Full-width status strip. Dismissing collapses it out of the layout, then unmounts it.
+ *
+ * @example
+ * ```tsx
+ * <Banner />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/banner.md}
+ */
 export function Banner(props: BannerProps) {
   const demo = isDemo(props);
   const {

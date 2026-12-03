@@ -109,7 +109,14 @@ export function parseAnsi(s: string): TerminalLine[] {
   });
 }
 
-/** A terminal pane: styled output lines, prompt lines with the working directory, an optional live input and a sessions strip. */
+/** A terminal pane: styled output lines, prompt lines with the working directory, an optional live input and a sessions strip.
+ *
+ * @example
+ * ```tsx
+ * <Terminal className="flex-1" tabs={["Local", "Tests"]} input />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/terminal.md}
+ */
 export function Terminal(props: TerminalProps) {
   const demo = isDemo(props, ["input", "prompt", "tabs", "activeTab", "defaultActiveTab"]);
   const { lines, ansi, prompt = "❯", cwd = demo ? "~/kotlin-service" : undefined, input = false, onCommand, tabs, activeTab, defaultActiveTab, onActiveTabChange, state, className, ref } = props;

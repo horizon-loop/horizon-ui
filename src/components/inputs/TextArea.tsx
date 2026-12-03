@@ -22,7 +22,17 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 
 const LINE = 20; // text-hz-md line height in px
 
-/** Multi-line text input in a sunken well. */
+/** Multi-line text input in a sunken well.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <TextArea placeholder="Describe the change…" aria-label="Description" />
+ *   <TextArea defaultValue={"Refactor InvoiceService to use RateTable.\nRate lookup moves out of the service layer."} aria-label="Commit message" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/text-area.md}
+ */
 export function TextArea(props: TextAreaProps) {
   const demo = isDemo(props);
   const {

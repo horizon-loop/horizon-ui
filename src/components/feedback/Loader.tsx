@@ -49,7 +49,19 @@ function Graphic({ variant, tone }: { variant: NonNullable<LoaderProps["variant"
   );
 }
 
-/** HorizonUI's own busy indicators with a shimmering label. */
+/** HorizonUI's own busy indicators with a shimmering label.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Loader variant="wave" label="Loading files" />
+ *   <Loader variant="dots" label="Connecting" />
+ *   <Loader variant="orbit" label="Indexing" />
+ *   <Loader variant="arc" label="Building" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/loader.md}
+ */
 export function Loader(props: LoaderProps) {
   const demo = isDemo(props);
   const { variant = "wave", label = demo ? "Loading workspace" : undefined, tone = "accent", className, ref } = props;

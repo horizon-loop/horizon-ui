@@ -85,7 +85,14 @@ function DefaultFooter({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-/** App navigation: a workspace header, grouped rows with one gliding hover highlight, and a user footer. Collapses to an icons-only rail with tooltips. */
+/** App navigation: a workspace header, grouped rows with one gliding hover highlight, and a user footer. Collapses to an icons-only rail with tooltips.
+ *
+ * @example
+ * ```tsx
+ * <Sidebar />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/sidebar.md}
+ */
 export function Sidebar(props: SidebarProps) {
   const demo = isDemo(props, ["collapsed", "defaultCollapsed"]);
   const {

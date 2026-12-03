@@ -18,12 +18,20 @@ const JETBRAINS_OK = /JetBrains Mono/; // the font's proper name is allowed
 const SYNC_TOOL_NAME = /Claude Design/g; // a sync tool's product name; stripped before the `claude` check
 /* The site's install guides name the native build file and Gradle on purpose; demo content still may not. */
 const INSTALL_OK = /build\.gradle\.kts|Gradle picks the variant/g;
+/* Agent-facing pages name the coding agents and models people use with HorizonUI (Claude Code, Codex, Cursor, model ids):
+ * the For agents page, install.md, the benchmark and the README's "For agents" section. Components and demo content
+ * still may not. */
+const AGENT_PAGES = /^site\/src\/(agents\/|shared\/agent-install\.ts$|a2ui\/Bench\.tsx$)/;
+const AGENT_NAMES = /\bclaude\b(?: code| desktop| (?:mcp|plugin)\b)?|\bgpt-?[\w.-]*|\bgemini\b[\w.-]*|\b(?:opus|sonnet|haiku)[ -]?[\d.]+/gi;
+const README_AGENTS = /\n## For agents\n[\s\S]*?(?=\n## |$)/;
+const agentOk = (f: string, text: string) =>
+  AGENT_PAGES.test(f) ? text.replace(AGENT_NAMES, "") : f === "README.md" ? text.replace(README_AGENTS, (s) => s.replace(AGENT_NAMES, "")) : text;
 
 test("no references to other design systems, vendors or their names", () => {
   const offenders: string[] = [];
   for (const f of [...ROOTS.flatMap(walk), ...FILES]) {
     if (f.endsWith("fonts.css")) continue;
-    const text = readFileSync(f, "utf8").replace(SYNC_TOOL_NAME, "").replace(INSTALL_OK, "");
+    const text = agentOk(f, readFileSync(f, "utf8").replace(SYNC_TOOL_NAME, "").replace(INSTALL_OK, ""));
     for (const rx of BANNED) if (rx.test(text)) offenders.push(`${f}: ${rx}`);
     for (const line of text.split("\n")) if (/jetbrains/i.test(line) && !JETBRAINS_OK.test(line)) offenders.push(`${f}: ${line.trim().slice(0, 80)}`);
   }

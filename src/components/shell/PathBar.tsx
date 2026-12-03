@@ -20,7 +20,21 @@ const DEFAULT_SEGMENTS: PathBarSegment[] = [
   { label: "post()" },
 ];
 
-/** The code location above the editor: module, package, file and symbol. Not interactive. */
+/** The code location above the editor: module, package, file and symbol. Not interactive.
+ *
+ * @example
+ * ```tsx
+ * const shell = "overflow-hidden rounded-hz-tray bg-hz-surface shadow-hz-2";
+ *
+ * const cap = "text-hz-xs text-hz-fg-subtle";
+ *
+ * <>
+ *   <span className={cap}>Module › folder › class › function</span>
+ *   <div className={shell}><PathBar /></div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/path-bar.md}
+ */
 export function PathBar(props: PathBarProps) {
   const demo = isDemo(props);
   const { segments = demo ? DEFAULT_SEGMENTS : [], className, ref } = props;

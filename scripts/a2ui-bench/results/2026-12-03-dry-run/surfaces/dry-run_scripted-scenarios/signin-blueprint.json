@@ -1,0 +1,221 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "signin-blueprint",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "signin-blueprint",
+      "path": "/",
+      "value": {
+        "diagram": {
+          "groups": [
+            {
+              "id": "web",
+              "label": "Web app"
+            },
+            {
+              "id": "auth",
+              "label": "auth-service"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "form",
+              "label": "SignInForm",
+              "detail": "React",
+              "kind": "function",
+              "group": "web"
+            },
+            {
+              "id": "route",
+              "label": "/api/session",
+              "detail": "Next route",
+              "kind": "function",
+              "group": "web"
+            },
+            {
+              "id": "verify",
+              "label": "verifyPassword",
+              "detail": "argon2id",
+              "kind": "library",
+              "group": "auth"
+            },
+            {
+              "id": "sessions",
+              "label": "Sessions",
+              "detail": "Redis",
+              "kind": "store",
+              "group": "auth"
+            },
+            {
+              "id": "users",
+              "label": "Users",
+              "detail": "Postgres",
+              "kind": "store",
+              "group": "auth"
+            },
+            {
+              "id": "idp",
+              "label": "Google",
+              "detail": "OIDC",
+              "kind": "external"
+            }
+          ],
+          "edges": [
+            {
+              "from": "form",
+              "to": "route",
+              "label": "POST",
+              "kind": "data"
+            },
+            {
+              "from": "route",
+              "to": "verify",
+              "kind": "data"
+            },
+            {
+              "from": "verify",
+              "to": "users",
+              "label": "hash",
+              "kind": "data"
+            },
+            {
+              "from": "route",
+              "to": "sessions",
+              "label": "create",
+              "kind": "data"
+            },
+            {
+              "from": "route",
+              "to": "idp",
+              "label": "SSO",
+              "kind": "async"
+            }
+          ],
+          "flows": [
+            {
+              "id": "password",
+              "label": "Password sign-in",
+              "steps": [
+                {
+                  "from": "form",
+                  "to": "route",
+                  "text": "The form posts email and password to /api/session."
+                },
+                {
+                  "from": "route",
+                  "to": "verify",
+                  "text": "The route asks auth-service to check the password."
+                },
+                {
+                  "from": "verify",
+                  "to": "users",
+                  "text": "verifyPassword loads the argon2id hash and compares."
+                },
+                {
+                  "from": "route",
+                  "to": "sessions",
+                  "text": "On success a session is written to Redis for 30 days."
+                }
+              ]
+            }
+          ]
+        },
+        "view": {
+          "flow": "password",
+          "step": 0,
+          "level": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "signin-blueprint",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "diagram",
+            "files"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Two services, one cookie. Step through the password flow below."
+        },
+        {
+          "id": "diagram",
+          "component": "Blueprint",
+          "title": "Sign-in",
+          "height": 340,
+          "nodes": {
+            "@path": "/diagram/nodes"
+          },
+          "groups": {
+            "@path": "/diagram/groups"
+          },
+          "edges": {
+            "@path": "/diagram/edges"
+          },
+          "flows": {
+            "@path": "/diagram/flows"
+          },
+          "flow": {
+            "@path": "/view/flow"
+          },
+          "step": {
+            "@path": "/view/step"
+          },
+          "level": {
+            "@path": "/view/level"
+          },
+          "onNodeClick": {
+            "event": {
+              "name": "blueprint.nodeOpened"
+            }
+          }
+        },
+        {
+          "id": "files",
+          "component": "Row",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "f1",
+            "f2",
+            "f3"
+          ]
+        },
+        {
+          "id": "f1",
+          "component": "Tag",
+          "label": "app/api/session/route.ts",
+          "icon": "FileCode"
+        },
+        {
+          "id": "f2",
+          "component": "Tag",
+          "label": "auth/verify.go",
+          "icon": "FileCode"
+        },
+        {
+          "id": "f3",
+          "component": "Tag",
+          "label": "auth/sessions.go",
+          "icon": "FileCode"
+        }
+      ]
+    }
+  }
+]

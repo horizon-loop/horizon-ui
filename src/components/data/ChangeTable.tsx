@@ -43,7 +43,23 @@ const AFTER: Record<DiffRow["change"], string> = {
 const COLS = { gridTemplateColumns: "minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr)" };
 const CELL = "flex min-h-hz-row min-w-0 items-center px-3 py-1 font-hz-mono text-hz-sm";
 
-/** Three-column field / before / after diff with a coloured change marker on each row. */
+/** Three-column field / before / after diff with a coloured change marker on each row.
+ *
+ * @example
+ * ```tsx
+ * const CONFIG = [
+ *   { id: "1", field: "replicas", before: "2", after: "4", change: "modified" as const },
+ *   { id: "2", field: "timeout", before: "30s", after: "45s", change: "modified" as const },
+ *   { id: "3", field: "retry.backoff", before: "-", after: "exponential", change: "added" as const },
+ *   { id: "4", field: "feature.legacyAuth", before: "true", after: "-", change: "removed" as const },
+ *   { id: "5", field: "region", before: "eu-west", after: "eu-west", change: "unchanged" as const },
+ *   { id: "6", field: "log.level", before: "info", after: "debug", change: "modified" as const },
+ * ];
+ *
+ * <ChangeTable rows={CONFIG} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/change-table.md}
+ */
 export function ChangeTable(props: ChangeTableProps) {
   const demo = isDemo(props, ["showUnchanged"]);
   const { rows = demo ? DEFAULT_ROWS : [], showUnchanged = true, className, ref } = props;

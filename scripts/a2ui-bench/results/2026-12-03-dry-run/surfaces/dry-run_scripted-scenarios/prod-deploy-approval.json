@@ -1,0 +1,110 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "prod-deploy-approval",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "prod-deploy-approval",
+      "path": "/",
+      "value": {
+        "run": {
+          "elapsedMs": 42000,
+          "check": {
+            "id": "t1",
+            "tool": "bash",
+            "title": "Smoke tests on staging",
+            "status": "success",
+            "durationMs": 48200,
+            "result": "38 passed, 0 failed",
+            "resultKind": "text"
+          }
+        },
+        "approval": {
+          "action": {
+            "tool": "deploy",
+            "summary": "Roll out checkout-api v2.14.1 to production, canary first",
+            "command": "hz deploy checkout-api@2.14.1 --canary 5",
+            "risk": "high"
+          },
+          "decision": "",
+          "note": ""
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "prod-deploy-approval",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "status",
+            "check",
+            "context",
+            "prompt"
+          ]
+        },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "state": "waiting",
+          "name": "Apollo",
+          "model": "apollo-deep",
+          "detail": "Waiting for approval to deploy",
+          "elapsedMs": {
+            "@path": "/run/elapsedMs"
+          }
+        },
+        {
+          "id": "check",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/run/check"
+          }
+        },
+        {
+          "id": "context",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "Canary first",
+          "text": "5% of traffic for 10 minutes, then everyone. It rolls back on its own if errors pass 1%."
+        },
+        {
+          "id": "prompt",
+          "component": "PermissionPrompt",
+          "title": "Deploy checkout-api v2.14.1?",
+          "assistantName": "Apollo",
+          "action": {
+            "@path": "/approval/action"
+          },
+          "decided": {
+            "@path": "/approval/decision"
+          },
+          "decidedNote": {
+            "@path": "/approval/note"
+          },
+          "onDecision": {
+            "event": {
+              "name": "deploy.decided",
+              "context": {
+                "release": "checkout-api@2.14.1",
+                "decision": {
+                  "@path": "/approval/decision"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

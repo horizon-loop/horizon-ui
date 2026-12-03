@@ -27,7 +27,19 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
 
 const isFilled = (v: unknown) => v != null && String(v) !== "";
 
-/** Single-line text input in a sunken well. Reads id, aria-describedby and validation from FormField. */
+/** Single-line text input in a sunken well. Reads id, aria-describedby and validation from FormField.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <TextField defaultValue="feature/rate-table" aria-label="Branch name" />
+ *   <TextField placeholder="Search files" leading={<Icons.Search />} aria-label="Search files" />
+ *   <TextField mono defaultValue="src/billing/RateTable.kt" aria-label="Path" />
+ *   <TextField clearable defaultValue="rate table" aria-label="Filter" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/text-field.md}
+ */
 export function TextField(props: TextFieldProps) {
   const demo = isDemo(props);
   const {

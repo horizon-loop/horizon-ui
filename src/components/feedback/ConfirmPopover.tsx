@@ -23,7 +23,14 @@ export interface ConfirmPopoverProps {
 
 const overlaySurface = "bg-hz-overlay text-hz-fg rounded-hz-card shadow-hz-3 hz-overlay-motion";
 
-/** Compact "are you sure" popover anchored to its trigger. Content renders through Portal. */
+/** Compact "are you sure" popover anchored to its trigger. Content renders through Portal.
+ *
+ * @example
+ * ```tsx
+ * <ConfirmPopover defaultOpen />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/confirm-popover.md}
+ */
 export function ConfirmPopover(props: ConfirmPopoverProps) {
   const demo = isDemo(props);
   const {

@@ -25,7 +25,14 @@ const TARGET = (
   </div>
 );
 
-/** The same tray menu as DropdownMenu, opened at the pointer by right-click or the context-menu key. Content renders through Portal; `ref` is the content element. */
+/** The same tray menu as DropdownMenu, opened at the pointer by right-click or the context-menu key. Content renders through Portal; `ref` is the content element.
+ *
+ * @example
+ * ```tsx
+ * <ContextMenu />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/context-menu.md}
+ */
 export function ContextMenu(props: ContextMenuProps) {
   const demo = isDemo(props);
   const { items = demo ? DEFAULT_MENU_ITEMS : [], children = demo ? TARGET : undefined, onOpenChange, className, ref } = props;

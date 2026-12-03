@@ -39,7 +39,14 @@ const NAMES: Record<string, string> = {
 };
 const STATE_LOOK = { hover: "brightness-[0.95]", pressed: "scale-90", focused: "outline-offset-4" } as const;
 
-/** Radiogroup of categorical colour swatches; the value is the token name. */
+/** Radiogroup of categorical colour swatches; the value is the token name.
+ *
+ * @example
+ * ```tsx
+ * <ColorSwatchPicker aria-label="Label colour" defaultValue="cat-3" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/color-swatch-picker.md}
+ */
 export function ColorSwatchPicker({ colors = CATEGORICAL, labels, value, defaultValue, onValueChange, disabled, state, className, "aria-label": ariaLabel, ref }: ColorSwatchPickerProps) {
   const [current, setCurrent] = useControllable<string>({ value, defaultValue: defaultValue ?? "", onChange: onValueChange });
   return (

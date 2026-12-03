@@ -33,6 +33,14 @@ const NEXT_KEYS = toAriaKeyshortcuts("⌥↓");
 /**
  * A code excerpt with a ghosted AI suggestion. While the suggestion is pending the group owns Tab (accept), Escape
  * (dismiss) and Option+Down (next); once it is accepted or dismissed it owns nothing, so Tab and Escape behave natively again.
+ *
+ * @example
+ * ```tsx
+ * const noop = () => {};
+ *
+ * <InlineSuggestion onAccept={noop} onReject={noop} onNext={noop} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/inline-suggestion.md}
  */
 export function InlineSuggestion(props: InlineSuggestionProps) {
   const demo = isDemo(props, ["index", "total"]);

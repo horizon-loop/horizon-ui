@@ -45,7 +45,14 @@ function Crumb({ item, last, size }: { item: BreadcrumbItem; last: boolean; size
 
 type Slot = { kind: "item"; item: BreadcrumbItem; last: boolean } | { kind: "more"; hidden: BreadcrumbItem[] };
 
-/** The path to the current location. Long paths fold their middle into a menu. */
+/** The path to the current location. Long paths fold their middle into a menu.
+ *
+ * @example
+ * ```tsx
+ * <Breadcrumbs />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/breadcrumbs.md}
+ */
 export function Breadcrumbs(props: BreadcrumbsProps) {
   const demo = isDemo(props, ["maxItems", "defaultOverflowOpen"]);
   const { items = demo ? DEFAULT_ITEMS : [], maxItems = 4, size = "md", defaultOverflowOpen, className, ref } = props;

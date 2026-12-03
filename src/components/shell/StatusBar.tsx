@@ -26,7 +26,28 @@ export interface StatusBarItemProps {
 const ITEM = "inline-flex h-[22px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-hz-sm [&_svg]:size-3 [&_svg]:shrink-0";
 const REST = "text-hz-fg-muted";
 
-/** One cell of the status bar. A button when `onClick` is set, otherwise static text. */
+/** One cell of the status bar. A button when `onClick` is set, otherwise static text.
+ *
+ * @example
+ * ```tsx
+ * const bar = "overflow-hidden rounded-hz-card";
+ *
+ * const cap = "text-hz-xs text-hz-fg-subtle";
+ *
+ * <>
+ *   <span className={cap}>Every tone, as items in a status bar</span>
+ *   <div className={bar}>
+ *     <StatusBar
+ *       left={<StatusBarItem>neutral</StatusBarItem>}
+ *       right={(["accent", "success", "warning", "danger", "info", "ai"] as const).map((tone) => (
+ *         <StatusBarItem key={tone} tone={tone}>{tone}</StatusBarItem>
+ *       ))}
+ *     />
+ *   </div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/status-bar-item.md}
+ */
 export function StatusBarItem(props: StatusBarItemProps) {
   const demo = isDemo(props);
   const { icon, children = demo ? DEMO_STATUS.encoding : undefined, onClick, tone = "neutral", tooltip, className, ref } = props;
@@ -52,7 +73,21 @@ export interface StatusBarProps {
   ref?: Ref<HTMLElement>;
 }
 
-/** Window status bar, flat on the canvas. Needs HorizonProvider. */
+/** Window status bar, flat on the canvas. Needs HorizonProvider.
+ *
+ * @example
+ * ```tsx
+ * const bar = "overflow-hidden rounded-hz-card";
+ *
+ * const cap = "text-hz-xs text-hz-fg-subtle";
+ *
+ * <>
+ *   <span className={cap}>Path, position, line ending, encoding, indent, branch, Apollo</span>
+ *   <div className={bar}><StatusBar /></div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/status-bar.md}
+ */
 export function StatusBar(props: StatusBarProps) {
   const demo = isDemo(props, ["progress"]);
   const { left, right, progress, className, ref } = props;

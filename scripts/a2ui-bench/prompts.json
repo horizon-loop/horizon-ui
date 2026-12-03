@@ -1,0 +1,48 @@
+[
+  { "id": "drop-legacy-endpoint", "kind": "Decision", "prompt": "I want to delete the /v1/orders endpoint. Ask me before you do it and show what still calls it.", "expect": ["PermissionPrompt", "DataGrid", "InlineAlert"] },
+  { "id": "queue-choice", "kind": "Decision", "prompt": "We need a job queue for the email worker. Compare Redis streams, SQS and a Postgres table, and let me pick.", "expect": ["DecisionCard", "Question"] },
+  { "id": "force-push-main", "kind": "Decision", "prompt": "The rebase left main diverged from origin. Should I force-push? Ask me first and spell out the risk.", "expect": ["PermissionPrompt", "InlineAlert", "CodeBlock"] },
+  { "id": "rollback-or-hotfix", "kind": "Decision", "prompt": "Payments v3.2 is throwing 500s on refunds. Roll back or ship a hotfix? Give me both options with effort and risk.", "expect": ["DecisionCard", "Stat", "ErrorCard"] },
+  { "id": "license-question", "kind": "Decision", "prompt": "A new dependency is AGPL licensed. Ask me whether to keep it, replace it or vendor an older MIT version.", "expect": ["Question", "Badge"] },
+  { "id": "rotate-keys", "kind": "Decision", "prompt": "Rotate the Stripe API keys in staging and production. Get my approval for each environment separately.", "expect": ["PermissionPrompt", "Column"] },
+
+  { "id": "error-budget", "kind": "Ops", "prompt": "How much error budget does the search service have left this month?", "expect": ["Stat", "ProgressBar", "Sparkline"] },
+  { "id": "k8s-pods", "kind": "Ops", "prompt": "List the pods in the checkout namespace that restarted in the last hour, with their status.", "expect": ["ResourceTable", "StatusPill"] },
+  { "id": "incident-timeline", "kind": "Ops", "prompt": "Write up the timeline of last night's database outage, from the first alert to recovery.", "expect": ["Timeline", "Stat", "Markdown"] },
+  { "id": "cert-expiry", "kind": "Ops", "prompt": "Which TLS certificates expire in the next 30 days?", "expect": ["DataGrid", "Banner", "Badge"] },
+  { "id": "region-latency", "kind": "Ops", "prompt": "Compare p50 and p99 latency for the API across our three regions this week.", "expect": ["Stat", "Sparkline", "Row"] },
+  { "id": "oncall-handoff", "kind": "Ops", "prompt": "Prepare my on-call handoff: open incidents, noisy alerts and anything I should watch.", "expect": ["Card", "InlineAlert", "ResourceTable"] },
+
+  { "id": "run-migrations", "kind": "Agent run", "prompt": "Run the pending database migrations on staging and show me each step as it happens.", "expect": ["ProgressSteps", "ToolRun", "AgentStatus"] },
+  { "id": "dependency-bump", "kind": "Agent run", "prompt": "Bump every minor dependency in the web app, run the tests and tell me what broke.", "expect": ["PlanChecklist", "ToolRun", "ErrorCard"] },
+  { "id": "repo-indexing", "kind": "Agent run", "prompt": "Index the monorepo so you can answer questions about it. Show progress and what you have covered.", "expect": ["ProgressBar", "AgentStatus", "Tree"] },
+  { "id": "nightly-workflow", "kind": "Agent run", "prompt": "Show the nightly data sync workflow and where tonight's run is stuck.", "expect": ["WorkflowGraph", "ErrorCard"] },
+  { "id": "agent-spend", "kind": "Agent run", "prompt": "How many tokens did the triage agent use today, and are we within budget?", "expect": ["TokenUsage", "Stat"] },
+  { "id": "parallel-subagents", "kind": "Agent run", "prompt": "You split the docs rewrite across four sub-agents. What is each one doing right now?", "expect": ["AgentStatus", "ProgressBar", "Card"] },
+
+  { "id": "null-check-diff", "kind": "Code", "prompt": "Add a null check to parseInvoice and show me the diff so I can accept or reject it.", "expect": ["DiffReview"] },
+  { "id": "review-findings", "kind": "Code", "prompt": "Review the caching change in src/cache/lru.ts and list the problems you find, worst first.", "expect": ["ReviewFinding"] },
+  { "id": "sql-snippet", "kind": "Code", "prompt": "Give me a SQL query for daily active users over the last 30 days, with a short explanation.", "expect": ["CodeBlock", "Markdown"] },
+  { "id": "test-results", "kind": "Code", "prompt": "Run the unit tests for the auth package and show me which ones failed and why.", "expect": ["ToolRun", "DataGrid", "ErrorCard"] },
+  { "id": "project-tree", "kind": "Code", "prompt": "Show me the folder structure of the payments service and mark the files I changed.", "expect": ["Tree"] },
+  { "id": "refactor-plan", "kind": "Code", "prompt": "Plan how you would split the 2,000-line UserService into smaller modules before touching any code.", "expect": ["PlanChecklist", "Markdown"] },
+
+  { "id": "new-webhook", "kind": "Form", "prompt": "I want to add a webhook. Ask me for the URL, the events to send and a signing secret.", "expect": ["FormField", "TextField", "ChoicePicker", "Button"] },
+  { "id": "bug-report", "kind": "Form", "prompt": "Help me file a bug: title, severity, steps to reproduce and a screenshot.", "expect": ["FormField", "TextField", "Select", "TextArea", "FileDrop"] },
+  { "id": "alert-rule", "kind": "Form", "prompt": "Create an alert that pages me when the error rate stays above a threshold for some minutes. Let me set both.", "expect": ["FormField", "NumberField", "Slider", "Switch"] },
+  { "id": "invite-teammates", "kind": "Form", "prompt": "Invite three people to the workspace and let me choose each one's role.", "expect": ["TagInput", "RadioGroup", "FormField"] },
+  { "id": "agent-settings", "kind": "Form", "prompt": "Show the settings for this agent: model, temperature, tools it may use and whether it can push to git.", "expect": ["Select", "Slider", "CheckBox", "Switch"] },
+  { "id": "release-notes-form", "kind": "Form", "prompt": "Draft the release notes form for 4.2: version, date, highlights and a breaking changes toggle.", "expect": ["TextField", "DateTimeInput", "TextArea", "Switch"] },
+
+  { "id": "signup-funnel", "kind": "Data", "prompt": "Show me the signup funnel for last week and where people drop off.", "expect": ["Stat", "ProgressBar", "DataGrid"] },
+  { "id": "top-customers", "kind": "Data", "prompt": "Who are our ten biggest customers by monthly revenue, and how did each change from last month?", "expect": ["DataGrid", "DeltaPill"] },
+  { "id": "build-times", "kind": "Data", "prompt": "Have CI build times gone up over the past month? Show the trend and the slowest jobs.", "expect": ["Sparkline", "Stat", "DataGrid"] },
+  { "id": "feature-flags", "kind": "Data", "prompt": "List every feature flag that has been fully rolled out for more than 90 days.", "expect": ["DataGrid", "Tag"] },
+  { "id": "weekly-insights", "kind": "Data", "prompt": "Give me this week's product insights, one card per finding.", "expect": ["InsightCarousel", "Stat"] },
+
+  { "id": "explain-architecture", "kind": "Explain", "prompt": "Explain how a request travels through our backend, from the load balancer to the database.", "expect": ["Blueprint", "Markdown"] },
+  { "id": "explain-retry", "kind": "Explain", "prompt": "What is exponential backoff with jitter, and when should I use it?", "expect": ["Markdown", "CodeBlock"] },
+  { "id": "explain-config", "kind": "Explain", "prompt": "What does each setting in our tsconfig do? Keep it short.", "expect": ["PropertyGrid", "Markdown"] },
+  { "id": "explain-onboarding", "kind": "Explain", "prompt": "I just joined the team. Walk me through the first week: setup, access and who to talk to.", "expect": ["Stepper", "Accordion", "Avatar"] },
+  { "id": "explain-tradeoffs", "kind": "Explain", "prompt": "Compare server-side rendering and static generation for our marketing site, with pros and cons.", "expect": ["Tabs", "Markdown", "DecisionCard"] }
+]

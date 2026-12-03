@@ -41,7 +41,14 @@ function entries(page: number, count: number, siblings: number): Entry[] {
 
 const PAGE = "grid h-hz-control-md min-w-hz-control-md place-items-center rounded-hz-control px-2 text-hz-base hz-tabular hz-focus-ring hz-transition";
 
-/** Page navigation with previous and next keys. The current page is raised like any other highlighted item. */
+/** Page navigation with previous and next keys. The current page is raised like any other highlighted item.
+ *
+ * @example
+ * ```tsx
+ * <Pagination />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/pagination.md}
+ */
 export function Pagination(props: PaginationProps) {
   const demo = isDemo(props, ["siblings"]);
   const { page, defaultPage = demo ? 3 : 1, pageCount = demo ? 12 : 1, onPageChange, siblings = 1, className, ref } = props;

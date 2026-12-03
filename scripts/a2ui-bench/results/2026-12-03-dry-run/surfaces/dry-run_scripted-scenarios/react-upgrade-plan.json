@@ -1,0 +1,133 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "react-upgrade-plan",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "react-upgrade-plan",
+      "path": "/",
+      "value": {
+        "run": {
+          "state": "acting",
+          "detail": "Updating dependencies",
+          "progress": 20,
+          "elapsedMs": 61000
+        },
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Bump react and react-dom to 19.3",
+            "status": "done"
+          },
+          {
+            "id": "p2",
+            "label": "Run the codemods",
+            "status": "active",
+            "detail": "forwardRef, defaultProps",
+            "children": [
+              {
+                "id": "p2a",
+                "label": "Remove forwardRef wrappers (41)",
+                "status": "active"
+              },
+              {
+                "id": "p2b",
+                "label": "Move defaultProps to defaults (12)",
+                "status": "pending"
+              }
+            ]
+          },
+          {
+            "id": "p3",
+            "label": "Fix type errors",
+            "status": "pending"
+          },
+          {
+            "id": "p4",
+            "label": "Run the test suite",
+            "status": "pending"
+          },
+          {
+            "id": "p5",
+            "label": "Open a pull request",
+            "status": "pending"
+          }
+        ],
+        "tool": {
+          "id": "c1",
+          "tool": "bash",
+          "title": "npx codemod react/19/remove-forward-ref",
+          "status": "running",
+          "args": {
+            "path": "src/"
+          }
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "react-upgrade-plan",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "status",
+            "progress",
+            "plan",
+            "tool"
+          ]
+        },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/run/state"
+          },
+          "name": "Apollo",
+          "model": "apollo-deep",
+          "detail": {
+            "@path": "/run/detail"
+          },
+          "elapsedMs": {
+            "@path": "/run/elapsedMs"
+          }
+        },
+        {
+          "id": "progress",
+          "component": "ProgressBar",
+          "value": {
+            "@path": "/run/progress"
+          },
+          "max": 100,
+          "label": "Upgrade",
+          "showValue": true,
+          "tone": "ai"
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "Plan",
+          "items": {
+            "@path": "/plan"
+          }
+        },
+        {
+          "id": "tool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "/tool"
+          }
+        }
+      ]
+    }
+  }
+]

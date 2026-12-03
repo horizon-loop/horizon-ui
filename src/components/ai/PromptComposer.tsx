@@ -82,7 +82,14 @@ const TRAY_FOCUS = "focus-within:hz-ai-ring focus-within:shadow-hz-ai-glow data-
 const TRAY_BUSY = "hz-ai-ring shadow-hz-ai-glow";
 const SEND_KEYS = toAriaKeyshortcuts("↵");
 
-/** The message box: a tray with an auto-growing text well, attachment chips, slash and @ menus, a model picker and Send/Stop. */
+/** The message box: a tray with an auto-growing text well, attachment chips, slash and @ menus, a model picker and Send/Stop.
+ *
+ * @example
+ * ```tsx
+ * <PromptComposer />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/prompt-composer.md}
+ */
 export function PromptComposer(props: PromptComposerProps) {
   const demo = isDemo(props, ["value", "defaultValue", "busy", "variant", "onModelChange"]);
   const {

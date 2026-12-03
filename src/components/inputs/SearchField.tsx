@@ -10,7 +10,18 @@ export interface SearchFieldProps extends Omit<TextFieldProps, "leading"> {
   loading?: boolean;
 }
 
-/** Search input (`type="search"`): magnifier, clear button when non-empty, optional shortcut hint, spinner while loading. */
+/** Search input (`type="search"`): magnifier, clear button when non-empty, optional shortcut hint, spinner while loading.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <SearchField shortcut={["⌘", "K"]} placeholder="Search everywhere" aria-label="Search everywhere" />
+ *   <SearchField defaultValue="rate table" aria-label="Search" />
+ *   <SearchField loading defaultValue="RateTable" aria-label="Searching" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/search-field.md}
+ */
 export function SearchField({ shortcut, loading = false, placeholder = "Search", clearable = true, emptyTrailing, trailing, ...rest }: SearchFieldProps) {
   return (
     <TextField

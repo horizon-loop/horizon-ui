@@ -20,7 +20,22 @@ const TONE: Record<NonNullable<StatusDotProps["status"]>, Tone> = {
 const dot = (status: NonNullable<StatusDotProps["status"]>) =>
   status === "idle" ? "bg-hz-fg-subtle text-hz-fg-subtle" : `${TONE_FILL[TONE[status]]} ${TONE_TEXT[TONE[status]]}`;
 
-/** 8px status indicator with an optional label. Without a label the dot names itself. */
+/** 8px status indicator with an optional label. Without a label the dot names itself.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <StatusDot status="running" label="Running" pulse={false} />
+ *   <StatusDot status="success" label="Deployed" />
+ *   <StatusDot status="warning" label="Slow" />
+ *   <StatusDot status="error" label="Failed" />
+ *   <StatusDot status="ai" label="Apollo" pulse={false} />
+ *   <StatusDot status="syncing" label="Syncing" pulse={false} />
+ *   <StatusDot status="idle" label="Idle" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/status-dot.md}
+ */
 export function StatusDot({ status = "running", pulse = true, label, className, ref }: StatusDotProps) {
   const live = pulse && (status === "running" || status === "ai" || status === "syncing");
   return (

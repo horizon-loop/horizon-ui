@@ -1,6 +1,6 @@
 ---
 name: horizonui-a2ui
-description: Generative UI with the HorizonUI A2UI catalog (https://horizonui.dev/a2ui/v1/catalog.json). Use when an agent or app should answer with HorizonUI surfaces (approvals, run summaries, forms, diffs, tables, plans), when writing or fixing A2UI 1.0 messages for that catalog, when rendering them with @horizonloop/a2ui (React), HorizonA2UI (SwiftUI), horizon-compose-a2ui (Android) or horizon-a2ui (GPUI), or when wiring an agent with @a2ui/agent.
+description: Generative UI with the HorizonUI A2UI catalog (https://horizonui.dev/a2ui/v1/catalog.json). Use when an agent or app should answer with HorizonUI surfaces (approvals, run summaries, forms, diffs, tables, plans), when writing or fixing A2UI 1.0 messages for that catalog, when rendering them with @horizonloop/a2ui (React), HorizonA2UI (SwiftUI), horizon-compose-a2ui (Compose on Android, desktop and iOS), horizon-a2ui (GPUI) or horizon.a2ui (zgx), or when wiring an agent with @a2ui/agent or @horizonloop/a2ui-agent.
 ---
 
 # HorizonUI for A2UI
@@ -69,4 +69,4 @@ A renderer advertises the catalog in its capabilities: `{"1.0": {"supportedCatal
 
 - [references/components.md](references/components.md): every component by family, when to use it, its props, two-way props and item actions. Generated from the catalog.
 - [references/messages.md](references/messages.md): the four messages, data binding, functions, checks and actions, with a complete surface.
-- [references/renderers.md](references/renderers.md): install and use the renderer on web, SwiftUI, Compose (Android) and GPUI, and in an MCP App.
+- [references/renderers.md](references/renderers.md): install and use the renderer on web, SwiftUI, Compose (Android, desktop, iOS), GPUI and zgx, the agent package, and an MCP App.

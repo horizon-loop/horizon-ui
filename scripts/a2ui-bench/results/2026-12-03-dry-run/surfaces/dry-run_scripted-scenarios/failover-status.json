@@ -1,0 +1,154 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "failover-status",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "failover-status",
+      "path": "/",
+      "value": {
+        "banner": {
+          "title": "Failover to eu-west-2",
+          "text": "2 of 6 services are still catching up."
+        },
+        "overall": {
+          "status": "syncing",
+          "label": "Syncing",
+          "detail": "4 / 6"
+        },
+        "services": [
+          {
+            "id": "s1",
+            "name": "api-gateway",
+            "type": "service",
+            "status": "ok",
+            "updated": "2m ago"
+          },
+          {
+            "id": "s2",
+            "name": "checkout-api",
+            "type": "service",
+            "status": "ok",
+            "updated": "2m ago"
+          },
+          {
+            "id": "s3",
+            "name": "orders-db",
+            "type": "postgres",
+            "status": "syncing",
+            "updated": "now",
+            "size": "212 GB"
+          },
+          {
+            "id": "s4",
+            "name": "search-index",
+            "type": "opensearch",
+            "status": "syncing",
+            "updated": "now",
+            "size": "48 GB"
+          },
+          {
+            "id": "s5",
+            "name": "media",
+            "type": "bucket",
+            "status": "ok",
+            "updated": "4m ago",
+            "size": "1.4 TB"
+          },
+          {
+            "id": "s6",
+            "name": "mailer",
+            "type": "worker",
+            "status": "ok",
+            "updated": "3m ago"
+          }
+        ],
+        "lag": 64
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "failover-status",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "banner",
+            "summary",
+            "table",
+            "lag"
+          ]
+        },
+        {
+          "id": "banner",
+          "component": "Banner",
+          "tone": "info",
+          "title": {
+            "@path": "/banner/title"
+          },
+          "text": {
+            "@path": "/banner/text"
+          }
+        },
+        {
+          "id": "summary",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "region",
+            "overall"
+          ]
+        },
+        {
+          "id": "region",
+          "component": "Tag",
+          "label": "eu-west-2",
+          "color": "cat-4",
+          "icon": "Globe"
+        },
+        {
+          "id": "overall",
+          "component": "StatusPill",
+          "status": {
+            "@path": "/overall/status"
+          },
+          "label": {
+            "@path": "/overall/label"
+          },
+          "detail": {
+            "@path": "/overall/detail"
+          }
+        },
+        {
+          "id": "table",
+          "component": "ResourceTable",
+          "rows": {
+            "@path": "/services"
+          }
+        },
+        {
+          "id": "lag",
+          "component": "ProgressBar",
+          "label": "Replication caught up",
+          "value": {
+            "@path": "/lag"
+          },
+          "max": 100,
+          "showValue": true,
+          "size": "sm",
+          "tone": "accent"
+        }
+      ]
+    }
+  }
+]

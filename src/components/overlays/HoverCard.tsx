@@ -30,7 +30,14 @@ const SURFACE = "bg-hz-overlay text-hz-fg rounded-hz-card shadow-hz-3 hz-overlay
 
 const STATS = [["Uptime", "99.98%"], ["Latency", "42 ms"], ["Deploys", "18"]] as const;
 
-/** Rich preview shown on hover or focus of its trigger. Content renders through Portal; `ref` is the content element. */
+/** Rich preview shown on hover or focus of its trigger. Content renders through Portal; `ref` is the content element.
+ *
+ * @example
+ * ```tsx
+ * <HoverCard defaultOpen />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/hover-card.md}
+ */
 export function HoverCard(props: HoverCardProps) {
   const demo = isDemo(props, ["openDelay", "container"]);
   const {

@@ -30,7 +30,34 @@ export interface StreamedAnswerProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** An assistant answer that streams in: Markdown of the revealed text, a caret, then citations and follow-up chips once done. */
+/** An assistant answer that streams in: Markdown of the revealed text, a caret, then citations and follow-up chips once done.
+ *
+ * @example
+ * ```tsx
+ * const ANSWER = `I moved the rate handling in **InvoiceService.kt** onto \`RateTable\`. \`post()\` now fails fast when a rate is missing instead of falling back to 1.0.
+ *
+ * ### What changed
+ *
+ * - Removed the inline rate map and the \`defaultRate\` fallback
+ * - \`post()\` calls \`rateTable.lookup(currency)\` and throws \`MissingRateException\`
+ * - Added a test for the missing-rate path
+ *
+ * \`\`\`kotlin
+ * val rate = rateTable.lookup(invoice.currency)
+ *     ?: throw MissingRateException(invoice.currency)
+ * \`\`\``;
+ *
+ * const SOURCES = [
+ *   { id: "1", title: "RateTable.kt", url: "https://docs.example.com/billing/rate-table" },
+ *   { id: "2", title: "InvoiceServiceTest.kt", url: "https://docs.example.com/billing/invoice-service-test" },
+ * ];
+ *
+ * const FOLLOW_UPS = ["Run InvoiceServiceTest", "Show the diff", "Update the other call sites"];
+ *
+ * <StreamedAnswer simulate={false} content={ANSWER} sources={SOURCES} followUps={FOLLOW_UPS} onFollowUp={() => {}} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/streamed-answer.md}
+ */
 export function StreamedAnswer(props: StreamedAnswerProps) {
   const demo = isDemo(props, ["speed", "markdown"]);
   const {

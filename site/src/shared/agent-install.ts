@@ -35,7 +35,8 @@ export function installMd(siteUrl: string): string {
     "1. Find the platform and UI framework from the project's files (table below). Use the versions on this page, not ones you remember.",
     "2. If there is no project yet, or it matches more than one row, ask the user which platform and framework to use before installing anything.",
     "3. Follow that framework's steps below, then render one HorizonUI component (a Button) to check that it builds and shows.",
-    "4. Tell the user what you changed and where the docs are.",
+    "4. Add the HorizonUI block at the end of this page to the project's `AGENTS.md` (or `CLAUDE.md`, if that is the file the project has; create `AGENTS.md` if neither exists). Replace the block if one is already there.",
+    "5. Tell the user what you changed and where the docs are.",
     "",
     "## Find the framework",
     "",
@@ -55,11 +56,40 @@ export function installMd(siteUrl: string): string {
   out.push(
     "## Where the docs are",
     "",
-    `- Component index for agents: ${siteUrl}llms.txt`,
-    `- Docs, one page per component with props and examples: ${siteUrl}docs/`,
-    `- Every component live, light and dark: ${siteUrl}kitchensink/`,
+    `- Component index for agents: ${siteUrl}llms.txt (everything in one file: ${siteUrl}llms-full.txt)`,
+    `- One Markdown page per component, with props and examples: ${siteUrl}docs/components/<name>.md (for example ${siteUrl}docs/components/button.md)`,
+    `- Every component as data: ${siteUrl}docs/components.json`,
     `- Generative UI (A2UI catalog and renderers): ${siteUrl}a2ui/`,
+    `- Tools for agents (MCP server, skills): ${siteUrl}agents/`,
+    "",
+    "## The AGENTS.md block",
+    "",
+    "```markdown",
+    agentsSnippet(siteUrl).trim(),
+    "```",
     "",
   );
   return out.join("\n");
+}
+
+/** The block install.md asks agents to put in the project's AGENTS.md, also served alone at /agents-snippet.md: what a
+ * later session needs to keep building with HorizonUI the way it is meant to be used. Fenced by markers so it can be
+ * replaced on an upgrade. */
+export function agentsSnippet(siteUrl: string): string {
+  return [
+    "<!-- horizonui:start -->",
+    "## UI: HorizonUI",
+    "",
+    "This project's UI uses HorizonUI (React: `@horizonloop/ui`; native: horizon-native, horizon-gpui or horizon-zgx).",
+    "",
+    `- Before writing UI, find the component: ${siteUrl}llms.txt lists them all; read its page at ${siteUrl}docs/components/<name>.md for props and examples. Use a component before hand-rolling markup.`,
+    "- Everything sits inside one `HorizonProvider` (theme `light` or `dark`, density). Check both themes.",
+    "- Style your own markup with the `hz` token utilities (`bg-hz-surface`, `text-hz-fg-muted`, `rounded-hz-card`, `shadow-hz-2`), never raw colours or Tailwind's default palette.",
+    "- A component rendered with no props shows demo content; pass real data props in app code.",
+    "- The AI gradient (`ai-1` to `ai-3`) marks AI at work only: live agent activity, AI actions and suggestions. Never on data, settings or decoration.",
+    `- Agents answering with UI: HorizonUI is an A2UI catalog (${siteUrl}a2ui/v1/catalog.json); validate messages before sending.`,
+    `- Tools: the \`@horizonloop/mcp\` MCP server searches, reads, validates and renders HorizonUI (${siteUrl}agents/).`,
+    "<!-- horizonui:end -->",
+    "",
+  ].join("\n");
 }

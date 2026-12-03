@@ -54,6 +54,12 @@ const hint = (key: string) => <span aria-hidden="true" className="flex"><Kbd key
 /**
  * The approval tray for one risky action. While pending it owns Escape (Deny), Enter (Allow once) and Cmd+Enter (Always allow)
  * for focus inside it; Deny opens a note field so the agent learns what to do instead. A decision collapses it to a receipt.
+ *
+ * @example
+ * ```tsx
+ * <PermissionPrompt />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/permission-prompt.md}
  */
 export function PermissionPrompt(props: PermissionPromptProps) {
   const demo = isDemo(props, ["decided", "decidedNote", "defaultNoteOpen"]);

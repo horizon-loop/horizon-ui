@@ -1,0 +1,237 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "billing-owners",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "billing-owners",
+      "path": "/",
+      "value": {
+        "props": [
+          {
+            "key": "Team",
+            "value": "Payments"
+          },
+          {
+            "key": "Slack",
+            "value": "#team-payments"
+          },
+          {
+            "key": "On call",
+            "value": "Devon Park, Li Wei"
+          },
+          {
+            "key": "Tier",
+            "value": "1 · 99.95% SLO"
+          },
+          {
+            "key": "Repo",
+            "value": "acme/billing",
+            "mono": true
+          },
+          {
+            "key": "Language",
+            "value": "Kotlin, Postgres",
+            "group": "Stack"
+          },
+          {
+            "key": "Deploys",
+            "value": "~6 a week",
+            "group": "Stack"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "billing-owners",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "owner",
+            "tags",
+            "facts",
+            "reviewers",
+            "services"
+          ]
+        },
+        {
+          "id": "owner",
+          "component": "Card",
+          "padding": "md",
+          "child": "ownerRow"
+        },
+        {
+          "id": "ownerRow",
+          "component": "Row",
+          "gap": 3,
+          "align": "center",
+          "children": [
+            "avatar",
+            "who",
+            "dm"
+          ]
+        },
+        {
+          "id": "avatar",
+          "component": "Avatar",
+          "name": "Mara Ito",
+          "size": 40,
+          "status": "online"
+        },
+        {
+          "id": "who",
+          "component": "Column",
+          "weight": 1,
+          "gap": 0,
+          "children": [
+            "name",
+            "role"
+          ]
+        },
+        {
+          "id": "name",
+          "component": "Text",
+          "text": "**Mara Ito**"
+        },
+        {
+          "id": "role",
+          "component": "Text",
+          "variant": "caption",
+          "text": "Engineering lead, Payments"
+        },
+        {
+          "id": "dm",
+          "component": "IconButton",
+          "icon": "Chat",
+          "label": "Message Mara",
+          "variant": "ghost",
+          "onClick": {
+            "event": {
+              "name": "people.message",
+              "context": {
+                "user": "mara"
+              }
+            }
+          }
+        },
+        {
+          "id": "tags",
+          "component": "Row",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "t1",
+            "t2",
+            "t3"
+          ]
+        },
+        {
+          "id": "t1",
+          "component": "Tag",
+          "label": "billing",
+          "color": "cat-1"
+        },
+        {
+          "id": "t2",
+          "component": "Tag",
+          "label": "invoices",
+          "color": "cat-5"
+        },
+        {
+          "id": "t3",
+          "component": "Tag",
+          "label": "stripe",
+          "color": "cat-7"
+        },
+        {
+          "id": "facts",
+          "component": "PropertyGrid",
+          "rows": {
+            "@path": "/props"
+          },
+          "collapsibleGroups": true
+        },
+        {
+          "id": "reviewers",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "revLabel",
+            "revStack"
+          ]
+        },
+        {
+          "id": "revLabel",
+          "component": "Text",
+          "text": "Can approve changes"
+        },
+        {
+          "id": "revStack",
+          "component": "AvatarStack",
+          "size": 24,
+          "max": 4,
+          "people": [
+            {
+              "name": "Mara Ito"
+            },
+            {
+              "name": "Devon Park"
+            },
+            {
+              "name": "Li Wei"
+            },
+            {
+              "name": "Sam Ortiz"
+            },
+            {
+              "name": "Ana Ruiz"
+            }
+          ]
+        },
+        {
+          "id": "services",
+          "component": "Row",
+          "gap": 2,
+          "wrap": true,
+          "align": "center",
+          "children": [
+            "s1",
+            "s2",
+            "runbook"
+          ]
+        },
+        {
+          "id": "s1",
+          "component": "ResourceChip",
+          "name": "billing-api",
+          "color": "cat-1"
+        },
+        {
+          "id": "s2",
+          "component": "ResourceChip",
+          "name": "invoice-worker",
+          "color": "cat-5"
+        },
+        {
+          "id": "runbook",
+          "component": "Link",
+          "label": "Runbook",
+          "href": "https://wiki.example.com/payments/runbook",
+          "external": true
+        }
+      ]
+    }
+  }
+]

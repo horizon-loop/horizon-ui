@@ -47,6 +47,20 @@ export interface ToolRunProps {
 
 /**
  * One tool call as a raised keycap row: tool icon, title, status and duration. Opening it shows the arguments and the result.
+ *
+ * @example
+ * ```tsx
+ * const STATES = [
+ *   { id: "p", tool: "search", title: "Search for defaultRate", status: "pending" as const },
+ *   { id: "r", tool: "web", title: "Fetch the rate table notes", status: "running" as const },
+ *   { id: "s", tool: "read_file", title: "Read RateTable.kt", status: "success" as const, durationMs: 90 },
+ *   { id: "e", tool: "bash", title: "./build test --only InvoiceServiceTest", status: "error" as const, durationMs: 5100 },
+ *   { id: "d", tool: "edit_file", title: "Edit LedgerExport.kt", status: "denied" as const },
+ * ];
+ *
+ * <>{STATES.map((c) => <ToolRun key={c.id} call={c} />)}</>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tool-run.md}
  */
 export function ToolRun(props: ToolRunProps) {
   const demo = isDemo(props, ["open", "defaultOpen"]);
@@ -108,7 +122,14 @@ export interface ToolRunGroupProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** "Used N tools" summary chip that opens to the list of ToolRun rows. Stays open while a call is in flight. */
+/** "Used N tools" summary chip that opens to the list of ToolRun rows. Stays open while a call is in flight.
+ *
+ * @example
+ * ```tsx
+ * <ToolRunGroup />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tool-run-group.md}
+ */
 export function ToolRunGroup(props: ToolRunGroupProps) {
   const demo = isDemo(props, ["open", "defaultOpen"]);
   const { calls = demo ? DEMO_TOOL_CALLS : [], open, defaultOpen, onOpenChange, className, ref } = props;

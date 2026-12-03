@@ -34,7 +34,22 @@ const ANNOUNCE: Record<Exclude<RunStatus, "idle">, string> = { running: "Running
 const IDLE_CHIP = "text-hz-fg hover:bg-hz-hover";
 const STOP = "text-hz-danger";
 
-/** Run configuration chip with a configuration menu and the run, debug, rerun and stop buttons. Needs HorizonProvider. */
+/** Run configuration chip with a configuration menu and the run, debug, rerun and stop buttons. Needs HorizonProvider.
+ *
+ * @example
+ * ```tsx
+ * const cap = "text-hz-xs text-hz-fg-subtle";
+ *
+ * const item = { display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" } as const;
+ *
+ * <>
+ *   {(["idle", "running", "debugging", "building"] as const).map((s) => (
+ *     <div key={s} style={item}><span className={cap}>{s}</span><RunControl status={s} /></div>
+ *   ))}
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/run-control.md}
+ */
 export function RunControl(props: RunControlProps) {
   const demo = isDemo(props, ["status"]);
   const {

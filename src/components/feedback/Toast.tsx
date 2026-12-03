@@ -193,7 +193,14 @@ function LiveToast({ entry, slide }: { entry: Entry; slide: boolean }) {
 
 /** Renders the toast stack (newest at the bottom). Mount once near the app root. The region is a polite live
  * region; error toasts carry `role="alert"` so they are announced assertively. Not portalled: it lives in the tree
- * so it inherits theme and density. */
+ * so it inherits theme and density.
+ *
+ * @example
+ * ```tsx
+ * <Toaster demo />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/toaster.md}
+ */
 export function Toaster({ position = "bottom-right", max = 5, demo = false, className, ref }: ToasterProps) {
   const items = useSyncExternalStore(subscribe, snapshot, snapshot);
   const { reducedMotion } = useHorizon();

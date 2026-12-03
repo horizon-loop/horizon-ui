@@ -1,0 +1,195 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "spend-report",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "spend-report",
+      "path": "/",
+      "value": {
+        "usage": {
+          "input": 18400000,
+          "output": 2950000,
+          "cached": 9100000,
+          "cost": 412.4,
+          "history": [
+            9,
+            14,
+            11,
+            18,
+            22,
+            16,
+            25,
+            19,
+            28,
+            24,
+            31,
+            27
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "spend-report",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "usage",
+            "byAgent",
+            "agents",
+            "note"
+          ]
+        },
+        {
+          "id": "usage",
+          "component": "TokenUsage",
+          "period": "December",
+          "input": {
+            "@path": "/usage/input"
+          },
+          "output": {
+            "@path": "/usage/output"
+          },
+          "cached": {
+            "@path": "/usage/cached"
+          },
+          "cost": {
+            "@path": "/usage/cost"
+          },
+          "currency": "USD",
+          "budget": 600,
+          "history": {
+            "@path": "/usage/history"
+          }
+        },
+        {
+          "id": "byAgent",
+          "component": "Divider",
+          "label": "By agent"
+        },
+        {
+          "id": "agents",
+          "component": "List",
+          "direction": "vertical",
+          "children": [
+            "a1",
+            "a2",
+            "a3"
+          ]
+        },
+        {
+          "id": "a1",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "a1av",
+            "a1name",
+            "a1cost"
+          ]
+        },
+        {
+          "id": "a1av",
+          "component": "Avatar",
+          "name": "Apollo",
+          "bot": true,
+          "size": 24
+        },
+        {
+          "id": "a1name",
+          "component": "Text",
+          "weight": 1,
+          "text": "Apollo · refactors"
+        },
+        {
+          "id": "a1cost",
+          "component": "DeltaPill",
+          "value": "$268",
+          "delta": 14.2,
+          "tone": "warning"
+        },
+        {
+          "id": "a2",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "a2av",
+            "a2name",
+            "a2cost"
+          ]
+        },
+        {
+          "id": "a2av",
+          "component": "Avatar",
+          "name": "Reviewer",
+          "bot": true,
+          "size": 24
+        },
+        {
+          "id": "a2name",
+          "component": "Text",
+          "weight": 1,
+          "text": "Reviewer · pull requests"
+        },
+        {
+          "id": "a2cost",
+          "component": "DeltaPill",
+          "value": "$97",
+          "delta": -3.1,
+          "tone": "success"
+        },
+        {
+          "id": "a3",
+          "component": "Row",
+          "align": "center",
+          "gap": 2,
+          "children": [
+            "a3av",
+            "a3name",
+            "a3cost"
+          ]
+        },
+        {
+          "id": "a3av",
+          "component": "Avatar",
+          "name": "Triage",
+          "bot": true,
+          "size": 24
+        },
+        {
+          "id": "a3name",
+          "component": "Text",
+          "weight": 1,
+          "text": "Triage · issues"
+        },
+        {
+          "id": "a3cost",
+          "component": "DeltaPill",
+          "value": "$47",
+          "delta": 0.8,
+          "tone": "neutral"
+        },
+        {
+          "id": "note",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Lightbulb",
+          "title": "Cut it by a third",
+          "text": "68% of Apollo's tokens re-read the same files. Turning on prompt caching for refactors would save about $90."
+        }
+      ]
+    }
+  }
+]

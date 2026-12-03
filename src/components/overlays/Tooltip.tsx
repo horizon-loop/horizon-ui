@@ -21,7 +21,14 @@ export interface TooltipProps {
   className?: string;
 }
 
-/** Hover and focus label. Needs HorizonProvider (it owns the single Tooltip.Provider). */
+/** Hover and focus label. Needs HorizonProvider (it owns the single Tooltip.Provider).
+ *
+ * @example
+ * ```tsx
+ * <Tooltip defaultOpen />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tooltip.md}
+ */
 export function Tooltip(props: TooltipProps) {
   const demo = isDemo(props, ["side", "open", "defaultOpen", "delay"]);
   const {

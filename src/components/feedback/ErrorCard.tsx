@@ -32,7 +32,14 @@ const DEFAULT_STACK = [
   "    at com.example.http.Server.handle(Server.kt:120)",
 ].join("\n");
 
-/** A failure summary with an expandable stack trace, Retry and Copy. */
+/** A failure summary with an expandable stack trace, Retry and Copy.
+ *
+ * @example
+ * ```tsx
+ * <ErrorCard />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/error-card.md}
+ */
 export function ErrorCard(props: ErrorCardProps) {
   const demo = isDemo(props);
   const {

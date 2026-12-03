@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Publish @horizonloop/ui and then @horizonloop/a2ui from a clean checkout of main.
+# Publish @horizonloop/ui, @horizonloop/a2ui, @horizonloop/a2ui-agent and @horizonloop/mcp from a clean checkout of main.
 #
-#   npm run release:npm              publish both (npm asks for a one-time code when the account needs one)
-#   npm run release:npm -- --dry-run build and pack both, upload nothing
+#   npm run release:npm              publish all four (npm asks for a one-time code when the account needs one)
+#   npm run release:npm -- --dry-run build and pack all four, upload nothing
 #
 # A package whose version is already on npm is skipped, so a run that failed half way can be repeated.
 set -euo pipefail
@@ -61,13 +61,32 @@ else
   npm publish -w @horizonloop/a2ui --access public $dry_run
 fi
 
+# The agent packages: the kit builds on @horizonloop/a2ui; the MCP server bundles the docs data and needs dist/horizon-ui.css.
+say "@horizonloop/a2ui-agent $version"
+if published @horizonloop/a2ui-agent; then
+  echo "already on npm, skipped"
+else
+  npm run build -w @horizonloop/a2ui-agent
+  npm publish -w @horizonloop/a2ui-agent --access public $dry_run
+fi
+
+say "@horizonloop/mcp $version"
+if published @horizonloop/mcp; then
+  echo "already on npm, skipped"
+else
+  [ -f dist/horizon-ui.css ] || npm run build
+  npm run build -w @horizonloop/mcp
+  npm run smoke -w @horizonloop/mcp
+  npm publish -w @horizonloop/mcp --access public $dry_run
+fi
+
 if [ -n "$dry_run" ]; then
   say "Dry run done: nothing was uploaded"
   exit 0
 fi
 
 say "Checking the registry"
-for pkg in @horizonloop/ui @horizonloop/a2ui; do
+for pkg in @horizonloop/ui @horizonloop/a2ui @horizonloop/a2ui-agent @horizonloop/mcp; do
   for _ in 1 2 3 4 5 6; do
     published "$pkg" && break
     sleep 10

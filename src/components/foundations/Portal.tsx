@@ -1,7 +1,19 @@
 import { Portal as RPortal } from "radix-ui";
 import { useHorizon } from "./HorizonProvider";
 
-/** Portals children while re-wrapping them in the current theme and density. */
+/** Portals children while re-wrapping them in the current theme and density.
+ *
+ * @example
+ * ```tsx
+ * // Renders into document.body (or `container`), still in the dark theme.
+ * <HorizonProvider theme="dark">
+ *   <Portal>
+ *     <Badge tone="success" variant="soft">42 tests passed</Badge>
+ *   </Portal>
+ * </HorizonProvider>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/portal.md}
+ */
 export function Portal({ children, container }: { children?: React.ReactNode; container?: HTMLElement | null }) {
   const { theme, density, reducedMotion } = useHorizon();
   const wrapped = (

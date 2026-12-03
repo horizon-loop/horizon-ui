@@ -60,7 +60,14 @@ export function StepConnector({ filled, vertical }: { filled: boolean; vertical:
   );
 }
 
-/** Ordered build/task steps joined by connectors. The active step shows a spinner. */
+/** Ordered build/task steps joined by connectors. The active step shows a spinner.
+ *
+ * @example
+ * ```tsx
+ * <ProgressSteps />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/progress-steps.md}
+ */
 export function ProgressSteps(props: ProgressStepsProps) {
   const demo = isDemo(props);
   const { steps = demo ? DEFAULT_STEPS : [], orientation = "horizontal", className, ref } = props;

@@ -30,7 +30,14 @@ export interface DropdownMenuProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** Tactile tray menu opened from a trigger: items, checkboxes, radio groups, submenus, separators and labels. Content renders through Portal; `ref` is the content element. */
+/** Tactile tray menu opened from a trigger: items, checkboxes, radio groups, submenus, separators and labels. Content renders through Portal; `ref` is the content element.
+ *
+ * @example
+ * ```tsx
+ * <DropdownMenu defaultOpen modal={false} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/dropdown-menu.md}
+ */
 export function DropdownMenu(props: DropdownMenuProps) {
   const demo = isDemo(props, ["modal"]);
   const {

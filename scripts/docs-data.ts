@@ -69,7 +69,7 @@ export interface DocsData {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PREVIEWS = join(ROOT, ".design-sync/previews");
 
-const slugOf = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2").toLowerCase();
+export const slugOf = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2").toLowerCase();
 
 /** "CanvasTools" → "Canvas tools", "AIActions" → "AI actions". */
 function storyTitle(id: string): string {
@@ -424,8 +424,9 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
     "## Docs",
     "",
     `- [Install guide for coding agents](${siteUrl}install.md): find the project's framework, then its steps and versions`,
-    `- [Getting started](${siteUrl}docs/#/): install, HorizonProvider, theming and density, the demo rule, the four materials`,
-    `- [Components](${siteUrl}docs/#/components): every component by family`,
+    `- [Getting started](${siteUrl}docs/index.md): install, HorizonProvider, theming and density, the demo rule, the AI gradient rule`,
+    `- [Everything in one file](${siteUrl}llms-full.txt): getting started, install, every component page and the A2UI instructions`,
+    `- [Components as data](${siteUrl}docs/components.json): every component's props, stories, keyboard and native runtimes`,
     `- [Kitchen sink](${siteUrl}kitchensink/): every component, live, light and dark`,
     `- [A2UI catalog](${siteUrl}a2ui/v1/catalog.json): HorizonUI as an A2UI 1.0 catalog for generative UI, with renderers for web (@horizonloop/a2ui), Compose (Android, desktop, iOS), SwiftUI, GPUI and zgx (${siteUrl}a2ui/)`,
     "",
@@ -433,7 +434,7 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
   for (const g of CATALOG) {
     lines.push(`## ${g.group}`, "", `${g.blurb}`, "");
     for (const c of data.components.filter((x) => x.family === g.group)) {
-      lines.push(`- [${c.name}](${siteUrl}docs/#/components/${c.slug}): ${c.summary.replace(/`/g, "")}`);
+      lines.push(`- [${c.name}](${siteUrl}docs/components/${c.slug}.md): ${c.summary.replace(/`/g, "")}`);
     }
     lines.push("");
   }

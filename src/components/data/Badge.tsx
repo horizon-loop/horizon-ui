@@ -28,7 +28,20 @@ const variantClass = (tone: Tone, variant: NonNullable<BadgeProps["variant"]>) =
   variant === "solid" ? `${TONE_FILL[tone]} ${FILL_TEXT[tone]}` : variant === "soft" ? TONE_TINT[tone] : `border ${OUTLINE_BORDER[tone]} ${TONE_FG[tone]}`;
 const SIZE = { sm: "h-4 px-2 [&_svg]:size-2.5", md: "h-5.5 px-2.5 [&_svg]:size-3" } as const;
 
-/** Small status label. `ai` tone is reserved for AI-related UI. */
+/** Small status label. `ai` tone is reserved for AI-related UI.
+ *
+ * @example
+ * ```tsx
+ * const TONES = ["neutral", "accent", "success", "warning", "danger", "info", "ai"] as const;
+ *
+ * const LABEL: Record<(typeof TONES)[number], string> = {
+ *   neutral: "Draft", accent: "New", success: "Passed", warning: "Flaky", danger: "Failed", info: "Queued", ai: "Apollo",
+ * };
+ *
+ * <>{TONES.map((t) => <Badge key={t} tone={t} variant="soft">{LABEL[t]}</Badge>)}</>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/badge.md}
+ */
 export function Badge(props: BadgeProps) {
   const demo = isDemo(props);
   const { tone = "accent", variant = "soft", size = "md", icon, children = demo ? "New" : undefined, className, ref } = props;

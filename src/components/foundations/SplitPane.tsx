@@ -29,7 +29,31 @@ export interface SplitPaneProps {
 /** Two resizable panes with a 1px divider and a 6px hit area; arrow keys resize by 16px.
  * `size` belongs to the `fixed` pane (first by default); with `fixed="second"` the divider moves opposite to the arrow keys' direction of growth.
  * `bare` is the floating-panel layout: unpadded panes and a 6px transparent divider that shows a line on hover and drag and a focus ring on keyboard focus.
- * `collapsed` hides the fixed pane and its divider (keeping the tree stable); with `animated` the size change transitions. */
+ * `collapsed` hides the fixed pane and its divider (keeping the tree stable); with `animated` the size change transitions.
+ *
+ * @example
+ * ```tsx
+ * const Explorer = () => (
+ *   <div className="p-3 text-hz-sm text-hz-fg-muted">
+ *     <div className="hz-caps text-hz-xs text-hz-fg-subtle mb-2">Explorer</div>
+ *     <div>InvoiceService.kt</div>
+ *     <div>RateTable.kt</div>
+ *     <div>TaxRule.kt</div>
+ *   </div>
+ * );
+ *
+ * const Editor = () => (
+ *   <div className="p-3 font-hz-mono text-hz-sm text-hz-fg">
+ *     <div>class InvoiceService(</div>
+ *     <div>&nbsp;&nbsp;private val rates: RateTable,</div>
+ *     <div>)</div>
+ *   </div>
+ * );
+ *
+ * <SplitPane defaultSize={150} min={80} max={260} aria-label="Resize explorer" first={<Explorer />} second={<Editor />} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/split-pane.md}
+ */
 export function SplitPane(props: SplitPaneProps) {
   const demo = isDemo(props, ["defaultSize", "size", "min", "max", "fixed", "bare", "collapsed", "animated"]);
   const {

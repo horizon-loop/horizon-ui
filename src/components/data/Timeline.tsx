@@ -24,7 +24,22 @@ const NODE = {
   pending: "bg-hz-surface ring-1 ring-hz-line-strong text-hz-fg-subtle",
 } as const;
 
-/** Vertical event list on a 1px rail. Nodes show status; the active node pulses. */
+/** Vertical event list on a 1px rail. Nodes show status; the active node pulses.
+ *
+ * @example
+ * ```tsx
+ * const DEPLOY = [
+ *   { id: "checkout", title: "Checkout", time: "12:01:04", description: "Cloned main at 9f3c2a1", status: "done" as const },
+ *   { id: "build", title: "Build", time: "12:01:19", description: "Compiled 214 modules", status: "done" as const },
+ *   { id: "test", title: "Test", time: "12:02:41", description: "1,284 tests passed", status: "done" as const },
+ *   { id: "deploy", title: "Deploy", time: "12:03:05", description: "Rolling out to 3 of 8 regions", status: "active" as const },
+ *   { id: "smoke", title: "Smoke test", description: "Waiting for deploy", status: "pending" as const },
+ * ];
+ *
+ * <Timeline items={DEPLOY} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/timeline.md}
+ */
 export function Timeline(props: TimelineProps) {
   const demo = isDemo(props);
   const { items = demo ? DEFAULT_ITEMS : [], className, ref } = props;

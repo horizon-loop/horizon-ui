@@ -40,7 +40,16 @@ function KindIcon({ item }: { item: ContextItem }) {
   return <span aria-hidden="true" className="flex text-hz-fg-muted [&_svg]:size-4">{KIND_ICON[item.kind]}</span>;
 }
 
-/** The things an agent can see, as cards: kind icon, label, detail and token count. Pin and Remove show on hover and whenever focus is inside. */
+/** The things an agent can see, as cards: kind icon, label, detail and token count. Pin and Remove show on hover and whenever focus is inside.
+ *
+ * @example
+ * ```tsx
+ * const noop = () => {};
+ *
+ * <ContextTray onRemove={noop} onPinChange={noop} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/context-tray.md}
+ */
 export function ContextTray(props: ContextTrayProps) {
   const demo = isDemo(props, ["layout"]);
   const { items = demo ? DEMO_CONTEXT : [], onRemove, onPinChange, layout = "row", className, ref } = props;

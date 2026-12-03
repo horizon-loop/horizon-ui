@@ -9,7 +9,18 @@ export interface DividerProps {
   ref?: React.Ref<HTMLDivElement>;
 }
 
-/** 1px hairline; with a label the line splits around the text. */
+/** 1px hairline; with a label the line splits around the text.
+ *
+ * @example
+ * ```tsx
+ * <Stack gap={3}>
+ *   <span className="text-hz-sm text-hz-fg">InvoiceService.kt</span>
+ *   <Divider />
+ *   <span className="text-hz-sm text-hz-fg-muted">RateTable.kt</span>
+ * </Stack>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/divider.md}
+ */
 export function Divider({ orientation = "horizontal", variant = "solid", label, className, ref }: DividerProps) {
   if (orientation === "vertical") {
     return <div ref={ref} role="separator" aria-orientation="vertical" className={cn("w-px self-stretch shrink-0 bg-hz-line", className)} />;

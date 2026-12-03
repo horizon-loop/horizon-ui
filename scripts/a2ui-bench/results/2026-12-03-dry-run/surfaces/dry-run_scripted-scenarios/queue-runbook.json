@@ -1,0 +1,109 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "queue-runbook",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "queue-runbook",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "steps",
+            "divider",
+            "links"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "Alert fires when `jobs.ready` stays above **5,000** for 10 minutes. Most backlogs are one stuck worker."
+        },
+        {
+          "id": "steps",
+          "component": "Accordion",
+          "type": "single",
+          "variant": "card",
+          "value": [
+            "check"
+          ],
+          "items": [
+            {
+              "value": "check",
+              "title": "1. Find the stuck worker",
+              "icon": "Search",
+              "meta": "2 min",
+              "content": "checkBody"
+            },
+            {
+              "value": "scale",
+              "title": "2. Scale the workers",
+              "icon": "Layers",
+              "meta": "5 min",
+              "content": "scaleBody"
+            },
+            {
+              "value": "drain",
+              "title": "3. Drain poison jobs",
+              "icon": "Trash",
+              "meta": "10 min",
+              "content": "drainBody"
+            }
+          ]
+        },
+        {
+          "id": "checkBody",
+          "component": "CodeBlock",
+          "language": "bash",
+          "code": "kubectl -n jobs top pods --sort-by=cpu\nkubectl -n jobs logs deploy/worker \\\n  --since=15m | grep -c TIMEOUT"
+        },
+        {
+          "id": "scaleBody",
+          "component": "Markdown",
+          "source": "Raise `worker.replicas` from 8 to 16 in **values-prod.yaml**. The queue drains at about 900 jobs a minute per 8 workers."
+        },
+        {
+          "id": "drainBody",
+          "component": "Markdown",
+          "source": "Jobs that failed 5 times move to `jobs.dead`. Inspect a sample, then purge:\n\n`hz jobs purge --queue dead --older-than 1h`"
+        },
+        {
+          "id": "divider",
+          "component": "Divider",
+          "variant": "dashed"
+        },
+        {
+          "id": "links",
+          "component": "Row",
+          "gap": 4,
+          "children": [
+            "l1",
+            "l2"
+          ]
+        },
+        {
+          "id": "l1",
+          "component": "Link",
+          "label": "Queue dashboard",
+          "href": "https://grafana.example.com/d/jobs",
+          "external": true
+        },
+        {
+          "id": "l2",
+          "component": "Link",
+          "label": "Past incidents",
+          "href": "https://wiki.example.com/incidents?tag=queue",
+          "muted": true
+        }
+      ]
+    }
+  }
+]

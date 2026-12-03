@@ -33,7 +33,20 @@ const InGroup = createContext<{ disabled?: boolean } | null>(null);
 
 const ORIENTATION = { vertical: "flex-col gap-3", horizontal: "flex-row flex-wrap gap-x-6 gap-y-3" } as const;
 
-/** Exclusive choice. Pass `options`, or `Radio` children for a custom layout. */
+/** Exclusive choice. Pass `options`, or `Radio` children for a custom layout.
+ *
+ * @example
+ * ```tsx
+ * const STRATEGIES = [
+ *   { value: "merge", label: "Merge", description: "Keep every commit and add a merge commit" },
+ *   { value: "rebase", label: "Rebase", description: "Replay commits on top of the target branch" },
+ *   { value: "squash", label: "Squash and merge", description: "Combine all commits into one" },
+ * ];
+ *
+ * <RadioGroup aria-label="Merge strategy" options={STRATEGIES} defaultValue="rebase" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/radio-group.md}
+ */
 export function RadioGroup(props: RadioGroupProps) {
   const demo = isDemo(props);
   const {
@@ -77,7 +90,18 @@ export function RadioGroup(props: RadioGroupProps) {
   );
 }
 
-/** One radio with its label; place inside a `RadioGroup`. A standalone Radio (outside any group) is its own single-item group. */
+/** One radio with its label; place inside a `RadioGroup`. A standalone Radio (outside any group) is its own single-item group.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroup aria-label="Line endings" defaultValue="lf">
+ *   <Radio value="lf">LF (Unix and macOS)</Radio>
+ *   <Radio value="crlf">CRLF (Windows)</Radio>
+ *   <Radio value="cr" description="Rarely used; kept for legacy files">CR (Classic)</Radio>
+ * </RadioGroup>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/radio.md}
+ */
 export function Radio(props: RadioProps) {
   const demo = isDemo(props);
   const inGroup = useContext(InGroup);

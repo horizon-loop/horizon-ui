@@ -154,6 +154,10 @@ export function ComponentPage({ doc, theme }: { doc: ComponentDoc; theme: Theme 
             {doc.related.map((r) => <a key={r} href={href.component(DOCS.find((d) => d.name === r)!.slug)}>{r}</a>)}
           </RailGroup>
         )}
+        {/* The page as Markdown, for agents: the same content as a static file they can fetch (scripts/agent-docs.ts). */}
+        <RailGroup title="For agents">
+          <a className="mono doc-src" href={`../docs/components/${doc.slug}.md`}>{doc.slug}.md</a>
+        </RailGroup>
         <RailGroup title="Source">
           <a className="mono doc-src" href={REPOS.react + doc.source}><Path path={doc.source.replace(/^src\/(components\/)?/, "")} /></a>
           {natives.gpui && <a className="mono doc-src" href={REPOS.gpui + natives.gpui.path}><Path path={natives.gpui.path.replace(/^crates\/[^/]+\/src\/(components\/)?/, "")} /></a>}

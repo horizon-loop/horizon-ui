@@ -17,7 +17,14 @@ export interface EmptyStateProps {
 
 const SIZE = { sm: "gap-2 px-4 py-6", md: "gap-3 px-6 py-12" } as const;
 
-/** Centred placeholder for a view with nothing to show. */
+/** Centred placeholder for a view with nothing to show.
+ *
+ * @example
+ * ```tsx
+ * <EmptyState />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/empty-state.md}
+ */
 export function EmptyState(props: EmptyStateProps) {
   const demo = isDemo(props);
   const {

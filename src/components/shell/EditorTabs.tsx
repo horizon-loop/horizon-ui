@@ -45,7 +45,21 @@ const SLOT = "absolute right-1.5 top-1/2 grid size-4 -translate-y-1/2 place-item
 /** The fade is always on the scroller; its two widths are set through custom properties (0 when nothing is clipped). */
 const FADE = "[mask-image:linear-gradient(to_right,transparent,oklch(0%_0_0)_var(--hz-fade-l),oklch(0%_0_0)_calc(100%_-_var(--hz-fade-r)),transparent)]";
 
-/** The open-files strip above the editor. A roving tablist: arrows move focus, Delete or Backspace closes the focused tab. */
+/** The open-files strip above the editor. A roving tablist: arrows move focus, Delete or Backspace closes the focused tab.
+ *
+ * @example
+ * ```tsx
+ * const shell = "overflow-hidden rounded-hz-tray bg-hz-surface shadow-hz-2";
+ *
+ * const cap = "mb-2 text-hz-xs text-hz-fg-subtle";
+ *
+ * <>
+ *   <div className={cap}>Dirty, plain, preview (italic) and pinned tabs</div>
+ *   <div className={shell}><EditorTabs /></div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/editor-tabs.md}
+ */
 export function EditorTabs(props: EditorTabsProps) {
   const demo = isDemo(props);
   const { tabs = demo ? DEMO_TABS : [], active, defaultActive, onActiveChange, onClose, actions, className, ref } = props;

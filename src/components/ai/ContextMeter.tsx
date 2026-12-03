@@ -38,7 +38,14 @@ const RING_TONE = { ok: "ink", warn: "warning", full: "danger" } as const;
 
 const levelOf = (pct: number): Level => (pct >= 95 ? "full" : pct >= 80 ? "warn" : "ok");
 
-/** Context window usage: a segmented bar by category, a "used / limit" label that warns from 80% and turns danger from 95%. */
+/** Context window usage: a segmented bar by category, a "used / limit" label that warns from 80% and turns danger from 95%.
+ *
+ * @example
+ * ```tsx
+ * <ContextMeter />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/context-meter.md}
+ */
 export function ContextMeter(props: ContextMeterProps) {
   const demo = isDemo(props, ["compact", "defaultOpen"]);
   const { used: usedProp, limit = demo ? 200_000 : 0, breakdown, compact = false, defaultOpen, className, ref } = props;

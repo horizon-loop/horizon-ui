@@ -1,0 +1,273 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "preview-env-form",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "preview-env-form",
+      "path": "/",
+      "value": {
+        "env": {
+          "branch": "feat/search-rewrite",
+          "region": "eu-west-2",
+          "size": "m",
+          "replicas": 2,
+          "seed": true,
+          "flags": [
+            "new-search",
+            "fuzzy-match"
+          ],
+          "ttl": 7
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "preview-env-form",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "header",
+            "card",
+            "actions"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "repo",
+            "branchTag"
+          ]
+        },
+        {
+          "id": "repo",
+          "component": "ResourceChip",
+          "name": "storefront",
+          "color": "cat-2"
+        },
+        {
+          "id": "branchTag",
+          "component": "Tag",
+          "label": "feat/search-rewrite",
+          "icon": "GitBranch"
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Preview environment",
+          "description": "Builds from the branch on every push.",
+          "child": "form"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "branchField",
+            "regionField",
+            "sizeField",
+            "replicasField",
+            "flagsField",
+            "seed",
+            "ttl"
+          ]
+        },
+        {
+          "id": "branchField",
+          "component": "FormField",
+          "label": "Branch",
+          "required": true,
+          "child": "branch"
+        },
+        {
+          "id": "branch",
+          "component": "TextField",
+          "value": {
+            "@path": "/env/branch"
+          },
+          "mono": true,
+          "leading": "GitBranch",
+          "@checks": [
+            {
+              "condition": {
+                "@call": "required",
+                "args": {
+                  "value": {
+                    "@path": "/env/branch"
+                  }
+                }
+              },
+              "message": "Pick a branch."
+            }
+          ]
+        },
+        {
+          "id": "regionField",
+          "component": "FormField",
+          "label": "Region",
+          "hint": "Closest to the search index.",
+          "child": "region"
+        },
+        {
+          "id": "region",
+          "component": "Select",
+          "value": {
+            "@path": "/env/region"
+          },
+          "options": [
+            {
+              "value": "eu-west-2",
+              "label": "eu-west-2 · London"
+            },
+            {
+              "value": "us-east-1",
+              "label": "us-east-1 · Virginia"
+            },
+            {
+              "value": "ap-south-1",
+              "label": "ap-south-1 · Mumbai"
+            }
+          ]
+        },
+        {
+          "id": "sizeField",
+          "component": "FormField",
+          "label": "Instance size",
+          "child": "size"
+        },
+        {
+          "id": "size",
+          "component": "SegmentedControl",
+          "value": {
+            "@path": "/env/size"
+          },
+          "options": [
+            {
+              "value": "s",
+              "label": "Small"
+            },
+            {
+              "value": "m",
+              "label": "Medium"
+            },
+            {
+              "value": "l",
+              "label": "Large"
+            }
+          ]
+        },
+        {
+          "id": "replicasField",
+          "component": "FormField",
+          "label": "Replicas",
+          "child": "replicas"
+        },
+        {
+          "id": "replicas",
+          "component": "NumberField",
+          "value": {
+            "@path": "/env/replicas"
+          },
+          "min": 1,
+          "max": 6,
+          "step": 1
+        },
+        {
+          "id": "flagsField",
+          "component": "FormField",
+          "label": "Feature flags",
+          "child": "flags"
+        },
+        {
+          "id": "flags",
+          "component": "TagInput",
+          "value": {
+            "@path": "/env/flags"
+          },
+          "suggestions": [
+            "new-search",
+            "fuzzy-match",
+            "semantic-rank",
+            "dark-checkout"
+          ],
+          "placeholder": "Add flag"
+        },
+        {
+          "id": "seed",
+          "component": "Switch",
+          "checked": {
+            "@path": "/env/seed"
+          },
+          "label": "Seed with anonymised production data"
+        },
+        {
+          "id": "ttl",
+          "component": "Slider",
+          "label": "Delete after (days)",
+          "value": {
+            "@path": "/env/ttl"
+          },
+          "min": 1,
+          "max": 14,
+          "steps": 13,
+          "showValue": true,
+          "marks": [
+            1,
+            7,
+            14
+          ]
+        },
+        {
+          "id": "actions",
+          "component": "Tray",
+          "padding": "sm",
+          "children": [
+            "cancel",
+            "create"
+          ]
+        },
+        {
+          "id": "cancel",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Cancel",
+          "action": {
+            "event": {
+              "name": "env.cancel"
+            }
+          }
+        },
+        {
+          "id": "create",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Create environment",
+          "leading": "Rocket",
+          "action": {
+            "event": {
+              "name": "env.create",
+              "context": {
+                "env": {
+                  "@path": "/env"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

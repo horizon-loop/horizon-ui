@@ -1,0 +1,169 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "pr-review",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "pr-review",
+      "path": "/",
+      "value": {
+        "review": {
+          "active": "sig",
+          "findings": [
+            {
+              "id": "sig",
+              "severity": "blocker",
+              "title": "Webhook payload is not verified",
+              "file": "src/webhooks/stripe.ts",
+              "line": 14,
+              "endLine": 16,
+              "reviewer": "Apollo",
+              "category": "security",
+              "codeStart": 12,
+              "code": "export async function handle(req: Request) {\n  const body = await req.json();\n  const event = body as Stripe.Event;\n  await apply(event);",
+              "reasoning": "Anyone who finds the URL can post a fake `invoice.paid`. Verify the signature header with the endpoint secret before parsing.",
+              "fixStart": 12,
+              "fix": [
+                " export async function handle(req: Request) {",
+                "-  const body = await req.json();",
+                "-  const event = body as Stripe.Event;",
+                "+  const raw = await req.text();",
+                "+  const sig = req.headers.get(SIG_HEADER);",
+                "+  const event = verify(raw, sig, SECRET);",
+                "   await apply(event);"
+              ],
+              "status": "open"
+            },
+            {
+              "id": "idem",
+              "severity": "major",
+              "title": "Events can be applied twice",
+              "file": "src/webhooks/stripe.ts",
+              "line": 22,
+              "category": "correctness",
+              "reasoning": "Stripe retries on timeouts. Store `event.id` and skip ones you have seen.",
+              "status": "open"
+            },
+            {
+              "id": "log",
+              "severity": "minor",
+              "title": "Logs the full customer object",
+              "file": "src/webhooks/stripe.ts",
+              "line": 31,
+              "category": "privacy",
+              "status": "open"
+            },
+            {
+              "id": "name",
+              "severity": "nit",
+              "title": "`apply` is vague; `applyStripeEvent`?",
+              "file": "src/webhooks/stripe.ts",
+              "line": 40,
+              "status": "open"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "pr-review",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "header",
+            "findings"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "title",
+            "people"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "**#482 Handle Stripe webhooks** · 4 findings"
+        },
+        {
+          "id": "people",
+          "component": "AvatarStack",
+          "size": 24,
+          "max": 3,
+          "people": [
+            {
+              "name": "Mara Ito"
+            },
+            {
+              "name": "Devon Park"
+            },
+            {
+              "name": "Li Wei"
+            },
+            {
+              "name": "Sam Ortiz"
+            }
+          ]
+        },
+        {
+          "id": "findings",
+          "component": "ReviewFinding",
+          "findings": {
+            "@path": "/review/findings"
+          },
+          "active": {
+            "@path": "/review/active"
+          },
+          "applyHint": "Apply commits the fix to this branch",
+          "onApplyFix": {
+            "event": {
+              "name": "review.applyFix",
+              "context": {
+                "pr": 482
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "review.replied",
+              "context": {
+                "pr": 482
+              }
+            }
+          },
+          "onDismiss": {
+            "event": {
+              "name": "review.dismissed",
+              "context": {
+                "pr": 482
+              }
+            }
+          },
+          "onReopen": {
+            "event": {
+              "name": "review.reopened",
+              "context": {
+                "pr": 482
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

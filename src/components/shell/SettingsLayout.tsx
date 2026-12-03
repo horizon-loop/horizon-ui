@@ -113,7 +113,14 @@ function ModelsForm() {
   );
 }
 
-/** Settings window body: searchable page tree on the left, breadcrumb title and page content on the right, action footer. Needs HorizonProvider. */
+/** Settings window body: searchable page tree on the left, breadcrumb title and page content on the right, action footer. Needs HorizonProvider.
+ *
+ * @example
+ * ```tsx
+ * <SettingsLayout className="flex-1" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/settings-layout.md}
+ */
 export function SettingsLayout(props: SettingsLayoutProps) {
   const demo = isDemo(props, ["modified", "search"]);
   const {

@@ -35,7 +35,24 @@ const CHEVRON: Record<ControlSize, string> = {
   lg: "w-hz-control-lg rounded-l-none px-0",
 };
 
-/** A main action plus a chevron that opens related actions. */
+/** A main action plus a chevron that opens related actions.
+ *
+ * @example
+ * ```tsx
+ * const DEPLOY = [
+ *   { label: "Deploy to staging", shortcut: "⌘D" },
+ *   { label: "Deploy to production" },
+ *   { label: "Roll back last release" },
+ * ];
+ *
+ * <>
+ *   <SplitButton />
+ *   <SplitButton variant="secondary" />
+ *   <SplitButton variant="secondary" menu={DEPLOY}>Deploy</SplitButton>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/split-button.md}
+ */
 export function SplitButton(props: SplitButtonProps) {
   const demo = isDemo(props);
   const {

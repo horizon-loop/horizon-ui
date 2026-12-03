@@ -30,7 +30,22 @@ const DOT: Record<AgentState, NonNullable<StatusDotProps["status"]>> = {
   idle: "idle", thinking: "ai", acting: "ai", waiting: "warning", error: "error", done: "success",
 };
 
-/** Sessions of an agent: a raised highlight glides between rows (TrackList pattern); roving focus, Enter or click selects. */
+/** Sessions of an agent: a raised highlight glides between rows (TrackList pattern); roving focus, Enter or click selects.
+ *
+ * @example
+ * ```tsx
+ * const SESSIONS = [
+ *   { id: "s1", title: "Move InvoiceService onto RateTable", status: "acting" as const, updated: "now", branch: "rate-table-refactor", changes: { added: 42, removed: 31 } },
+ *   { id: "s2", title: "Approve the ledger export change", status: "waiting" as const, updated: "2m", branch: "ledger-export", changes: { added: 8, removed: 2 }, unread: true },
+ *   { id: "s3", title: "Fix flaky currency rounding test", status: "error" as const, updated: "14m", branch: "fix-rounding-test", changes: { added: 3, removed: 3 } },
+ *   { id: "s4", title: "Document the RateTable cache", status: "done" as const, updated: "1h", branch: "docs-rate-table", changes: { added: 64, removed: 0 } },
+ *   { id: "s5", title: "Rename MissingRateException", status: "done" as const, updated: "3h", changes: { added: 12, removed: 12 } },
+ * ];
+ *
+ * <SessionList sessions={SESSIONS} defaultValue="s1" onNew={() => {}} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/session-list.md}
+ */
 export function SessionList(props: SessionListProps) {
   const demo = isDemo(props);
   const { sessions = demo ? DEMO_SESSIONS : [], value, defaultValue, onValueChange, onNew, className, ref } = props;

@@ -4,10 +4,29 @@ import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildDocsData, llmsTxt } from "../scripts/docs-data";
+import { componentMd, componentsManifest, docsIndexMd, llmsFull, readRuntimes } from "../scripts/agent-docs";
+import { version as VERSION } from "../package.json";
 import type { DocsData } from "../scripts/docs-data";
-import { installMd } from "./src/shared/agent-install";
+import { agentsSnippet, installMd } from "./src/shared/agent-install";
 
 const SITE_URL = "https://horizonui.dev/";
+
+/** Everything agents read, by output path: llms.txt and llms-full.txt, install.md, Getting started, a Markdown page per
+ * component and the components manifest (scripts/agent-docs.ts). */
+function agentFiles(data: DocsData): Map<string, string> {
+  const runtimes = readRuntimes();
+  const install = installMd(SITE_URL);
+  const files = new Map<string, string>([
+    ["llms.txt", llmsTxt(data, SITE_URL)],
+    ["llms-full.txt", llmsFull(data, runtimes, SITE_URL, install)],
+    ["install.md", install],
+    ["agents-snippet.md", agentsSnippet(SITE_URL)],
+    ["docs/index.md", docsIndexMd(SITE_URL)],
+    ["docs/components.json", JSON.stringify(componentsManifest(data, runtimes, VERSION, SITE_URL), null, 2)],
+  ]);
+  for (const c of data.components) files.set(`docs/components/${c.slug}.md`, componentMd(c, runtimes, SITE_URL));
+  return files;
+}
 const DOCS_ID = "virtual:hz-docs";
 
 /** The docs app's data (scripts/docs-data.ts), rebuilt from src/ and the stories on every build and dev start, served as
@@ -23,17 +42,16 @@ function docsData(): Plugin {
       data = undefined;
     },
     generateBundle() {
-      this.emitFile({ type: "asset", fileName: "llms.txt", source: llmsTxt(get(), SITE_URL) });
-      this.emitFile({ type: "asset", fileName: "install.md", source: installMd(SITE_URL) });
+      for (const [fileName, source] of agentFiles(get())) this.emitFile({ type: "asset", fileName, source });
     },
     configureServer(server) {
-      server.middlewares.use("/llms.txt", (_req, res) => {
-        res.setHeader("Content-Type", "text/plain; charset=utf-8");
-        res.end(llmsTxt(get(), SITE_URL));
-      });
-      server.middlewares.use("/install.md", (_req, res) => {
-        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
-        res.end(installMd(SITE_URL));
+      // The agent files, by path (dev reads the same map the build emits).
+      server.middlewares.use((req, res, next) => {
+        const path = decodeURIComponent((req.url ?? "").split("?")[0]).replace(/^\//, "");
+        const file = /\.(md|txt|json)$/.test(path) && !path.startsWith("a2ui/") ? agentFiles(get()).get(path) : undefined;
+        if (file === undefined) return next();
+        res.setHeader("Content-Type", path.endsWith(".json") ? "application/json; charset=utf-8" : path.endsWith(".md") ? "text/markdown; charset=utf-8" : "text/plain; charset=utf-8");
+        res.end(file);
       });
     },
     handleHotUpdate({ file, server }) {
@@ -87,6 +105,7 @@ export default defineConfig({
         privacy: resolve(__dirname, "privacy/index.html"),
         titanembed: resolve(__dirname, "embed/titan/index.html"),
         a2ui: resolve(__dirname, "a2ui/index.html"),
+        agents: resolve(__dirname, "agents/index.html"),
       },
     },
   },

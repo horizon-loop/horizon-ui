@@ -179,6 +179,12 @@ function TradeOffs({ option, id }: { option: QuestionOption; id: string }) {
  * your recommendation is starred; Other takes free text and Tell me more asks you before the user picks. Send answers it,
  * the thread under it carries the conversation, and an answered question collapses to its answer. Arrow keys move between
  * the answers of a single-answer question; Cmd+Enter sends from anywhere in it.
+ *
+ * @example
+ * ```tsx
+ * <Question />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/question.md}
  */
 export function Question(props: QuestionProps) {
   const demo = isDemo(props, ["multiple", "allowOther", "allowMore", "status"]);

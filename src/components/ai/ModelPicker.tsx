@@ -107,7 +107,16 @@ function ModelList({ models, current, onChoose }: { models: ModelOption[]; curre
   );
 }
 
-/** Chooses the model tier: a trigger that opens a listbox of tiers with context size and speed/depth meters. */
+/** Chooses the model tier: a trigger that opens a listbox of tiers with context size and speed/depth meters.
+ *
+ * @example
+ * ```tsx
+ * const noop = () => {};
+ *
+ * <ModelPicker open onOpenChange={noop} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/model-picker.md}
+ */
 export function ModelPicker(props: ModelPickerProps) {
   const demo = isDemo(props, ["compact", "container", "avoidCollisions"]);
   const {

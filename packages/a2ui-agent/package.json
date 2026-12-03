@@ -1,0 +1,33 @@
+{
+  "name": "@horizonloop/a2ui-agent",
+  "version": "0.4.0",
+  "type": "module",
+  "description": "The agent side of HorizonUI's A2UI catalog: a system prompt, a JSON Schema for structured outputs and a validator, generated from the catalog.",
+  "homepage": "https://horizonui.dev/a2ui/",
+  "repository": { "type": "git", "url": "git+https://github.com/horizon-loop/horizon-ui.git", "directory": "packages/a2ui-agent" },
+  "bugs": "https://github.com/horizon-loop/horizon-ui/issues",
+  "license": "Apache-2.0",
+  "author": "HorizonLoop SRL",
+  "keywords": ["a2ui", "generative-ui", "agents", "json-schema", "structured-outputs", "horizonui"],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": { "a2ui-agent": "./dist/cli.js" },
+  "sideEffects": false,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.json --noEmit false --declaration --emitDeclarationOnly"
+  },
+  "dependencies": {
+    "@a2ui/web_core": "^0.17.0",
+    "@horizonloop/a2ui": "^0.4.0"
+  },
+  "publishConfig": { "access": "public" },
+  "files": ["dist", "README.md", "LICENSE"]
+}

@@ -136,7 +136,19 @@ export function DialogShell({
   );
 }
 
-/** Modal dialog with a scrim, header, body and footer bar. Content renders through Portal; `ref` is the dialog panel. */
+/** Modal dialog with a scrim, header, body and footer bar. Content renders through Portal; `ref` is the dialog panel.
+ *
+ * @example
+ * ```tsx
+ * const behind = <span className="text-hz-sm text-hz-fg-muted">Workspace content behind the dialog</span>;
+ *
+ * <>
+ *   {behind}
+ *   <Dialog defaultOpen trigger={null} />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/dialog.md}
+ */
 export function Dialog(props: DialogProps) {
   const demo = isDemo(props, ["dismissible", "container", "modal", "trigger"]);
   const {

@@ -33,7 +33,14 @@ const TRIGGER = {
 } as const;
 const ICON = { default: CHEVRON, caps: "size-3 shrink-0 hz-transition group-data-[state=open]:rotate-90", link: "size-3.5 shrink-0 hz-transition group-data-[state=open]:rotate-90" } as const;
 
-/** One disclosure: a header button that shows or hides its content with a height transition. */
+/** One disclosure: a header button that shows or hides its content with a height transition.
+ *
+ * @example
+ * ```tsx
+ * <Collapsible defaultOpen meta="3 options" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/collapsible.md}
+ */
 export function Collapsible(props: CollapsibleProps) {
   const demo = isDemo(props, ["meta", "wrapTrigger", "role"]);
   const {

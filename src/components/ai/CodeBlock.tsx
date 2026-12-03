@@ -47,6 +47,12 @@ const textOf = (lines: CodeLine[]) => lines.map((l) => l.tokens.map((t) => t.tex
 /**
  * A fenced code surface: a panel header with the file, the language and Copy / Apply / Insert, over a syntax-coloured body.
  * Copy writes to the clipboard when one exists and announces "Copied" once through a status region.
+ *
+ * @example
+ * ```tsx
+ * <CodeBlock />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/code-block.md}
  */
 export function CodeBlock(props: CodeBlockProps) {
   const demo = isDemo(props, ["variant", "showLineNumbers", "maxHeight", "wrap", "applied"]);

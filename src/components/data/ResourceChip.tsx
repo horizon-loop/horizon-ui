@@ -26,7 +26,23 @@ export interface ResourceChipProps extends Omit<HTMLAttributes<HTMLElement>, "on
 const BASE = "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0.5 pr-2 text-hz-sm text-hz-fg";
 const FACE = "bg-hz-key shadow-hz-key";
 
-/** Reference to a project, repo or service: a coloured monogram plus its name. */
+/** Reference to a project, repo or service: a coloured monogram plus its name.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <ResourceChip name="billing-api" color="cat-1" />
+ *   <ResourceChip name="web-console" color="cat-2" />
+ *   <ResourceChip name="rate-engine" color="cat-3" />
+ *   <ResourceChip name="invoice-worker" color="cat-4" />
+ *   <ResourceChip name="auth-gateway" color="cat-5" />
+ *   <ResourceChip name="search-index" color="cat-6" />
+ *   <ResourceChip name="ledger-db" color="cat-7" />
+ *   <ResourceChip name="notify-svc" color="cat-8" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/resource-chip.md}
+ */
 export function ResourceChip(props: ResourceChipProps) {
   const demo = isDemo(props);
   const { name = demo ? "payments-service" : "", monogram, color = "cat-2", avatarUrl, onClick, state, disabled, className, ref, ...rest } = props;

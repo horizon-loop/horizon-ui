@@ -1,0 +1,134 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "audit-log-question",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "audit-log-question",
+      "path": "/",
+      "value": {
+        "question": {
+          "options": [
+            {
+              "id": "postgres",
+              "label": "Postgres, partitioned by month",
+              "recommended": true,
+              "effort": "low",
+              "detail": "1 migration",
+              "description": "Same database, monthly partitions, old ones dropped after a year.",
+              "pros": [
+                "No new infrastructure",
+                "Joins with users and orgs"
+              ],
+              "cons": [
+                "Storage grows with the main DB"
+              ]
+            },
+            {
+              "id": "clickhouse",
+              "label": "ClickHouse",
+              "effort": "medium",
+              "detail": "new service",
+              "description": "Fast scans over years of events; another system to run.",
+              "pros": [
+                "Cheap long retention",
+                "Fast filters on any column"
+              ],
+              "cons": [
+                "One more thing on call"
+              ]
+            },
+            {
+              "id": "s3",
+              "label": "S3 + Athena",
+              "effort": "medium",
+              "description": "Write JSON lines to S3 and query on demand. Cheapest, slowest to search."
+            }
+          ],
+          "thread": [
+            {
+              "id": "m1",
+              "author": "Apollo",
+              "agent": true,
+              "text": "Compliance asks for 12 months. At 40k events a day that's about 9 GB a year.",
+              "meta": "just now"
+            }
+          ]
+        },
+        "answer": {
+          "value": [],
+          "other": "",
+          "status": "open"
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "audit-log-question",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "question"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "Three places it could live. Retention decides it."
+        },
+        {
+          "id": "question",
+          "component": "Question",
+          "title": "Where should the audit log live?",
+          "description": "I'd use Postgres: 9 GB a year fits, and you keep the joins.",
+          "options": {
+            "@path": "/question/options"
+          },
+          "allowOther": true,
+          "allowMore": true,
+          "value": {
+            "@path": "/answer/value"
+          },
+          "otherText": {
+            "@path": "/answer/other"
+          },
+          "status": {
+            "@path": "/answer/status"
+          },
+          "thread": {
+            "@path": "/question/thread"
+          },
+          "onSubmit": {
+            "event": {
+              "name": "audit.answered",
+              "context": {
+                "value": {
+                  "@path": "/answer/value"
+                },
+                "other": {
+                  "@path": "/answer/other"
+                }
+              }
+            }
+          },
+          "onReply": {
+            "event": {
+              "name": "audit.replied"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

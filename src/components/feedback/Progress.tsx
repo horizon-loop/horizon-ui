@@ -30,7 +30,17 @@ const TRACK: Record<NonNullable<ProgressBarProps["size"]>, string> = { xs: "h-0.
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-/** Determinate or indeterminate bar. The `ai` tone adds a shimmer sweep. */
+/** Determinate or indeterminate bar. The `ai` tone adds a shimmer sweep.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <ProgressBar />
+ *   <ProgressBar indeterminate label="Resolving dependencies" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/progress-bar.md}
+ */
 export function ProgressBar(props: ProgressBarProps) {
   const demo = isDemo(props, ["max", "indeterminate", "showValue"]);
   const {
@@ -90,7 +100,14 @@ export interface ProgressRingProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** Circular progress. Default 32px with a 3px stroke; the centre shows the percentage. */
+/** Circular progress. Default 32px with a 3px stroke; the centre shows the percentage.
+ *
+ * @example
+ * ```tsx
+ * <ProgressRing />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/progress-ring.md}
+ */
 export function ProgressRing(props: ProgressRingProps) {
   const demo = isDemo(props, ["stroke", "indeterminate"]);
   const { value = demo ? 72 : 0, size = 32, stroke = 3, tone: toneProp, indeterminate = false, label = "Progress", children, className, ref } = props;

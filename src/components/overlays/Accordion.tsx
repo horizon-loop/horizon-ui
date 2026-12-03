@@ -32,7 +32,14 @@ const ITEM = {
   card: "rounded-hz-card bg-hz-surface shadow-hz-1",
 } as const;
 
-/** Stacked disclosures. Content slides open; the chevron turns 180 degrees. */
+/** Stacked disclosures. Content slides open; the chevron turns 180 degrees.
+ *
+ * @example
+ * ```tsx
+ * <Accordion />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/accordion.md}
+ */
 export function Accordion(props: AccordionProps) {
   const demo = isDemo(props);
   const { items = demo ? DEFAULT_ITEMS : [], type = "multiple", value, defaultValue = demo ? ["workspace"] : [], onValueChange, variant = "plain", className, ref } = props;

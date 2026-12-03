@@ -43,7 +43,23 @@ function Row({ row, onValueChange }: { row: PropertyRow; onValueChange?: (key: s
   );
 }
 
-/** Two-column key/value list with optional collapsible groups and inline-editable values. */
+/** Two-column key/value list with optional collapsible groups and inline-editable values.
+ *
+ * @example
+ * ```tsx
+ * const SERVICE = [
+ *   { key: "Name", value: "billing-service", group: "General", editable: true },
+ *   { key: "Type", value: "Web service", group: "General" },
+ *   { key: "Visibility", value: "Internal", group: "General" },
+ *   { key: "Heap", value: "2.4 GB", mono: true, group: "Runtime" },
+ *   { key: "Threads", value: "128", mono: true, group: "Runtime" },
+ *   { key: "GC", value: "Concurrent", group: "Runtime" },
+ * ];
+ *
+ * <PropertyGrid rows={SERVICE} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/property-grid.md}
+ */
 export function PropertyGrid(props: PropertyGridProps) {
   const demo = isDemo(props, ["collapsibleGroups"]);
   const {

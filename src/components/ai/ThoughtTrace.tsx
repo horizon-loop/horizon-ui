@@ -66,7 +66,21 @@ function useCursor(total: number, ms: number, enabled: boolean, key: string): nu
 
 const STEP_ICON_SLOT = "flex size-4 shrink-0 items-center justify-center";
 
-/** The agent's visible working: a collapsible trace with a live header and one of four bodies. */
+/** The agent's visible working: a collapsible trace with a live header and one of four bodies.
+ *
+ * @example
+ * ```tsx
+ * const STEPS_LIVE = [
+ *   { id: "read", label: "Reading InvoiceService.kt", detail: "214 lines, one hard-coded rate map", status: "done" as const },
+ *   { id: "find", label: "Finding RateTable usages", detail: "3 call sites in billing/", status: "done" as const },
+ *   { id: "plan", label: "Planning the edit", detail: "Replace the rate map with RateTable.lookup", status: "active" as const },
+ *   { id: "tests", label: "Choosing tests to run", status: "pending" as const },
+ * ];
+ *
+ * <ThoughtTrace simulate={false} steps={STEPS_LIVE} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/thought-trace.md}
+ */
 export function ThoughtTrace(props: ThoughtTraceProps) {
   const demo = isDemo(props, ["variant", "defaultCollapsed"]);
   const {

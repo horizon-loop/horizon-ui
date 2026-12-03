@@ -1,0 +1,187 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "rename-diff",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "rename-diff",
+      "path": "/",
+      "value": {
+        "review": {
+          "files": [
+            {
+              "path": "billing/invoice.ts",
+              "added": 3,
+              "removed": 3,
+              "hunks": [
+                {
+                  "id": "h1",
+                  "header": "@@ -12,7 +12,7 @@ export interface Invoice",
+                  "lines": [
+                    "   id: string;",
+                    "-  userId: string;",
+                    "+  accountId: string;",
+                    "   total: Money;"
+                  ]
+                },
+                {
+                  "id": "h2",
+                  "header": "@@ -40,6 +40,6 @@ export function draft(",
+                  "lines": [
+                    "-export function draft(userId: Id) {",
+                    "-  return { id: uid(), userId };",
+                    "+export function draft(accountId: Id) {",
+                    "+  return { id: uid(), accountId };",
+                    " }"
+                  ]
+                }
+              ]
+            },
+            {
+              "path": "billing/charge.ts",
+              "added": 2,
+              "removed": 2,
+              "hunks": [
+                {
+                  "id": "h3",
+                  "header": "@@ -8,8 +8,8 @@ async function charge(",
+                  "lines": [
+                    "-  const card = cards.of(inv.userId);",
+                    "+  const card = cards.of(inv.accountId);",
+                    "-  log.info({ user: inv.userId });",
+                    "+  log.info({ account: inv.accountId });"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "rename-diff",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "header",
+            "summary",
+            "diff",
+            "actions"
+          ]
+        },
+        {
+          "id": "header",
+          "component": "Row",
+          "justify": "spaceBetween",
+          "align": "center",
+          "children": [
+            "title",
+            "badges"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "**Rename userId → accountId**"
+        },
+        {
+          "id": "badges",
+          "component": "Row",
+          "gap": 2,
+          "children": [
+            "files",
+            "ai"
+          ]
+        },
+        {
+          "id": "files",
+          "component": "Badge",
+          "tone": "neutral",
+          "label": "2 files"
+        },
+        {
+          "id": "ai",
+          "component": "Badge",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "label": "Apollo"
+        },
+        {
+          "id": "summary",
+          "component": "Markdown",
+          "source": "Type, constructor and the one call site. The database column stays `user_id`; the mapper renames it."
+        },
+        {
+          "id": "diff",
+          "component": "DiffReview",
+          "files": {
+            "@path": "/review/files"
+          },
+          "view": "unified",
+          "onHunkDecision": {
+            "event": {
+              "name": "diff.hunk",
+              "context": {
+                "change": "rename-account-id"
+              }
+            }
+          },
+          "onAcceptAll": {
+            "event": {
+              "name": "diff.acceptAll"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "discard",
+            "apply"
+          ]
+        },
+        {
+          "id": "discard",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Discard",
+          "action": {
+            "event": {
+              "name": "diff.discard"
+            }
+          }
+        },
+        {
+          "id": "apply",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Apply accepted",
+          "leading": "Check",
+          "action": {
+            "event": {
+              "name": "diff.apply",
+              "context": {
+                "files": {
+                  "@path": "/review/files"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

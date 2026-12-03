@@ -55,7 +55,22 @@ const STATE: Record<Exclude<ButtonVariant, "secondary">, Record<"hover" | "press
   ai: { hover: "brightness-110", pressed: "brightness-95 scale-[0.97]" },
 };
 
-/** The primary action control. */
+/** The primary action control.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Button variant="primary">Run tests</Button>
+ *   <Button variant="accent">Accept</Button>
+ *   <Button variant="secondary">Cancel</Button>
+ *   <Button variant="soft">Skip</Button>
+ *   <Button variant="ghost">Search</Button>
+ *   <Button variant="danger">Delete</Button>
+ *   <Button variant="ai" leading={<Icons.Sparkles />}>Ask Apollo</Button>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/button.md}
+ */
 export function Button(props: ButtonProps) {
   const demo = isDemo(props);
   const {

@@ -12,7 +12,14 @@ import { isDemo } from "../../lib/demo";
 export interface ToolbarProps { children?: React.ReactNode; size?: "sm" | "md"; className?: string; "aria-label"?: string; ref?: React.Ref<HTMLDivElement> }
 
 /** Toolbar on a raised pill tray; arrow keys move between its keys. Its keys default to round ghost keys (HorizonUI 1.1):
- * only a toggled-on key is raised, so the tray spends its depth once. The default is the tactile demo toolbar. */
+ * only a toggled-on key is raised, so the tray spends its depth once. The default is the tactile demo toolbar.
+ *
+ * @example
+ * ```tsx
+ * <Toolbar aria-label="Canvas tools" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/toolbar.md}
+ */
 export function Toolbar(props: ToolbarProps) {
   const demo = isDemo(props);
   const { children, size = "md", className, "aria-label": ariaLabel = "Tools", ref } = props;
@@ -45,14 +52,45 @@ export function Toolbar(props: ToolbarProps) {
   );
 }
 
-/** One-line divider between key groups, 4px clear on each side beyond the toolbar gap. */
+/** One-line divider between key groups, 4px clear on each side beyond the toolbar gap.
+ *
+ * @example
+ * ```tsx
+ * const caption = "text-hz-xs text-hz-fg-muted";
+ *
+ * <>
+ *   <Toolbar aria-label="Edit tools">
+ *     <Key label="Undo" icon={<Icons.Undo />} />
+ *     <Key label="Redo" icon={<Icons.Redo />} />
+ *     <ToolbarSeparator />
+ *     <Key label="Cut" icon={<Icons.Cut />} />
+ *     <Key label="Copy" icon={<Icons.Copy />} />
+ *     <Key label="Paste" icon={<Icons.Clipboard />} />
+ *     <ToolbarSeparator />
+ *     <Key label="Delete" icon={<Icons.Trash />} tone="danger" />
+ *   </Toolbar>
+ *   <span className={caption}>Engraved separators split history, clipboard and destructive groups.</span>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/toolbar-separator.md}
+ */
 export function ToolbarSeparator({ className, ref }: { className?: string; ref?: React.Ref<HTMLSpanElement> }) {
   return <Groove ref={ref} orientation="vertical" className={cn("mx-1", className)} />;
 }
 
 export interface ToolbarSearchProps { placeholder?: string; shortcut?: string[]; width?: number; onOpen?: () => void; disabled?: boolean; className?: string; ref?: React.Ref<HTMLButtonElement> }
 
-/** Search well pill with a shortcut keycap; clicking opens search (command palette). */
+/** Search well pill with a shortcut keycap; clicking opens search (command palette).
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <ToolbarSearch />
+ *   <ToolbarSearch width={280} placeholder="Search files and symbols" shortcut={["⌘", "P"]} />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/toolbar-search.md}
+ */
 export function ToolbarSearch(props: ToolbarSearchProps) {
   const demo = isDemo(props, ["width"]);
   const { placeholder = "Search", shortcut = demo ? ["⌘", "K"] : [], width = 230, onOpen, disabled, className, ref } = props;

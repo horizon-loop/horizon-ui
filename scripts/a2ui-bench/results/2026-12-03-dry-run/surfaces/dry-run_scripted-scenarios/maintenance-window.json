@@ -1,0 +1,209 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "maintenance-window",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "maintenance-window",
+      "path": "/",
+      "value": {
+        "w": {
+          "start": "2026-12-09T02:00",
+          "duration": "60",
+          "notify": [
+            "status",
+            "slack"
+          ],
+          "message": "Checkout and orders may be slow for up to an hour while we upgrade the database.",
+          "maintenanceMode": true
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "maintenance-window",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "why",
+            "card",
+            "actions"
+          ]
+        },
+        {
+          "id": "why",
+          "component": "InlineAlert",
+          "tone": "ai",
+          "icon": "Sparkles",
+          "title": "Wednesday 02:00 UTC",
+          "text": "Lowest traffic of the week: 3% of peak, no batch jobs running."
+        },
+        {
+          "id": "card",
+          "component": "Card",
+          "title": "Maintenance window",
+          "description": "orders-db · Postgres 15 → 17",
+          "child": "form"
+        },
+        {
+          "id": "form",
+          "component": "Column",
+          "gap": 4,
+          "children": [
+            "startField",
+            "durationField",
+            "notify",
+            "msgField",
+            "mode"
+          ]
+        },
+        {
+          "id": "startField",
+          "component": "FormField",
+          "label": "Starts",
+          "child": "start"
+        },
+        {
+          "id": "start",
+          "component": "DateTimeInput",
+          "value": {
+            "@path": "/w/start"
+          },
+          "enableDate": true,
+          "enableTime": true,
+          "min": "2026-12-04T00:00"
+        },
+        {
+          "id": "durationField",
+          "component": "FormField",
+          "label": "Length",
+          "child": "duration"
+        },
+        {
+          "id": "duration",
+          "component": "RadioGroup",
+          "value": {
+            "@path": "/w/duration"
+          },
+          "orientation": "horizontal",
+          "options": [
+            {
+              "value": "30",
+              "label": "30 min"
+            },
+            {
+              "value": "60",
+              "label": "1 hour"
+            },
+            {
+              "value": "120",
+              "label": "2 hours"
+            }
+          ]
+        },
+        {
+          "id": "notify",
+          "component": "ChoicePicker",
+          "label": "Tell people via",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/w/notify"
+          },
+          "options": [
+            {
+              "value": "status",
+              "label": "Status page"
+            },
+            {
+              "value": "slack",
+              "label": "Slack"
+            },
+            {
+              "value": "email",
+              "label": "Email"
+            },
+            {
+              "value": "banner",
+              "label": "In-app banner"
+            }
+          ]
+        },
+        {
+          "id": "msgField",
+          "component": "FormField",
+          "label": "Message",
+          "hint": "Shown on the status page.",
+          "child": "msg"
+        },
+        {
+          "id": "msg",
+          "component": "TextArea",
+          "value": {
+            "@path": "/w/message"
+          },
+          "minRows": 2,
+          "maxRows": 4,
+          "autoGrow": true
+        },
+        {
+          "id": "mode",
+          "component": "CheckBox",
+          "value": {
+            "@path": "/w/maintenanceMode"
+          },
+          "label": "Put the API in read-only mode",
+          "description": "Writes return 503 with a Retry-After header."
+        },
+        {
+          "id": "actions",
+          "component": "Row",
+          "justify": "end",
+          "gap": 2,
+          "children": [
+            "later",
+            "book"
+          ]
+        },
+        {
+          "id": "later",
+          "component": "Button",
+          "variant": "ghost",
+          "label": "Not now",
+          "action": {
+            "event": {
+              "name": "window.dismiss"
+            }
+          }
+        },
+        {
+          "id": "book",
+          "component": "Button",
+          "variant": "primary",
+          "label": "Book window",
+          "leading": "Calendar",
+          "action": {
+            "event": {
+              "name": "window.book",
+              "context": {
+                "window": {
+                  "@path": "/w"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+]

@@ -11,7 +11,18 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   ref?: Ref<HTMLAnchorElement>;
 }
 
-/** Inline text link. */
+/** Inline text link.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Link href="#">Open documentation</Link>
+ *   <Link href="https://example.com" external>Release notes</Link>
+ *   <Link href="#" muted>Skip for now</Link>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/link.md}
+ */
 export function Link(props: LinkProps) {
   const demo = isDemo(props);
   const { external, muted, className, children = demo ? "Open documentation" : undefined, ref, ...rest } = props;

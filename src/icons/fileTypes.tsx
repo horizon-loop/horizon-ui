@@ -55,7 +55,28 @@ const COLOR: Record<FileKind, string> = {
 
 const GLYPH = { folder: Folder, "folder-open": FolderOpen, "source-folder": Folder, "test-folder": Folder, resources: Folder, module: Box, image: Image, file: File } as const;
 
-/** File/folder icon: tinted Lucide glyph for structural kinds, monogram badge for languages. */
+/** File/folder icon: tinted Lucide glyph for structural kinds, monogram badge for languages.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   {([
+ *     ["folder-open", "billing", 0],
+ *     ["kotlin", "InvoiceService.kt", 1],
+ *     ["kotlin", "RateTable.kt", 1],
+ *     ["test-folder", "test", 0],
+ *     ["yaml", "service.yaml", 0],
+ *     ["md", "README.md", 0],
+ *   ] as const).map(([k, name, depth]) => (
+ *     <div key={name} className="flex items-center gap-2 py-0.5 text-hz-sm text-hz-fg" style={{ paddingLeft: depth * 16 }}>
+ *       <FileIcon kind={k} size={16} />
+ *       <span>{name}</span>
+ *     </div>
+ *   ))}
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/file-icon.md}
+ */
 export function FileIcon({ kind = "file", size = 16, className, ref, style, ...rest }: FileIconProps) {
   const mono = MONO[kind];
   if (mono !== undefined) {

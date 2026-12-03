@@ -1,0 +1,264 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "auth-refactor-files",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "auth-refactor-files",
+      "path": "/",
+      "value": {
+        "tree": [
+          {
+            "id": "auth",
+            "label": "auth",
+            "kind": "module",
+            "children": [
+              {
+                "id": "auth/session.ts",
+                "label": "session.ts",
+                "kind": "ts",
+                "status": "modified",
+                "badge": "risky"
+              },
+              {
+                "id": "auth/tokens.ts",
+                "label": "tokens.ts",
+                "kind": "ts",
+                "status": "added"
+              },
+              {
+                "id": "auth/legacy.ts",
+                "label": "legacy.ts",
+                "kind": "ts",
+                "status": "deleted"
+              },
+              {
+                "id": "auth/__tests__",
+                "label": "__tests__",
+                "kind": "test-folder",
+                "children": [
+                  {
+                    "id": "auth/__tests__/session.test.ts",
+                    "label": "session.test.ts",
+                    "kind": "ts",
+                    "status": "modified"
+                  },
+                  {
+                    "id": "auth/__tests__/tokens.test.ts",
+                    "label": "tokens.test.ts",
+                    "kind": "ts",
+                    "status": "added"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "web",
+            "label": "web",
+            "kind": "module",
+            "children": [
+              {
+                "id": "web/SignIn.tsx",
+                "label": "SignIn.tsx",
+                "kind": "tsx",
+                "status": "modified"
+              },
+              {
+                "id": "web/useSession.ts",
+                "label": "useSession.ts",
+                "kind": "ts",
+                "status": "modified",
+                "meta": "+12 −30"
+              }
+            ]
+          },
+          {
+            "id": "infra",
+            "label": "infra",
+            "kind": "folder",
+            "children": [
+              {
+                "id": "infra/redis.yaml",
+                "label": "redis.yaml",
+                "kind": "yaml",
+                "status": "modified",
+                "badge": "risky"
+              },
+              {
+                "id": "infra/.env.example",
+                "label": ".env.example",
+                "kind": "env",
+                "status": "modified"
+              }
+            ]
+          },
+          {
+            "id": "package.json",
+            "label": "package.json",
+            "kind": "json",
+            "status": "modified"
+          },
+          {
+            "id": "CHANGELOG.md",
+            "label": "CHANGELOG.md",
+            "kind": "md",
+            "status": "modified"
+          }
+        ],
+        "selected": "auth/session.ts",
+        "view": "tree"
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "auth-refactor-files",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "toolbar",
+            "tree",
+            "counts"
+          ]
+        },
+        {
+          "id": "toolbar",
+          "component": "Tray",
+          "padding": "sm",
+          "radius": "tray",
+          "children": [
+            "view",
+            "spacer",
+            "collapse",
+            "copy"
+          ]
+        },
+        {
+          "id": "view",
+          "component": "SegmentedControl",
+          "size": "sm",
+          "value": {
+            "@path": "/view"
+          },
+          "options": [
+            {
+              "value": "tree",
+              "label": "Tree",
+              "icon": "FolderTree"
+            },
+            {
+              "value": "list",
+              "label": "List",
+              "icon": "List"
+            }
+          ]
+        },
+        {
+          "id": "spacer",
+          "component": "Text",
+          "weight": 1,
+          "text": " "
+        },
+        {
+          "id": "collapse",
+          "component": "IconButton",
+          "icon": "Collapse",
+          "label": "Collapse folders",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "files.collapse"
+            }
+          }
+        },
+        {
+          "id": "copy",
+          "component": "IconButton",
+          "icon": "Copy",
+          "label": "Copy paths",
+          "variant": "ghost",
+          "size": "sm",
+          "onClick": {
+            "event": {
+              "name": "files.copy"
+            }
+          }
+        },
+        {
+          "id": "tree",
+          "component": "Tree",
+          "nodes": {
+            "@path": "/tree"
+          },
+          "selected": {
+            "@path": "/selected"
+          },
+          "indentGuides": true,
+          "expanded": [
+            "auth",
+            "auth/__tests__",
+            "web",
+            "infra"
+          ],
+          "onActivate": {
+            "event": {
+              "name": "files.open"
+            }
+          }
+        },
+        {
+          "id": "counts",
+          "component": "Row",
+          "gap": 2,
+          "wrap": true,
+          "children": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "id": "c1",
+          "component": "Badge",
+          "tone": "info",
+          "variant": "soft",
+          "label": "7 modified"
+        },
+        {
+          "id": "c2",
+          "component": "Badge",
+          "tone": "success",
+          "variant": "soft",
+          "label": "2 added"
+        },
+        {
+          "id": "c3",
+          "component": "Badge",
+          "tone": "danger",
+          "variant": "soft",
+          "label": "1 deleted"
+        },
+        {
+          "id": "c4",
+          "component": "Badge",
+          "tone": "warning",
+          "variant": "outline",
+          "icon": "Warning",
+          "label": "2 risky"
+        }
+      ]
+    }
+  }
+]

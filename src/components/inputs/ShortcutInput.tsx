@@ -51,7 +51,21 @@ function modifiers(e: { metaKey: boolean; altKey: boolean; ctrlKey: boolean; shi
   return mods;
 }
 
-/** Records a keyboard shortcut. Focus to record; Backspace clears; Tab moves on. */
+/** Records a keyboard shortcut. Focus to record; Backspace clears; Tab moves on.
+ *
+ * @example
+ * ```tsx
+ * const row = "flex items-center justify-between gap-3 text-hz-sm text-hz-fg";
+ *
+ * <>
+ *   <div className={row}>Find action <ShortcutInput defaultValue={["⌘", "⇧", "A"]} /></div>
+ *   <div className={row}>Run tests <ShortcutInput defaultValue={["⌃", "R"]} /></div>
+ *   <div className={row}>Ask Apollo <ShortcutInput defaultValue={["⌘", "J"]} /></div>
+ *   <div className={row}>Toggle terminal <ShortcutInput defaultValue={[]} /></div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/shortcut-input.md}
+ */
 export function ShortcutInput(props: ShortcutInputProps) {
   const demo = isDemo(props);
   const {

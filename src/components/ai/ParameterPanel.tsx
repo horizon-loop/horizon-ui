@@ -23,7 +23,14 @@ export interface ParameterPanelProps {
 /** A value the user set, remembered with the prop value it was set against. A host that changes the prop wins over it. */
 interface Draft<T> { v: T; base: T }
 
-/** Generation settings: a slider per field with its live formatted value, then switches. Values follow the `fields` and `options` props; edits show at once and are reported through `onChange`. */
+/** Generation settings: a slider per field with its live formatted value, then switches. Values follow the `fields` and `options` props; edits show at once and are reported through `onChange`.
+ *
+ * @example
+ * ```tsx
+ * <ParameterPanel />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/parameter-panel.md}
+ */
 export function ParameterPanel(props: ParameterPanelProps) {
   const demo = isDemo(props);
   const { fields = demo ? DEMO_PARAMS.fields : [], options = demo ? DEMO_PARAMS.options : [], onChange, onReset, title = demo ? "Generation" : undefined, className, ref } = props;

@@ -164,7 +164,14 @@ function layoutFlow(nodes: FlowNode[], edges: FlowEdge[], direction: "vertical" 
   return { placed, rows, edges: laid, next, prev, width, height };
 }
 
-/** A flow diagram: nodes ranked by the longest path through the edges, joined by rounded elbow connectors. Edges into a running node flow. Arrow keys move between nodes along the graph. */
+/** A flow diagram: nodes ranked by the longest path through the edges, joined by rounded elbow connectors. Edges into a running node flow. Arrow keys move between nodes along the graph.
+ *
+ * @example
+ * ```tsx
+ * <WorkflowGraph />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/workflow-graph.md}
+ */
 export function WorkflowGraph(props: WorkflowGraphProps) {
   const demo = isDemo(props, ["direction"]);
   const { nodes: nodesProp, edges: edgesProp, direction = "vertical", onNodeClick, className, ref } = props;

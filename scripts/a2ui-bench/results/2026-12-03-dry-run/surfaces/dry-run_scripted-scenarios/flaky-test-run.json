@@ -1,0 +1,149 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "flaky-test-run",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "flaky-test-run",
+      "path": "/",
+      "value": {
+        "run": {
+          "state": "acting",
+          "detail": "Re-running OrderSyncTest 50 times",
+          "elapsedMs": 94000,
+          "runs": 12
+        },
+        "plan": [
+          {
+            "id": "p1",
+            "label": "Reproduce",
+            "status": "done"
+          },
+          {
+            "id": "p2",
+            "label": "Find the race",
+            "status": "done"
+          },
+          {
+            "id": "p3",
+            "label": "Fix",
+            "status": "done"
+          },
+          {
+            "id": "p4",
+            "label": "Verify ×50",
+            "status": "active"
+          }
+        ],
+        "tools": [
+          {
+            "call": {
+              "id": "t1",
+              "tool": "grep",
+              "title": "Clock.now in tests",
+              "status": "success",
+              "durationMs": 210,
+              "result": "7 matches in 3 files",
+              "resultKind": "text"
+            }
+          },
+          {
+            "call": {
+              "id": "t2",
+              "tool": "edit_file",
+              "title": "OrderSyncTest.kt",
+              "status": "success",
+              "durationMs": 640,
+              "resultKind": "diff",
+              "result": "-  every { clock.now() } returns t0\n+  val clock = FixedClock(t0)"
+            }
+          },
+          {
+            "call": {
+              "id": "t3",
+              "tool": "bash",
+              "title": "./build test --only OrderSyncTest ×50",
+              "status": "running"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "flaky-test-run",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "status",
+            "plan",
+            "tools",
+            "runs"
+          ]
+        },
+        {
+          "id": "status",
+          "component": "AgentStatus",
+          "state": {
+            "@path": "/run/state"
+          },
+          "name": "Apollo",
+          "model": "apollo-fast",
+          "detail": {
+            "@path": "/run/detail"
+          },
+          "elapsedMs": {
+            "@path": "/run/elapsedMs"
+          }
+        },
+        {
+          "id": "plan",
+          "component": "PlanChecklist",
+          "title": "Plan",
+          "variant": "capsules",
+          "items": {
+            "@path": "/plan"
+          }
+        },
+        {
+          "id": "tools",
+          "component": "Column",
+          "gap": 2,
+          "children": {
+            "componentId": "tool",
+            "path": "/tools"
+          }
+        },
+        {
+          "id": "tool",
+          "component": "ToolRun",
+          "call": {
+            "@path": "call"
+          }
+        },
+        {
+          "id": "runs",
+          "component": "ProgressBar",
+          "label": "Green runs",
+          "value": {
+            "@path": "/run/runs"
+          },
+          "max": 50,
+          "showValue": true,
+          "tone": "success",
+          "size": "sm"
+        }
+      ]
+    }
+  }
+]

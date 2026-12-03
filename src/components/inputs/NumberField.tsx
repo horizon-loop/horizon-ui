@@ -20,7 +20,18 @@ export interface NumberFieldProps extends Omit<TextFieldProps, "value" | "defaul
 
 const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
 
-/** Numeric input with stacked stepper chevrons. ArrowUp/ArrowDown step, values clamp to min/max. */
+/** Numeric input with stacked stepper chevrons. ArrowUp/ArrowDown step, values clamp to min/max.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <NumberField defaultValue={12} unit="px" aria-label="Font size" />
+ *   <NumberField defaultValue={4} aria-label="Indent" />
+ *   <NumberField defaultValue={120} unit="ms" aria-label="Debounce" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/number-field.md}
+ */
 export function NumberField(props: NumberFieldProps) {
   const demo = isDemo(props);
   const {

@@ -35,7 +35,17 @@ const GRIP =
   "before:absolute before:inset-y-[30%] before:left-[calc(50%-2px)] before:w-px before:rounded-full before:bg-[oklch(23%_0.01_264/0.28)] before:content-[''] " +
   "after:absolute after:inset-y-[30%] after:left-[calc(50%+1px)] after:w-px after:rounded-full after:bg-[oklch(23%_0.01_264/0.28)] after:content-['']";
 
-/** On/off switch: a round well track that fills with the raised accent when on, and a pill key with two grip ridges that slides on a spring. */
+/** On/off switch: a round well track that fills with the raised accent when on, and a pill key with two grip ridges that slides on a spring.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Switch>Auto-save</Switch>
+ *   <Switch defaultChecked>Power save mode</Switch>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/switch.md}
+ */
 export function Switch(props: SwitchProps) {
   const demo = isDemo(props);
   const { checked, defaultChecked, onCheckedChange, size = "md", disabled, children = demo ? "Auto-save" : undefined, state, className, id: idProp, "aria-label": ariaLabel, ref } = props;

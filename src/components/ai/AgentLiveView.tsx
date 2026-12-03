@@ -71,7 +71,16 @@ export function MockBrowser({ reduced, active }: { reduced: boolean; active: boo
   );
 }
 
-/** A window onto what the agent is doing right now: the screen, a running action log, progress, and Pause, Take over and Stop. The newest log entry is announced once. */
+/** A window onto what the agent is doing right now: the screen, a running action log, progress, and Pause, Take over and Stop. The newest log entry is announced once.
+ *
+ * @example
+ * ```tsx
+ * const noop = () => {};
+ *
+ * <AgentLiveView onPause={noop} onStop={noop} onTakeOver={noop} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/agent-live-view.md}
+ */
 export function AgentLiveView(props: AgentLiveViewProps) {
   const demo = isDemo(props, ["onPause", "onStop", "onTakeOver"]);
   const {

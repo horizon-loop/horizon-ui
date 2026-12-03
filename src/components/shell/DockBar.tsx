@@ -31,7 +31,29 @@ const BUTTON = "relative grid size-8 shrink-0 place-items-center rounded-hz-fiel
 const ACTIVE = `${HIGHLIGHT} hover:bg-hz-key-hover`;
 const OPPOSITE = { left: "right", right: "left" } as const;
 
-/** Slim tool-window launcher on the canvas. One tab stop; arrow keys move between buttons. Clicking the open one closes it. Needs HorizonProvider. */
+/** Slim tool-window launcher on the canvas. One tab stop; arrow keys move between buttons. Clicking the open one closes it. Needs HorizonProvider.
+ *
+ * @example
+ * ```tsx
+ * const LEFT = {
+ *   top: [
+ *     { id: "files", label: "Files", icon: <Icons.FolderTree /> },
+ *     { id: "history", label: "History", icon: <Icons.GitCommit /> },
+ *     { id: "outline", label: "Outline", icon: <Icons.Tree /> },
+ *   ],
+ *   bottom: [
+ *     { id: "console", label: "Console", icon: <Icons.Terminal /> },
+ *     { id: "issues", label: "Issues", icon: <Icons.Warning />, badge: 3 },
+ *   ],
+ * };
+ *
+ * <>
+ *   <DockBar top={LEFT.top} bottom={LEFT.bottom} defaultActive="files" />
+ *   <DockPanel className="w-64" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/dock-bar.md}
+ */
 export function DockBar(props: DockBarProps) {
   const demo = isDemo(props, ["pressed"]);
   const {

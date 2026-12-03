@@ -20,7 +20,21 @@ const ICON = {
   idle: { Glyph: Icons.Circle, cls: "text-hz-fg-subtle" },
 } as const;
 
-/** Keycap status readout: icon plus a mono caps "LABEL · DETAIL". */
+/** Keycap status readout: icon plus a mono caps "LABEL · DETAIL".
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <StatusPill status="ok" label="Synced" />
+ *   <StatusPill status="syncing" label="Syncing" />
+ *   <StatusPill status="warning" label="Slow network" />
+ *   <StatusPill status="error" label="Sync error" />
+ *   <StatusPill status="ai" label="Apollo" />
+ *   <StatusPill status="idle" label="Idle" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/status-pill.md}
+ */
 export function StatusPill(props: StatusPillProps) {
   const demo = isDemo(props);
   const { status = "ok", label = demo ? "Synced" : undefined, detail, className, ref } = props;

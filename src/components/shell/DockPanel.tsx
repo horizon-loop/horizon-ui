@@ -25,7 +25,19 @@ export interface DockPanelProps {
   ref?: Ref<HTMLElement>;
 }
 
-/** Floating tool-window panel: header with title and actions, optional underline tabs, scrolling body. Needs HorizonProvider. */
+/** Floating tool-window panel: header with title and actions, optional underline tabs, scrolling body. Needs HorizonProvider.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <DockPanel className="w-72" />
+ *   <DockPanel className="flex-1" title="Issues" defaultActiveTab="file" tabs={[{ id: "file", label: "This file", count: 3 }, { id: "project", label: "All files", count: 7 }]}>
+ *     <ProblemsList className="h-full" />
+ *   </DockPanel>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/dock-panel.md}
+ */
 export function DockPanel(props: DockPanelProps) {
   const demo = isDemo(props, ["onHide"]);
   const {

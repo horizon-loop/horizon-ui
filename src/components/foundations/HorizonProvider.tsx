@@ -23,7 +23,18 @@ export function useHorizon(): HorizonContextValue {
 }
 
 /** Root of a HorizonUI tree: applies tokens via data attributes and provides tooltips. Nestable;
- * unset props inherit from the parent provider (top-level defaults: light / comfortable / false). */
+ * unset props inherit from the parent provider (top-level defaults: light / comfortable / false).
+ *
+ * @example
+ * ```tsx
+ * <HorizonProvider theme="light" density="comfortable">
+ *   <Card title="Build #1284" description="main · 2m 14s">
+ *     <Button variant="primary">Deploy</Button>
+ *   </Card>
+ * </HorizonProvider>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/horizon-provider.md}
+ */
 export function HorizonProvider({
   theme: themeProp,
   density: densityProp,

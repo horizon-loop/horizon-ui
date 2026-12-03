@@ -18,7 +18,14 @@ const RADIUS: Record<NonNullable<SkeletonProps["radius"]>, string> = {
   full: "rounded-full",
 };
 
-/** Loading placeholder. Decorative (`aria-hidden`): label the busy region itself. */
+/** Loading placeholder. Decorative (`aria-hidden`): label the busy region itself.
+ *
+ * @example
+ * ```tsx
+ * <Skeleton />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/skeleton.md}
+ */
 export function Skeleton({ width, height, radius = "chip", lines, className, ref }: SkeletonProps) {
   const n = Math.max(1, lines ?? (width !== undefined || height !== undefined ? 1 : 3));
   if (n === 1) {

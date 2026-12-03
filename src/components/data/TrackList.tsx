@@ -25,7 +25,22 @@ export const DEFAULT_ITEMS: TrackItem[] = [
   { id: "infra", label: "infra", description: "~/work/infra" },
 ];
 
-/** Selectable list whose hover/focus highlight is one raised keycap gliding between rows. Roving focus; Enter selects and activates. */
+/** Selectable list whose hover/focus highlight is one raised keycap gliding between rows. Roving focus; Enter selects and activates.
+ *
+ * @example
+ * ```tsx
+ * const PROJECTS = [
+ *   { id: "kotlin-service", label: "kotlin-service", description: "~/work/kotlin-service" },
+ *   { id: "web-console", label: "web-console", description: "~/work/web-console" },
+ *   { id: "billing-api", label: "billing-api", description: "~/work/billing-api" },
+ *   { id: "data-pipeline", label: "data-pipeline", description: "~/work/data/pipeline" },
+ *   { id: "design-system", label: "design-system", description: "~/dev/design-system" },
+ * ];
+ *
+ * <TrackList aria-label="Projects" items={PROJECTS} defaultValue="kotlin-service" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/track-list.md}
+ */
 export function TrackList(props: TrackListProps) {
   const demo = isDemo(props, ["dense"]);
   const { items = demo ? DEFAULT_ITEMS : [], value, defaultValue, onValueChange, onActivate, className, "aria-label": ariaLabel = "List", dense, ref } = props;

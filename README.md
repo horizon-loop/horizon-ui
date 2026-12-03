@@ -23,6 +23,19 @@ The same tokens, components and looks on the web and natively, each with an [A2U
 
 Step-by-step installs for each are on [horizonui.dev](https://horizonui.dev/#install); every renderer draws the same [A2UI 1.0 catalog](https://horizonui.dev/a2ui/v1/catalog.json) of 67 components.
 
+## For agents
+
+Paste this into Claude Code, Codex, Cursor or any coding agent, in your project:
+
+> Add HorizonUI to this project. First read https://horizonui.dev/install.md, the setup guide for coding agents, and use its versions, not ones you remember. Scan the project to find its platform and UI framework. If there is no project yet, or it could go more than one way, ask me which platform and framework to use before installing anything. Then follow the guide's steps for that framework, render one HorizonUI component to check it works, and tell me what you changed.
+
+| What | Where |
+| --- | --- |
+| Docs agents read | [llms.txt](https://horizonui.dev/llms.txt), a Markdown page per component at `https://horizonui.dev/docs/components/<name>.md`, [llms-full.txt](https://horizonui.dev/llms-full.txt), [components.json](https://horizonui.dev/docs/components.json) |
+| Skills (horizonui, horizonui-a2ui) | `claude plugin marketplace add horizon-loop/horizon-ui` then `claude plugin install horizonui@horizonui`; other agents: copy [`skills/`](skills/) |
+| MCP server: search, read, install, tokens, validate A2UI, render to PNG | `claude mcp add horizonui -- npx -y @horizonloop/mcp`; Codex, Cursor and VS Code configs on [horizonui.dev/agents](https://horizonui.dev/agents/) |
+| Agents answering with UI | [`@horizonloop/a2ui-agent`](packages/a2ui-agent/): system prompt, JSON Schema for structured outputs, validator |
+
 ## Install
 
 HorizonUI is published on npm as `@horizonloop/ui`:

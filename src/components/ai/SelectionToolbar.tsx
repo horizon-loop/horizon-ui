@@ -45,6 +45,12 @@ const DESCRIBE = "describe";
 /**
  * The floating actions over a text selection: a "Describe edits" prompt and ghost actions on the raised tray (AI actions carry the Sparkle),
  * one tab stop with arrow-key movement. Shown above (or below) the highlighted text.
+ *
+ * @example
+ * ```tsx
+ * <SelectionToolbar onAction={() => {}} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/selection-toolbar.md}
  */
 export function SelectionToolbar(props: SelectionToolbarProps) {
   const demo = isDemo(props, ["open", "anchor"]);

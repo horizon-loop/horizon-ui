@@ -1,0 +1,1170 @@
+{
+  "date": "2026-12-03",
+  "generatedAt": "2026-12-03T18:09:39.668Z",
+  "dryRun": true,
+  "method": {
+    "summary": "Dry run: the 24 scripted scenarios, each sent as one answer (createSurface, the data model, every component), scored like a model's answer. No model was called.",
+    "firstTry": "valid on the first answer",
+    "valid": "valid after at most one repair turn",
+    "coverage": "distinct catalog components in the model's valid answers",
+    "expectHit": "share of the prompt's expected components the answer used",
+    "modelsChecked": "2026-12-03",
+    "maxTokens": 24000
+  },
+  "versions": {
+    "kit": "0.4.0",
+    "a2ui": "0.4.0",
+    "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json",
+    "protocol": "1.0",
+    "node": "v26.7.0",
+    "systemPromptTokens": 8472,
+    "strictSchemaBytes": 70655
+  },
+  "kinds": [
+    "Decision",
+    "Ops",
+    "Agent run",
+    "Code",
+    "Form",
+    "Data",
+    "Explain"
+  ],
+  "prompts": [
+    {
+      "id": "prod-deploy-approval",
+      "kind": "Decision",
+      "prompt": "Ship the checkout fix to production.",
+      "expect": [
+        "Column",
+        "AgentStatus",
+        "ToolRun",
+        "InlineAlert",
+        "PermissionPrompt"
+      ]
+    },
+    {
+      "id": "api-health",
+      "kind": "Ops",
+      "prompt": "How is the public API doing today?",
+      "expect": [
+        "Column",
+        "Row",
+        "Stat",
+        "Card",
+        "DeltaPill",
+        "Sparkline",
+        "InsightCarousel"
+      ]
+    },
+    {
+      "id": "react-upgrade-plan",
+      "kind": "Agent run",
+      "prompt": "Upgrade the web app to React 19.",
+      "expect": [
+        "Column",
+        "AgentStatus",
+        "ProgressBar",
+        "PlanChecklist",
+        "ToolRun"
+      ]
+    },
+    {
+      "id": "rename-diff",
+      "kind": "Code",
+      "prompt": "Rename userId to accountId in the billing module.",
+      "expect": [
+        "Column",
+        "Row",
+        "Text",
+        "Badge",
+        "Markdown",
+        "DiffReview",
+        "Button"
+      ]
+    },
+    {
+      "id": "checkout-incident",
+      "kind": "Ops",
+      "prompt": "Why are checkouts failing?",
+      "expect": [
+        "Column",
+        "Banner",
+        "Row",
+        "StatusPill",
+        "ResourceChip",
+        "ErrorCard",
+        "Timeline",
+        "ButtonGroup",
+        "Button"
+      ]
+    },
+    {
+      "id": "preview-env-form",
+      "kind": "Form",
+      "prompt": "Set up a preview environment for the search-rewrite branch.",
+      "expect": [
+        "Column",
+        "Row",
+        "ResourceChip",
+        "Tag",
+        "Card",
+        "FormField",
+        "TextField",
+        "Select",
+        "SegmentedControl",
+        "NumberField",
+        "TagInput",
+        "Switch",
+        "Slider",
+        "Tray",
+        "Button"
+      ]
+    },
+    {
+      "id": "release-pipeline",
+      "kind": "Agent run",
+      "prompt": "Cut release 3.8 and walk it through the pipeline.",
+      "expect": [
+        "Column",
+        "Row",
+        "Text",
+        "Badge",
+        "ProgressSteps",
+        "ProgressBar",
+        "WorkflowGraph"
+      ]
+    },
+    {
+      "id": "audit-log-question",
+      "kind": "Decision",
+      "prompt": "Where should we store the new audit log?",
+      "expect": [
+        "Column",
+        "Text",
+        "Question"
+      ]
+    },
+    {
+      "id": "spend-report",
+      "kind": "Ops",
+      "prompt": "What did the agents cost us this month?",
+      "expect": [
+        "Column",
+        "TokenUsage",
+        "Divider",
+        "List",
+        "Row",
+        "Avatar",
+        "Text",
+        "DeltaPill",
+        "InlineAlert"
+      ]
+    },
+    {
+      "id": "slow-queries",
+      "kind": "Data",
+      "prompt": "Which queries got slower after Tuesday's migration?",
+      "expect": [
+        "Column",
+        "Row",
+        "Badge",
+        "DataGrid",
+        "CodeBlock",
+        "Modal",
+        "Button"
+      ]
+    },
+    {
+      "id": "failover-status",
+      "kind": "Ops",
+      "prompt": "Is everything back up after the region failover?",
+      "expect": [
+        "Column",
+        "Banner",
+        "Row",
+        "Tag",
+        "StatusPill",
+        "ResourceTable",
+        "ProgressBar"
+      ]
+    },
+    {
+      "id": "pr-review",
+      "kind": "Code",
+      "prompt": "Review PR #482 before I merge it.",
+      "expect": [
+        "Column",
+        "Row",
+        "Text",
+        "AvatarStack",
+        "ReviewFinding"
+      ]
+    },
+    {
+      "id": "flaky-test-run",
+      "kind": "Agent run",
+      "prompt": "Fix the flaky test in OrderSyncTest.",
+      "expect": [
+        "Column",
+        "AgentStatus",
+        "PlanChecklist",
+        "ToolRun",
+        "ProgressBar"
+      ]
+    },
+    {
+      "id": "signin-blueprint",
+      "kind": "Explain",
+      "prompt": "Explain how sign-in works in this repo.",
+      "expect": [
+        "Column",
+        "Text",
+        "Blueprint",
+        "Row",
+        "Tag"
+      ]
+    },
+    {
+      "id": "billing-owners",
+      "kind": "Data",
+      "prompt": "Who owns the billing service, and who can review changes?",
+      "expect": [
+        "Column",
+        "Card",
+        "Row",
+        "Avatar",
+        "Text",
+        "IconButton",
+        "Tag",
+        "PropertyGrid",
+        "AvatarStack",
+        "ResourceChip",
+        "Link"
+      ]
+    },
+    {
+      "id": "fetch-retry-code",
+      "kind": "Code",
+      "prompt": "Give me a fetch wrapper with retries and a timeout.",
+      "expect": [
+        "Column",
+        "Markdown",
+        "Tabs",
+        "CodeBlock",
+        "InlineAlert"
+      ]
+    },
+    {
+      "id": "queue-runbook",
+      "kind": "Explain",
+      "prompt": "What do I do when the jobs queue backs up?",
+      "expect": [
+        "Column",
+        "Markdown",
+        "Accordion",
+        "CodeBlock",
+        "Divider",
+        "Row",
+        "Link"
+      ]
+    },
+    {
+      "id": "flaky-tests-empty",
+      "kind": "Explain",
+      "prompt": "Show me the tests that flaked this week.",
+      "expect": [
+        "Column",
+        "EmptyState",
+        "Button",
+        "Row",
+        "Icon",
+        "Text"
+      ]
+    },
+    {
+      "id": "customer-import",
+      "kind": "Form",
+      "prompt": "Import last quarter's customer list.",
+      "expect": [
+        "Column",
+        "FileDrop",
+        "InlineAlert",
+        "Card",
+        "PropertyGrid",
+        "Row",
+        "Button"
+      ]
+    },
+    {
+      "id": "maintenance-window",
+      "kind": "Form",
+      "prompt": "Schedule a maintenance window for the Postgres upgrade next week.",
+      "expect": [
+        "Column",
+        "InlineAlert",
+        "Card",
+        "FormField",
+        "DateTimeInput",
+        "RadioGroup",
+        "ChoicePicker",
+        "TextArea",
+        "CheckBox",
+        "Row",
+        "Button"
+      ]
+    },
+    {
+      "id": "mobile-setup-wizard",
+      "kind": "Form",
+      "prompt": "Set up Apollo for the mobile repo.",
+      "expect": [
+        "Column",
+        "Row",
+        "ResourceChip",
+        "Badge",
+        "Stepper",
+        "ChoicePicker",
+        "RadioGroup"
+      ]
+    },
+    {
+      "id": "auth-refactor-files",
+      "kind": "Data",
+      "prompt": "Which files does the auth refactor touch?",
+      "expect": [
+        "Column",
+        "Tray",
+        "SegmentedControl",
+        "Text",
+        "IconButton",
+        "Tree",
+        "Row",
+        "Badge"
+      ]
+    },
+    {
+      "id": "release-social-card",
+      "kind": "Explain",
+      "prompt": "Make a social card for the 3.8 release post.",
+      "expect": [
+        "Column",
+        "Image",
+        "Row",
+        "Badge",
+        "FormField",
+        "TextField",
+        "Button"
+      ]
+    },
+    {
+      "id": "cache-decision",
+      "kind": "Decision",
+      "prompt": "How should we cache the pricing API? It's most of our p95.",
+      "expect": [
+        "Column",
+        "Markdown",
+        "Row",
+        "DeltaPill",
+        "DecisionCard"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "dry-run/scripted-scenarios",
+      "label": "Scripted scenarios (dry run)",
+      "provider": "HorizonUI",
+      "tier": "dry-run",
+      "openWeight": false,
+      "weights": null,
+      "price": null,
+      "mode": "loose",
+      "schemaFallback": false,
+      "fallbackReason": null,
+      "runs": 24,
+      "failures": 0,
+      "firstTryValid": 24,
+      "firstTryRate": 1,
+      "valid": 24,
+      "validRate": 1,
+      "repaired": 0,
+      "medianLatencyMs": 1,
+      "avgInputTokens": 0,
+      "avgOutputTokens": 0,
+      "costUsd": 0,
+      "coverage": {
+        "used": 65,
+        "of": 67,
+        "rate": 0.97,
+        "components": [
+          "Accordion",
+          "AgentStatus",
+          "Avatar",
+          "AvatarStack",
+          "Badge",
+          "Banner",
+          "Blueprint",
+          "Button",
+          "ButtonGroup",
+          "Card",
+          "CheckBox",
+          "ChoicePicker",
+          "CodeBlock",
+          "Column",
+          "DataGrid",
+          "DateTimeInput",
+          "DecisionCard",
+          "DeltaPill",
+          "DiffReview",
+          "Divider",
+          "EmptyState",
+          "ErrorCard",
+          "FileDrop",
+          "FormField",
+          "Icon",
+          "IconButton",
+          "Image",
+          "InlineAlert",
+          "InsightCarousel",
+          "Link",
+          "List",
+          "Markdown",
+          "Modal",
+          "NumberField",
+          "PermissionPrompt",
+          "PlanChecklist",
+          "ProgressBar",
+          "ProgressSteps",
+          "PropertyGrid",
+          "Question",
+          "RadioGroup",
+          "ResourceChip",
+          "ResourceTable",
+          "ReviewFinding",
+          "Row",
+          "SegmentedControl",
+          "Select",
+          "Slider",
+          "Sparkline",
+          "Stat",
+          "StatusPill",
+          "Stepper",
+          "Switch",
+          "Tabs",
+          "Tag",
+          "TagInput",
+          "Text",
+          "TextArea",
+          "TextField",
+          "Timeline",
+          "TokenUsage",
+          "ToolRun",
+          "Tray",
+          "Tree",
+          "WorkflowGraph"
+        ]
+      },
+      "expectHit": 1
+    }
+  ],
+  "rows": [
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "prod-deploy-approval",
+      "kind": "Decision",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 26,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 26,
+      "usage": null,
+      "components": [
+        "AgentStatus",
+        "Column",
+        "InlineAlert",
+        "PermissionPrompt",
+        "ToolRun"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/prod-deploy-approval.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "api-health",
+      "kind": "Ops",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 3,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 3,
+      "usage": null,
+      "components": [
+        "Card",
+        "Column",
+        "DeltaPill",
+        "InsightCarousel",
+        "Row",
+        "Sparkline",
+        "Stat"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/api-health.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "react-upgrade-plan",
+      "kind": "Agent run",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "AgentStatus",
+        "Column",
+        "PlanChecklist",
+        "ProgressBar",
+        "ToolRun"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/react-upgrade-plan.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "rename-diff",
+      "kind": "Code",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 2,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 2,
+      "usage": null,
+      "components": [
+        "Badge",
+        "Button",
+        "Column",
+        "DiffReview",
+        "Markdown",
+        "Row",
+        "Text"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/rename-diff.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "checkout-incident",
+      "kind": "Ops",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Banner",
+        "Button",
+        "ButtonGroup",
+        "Column",
+        "ErrorCard",
+        "ResourceChip",
+        "Row",
+        "StatusPill",
+        "Timeline"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/checkout-incident.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "preview-env-form",
+      "kind": "Form",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 3,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 3,
+      "usage": null,
+      "components": [
+        "Button",
+        "Card",
+        "Column",
+        "FormField",
+        "NumberField",
+        "ResourceChip",
+        "Row",
+        "SegmentedControl",
+        "Select",
+        "Slider",
+        "Switch",
+        "Tag",
+        "TagInput",
+        "TextField",
+        "Tray"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/preview-env-form.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "release-pipeline",
+      "kind": "Agent run",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Badge",
+        "Column",
+        "ProgressBar",
+        "ProgressSteps",
+        "Row",
+        "Text",
+        "WorkflowGraph"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/release-pipeline.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "audit-log-question",
+      "kind": "Decision",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Column",
+        "Question",
+        "Text"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/audit-log-question.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "spend-report",
+      "kind": "Ops",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 2,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 2,
+      "usage": null,
+      "components": [
+        "Avatar",
+        "Column",
+        "DeltaPill",
+        "Divider",
+        "InlineAlert",
+        "List",
+        "Row",
+        "Text",
+        "TokenUsage"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/spend-report.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "slow-queries",
+      "kind": "Data",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Badge",
+        "Button",
+        "CodeBlock",
+        "Column",
+        "DataGrid",
+        "Modal",
+        "Row"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/slow-queries.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "failover-status",
+      "kind": "Ops",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 2,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 2,
+      "usage": null,
+      "components": [
+        "Banner",
+        "Column",
+        "ProgressBar",
+        "ResourceTable",
+        "Row",
+        "StatusPill",
+        "Tag"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/failover-status.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "pr-review",
+      "kind": "Code",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "AvatarStack",
+        "Column",
+        "ReviewFinding",
+        "Row",
+        "Text"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/pr-review.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "flaky-test-run",
+      "kind": "Agent run",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "AgentStatus",
+        "Column",
+        "PlanChecklist",
+        "ProgressBar",
+        "ToolRun"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/flaky-test-run.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "signin-blueprint",
+      "kind": "Explain",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Blueprint",
+        "Column",
+        "Row",
+        "Tag",
+        "Text"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/signin-blueprint.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "billing-owners",
+      "kind": "Data",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 2,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 2,
+      "usage": null,
+      "components": [
+        "Avatar",
+        "AvatarStack",
+        "Card",
+        "Column",
+        "IconButton",
+        "Link",
+        "PropertyGrid",
+        "ResourceChip",
+        "Row",
+        "Tag",
+        "Text"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/billing-owners.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "fetch-retry-code",
+      "kind": "Code",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "CodeBlock",
+        "Column",
+        "InlineAlert",
+        "Markdown",
+        "Tabs"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/fetch-retry-code.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "queue-runbook",
+      "kind": "Explain",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Accordion",
+        "CodeBlock",
+        "Column",
+        "Divider",
+        "Link",
+        "Markdown",
+        "Row"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/queue-runbook.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "flaky-tests-empty",
+      "kind": "Explain",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Button",
+        "Column",
+        "EmptyState",
+        "Icon",
+        "Row",
+        "Text"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/flaky-tests-empty.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "customer-import",
+      "kind": "Form",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Button",
+        "Card",
+        "Column",
+        "FileDrop",
+        "InlineAlert",
+        "PropertyGrid",
+        "Row"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/customer-import.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "maintenance-window",
+      "kind": "Form",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 2,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 2,
+      "usage": null,
+      "components": [
+        "Button",
+        "Card",
+        "CheckBox",
+        "ChoicePicker",
+        "Column",
+        "DateTimeInput",
+        "FormField",
+        "InlineAlert",
+        "RadioGroup",
+        "Row",
+        "TextArea"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/maintenance-window.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "mobile-setup-wizard",
+      "kind": "Form",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Badge",
+        "ChoicePicker",
+        "Column",
+        "RadioGroup",
+        "ResourceChip",
+        "Row",
+        "Stepper"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/mobile-setup-wizard.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "auth-refactor-files",
+      "kind": "Data",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 2,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 2,
+      "usage": null,
+      "components": [
+        "Badge",
+        "Column",
+        "IconButton",
+        "Row",
+        "SegmentedControl",
+        "Text",
+        "Tray",
+        "Tree"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/auth-refactor-files.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "release-social-card",
+      "kind": "Explain",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 3,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 3,
+      "usage": null,
+      "components": [
+        "Badge",
+        "Button",
+        "Column",
+        "FormField",
+        "Image",
+        "Row",
+        "TextField"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/release-social-card.json",
+      "failure": null
+    },
+    {
+      "model": "dry-run/scripted-scenarios",
+      "prompt": "cache-decision",
+      "kind": "Decision",
+      "mode": "loose",
+      "firstTry": {
+        "valid": true,
+        "errors": [],
+        "latencyMs": 1,
+        "usage": null
+      },
+      "repair": null,
+      "valid": true,
+      "repaired": false,
+      "latencyMs": 1,
+      "usage": null,
+      "components": [
+        "Column",
+        "DecisionCard",
+        "DeltaPill",
+        "Markdown",
+        "Row"
+      ],
+      "expectHit": 1,
+      "surface": "scripts/a2ui-bench/results/2026-12-03-dry-run/surfaces/dry-run_scripted-scenarios/cache-decision.json",
+      "failure": null
+    }
+  ]
+}

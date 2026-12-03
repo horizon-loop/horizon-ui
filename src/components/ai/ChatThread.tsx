@@ -54,7 +54,14 @@ function DefaultEmpty({ onSuggestion, name, suggestions }: { onSuggestion?: (pro
   );
 }
 
-/** A scrolling conversation: messages in a centred column that sticks to the bottom as content arrives. */
+/** A scrolling conversation: messages in a centred column that sticks to the bottom as content arrives.
+ *
+ * @example
+ * ```tsx
+ * <ChatThread autoScroll={false} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/chat-thread.md}
+ */
 export function ChatThread(props: ChatThreadProps) {
   const demo = isDemo(props, ["autoScroll", "typing"]);
   const {

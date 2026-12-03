@@ -66,7 +66,28 @@ function highlight(label: React.ReactNode, q: string) {
   );
 }
 
-/** Type-to-filter choice: an input in a well with a tray listbox below it. Focus stays in the input. */
+/** Type-to-filter choice: an input in a well with a tray listbox below it. Focus stays in the input.
+ *
+ * @example
+ * ```tsx
+ * const BRANCHES = [
+ *   "main",
+ *   "develop",
+ *   "feature/rate-table",
+ *   "feature/apollo-panel",
+ *   "fix/null-checkout",
+ *   "release/2.4",
+ *   "hotfix/login-timeout",
+ *   "chore/bump-deps",
+ * ].map((b) => ({ value: b, label: b, icon: <Icons.GitBranch /> }));
+ *
+ * <>
+ *   <Combobox aria-label="Branch" options={BRANCHES} placeholder="Checkout branch…" />
+ *   <Combobox aria-label="Branch selected" options={BRANCHES} defaultValue="feature/rate-table" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/combobox.md}
+ */
 export function Combobox(props: ComboboxProps) {
   const demo = isDemo(props);
   const {

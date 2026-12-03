@@ -230,6 +230,14 @@ function Settled({ finding, status, onReopen, disabled, stacked }: { finding: Fi
  * reasoning, the suggested fix as a diff, Apply fix / Reply / Dismiss, and the replies. The review's other findings collapse
  * into a list under it; choosing one opens it in the card. A resolved or dismissed finding collapses, struck through, with
  * Reopen. In the reply field Enter sends and Escape closes it.
+ *
+ * @example
+ * ```tsx
+ * const noop = () => {};
+ *
+ * <ReviewFinding onApplyFix={noop} onReply={noop} onDismiss={noop} onReopen={noop} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/review-finding.md}
  */
 export function ReviewFinding(props: ReviewFindingProps) {
   const demo = isDemo(props, ["applyHint"]);

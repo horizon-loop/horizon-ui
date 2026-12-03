@@ -78,7 +78,28 @@ interface Flat { node: TreeNode; depth: number; parent?: string }
 const textOf = (n: TreeNode) => (typeof n.label === "string" ? n.label : n.id).toLowerCase();
 
 /** File and project tree: roving-tabindex keyboard navigation (arrows, Home/End, typeahead), VCS status colours, indent guides,
- * and a hover highlight that glides between rows. Selection follows focus. */
+ * and a hover highlight that glides between rows. Selection follows focus.
+ *
+ * @example
+ * ```tsx
+ * const VCS = [
+ *   { id: "app", label: "app", kind: "module" as const, children: [
+ *     { id: "app/src", label: "src", kind: "folder" as const, children: [
+ *       { id: "app/src/InvoiceService.kt", label: "InvoiceService.kt", kind: "kotlin" as const, status: "modified" as const, meta: "M" },
+ *       { id: "app/src/RateTable.kt", label: "RateTable.kt", kind: "kotlin" as const, status: "added" as const, meta: "A" },
+ *       { id: "app/src/LegacyClient.kt", label: "LegacyClient.kt", kind: "kotlin" as const, status: "deleted" as const, meta: "D" },
+ *       { id: "app/src/Ledger.kt", label: "Ledger.kt", kind: "kotlin" as const, status: "conflict" as const, meta: "C" },
+ *       { id: "app/src/Locked.kt", label: "Locked.kt", kind: "kotlin" as const, disabled: true },
+ *     ] },
+ *     { id: "app/dist", label: "dist", kind: "folder" as const, status: "ignored" as const, children: [] },
+ *     { id: "app/README.md", label: "README.md", kind: "md" as const },
+ *   ] },
+ * ];
+ *
+ * <Tree aria-label="Changes" nodes={VCS} defaultExpanded={["app", "app/src"]} defaultSelected="app/src/InvoiceService.kt" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tree.md}
+ */
 export function Tree(props: TreeProps) {
   const demo = isDemo(props, ["focused", "indentGuides", "selected", "defaultSelected"]);
   const {

@@ -36,7 +36,20 @@ const ITEM: Record<ControlSize, string> = {
   lg: "h-[30px] px-4 text-hz-base [&_svg]:size-4",
 };
 
-/** Exclusive choice in a pill well; a raised keycap slides to the selection. */
+/** Exclusive choice in a pill well; a raised keycap slides to the selection.
+ *
+ * @example
+ * ```tsx
+ * const OPTIONS = [{ value: "code", label: "Code" }, { value: "split", label: "Split" }, { value: "preview", label: "Preview" }];
+ *
+ * <>
+ *   <SegmentedControl options={OPTIONS} size="sm" defaultValue="code" aria-label="View small" />
+ *   <SegmentedControl options={OPTIONS} defaultValue="split" aria-label="View" />
+ *   <SegmentedControl options={OPTIONS} size="lg" defaultValue="preview" aria-label="View large" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/segmented-control.md}
+ */
 export function SegmentedControl(props: SegmentedControlProps) {
   const demo = isDemo(props);
   const {

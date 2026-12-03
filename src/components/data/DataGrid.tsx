@@ -102,7 +102,30 @@ function compare(a: unknown, b: unknown) {
   return String(a ?? "").localeCompare(String(b ?? ""), undefined, { numeric: true });
 }
 
-/** Data grid with sortable headers, row selection, resizable columns, a sticky header and loading rows. */
+/** Data grid with sortable headers, row selection, resizable columns, a sticky header and loading rows.
+ *
+ * @example
+ * ```tsx
+ * type Run = { id: string; name: string; status: "passing" | "failing" | "running" | "flaky"; ms: number; owner: string; updated: string };
+ *
+ * const TONE = { passing: "success", failing: "danger", running: "accent", flaky: "warning" } as const;
+ *
+ * const fmt = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms} ms`);
+ *
+ * const COLUMNS = [
+ *   { key: "name", header: "Test", sortable: true, mono: true, minWidth: 180, accessor: (r: Run) => r.name },
+ *   { key: "status", header: "Status", sortable: true, width: 110, accessor: (r: Run) => r.status, render: (r: Run) => <Badge tone={TONE[r.status]}>{r.status}</Badge> },
+ *   { key: "ms", header: "Duration", sortable: true, align: "right" as const, mono: true, width: 120, accessor: (r: Run) => r.ms, render: (r: Run) => fmt(r.ms) },
+ *   { key: "owner", header: "Owner", sortable: true, minWidth: 150, accessor: (r: Run) => r.owner, render: (r: Run) => (
+ *     <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}><Avatar name={r.owner} size={20} /><span className="truncate">{r.owner}</span></span>
+ *   ) },
+ *   { key: "updated", header: "Updated", width: 110, accessor: (r: Run) => r.updated },
+ * ];
+ *
+ * <DataGrid aria-label="Test runs" columns={COLUMNS} rows={[]} emptyState="No test runs yet" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/data-grid.md}
+ */
 export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) {
   const demo = isDemo(props, ["selectable", "resizableColumns", "stickyHeader", "maxHeight"]);
   const {

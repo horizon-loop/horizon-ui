@@ -766,6 +766,34 @@ body { margin: 0; }
   .doc-live > * { max-width: none; flex: none; }
 }
 
+/* /agents/: numbered sections in one 860px column, each a heading and line on the left and its code or list below. */
+.ag-page { position: relative; }
+.ag-hero { padding-top: 96px; text-align: center; }
+.ag-sect { max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+.ag-head { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; align-items: baseline; }
+.ag-n { font: 500 13px/1 var(--font-hz-mono); color: var(--color-hz-ai-text-1); }
+.ag-h2 { margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; color: var(--color-hz-fg); }
+.ag-head p { grid-column: 2; margin: 6px 0 0; font-size: 15px; line-height: 24px; color: var(--color-hz-fg-muted); }
+.ag-head p code, .ag-head p b { font-weight: 500; color: var(--color-hz-fg); }
+.ag-head p code { font: 13px var(--font-hz-mono); }
+.ag-head p a { color: var(--color-hz-fg); text-decoration: underline; text-underline-offset: 3px; }
+.ag-sect .guide-code pre { white-space: pre; }
+.ag-sect .guide-code pre[data-wrap] { white-space: pre-wrap; font-family: var(--font-hz-sans); font-size: 14px; line-height: 22px; }
+.ag-files, .ag-tools { list-style: none; margin: 0; padding: 0; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+.ag-files li, .ag-tools li { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 4px 20px; padding: 14px 20px; font-size: 14px; line-height: 22px; color: var(--color-hz-fg-muted); }
+.ag-files li + li, .ag-tools li + li { box-shadow: inset 0 1px 0 var(--line); }
+.ag-files a { font-size: 13px; color: var(--color-hz-fg); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.ag-tools b { font-size: 13px; font-weight: 500; color: var(--color-hz-fg); }
+.ag-mcp { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+.ag-mcp-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 12px; }
+.ag-mcp-head .mono { font-size: 12px; color: var(--color-hz-fg-subtle); }
+.ag-mcp .guide-code { margin: 0 12px 12px; }
+@media (max-width: 640px) {
+  .ag-head { grid-template-columns: minmax(0, 1fr); }
+  .ag-head p { grid-column: 1; }
+  .ag-files li, .ag-tools li { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+}
+
 /* /privacy/: one readable column under the nav. */
 .legal { max-width: 720px; margin: 0 auto; padding: 96px 24px 48px; }
 .legal-eyebrow { margin: 0 0 16px; font: 500 12px/1 var(--font-hz-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--color-hz-fg-subtle); }

@@ -35,7 +35,14 @@ const ICON_LOOK = {
   error: "text-hz-danger-fg",
 } as const;
 
-/** Dashed drop zone: drag files in, or click / press Enter or Space to browse. */
+/** Dashed drop zone: drag files in, or click / press Enter or Space to browse.
+ *
+ * @example
+ * ```tsx
+ * <FileDrop title="Drop files to add context" hint="or click to browse · up to 20 MB" />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/file-drop.md}
+ */
 export function FileDrop(props: FileDropProps) {
   const demo = isDemo(props, ["accept", "multiple", "status", "progress"]);
   const {

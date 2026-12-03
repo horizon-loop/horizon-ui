@@ -27,7 +27,14 @@ export const DEFAULT_ACTIONS: ActionBarAction[] = [
   { id: "accept", label: "Accept", icon: <Icons.Check />, confirm: true },
 ];
 
-/** A tray pill of keys for acting on a selection: close, a title and count, then the actions. */
+/** A tray pill of keys for acting on a selection: close, a title and count, then the actions.
+ *
+ * @example
+ * ```tsx
+ * <ActionBar />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/action-bar.md}
+ */
 export function ActionBar(props: ActionBarProps) {
   const demo = isDemo(props);
   const { title = demo ? "InvoiceService.kt" : undefined, count = demo ? "3 hunks" : undefined, onClose, actions = demo ? DEFAULT_ACTIONS : [], children, floating, className, ref } = props;

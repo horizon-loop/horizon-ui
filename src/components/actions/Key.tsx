@@ -41,7 +41,19 @@ const SHAPE = { square: "rounded-hz-key", round: "rounded-full" } as const;
 const LOOK = { raised: "hz-key", ghost: "hz-key-ghost" } as const;
 const TONE = { default: "text-hz-fg", ai: "text-hz-ai-2", danger: "text-hz-danger" } as const;
 
-/** The tactile toolbar key: a keycap (or, in a toolbar, a ghost key) with an icon, a tooltip and an optional live dot. Needs HorizonProvider (it owns the Tooltip.Provider). */
+/** The tactile toolbar key: a keycap (or, in a toolbar, a ghost key) with an icon, a tooltip and an optional live dot. Needs HorizonProvider (it owns the Tooltip.Provider).
+ *
+ * @example
+ * ```tsx
+ * <Toolbar aria-label="Run controls" className="gap-1.5">
+ *   <Key label="Ask Apollo" icon={<Icons.Sparkles />} tone="ai" live="ai" defaultPressed />
+ *   <Key label="Run" icon={<Icons.Play />} />
+ *   <Key label="Debug" icon={<Icons.Debug />} />
+ *   <Key label="Stop" icon={<Icons.Stop />} tone="danger" />
+ * </Toolbar>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/key.md}
+ */
 export function Key(props: KeyProps) {
   const demo = isDemo(props);
   const {

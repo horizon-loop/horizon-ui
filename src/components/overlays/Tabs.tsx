@@ -51,6 +51,24 @@ const Present = createContext(false);
  * Tabbed navigation. Pair each item with a `TabPanel` of the same value. Inactive labels use the muted foreground.
  * The pill variant is a raised keycap in a well, for page content. The CommandPalette result tabs are a different,
  * intentional look: a raised pill directly on a tray, used only inside trays.
+ *
+ * @example
+ * ```tsx
+ * const ITEMS = [
+ *   { value: "overview", label: "Overview" },
+ *   { value: "changes", label: "Changes", count: 12 },
+ *   { value: "checks", label: "Checks" },
+ *   { value: "files", label: "Files" },
+ * ];
+ *
+ * <Tabs aria-label="Run" items={ITEMS} defaultValue="changes">
+ *   <TabPanel value="overview">Overview of the current run.</TabPanel>
+ *   <TabPanel value="changes">12 files changed across 3 modules.</TabPanel>
+ *   <TabPanel value="checks">All checks passed.</TabPanel>
+ *   <TabPanel value="files">48 files in the working tree.</TabPanel>
+ * </Tabs>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tabs.md}
  */
 export function Tabs(props: TabsProps) {
   const demo = isDemo(props);
@@ -115,7 +133,17 @@ export function Tabs(props: TabsProps) {
   );
 }
 
-/** Content for one tab. Fades in when its tab is selected. Outside `Tabs` it renders as a plain panel. */
+/** Content for one tab. Fades in when its tab is selected. Outside `Tabs` it renders as a plain panel.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <span className="text-hz-xs text-hz-fg-subtle">Outside Tabs, a TabPanel renders a plain tabpanel region</span>
+ *   <div className="mt-2 rounded-hz-card bg-hz-surface p-3 text-hz-base text-hz-fg"><TabPanel /></div>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tab-panel.md}
+ */
 export function TabPanel(props: {
   value?: string; children?: ReactNode; className?: string;
   /** Keep the panel in the DOM while its tab is inactive (pass `hidden` for those) so every tab's `aria-controls` resolves. */

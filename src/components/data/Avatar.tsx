@@ -35,7 +35,20 @@ function hash(s: string) {
   for (const ch of s) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
   return h;
 }
-/** Person or agent avatar. Initials sit on a colour picked deterministically from the name. */
+/** Person or agent avatar. Initials sit on a colour picked deterministically from the name.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Avatar size={16} name="Ada Lovelace" status="online" />
+ *   <Avatar size={20} name="Grace Hopper" status="online" />
+ *   <Avatar size={24} name="Alan Turing" status="online" />
+ *   <Avatar size={32} name="Edsger Dijkstra" status="online" />
+ *   <Avatar size={40} name="Barbara Liskov" status="online" />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/avatar.md}
+ */
 export function Avatar(props: AvatarProps) {
   const demo = isDemo(props);
   const { name = demo ? "Ada Lovelace" : "", src, size = 24, status, bot, className, ref } = props;
@@ -61,7 +74,16 @@ export function Avatar(props: AvatarProps) {
 
 const DEFAULT_PEOPLE: { name: string; src?: string }[] = [{ name: "Ada Lovelace" }, { name: "Grace Hopper" }, { name: "Alan Turing" }, { name: "Edsger Dijkstra" }, { name: "Barbara Liskov" }];
 
-/** Overlapping avatars with a "+N" overflow chip. */
+/** Overlapping avatars with a "+N" overflow chip.
+ *
+ * @example
+ * ```tsx
+ * const PEOPLE = [{ name: "Ada Lovelace" }, { name: "Grace Hopper" }, { name: "Alan Turing" }, { name: "Edsger Dijkstra" }, { name: "Barbara Liskov" }, { name: "Donald Knuth" }];
+ *
+ * <AvatarStack people={PEOPLE.slice(0, 3)} size={32} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/avatar-stack.md}
+ */
 export function AvatarStack(props: {
   people?: { name: string; src?: string }[];
   max?: number;

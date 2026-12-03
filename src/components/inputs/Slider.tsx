@@ -33,7 +33,17 @@ const RANGE = { accent: "bg-hz-accent", ai: "bg-hz-ai" } as const;
 const DEFAULT_VALUE = [0.7];
 const defaultFormat = (v: number) => v.toFixed(1);
 
-/** Slider with a well track, keycap thumbs and a value bubble while dragging. Two values make a range. */
+/** Slider with a well track, keycap thumbs and a value bubble while dragging. Two values make a range.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Slider aria-label="Temperature" defaultValue={[0.7]} />
+ *   <Slider aria-label="Context budget" tone="ai" defaultValue={[1.2]} />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/slider.md}
+ */
 export function Slider(props: SliderProps) {
   const demo = isDemo(props);
   const {

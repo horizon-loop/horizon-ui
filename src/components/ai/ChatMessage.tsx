@@ -50,7 +50,28 @@ function AttachmentChips({ items, className }: { items: Attachment[]; className?
   );
 }
 
-/** One chat turn: user bubble, assistant block (avatar, thinking, tool calls, streamed answer, actions), or a centred system pill. */
+/** One chat turn: user bubble, assistant block (avatar, thinking, tool calls, streamed answer, actions), or a centred system pill.
+ *
+ * @example
+ * ```tsx
+ * const ANSWER: ChatMessageData = {
+ *   id: "m2", role: "assistant", model: "Apollo Deep", createdAt: "10:42",
+ *   thinking: { variant: "steps", simulate: false, elapsedMs: 8000, steps: [
+ *     { id: "read", label: "Reading InvoiceService.kt", status: "done" },
+ *     { id: "find", label: "Finding RateTable usages", status: "done" },
+ *     { id: "plan", label: "Planning the edit", status: "done" },
+ *   ] },
+ *   toolCalls: [
+ *     { id: "t1", tool: "read_file", title: "Read InvoiceService.kt", status: "success", durationMs: 120 },
+ *     { id: "t2", tool: "edit_file", title: "Edit InvoiceService.kt", status: "success", durationMs: 340 },
+ *   ],
+ *   content: "I moved the rate handling in **InvoiceService.kt** onto `RateTable`. `post()` now fails fast when a rate is missing instead of falling back to 1.0.\n\n- Removed the inline rate map and the `defaultRate` fallback\n- `post()` throws `MissingRateException` for an unknown currency\n- Added a test for the missing-rate path",
+ * };
+ *
+ * <ChatMessage message={ANSWER} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/chat-message.md}
+ */
 export function ChatMessage(props: ChatMessageProps) {
   const demo = isDemo(props);
   const message = props.message ?? (demo ? DEMO_MESSAGES[1] : undefined);

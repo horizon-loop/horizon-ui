@@ -67,7 +67,30 @@ function Item({ o }: { o: SelectOption }) {
   );
 }
 
-/** Single choice from a list. The trigger is a well like TextField; the list opens in a tray. */
+/** Single choice from a list. The trigger is a well like TextField; the list opens in a tray.
+ *
+ * @example
+ * ```tsx
+ * const RUNTIMES: SelectOption[] = [
+ *   { value: "runtime-21", label: "Runtime 21", description: "LTS", icon: <Icons.Cpu /> },
+ *   { value: "runtime-17", label: "Runtime 17", description: "LTS", icon: <Icons.Cpu /> },
+ *   { value: "native-image", label: "Native image", group: "Native", icon: <Icons.Zap /> },
+ *   { value: "native-preview", label: "Native preview", group: "Native", icon: <Icons.Zap />, disabled: true },
+ * ];
+ *
+ * const SIMPLE: SelectOption[] = [
+ *   { value: "runtime-21", label: "Runtime 21 · LTS" },
+ *   { value: "runtime-17", label: "Runtime 17 · LTS" },
+ *   { value: "native-image", label: "Native image" },
+ * ];
+ *
+ * <>
+ *   <Select aria-label="Runtime" options={RUNTIMES} defaultValue="runtime-17" />
+ *   <Select aria-label="Empty" placeholder="Choose a runtime" defaultValue="" options={SIMPLE} />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/select.md}
+ */
 export function Select(props: SelectProps) {
   const demo = isDemo(props);
   const {

@@ -1,0 +1,186 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "mobile-setup-wizard",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "mobile-setup-wizard",
+      "path": "/",
+      "value": {
+        "wizard": {
+          "current": 0,
+          "languages": [
+            "kotlin",
+            "swift"
+          ],
+          "access": "pr",
+          "checks": [
+            "test",
+            "lint"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "mobile-setup-wizard",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "repo",
+            "wizard"
+          ]
+        },
+        {
+          "id": "repo",
+          "component": "Row",
+          "gap": 2,
+          "align": "center",
+          "children": [
+            "chip",
+            "found"
+          ]
+        },
+        {
+          "id": "chip",
+          "component": "ResourceChip",
+          "name": "acme/mobile",
+          "color": "cat-6"
+        },
+        {
+          "id": "found",
+          "component": "Badge",
+          "tone": "success",
+          "variant": "soft",
+          "icon": "Check",
+          "label": "Android + iOS projects found"
+        },
+        {
+          "id": "wizard",
+          "component": "Stepper",
+          "current": {
+            "@path": "/wizard/current"
+          },
+          "onFinish": {
+            "event": {
+              "name": "setup.finish",
+              "context": {
+                "setup": {
+                  "@path": "/wizard"
+                }
+              }
+            }
+          },
+          "steps": [
+            {
+              "id": "lang",
+              "label": "Languages",
+              "description": "What Apollo edits"
+            },
+            {
+              "id": "access",
+              "label": "Access",
+              "description": "What it may do"
+            },
+            {
+              "id": "checks",
+              "label": "Checks",
+              "description": "What must pass"
+            }
+          ],
+          "children": [
+            "stepLang",
+            "stepAccess",
+            "stepChecks"
+          ]
+        },
+        {
+          "id": "stepLang",
+          "component": "ChoicePicker",
+          "label": "Languages",
+          "variant": "multipleSelection",
+          "displayStyle": "chips",
+          "value": {
+            "@path": "/wizard/languages"
+          },
+          "options": [
+            {
+              "value": "kotlin",
+              "label": "Kotlin"
+            },
+            {
+              "value": "swift",
+              "label": "Swift"
+            },
+            {
+              "value": "ts",
+              "label": "TypeScript"
+            },
+            {
+              "value": "cpp",
+              "label": "C++"
+            }
+          ]
+        },
+        {
+          "id": "stepAccess",
+          "component": "RadioGroup",
+          "value": {
+            "@path": "/wizard/access"
+          },
+          "options": [
+            {
+              "value": "read",
+              "label": "Read only",
+              "description": "Answers questions, never writes"
+            },
+            {
+              "value": "pr",
+              "label": "Open pull requests",
+              "description": "Writes to its own branches"
+            },
+            {
+              "value": "push",
+              "label": "Push to main",
+              "description": "Not recommended"
+            }
+          ]
+        },
+        {
+          "id": "stepChecks",
+          "component": "ChoicePicker",
+          "label": "Required checks",
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox",
+          "value": {
+            "@path": "/wizard/checks"
+          },
+          "options": [
+            {
+              "value": "test",
+              "label": "Unit tests"
+            },
+            {
+              "value": "lint",
+              "label": "Lint"
+            },
+            {
+              "value": "ui",
+              "label": "UI tests on emulator"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

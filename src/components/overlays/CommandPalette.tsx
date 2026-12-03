@@ -98,6 +98,15 @@ interface Section { group: string; rows: Row[] }
  *
  * Look: the result-type tabs are raised pills directly on the palette tray (inside trays only). `Tabs` is the other look,
  * a raised keycap in a well, for page content. Both are intentional.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <span className="text-hz-sm text-hz-fg-muted">Workspace content behind the palette</span>
+ *   <CommandPalette defaultOpen defaultQuery="rate" hotkey={false} />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/command-palette.md}
  */
 export function CommandPalette(props: CommandPaletteProps) {
   const demo = isDemo(props, ["query", "defaultQuery", "hotkey", "inline"]);

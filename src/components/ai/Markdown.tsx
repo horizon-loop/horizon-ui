@@ -216,7 +216,24 @@ function hideDangling(source: string): string {
   return source.slice(0, nl) + line.slice(0, bullet) + out;
 }
 
-/** Markdown-lite renderer, no dependencies: paragraphs, bold, italic, code, safe links, lists, quotes, headings, fenced code and tables. Source HTML is escaped, never injected. */
+/** Markdown-lite renderer, no dependencies: paragraphs, bold, italic, code, safe links, lists, quotes, headings, fenced code and tables. Source HTML is escaped, never injected.
+ *
+ * @example
+ * ```tsx
+ * const ANSWER = `### Rate lookup moved
+ *
+ * I moved the rate handling in **InvoiceService.kt** onto \`RateTable\`, so a missing currency now fails fast instead of defaulting to *zero*.
+ *
+ * - \`RateTable.lookup\` returns the rate or throws \`MissingRateException\`
+ * - \`InvoiceService.post\` no longer keeps its own fallback
+ * - Two tests cover the missing-rate path
+ *
+ * > The ledger is untouched until the billing tests pass.`;
+ *
+ * <Markdown source={ANSWER} />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/markdown.md}
+ */
 export function Markdown(props: MarkdownProps) {
   const demo = isDemo(props, ["streaming", "trailing"]);
   const { source = demo ? DEMO_ANSWER : "", className, onCopyCode, streaming, trailing, ref } = props;

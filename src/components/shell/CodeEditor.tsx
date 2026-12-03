@@ -79,6 +79,12 @@ const BP_H = { 12: "h-5", 13: "h-[21px]", 14: "h-[22px]" } as const;
  * (a "Breakpoints" group with one tab stop and Up/Down/Home/End) and the code (the textbox) are subgrids over the same
  * rows, so wrapped lines stay aligned. The textbox holds only code text: line numbers, markers, diff signs, the ghost
  * chip and inline hints are siblings outside it.
+ *
+ * @example
+ * ```tsx
+ * <CodeEditor className="flex-1" showMinimap />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/code-editor.md}
  */
 export function CodeEditor(props: CodeEditorProps) {
   const demo = isDemo(props, ["language", "firstLine", "showGutter", "showMinimap", "wrap", "fontSize"]);

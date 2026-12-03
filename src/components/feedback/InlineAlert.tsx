@@ -13,7 +13,14 @@ export interface InlineAlertProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-/** A tinted callout placed inside content. `danger` is announced as an alert, other tones as status. */
+/** A tinted callout placed inside content. `danger` is announced as an alert, other tones as status.
+ *
+ * @example
+ * ```tsx
+ * <InlineAlert />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/inline-alert.md}
+ */
 export function InlineAlert(props: InlineAlertProps) {
   const demo = isDemo(props);
   const {

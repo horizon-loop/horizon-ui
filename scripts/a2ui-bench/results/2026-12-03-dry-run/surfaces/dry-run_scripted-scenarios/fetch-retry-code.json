@@ -1,0 +1,84 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "fetch-retry-code",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "fetch-retry-code",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "gap": 3,
+          "children": [
+            "intro",
+            "tabs",
+            "tip"
+          ]
+        },
+        {
+          "id": "intro",
+          "component": "Markdown",
+          "source": "Retries **only** on network errors and `5xx`, waits `250 ms × 2ⁿ` with jitter, and aborts each try after `timeout`."
+        },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "variant": "underline",
+          "size": "sm",
+          "tabs": [
+            {
+              "title": "TypeScript",
+              "child": "ts"
+            },
+            {
+              "title": "Python",
+              "child": "py"
+            }
+          ]
+        },
+        {
+          "id": "ts",
+          "component": "CodeBlock",
+          "language": "typescript",
+          "filename": "fetchRetry.ts",
+          "showLineNumbers": true,
+          "onApply": {
+            "event": {
+              "name": "code.apply",
+              "context": {
+                "file": "src/lib/fetchRetry.ts"
+              }
+            }
+          },
+          "code": "export async function fetchRetry(\n  url: string, tries = 3, timeout = 5000,\n): Promise<Response> {\n  for (let n = 0; ; n++) {\n    const last = n >= tries;\n    try {\n      const res = await fetch(url, {\n        signal: AbortSignal.timeout(timeout),\n      });\n      if (res.status < 500 || last) {\n        return res;\n      }\n    } catch (e) {\n      if (last) throw e;\n    }\n    const jitter = 0.5 + Math.random();\n    await sleep(250 * 2 ** n * jitter);\n  }\n}\n\nconst sleep = (ms: number) =>\n  new Promise((r) => setTimeout(r, ms));"
+        },
+        {
+          "id": "py",
+          "component": "CodeBlock",
+          "language": "python",
+          "filename": "fetch_retry.py",
+          "showLineNumbers": true,
+          "onInsert": {
+            "event": {
+              "name": "code.insert"
+            }
+          },
+          "code": "import random, time, httpx\n\ndef fetch_retry(url, tries=3, t=5.0):\n    for n in range(tries + 1):\n        last = n == tries\n        try:\n            r = httpx.get(url, timeout=t)\n            if r.status_code < 500 or last:\n                return r\n        except httpx.TransportError:\n            if last:\n                raise\n        jitter = 0.5 + random.random()\n        time.sleep(0.25 * 2**n * jitter)"
+        },
+        {
+          "id": "tip",
+          "component": "InlineAlert",
+          "tone": "warning",
+          "title": "Not for POST",
+          "text": "Retrying a non-idempotent request can repeat it. Add an idempotency key first."
+        }
+      ]
+    }
+  }
+]

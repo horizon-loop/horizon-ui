@@ -1,0 +1,43 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "error-budget",
+      "catalogId": "https://horizonui.dev/a2ui/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "error-budget",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "budget_empty",
+            "needed_data"
+          ],
+          "align": "stretch",
+          "gap": 4
+        },
+        {
+          "id": "budget_empty",
+          "component": "EmptyState",
+          "title": "Error budget data unavailable",
+          "description": "I can’t determine how much Search’s error budget has left this month from the information available here.",
+          "icon": "warning",
+          "size": "md"
+        },
+        {
+          "id": "needed_data",
+          "component": "InlineAlert",
+          "tone": "info",
+          "title": "What’s needed to calculate it",
+          "text": "Share Search’s monthly SLO target and its current-month error or budget-consumption data, and I can work out the remaining budget.",
+          "icon": "info"
+        }
+      ]
+    }
+  }
+]

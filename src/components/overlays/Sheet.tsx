@@ -18,7 +18,19 @@ const SIDE_CLASS: Record<NonNullable<SheetProps["side"]>, string> = {
   bottom: "fixed inset-x-0 bottom-0 w-full max-h-[85vh] rounded-t-hz-window hz-slide-bottom",
 };
 
-/** Modal panel that slides in from an edge. Content renders through Portal; `ref` is the panel. */
+/** Modal panel that slides in from an edge. Content renders through Portal; `ref` is the panel.
+ *
+ * @example
+ * ```tsx
+ * const behind = <span className="text-hz-sm text-hz-fg-muted">Workspace content behind the sheet</span>;
+ *
+ * <>
+ *   {behind}
+ *   <Sheet defaultOpen trigger={null} />
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/sheet.md}
+ */
 export function Sheet(props: SheetProps) {
   const demo = isDemo(props, ["width", "container", "dismissible", "trigger", "side", "modal"]);
   const {

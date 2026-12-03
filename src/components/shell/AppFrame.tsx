@@ -80,7 +80,14 @@ const entryPoint = (region: Element) => region.querySelector<HTMLElement>('[tabi
  * `bottom` prop the frame renders the matching default panel, otherwise switch your content from `bottomTool`), right "Apollo" is the right panel; other
  * items report through `onToolWindowPress`. Clicking a pressed item or a panel's Hide button closes its panel and returns focus to its stripe button.
  * Closed slots unmount their content (tree expansion, scroll and input state reset on reopen); hide a panel's state in your own store if you need it kept.
- * Stripes you pass in yourself keep full control. F6 and Shift+F6 move focus between the regions (title bar, stripes, panels, editor, status bar). Needs HorizonProvider. */
+ * Stripes you pass in yourself keep full control. F6 and Shift+F6 move focus between the regions (title bar, stripes, panels, editor, status bar). Needs HorizonProvider.
+ *
+ * @example
+ * ```tsx
+ * <AppFrame />
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/app-frame.md}
+ */
 export function AppFrame(props: AppFrameProps) {
   const demo = isDemo(props, ["leftWidth", "rightWidth", "bottomHeight", "leftOpen", "defaultLeftOpen", "rightOpen", "defaultRightOpen", "bottomOpen", "defaultBottomOpen", "bottomTool", "defaultBottomTool", "height"]);
   const {

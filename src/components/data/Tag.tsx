@@ -15,7 +15,19 @@ export interface TagProps {
   ref?: Ref<HTMLSpanElement>;
 }
 
-/** Neutral label chip with an optional categorical dot, icon and remove button. */
+/** Neutral label chip with an optional categorical dot, icon and remove button.
+ *
+ * @example
+ * ```tsx
+ * <>
+ *   <Tag>frontend</Tag>
+ *   <Tag>billing</Tag>
+ *   <Tag>infra</Tag>
+ *   <Tag>needs-review</Tag>
+ * </>
+ * ```
+ * @see {@link https://horizonui.dev/docs/components/tag.md}
+ */
 export function Tag(props: TagProps) {
   const demo = isDemo(props);
   const { children = demo ? "frontend" : undefined, color, onRemove, icon, className, ref } = props;
