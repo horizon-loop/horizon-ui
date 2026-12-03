@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """A2UI cross-runtime parity: every fixture drawn by every HorizonUI renderer, scored, side by side.
 
-    npm run a2ui:parity [-- --runtimes web,gpui,macos,ios,android] [--no-render] [--simulator "iPhone 17 Pro"]
+    npm run a2ui:parity [-- --runtimes web,gpui,macos,ios,android,compose-desktop,ios-compose] [--no-render]
+                        [--simulator "iPhone 17 Pro"]
                         [--swift-scratch DIR] [--derived-data DIR]
 
 Fixtures: a2ui/fixtures/*.json plus a2ui/parity/fixtures/*.json (fixtures only the comparison draws:
 basic-catalog-all, whose source is horizon-native's ios/Tests/HorizonA2UITests/Fixtures; the copies here and in
 horizon-gpui's kitchensink are refreshed from it first; and contact-form, the A2UI specification's contact form stream
-without its closing deleteSurface, drawn by the web and GPUI only, in a 560px column with 16px padding as horizon-gpui's
-kitchensink story frames it). Expects horizon-native and horizon-gpui next to this repo
+without its closing deleteSurface, drawn by the web, GPUI and Compose Desktop only, in a 560px column with 16px padding
+as horizon-gpui's kitchensink story frames it). Expects horizon-native and horizon-gpui next to this repo
 (--native, --gpui). Needs Pillow, Node, cargo, Swift/Xcode with an iOS simulator, and a JDK for Gradle.
 
 Runtimes, each through its own screenshot test, light and dark, 2x:
@@ -18,19 +19,26 @@ Runtimes, each through its own screenshot test, light and dark, 2x:
            HORIZON_LOCALE=de-DE, the web's pinned locale.
   macos    swift test HorizonA2UITests/testRenderFixtures on macOS (HorizonDesktop, 760pt frame, 24pt padding).
   ios      the same test on an iOS simulator (HorizonMobile, 390pt phone width).
-  android  :horizon-a2ui:testDebugUnitTest HorizonA2uiTest (Robolectric, Horizon Mobile, 390dp at 2x).
+  android  :horizon-a2ui:testAndroidHostTest HorizonA2uiTest (horizon-compose-a2ui, Robolectric, Horizon Mobile,
+           390dp at 2x).
+  compose-desktop  :horizon-a2ui:desktopTest DesktopShotsTest (horizon-compose-a2ui, Horizon Desktop, 760dp wide,
+           24dp padding, 2x), with HORIZON_LOCALE=de-DE.
+  ios-compose      :horizon-a2ui:iosSimulatorArm64Test (horizon-compose-a2ui's phone views on Compose for iOS,
+           Horizon Mobile, 390pt at 2x) on the same simulator as `ios`, with HORIZON_LOCALE=de-DE.
 
 Scoring (the measure of horizon-native/tools/compare.py and horizon-gpui/fidelity/compare.py): the share of pixels
 whose largest channel difference exceeds 24/255. Desktop runtimes are scored against the web at the same width,
-iOS against Android (the phone kit differs from the web by design). Shots are not resized: each is trimmed to its
-content plus the 24px bottom padding and both are padded to the taller one with their own canvas colour, so a
-height difference counts as differing rows instead of stretching the whole image. Guide, as in compare.py: under ~5%
-is anti-aliasing and text metrics, above ~12% a real layout or colour difference. Always open the sheet.
+SwiftUI iOS and Compose iOS against Compose Android (the phone kit differs from the web by design). Shots are not
+resized: each is trimmed to its content plus the 24px bottom padding and both are padded to the taller one with their
+own canvas colour, so a height difference counts as differing rows instead of stretching the whole image. Guide, as in
+compare.py: under ~5% is anti-aliasing and text metrics, above ~12% a real layout or colour difference. Always open
+the sheet.
 
 Writes (images, logs and results.json are gitignored): a2ui/parity/shots/<runtime>/<fixture>-<theme>.png,
 a2ui/parity/sheets/<fixture>-<theme>.<ref>-vs-<runtime>.png (reference | runtime | differing pixels) and
-<fixture>-<theme>.phone-vs-web.png (web | iOS | Android, not scored), a2ui/parity/logs/<runtime>.log, and the
-generated part of a2ui/parity/REPORT.md (between the a2ui-parity markers; the rest of the file is kept).
+<fixture>-<theme>.phone-vs-web.png (web | SwiftUI iOS | Compose iOS | Compose Android, not scored),
+a2ui/parity/logs/<runtime>.log, and the generated part of a2ui/parity/REPORT.md (between the a2ui-parity markers; the
+rest of the file is kept).
 """
 import argparse
 import datetime
@@ -55,10 +63,13 @@ PADDING = 24
 THRESHOLD = 24  # largest channel difference that still counts as equal (of 255)
 CANVAS_TOLERANCE = 6  # rows within this of the canvas colour are empty when trimming
 THEMES = ("light", "dark")
-RUNTIMES = ("web", "gpui", "macos", "ios", "android")
+RUNTIMES = ("web", "gpui", "macos", "ios", "android", "compose-desktop", "ios-compose")
 LABELS = {"web": "Web (React)", "gpui": "GPUI (Rust, macOS)", "macos": "SwiftUI macOS", "ios": "SwiftUI iOS",
-          "android": "Compose Android"}
-PAIRS = (("web", "gpui", "desktop"), ("web", "macos", "desktop"), ("ios", "android", "phone"))
+          "android": "Compose Android", "compose-desktop": "Compose Desktop", "ios-compose": "Compose iOS"}
+PAIRS = (("web", "gpui", "desktop"), ("web", "macos", "desktop"), ("web", "compose-desktop", "desktop"),
+         ("ios", "android", "phone"), ("android", "ios-compose", "phone"))
+# Runtimes that shoot a fixed-height window, trimmed afterwards: a shot that fills it is "clipped".
+FIXED_HEIGHT = ("gpui", "compose-desktop")
 GPUI_HEIGHT = 2400  # CSS px; tall enough for every fixture, trimmed afterwards (a shot that fills it is "clipped")
 BEGIN = "<!-- a2ui-parity:generated:begin (scripts/a2ui-parity.py rewrites this part) -->"
 END = "<!-- a2ui-parity:generated:end -->"
@@ -67,7 +78,7 @@ END = "<!-- a2ui-parity:generated:end -->"
 WIDTHS = {"contact-form": 560}
 # The locale dates show in: scripts/a2ui-fixtures.mjs pins Chromium to it (`LOCALE`), HORIZON_LOCALE horizon-a2ui.
 LOCALE = "de-DE"
-ONLY = {"contact-form": ("web", "gpui")}
+ONLY = {"contact-form": ("web", "gpui", "compose-desktop")}
 
 
 def drawn_by(name, runtime):
@@ -190,23 +201,24 @@ def render_swift_macos(fixtures, log, args):
     return code
 
 
-def default_simulator():
-    """The first iPhone of the newest installed iOS simulator runtime (xcodebuild's default OS is the newest)."""
+def simulator_udid(name=None):
+    """The udid of the iPhone simulator named `name`, else the first iPhone of the newest installed iOS runtime
+    (xcodebuild's default OS is the newest)."""
     devices = json.loads(subprocess.run(["xcrun", "simctl", "list", "devices", "available", "-j"],
                                         capture_output=True, text=True, check=True).stdout)["devices"]
     runtimes = sorted((r for r in devices if ".iOS-" in r),
                       key=lambda r: [int(x) for x in r.rsplit(".iOS-", 1)[1].split("-")])
     for runtime in reversed(runtimes):
         for device in devices[runtime]:
-            if device["name"].startswith("iPhone"):
-                return f"platform=iOS Simulator,id={device['udid']}"
-    raise RuntimeError("no iPhone simulator installed")
+            if device["name"] == name if name else device["name"].startswith("iPhone"):
+                return device["udid"]
+    raise RuntimeError(f"no {name or 'iPhone'} simulator installed")
 
 
 def render_swift_ios(fixtures, log, args):
     shots = args.native / "ios/build/a2ui-shots/ios"
     clear(shots / f"{n}-{t}.png" for n in fixtures for t in THEMES)
-    destination = f"platform=iOS Simulator,name={args.simulator}" if args.simulator else default_simulator()
+    destination = f"platform=iOS Simulator,id={simulator_udid(args.simulator)}"
     cmd = ["xcodebuild", "test", "-scheme", "HorizonA2UI", "-destination", destination,
            "-only-testing:HorizonA2UITests/HorizonA2UITests/testRenderFixtures", "-skipPackagePluginValidation", "-quiet"]
     if args.derived_data:
@@ -220,15 +232,37 @@ def render_android(fixtures, log, args):
     android = args.native / "android"
     shots = android / "build/a2ui-shots"
     clear(shots / f"{n}-{t}.png" for n in fixtures for t in THEMES)
-    cmd = ["./gradlew", "--console=plain", ":horizon-a2ui:testDebugUnitTest", "--tests",
+    cmd = ["./gradlew", "--console=plain", ":horizon-a2ui:testAndroidHostTest", "--tests",
            "com.horizonloop.a2ui.HorizonA2uiTest", "--rerun"]
-    code = run(cmd, android, log)
+    code = run(cmd, android, log, env={**os.environ, "HORIZON_LOCALE": LOCALE})
     collect(shots, "android", fixtures)
     return code
 
 
+def render_compose_desktop(fixtures, log, args):
+    android = args.native / "android"
+    shots = android / "build/a2ui-shots-desktop"
+    clear(shots / f"{n}-{t}.png" for n in fixtures for t in THEMES)
+    cmd = ["./gradlew", "--console=plain", ":horizon-a2ui:desktopTest", "--tests",
+           "com.horizonloop.a2ui.DesktopShotsTest", "--rerun"]
+    code = run(cmd, android, log, env={**os.environ, "HORIZON_LOCALE": LOCALE})
+    collect(shots, "compose-desktop", fixtures)
+    return code
+
+
+def render_ios_compose(fixtures, log, args):
+    android = args.native / "android"
+    shots = android / "build/a2ui-shots-ios"
+    clear(shots / f"{n}-{t}.png" for n in fixtures for t in THEMES)
+    cmd = ["./gradlew", "--console=plain", ":horizon-a2ui:iosSimulatorArm64Test",
+           f"-Phz.iosSimulator={simulator_udid(args.simulator)}", "--rerun"]
+    code = run(cmd, android, log, env={**os.environ, "HORIZON_LOCALE": LOCALE})
+    collect(shots, "ios-compose", fixtures)
+    return code
+
+
 RENDER = {"web": render_web, "gpui": render_gpui, "macos": render_swift_macos, "ios": render_swift_ios,
-          "android": render_android}
+          "android": render_android, "compose-desktop": render_compose_desktop, "ios-compose": render_ios_compose}
 
 
 # ---------------------------------------------------------------------------------------------------- scoring
@@ -382,16 +416,20 @@ def rust_gaps(gpui):
 
 def gap_lists(native, gpui):
     ios_dir = native / "ios/Sources/HorizonA2UI"
-    kt = native / "android/horizon-a2ui/src/main/kotlin/com/horizonloop/a2ui"
+    kt = native / "android/horizon-a2ui/src"
+    desktop = kt / "desktopMain/kotlin/com/horizonloop/a2ui/desktop"
     return {
         "macos": substitutes(ios_dir / "Desktop/DesktopBasicViews.swift", "static let basicSubstitutes")
         | substitutes(ios_dir / "Desktop/DesktopHorizonViews.swift", "static let horizonSubstitutes"),
         "ios": substitutes(ios_dir / "Mobile/MobileBasicViews.swift", "static let basicSubstitutes")
         | substitutes(ios_dir / "Mobile/MobileHorizonViews.swift", "static let horizonSubstitutes"),
-        "android": substitutes(kt / "HorizonA2ui.kt", "val basicSubstitutes")
-        | substitutes(kt / "horizon/HorizonViews.kt", "val horizonSubstitutes"),
-        "compose": markdown_sections(native / "android/horizon-a2ui/README.md",
-                                     ["A2UI 1.0 on a v0.9.1 renderer", "Gaps"]),
+        "android": substitutes(kt / "mobileMain/kotlin/com/horizonloop/a2ui/MobileRenderers.kt", "val basicSubstitutes")
+        | substitutes(kt / "mobileMain/kotlin/com/horizonloop/a2ui/horizon/HorizonViews.kt", "val horizonSubstitutes"),
+        "compose-desktop": substitutes(desktop / "DesktopBasic.kt", "val substitutes")
+        | substitutes(desktop / "DesktopInputs.kt", "val substitutes")
+        | substitutes(desktop / "DesktopData.kt", "val substitutes")
+        | substitutes(desktop / "agent/DesktopAgent.kt", "val substitutes"),
+        "compose": markdown_sections(native / "android/horizon-a2ui/README.md", ["Gaps"]),
         "rust": rust_gaps(gpui),
     }
 
@@ -438,7 +476,7 @@ def generate(results, fixtures, gaps, sync_notes):
                 out.append(f"| {LABELS[rt]} | {LABELS[ref]} | {theme} | {r['score'] * 100:.1f}% | {verdict(r['score'])} | "
                            f"{h_ref} → {h} | [sheet](sheets/{key}.png) |")
                 ratio = h / max(h_ref, 1)
-                if r["clipped"] and rt == "gpui":  # the one fixed-height window; the others size to content
+                if r["clipped"] and rt in FIXED_HEIGHT:  # fixed-height windows; the others size to content
                     flags.append(f"{name} ({theme}): {LABELS[rt]} shot is clipped at its window height")
                 if ratio < 0.8:
                     flags.append(f"{name} ({theme}): {LABELS[rt]} is {ratio:.0%} of {LABELS[ref]}'s height "
@@ -459,17 +497,19 @@ def generate(results, fixtures, gaps, sync_notes):
                                                          "every content height within 80–125% of its reference."]
     out += ["", "## Substitutes and gaps each renderer lists", "",
             "From the renderers' own lists (`DesktopViews`/`MobileViews` `basicSubstitutes` + `horizonSubstitutes` in "
-            "HorizonA2UI, `HorizonA2ui.substitutes` in horizon-compose-a2ui, horizon-a2ui's render comments), so this "
-            "section follows the code.", "",
-            "| Component | SwiftUI macOS | SwiftUI iOS | Compose Android |", "|---|---|---|---|"]
-    for name in sorted(set(gaps["macos"]) | set(gaps["ios"]) | set(gaps["android"])):
-        row = [cell(gaps[k].get(name, "")) for k in ("macos", "ios", "android")]
+            "HorizonA2UI, `HorizonA2ui.substitutes` per platform in horizon-compose-a2ui, horizon-a2ui's render "
+            "comments), so this section follows the code.", "",
+            "| Component | SwiftUI macOS | SwiftUI iOS | Compose (Android, iOS) | Compose Desktop |",
+            "|---|---|---|---|---|"]
+    kits = ("macos", "ios", "android", "compose-desktop")
+    for name in sorted(set().union(*(gaps[k] for k in kits))):
+        row = [cell(gaps[k].get(name, "")) for k in kits]
         out.append(f"| `{name}` | " + " | ".join(row) + " |")
     out += ["", "### GPUI (horizon-a2ui)", ""]
     out += [f"- {cell(text)} (`{where}`)" for where, text in gaps["rust"]]
-    out += ["", "### Compose: the androidx.a2ui 0.9.1 renderer (android/horizon-a2ui/README.md)", ""]
+    out += ["", "### Compose: horizon-compose-a2ui (android/horizon-a2ui/README.md)", ""]
     for title, body in gaps["compose"]:
-        out += [f"**{title}**", "", body, ""]
+        out += [body, ""]
     out.append(END)
     return "\n".join(out)
 
@@ -533,8 +573,9 @@ def main():
                 title = f"{name} {theme}: {LABELS[ref]} | {LABELS[rt]} | differing pixels  {info['score'] * 100:.1f}%"
                 labelled([(LABELS[ref], a), (LABELS[rt], b), ("diff > 24/255", red)], title).save(sheets / f"{key}.png")
                 print(f"{info['score'] * 100:6.2f}% {verdict(info['score']):7s} {key}")
-            phones = [(LABELS[rt], trimmed(shot[rt])) for rt in ("web", "ios", "android") if shot[rt].exists()]
-            if len(phones) == 3:
+            phones = [(LABELS[rt], trimmed(shot[rt])) for rt in ("web", "ios", "ios-compose", "android")
+                      if shot[rt].exists()]
+            if len(phones) >= 3 and shot["web"].exists() and shot["android"].exists():
                 labelled(phones, f"{name} {theme}: phone kits against the web (not scored)").save(
                     sheets / f"{name}-{theme}.phone-vs-web.png")
     results["generated"] = datetime.datetime.now().isoformat(timespec="minutes")
