@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Icons, SegmentedControl } from "@horizonloop/ui";
+import { Accordion, SegmentedControl } from "@horizonloop/ui";
 import { SiteChrome, siteHref } from "../shared/Chrome";
+import { AGENT_PROMPT, A2UI_PROMPT } from "../shared/snippets";
 import { CLIENTS, Code, SKILLS, TOOLS } from "../agents/parts";
 import { AgentReplay } from "./AgentReplay";
 import { McpAppHost } from "./McpAppHost";
 
-/* /a2ui/agents/: the tools an agent uses to answer with HorizonUI. Each section says what the tool is and how to add it
- * to an agent; the example agent's recorded answers replay through the real parser and the example MCP App runs in a
- * host in the page. */
+/* /a2ui/agents/: Agent Integrations. HorizonUI meets agents two ways: coding agents build with it, and your own agents
+ * reply in it (A2UI). Each way lists what it supports; each integration opens for its steps. The two examples run live
+ * at the end. */
 
 const REPO = "https://github.com/horizon-loop/horizon-ui";
 
@@ -84,38 +85,17 @@ function useBenchHeadline() {
   return { firstTry, repaired };
 }
 
-function Kit() {
+/** The kit's call per provider, in tabs. */
+function KitCode() {
   const [tab, setTab] = useState(KIT[0].id);
   const code = KIT.find((k) => k.id === tab)?.code ?? "";
-  const bench = useBenchHeadline();
   return (
-    <div className="as-kit">
-      <div className="as-codecard">
-        <SegmentedControl aria-label="Provider" size="sm" value={tab} onValueChange={setTab} options={KIT.map((k) => ({ value: k.id, label: k.label }))} />
-        <pre className="as-code"><code>{code}</code></pre>
-      </div>
-      <a className="as-benchcard" href={siteHref("agent-side", "bench")}>
-        <p className="as-label">A2UI benchmark</p>
-        {bench ? (
-          <>
-            <b className="as-big">40 / 40</b>
-            <p>valid HorizonUI surfaces on the first try from {list(bench.firstTry.map((m) => m.label))}. With one repair turn, {list(bench.repaired.map((m) => m.label))} get every answer valid too.</p>
-          </>
-        ) : <p>40 agent-console prompts, every answer checked against the catalog.</p>}
-        <span className="as-more">See every model and answer <Icons.ArrowRight aria-hidden="true" /></span>
-      </a>
+    <div className="as-kittabs">
+      <SegmentedControl aria-label="Provider" size="sm" value={tab} onValueChange={setTab} options={KIT.map((k) => ({ value: k.id, label: k.label }))} />
+      <Code code={code} language="typescript" label={`the ${KIT.find((k) => k.id === tab)?.label} example`} />
     </div>
   );
 }
-
-/** The tools, in page order: the hero's chips and the section anchors. */
-const TOOL_CHIPS: { id: string; name: string; kind: string }[] = [
-  { id: "example-agent", name: "Example agent", kind: "start from" },
-  { id: "mcp-app", name: "MCP App", kind: "surfaces in hosts" },
-  { id: "kit", name: "@horizonloop/a2ui-agent", kind: "agent kit" },
-  { id: "mcp", name: "@horizonloop/mcp", kind: "MCP server" },
-  { id: "skill", name: "horizonui skills", kind: "for coding agents" },
-];
 
 const EXAMPLE_RUN = `git clone https://github.com/horizon-loop/horizon-ui && cd horizon-ui && npm i
 cd examples/a2ui-agent
@@ -126,26 +106,6 @@ const APP_CONFIG = `{
     "horizonui-app": { "command": "npx", "args": ["tsx", "<path>/examples/a2ui-mcp-app/src/server.ts"] }
   }
 }`;
-
-/** A section's head: the tool's kind and name, and what it is. */
-function ToolHead({ kind, title, what }: { kind: string; title: ReactNode; what: ReactNode }) {
-  return (
-    <div className="as-toolhead">
-      <div><p className="eyebrow">{kind}</p><h2 className="display h2">{title}</h2></div>
-      <p className="as-what">{what}</p>
-    </div>
-  );
-}
-
-/** How to add the tool to an agent, closing its section under the demo: the steps on the left, the code on the right. */
-function AddIt({ steps, children }: { steps: ReactNode; children: ReactNode }) {
-  return (
-    <div className="as-add">
-      <div className="as-addtext"><p className="as-label">Add it to an agent</p>{steps}</div>
-      <div className="as-addcode">{children}</div>
-    </div>
-  );
-}
 
 function McpClients() {
   const [client, setClient] = useState(CLIENTS[0].id);
@@ -161,86 +121,84 @@ function McpClients() {
   );
 }
 
+/** One integration: what it is and works with, shown closed; how to add it, inside. */
+interface Integration { id: string; name: string; works: string; what: ReactNode; how: ReactNode }
+
+const CODING: Integration[] = [
+  { id: "prompt", name: "Install prompt", works: "Any coding agent", what: "One prompt: the agent reads install.md, finds your framework, installs HorizonUI and checks one component.",
+    how: <><p>Paste it into your coding agent, in your project.</p><Code code={AGENT_PROMPT} language="plain" label="the install prompt" /></> },
+  { id: "mcp", name: "MCP server · @horizonloop/mcp", works: "Claude Code, Codex, Cursor, VS Code", what: "Docs, install steps and tokens inside the agent; checks A2UI and renders components to PNG. Offline, matched to its release.",
+    how: <><p>Add it to your agent. It runs with <code>npx</code>, nothing to install.</p><McpClients /><ul className="as-tools">{TOOLS.map((t) => <li key={t.name}><b className="mono">{t.name}</b><span>{t.body}</span></li>)}</ul></> },
+  { id: "skills", name: "Skills · horizonui, horizonui-a2ui", works: "Claude Code; other agents copy the folders", what: "Teach the agent HorizonUI: which component for what, the tokens and rules, and A2UI for generative UI.",
+    how: <><p>Install the plugin. Other agents copy <code>skills/</code> into their skills directory.</p><Code code={SKILLS} language="bash" label="the plugin install" /></> },
+  { id: "docs", name: "Docs for agents · llms.txt", works: "Any agent that reads the web", what: "An index, a Markdown page per component and everything in one file, generated from the source.",
+    how: <ul className="as-links">{["llms.txt", "llms-full.txt", "docs/components/button.md", "docs/components.json", "install.md"].map((f) => <li key={f}><a className="mono" href={`/${f}`}>{f}</a></li>)}</ul> },
+];
+
+const A2UI: Integration[] = [
+  { id: "kit", name: "Agent kit · @horizonloop/a2ui-agent", works: "Claude, OpenAI, Gemini, open models", what: "The system prompt, a JSON Schema the model's provider enforces, and the renderer's checks for one repair turn.",
+    how: <><p>Install it in your agent's project, then call your model with the prompt and schema.</p><Code code="npm i @horizonloop/a2ui-agent" language="bash" label="the kit install" /><KitCode /></> },
+  { id: "renderers", name: "Renderers", works: "React, Compose, SwiftUI, GPUI, zgx", what: "Your app draws the agent's messages with HorizonUI on its platform, and sends the user's actions back.",
+    how: <><p>On the web:</p><Code code={"npm i @horizonloop/a2ui"} language="bash" label="the React renderer install" /><p>Native: <code>horizon-compose-a2ui</code> (Compose), <code>HorizonA2UI</code> (SwiftUI), <code>horizon-a2ui</code> (GPUI), <code>horizon.a2ui</code> (zgx). Setup per platform is in <a href="/install.md">install.md</a>.</p></> },
+  { id: "mcp-app", name: "MCP App", works: "MCP Apps hosts", what: "An MCP server whose tools answer with HorizonUI surfaces, drawn in the host; clicks come back as tool calls.",
+    how: <><p>Build the app once, then add the server to the host as a stdio server. <a href={`${REPO}/tree/main/examples/a2ui-mcp-app`}>examples/a2ui-mcp-app</a></p><Code code={APP_BUILD} language="bash" label="the app build" /><Code code={APP_CONFIG} language="json" label="the host config" /></> },
+  { id: "example", name: "Example agent", works: "TypeScript, any model", what: "A complete agent on @a2ui/agent to start from: the catalog, the prompt, a streamed answer checked message by message.",
+    how: <><p>Clone and run it with your model's key; <code>npm run dry-run</code> replays recorded answers without one. <a href={`${REPO}/tree/main/examples/a2ui-agent`}>examples/a2ui-agent</a></p><Code code={EXAMPLE_RUN} language="bash" label="the example agent's run" /></> },
+  { id: "prompt-a2ui", name: "A2UI prompt", works: "Any coding agent", what: "One prompt that wires your agent and client to answer with HorizonUI.",
+    how: <><p>Paste it into your coding agent, in your agent's project.</p><Code code={A2UI_PROMPT} language="plain" label="the A2UI prompt" /></> },
+];
+
+/** A group of integrations: closed, each row says what it is and what it works with; open, how to add it. */
+function Integrations({ items }: { items: Integration[] }) {
+  return (
+    <Accordion
+      variant="card"
+      className="as-acc"
+      items={items.map((i) => ({
+        value: i.id,
+        title: i.name,
+        meta: i.works,
+        content: <div className="as-how"><p className="as-whatline">{i.what}</p>{i.how}</div>,
+      }))}
+    />
+  );
+}
+
 export function AgentSidePage() {
+  const bench = useBenchHeadline();
   return (
     <SiteChrome page="agent-side">
       {(theme) => (
         <main className="as-page">
           <header className="wrap as-hero">
-            <p className="eyebrow">A2UI · Agent tools</p>
+            <p className="eyebrow">HorizonUI for agents</p>
             <h1 className="display h1">Agent Integrations</h1>
-            <p className="lede">HorizonUI is agentic-first: everything an agent needs to reply with its surfaces is one install away. The example agent and the MCP App run live below, from their own code.</p>
-            <nav className="as-chips" aria-label="The tools">
-              {TOOL_CHIPS.map((t) => (
-                <a key={t.id} href={`#${t.id}`}><b>{t.name}</b><span>{t.kind}</span></a>
-              ))}
-            </nav>
+            <p className="lede">Two ways in: coding agents build your UI with HorizonUI, and your own agent replies in it. Pick an integration and open it for the steps.</p>
           </header>
 
-          <section className="wrap sect" id="example-agent">
-            <ToolHead
-              kind="Example agent"
-              title={<>A streamed answer, <span className="dim">checked live.</span></>}
-              what={<>A TypeScript agent on <code>@a2ui/agent</code>: it loads the HorizonUI catalog, prompts the model in A2UI Express and checks every message as the answer streams. Below, its recorded answers replay through the same parser.</>}
-            />
-            <AgentReplay theme={theme} />
-            <AddIt steps={<p>Start your agent from the example: clone the repository, install, and run it with your model's key. Without a key, <code>npm run dry-run</code> replays these answers. <a href={`${REPO}/tree/main/examples/a2ui-agent`}>examples/a2ui-agent <Icons.ArrowUpRight aria-hidden="true" /></a></p>}>
-              <Code code={EXAMPLE_RUN} language="bash" label="the example agent's run" />
-            </AddIt>
-          </section>
-
-          <section className="wrap sect" id="mcp-app">
-            <ToolHead
-              kind="MCP App"
-              title={<>Surfaces in any <span className="dim">MCP Apps host.</span></>}
-              what="An MCP server whose tools answer with HorizonUI surfaces. The host draws them in the server's app, one HTML file with @horizonloop/a2ui, and the user's clicks come back to the server as tool calls. Below, this page is the host."
-            />
-            <McpAppHost theme={theme} />
-            <AddIt steps={<p>Build the app once, then add the server to any MCP Apps host as a stdio server, with the absolute path of your checkout. <a href={`${REPO}/tree/main/examples/a2ui-mcp-app`}>examples/a2ui-mcp-app <Icons.ArrowUpRight aria-hidden="true" /></a></p>}>
-              <Code code={APP_BUILD} language="bash" label="the app build" />
-              <Code code={APP_CONFIG} language="json" label="the host config" />
-            </AddIt>
-          </section>
-
-          <section className="wrap sect" id="kit">
-            <ToolHead
-              kind="Agent kit"
-              title={<>Your own agent, <span className="dim">any model.</span></>}
-              what={<><code>@horizonloop/a2ui-agent</code>: the system prompt, a JSON Schema the model's provider enforces, and the renderer's own checks for one repair turn, all generated from the catalog.</>}
-            />
-            <Kit />
-            <AddIt steps={<p>Install the kit in your agent's project, then call it as in the tabs above with your provider's SDK.</p>}>
-              <Code code="npm i @horizonloop/a2ui-agent" language="bash" label="the kit install" />
-            </AddIt>
-          </section>
-
-          <section className="wrap sect" id="mcp">
-            <ToolHead
-              kind="MCP server"
-              title={<>HorizonUI inside <span className="dim">the coding agent.</span></>}
-              what={<><code>@horizonloop/mcp</code> gives a coding agent the docs, install steps and tokens, checks A2UI messages and renders surfaces to PNG, offline and matched to its release.</>}
-            />
-            <ul className="as-tools">
-              {TOOLS.map((t) => <li key={t.name}><b className="mono">{t.name}</b><span>{t.body}</span></li>)}
-            </ul>
-            <AddIt steps={<p>Add the server to your coding agent: one command for Claude Code, a config file for the others. It runs with <code>npx</code>, nothing to install.</p>}>
-              <McpClients />
-            </AddIt>
-          </section>
-
-          <section className="wrap sect" id="skill">
-            <ToolHead
-              kind="Skills"
-              title={<>For the coding agent <span className="dim">that builds it.</span></>}
-              what={<>Two skills in one plugin: <b>horizonui</b> for building with the components and tokens, <b>horizonui-a2ui</b> for generative UI: which component for what, item metadata, the renderers per platform.</>}
-            />
-            <div className="as-skilllinks">
-              <a className="cat" href={`${REPO}/tree/main/skills`}><span className="top"><b>The skills</b><Icons.ArrowUpRight aria-hidden="true" /></span><p>skills/horizonui and skills/horizonui-a2ui: SKILL.md and their references.</p></a>
-              <a className="cat" href={siteHref("agent-side", "agents")}><span className="top"><b>Everything for coding agents</b><Icons.ArrowRight aria-hidden="true" /></span><p>The install prompt, llms.txt, Markdown docs and the AGENTS.md block.</p></a>
+          <section className="wrap sect" id="build">
+            <div className="as-grouphead">
+              <h2 className="display h2">Coding agents <span className="dim">build with HorizonUI.</span></h2>
+              <p>Works with Claude Code, Codex, Cursor, VS Code and any agent that reads the web.</p>
             </div>
-            <AddIt steps={<p>Install the plugin in Claude Code. Other agents copy the <code>skills/</code> folders into their skills directory.</p>}>
-              <Code code={SKILLS} language="bash" label="the plugin install" />
-            </AddIt>
+            <Integrations items={CODING} />
+          </section>
+
+          <section className="wrap sect" id="reply">
+            <div className="as-grouphead">
+              <h2 className="display h2">Your agent <span className="dim">replies in HorizonUI.</span></h2>
+              <p>Through A2UI 1.0: any model with structured outputs on the agent side, a HorizonUI renderer on the client.{bench && bench.firstTry.length > 0 && <> In the <a href={siteHref("agent-side", "bench")}>benchmark</a>, {list(bench.firstTry.map((m) => m.label))} reply with valid HorizonUI 40 of 40 on the first try.</>}</p>
+            </div>
+            <Integrations items={A2UI} />
+          </section>
+
+          <section className="wrap sect" id="live">
+            <div className="as-grouphead">
+              <h2 className="display h2">See it <span className="dim">running.</span></h2>
+              <p>The example agent's recorded answers, replayed through the real parser; then the MCP App in a host, with this page as the host.</p>
+            </div>
+            <AgentReplay theme={theme} />
+            <McpAppHost theme={theme} />
           </section>
         </main>
       )}
