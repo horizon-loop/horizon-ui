@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from "react";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { DropdownMenu, HorizonProvider, IconButton, Icons, SegmentedControl, Toaster } from "@horizonloop/ui";
 import type { Theme } from "@horizonloop/ui";
@@ -55,10 +55,10 @@ const NAV: { label: string; to: SiteLink }[] = [
   { label: "Showcase", to: "showcase" },
   { label: "Platforms", to: "runtimes" },
   { label: "Components", to: "components" },
-  { label: "Docs", to: "docs" },
   { label: "A2UI", to: "a2ui" },
   { label: "Integrations", to: "agentSide" },
   { label: "Benchmark", to: "bench" },
+  { label: "Docs", to: "docs" },
   { label: "GitHub", to: "github" },
 ];
 /** The footer's columns: the site, the libraries per runtime, what agents read, and the legal pages. */
@@ -148,13 +148,7 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
         <a className="brand" href={rootOf(page)}><Mark size={docs ? 26 : 28} />HorizonUI{docs && <em>Docs</em>}</a>
         {search}
         <div className="navlinks">
-          {links.map((l) => l.to === "a2ui" ? (
-            // A2UI closes the links, set apart by a dot and lit in the AI hues: the new thing.
-            <Fragment key={l.label}>
-              <span className="navsep" aria-hidden="true">·</span>
-              <a className="navlink nav-ai" href={siteHref(page, l.to)} aria-current={isCurrent(page, l.to) ? "page" : undefined}><Icons.Sparkles aria-hidden="true" />{l.label}</a>
-            </Fragment>
-          ) : (
+          {links.map((l) => (
             <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={isCurrent(page, l.to) ? "page" : undefined}>{l.label}</a>
           ))}
         </div>
