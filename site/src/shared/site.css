@@ -553,8 +553,10 @@ body { margin: 0; }
 }
 
 .a2-play { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
-.a2-pane { display: flex; flex-direction: column; min-width: 0; border-radius: 16px; overflow: hidden; background: var(--color-hz-panel);
-  box-shadow: inset 0 0 0 1px var(--line); }
+.a2-pane { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 16px; overflow: hidden; background: var(--color-hz-panel); }
+/* The pane's edge is drawn over its contents: an inset shadow on the pane itself sits under the stage's background,
+ * which hid the left and right edges along the stage. The answer panes on /a2ui/bench/ have the same stage. */
+.a2-pane::after, .bn-pane::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 .a2-pane > .codehead { flex: none; }
 .a2-pane > .codehead .mono { font-size: 12px; color: var(--color-hz-fg-subtle); white-space: nowrap; }
 .a2-pick { min-width: 200px; }
@@ -868,7 +870,7 @@ body { margin: 0; }
 .bn-prompt blockquote::after { content: "”"; }
 .bn-prompt figcaption { font-size: 11px; color: var(--color-hz-fg-subtle); }
 .bn-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
-.bn-pane { display: flex; flex-direction: column; min-width: 0; border-radius: 16px; overflow: hidden; background: var(--color-hz-panel); box-shadow: inset 0 0 0 1px var(--line); }
+.bn-pane { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 16px; overflow: hidden; background: var(--color-hz-panel); }
 .bn-panehead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 12px 12px 0; }
 .bn-pick { min-width: 220px; }
 .bn-route { font-size: 12px; color: var(--color-hz-fg-subtle); }
