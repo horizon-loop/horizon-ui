@@ -32,6 +32,7 @@ Paste this into Claude Code, Codex, Cursor or any coding agent, in your project:
 | What | Where |
 | --- | --- |
 | Docs agents read | [llms.txt](https://horizonui.dev/llms.txt), a Markdown page per component at `https://horizonui.dev/docs/components/<name>.md`, [llms-full.txt](https://horizonui.dev/llms-full.txt), [components.json](https://horizonui.dev/docs/components.json) |
+| Context7 | Library [`/horizon-loop/horizon-ui`](https://context7.com/horizon-loop/horizon-ui) (repo, skills, A2UI) and [`/llmstxt/horizonui_dev_llms_txt`](https://context7.com/llmstxt/horizonui_dev_llms_txt) (every component page) |
 | Skills (horizonui, horizonui-a2ui) | `claude plugin marketplace add horizon-loop/horizon-ui` then `claude plugin install horizonui@horizonui`; other agents: copy [`skills/`](skills/) |
 | MCP server: search, read, install, tokens, validate A2UI, render to PNG | `claude mcp add horizonui -- npx -y @horizonloop/mcp`; Codex, Cursor and VS Code configs on [horizonui.dev/agents](https://horizonui.dev/agents/) |
 | Agents answering with UI | [`@horizonloop/a2ui-agent`](packages/a2ui-agent/): system prompt, JSON Schema for structured outputs, validator |

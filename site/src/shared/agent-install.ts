@@ -57,6 +57,7 @@ export function installMd(siteUrl: string): string {
     "## Where the docs are",
     "",
     `- Component index for agents: ${siteUrl}llms.txt (everything in one file: ${siteUrl}llms-full.txt)`,
+    "- Context7 library ids: /llmstxt/horizonui_dev_llms_txt (every component page) and /horizon-loop/horizon-ui (the repo). Not /websites/horizon-ui, an unrelated Chakra UI template.",
     `- One Markdown page per component, with props and examples: ${siteUrl}docs/components/<name>.md (for example ${siteUrl}docs/components/button.md)`,
     `- Every component as data: ${siteUrl}docs/components.json`,
     `- Generative UI (A2UI catalog and renderers): ${siteUrl}a2ui/`,
