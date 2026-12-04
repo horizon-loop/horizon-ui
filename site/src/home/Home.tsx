@@ -205,21 +205,22 @@ function KeysDemo() {
   );
 }
 
-interface CellProps { area: string; title: string; blurb: string; center?: boolean; max: string | null; onMax: (area: string | null) => void; children: ReactNode }
+interface CellProps { area: string; title: string; blurb: string; center?: boolean; fixed?: boolean; max: string | null; onMax: (area: string | null) => void; children: ReactNode }
 
 /** A bento card. Its key expands it to the full content width with the component uncropped, hiding the other cards,
  * so the component inside can be tried at full size; the same key (or Escape) puts it back. Each card carries its own
  * view-transition name, so the change morphs (see Bento). */
-function Cell({ area, title, children, blurb, center, max, onMax }: CellProps) {
+function Cell({ area, title, children, blurb, center, fixed, max, onMax }: CellProps) {
   const open = max === area;
   return (
-    <div className={["cell", center && "centered", open && "max"].filter(Boolean).join(" ")} style={{ gridArea: open ? undefined : area, viewTransitionName: `bento-${area}` }}>
+    <div className={["cell", center && "centered", open && "max", fixed && "cell-full"].filter(Boolean).join(" ")} style={{ gridArea: open ? undefined : area, viewTransitionName: `bento-${area}` }}>
       <h3>{title}</h3>
       <p>{blurb}</p>
-      <IconButton
+      {/* A fixed card already shows its content at full size: no expand key. */}
+      {!fixed && <IconButton
         className="maxkey" variant="ghost" size="sm" label={open ? `Collapse ${title}` : `Expand ${title}`} aria-pressed={open}
         icon={open ? <Icons.Minimize /> : <Icons.Maximize />} onClick={() => onMax(open ? null : area)}
-      />
+      />}
       {children}
     </div>
   );
@@ -283,6 +284,13 @@ function Bento() {
         <Cell {...cell} area="g" title="Every call, grouped" blurb="ToolRunGroup and StatusPill.">
           <div className="crop fit" style={{ right: 16, top: 88 }}><StatusPill status="ai" label="Apollo" detail="acting" /></div>
           <div className="crop" style={{ left: 24, top: 136, width: 600 }}><ToolRunGroup calls={CALLS} /></div>
+        </Cell>
+        <Cell {...cell} area="h" fixed title="Server Stats Dashboard" blurb="titan's console, live: GPU, memory and CPU panels on HorizonUI, fed by a machine that changes every second.">
+          <div className="tlive">
+            <TitanGpu />
+            <TitanMemory />
+            <div className="tlive-wide"><TitanCpu /></div>
+          </div>
         </Cell>
       </div>
     </section>
@@ -384,22 +392,6 @@ function Phones({ theme }: { theme: Theme }) {
 
 /** A real app built on HorizonUI: titan, a home GPU server's console. Its GPU, CPU and memory panels run here live on
  * a simulated machine (../titan), in the reader's theme. */
-function BuiltWith() {
-  return (
-    <section className="sect wrap" id="built">
-      <div className="head2">
-        <div><p className="eyebrow">Case study</p><h2 className="display h2">titan: <span className="dim">a home AI server, watched live.</span></h2></div>
-        <p className="sub">titan is a home server with two RTX 3090s serving a local model. Its console is built on HorizonUI, and these are three of its panels running for real: GPU, memory and CPU, fed by a simulated machine that changes every second.</p>
-      </div>
-      <div className="tlive">
-        <TitanGpu />
-        <TitanMemory />
-        <div className="tlive-wide"><TitanCpu /></div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------------------------------------------------------------- catalog, install */
 
 function Catalog() {
@@ -489,7 +481,6 @@ export function Home() {
           <Phones theme={theme} />
           <Catalog />
           <Install />
-          <BuiltWith />
         </main>
       )}
     </SiteChrome>
