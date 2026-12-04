@@ -118,7 +118,7 @@ export function OptionRow({ option: o, id, on, multiple, disabled, open, onPick,
           describedBy={[o.recommended && `${id}-rec`, open ? `${id}-more` : o.description && `${id}-desc`].filter(Boolean).join(" ") || undefined}
         />
         <Mark on={on} multiple={multiple} />
-        <span id={`${id}-label`} className="pointer-events-none relative whitespace-nowrap text-hz-base font-medium text-hz-fg">{o.label}</span>
+        <span id={`${id}-label`} className="pointer-events-none relative min-w-0 text-hz-base font-medium text-hz-fg [overflow-wrap:anywhere]">{o.label}</span>
         {o.recommended && (
           <span id={`${id}-rec`} className="pointer-events-none relative whitespace-nowrap text-hz-sm font-medium text-hz-ai">
             <span aria-hidden="true">★</span><span className="@max-[32rem]:sr-only"> Recommended</span>

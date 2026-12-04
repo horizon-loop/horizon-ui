@@ -10,6 +10,8 @@
   narrow A2UI Row the delta pill drops under the value instead of overlapping the unit.
 - `ResourceChip` and `StatusPill` no longer run past their container: in a row that is too narrow they shrink and cut
   their text with an ellipsis (they were `shrink-0`, so on a phone the chip after a status pill hung off the card).
+- `Question` and `DecisionCard` option rows: a long label wraps instead of pushing the chevron past the card on a
+  phone (the label was `whitespace-nowrap`).
 
 ### Changed
 
