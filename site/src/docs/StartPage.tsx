@@ -86,7 +86,7 @@ export function StartPage({ theme }: { theme: Theme }) {
         <nav className="doc-crumb" aria-label="Breadcrumb"><span aria-current="page">Getting started</span></nav>
         <h1 id="introduction" className="doc-h1">Getting started</h1>
         <p className="doc-lede">
-          HorizonUI is a React 19 design system for desktop tooling and AI-assisted development apps, built on Tailwind 4 and Radix.
+          HorizonUI is an agentic-first, tactile design system for AI agents, IDEs and dense tools: agents build with it and answer in it. On the web it is React 19, built on Tailwind 4 and Radix.
           It ships a light and a dark theme, two densities, and everything an IDE-style app needs: window chrome, dock panels, a code
           editor surface, data grids, settings screens and a full set of components for AI agents.
         </p>

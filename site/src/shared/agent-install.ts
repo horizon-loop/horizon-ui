@@ -28,7 +28,7 @@ export function installMd(siteUrl: string): string {
   const out = [
     "# Install HorizonUI (for coding agents)",
     "",
-    "HorizonUI is one design system for IDEs, agent consoles and dense tools, on the web and natively on Android, iOS, macOS, Windows and Linux. You are adding it to the user's project.",
+    "HorizonUI is an agentic-first, tactile design system for IDEs, agent consoles and dense tools, on the web and natively on Android, iOS, macOS, Windows and Linux. You are adding it to the user's project.",
     "",
     "## How to proceed",
     "",

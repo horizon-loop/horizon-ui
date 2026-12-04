@@ -35,8 +35,8 @@ export function AgentsPage() {
             <p className="eyebrow">For agents</p>
             <h1 className="display h1">Built to be <span className="dim">built with.</span></h1>
             <p className="lede">
-              Coding agents read HorizonUI's real API, follow its rules and check their work against it. Agents that answer
-              with UI send A2UI surfaces that validate before they render.
+              HorizonUI is agentic-first. Coding agents read its real API, follow its rules and check their work against it.
+              Agents that answer with UI send A2UI surfaces that validate before they render.
             </p>
           </header>
 

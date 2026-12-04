@@ -1,11 +1,11 @@
 ---
 name: horizonui
-description: Building or changing UI with HorizonUI, the design system for IDEs, agents and devtools. Use when a project uses @horizonloop/ui (React) or its native siblings (horizon-compose on Android, desktop and iOS; HorizonMobile and HorizonDesktop in SwiftUI; horizon-gpui in Rust; horizon-zgx in Luau), when choosing which HorizonUI component fits a job, when theming (light, dark, tokens, the hz Tailwind utilities), setting density, or building agent consoles, chats, tool runs, approvals and diffs. For agents that answer with UI through A2UI, use the horizonui-a2ui skill.
+description: Building or changing UI with HorizonUI, the agentic-first design system for IDEs, agents and devtools. Use when a project uses @horizonloop/ui (React) or its native siblings (horizon-compose on Android, desktop and iOS; HorizonMobile and HorizonDesktop in SwiftUI; horizon-gpui in Rust; horizon-zgx in Luau), when choosing which HorizonUI component fits a job, when theming (light, dark, tokens, the hz Tailwind utilities), setting density, or building agent consoles, chats, tool runs, approvals and diffs. For agents that answer with UI through A2UI, use the horizonui-a2ui skill.
 ---
 
 # HorizonUI
 
-HorizonUI is one design system on five frameworks: React 19 with Tailwind 4, Compose (Android, desktop, iOS), SwiftUI
+HorizonUI is one agentic-first design system on five frameworks: React 19 with Tailwind 4, Compose (Android, desktop, iOS), SwiftUI
 (iOS, macOS), Rust GPUI and Luau zgx. It ships 131 React components, a light and a dark theme, two densities and a
 full set of agent components. Version 0.4.0 everywhere.
 

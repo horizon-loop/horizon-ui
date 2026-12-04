@@ -162,7 +162,7 @@ export function AgentSidePage() {
           <header className="wrap as-hero">
             <p className="eyebrow">A2UI · Agent tools</p>
             <h1 className="display h1">Tools that let agents <span className="dim">answer with UI.</span></h1>
-            <p className="lede">Everything an agent needs to reply with HorizonUI surfaces, each one install away. The example agent and the MCP App run live below, from their own code.</p>
+            <p className="lede">HorizonUI is agentic-first: everything an agent needs to reply with its surfaces is one install away. The example agent and the MCP App run live below, from their own code.</p>
             <nav className="as-chips" aria-label="The tools">
               {TOOL_CHIPS.map((t) => (
                 <a key={t.id} href={`#${t.id}`}><b>{t.name}</b><span>{t.kind}</span></a>
