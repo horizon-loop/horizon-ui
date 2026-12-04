@@ -255,9 +255,12 @@ body { margin: 0; }
 ::view-transition-old(root) { animation: none; opacity: 0; }
 ::view-transition-new(root) { animation: none; }
 ::view-transition-group(root) { overflow: visible; border-radius: 0; }
-/* Cards that only leave or only arrive (the others when one expands) fade fast, so they don't ghost over the section below. */
-::view-transition-old(*):only-child { animation-duration: .14s; }
-::view-transition-new(*):only-child { animation-duration: .24s; animation-delay: .18s; animation-fill-mode: both; }
+/* Cards that only leave or only arrive (the others when one expands, and back when it closes) shrink to nothing and fade
+ * about their own centre, so they don't just vanish or ghost over the section below. */
+::view-transition-old(*):only-child { animation: bento-out .3s cubic-bezier(.4, 0, .2, 1) both; transform-origin: 50% 50%; }
+::view-transition-new(*):only-child { animation: bento-in .32s cubic-bezier(.2, .8, .2, 1) .12s both; transform-origin: 50% 50%; }
+@keyframes bento-out { to { opacity: 0; transform: scale(0); } }
+@keyframes bento-in { from { opacity: 0; transform: scale(0); } }
 @media (max-width: 900px) {
   .bento { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "a" "c" "c" "b" "d" "f" "e" "g" "h" "h"; }
 }
