@@ -188,7 +188,7 @@ export const SCENARIOS: Scenario[] = [
       { id: "root", component: "Column", gap: 3, children: ["header", "summary", "diff", "actions"] },
       { id: "header", component: "Row", justify: "spaceBetween", align: "center", children: ["title", "badges"] },
       { id: "title", component: "Text", text: "**Rename userId → accountId**" },
-      { id: "badges", component: "Row", gap: 2, children: ["files", "ai"] },
+      { id: "badges", component: "Row", gap: 2, wrap: true, children: ["files", "ai"] },
       { id: "files", component: "Badge", tone: "neutral", label: "2 files" },
       { id: "ai", component: "Badge", tone: "ai", icon: "Sparkles", label: "Apollo" },
       { id: "summary", component: "Markdown", source: "Type, constructor and the one call site. The database column stays `user_id`; the mapper renames it." },
@@ -222,7 +222,7 @@ export const SCENARIOS: Scenario[] = [
     components: [
       { id: "root", component: "Column", gap: 3, children: ["banner", "pills", "error", "timeline", "actions"] },
       { id: "banner", component: "Banner", tone: "warning", title: at("/incident/bannerTitle"), text: at("/incident/bannerText") },
-      { id: "pills", component: "Row", gap: 2, align: "center", children: ["pill", "svc"] },
+      { id: "pills", component: "Row", gap: 2, align: "center", wrap: true, children: ["pill", "svc"] },
       { id: "pill", component: "StatusPill", status: at("/incident/status"), label: at("/incident/statusLabel"), detail: at("/incident/detail") },
       { id: "svc", component: "ResourceChip", name: "checkout-api", color: "cat-3" },
       {
@@ -267,7 +267,7 @@ export const SCENARIOS: Scenario[] = [
     },
     components: [
       { id: "root", component: "Column", gap: 3, children: ["header", "card", "actions"] },
-      { id: "header", component: "Row", gap: 2, align: "center", children: ["repo", "branchTag"] },
+      { id: "header", component: "Row", gap: 2, align: "center", wrap: true, children: ["repo", "branchTag"] },
       { id: "repo", component: "ResourceChip", name: "storefront", color: "cat-2" },
       { id: "branchTag", component: "Tag", label: "feat/search-rewrite", icon: "GitBranch" },
       { id: "card", component: "Card", title: "Preview environment", description: "Builds from the branch on every push.", child: "form" },
@@ -484,7 +484,7 @@ export const SCENARIOS: Scenario[] = [
     components: [
       { id: "root", component: "Column", gap: 3, children: ["banner", "summary", "table", "lag"] },
       { id: "banner", component: "Banner", tone: "info", title: at("/banner/title"), text: at("/banner/text") },
-      { id: "summary", component: "Row", justify: "spaceBetween", align: "center", children: ["region", "overall"] },
+      { id: "summary", component: "Row", justify: "spaceBetween", align: "center", wrap: true, children: ["region", "overall"] },
       { id: "region", component: "Tag", label: "eu-west-2", color: "cat-4", icon: "Globe" },
       { id: "overall", component: "StatusPill", status: at("/overall/status"), label: at("/overall/label"), detail: at("/overall/detail") },
       { id: "table", component: "ResourceTable", rows: at("/services") },
@@ -860,7 +860,7 @@ export const SCENARIOS: Scenario[] = [
     },
     components: [
       { id: "root", component: "Column", gap: 3, children: ["repo", "wizard"] },
-      { id: "repo", component: "Row", gap: 2, align: "center", children: ["chip", "found"] },
+      { id: "repo", component: "Row", gap: 2, align: "center", wrap: true, children: ["chip", "found"] },
       { id: "chip", component: "ResourceChip", name: "acme/mobile", color: "cat-6" },
       { id: "found", component: "Badge", tone: "success", variant: "soft", icon: "Check", label: "Android + iOS projects found" },
       {
