@@ -7504,7 +7504,7 @@
   {
    "rev": "42",
    "date": "2026-12-04",
-   "built": "2026-12-04T01:06:05+00:00",
+   "built": "2026-12-04T01:11:04+00:00",
    "head": {
     "id": "site",
     "title": "horizonui.dev: generative UI, live",
@@ -7524,7 +7524,8 @@
     ],
     "tldr": "Two live pages from the dev server. **Home:** the hero IDE's Apollo panel runs a scripted agent. It answers one prompt after another by streaming a real A2UI surface, 24 scenarios in 7 kinds, then keeps each live with data updates. **/a2ui/:** a live hero with the wire beside the surface, four agents side by side, a 24-sample gallery that opens in the playground, then the catalog and renderers. Pick the two headlines; comment on anything at 1440, 768 or 390.",
     "changes": [
-     "Hero: HorizonUI on its own line above Agentic-first tactile UI., same size, both in the h1."
+     "Hero: HorizonUI on its own line above Agentic-first tactile UI., same size, both in the h1.",
+     "Hero, direction D with subtitle 5: HorizonUI as the title (about 120px), lit from below by the horizon violet with a soft bloom in dark; the subtitle Agentic by default. Tactile by design. (the second sentence dim). The headline pick is settled, so its three variants are gone from the brief."
     ],
     "threads": {
      "cmx6t50rj2gp7": [
@@ -7749,7 +7750,7 @@
      "title": "Pages",
      "lead": "Two pages, live: Home's hero IDE and the rebuilt /a2ui/ page.",
      "blocks": [
-      "210871faeb6914de"
+      "7e764aea5235edb8"
      ]
     }
    ]
@@ -9088,6 +9089,227 @@
          }
         ]
        }
+      },
+      {
+       "id": "stage",
+       "title": "The IDE: Apollo generating UI",
+       "sel": ".stage",
+       "source": [
+        "site/src/home/HeroAgent.tsx",
+        "site/src/a2ui/live/agent.ts"
+       ]
+      },
+      {
+       "id": "showcase",
+       "title": "Components bento",
+       "sel": "#showcase",
+       "source": "site/src/home/Home.tsx#Bento"
+      },
+      {
+       "id": "runtimes",
+       "title": "Platforms",
+       "sel": "#runtimes",
+       "source": "site/src/home/Home.tsx#Runtimes"
+      }
+     ],
+     "x": 0,
+     "y": 24
+    },
+    {
+     "id": "a2ui",
+     "title": "/a2ui/: agents generating UI, samples, playground",
+     "device": "page",
+     "fidelity": "hifi",
+     "url": "http://localhost:5190/a2ui/",
+     "source": [
+      "site/src/a2ui/A2uiPage.tsx",
+      "site/src/a2ui/live/LiveAgent.tsx",
+      "site/src/a2ui/Samples.tsx"
+     ],
+     "sections": [
+      {
+       "id": "hero",
+       "title": "Hero: live stage and the wire",
+       "sel": "header.a2l-hero",
+       "source": [
+        "site/src/a2ui/A2uiPage.tsx#Hero",
+        "site/src/a2ui/live/LiveAgent.tsx"
+       ],
+       "decision": "a2ui-headline",
+       "variants": {
+        "a": [],
+        "b": [
+         {
+          "sel": "h1",
+          "html": "Watch agents <span class=\"dim\">build the interface.</span>"
+         }
+        ]
+       }
+      },
+      {
+       "id": "agents-at-work",
+       "title": "Agents at work",
+       "sel": "#agents-at-work",
+       "source": "site/src/a2ui/A2uiPage.tsx#AgentsAtWork"
+      },
+      {
+       "id": "samples",
+       "title": "Samples",
+       "sel": "#samples",
+       "source": "site/src/a2ui/Samples.tsx"
+      },
+      {
+       "id": "playground",
+       "title": "Playground",
+       "sel": "#playground",
+       "source": "site/src/a2ui/Playground.tsx"
+      },
+      {
+       "id": "supported",
+       "title": "Supported components",
+       "sel": "#supported",
+       "source": "site/src/a2ui/A2uiPage.tsx#Supported"
+      },
+      {
+       "id": "renderers",
+       "title": "Renderers",
+       "sel": "#renderers",
+       "source": "site/src/a2ui/A2uiPage.tsx#Renderers"
+      },
+      {
+       "id": "agents",
+       "title": "For agent builders",
+       "sel": "#agents",
+       "source": "site/src/a2ui/A2uiPage.tsx"
+      }
+     ]
+    },
+    {
+     "id": "bench",
+     "title": "/a2ui/bench/: which models speak HorizonUI, in charts",
+     "device": "page",
+     "fidelity": "hifi",
+     "url": "http://localhost:5190/a2ui/bench/",
+     "source": [
+      "site/src/a2ui/Bench.tsx",
+      "site/public/a2ui/bench/results.json",
+      "site/src/shared/site.css"
+     ],
+     "sections": [
+      {
+       "id": "bench-hero",
+       "title": "Hero: the claim",
+       "sel": "header.bn-hero",
+       "source": "site/src/a2ui/Bench.tsx"
+      },
+      {
+       "id": "bench-headline",
+       "title": "Headline card and stat row",
+       "sel": "section#headline",
+       "source": "site/src/a2ui/Bench.tsx"
+      },
+      {
+       "id": "bench-charts",
+       "title": "Charts: leaderboard, cost, speed, kinds, failures, coverage",
+       "sel": "section#charts",
+       "source": "site/src/a2ui/Bench.tsx"
+      },
+      {
+       "id": "bench-answers",
+       "title": "Read the answers: two models side by side",
+       "sel": "section#answers",
+       "source": "site/src/a2ui/Bench.tsx"
+      },
+      {
+       "id": "bench-method",
+       "title": "Method and downloads",
+       "sel": "section#method",
+       "source": "site/src/a2ui/Bench.tsx"
+      }
+     ]
+    },
+    {
+     "id": "a2ui-agents",
+     "title": "/a2ui/agents/: the tools agents use to answer with UI",
+     "device": "page",
+     "fidelity": "hifi",
+     "url": "http://localhost:5190/a2ui/agents/",
+     "source": [
+      "site/src/agent-side/AgentSidePage.tsx",
+      "site/src/agent-side/AgentReplay.tsx",
+      "site/src/agent-side/McpAppHost.tsx"
+     ],
+     "sections": [
+      {
+       "id": "ag-hero",
+       "title": "Hero: tools that let agents answer with UI",
+       "sel": "header.as-hero",
+       "source": "site/src/agent-side/AgentSidePage.tsx"
+      },
+      {
+       "id": "ag-replay",
+       "title": "Example agent: what it is, how to start from it, the live replay",
+       "sel": "section#example-agent",
+       "source": "site/src/agent-side/AgentReplay.tsx"
+      },
+      {
+       "id": "ag-mcp",
+       "title": "MCP App: what it is, how to add it to a host, the live host",
+       "sel": "section#mcp-app",
+       "source": "site/src/agent-side/McpAppHost.tsx"
+      },
+      {
+       "id": "ag-kit",
+       "title": "Agent kit: install, code per provider, the benchmark",
+       "sel": "section#kit",
+       "source": "site/src/agent-side/AgentSidePage.tsx"
+      },
+      {
+       "id": "ag-mcpserver",
+       "title": "MCP server: config per client and its tools",
+       "sel": "section#mcp",
+       "source": "site/src/agent-side/AgentSidePage.tsx"
+      },
+      {
+       "id": "ag-skill",
+       "title": "Skills: install, and links",
+       "sel": "section#skill",
+       "source": "site/src/agent-side/AgentSidePage.tsx"
+      }
+     ]
+    }
+   ],
+   "root": ".."
+  },
+  "7e764aea5235edb8": {
+   "type": "board",
+   "id": "site",
+   "targets": [
+    "web"
+   ],
+   "breakpoints": [
+    1440,
+    768,
+    390
+   ],
+   "artboards": [
+    {
+     "id": "home",
+     "title": "Home: Apollo generates UI in the hero IDE",
+     "device": "page",
+     "fidelity": "hifi",
+     "url": "http://localhost:5190/",
+     "source": [
+      "site/src/home/Home.tsx",
+      "site/src/home/HeroAgent.tsx",
+      "site/src/a2ui/live/scenarios.ts"
+     ],
+     "sections": [
+      {
+       "id": "hero",
+       "title": "Hero: headline and install",
+       "sel": "header.hero",
+       "source": "site/src/home/Home.tsx#Hero"
       },
       {
        "id": "stage",

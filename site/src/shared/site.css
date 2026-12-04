@@ -812,8 +812,13 @@ body { margin: 0; }
 .bn-headline { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; padding: 40px; border-radius: 24px;
   background: linear-gradient(180deg, color-mix(in oklch, var(--color-hz-surface) 60%, var(--color-hz-panel)), var(--color-hz-panel)); box-shadow: inset 0 0 0 1px var(--line); }
 .bn-claim { margin: 0; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
-/* Home hero: the product name on its own line above the headline. */
-.hero-name { display: block; }
+/* Home hero: the name, lit from below by the planet's arc (the horizon's violet rising into its lower edge, a soft bloom
+ * under it in dark), then the subtitle. */
+.hero .hero-name { margin: 24px 0 0; font-size: clamp(64px, 9vw, 120px); line-height: 1; letter-spacing: -.045em; padding-bottom: .06em;
+  background: linear-gradient(180deg, var(--color-hz-fg) 38%, color-mix(in oklch, var(--color-hz-ai-1) 55%, var(--color-hz-fg)) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.site[data-hz-theme="dark"] .hero .hero-name { filter: drop-shadow(0 10px 32px color-mix(in oklch, var(--color-hz-ai-1) 32%, transparent)); }
+.hero .hero-sub { margin: 16px 0 0; font-size: clamp(24px, 3.2vw, 40px); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
 .bn-claimnote { margin: 10px 0 0; font-size: 14px; color: var(--color-hz-fg-muted); }
 .bn-hi { color: var(--color-hz-accent); white-space: nowrap; }
 .bn-finds { display: flex; flex-direction: column; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }

@@ -97,7 +97,8 @@ function Hero() {
       <a className="release" href={siteHref("home", "release")}>
         <b className="bg-hz-ai">NEW</b>{RELEASE_LINE}: generative UI on every platform<Icons.ArrowRight aria-hidden="true" />
       </a>
-      <h1 className="display h1"><span className="hero-name">HorizonUI</span>Agentic-first <span className="dim">tactile UI.</span></h1>
+      <h1 className="display hero-name">HorizonUI</h1>
+      <p className="display hero-sub">Agentic by default. <span className="dim">Tactile by design.</span></p>
       <p className="lede">
         {COMPONENT_COUNT} components that agents build with and answer in. One token set, light and dark, React on the web and the same look native on desktop, Android and iOS.
       </p>
