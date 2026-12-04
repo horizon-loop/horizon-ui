@@ -35,6 +35,10 @@ const tryBars = (key: string, label: string, sub: string | undefined, first: num
 });
 const TRY_LEGEND = <Legend items={[{ label: "Valid on the first try", color: FIRST }, { label: "Valid after one repair turn", color: FIRST, light: true }]} />;
 
+/** "Claude writes" when every model is one lab's Claude models, else their names and "write". */
+const family = (models: ModelResult[]) =>
+  models.every((m) => m.provider === "anthropic") ? "Claude writes" : `${names(models.map((m) => m.label))} write`;
+
 function Headline({ data, s }: { data: Results; s: Summary }) {
   const n = data.prompts.length;
   const field = s.models.length;
@@ -68,9 +72,11 @@ function Headline({ data, s }: { data: Results; s: Summary }) {
           <p className="eyebrow">{n} prompts · {field} models · strict validation</p>
           <h2 className="display bn-claim">
             {s.perfectFirst.length
-              ? <>{names(s.perfectFirst.map((m) => m.label))} write valid A2UI <span className="bn-hi">{n} of {n}</span> on the first try.</>
+              // One lab's models: name the family ("Claude"), the models follow under the claim.
+              ? <>{family(s.perfectFirst)} valid A2UI <span className="bn-hi">{n} of {n}</span> on the first try.</>
               : <>{s.models[0].label} leads with <span className="bn-hi">{s.models[0].firstTryValid} of {n}</span> valid on the first try.</>}
           </h2>
+          {s.perfectFirst.length > 0 && <p className="bn-claimnote">{names(s.perfectFirst.map((m) => m.label))}, every one of {n} prompts, no repair turn.</p>}
           <ul className="bn-finds">
             {findings.map((f, i) => (
               <li key={i}><span className="bn-mark" data-ok><Icons.Check /></span><p>{f.text}</p></li>
