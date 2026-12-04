@@ -260,6 +260,10 @@ body { margin: 0; }
 ::view-transition-old(*):only-child { animation: bento-out .3s cubic-bezier(.4, 0, .2, 1) both; transform-origin: 50% 50%; }
 ::view-transition-new(*):only-child { animation: bento-in .32s cubic-bezier(.2, .8, .2, 1) .12s both; transform-origin: 50% 50%; }
 @keyframes bento-out { to { opacity: 0; transform: scale(0); } }
+/* While a card opens or closes, what follows the grid moves with it instead of snapping: each later section and the
+ * footer is its own snapshot (match-element names it), sliding between its old and new place. */
+.bento-vt #showcase ~ *, .bento-vt .foot { view-transition-name: match-element; view-transition-class: below; }
+::view-transition-group(*.below) { overflow: visible; border-radius: 0; }
 @keyframes bento-in { from { opacity: 0; transform: scale(0); } }
 @media (max-width: 900px) {
   .bento { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "a" "c" "c" "b" "d" "f" "e" "g" "h" "h"; }

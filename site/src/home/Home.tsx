@@ -237,9 +237,12 @@ function Bento() {
       if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
     };
     // The browser snapshots the grid before and after and morphs each card between them; without View Transitions, or
-    // under reduced motion, the layout just switches.
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) apply();
-    else document.startViewTransition(apply);
+    // under reduced motion, the layout just switches. During the transition the sections below and the footer get
+    // their own snapshots too (`bento-vt`, site.css), so they glide to where the grid's new height puts them.
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
+    const root = document.documentElement;
+    root.classList.add("bento-vt");
+    document.startViewTransition(apply).finished.finally(() => root.classList.remove("bento-vt"));
   };
   useEffect(() => {
     if (!max) return;
