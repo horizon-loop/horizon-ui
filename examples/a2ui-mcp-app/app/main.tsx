@@ -21,6 +21,9 @@ let view: { theme: Theme; error?: string } = { theme: "light" };
 const listeners = new Set<() => void>();
 function update(next: Partial<typeof view>) {
   view = { ...view, ...next };
+  // The document's color scheme follows the host's theme. A dark host page around a light-scheme frame makes the
+  // browser paint the frame's canvas opaque white, which shows around the surfaces.
+  document.documentElement.style.colorScheme = view.theme;
   for (const listener of listeners) listener();
 }
 const subscribe = (listener: () => void) => {
