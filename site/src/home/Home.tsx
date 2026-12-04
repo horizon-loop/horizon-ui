@@ -100,7 +100,7 @@ function Hero() {
       <h1 className="display hero-name">HorizonUI</h1>
       <p className="display hero-sub">Agentic by default. <span className="dim">Tactile by design.</span></p>
       <p className="lede">
-        {COMPONENT_COUNT} components that agents build with and answer in. One token set, light and dark, React on the web and the same look native on desktop, Android and iOS.
+        An agentic-first interface for the moments people work with agents: plans to approve, runs to watch, answers to act on. Calm, tactile and human, on the web and natively on every platform.
       </p>
       <HeroInstall />
       <HeroStage />
