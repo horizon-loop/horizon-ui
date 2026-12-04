@@ -191,7 +191,7 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
         <div className="foot-main">
           <div className="foot-brand">
             <a className="brand" href={rootOf(page)}><Mark size={26} />HorizonUI<span className="ver">{RELEASE_LINE}</span></a>
-            <p>Agentic-first, tactile UI for AI agents, IDEs and dense tools: one token set on the web, Android, iOS, macOS, Windows and Linux.</p>
+            <p>Agentic-first tactile UI for AI agents, IDEs and dense tools: one token set on the web, Android, iOS, macOS, Windows and Linux.</p>
             <a className="endorse" href={HORIZONLOOP}>a <span className="hl-logo" role="img" aria-label="HorizonLoop" /> project</a>
           </div>
           <nav className="foot-cols" aria-label="Footer">

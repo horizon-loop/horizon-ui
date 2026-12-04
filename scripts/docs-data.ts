@@ -413,7 +413,7 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
   const lines = [
     "# HorizonUI",
     "",
-    "> HorizonUI is an agentic-first, tactile design system for IDEs, agent consoles and dense desktop tools; coding agents build with it and agents answer in it through A2UI. React 19: window chrome, dock panels, code surfaces, data grids and a full AI kit on one token set, light and dark, two densities. Built on Tailwind 4 and Radix. Package: @horizonloop/ui (Apache-2.0).",
+    "> HorizonUI is an agentic-first tactile design system for IDEs, agent consoles and dense desktop tools; coding agents build with it and agents answer in it through A2UI. React 19: window chrome, dock panels, code surfaces, data grids and a full AI kit on one token set, light and dark, two densities. Built on Tailwind 4 and Radix. Package: @horizonloop/ui (Apache-2.0).",
     "",
     "Every component renders realistic demo content when given no props; passing any data prop switches the demo off. Wrap the app in HorizonProvider.",
     "",

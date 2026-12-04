@@ -2,7 +2,7 @@
 
 # HorizonUI
 
-HorizonUI is an agentic-first, tactile design system for AI agents, IDEs and dense tools: coding agents build with it (Markdown docs, an MCP server, skills) and agents answer in it (A2UI). On the web it is React 19, built on Tailwind v4 and Radix primitives, ships a light and a dark theme with two densities, and includes everything an IDE-style app needs: window chrome, dock panels, a code editor surface, data grids, settings screens and a full set of components for AI agents. The demo agent in the playground is called Apollo.
+HorizonUI is an agentic-first tactile design system for AI agents, IDEs and dense tools: coding agents build with it (Markdown docs, an MCP server, skills) and agents answer in it (A2UI). On the web it is React 19, built on Tailwind v4 and Radix primitives, ships a light and a dark theme with two densities, and includes everything an IDE-style app needs: window chrome, dock panels, a code editor surface, data grids, settings screens and a full set of components for AI agents. The demo agent in the playground is called Apollo.
 
 Website: [horizonui.dev](https://horizonui.dev/), with [docs](https://horizonui.dev/docs/) (a page per component: live preview, examples, props, keyboard, runtimes), a [kitchen sink](https://horizonui.dev/kitchensink/) of every component, live, and an [llms.txt](https://horizonui.dev/llms.txt).
 
