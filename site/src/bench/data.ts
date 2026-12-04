@@ -109,8 +109,11 @@ const servedBy = (list: string[] | undefined) =>
 export const costPerValid = (m: ModelResult) => (m.billing === "api" && m.costUsd !== null && m.valid ? m.costUsd / m.valid : null);
 
 /** Best first: valid after repair, then valid on the first try. */
+/** Tie-break for every ordering on the page: on equal results, Opus goes first. */
+export const opusFirst = (a: ModelResult, b: ModelResult) => Number(/opus/i.test(b.id)) - Number(/opus/i.test(a.id));
+
 export const ranked = (models: ModelResult[]) =>
-  [...models].sort((a, b) => b.validRate - a.validRate || b.firstTryRate - a.firstTryRate || a.medianLatencyMs - b.medianLatencyMs);
+  [...models].sort((a, b) => b.validRate - a.validRate || b.firstTryRate - a.firstTryRate || opusFirst(a, b) || a.medianLatencyMs - b.medianLatencyMs);
 
 /* ---------- everything the page states ---------- */
 /** Everything the page states, derived once from the results. */

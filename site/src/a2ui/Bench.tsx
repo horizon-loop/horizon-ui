@@ -6,7 +6,7 @@ import { Answers } from "../bench/Answers";
 import { HBars, Heatmap, Legend, Scatter } from "../bench/charts";
 import type { BarRow } from "../bench/charts";
 import {
-  ROUTES, TITAN_COMPACT, costPerValid, isResults, kTok, names, pct, route, routeColor, secs, short, summarize, usd,
+  ROUTES, TITAN_COMPACT, costPerValid, isResults, kTok, names, opusFirst, pct, route, routeColor, secs, short, summarize, usd,
 } from "../bench/data";
 import type { ModelResult, Results, Summary } from "../bench/data";
 
@@ -139,7 +139,7 @@ function Charts({ data, s }: { data: Results; s: Summary }) {
 
         <Card title="Catalog coverage" note={`How many of the catalog's ${s.catalogSize} components each model used across its valid answers. Together they used ${s.componentsUsed}.`}>
           <HBars label={`Catalog components used per model, of ${s.catalogSize}`} max={s.catalogSize} ticks={[0, 20, 40, s.catalogSize]} labelW={170} track barH={8}
-            rows={[...models].sort((a, b) => b.coverage.used - a.coverage.used).map((m) => ({
+            rows={[...models].sort((a, b) => b.coverage.used - a.coverage.used || opusFirst(a, b)).map((m) => ({
               key: m.id, label: m.label, bars: [{ segs: [{ value: m.coverage.used, color: "var(--color-hz-cat-2)" }], text: String(m.coverage.used) }],
             }))} />
         </Card>
@@ -153,7 +153,7 @@ function Charts({ data, s }: { data: Results; s: Summary }) {
           legend={<Legend items={[{ label: "Input", color: FIRST }, { label: "Output", color: SECOND }]} />}>
           <HBars label="Average input and output tokens per model" max={Math.max(...models.map((m) => Math.max(m.avgInputTokens, m.avgOutputTokens)))} labelW={170} barH={7}
             ticks={[0, 10_000, 20_000, 30_000].filter((v) => v <= Math.max(...models.map((m) => m.avgInputTokens)))} tick={(v) => (v ? `${v / 1000}k` : "0")}
-            rows={[...models].sort((a, b) => b.avgInputTokens + b.avgOutputTokens - a.avgInputTokens - a.avgOutputTokens).map((m: ModelResult) => ({
+            rows={[...models].sort((a, b) => b.avgInputTokens + b.avgOutputTokens - a.avgInputTokens - a.avgOutputTokens || opusFirst(a, b)).map((m: ModelResult) => ({
               key: m.id, label: m.label,
               bars: [
                 { segs: [{ value: m.avgInputTokens, color: FIRST }], text: kTok(m.avgInputTokens) },
