@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Accordion, SegmentedControl } from "@horizonloop/ui";
-import { SiteChrome, siteHref } from "../shared/Chrome";
+import { Accordion, Icons, SegmentedControl } from "@horizonloop/ui";
+import { GitHubMark, SiteChrome, siteHref } from "../shared/Chrome";
 import { AGENT_PROMPT, A2UI_PROMPT } from "../shared/snippets";
 import { CLIENTS, Code, SKILLS, TOOLS } from "../agents/parts";
 import { AgentReplay } from "./AgentReplay";
 import { McpAppHost } from "./McpAppHost";
 
-/* /a2ui/agents/: Agent Integrations. HorizonUI meets agents two ways: coding agents build with it, and your own agents
- * reply in it (A2UI). Each way lists what it supports; each integration opens for its steps. The two examples run live
- * at the end. */
+/* /a2ui/agents/: Agent Integrations. The two examples lead, each with its code and running live; then the two ways
+ * HorizonUI meets agents: coding agents build with it, and your own agents reply in it (A2UI). Each way lists what it
+ * supports; each integration opens for its steps. */
 
 const REPO = "https://github.com/horizon-loop/horizon-ui";
 
@@ -140,13 +140,27 @@ const A2UI: Integration[] = [
     how: <><p>Install it in your agent's project, then call your model with the prompt and schema.</p><Code code="npm i @horizonloop/a2ui-agent" language="bash" label="the kit install" /><KitCode /></> },
   { id: "renderers", name: "Renderers", works: "React, Compose, SwiftUI, GPUI, zgx", what: "Your app draws the agent's messages with HorizonUI on its platform, and sends the user's actions back.",
     how: <><p>On the web:</p><Code code={"npm i @horizonloop/a2ui"} language="bash" label="the React renderer install" /><p>Native: <code>horizon-compose-a2ui</code> (Compose), <code>HorizonA2UI</code> (SwiftUI), <code>horizon-a2ui</code> (GPUI), <code>horizon.a2ui</code> (zgx). Setup per platform is in <a href="/install.md">install.md</a>.</p></> },
-  { id: "mcp-app", name: "MCP App", works: "MCP Apps hosts", what: "An MCP server whose tools answer with HorizonUI surfaces, drawn in the host; clicks come back as tool calls.",
-    how: <><p>Build the app once, then add the server to the host as a stdio server. <a href={`${REPO}/tree/main/examples/a2ui-mcp-app`}>examples/a2ui-mcp-app</a></p><Code code={APP_BUILD} language="bash" label="the app build" /><Code code={APP_CONFIG} language="json" label="the host config" /></> },
-  { id: "example", name: "Example agent", works: "TypeScript, any model", what: "A complete agent on @a2ui/agent to start from: the catalog, the prompt, a streamed answer checked message by message.",
-    how: <><p>Clone and run it with your model's key; <code>npm run dry-run</code> replays recorded answers without one. <a href={`${REPO}/tree/main/examples/a2ui-agent`}>examples/a2ui-agent</a></p><Code code={EXAMPLE_RUN} language="bash" label="the example agent's run" /></> },
   { id: "prompt-a2ui", name: "A2UI prompt", works: "Any coding agent", what: "One prompt that wires your agent and client to answer with HorizonUI.",
     how: <><p>Paste it into your coding agent, in your agent's project.</p><Code code={A2UI_PROMPT} language="plain" label="the A2UI prompt" /></> },
 ];
+
+/** One example: what it is and works with, its code on GitHub and how to run it, then the example itself, live. */
+function Example({ id, name, what, works, path, children, demo }: { id: string; name: string; what: string; works: string[]; path: string; children: ReactNode; demo: ReactNode }) {
+  return (
+    <article className="as-example" id={id}>
+      <div className="as-exhead">
+        <div className="as-exintro">
+          <h3>{name}</h3>
+          <p>{what}</p>
+          <ul className="as-exworks">{works.map((w) => <li key={w}>{w}</li>)}</ul>
+          <a className="pill pill-key hz-key hz-focus-ring" href={`${REPO}/tree/main/${path}`}><GitHubMark />{path}</a>
+        </div>
+        <div className="as-exrun">{children}</div>
+      </div>
+      {demo}
+    </article>
+  );
+}
 
 /** A group of integrations: closed, each row says what it is and what it works with; open, how to add it. */
 function Integrations({ items }: { items: Integration[] }) {
@@ -173,8 +187,32 @@ export function AgentSidePage() {
           <header className="wrap as-hero">
             <p className="eyebrow">HorizonUI for agents</p>
             <h1 className="display h1">Agent Integrations</h1>
-            <p className="lede">Two ways in: coding agents build your UI with HorizonUI, and your own agent replies in it. Pick an integration and open it for the steps.</p>
+            <p className="lede">Two ways in: coding agents build your UI with HorizonUI, and your own agent replies in it. Start from the two examples, running live on this page, or pick an integration and open it for the steps.</p>
+            <div className="ctas">
+              <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="#examples">See the examples<Icons.ArrowRight aria-hidden="true" /></a>
+              <a className="pill pill-key hz-key hz-focus-ring" href="#build">Coding agents</a>
+              <a className="pill pill-key hz-key hz-focus-ring" href="#reply">Your agent</a>
+            </div>
           </header>
+
+          <section className="wrap sect" id="examples">
+            <div className="as-grouphead">
+              <h2 className="display h2">Two examples, <span className="dim">running live.</span></h2>
+              <p>Working code to start from, open source in the repo. Both run below on this page: the agent's recorded answers through the real parser, and the MCP App in a host, with this page as the host.</p>
+            </div>
+            <Example id="example-agent" name="Example agent" path="examples/a2ui-agent" demo={<AgentReplay theme={theme} />}
+              what="A complete TypeScript agent that answers in HorizonUI: the catalog, the prompt, a streamed answer checked message by message."
+              works={["TypeScript", "Claude or any OpenAI-compatible model", "Runs without a key"]}>
+              <Code code={EXAMPLE_RUN} language="bash" label="the example agent's run" />
+              <p className="as-exnote"><code>npm run dry-run</code> replays the recorded answers, no key needed.</p>
+            </Example>
+            <Example id="mcp-app" name="MCP App" path="examples/a2ui-mcp-app" demo={<McpAppHost theme={theme} />}
+              what="An MCP server whose tools answer with HorizonUI surfaces, drawn in the host's chat; clicks come back as tool calls."
+              works={["MCP Apps hosts", "Light and dark, from the host", "Every surface checked against the catalog"]}>
+              <Code code={APP_BUILD} language="bash" label="the app build" />
+              <Code code={APP_CONFIG} language="json" label="the host config" />
+            </Example>
+          </section>
 
           <section className="wrap sect" id="build">
             <div className="as-grouphead">
@@ -192,14 +230,6 @@ export function AgentSidePage() {
             <Integrations items={A2UI} />
           </section>
 
-          <section className="wrap sect" id="live">
-            <div className="as-grouphead">
-              <h2 className="display h2">See it <span className="dim">running.</span></h2>
-              <p>The example agent's recorded answers, replayed through the real parser; then the MCP App in a host, with this page as the host.</p>
-            </div>
-            <AgentReplay theme={theme} />
-            <McpAppHost theme={theme} />
-          </section>
         </main>
       )}
     </SiteChrome>
