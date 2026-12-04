@@ -31,6 +31,12 @@ jobs:
       - run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      # /a2ui/agents/ hosts the example MCP App: build its single HTML file (it needs the root stylesheet first).
+      - run: npm run css
+      - run: npm ci && npm run build
+        working-directory: examples/a2ui-mcp-app
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
       - run: npm run site:build
         env:
           VITE_POSTHOG_PROJECT_TOKEN: ${{ vars.POSTHOG_PROJECT_TOKEN }}   # unset: the site ships without analytics

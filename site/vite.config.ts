@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildDocsData, llmsTxt } from "../scripts/docs-data";
 import { componentMd, componentsManifest, docsIndexMd, llmsFull, readRuntimes } from "../scripts/agent-docs";
@@ -82,14 +82,80 @@ function a2uiCatalog(): Plugin {
   };
 }
 
+const MCP_APP = resolve(__dirname, "../examples/a2ui-mcp-app/dist/index.html");
+const MCP_APP_PATH = "a2ui/agents/mcp-app.html";
+/** The example MCP App's built HTML (examples/a2ui-mcp-app, `npm run build` there), served next to /a2ui/agents/, which
+ * hosts it in the page. The build fails without it rather than ship a page whose demo can't load. */
+function mcpApp(): Plugin {
+  const read = () => {
+    if (!existsSync(MCP_APP)) throw new Error("examples/a2ui-mcp-app/dist/index.html is missing: run `npm ci && npm run build` in examples/a2ui-mcp-app.");
+    return readFileSync(MCP_APP, "utf8");
+  };
+  return {
+    name: "hz-mcp-app",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: MCP_APP_PATH, source: read() });
+    },
+    configureServer(server) {
+      server.middlewares.use(`/${MCP_APP_PATH}`, (_req, res) => {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.end(read());
+      });
+    },
+  };
+}
+
+const BENCH = resolve(__dirname, "public/a2ui/bench/results.json");
+/** The benchmark's rendered answers by output path: each results.json row names its answer's file by repo path
+ * (scripts/a2ui-bench/results/<date>/surfaces/<model>/<prompt>.json); the page fetches it at a2ui/bench/surfaces/<model>/<prompt>.json. */
+function benchSurfaces(): Map<string, string> {
+  const files = new Map<string, string>();
+  if (!existsSync(BENCH)) return files;
+  const { rows } = JSON.parse(readFileSync(BENCH, "utf8")) as { rows: { surface?: string | null }[] };
+  for (const { surface } of rows) {
+    const at = surface?.lastIndexOf("/surfaces/") ?? -1;
+    if (surface && at >= 0) files.set(`a2ui/bench${surface.slice(at)}`, resolve(__dirname, "..", surface));
+  }
+  return files;
+}
+
+/** Serves the benchmark's rendered answers in dev and emits them at build, so /a2ui/bench/ can draw any of them on demand. */
+function benchAnswers(): Plugin {
+  return {
+    name: "hz-bench-surfaces",
+    generateBundle() {
+      for (const [fileName, file] of benchSurfaces()) this.emitFile({ type: "asset", fileName, source: readFileSync(file, "utf8") });
+    },
+    configureServer(server) {
+      let files = benchSurfaces();
+      server.middlewares.use((req, res, next) => {
+        const path = decodeURIComponent((req.url ?? "").split("?")[0]).replace(/^\//, "");
+        if (!path.startsWith("a2ui/bench/surfaces/")) return next();
+        // A rerun rewrites results.json: look again before giving up on a path.
+        if (!files.has(path)) files = benchSurfaces();
+        const file = files.get(path);
+        if (!file || !existsSync(file)) return next();
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.end(readFileSync(file, "utf8"));
+      });
+    },
+  };
+}
+
 /** The public website: a home page, the docs app, a kitchen sink of every component and the A2UI page. Static, relative
  * URLs, so it works from any sub-path (GitHub Pages serves it under /horizon-ui/). Components come from src/ through the
  * same alias the playground uses. */
 export default defineConfig({
   root: resolve(__dirname),
   base: "./",
-  plugins: [react(), docsData(), a2uiCatalog()],
-  resolve: { alias: { "@horizonloop/ui": resolve(__dirname, "../src/index.ts") } },
+  plugins: [react(), docsData(), a2uiCatalog(), mcpApp(), benchAnswers()],
+  resolve: {
+    alias: {
+      "@horizonloop/ui": resolve(__dirname, "../src/index.ts"),
+      // The MCP Apps host side, from the MCP App example's own install (its MCP SDK and zod 4 stay out of the root).
+      "mcp-app-bridge": resolve(__dirname, "../examples/a2ui-mcp-app/node_modules/@modelcontextprotocol/ext-apps/dist/src/app-bridge.js"),
+    },
+  },
   server: { port: 5190, fs: { allow: [resolve(__dirname, "..")] } },
   preview: { port: 4190 },
   build: {
@@ -107,6 +173,7 @@ export default defineConfig({
         a2ui: resolve(__dirname, "a2ui/index.html"),
         agents: resolve(__dirname, "agents/index.html"),
         bench: resolve(__dirname, "a2ui/bench/index.html"),
+        agentside: resolve(__dirname, "a2ui/agents/index.html"),
       },
     },
   },

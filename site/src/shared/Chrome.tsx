@@ -26,6 +26,7 @@ export const SITE_LINKS = {
   install: "install.md",
   agents: "agents/",
   bench: "a2ui/bench/",
+  agentSide: "a2ui/agents/",
   showcase: "#showcase",
   runtimes: "#runtimes",
   github: REPO,
@@ -42,9 +43,13 @@ export type SiteLink = keyof typeof SITE_LINKS;
 export { VERSION };
 /** The release line shown in the header and the hero, e.g. "v0.2": web and native ship their patches separately. */
 export const RELEASE_LINE = `v${VERSION.split(".").slice(0, 2).join(".")}`;
-export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agents" | "bench";
-/** The way back to the site root from a page: the benchmark sits one folder deeper, under /a2ui/bench/. */
-const rootOf = (page: Page) => (page === "home" ? "./" : page === "bench" ? "../../" : "../");
+export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agents" | "bench" | "agent-side";
+/** Pages under /a2ui/ (the benchmark, the agent side) sit one folder deeper than the rest. */
+const NESTED: Page[] = ["bench", "agent-side"];
+/** The way back to the site root from a page. */
+const rootOf = (page: Page) => (page === "home" ? "./" : NESTED.includes(page) ? "../../" : "../");
+/** The A2UI link stays lit on the pages under /a2ui/. */
+const isCurrent = (page: Page, to: SiteLink) => page === to || (to === "a2ui" && page === "agent-side");
 
 const NAV: { label: string; to: SiteLink }[] = [
   { label: "Showcase", to: "showcase" },
@@ -52,6 +57,7 @@ const NAV: { label: string; to: SiteLink }[] = [
   { label: "Components", to: "components" },
   { label: "Docs", to: "docs" },
   { label: "A2UI", to: "a2ui" },
+  { label: "Benchmark", to: "bench" },
   { label: "GitHub", to: "github" },
 ];
 /** The footer's columns: the site, the libraries per runtime, what agents read, and the legal pages. */
@@ -61,6 +67,7 @@ const FOOTER: { title: string; links: { label: string; to: SiteLink }[] }[] = [
     { label: "Components", to: "components" },
     { label: "Kitchen sink", to: "kitchensink" },
     { label: "A2UI", to: "a2ui" },
+    { label: "A2UI agent side", to: "agentSide" },
     { label: "Changelog", to: "changelog" },
   ] },
   { title: "Source", links: [
@@ -144,10 +151,10 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
             // A2UI closes the links, set apart by a dot and lit in the AI hues: the new thing.
             <Fragment key={l.label}>
               <span className="navsep" aria-hidden="true">·</span>
-              <a className="navlink nav-ai" href={siteHref(page, l.to)} aria-current={page === l.to || (page === "bench" && l.to === "a2ui") ? "page" : undefined}><Icons.Sparkles aria-hidden="true" />{l.label}</a>
+              <a className="navlink nav-ai" href={siteHref(page, l.to)} aria-current={isCurrent(page, l.to) ? "page" : undefined}><Icons.Sparkles aria-hidden="true" />{l.label}</a>
             </Fragment>
           ) : (
-            <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={page === l.to ? "page" : undefined}>{l.label}</a>
+            <a key={l.label} className="navlink" href={siteHref(page, l.to)} aria-current={isCurrent(page, l.to) ? "page" : undefined}>{l.label}</a>
           ))}
         </div>
         <div className="navend">
@@ -172,7 +179,7 @@ export function SiteChrome({ page, search, children }: { page: Page; search?: Re
               items={links.map((l) => ({
                 id: l.to,
                 label: l.label,
-                icon: page === l.to ? <Icons.Check /> : undefined,
+                icon: isCurrent(page, l.to) ? <Icons.Check /> : undefined,
                 onSelect: () => { window.location.href = siteHref(page, l.to); },
               }))}
             />

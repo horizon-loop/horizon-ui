@@ -157,10 +157,10 @@ function AgentSide() {
         <div><p className="eyebrow">Agent side</p><h2 className="display h2">Give the agent <span className="dim">the catalog.</span></h2></div>
         <p className="sub">Load the catalog in your agent with the A2UI agent SDK, or hand it to a coding agent. llms.txt points agents at it too.</p>
       </div>
-      <div className="catalog">
+      <div className="catalog catalog-4">
         {AGENT_LINKS.map((l) => (
           <a key={l.title} className="cat" href={l.href}>
-            <span className="top"><b>{l.title}</b><Icons.ArrowUpRight aria-hidden="true" className="a2-out" /></span>
+            <span className="top"><b>{l.title}</b><Icons.ArrowRight aria-hidden="true" className="a2-out" /></span>
             <p>{l.body}</p>
           </a>
         ))}

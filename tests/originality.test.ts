@@ -19,9 +19,9 @@ const SYNC_TOOL_NAME = /Claude Design/g; // a sync tool's product name; stripped
 /* The site's install guides name the native build file and Gradle on purpose; demo content still may not. */
 const INSTALL_OK = /build\.gradle\.kts|Gradle picks the variant/g;
 /* Agent-facing pages name the coding agents and models people use with HorizonUI (Claude Code, Codex, Cursor, model ids):
- * the For agents page, install.md, the benchmark and the README's "For agents" section. Components and demo content
+ * the For agents page, the A2UI agent side page, install.md, the benchmark and the README's "For agents" section. Components and demo content
  * still may not. */
-const AGENT_PAGES = /^site\/src\/(agents\/|shared\/agent-install\.ts$|a2ui\/Bench\.tsx$)/;
+const AGENT_PAGES = /^site\/src\/(agents\/|agent-side\/|bench\/|shared\/agent-install\.ts$|a2ui\/Bench\.tsx$)/;
 const AGENT_NAMES = /\bclaude\b(?: code| desktop| (?:mcp|plugin)\b)?|\bgpt-?[\w.-]*|\bgemini\b[\w.-]*|\b(?:opus|sonnet|haiku)[ -]?[\d.]+/gi;
 const README_AGENTS = /\n## For agents\n[\s\S]*?(?=\n## |$)/;
 const agentOk = (f: string, text: string) =>

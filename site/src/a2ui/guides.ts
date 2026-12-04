@@ -149,9 +149,11 @@ export const PROTOCOL: { title: string; body: string }[] = [
   { title: "Two catalogs", body: "The HorizonUI catalog, and the A2UI basic catalog under its own id for agents that only know that one." },
 ];
 
-/** The agent side, in this repository. */
+/** The agent side: each card opens its live demo or section on /a2ui/agents/, the last one the benchmark. Paths are
+ * relative to /a2ui/. */
 export const AGENT_LINKS: { title: string; body: string; href: string }[] = [
-  { title: "Example agent", body: "TypeScript, @a2ui/agent: the catalog, the Express prompt, a streamed answer checked message by message.", href: `${REPO}/tree/main/examples/a2ui-agent` },
-  { title: "MCP App", body: "An MCP server whose tools answer with HorizonUI surfaces, drawn by @horizonloop/a2ui inside an MCP App.", href: `${REPO}/tree/main/examples/a2ui-mcp-app` },
-  { title: "Agent skill", body: "Teaches a coding agent the catalog: which component for what, item metadata, the renderers.", href: `${REPO}/tree/main/skills/horizonui-a2ui` },
+  { title: "Example agent", body: "TypeScript, @a2ui/agent: the catalog, the Express prompt, a streamed answer checked message by message.", href: "agents/#example-agent" },
+  { title: "MCP App", body: "An MCP server whose tools answer with HorizonUI surfaces, drawn by @horizonloop/a2ui inside an MCP App.", href: "agents/#mcp-app" },
+  { title: "Agent skill", body: "Teaches a coding agent the catalog: which component for what, item metadata, the renderers.", href: "agents/#skill" },
+  { title: "Benchmark", body: "19 models, 40 prompts each: which write valid HorizonUI surfaces on the first try, and at what cost.", href: "bench/" },
 ];

@@ -14,9 +14,10 @@ import { RESOURCE_MIME_TYPE, registerAppResource, registerAppTool } from "@model
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
+import { A2UI_MIME_TYPE, answerAction, surfaceResult } from "./tools";
 
 export const APP_URI = "ui://horizonui/surface.html";
-export const A2UI_MIME_TYPE = "application/a2ui+json";
+export { A2UI_MIME_TYPE };
 export const HORIZON_CATALOG_ID = "https://horizonui.dev/a2ui/v1/catalog.json";
 
 const repo = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
@@ -34,16 +35,6 @@ export const fixtureNames = (): string[] =>
   readdirSync(FIXTURES_DIR).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
 const readFixture = (name: string) => JSON.parse(readFileSync(`${FIXTURES_DIR}${name}.json`, "utf8")) as AgentToRendererMessage[];
 
-/** A tool result that draws `messages`: a line for the model, and the messages as an A2UI embedded resource. */
-function surfaceResult(text: string, messages: AgentToRendererMessage[], uri = "a2ui://horizonui/surface"): CallToolResult {
-  return {
-    content: [
-      { type: "text", text },
-      { type: "resource", resource: { uri, mimeType: A2UI_MIME_TYPE, text: JSON.stringify(messages) } },
-    ],
-  };
-}
-
 /** The catalog for the model, in a page: how to write a surface, the catalog's guidance, then every component. */
 function catalogGuide(): string {
   return [
@@ -54,33 +45,6 @@ function catalogGuide(): string {
     "",
     readFileSync(COMPONENTS_REFERENCE, "utf8"),
   ].join("\n");
-}
-
-/** The agent's side of a user action. The approval card's decision updates the card; other actions are acknowledged
- * for the model to act on. */
-function answerAction(action: { name: string; surfaceId: string; context?: Record<string, unknown> }): CallToolResult {
-  const context = action.context ?? {};
-  // The approval example's card: its status line follows the decision.
-  if (action.name === "approval.decided" && action.surfaceId === "approval") {
-    const allowed = typeof context.decision === "string" && context.decision.startsWith("allow");
-    const detail = allowed ? "Running the migration" : "Stopped: the migration was denied";
-    const update: AgentToRendererMessage[] = [
-      {
-        version: "1.0",
-        updateComponents: {
-          surfaceId: action.surfaceId,
-          components: [{
-            id: "status", component: "AgentStatus", state: allowed ? "acting" : "idle", name: "Apollo", model: "apollo-deep",
-            detail: { "@path": "/run/detail" }, elapsedMs: { "@path": "/run/elapsedMs" },
-          }],
-        },
-      },
-      { version: "1.0", updateDataModel: { surfaceId: action.surfaceId, path: "/run/detail", value: detail } },
-    ];
-    validatePayload(catalogs, update);
-    return surfaceResult(`The user decided: ${String(context.decision)}. ${detail}.`, update, `a2ui://horizonui/${action.surfaceId}/update`);
-  }
-  return { content: [{ type: "text", text: `The user sent ${action.name} on ${action.surfaceId} with ${JSON.stringify(context)}.` }] };
 }
 
 export function createServer(): McpServer {
@@ -144,7 +108,7 @@ export function createServer(): McpServer {
       }).passthrough(),
     }),
     _meta: { ui: { resourceUri: APP_URI, visibility: ["app"] } },
-  }, async ({ action }) => answerAction(action));
+  }, async ({ action }) => answerAction(action, (update) => validatePayload(catalogs, update)));
 
   return server;
 }
