@@ -7,9 +7,9 @@ import { CLIENTS, Code, SKILLS, TOOLS } from "../agents/parts";
 import { AgentReplay } from "./AgentReplay";
 import { McpAppHost } from "./McpAppHost";
 
-/* /a2ui/agents/: Agent Integrations. The two examples lead, each with its code and running live; then the two ways
- * HorizonUI meets agents: coding agents build with it, and your own agents reply in it (A2UI). Each way lists what it
- * supports; each integration opens for its steps. */
+/* /a2ui/agents/: Agent Integrations. HorizonUI meets agents two ways: coding agents build with it, and your own agents
+ * reply in it (A2UI). Each way lists what it supports; each integration opens for its steps. The two examples follow,
+ * each with its code and running live; the hero links straight to them. */
 
 const REPO = "https://github.com/horizon-loop/horizon-ui";
 
@@ -187,13 +187,29 @@ export function AgentSidePage() {
           <header className="wrap as-hero">
             <p className="eyebrow">HorizonUI for agents</p>
             <h1 className="display h1">Agent Integrations</h1>
-            <p className="lede">Two ways in: coding agents build your UI with HorizonUI, and your own agent replies in it. Start from the two examples, running live on this page, or pick an integration and open it for the steps.</p>
+            <p className="lede">Two ways in: coding agents build your UI with HorizonUI, and your own agent replies in it. Pick an integration and open it for the steps, or start from the two examples, running live on this page.</p>
             <div className="ctas">
               <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="#examples">See the examples<Icons.ArrowRight aria-hidden="true" /></a>
               <a className="pill pill-key hz-key hz-focus-ring" href="#build">Coding agents</a>
               <a className="pill pill-key hz-key hz-focus-ring" href="#reply">Your agent</a>
             </div>
           </header>
+
+          <section className="wrap sect" id="build">
+            <div className="as-grouphead">
+              <h2 className="display h2">Coding agents <span className="dim">build with HorizonUI.</span></h2>
+              <p>Works with Claude Code, Codex, Cursor, VS Code and any agent that reads the web.</p>
+            </div>
+            <Integrations items={CODING} />
+          </section>
+
+          <section className="wrap sect" id="reply">
+            <div className="as-grouphead">
+              <h2 className="display h2">Your agent <span className="dim">replies in HorizonUI.</span></h2>
+              <p>Through A2UI 1.0: any model with structured outputs on the agent side, a HorizonUI renderer on the client.{bench && bench.firstTry.length > 0 && <> In the <a href={siteHref("agent-side", "bench")}>benchmark</a>, {list(bench.firstTry.map((m) => m.label))} reply with valid HorizonUI 40 of 40 on the first try.</>}</p>
+            </div>
+            <Integrations items={A2UI} />
+          </section>
 
           <section className="wrap sect" id="examples">
             <div className="as-grouphead">
@@ -213,23 +229,6 @@ export function AgentSidePage() {
               <Code code={APP_CONFIG} language="json" label="the host config" />
             </Example>
           </section>
-
-          <section className="wrap sect" id="build">
-            <div className="as-grouphead">
-              <h2 className="display h2">Coding agents <span className="dim">build with HorizonUI.</span></h2>
-              <p>Works with Claude Code, Codex, Cursor, VS Code and any agent that reads the web.</p>
-            </div>
-            <Integrations items={CODING} />
-          </section>
-
-          <section className="wrap sect" id="reply">
-            <div className="as-grouphead">
-              <h2 className="display h2">Your agent <span className="dim">replies in HorizonUI.</span></h2>
-              <p>Through A2UI 1.0: any model with structured outputs on the agent side, a HorizonUI renderer on the client.{bench && bench.firstTry.length > 0 && <> In the <a href={siteHref("agent-side", "bench")}>benchmark</a>, {list(bench.firstTry.map((m) => m.label))} reply with valid HorizonUI 40 of 40 on the first try.</>}</p>
-            </div>
-            <Integrations items={A2UI} />
-          </section>
-
         </main>
       )}
     </SiteChrome>
