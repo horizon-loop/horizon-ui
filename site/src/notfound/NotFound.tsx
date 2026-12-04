@@ -21,9 +21,9 @@ export function NotFound() {
         <main className="nf-page">
           <Atmosphere theme={theme} horizon=".planet" />
           <header className="wrap nf-hero">
-            <p className="eyebrow">404</p>
-            <h1 className="display h1">Past the horizon.</h1>
-            <p className="lede">Nothing lives at <code className="mono">{path}</code>. It may have moved, or the link has a typo.</p>
+            <p className="eyebrow">Nothing lives past the horizon</p>
+            <h1 className="display h1">404</h1>
+            <p className="lede">There is no page at <code className="mono">{path}</code>. It may have moved, or the link has a typo.</p>
             <div className="ctas">
               <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="/">Back home<Icons.ArrowRight aria-hidden="true" /></a>
               <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("notfound", "docs")}>Open the docs</a>
