@@ -248,6 +248,11 @@ body { margin: 0; }
 .cell.max > p { max-width: none; }
 .cell.max .crop { position: relative; inset: auto !important; width: auto !important; margin-top: 24px; }
 .cell.max .crop.fit { align-self: flex-start; }
+/* Phone versions of the expanded cards (Bento): the settings form keeps its crop (no tree) at the card's width. */
+.cell.max .crop.keep { position: absolute; inset: auto !important; left: -232px !important; top: 96px !important; width: calc(100% + 224px) !important; height: 660px; margin: 0; }
+.fitwidth { width: 100%; overflow: hidden; }
+.cell.max:has(.crop.keep) { overflow: hidden; min-height: 780px; }
+
 /* The expand morph: each card's box glides to its new place and size while its snapshot stays at 1:1, cropped by the
  * moving box (no stretched text); the rest of the page holds still instead of cross-fading. */
 ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); overflow: hidden; border-radius: 20px; }

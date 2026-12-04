@@ -226,8 +226,53 @@ function Cell({ area, title, children, blurb, center, max, onMax }: CellProps) {
   );
 }
 
+/** True while the media query matches (a phone-width viewport for the showcase's mobile versions). */
+function useMedia(query: string) {
+  const [on, setOn] = useState(() => typeof matchMedia !== "undefined" && matchMedia(query).matches);
+  useEffect(() => {
+    const m = matchMedia(query);
+    const sync = () => setOn(m.matches);
+    sync();
+    m.addEventListener("change", sync);
+    return () => m.removeEventListener("change", sync);
+  }, [query]);
+  return on;
+}
+
+/** Scales its content down to the available width when it is wider (the workflow graph on a phone), so the whole
+ * thing shows instead of a cut-off corner. */
+function FitWidth({ children }: { children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ scale: 1, height: 0 });
+  useLayoutEffect(() => {
+    const o = outer.current, i = inner.current;
+    if (!o || !i) return;
+    const measure = () => {
+      const scale = Math.min(1, o.clientWidth / i.scrollWidth);
+      setFit({ scale, height: i.scrollHeight * scale });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(o);
+    ro.observe(i);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={outer} className="fitwidth" style={{ height: fit.height || undefined }}>
+      <div ref={inner} style={{ width: "max-content", transform: `scale(${fit.scale})`, transformOrigin: "0 0" }}>{children}</div>
+    </div>
+  );
+}
+
+/** The runs table on a phone: the test and its status, the two columns that fit. */
+const PHONE_RUN_COLUMNS = RUN_COLUMNS.filter((c) => c.key === "name" || c.key === "status");
+
 function Bento() {
   const [max, setMaxState] = useState<string | null>(null);
+  // Phones get their own versions of the wide cards: one insight per page and two table columns, the settings form
+  // without its tree, and (expanded) the whole workflow top to bottom, scaled to fit. Code scrolls inside its block.
+  const phone = useMedia("(max-width: 600px)");
   const section = useRef<HTMLElement>(null);
   const setMax = (area: string | null) => {
     const apply = () => {
@@ -260,15 +305,15 @@ function Bento() {
       <div className={max ? "bento has-max" : "bento"}>
         <Cell {...cell} area="a" title="Dashboards that stay calm" blurb="Insight cards, Sparkline and a sortable DataGrid.">
           <div className="crop" style={{ left: 24, top: 96, width: 1140 }}>
-            <InsightCarousel insights={INSIGHTS} />
+            <InsightCarousel insights={INSIGHTS} pageSize={phone ? 1 : 3} />
             <Card title="Runs" description="Last 24 hours" padding="sm">
-              <DataGrid aria-label="Test runs" columns={RUN_COLUMNS} rows={RUNS} density="compact" defaultSort={{ key: "ms", dir: "desc" }} />
+              <DataGrid aria-label="Test runs" columns={phone ? PHONE_RUN_COLUMNS : RUN_COLUMNS} rows={RUNS} density="compact" defaultSort={{ key: "ms", dir: "desc" }} />
             </Card>
           </div>
         </Cell>
         <Cell {...cell} area="c" title="Settings, as a form" blurb="SettingsLayout, Select, Slider, NumberField, Switch.">
           {/* The demo layout (its Apollo › Models form); the 240px tree runs off the left edge, so the pane starts 8px in. */}
-          <div className="crop" style={{ left: -232, top: 96, width: 820, height: 660 }}>
+          <div className={phone ? "crop keep" : "crop"} style={{ left: -232, top: 96, width: 820, height: 660 }}>
             <SettingsLayout modified className="h-full" />
           </div>
         </Cell>
@@ -282,7 +327,9 @@ function Bento() {
           <KeysDemo />
         </Cell>
         <Cell {...cell} area="e" title="Agents you can watch" blurb="WorkflowGraph with live node state.">
-          <div className="crop" style={{ left: -24, top: 84, width: 900 }}><WorkflowGraph direction="horizontal" nodes={FLOW_NODES} edges={FLOW_EDGES} /></div>
+          <div className="crop" style={{ left: -24, top: 84, width: 900 }}>{phone && max === "e"
+            ? <FitWidth><WorkflowGraph direction="vertical" nodes={FLOW_NODES} edges={FLOW_EDGES} /></FitWidth>
+            : <WorkflowGraph direction="horizontal" nodes={FLOW_NODES} edges={FLOW_EDGES} />}</div>
         </Cell>
         <Cell {...cell} area="g" title="Every call, grouped" blurb="ToolRunGroup and StatusPill.">
           <div className="crop fit" style={{ right: 16, top: 88 }}><StatusPill status="ai" label="Apollo" detail="acting" /></div>
