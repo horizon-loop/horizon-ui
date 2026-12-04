@@ -100,7 +100,7 @@ function Hero() {
       <h1 className="display hero-name">HorizonUI</h1>
       <p className="display hero-sub">Agentic by default. <span className="dim">Tactile by design.</span></p>
       <p className="lede">
-        An agentic-first UI that makes working with your agent calm, natural and tactile, on every platform.
+        An agentic-first UI that makes working with your agent feel calm, natural... Tactile! On every platform.
       </p>
       <HeroInstall />
       <HeroStage />
