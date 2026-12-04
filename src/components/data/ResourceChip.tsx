@@ -23,7 +23,7 @@ export interface ResourceChipProps extends Omit<HTMLAttributes<HTMLElement>, "on
 
 /* Same keycap material as secondary buttons and Kbd, so a chip next to a button reads as one family. The clickable chip
  * uses the hz-key recipe (hover tint, press) driven by attributes for static states; the static chip only takes its face. */
-const BASE = "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0.5 pr-2 text-hz-sm text-hz-fg";
+const BASE = "inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 whitespace-nowrap rounded-full pl-0.5 pr-2 text-hz-sm text-hz-fg";
 const FACE = "bg-hz-key shadow-hz-key";
 
 /** Reference to a project, repo or service: a coloured monogram plus its name.
@@ -64,14 +64,14 @@ export function ResourceChip(props: ResourceChipProps) {
         className={cn(BASE, "hz-key hz-focus-ring", DISABLED_ATTR, className)}
       >
         {mark}
-        {name}
+        <span className="min-w-0 truncate">{name}</span>
       </button>
     );
   }
   return (
     <span {...rest} ref={ref} className={cn(BASE, FACE, className)}>
       {mark}
-      {name}
+      <span className="min-w-0 truncate">{name}</span>
     </span>
   );
 }

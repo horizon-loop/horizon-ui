@@ -8,6 +8,8 @@
 
 - `Stat` can shrink inside a row (`min-w-0`), and its value row wraps (`flex-wrap`, `gap-y-1`): with three Stats in a
   narrow A2UI Row the delta pill drops under the value instead of overlapping the unit.
+- `ResourceChip` and `StatusPill` no longer run past their container: in a row that is too narrow they shrink and cut
+  their text with an ellipsis (they were `shrink-0`, so on a phone the chip after a status pill hung off the card).
 
 ### Changed
 

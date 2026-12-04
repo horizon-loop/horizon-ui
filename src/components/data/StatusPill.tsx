@@ -40,9 +40,9 @@ export function StatusPill(props: StatusPillProps) {
   const { status = "ok", label = demo ? "Synced" : undefined, detail, className, ref } = props;
   const { Glyph, cls } = ICON[status];
   return (
-    <span ref={ref} className={cn("inline-flex h-[34px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-hz-key pl-3 pr-4 shadow-hz-key", className)}>
+    <span ref={ref} className={cn("inline-flex h-[34px] min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap rounded-full bg-hz-key pl-3 pr-4 shadow-hz-key", className)}>
       <Glyph size={16} strokeWidth={1.8} className={cn("shrink-0", cls)} />
-      <span className={cn("hz-caps text-[12.5px] tracking-[0.14em]", status === "ai" ? "hz-ai-shimmer" : "text-hz-fg-muted")}>
+      <span className={cn("hz-caps min-w-0 truncate text-[12.5px] tracking-[0.14em]", status === "ai" ? "hz-ai-shimmer" : "text-hz-fg-muted")}>
         {label}
         {detail != null && <> · {detail}</>}
       </span>
