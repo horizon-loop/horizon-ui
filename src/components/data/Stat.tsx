@@ -38,12 +38,13 @@ export function Stat(props: StatProps) {
   const { label = demo ? "Tokens today" : undefined, value = demo ? "184,203" : "—", delta = demo ? 8.1 : undefined, unit, spark = demo ? SPARK_SERIES : undefined, tone, icon, className, ref } = props;
   const sparkTone = tone ?? ((delta ?? 0) >= 0 ? "success" : "danger");
   return (
-    <div ref={ref} className={cn("flex flex-col gap-2", className)}>
+    <div ref={ref} className={cn("flex min-w-0 flex-col gap-2", className)}>
       <div className="flex items-center gap-1.5 hz-caps text-hz-xs text-hz-fg-subtle">
         {icon && <span className="inline-flex shrink-0 [&_svg]:size-3.5">{icon}</span>}
         <span className="truncate">{label}</span>
       </div>
-      <div className="flex items-baseline gap-2">
+      {/* Narrow (three stats in a row): the delta wraps under the value instead of overlapping the unit. */}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-hz-2xl font-semibold text-hz-fg hz-tabular">{value}</span>
         {unit && <span className="text-hz-sm text-hz-fg-muted">{unit}</span>}
         {delta != null && <DeltaPill value={null} delta={delta} tone={tone} className="ml-auto" />}
