@@ -142,13 +142,25 @@ function benchAnswers(): Plugin {
   };
 }
 
+/** The 404 page (site/404.html): GitHub Pages serves it at whatever path was missing, so the relative asset URLs the
+ * build writes (base "./") would point under that path. Root them at "/" in that one page. */
+function notFoundPage(): Plugin {
+  return {
+    name: "hz-404",
+    transformIndexHtml: {
+      order: "post",
+      handler: (html, ctx) => (ctx.filename.endsWith("404.html") ? html.replace(/(src|href)="\.\//g, '$1="/') : html),
+    },
+  };
+}
+
 /** The public website: a home page, the docs app, a kitchen sink of every component and the A2UI page. Static, relative
  * URLs, so it works from any sub-path (GitHub Pages serves it under /horizon-ui/). Components come from src/ through the
  * same alias the playground uses. */
 export default defineConfig({
   root: resolve(__dirname),
   base: "./",
-  plugins: [react(), docsData(), a2uiCatalog(), mcpApp(), benchAnswers()],
+  plugins: [react(), docsData(), a2uiCatalog(), mcpApp(), notFoundPage(), benchAnswers()],
   resolve: {
     alias: {
       "@horizonloop/ui": resolve(__dirname, "../src/index.ts"),
@@ -174,6 +186,7 @@ export default defineConfig({
         agents: resolve(__dirname, "agents/index.html"),
         bench: resolve(__dirname, "a2ui/bench/index.html"),
         agentside: resolve(__dirname, "a2ui/agents/index.html"),
+        notfound: resolve(__dirname, "404.html"),
       },
     },
   },

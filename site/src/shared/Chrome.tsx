@@ -43,11 +43,11 @@ export type SiteLink = keyof typeof SITE_LINKS;
 export { VERSION };
 /** The release line shown in the header and the hero, e.g. "v0.2": web and native ship their patches separately. */
 export const RELEASE_LINE = `v${VERSION.split(".").slice(0, 2).join(".")}`;
-export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agents" | "bench" | "agent-side";
+export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agents" | "bench" | "agent-side" | "notfound";
 /** Pages under /a2ui/ (the benchmark, the agent side) sit one folder deeper than the rest. */
 const NESTED: Page[] = ["bench", "agent-side"];
-/** The way back to the site root from a page. */
-const rootOf = (page: Page) => (page === "home" ? "./" : NESTED.includes(page) ? "../../" : "../");
+/** The way back to the site root from a page. The 404 page is served at whatever path was missing, so its root is absolute. */
+const rootOf = (page: Page) => (page === "home" ? "./" : page === "notfound" ? "/" : NESTED.includes(page) ? "../../" : "../");
 /** Which nav link is lit: the page's own (the agent integrations page is "agentSide"). */
 const isCurrent = (page: Page, to: SiteLink) => page === to || (to === "agentSide" && page === "agent-side");
 
