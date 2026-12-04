@@ -48,8 +48,8 @@ export type Page = "home" | "kitchensink" | "docs" | "a2ui" | "privacy" | "agent
 const NESTED: Page[] = ["bench", "agent-side"];
 /** The way back to the site root from a page. */
 const rootOf = (page: Page) => (page === "home" ? "./" : NESTED.includes(page) ? "../../" : "../");
-/** The A2UI link stays lit on the pages under /a2ui/. */
-const isCurrent = (page: Page, to: SiteLink) => page === to || (to === "a2ui" && page === "agent-side");
+/** Which nav link is lit: the page's own (the agent integrations page is "agentSide"). */
+const isCurrent = (page: Page, to: SiteLink) => page === to || (to === "agentSide" && page === "agent-side");
 
 const NAV: { label: string; to: SiteLink }[] = [
   { label: "Showcase", to: "showcase" },
@@ -57,6 +57,7 @@ const NAV: { label: string; to: SiteLink }[] = [
   { label: "Components", to: "components" },
   { label: "Docs", to: "docs" },
   { label: "A2UI", to: "a2ui" },
+  { label: "Integrations", to: "agentSide" },
   { label: "Benchmark", to: "bench" },
   { label: "GitHub", to: "github" },
 ];
@@ -67,7 +68,7 @@ const FOOTER: { title: string; links: { label: string; to: SiteLink }[] }[] = [
     { label: "Components", to: "components" },
     { label: "Kitchen sink", to: "kitchensink" },
     { label: "A2UI", to: "a2ui" },
-    { label: "A2UI agent side", to: "agentSide" },
+    { label: "Agent integrations", to: "agentSide" },
     { label: "Changelog", to: "changelog" },
   ] },
   { title: "Source", links: [
