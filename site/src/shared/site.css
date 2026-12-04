@@ -437,7 +437,8 @@ body { margin: 0; }
 .a2l-phases li[data-state="on"] i { opacity: 1; background: var(--color-hz-ai-1); animation: a2l-pulse 1.4s ease-out infinite; }
 
 .a2l-stagebody { display: grid; grid-template-columns: minmax(0, 1fr) 400px; height: 620px; }
-.a2l-chat { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
+/* No overscroll containment: at either end of the chat a swipe or wheel carries on into the page instead of trapping it. */
+.a2l-chat { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; overflow-y: auto; scrollbar-width: thin;
   background: radial-gradient(60% 40% at 30% 0%, color-mix(in oklch, var(--color-hz-ai-1) 9%, transparent), transparent 70%), var(--color-hz-canvas); }
 /* The exchange, shared by the stage and the windows. */
 .a2l-ask { display: flex; justify-content: flex-end; }
