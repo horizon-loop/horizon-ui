@@ -933,9 +933,24 @@ body { margin: 0; }
 
 /* /a2ui/agents/: the agent side. Two live demos (the example agent's replay, the MCP App in a host), the kit, the skill. */
 .as-hero { padding-top: 96px; text-align: center; }
-.as-installs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 32px; }
-.as-installs code { padding: 10px 16px; border-radius: 12px; font-size: 13px; color: var(--color-hz-fg); background: var(--color-hz-panel); box-shadow: inset 0 0 0 1px var(--line); }
-.as-page .sub code, .as-source code { font: .9em var(--font-hz-mono); color: var(--color-hz-fg); }
+.as-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 900px; margin: 32px auto 0; }
+.as-chips a { display: inline-flex; align-items: baseline; gap: 8px; padding: 10px 16px; border-radius: 12px; font-size: 14px; color: var(--color-hz-fg); background: var(--color-hz-panel); box-shadow: inset 0 0 0 1px var(--line); }
+.as-chips a:hover { box-shadow: inset 0 0 0 1px var(--color-hz-line-strong); }
+.as-chips b { font-weight: 600; }
+.as-chips span { font-size: 12px; color: var(--color-hz-fg-subtle); }
+.as-toolhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 24px 48px; align-items: end; }
+.as-what { display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 24px; color: var(--color-hz-fg-muted); }
+.as-what p { margin: 0; }
+.as-what b { font-weight: 600; color: var(--color-hz-fg); }
+.as-what code, .as-source code { font: .9em var(--font-hz-mono); color: var(--color-hz-fg); }
+.as-add { display: flex; flex-direction: column; gap: 8px; }
+.as-add .guide-code { margin: 0; }
+.as-clienthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.as-clienthead > :first-child { max-width: 100%; overflow-x: auto; }
+.as-clienthead .mono { font-size: 12px; color: var(--color-hz-fg-subtle); }
+.as-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 40px 0 0; padding: 0; list-style: none; }
+.as-tools li { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: var(--radius-hz-card); font-size: 13px; line-height: 20px; color: var(--color-hz-fg-muted); background: var(--color-hz-panel); box-shadow: inset 0 0 0 1px var(--line); }
+.as-tools b { font-size: 13px; font-weight: 500; color: var(--color-hz-fg); }
 .as-demo { margin-top: 40px; padding: 16px; border-radius: 20px; background: var(--color-hz-panel); box-shadow: inset 0 0 0 1px var(--line); }
 .as-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .as-bar > * { max-width: 100%; overflow-x: auto; }
@@ -984,11 +999,9 @@ body { margin: 0; }
 .as-big { font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -.03em; color: var(--color-hz-fg); }
 .as-more { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 500; color: var(--color-hz-fg); }
 .as-more svg { width: 16px; height: 16px; }
-.as-skill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 40px; align-items: start; }
-.as-skill .as-code { margin: 0; }
-.as-skilllinks { display: grid; gap: 8px; }
+.as-skilllinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 40px; }
 @media (max-width: 980px) {
-  .as-replay, .as-host, .as-kit, .as-skill { grid-template-columns: minmax(0, 1fr); }
+  .as-replay, .as-host, .as-kit, .as-toolhead, .as-skilllinks, .as-tools { grid-template-columns: minmax(0, 1fr); }
   .as-stream { height: 200px; }
   .as-surfacepane { min-height: 0; }
 }

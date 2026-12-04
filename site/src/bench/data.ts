@@ -112,23 +112,6 @@ export const costPerValid = (m: ModelResult) => (m.billing === "api" && m.costUs
 export const ranked = (models: ModelResult[]) =>
   [...models].sort((a, b) => b.validRate - a.validRate || b.firstTryRate - a.firstTryRate || a.medianLatencyMs - b.medianLatencyMs);
 
-/* ---------- why first tries fail ---------- */
-export type Bucket = "cut" | "json" | "component" | "prop" | "binding" | "other";
-/** Each invalid first try lands in the first bucket whose pattern matches any of its errors, in this order. */
-export const BUCKETS: { id: Bucket; label: string; color: string; rx?: RegExp }[] = [
-  { id: "cut", label: "Cut off, no answer", color: "var(--color-hz-cat-5)", rx: /no answer|stop reason length/i },
-  { id: "json", label: "Broken JSON", color: "var(--color-hz-cat-3)", rx: /does not decode|is not JSON|unexpected (token|end|non-whitespace)|unterminated/i },
-  { id: "binding", label: "Data binding", color: "var(--color-hz-cat-7)", rx: /bound data|binding|data model/i },
-  { id: "component", label: "Missing or dangling component", color: "var(--color-hz-cat-2)",
-    rx: /no components|non-existent component|dangling|not reachable|orphan|must contain at least|expected ids|unknown component|not in the catalog/i },
-  { id: "prop", label: "Wrong prop or value", color: "var(--color-hz-cat-4)", rx: /is not a prop|expected .*received|invalid enum|invalid value|expected array|required/i },
-  { id: "other", label: "Other", color: "var(--color-hz-cat-8)" },
-];
-export function bucket(errors: string[]): Bucket {
-  const text = errors.join("\n");
-  return BUCKETS.find((b) => !b.rx || b.rx.test(text))!.id;
-}
-
 /* ---------- everything the page states ---------- */
 /** Everything the page states, derived once from the results. */
 export interface Summary {
@@ -146,8 +129,6 @@ export interface Summary {
   /** The self-hosted model, and the same weights on Cerebras. */
   titan?: ModelResult;
   cerebrasTwin?: ModelResult;
-  failures: Map<string, Record<Bucket, number>>;
-  bucketTotals: Record<Bucket, number>;
   /** Share valid after repair for a model (null: the whole field) and a kind. */
   byKind: (model: string | null, kind: string) => number;
   topComponents: [string, number][];
@@ -169,12 +150,6 @@ export function summarize(d: Results): Summary {
   const titan = models.find((m) => m.endpoint === "titan");
   const cerebrasTwin = titan && models.find((m) => m.endpoint === "cerebras" && m.weights === titan.weights);
 
-  // Invalid first tries by bucket, per model.
-  const failures = new Map<string, Record<Bucket, number>>();
-  for (const m of models) failures.set(m.id, { cut: 0, json: 0, component: 0, prop: 0, binding: 0, other: 0 });
-  for (const r of rows) if (!r.firstTry.valid) failures.get(r.model)![bucket(r.firstTry.errors)]++;
-  const bucketTotals = Object.fromEntries(BUCKETS.map((b) => [b.id, [...failures.values()].reduce((s, f) => s + f[b.id], 0)])) as Record<Bucket, number>;
-
   // Share valid after repair, per model and kind; the field's row last.
   const byKind = (model: string | null, kind: string) => {
     const list = rows.filter((r) => (model === null || r.model === model) && r.kind === kind);
@@ -189,7 +164,7 @@ export function summarize(d: Results): Summary {
 
   return {
     models, firstTry, valid, failed, fixed, perfectFirst, allValid, cheapest, titan, cerebrasTwin,
-    failures, bucketTotals, byKind, topComponents, componentsUsed: uses.size, catalogSize,
+    byKind, topComponents, componentsUsed: uses.size, catalogSize,
   };
 }
 

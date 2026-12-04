@@ -56,17 +56,30 @@ const ZGX_CLONE = `git clone -b v${ZGX_VERSION} https://github.com/horizon-loop/
  * pattern of "paste this into your agent" setups: the agent reads a published guide rather than its memory, detects the
  * project's framework, asks when it can't tell, installs, checks with one component and reports. */
 export const AGENT_PROMPT =
-  "Add HorizonUI to this project. First read https://horizonui.dev/install.md, the setup guide for coding agents, and use its versions, not ones you remember. Scan the project to find its platform and UI framework. If there is no project yet, or it could go more than one way, ask me which platform and framework to use before installing anything. Then follow the guide's steps for that framework, render one HorizonUI component to check it works, and tell me what you changed.";
+  "Add HorizonUI to this project. First read https://horizonui.dev/install.md, the setup guide for coding agents, and use its versions, not ones you remember. Scan the project to find its platform and UI framework. If there is no project yet, or it could go more than one way, ask me which platform and framework to use before installing anything. Then follow the guide's steps for that framework, render one HorizonUI component to check it works, offer to add the HorizonUI MCP server and skills the guide lists, and tell me what you changed.";
+/** The second prompt: make the project's agent answer with HorizonUI surfaces (A2UI), from the guide's A2UI section. */
+export const A2UI_PROMPT =
+  "Make the agent in this project answer with HorizonUI surfaces through A2UI. First read https://horizonui.dev/install.md, its A2UI section, and use its versions. Find where the agent calls its model and where its answers are shown. On the agent side, add @horizonloop/a2ui-agent: its system prompt, the JSON Schema the model's provider can enforce, and validate() on every answer with one repair turn when it fails. On the client, draw the messages with the HorizonUI A2UI renderer for its platform. If it is unclear which agent or client to change, ask me first. Then send one test prompt, show me the surface, and tell me what you changed.";
 export const PROMPT_GUIDE: InstallGuide = {
   id: "prompt", label: "Prompt",
-  variants: [{
-    id: "agent", label: "Prompt", stack: "Any coding agent", platforms: ["agent"], wrap: true,
-    quick: { language: "plain", code: AGENT_PROMPT },
-    steps: [
-      { title: "Paste this into your coding agent, in your project", file: "Your coding agent", language: "plain", code: AGENT_PROMPT },
-      { title: "The guide it reads: every platform's steps, and where the docs are", file: "install.md", language: "plain", code: "https://horizonui.dev/install.md" },
-    ],
-  }],
+  variants: [
+    {
+      id: "agent", label: "Build UI", stack: "Any coding agent", platforms: ["agent"], wrap: true,
+      quick: { language: "plain", code: AGENT_PROMPT },
+      steps: [
+        { title: "Paste this into your coding agent, in your project", file: "Your coding agent", language: "plain", code: AGENT_PROMPT },
+        { title: "The guide it reads: every platform's steps, and where the docs are", file: "install.md", language: "plain", code: "https://horizonui.dev/install.md" },
+      ],
+    },
+    {
+      id: "a2ui-agent", label: "Answer with UI", stack: "Your agent, any model", platforms: ["agent"], wrap: true, a2ui: "@horizonloop/a2ui-agent",
+      quick: { language: "plain", code: A2UI_PROMPT },
+      steps: [
+        { title: "Paste this into your coding agent, in your agent's project", file: "Your coding agent", language: "plain", code: A2UI_PROMPT },
+        { title: "The guide it reads: the kit, the schema per provider, the renderers", file: "install.md", language: "plain", code: "https://horizonui.dev/install.md" },
+      ],
+    },
+  ],
 };
 
 /** The home page's install tabs: three steps per framework, from the package to a first component. The native code is

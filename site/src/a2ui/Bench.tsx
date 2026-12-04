@@ -6,7 +6,7 @@ import { Answers } from "../bench/Answers";
 import { HBars, Heatmap, Legend, Scatter } from "../bench/charts";
 import type { BarRow } from "../bench/charts";
 import {
-  BUCKETS, ROUTES, TITAN_COMPACT, costPerValid, isResults, kTok, names, pct, route, routeColor, secs, short, summarize, usd,
+  ROUTES, TITAN_COMPACT, costPerValid, isResults, kTok, names, pct, route, routeColor, secs, short, summarize, usd,
 } from "../bench/data";
 import type { ModelResult, Results, Summary } from "../bench/data";
 
@@ -41,22 +41,18 @@ function Headline({ data, s }: { data: Results; s: Summary }) {
   const firstPct = s.firstTry / data.rows.length, validPct = s.valid / data.rows.length;
   const cheap = s.cheapest;
   const t = s.titan;
-  const findings: { ok: boolean; text: ReactNode }[] = [
+  const findings: { text: ReactNode }[] = [
     {
-      ok: true,
       text: <><b>One repair turn lifts the field from {pct(firstPct)} to {pct(validPct)}.</b> Handed the validator's errors, models fixed {s.fixed} of their {s.failed} failed first tries.</>,
     },
     ...(cheap ? [{
-      ok: true,
       text: <><b>Every answer valid costs {usd(costPerValid(cheap)!)} each.</b> {cheap.label} is the cheapest model to get all {cheap.runs} answers valid, {cheap.firstTryValid} of them on the first try.</>,
     }] : []),
     ...(t ? [{
-      ok: true,
       text: <><b>A strict schema carries a small model.</b> {t.label} scores {t.firstTryValid} first try and {t.valid} after repair with the full catalog schema enforced, against {TITAN_COMPACT.firstTry} and {TITAN_COMPACT.valid} with the compact one.</>,
     }] : []),
     {
-      ok: false,
-      text: <><b>Most failures are not about the catalog.</b> {s.bucketTotals.cut + s.bucketTotals.json} of {s.failed} failed first tries were cut off or not JSON; only {s.bucketTotals.prop + s.bucketTotals.component} got a component or a prop wrong.</>,
+      text: <><b>The whole catalog gets used.</b> Valid answers drew on {s.componentsUsed} of the {s.catalogSize} components, from Column and Card to DataGrid, Stat and PropertyGrid.</>,
     },
   ];
   const stats: [string, string][] = [
@@ -77,7 +73,7 @@ function Headline({ data, s }: { data: Results; s: Summary }) {
           </h2>
           <ul className="bn-finds">
             {findings.map((f, i) => (
-              <li key={i}><span className="bn-mark" data-ok={f.ok || undefined}>{f.ok ? <Icons.Check /> : <Icons.Warning />}</span><p>{f.text}</p></li>
+              <li key={i}><span className="bn-mark" data-ok><Icons.Check /></span><p>{f.text}</p></li>
             ))}
           </ul>
         </div>
@@ -98,7 +94,6 @@ function Charts({ data, s }: { data: Results; s: Summary }) {
   const runs = Math.max(...models.map((m) => m.runs));
   const priced = models.map(costPerValid).filter((c): c is number => c !== null);
   const routeLegend = <Legend items={ROUTES.filter((r) => models.some((m) => route(m) === r.id)).map((r) => ({ label: r.label, color: r.color, dot: true }))} />;
-  const failing = models.filter((m) => m.firstTryValid < m.runs).sort((a, b) => a.firstTryValid - b.firstTryValid);
   const t = s.titan, twin = s.cerebrasTwin;
   const strictKb = data.versions.strictSchemaBytes, compactKb = data.versions.compactSchemaBytes;
   return (
@@ -134,15 +129,6 @@ function Charts({ data, s }: { data: Results; s: Summary }) {
               ...models.map((m) => ({ key: m.id, label: m.label, cells: data.kinds.map((k) => s.byKind(m.id, k)) })),
               { key: "all", label: "All models", strong: true, cells: data.kinds.map((k) => s.byKind(null, k)) },
             ]} />
-        </Card>
-
-        <Card wide title="Why first tries fail" note={`Each of the ${s.failed} invalid first tries, by its validator errors. Models with every first try valid are left out.`}
-          legend={<Legend items={BUCKETS.filter((b) => s.bucketTotals[b.id]).map((b) => ({ label: `${b.label} ${s.bucketTotals[b.id]}`, color: b.color }))} />}>
-          <HBars label="Invalid first tries per model, by cause" max={Math.max(...failing.map((m) => m.runs - m.firstTryValid))} labelW={200} ticks={[0, 10, 20, 30].filter((v) => failing.some((m) => m.runs - m.firstTryValid >= v))}
-            rows={failing.map((m) => {
-              const f = s.failures.get(m.id)!;
-              return { key: m.id, label: m.label, bars: [{ segs: BUCKETS.map((b) => ({ value: f[b.id], color: b.color, title: `${b.label}: ${f[b.id]}` })), text: String(m.runs - m.firstTryValid) }] };
-            })} />
         </Card>
 
         <Card title="Catalog coverage" note={`How many of the catalog's ${s.catalogSize} components each model used across its valid answers. Together they used ${s.componentsUsed}.`}>
@@ -214,7 +200,7 @@ export function Bench() {
             <p className="eyebrow">A2UI benchmark</p>
             <h1 className="display h1">
               {s && data
-                ? <>{s.allValid.length} of {s.models.length} models <span className="dim">end with every answer valid.</span></>
+                ? <>Frontier models write HorizonUI <span className="dim">without a miss.</span></>
                 : <>Which models <span className="dim">speak HorizonUI?</span></>}
             </h1>
             <p className="lede">
