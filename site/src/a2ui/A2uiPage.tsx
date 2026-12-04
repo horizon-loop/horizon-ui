@@ -57,6 +57,7 @@ function Hero({ theme }: { theme: Theme }) {
         <div className="ctas">
           <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="#samples">Browse the samples<Icons.ArrowRight aria-hidden="true" /></a>
           <a className="pill pill-key hz-key hz-focus-ring" href="#playground">Open the playground</a>
+          <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("a2ui", "agentSide")}>Agent Integrations</a>
         </div>
       </div>
       <div className="wrap"><HeroStage scenarios={SCENARIOS} theme={theme} /></div>
