@@ -7,6 +7,7 @@ import { STRICT_VALIDATION } from "@a2ui/web_core";
 import type { ProcessableMessagePayload } from "@a2ui/web_core";
 import { HorizonA2UISurface, createHorizonProcessor } from "../../../packages/a2ui/src/index";
 import { SurfaceBoundary } from "../a2ui/Playground";
+import { Code } from "../agents/parts";
 import { ROUTES, humanize, kTok, route, secs, short, surfaceUrl, usd } from "./data";
 import type { ModelResult, Results, Row } from "./data";
 
@@ -45,9 +46,18 @@ function Surface({ url, theme }: { url: string; theme: Theme }) {
   if (!drawn) return <div className="bn-wait" aria-busy="true" />;
   if (drawn.error) return <InlineAlert tone="danger" title="Not rendered">{drawn.error}</InlineAlert>;
   return (
-    <SurfaceBoundary key={url}>
-      {drawn.surfaces?.map((s) => <HorizonA2UISurface key={s.id} surface={s} theme={theme} className="bn-surface" />)}
-    </SurfaceBoundary>
+    <>
+      <div className="bn-stage">
+        <SurfaceBoundary key={url}>
+          {drawn.surfaces?.map((s) => <HorizonA2UISurface key={s.id} surface={s} theme={theme} className="bn-surface" />)}
+        </SurfaceBoundary>
+      </div>
+      {/* What the model sent. It takes the pane's leftover height, so the shorter answer of a pair shows more of it. */}
+      <div className="bn-json">
+        <p className="bn-jsonhead mono">The A2UI it sent · {messages!.length} {messages!.length === 1 ? "message" : "messages"}</p>
+        <Code code={JSON.stringify(messages, null, 2)} language="json" label="the A2UI messages" />
+      </div>
+    </>
   );
 }
 
@@ -89,9 +99,7 @@ function Pane({ models, model, onModel, row, theme }: { models: ModelResult[]; m
           </div>
           {!row.firstTry.valid && <Errors title={row.valid ? "First try, before the repair" : "First try"} errors={row.firstTry.errors} />}
           {!row.valid && row.repair && <Errors title="After one repair" errors={row.repair.errors} />}
-          <div className="bn-stage">
-            {url ? <Surface url={url} theme={theme} /> : <p className="bn-none">No valid answer to draw.</p>}
-          </div>
+          {url ? <Surface url={url} theme={theme} /> : <p className="bn-none">No valid answer to draw.</p>}
         </>
       ) : <p className="bn-none">No answer recorded.</p>}
     </article>
