@@ -127,15 +127,22 @@ const APP_CONFIG = `{
   }
 }`;
 
-/** A section's head: the tool's kind and name, what it is, and how to add it to an agent. */
-function ToolHead({ kind, title, what, add }: { kind: string; title: ReactNode; what: ReactNode; add?: ReactNode }) {
+/** A section's head: the tool's kind and name, and what it is. */
+function ToolHead({ kind, title, what }: { kind: string; title: ReactNode; what: ReactNode }) {
   return (
     <div className="as-toolhead">
       <div><p className="eyebrow">{kind}</p><h2 className="display h2">{title}</h2></div>
-      <div className="as-what">
-        <p><b>What it is.</b> {what}</p>
-        {add && <div className="as-add"><p><b>Add it to an agent.</b></p>{add}</div>}
-      </div>
+      <p className="as-what">{what}</p>
+    </div>
+  );
+}
+
+/** How to add the tool to an agent, closing its section under the demo: the steps on the left, the code on the right. */
+function AddIt({ steps, children }: { steps: ReactNode; children: ReactNode }) {
+  return (
+    <div className="as-add">
+      <div className="as-addtext"><p className="as-label">Add it to an agent</p>{steps}</div>
+      <div className="as-addcode">{children}</div>
     </div>
   );
 }
@@ -174,11 +181,12 @@ export function AgentSidePage() {
             <ToolHead
               kind="Example agent"
               title={<>A streamed answer, <span className="dim">checked live.</span></>}
-              what={<>A TypeScript agent on <code>@a2ui/agent</code>: it loads the HorizonUI catalog, prompts the model in A2UI Express and checks every message as the answer streams. Start your agent from it. Below, its recorded answers replay through the same parser.</>}
-              add={<Code code={EXAMPLE_RUN} language="bash" label="the example agent's run" />}
+              what={<>A TypeScript agent on <code>@a2ui/agent</code>: it loads the HorizonUI catalog, prompts the model in A2UI Express and checks every message as the answer streams. Below, its recorded answers replay through the same parser.</>}
             />
             <AgentReplay theme={theme} />
-            <p className="as-source"><a href={`${REPO}/tree/main/examples/a2ui-agent`}>examples/a2ui-agent <Icons.ArrowUpRight aria-hidden="true" /></a></p>
+            <AddIt steps={<p>Start your agent from the example: clone the repository, install, and run it with your model's key. Without a key, <code>npm run dry-run</code> replays these answers. <a href={`${REPO}/tree/main/examples/a2ui-agent`}>examples/a2ui-agent <Icons.ArrowUpRight aria-hidden="true" /></a></p>}>
+              <Code code={EXAMPLE_RUN} language="bash" label="the example agent's run" />
+            </AddIt>
           </section>
 
           <section className="wrap sect" id="mcp-app">
@@ -186,10 +194,12 @@ export function AgentSidePage() {
               kind="MCP App"
               title={<>Surfaces in any <span className="dim">MCP Apps host.</span></>}
               what="An MCP server whose tools answer with HorizonUI surfaces. The host draws them in the server's app, one HTML file with @horizonloop/a2ui, and the user's clicks come back to the server as tool calls. Below, this page is the host."
-              add={<><Code code={APP_BUILD} language="bash" label="the app build" /><Code code={APP_CONFIG} language="json" label="the host config" /></>}
             />
             <McpAppHost theme={theme} />
-            <p className="as-source"><a href={`${REPO}/tree/main/examples/a2ui-mcp-app`}>examples/a2ui-mcp-app <Icons.ArrowUpRight aria-hidden="true" /></a></p>
+            <AddIt steps={<p>Build the app once, then add the server to any MCP Apps host as a stdio server, with the absolute path of your checkout. <a href={`${REPO}/tree/main/examples/a2ui-mcp-app`}>examples/a2ui-mcp-app <Icons.ArrowUpRight aria-hidden="true" /></a></p>}>
+              <Code code={APP_BUILD} language="bash" label="the app build" />
+              <Code code={APP_CONFIG} language="json" label="the host config" />
+            </AddIt>
           </section>
 
           <section className="wrap sect" id="kit">
@@ -197,9 +207,11 @@ export function AgentSidePage() {
               kind="Agent kit"
               title={<>Your own agent, <span className="dim">any model.</span></>}
               what={<><code>@horizonloop/a2ui-agent</code>: the system prompt, a JSON Schema the model's provider enforces, and the renderer's own checks for one repair turn, all generated from the catalog.</>}
-              add={<Code code="npm i @horizonloop/a2ui-agent" language="bash" label="the kit install" />}
             />
             <Kit />
+            <AddIt steps={<p>Install the kit in your agent's project, then call it as in the tabs above with your provider's SDK.</p>}>
+              <Code code="npm i @horizonloop/a2ui-agent" language="bash" label="the kit install" />
+            </AddIt>
           </section>
 
           <section className="wrap sect" id="mcp">
@@ -207,24 +219,28 @@ export function AgentSidePage() {
               kind="MCP server"
               title={<>HorizonUI inside <span className="dim">the coding agent.</span></>}
               what={<><code>@horizonloop/mcp</code> gives a coding agent the docs, install steps and tokens, checks A2UI messages and renders surfaces to PNG, offline and matched to its release.</>}
-              add={<McpClients />}
             />
             <ul className="as-tools">
               {TOOLS.map((t) => <li key={t.name}><b className="mono">{t.name}</b><span>{t.body}</span></li>)}
             </ul>
+            <AddIt steps={<p>Add the server to your coding agent: one command for Claude Code, a config file for the others. It runs with <code>npx</code>, nothing to install.</p>}>
+              <McpClients />
+            </AddIt>
           </section>
 
           <section className="wrap sect" id="skill">
             <ToolHead
               kind="Skills"
               title={<>For the coding agent <span className="dim">that builds it.</span></>}
-              what={<>Two skills in one plugin: <b>horizonui</b> for building with the components and tokens, <b>horizonui-a2ui</b> for generative UI: which component for what, item metadata, the renderers per platform. Other agents copy the <code>skills/</code> folders into their skills directory.</>}
-              add={<Code code={SKILLS} language="bash" label="the plugin install" />}
+              what={<>Two skills in one plugin: <b>horizonui</b> for building with the components and tokens, <b>horizonui-a2ui</b> for generative UI: which component for what, item metadata, the renderers per platform.</>}
             />
             <div className="as-skilllinks">
               <a className="cat" href={`${REPO}/tree/main/skills`}><span className="top"><b>The skills</b><Icons.ArrowUpRight aria-hidden="true" /></span><p>skills/horizonui and skills/horizonui-a2ui: SKILL.md and their references.</p></a>
               <a className="cat" href={siteHref("agent-side", "agents")}><span className="top"><b>Everything for coding agents</b><Icons.ArrowRight aria-hidden="true" /></span><p>The install prompt, llms.txt, Markdown docs and the AGENTS.md block.</p></a>
             </div>
+            <AddIt steps={<p>Install the plugin in Claude Code. Other agents copy the <code>skills/</code> folders into their skills directory.</p>}>
+              <Code code={SKILLS} language="bash" label="the plugin install" />
+            </AddIt>
           </section>
         </main>
       )}
