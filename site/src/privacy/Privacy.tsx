@@ -9,10 +9,10 @@ export function Privacy() {
           <p className="legal-eyebrow">Privacy</p>
           <h1 className="display">What we measure, and nothing else.</h1>
           <p className="lede">
-            horizonui.dev counts visits so we can tell which docs and components help. It sets no cookies, stores nothing in
-            your browser and keeps no IP addresses.
+            horizonui.dev counts visits so we can tell which docs and components help. It sets no cookies, keeps no IP addresses
+            and stores nothing in your browser to track you; only a light or dark theme you pick stays there, to show it next time.
           </p>
-          <p className="legal-date">Updated 2 December 2026</p>
+          <p className="legal-date">Updated 5 December 2026</p>
 
           <h2>Who we are</h2>
           <p>

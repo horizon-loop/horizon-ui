@@ -49,7 +49,7 @@ export interface InstallGuide {
 
 const SWIFT_PACKAGE = `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}")`;
 /** horizon-zgx is vendored into the app's script folder, from its release tag. */
-export const ZGX_VERSION = "0.4.0";
+export const ZGX_VERSION = "0.4.2";
 const ZGX_CLONE = `git clone -b v${ZGX_VERSION} https://github.com/horizon-loop/horizon-zgx`;
 
 /** The Prompt tab: one prompt for a coding agent, pointing it at install.md (site/src/shared/agent-install.ts), the

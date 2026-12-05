@@ -58,7 +58,7 @@ export function AgentsPage() {
 
           <section className="wrap sect ag-sect">
             <div className="ag-head"><span className="ag-n">03</span><div><h2 className="ag-h2">Give it the skills</h2>
-              <p>Two skills, as one plugin: <b>horizonui</b> for building with the components, materials and tokens, and <b>horizonui-a2ui</b> for generative UI. Other agents copy the <code>skills/</code> folders into their skills directory.</p></div></div>
+              <p>Two skills, as one plugin: <b>horizonui</b> for building with the components, materials and tokens, and <b>horizonui-a2ui</b> for generative UI. Other agents copy the <code>plugins/horizonui/skills/</code> folders into their skills directory.</p></div></div>
             <Code code={SKILLS} language="bash" label="the plugin install" />
           </section>
 

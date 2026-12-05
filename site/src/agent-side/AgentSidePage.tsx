@@ -130,7 +130,7 @@ const CODING: Integration[] = [
   { id: "mcp", name: "MCP server · @horizonloop/mcp", works: "Claude Code, Codex, Cursor, VS Code", what: "Docs, install steps and tokens inside the agent; checks A2UI and renders components to PNG. Offline, matched to its release.",
     how: <><p>Add it to your agent. It runs with <code>npx</code>, nothing to install.</p><McpClients /><ul className="as-tools">{TOOLS.map((t) => <li key={t.name}><b className="mono">{t.name}</b><span>{t.body}</span></li>)}</ul></> },
   { id: "skills", name: "Skills · horizonui, horizonui-a2ui", works: "Claude Code; other agents copy the folders", what: "Teach the agent HorizonUI: which component for what, the tokens and rules, and A2UI for generative UI.",
-    how: <><p>Install the plugin. Other agents copy <code>skills/</code> into their skills directory.</p><Code code={SKILLS} language="bash" label="the plugin install" /></> },
+    how: <><p>Install the plugin. Other agents copy <code>plugins/horizonui/skills/</code> into their skills directory.</p><Code code={SKILLS} language="bash" label="the plugin install" /></> },
   { id: "docs", name: "Docs for agents · llms.txt", works: "Any agent that reads the web", what: "An index, a Markdown page per component and everything in one file, generated from the source.",
     how: <ul className="as-links">{["llms.txt", "llms-full.txt", "docs/components/button.md", "docs/components.json", "install.md"].map((f) => <li key={f}><a className="mono" href={`/${f}`}>{f}</a></li>)}</ul> },
 ];
