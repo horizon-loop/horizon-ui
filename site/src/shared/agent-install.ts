@@ -44,6 +44,8 @@ export function installMd(siteUrl: string): string {
     "",
     "A web page with no bundler (server-rendered templates, static HTML, a tool that writes HTML) follows \"Web pages with no build step\", and an IDE webview also \"IDE webviews\": take that path without asking the user to add a bundler, and without writing a build script of your own. Check \"What is not supported\" before installing anything on the web.",
     "",
+    "> **Warning: npm's `min-release-age`.** If `npm i` or `npx` reports \"No versions available\" (`ENOVERSIONS`), or installs an older HorizonUI than this page names, the user's npm holds back releases younger than `min-release-age` days (`npm config get min-release-age` shows it). That is the user's security setting. Do not change it, do not edit `.npmrc`, and do not add flags that get around it. Stop and tell the user, with their options: wait until the release is old enough; exempt HorizonUI in their `.npmrc` (`min-release-age-exclude[]=@horizonloop/*`; `npx` ignores it); or run that one command with `--min-release-age=0` (the MCP server: `npx -y --min-release-age=0 @horizonloop/mcp`). Do only what they choose.",
+    "",
     "## Find the framework",
     "",
     "| Framework | Platform | Look for |",
@@ -65,11 +67,10 @@ export function installMd(siteUrl: string): string {
   }
   const cdn = `https://cdn.jsdelivr.net/npm/@horizonloop`;
   out.push(
-    "## npm installs: package manager, monorepo, release age",
+    "## npm installs: package manager and monorepo",
     "",
     "- Use the project's package manager, from its lockfile: `package-lock.json` npm (`npm i`), `pnpm-lock.yaml` pnpm (`pnpm add`), `yarn.lock` yarn (`yarn add`), `bun.lock` or `bun.lockb` bun (`bun add`).",
     "- In a monorepo, install in the app's package (`pnpm add --filter <app>`, `npm i -w <app>`, or from the app's folder), not at the root.",
-    "- If `npm i` or `npx` fails with \"No versions available\" (`ENOVERSIONS`), run `npm config get min-release-age`: a number of days there holds back releases younger than it. Never edit the user's `~/.npmrc` unasked. For `npm i`, offer to add `min-release-age-exclude[]=@horizonloop/*` to it. For the MCP server's `npx`, add `--min-release-age=0` to the command (`npx -y --min-release-age=0 @horizonloop/mcp`): npx ignores the exclusion.",
     "",
     "## Web pages with no build step",
     "",
@@ -173,7 +174,7 @@ export function installMd(siteUrl: string): string {
     "",
     "## Tools for the coding agent",
     "",
-    "- MCP server (docs, install steps, tokens, A2UI validation, PNG renders), Claude Code: `claude mcp add horizonui -- npx -y @horizonloop/mcp`. Codex, Cursor and VS Code configs: " + `${siteUrl}agents/. With npm's \`min-release-age\` set, add \`--min-release-age=0\` after \`-y\`.`,
+    "- MCP server (docs, install steps, tokens, A2UI validation, PNG renders), Claude Code: `claude mcp add horizonui -- npx -y @horizonloop/mcp`. Codex, Cursor and VS Code configs: " + `${siteUrl}agents/. If npx reports "No versions available", follow the \`min-release-age\` warning at the top of this page.`,
     "- Skills (horizonui, horizonui-a2ui), Claude Code: `claude plugin marketplace add horizon-loop/horizon-ui`, then `claude plugin install horizonui@horizonui`. Other agents: copy the two folders in `plugins/horizonui/skills/` of https://github.com/horizon-loop/horizon-ui into their skills directory.",
     "",
     "## Where the docs are",

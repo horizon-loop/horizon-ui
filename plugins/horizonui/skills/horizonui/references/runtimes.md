@@ -50,8 +50,11 @@ get the stylesheet and tokens, or a React island; never hand-port components.
   build in `dist/browser/` (`react.global.js`, `horizon-ui.global.js` = `window.HorizonUI`, `@horizonloop/a2ui`'s
   `a2ui.global.js` = `window.HorizonA2UI`, `horizon-ui.css` with font files, `integrity.json`). Don't ask the user for a
   bundler or write a build script.
-- "No versions available" from npm or npx: check `npm config get min-release-age`. Never edit `~/.npmrc` unasked; offer
-  `min-release-age-exclude[]=@horizonloop/*` for `npm i`, and use `npx -y --min-release-age=0 @horizonloop/mcp`.
+- **Warning:** "No versions available" (`ENOVERSIONS`) from npm or npx, or an older HorizonUI than install.md names,
+  means the user's npm `min-release-age` holds back new releases. It is the user's security setting: never change it,
+  edit `.npmrc` or add bypass flags on your own. Stop and tell the user their options (wait; exempt
+  `min-release-age-exclude[]=@horizonloop/*` in `.npmrc`, which npx ignores; or run that command with
+  `--min-release-age=0`), and do only what they choose.
 
 ## Compose (Android, desktop, iOS)
 

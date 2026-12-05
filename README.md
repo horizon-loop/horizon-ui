@@ -65,7 +65,7 @@ import "@horizonloop/ui/styles.css";
 import { HorizonProvider, Button } from "@horizonloop/ui";
 ```
 
-With npm's `min-release-age` set, a release younger than it does not resolve ("No versions available" when no older one qualifies): add `min-release-age-exclude[]=@horizonloop/*` to your `.npmrc`, and run the MCP server as `npx -y --min-release-age=0 @horizonloop/mcp` (npx ignores the exclusion).
+> **Warning:** with npm's `min-release-age` set, a HorizonUI release younger than it does not install ("No versions available" when no older one qualifies). Your choice how to handle it: wait, exempt HorizonUI with `min-release-age-exclude[]=@horizonloop/*` in your `.npmrc` (npx ignores it), or run a command with `--min-release-age=0` (`npx -y --min-release-age=0 @horizonloop/mcp`). The install guide tells coding agents to leave the setting alone and ask you.
 
 ### Without a bundler
 
