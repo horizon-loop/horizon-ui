@@ -1,9 +1,9 @@
-/* The agent skill's component reference (skills/horizonui-a2ui/references/components.md) is generated from the catalog,
+/* The agent skill's component reference (plugins/horizonui/skills/horizonui-a2ui/references/components.md) is generated from the catalog,
  * so it can't drift from it: `npx vitest run tests/a2ui/skill.test.ts -u` rewrites it after the catalog changes. */
 import { readFileSync } from "node:fs";
 import { COMPONENT_META, FAMILIES } from "../../packages/a2ui/src/catalog.gen";
 
-const SKILL = "skills/horizonui-a2ui";
+const SKILL = "plugins/horizonui/skills/horizonui-a2ui";
 interface ComponentSchema {
   $ref?: string;
   description?: string;

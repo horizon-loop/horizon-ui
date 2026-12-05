@@ -19,7 +19,7 @@ The same tokens, components and looks on the web and natively, each with an [A2U
 | macOS 14+ | SwiftUI | [horizon-native](https://github.com/horizon-loop/horizon-native) Swift package, product `HorizonDesktop` | product `HorizonA2UI` |
 | macOS, Windows, Linux | Compose Desktop | [`com.horizonloop:horizon-compose:0.4.0`](https://github.com/horizon-loop/horizon-native) + `compose.desktop.currentOs` | `com.horizonloop:horizon-compose-a2ui:0.4.0` |
 | macOS | Rust · GPUI | [horizon-gpui](https://github.com/horizon-loop/horizon-gpui), git tag `v0.4.0` | `horizon-a2ui`, same tag |
-| macOS, Linux | Luau · zgx | [horizon-zgx](https://github.com/horizon-loop/horizon-zgx) v0.4.0, vendored `horizon/` | `horizon.a2ui`, built in |
+| macOS, Linux | Luau · zgx | [horizon-zgx](https://github.com/horizon-loop/horizon-zgx) v0.4.2, vendored `horizon/` | `horizon.a2ui`, built in |
 
 Step-by-step installs for each are on [horizonui.dev](https://horizonui.dev/#install); every renderer draws the same [A2UI 1.0 catalog](https://horizonui.dev/a2ui/v1/catalog.json) of 67 components.
 
@@ -33,7 +33,7 @@ Paste this into Claude Code, Codex, Cursor or any coding agent, in your project:
 | --- | --- |
 | Docs agents read | [llms.txt](https://horizonui.dev/llms.txt), a Markdown page per component at `https://horizonui.dev/docs/components/<name>.md`, [llms-full.txt](https://horizonui.dev/llms-full.txt), [components.json](https://horizonui.dev/docs/components.json) |
 | Context7 | Library [`/horizon-loop/horizon-ui`](https://context7.com/horizon-loop/horizon-ui) (repo, skills, A2UI) and [`/llmstxt/horizonui_dev_llms_txt`](https://context7.com/llmstxt/horizonui_dev_llms_txt) (every component page) |
-| Skills (horizonui, horizonui-a2ui) | `claude plugin marketplace add horizon-loop/horizon-ui` then `claude plugin install horizonui@horizonui`; other agents: copy [`skills/`](skills/) |
+| Skills (horizonui, horizonui-a2ui) | `claude plugin marketplace add horizon-loop/horizon-ui` then `claude plugin install horizonui@horizonui`; other agents: copy [`plugins/horizonui/skills/`](plugins/horizonui/skills/) |
 | MCP server: search, read, install, tokens, validate A2UI, render to PNG | `claude mcp add horizonui -- npx -y @horizonloop/mcp`; Codex, Cursor and VS Code configs on [horizonui.dev/agents](https://horizonui.dev/agents/) |
 | Agents answering with UI | [`@horizonloop/a2ui-agent`](packages/a2ui-agent/): system prompt, JSON Schema for structured outputs, validator |
 
@@ -64,6 +64,26 @@ Import the stylesheet once and the components from the package:
 import "@horizonloop/ui/styles.css";
 import { HorizonProvider, Button } from "@horizonloop/ui";
 ```
+
+With npm's `min-release-age` set, a release younger than it does not resolve ("No versions available" when no older one qualifies): add `min-release-age-exclude[]=@horizonloop/*` to your `.npmrc`, and run the MCP server as `npx -y --min-release-age=0 @horizonloop/mcp` (npx ignores the exclusion).
+
+### Without a bundler
+
+Pages with no build step (server-rendered templates, static HTML, IDE webviews) load the browser build in `dist/browser/`, also on jsDelivr and unpkg: `react.global.js` (`window.React`, `window.ReactDOM`), `horizon-ui.global.js` (`window.HorizonUI`) and, from `@horizonloop/a2ui`, `a2ui.global.js` (`window.HorizonA2UI`), in that order, with `dist/browser/horizon-ui.css` (fonts as files in `dist/browser/fonts/`, for a Content Security Policy without `data:`). Each script's third-party licences sit beside it, and `integrity.json` lists SRI hashes. They use no `eval`.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@horizonloop/ui@0.4.2/dist/browser/horizon-ui.css">
+<script src="https://cdn.jsdelivr.net/npm/@horizonloop/ui@0.4.2/dist/browser/react.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@horizonloop/ui@0.4.2/dist/browser/horizon-ui.global.js"></script>
+<div id="root"></div>
+<script>
+  const h = React.createElement, { HorizonProvider, Button } = HorizonUI;
+  ReactDOM.createRoot(document.getElementById("root")).render(
+    h(HorizonProvider, { theme: "dark" }, h(Button, { variant: "primary" }, "Start a session")));
+</script>
+```
+
+An import map from esm.sh works too, and [install.md](https://horizonui.dev/install.md) covers it, IDE webviews (CSP, the host's theme) and what is not supported.
 
 ## Provider, theme and density
 

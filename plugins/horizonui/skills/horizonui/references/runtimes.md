@@ -1,7 +1,7 @@
 # Runtimes
 
-One look on five frameworks, all at 0.4.0. Install lines come from https://horizonui.dev/install.md; fetch it when in
-doubt, it carries the current versions. Each has an A2UI renderer (see the `horizonui-a2ui` skill).
+Native libraries on the 0.4 line; the web packages at 0.4.2. Install lines come from https://horizonui.dev/install.md;
+fetch it when in doubt, it carries the current versions. Each has an A2UI renderer (see the `horizonui-a2ui` skill).
 
 | Framework | Platforms | Library | Root |
 |---|---|---|---|
@@ -9,7 +9,7 @@ doubt, it carries the current versions. Each has an A2UI renderer (see the `hori
 | Compose | Android, desktop JVM, iOS (Multiplatform) | `com.horizonloop:horizon-compose:0.4.0` (Maven Central) | `HzTheme` |
 | SwiftUI | iOS 17+ (`HorizonMobile`), macOS 14+ (`HorizonDesktop`) | Swift package `https://github.com/horizon-loop/horizon-native`, from 0.4.0 | `.hzAutomaticTheme()`, `.hzDesktopAutomaticTheme()` |
 | Rust · GPUI | macOS | `horizon` from `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.0` (not on crates.io) | `horizon::init` |
-| Luau · zgx | macOS, Linux | `horizon-zgx` v0.4.0, vendored as `horizon/` | `horizon.HzTheme.setup()` |
+| Luau · zgx | macOS, Linux | `horizon-zgx` v0.4.2, vendored as `horizon/` | `horizon.HzTheme.setup()` |
 
 ## Names across runtimes
 
@@ -26,6 +26,9 @@ doubt, it carries the current versions. Each has an A2UI renderer (see the `hori
 
 ## React
 
+Install with the project's package manager (from its lockfile: `pnpm add`, `yarn add`, `bun add`, else `npm i`), in the
+app's package of a monorepo:
+
 ```sh
 npm i @horizonloop/ui
 ```
@@ -39,7 +42,16 @@ import { Button, HorizonProvider } from "@horizonloop/ui";
 </HorizonProvider>
 ```
 
-React and React DOM 19 are peer dependencies.
+React and React DOM 19 are peer dependencies. Not React 18: upgrade React or stop. Vue, Svelte, Angular and plain JS
+get the stylesheet and tokens, or a React island; never hand-port components.
+
+- No bundler (server-rendered templates, static HTML, a tool writing HTML) or an IDE webview (VS Code, JetBrains JCEF,
+  Electron, Tauri): take install.md's "Web pages with no build step" path: an import map from esm.sh, or the browser
+  build in `dist/browser/` (`react.global.js`, `horizon-ui.global.js` = `window.HorizonUI`, `@horizonloop/a2ui`'s
+  `a2ui.global.js` = `window.HorizonA2UI`, `horizon-ui.css` with font files, `integrity.json`). Don't ask the user for a
+  bundler or write a build script.
+- "No versions available" from npm or npx: check `npm config get min-release-age`. Never edit `~/.npmrc` unasked; offer
+  `min-release-age-exclude[]=@horizonloop/*` for `npm i`, and use `npx -y --min-release-age=0 @horizonloop/mcp`.
 
 ## Compose (Android, desktop, iOS)
 

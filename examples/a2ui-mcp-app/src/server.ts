@@ -27,7 +27,7 @@ export const APP_BUNDLE = fileURLToPath(new URL("../dist/index.html", import.met
 
 const instructions = (JSON.parse(readFileSync(CATALOG_PATH, "utf8")) as { instructions: string }).instructions;
 /** Every component with when to use it, its props and its item actions: the agent skill's reference, generated from the catalog. */
-const COMPONENTS_REFERENCE = repo("skills/horizonui-a2ui/references/components.md");
+const COMPONENTS_REFERENCE = repo("plugins/horizonui/skills/horizonui-a2ui/references/components.md");
 /** What the renderer in the app draws: the HorizonUI catalog, and the A2UI basic catalog under its own id. */
 const catalogs: CatalogApi[] = [CatalogConfig.fromPath(CATALOG_PATH).catalog, basicCatalog];
 

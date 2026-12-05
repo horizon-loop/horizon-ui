@@ -23,7 +23,7 @@ Copy both folders into the agent's skills folder, in your project or in your hom
 ```sh
 git clone --depth 1 https://github.com/horizon-loop/horizon-ui
 mkdir -p .agents/skills
-cp -R horizon-ui/skills/horizonui horizon-ui/skills/horizonui-a2ui .agents/skills/
+cp -R horizon-ui/plugins/horizonui/skills/horizonui horizon-ui/plugins/horizonui/skills/horizonui-a2ui .agents/skills/
 ```
 
 | Agent | Project folder | Personal folder |

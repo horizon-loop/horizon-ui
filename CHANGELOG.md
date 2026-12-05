@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.2 — 2026-12-05
+
+`@horizonloop/ui` 0.4.2 and `@horizonloop/a2ui` 0.4.2.
+
+### Added
+
+- A browser build for pages with no bundler, in each package's `dist/browser/` (so on jsDelivr and unpkg too):
+  `react.global.js` (`window.React`, `window.ReactDOM` with `createRoot`), `horizon-ui.global.js` (`window.HorizonUI`)
+  and `@horizonloop/a2ui`'s `a2ui.global.js` (`window.HorizonA2UI`), sharing one React. Also `horizon-ui.css` with its
+  fonts as files for a Content Security Policy without `data:`, each script's third-party licences, and
+  `integrity.json` with SRI hashes. No `eval`, so they run in IDE webviews under a strict policy.
+- install.md covers more than `npm i`: the project's package manager and monorepos, npm's `min-release-age`, pages with
+  no build step (an import map from esm.sh, or the browser build), IDE webviews (CSP, the host's theme) and what is not
+  supported (React 18, other frameworks, utilities without Tailwind).
+
+### Changed
+
+- The Claude Code plugin is its own folder, `plugins/horizonui/` (the two skills and the manifest), so installing it
+  copies about 100 KB instead of the whole repository, and without the "packages were not installed" warning. Other
+  agents copy the skills from `plugins/horizonui/skills/`.
+- The plugin shares the packages' version: `npm run set-version -- <version>` sets the packages, the lockfile, the
+  plugin and its marketplace entry, and the npm release stops while any of them differ.
+
 ## 0.4.1 — 2026-12-04
 
 `@horizonloop/ui` 0.4.1 and `@horizonloop/a2ui` 0.4.1.

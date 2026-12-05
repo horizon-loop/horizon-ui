@@ -29,6 +29,11 @@ a2ui_version=$(node -p 'require("./packages/a2ui/package.json").version')
 a2ui_peer=$(node -p 'require("./packages/a2ui/package.json").peerDependencies["@horizonloop/ui"]')
 [ "$a2ui_version" = "$version" ] || fail "@horizonloop/a2ui is $a2ui_version, @horizonloop/ui is $version"
 [ "$a2ui_peer" = "^$version" ] || fail "@horizonloop/a2ui peers on @horizonloop/ui $a2ui_peer, expected ^$version"
+# The Claude Code plugin ships the skills on the same line: `npm run set-version -- <version>` sets all of them.
+plugin_version=$(node -p 'require("./plugins/horizonui/.claude-plugin/plugin.json").version')
+market_version=$(node -p 'require("./.claude-plugin/marketplace.json").plugins[0].version')
+[ "$plugin_version" = "$version" ] || fail "the plugin is $plugin_version, @horizonloop/ui is $version; run: npm run set-version -- $version"
+[ "$market_version" = "$version" ] || fail "the marketplace lists the plugin at $market_version, @horizonloop/ui is $version; run: npm run set-version -- $version"
 # The agent packages version on their own: a kit fix ships without a new @horizonloop/ui.
 agent_version=$(node -p 'require("./packages/a2ui-agent/package.json").version')
 mcp_version=$(node -p 'require("./packages/mcp/package.json").version')

@@ -42,7 +42,7 @@ Read the component's page before using props you have not seen in this project.
 
 ## MCP server
 
-`@horizonloop/mcp` (run with `npx -y @horizonloop/mcp`) serves the same docs offline, matched to its version:
+`@horizonloop/mcp` (run with `npx -y @horizonloop/mcp`; with npm's `min-release-age` set, `npx -y --min-release-age=0 @horizonloop/mcp`) serves the same docs offline, matched to its version:
 
 - `search_components(query)`: components for a job.
 - `get_component(name, runtime?)`: one component's page, for a runtime.

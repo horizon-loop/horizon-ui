@@ -10,6 +10,11 @@ npm install @horizonloop/a2ui @horizonloop/ui
 
 React and React DOM 19 are peer dependencies. For OpenUI, also install `@openuidev/react-lang`.
 
+Pages with no bundler load `dist/browser/a2ui.global.js` (`window.HorizonA2UI`; also on jsDelivr and unpkg) after
+`@horizonloop/ui`'s `react.global.js` and `horizon-ui.global.js`, then call `HorizonA2UI.createHorizonProcessor`,
+`HorizonA2UI.useA2uiSurfaces` and `HorizonA2UI.HorizonA2UISurface` as below, through `React.createElement`. Its
+third-party licences are in `dist/browser/a2ui.global.LICENSES.txt`, SRI hashes in `dist/browser/integrity.json`.
+
 ## A2UI
 
 ```tsx

@@ -1,6 +1,6 @@
 {
   "name": "@horizonloop/a2ui",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "type": "module",
   "description": "HorizonUI for generative UI: the HorizonUI A2UI 1.0 catalog rendered with @a2ui/react, and an OpenUI component library.",
   "homepage": "https://horizonui.dev/",
@@ -16,6 +16,8 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
+  "unpkg": "./dist/browser/a2ui.global.js",
+  "jsdelivr": "./dist/browser/a2ui.global.js",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -25,14 +27,15 @@
       "types": "./dist/types/openui.d.ts",
       "import": "./dist/openui.js"
     },
-    "./catalog.json": "./dist/catalog.json"
+    "./catalog.json": "./dist/catalog.json",
+    "./browser/*": "./dist/browser/*"
   },
   "sideEffects": false,
   "scripts": {
     "build": "node build.mjs && tsc -p tsconfig.build.json"
   },
   "peerDependencies": {
-    "@horizonloop/ui": "^0.4.1",
+    "@horizonloop/ui": "^0.4.2",
     "@openuidev/react-lang": "^1.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
