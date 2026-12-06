@@ -311,6 +311,22 @@ body { margin: 0; }
 @media (max-width: 1100px) { .runtimes { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .codehead { height: auto; padding: 12px; flex-wrap: wrap; } }
 
+/* sizes: the same live cluster at small, regular and large (Home Sizes), then the setting per runtime */
+.sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 40px; }
+.sz-col { min-width: 0; padding: 20px; border-radius: var(--radius-hz-card); background: var(--color-hz-panel); box-shadow: inset 0 0 0 1px var(--line); }
+.sz-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 20px; font-size: 14px; color: var(--color-hz-fg); }
+.sz-label .mono { font-size: 11px; color: var(--color-hz-fg-subtle); }
+/* The open model picker's popover is fixed-positioned; translateZ makes this box its containing block, so it stays put. */
+.sz-pick { position: relative; width: 100%; height: 262px; transform: translateZ(0); }
+.sz-pick[data-scale="regular"] { height: 284px; }
+.sz-pick[data-scale="large"] { height: 316px; }
+.sz-api { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; margin: 24px 0 0; }
+.sz-api > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sz-api dt { font-size: 12px; color: var(--color-hz-fg-subtle); }
+.sz-api dd { margin: 0; font-size: 12px; color: var(--color-hz-fg-muted); overflow-wrap: anywhere; }
+@media (max-width: 980px) { .sizes { grid-template-columns: minmax(0, 1fr); } .sz-api { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .sz-api { grid-template-columns: minmax(0, 1fr); } }
+
 /* catalog: family cards (also the kitchen sink index) */
 .catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 40px; }
 @media (max-width: 980px) { .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

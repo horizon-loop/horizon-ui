@@ -2,10 +2,10 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
-  Card, DataGrid, IconButton, Icons, InsightCarousel, Key, ModelPicker, SegmentedControl, SettingsLayout, StatusPill,
-  SYNTAX_CLASS, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
+  Button, Card, DataGrid, HorizonProvider, IconButton, Icons, InsightCarousel, Key, ModelPicker, SegmentedControl, SettingsLayout,
+  StatusPill, Switch, SYNTAX_CLASS, TextField, Toolbar, ToolbarSeparator, ToolRun, ToolRunGroup, WorkflowGraph, highlight, toast,
 } from "@horizonloop/ui";
-import type { FlowEdge, FlowNode, Theme, ToolRunData } from "@horizonloop/ui";
+import type { FlowEdge, FlowNode, Scale, Theme, ToolRunData } from "@horizonloop/ui";
 import { AdeScreen } from "../../../playground/src/screens/AdeScreen";
 import { SettingsDialog } from "../../../playground/src/screens/SettingsScreen";
 import { DEMO_INSIGHTS, RUNS, RUN_COLUMNS } from "../../../playground/src/demo";
@@ -444,6 +444,60 @@ function Phones({ theme }: { theme: Theme }) {
 
 /** A real app built on HorizonUI: titan, a home GPU server's console. Its GPU, CPU and memory panels run here live on
  * a simulated machine (../titan), in the reader's theme. */
+/* ---------------------------------------------------------------- sizes */
+
+/** The provider's `scale`, after macOS control sizes; the numbers are the comfortable control heights and menu rows. */
+const SIZES: { scale: Scale; label: string; spec: string }[] = [
+  { scale: "small", label: "Small", spec: "controls 24 · 26 · 30 · rows 28" },
+  { scale: "regular", label: "Regular", spec: "controls 26 · 30 · 36 · rows 36" },
+  { scale: "large", label: "Large", spec: "controls 30 · 34 · 40 · rows 40" },
+];
+
+/** The same setting on every runtime. */
+const SCALE_API: [string, string][] = [
+  ["React", `<HorizonProvider scale="small">`],
+  ["Compose", "HzTheme(scale = HzScale.Small)"],
+  ["SwiftUI", ".hzScale(.small)  ·  .hzDesktopScale(.small)"],
+  ["GPUI", "ThemeOptions::scale(Scale::Small)"],
+  ["zgx", `HzTheme.setup { scale = "small" }`],
+  ["A2UI", `<HorizonA2UISurface scale="small">`],
+];
+
+/** One cluster of real components at one size: a nested provider sets the scale, the theme comes from the page. The
+ * model picker stays open inside its own box (translateZ in site.css makes the box its popover's containing block). */
+function SizeColumn({ scale, label, spec }: (typeof SIZES)[number]) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  return (
+    <div className="sz-col">
+      <p className="sz-label"><b>{label}</b><span className="mono">{spec}</span></p>
+      <HorizonProvider scale={scale} className="bg-transparent">
+        <div className="flex flex-col items-start gap-3">
+          <SegmentedControl aria-label={`Mode, ${label}`} defaultValue="build" options={[{ value: "plan", label: "Plan" }, { value: "build", label: "Build" }, { value: "review", label: "Review" }]} />
+          <TextField aria-label={`Ask Apollo, ${label}`} placeholder="Ask Apollo…" leading={<Icons.Sparkles />} className="w-full" />
+          <Switch defaultChecked>Stream responses</Switch>
+          <div className="flex gap-2"><Button variant="secondary">Cancel</Button><Button variant="primary" leading={<Icons.Play />}>Run tests</Button></div>
+          <div ref={setHost} className="sz-pick" data-scale={scale}>{host && <ModelPicker open onOpenChange={() => {}} container={host} avoidCollisions={false} />}</div>
+        </div>
+      </HorizonProvider>
+    </div>
+  );
+}
+
+function Sizes() {
+  return (
+    <section className="sect wrap" id="sizes">
+      <div className="head2">
+        <div><p className="eyebrow">Sizes</p><h2 className="display h2">Three sizes, <span className="dim">one feel.</span></h2></div>
+        <p className="sub">Small, regular and large change the geometry: control heights, paddings, gaps, icons and corner radii. Depth, gradients, shadows and colour stay exactly the same.</p>
+      </div>
+      <div className="sizes">{SIZES.map((s) => <SizeColumn key={s.scale} {...s} />)}</div>
+      <dl className="sz-api">
+        {SCALE_API.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="mono">{v}</dd></div>)}
+      </dl>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------------- catalog, install */
 
 function Catalog() {
@@ -531,6 +585,7 @@ export function Home() {
           <Bento />
           <Runtimes />
           <Phones theme={theme} />
+          <Sizes />
           <Catalog />
           <Install />
         </main>
