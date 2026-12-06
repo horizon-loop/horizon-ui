@@ -65,6 +65,19 @@ Reply **allow once**, **always allow** or **deny**.`,
 Running \`npx codemod react/19/remove-forward-ref\` on \`src/\`.`,
   },
   {
+    id: "run", label: "Agent run", scenario: byId("release-pipeline"),
+    markdown: `Release 3.8 is building. I'll stop if a gate fails.
+
+**Release 3.8** (v3.8.0 · 9f2c1ab), 18% done:
+
+1. Build: in progress, 4 targets
+2. Test
+3. Staging
+4. Ship
+
+The pipeline: **Tag v3.8.0** (done) → **Build & test** on GitHub Actions (running) → **Error budget ok?** → if yes, **Publish** to npm and Homebrew.`,
+  },
+  {
     id: "review", label: "Code review", scenario: byId("rename-diff"),
     markdown: `Done in two files. Review the hunks before I apply them.
 
@@ -104,8 +117,8 @@ Reply **apply** to write them, or tell me which hunks to drop.`,
 const TIMING = { liveTicks: 8, tickMs: 1000 };
 const RUN_SCENARIOS = PAIRS.map((p) => p.scenario);
 /** Markdown characters per streamed chunk, and the pause between chunks. */
-const CHUNK = 9;
-const CHUNK_MS = 24;
+const CHUNK = 4;
+const CHUNK_MS = 30;
 
 /** `?cmp=<tab>` starts on a tab (design captures); `?label=a2ui` tries the other label. */
 const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
