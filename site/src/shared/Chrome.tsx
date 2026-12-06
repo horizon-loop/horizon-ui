@@ -56,6 +56,7 @@ const NAV: { label: string; to: SiteLink }[] = [
   { label: "Platforms", to: "runtimes" },
   { label: "Components", to: "components" },
   { label: "A2UI", to: "a2ui" },
+  { label: "Agents", to: "agents" },
   { label: "Integrations", to: "agentSide" },
   { label: "Benchmark", to: "bench" },
   { label: "Docs", to: "docs" },
