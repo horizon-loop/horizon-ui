@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.9 — 2026-12-07
+
+`@horizonloop/ui` 0.4.9 and `@horizonloop/a2ui` 0.4.9 (no changes; they move with the release line) and
+`@horizonloop/mcp` 0.4.3.
+
+### Fixed
+
+- `validate_a2ui` (the MCP server, local and hosted) names the real fault of a prop that takes a value or a data
+  binding: an `action` with `risk: "extreme"` now reads `expected one of "low", "medium", "high", got "extreme"`, not
+  `Either '@path' or 'path' must be provided`. It reports every fault of a message (up to 20, then "and N more"), each
+  with its JSON path, and a literal union in one line (`gap: expected one of 0, 1, 2, 3, 4, 6, 8, got 5`).
+- The GPUI install lines and `get_install` point at horizon-gpui v0.4.4.
+
 ## 0.4.8 — 2026-12-06
 
 `@horizonloop/ui` 0.4.8 and `@horizonloop/a2ui` 0.4.8 (no changes; they move with the release line).
