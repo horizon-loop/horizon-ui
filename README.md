@@ -34,7 +34,7 @@ Paste this into Claude Code, Codex, Cursor or any coding agent, in your project:
 | Docs agents read | [llms.txt](https://horizonui.dev/llms.txt), a Markdown page per component at `https://horizonui.dev/docs/components/<name>.md`, [llms-full.txt](https://horizonui.dev/llms-full.txt), [components.json](https://horizonui.dev/docs/components.json) |
 | Context7 | Library [`/horizon-loop/horizon-ui`](https://context7.com/horizon-loop/horizon-ui) (repo, skills, A2UI) and [`/llmstxt/horizonui_dev_llms_txt`](https://context7.com/llmstxt/horizonui_dev_llms_txt) (every component page) |
 | Skills (horizonui, horizonui-a2ui) | `claude plugin marketplace add horizon-loop/horizon-ui` then `claude plugin install horizonui@horizonui`; other agents: copy [`plugins/horizonui/skills/`](plugins/horizonui/skills/) |
-| MCP server: search, read, install, tokens, validate A2UI, render to PNG | `claude mcp add horizonui -- npx -y @horizonloop/mcp`; Codex, Cursor and VS Code configs on [horizonui.dev/agents](https://horizonui.dev/agents/) |
+| MCP server: search, read, install, tokens, validate A2UI | Hosted: `claude mcp add --transport http horizonui https://mcp.horizonui.dev/mcp` (20 tool calls a minute, 240 after an optional GitHub sign-in). Local, offline, pinned, and with `render` to PNG: `claude mcp add horizonui -- npx -y @horizonloop/mcp`. Codex, Cursor and VS Code configs on [horizonui.dev/agents](https://horizonui.dev/agents/) |
 | Agents answering with UI | [`@horizonloop/a2ui-agent`](packages/a2ui-agent/): system prompt, JSON Schema for structured outputs, validator |
 
 ## Install
@@ -65,7 +65,7 @@ import "@horizonloop/ui/styles.css";
 import { HorizonProvider, Button } from "@horizonloop/ui";
 ```
 
-> **Warning:** with npm's `min-release-age` set, a HorizonUI release younger than it does not install ("No versions available" when no older one qualifies). Your choice how to handle it: wait, exempt HorizonUI with `min-release-age-exclude[]=@horizonloop/*` in your `.npmrc` (npx ignores it), or run a command with `--min-release-age=0` (`npx -y --min-release-age=0 @horizonloop/mcp`). The install guide tells coding agents to leave the setting alone and ask you.
+> **Warning:** with npm's `min-release-age` set, a HorizonUI release younger than it does not install ("No versions available" when no older one qualifies). Your choice how to handle it: wait, exempt HorizonUI with `min-release-age-exclude[]=@horizonloop/*` in your `.npmrc` (npx ignores it), or run a command with `--min-release-age=0` (`npx -y --min-release-age=0 @horizonloop/mcp`). The install guide tells coding agents to leave the setting alone and ask you. The hosted MCP server needs no npm.
 
 ### Without a bundler
 

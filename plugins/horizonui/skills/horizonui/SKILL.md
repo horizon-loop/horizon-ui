@@ -42,11 +42,16 @@ Read the component's page before using props you have not seen in this project.
 
 ## MCP server
 
-`@horizonloop/mcp` (run with `npx -y @horizonloop/mcp`; if npx reports "No versions available", see the `min-release-age` warning in [references/runtimes.md](references/runtimes.md)) serves the same docs offline, matched to its version:
+The HorizonUI MCP server serves the same docs, two ways:
+
+- Hosted: `https://mcp.horizonui.dev/mcp` (Streamable HTTP, nothing to install, the latest release). 20 tool calls a minute; an optional GitHub sign-in, which the client offers when the limit is reached, raises it to 240.
+- Local: `npx -y @horizonloop/mcp`, offline and matched to its version; the only one with `render`. If npx reports "No versions available", see the `min-release-age` warning in [references/runtimes.md](references/runtimes.md).
+
+Its tools:
 
 - `search_components(query)`: components for a job.
 - `get_component(name, runtime?)`: one component's page, for a runtime.
 - `get_install(framework)`: the install steps.
 - `get_tokens(category?)`: token names and values.
 - `validate_a2ui(messages, strict?)`: check A2UI messages against the HorizonUI catalog.
-- `render(component | surface, theme)`: a PNG, to check the result by eye.
+- `render(component | surface, theme)`: a PNG, to check the result by eye (local server only).

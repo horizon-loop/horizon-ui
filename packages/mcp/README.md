@@ -2,9 +2,59 @@
 
 HorizonUI for coding agents: an [MCP](https://modelcontextprotocol.io) server that lets an agent find HorizonUI components, read their exact props and examples, get the install steps and design tokens, check A2UI messages against the HorizonUI catalog and render components and A2UI surfaces to PNG to see what it built.
 
-Everything it answers from ships inside the package, generated from the same sources as [horizonui.dev](https://horizonui.dev/docs/): it works offline and always matches the HorizonUI version it was released with (0.4.0 answers for `@horizonloop/ui` 0.4.0).
+It runs two ways:
 
-## Add it to your agent
+| | Hosted: `https://mcp.horizonui.dev/mcp` | Local: `npx -y @horizonloop/mcp` |
+| --- | --- | --- |
+| Needs | Nothing: an MCP client that speaks Streamable HTTP | Node 20 or later |
+| Version | The latest HorizonUI release | The version it was installed at (0.4.0 answers for `@horizonloop/ui` 0.4.0); works offline |
+| Tools | All but `render` (it needs a local browser) | All six |
+| Limits | 20 tool calls a minute per IP; 240 per account after an optional GitHub sign-in | None |
+
+Everything either one answers from is generated from the same sources as [horizonui.dev](https://horizonui.dev/docs/).
+
+## Add the hosted server
+
+**Claude Code**
+
+```sh
+claude mcp add --transport http horizonui https://mcp.horizonui.dev/mcp
+```
+
+**Codex**, in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.horizonui]
+url = "https://mcp.horizonui.dev/mcp"
+```
+
+**Cursor**, in `.cursor/mcp.json` (or `~/.cursor/mcp.json` for every project):
+
+```json
+{
+  "mcpServers": {
+    "horizonui": { "url": "https://mcp.horizonui.dev/mcp" }
+  }
+}
+```
+
+**VS Code**, in `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "horizonui": { "type": "http", "url": "https://mcp.horizonui.dev/mcp" }
+  }
+}
+```
+
+Chat apps that take a custom connector (claude.ai, ChatGPT) take the same URL.
+
+**Signing in.** Without it, the server answers 20 tool calls a minute from one IP address. The 21st gets an HTTP 401 that points at the server's OAuth metadata, so the client offers to sign in: that opens a page on mcp.horizonui.dev, then GitHub. GitHub is asked for no scopes, so the server learns your account id and login and nothing else (no email, no repositories). Signed in, the limit is 240 tool calls a minute for your account.
+
+**What the hosted server keeps.** It runs on Cloudflare Workers, which sees your IP address to answer. We never log or store request bodies (your search words, the A2UI messages you validate): each request is answered and forgotten. Signed in, the server keeps your GitHub id and login beside your token, in Cloudflare KV. Each tool call sends one event to our analytics (PostHog, EU): the tool's name and the name your MCP client gives itself, never the arguments, your IP address or your account. Details: [horizonui.dev/privacy](https://horizonui.dev/privacy/).
+
+## Add the local server
 
 The server runs over stdio with `npx -y @horizonloop/mcp`. Node 20 or later.
 
@@ -51,7 +101,7 @@ args = ["-y", "@horizonloop/mcp"]
 | `get_install` | `framework` | That framework's setup steps with code: `react`, `android`, `ios`, `kmp`, `compose`, `macos`, `gpui`, `zgx`. An unknown id lists the valid ones. |
 | `get_tokens` | `category?` | Design tokens with their CSS variables and Tailwind utilities, light and dark: `colors`, `spacing`, `radius`, `text`, `shadow`, `gradient`, `font`, `motion`. All of them when omitted. |
 | `validate_a2ui` | `messages`, `strict = true` | Runs A2UI 1.0 messages (a JSON array, one envelope, or JSONL text) through the `@horizonloop/a2ui` processor, both catalogs, strict validation by default. Returns `ok`, or each rejected message with its component id, component type, error and flagged fields. |
-| `render` | `target`, `theme = light`, `width?` | A PNG of a component's first story (`target: "Button"`) or of A2UI messages, drawn by HorizonUI in a headless browser. |
+| `render` | `target`, `theme = light`, `width?` | A PNG of a component's first story (`target: "Button"`) or of A2UI messages, drawn by HorizonUI in a headless browser. Local server only. |
 
 ## Resources
 
@@ -85,10 +135,14 @@ npx -y @horizonloop/mcp validate surface.jsonl
 ## Building from the repository
 
 ```sh
-npm run build                       # @horizonloop/ui first: the render page uses its dist/horizon-ui.css
-npm run build -w @horizonloop/mcp   # dist/: data.json, server.js, cli.js, render/
-npm run smoke -w @horizonloop/mcp   # calls every tool and resource over stdio; renders need a browser
+npm run build                              # @horizonloop/ui first: the render page uses its dist/horizon-ui.css
+npm run build -w @horizonloop/mcp          # dist/: data.json, server.js, cli.js, render/
+npm run smoke -w @horizonloop/mcp          # calls every tool and resource over stdio; renders need a browser
+npm run build:worker -w @horizonloop/mcp   # also dist-worker/worker.js, the hosted server
+npm run test:worker -w @horizonloop/mcp    # every tool over HTTP in wrangler dev (no Cloudflare account), limits, 413
 ```
+
+The hosted server deploys from `.github/workflows/mcp-worker.yml` on release tags.
 
 ## License
 
