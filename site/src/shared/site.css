@@ -467,6 +467,16 @@ body { margin: 0; }
 .cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 12px; }
 .cmp-bar > :first-child { max-width: 100%; overflow-x: auto; }
 .cmp-side { display: none; }
+/* The pause key sits in a ring that fills while an answer rests; when it closes, the next tab starts. */
+.cmp-timer { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.cmp-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.cmp-ring-track, .cmp-ring { fill: none; stroke-width: 2; }
+.cmp-ring-track { stroke: var(--line); }
+.cmp-ring { stroke: var(--color-hz-ai-1); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.cmp-timer[data-resting] .cmp-ring { animation: cmp-fill linear forwards; }
+.cmp-timer[data-paused] .cmp-ring { animation-play-state: paused; }
+@keyframes cmp-fill { to { stroke-dashoffset: 0; } }
+.cmp-thinking { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--color-hz-fg-subtle); }
 .cmp-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .cmp-pane { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; height: 600px; padding: 20px 20px 0; overflow: hidden;
   border-radius: 16px; background: var(--color-hz-canvas); box-shadow: inset 0 0 0 1px var(--line); animation: a2l-in .35s ease-out both; }
