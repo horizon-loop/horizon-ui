@@ -1,7 +1,9 @@
 /* The hosted server's own pages (the sign-in consent page and its errors), drawn with HorizonUI and rendered to HTML on
- * the server. The only script picks light or dark from the system setting before first paint; the buttons are plain
- * form submits. The stylesheet is HorizonUI's plus these pages' utilities (pages.css), served at PAGES_CSS_PATH. */
-import { Button, Card, HorizonProvider, Inline, InlineAlert, Link, PropertyGrid, Stack } from "@horizonloop/ui";
+ * the server. The consent page is the approved "Handshake" design (plans/hosted-mcp-signin.bluedoc.json): the app's
+ * keycap and HorizonUI's meeting over OAuth, the limit jump, one large key. The buttons are plain form submits; the
+ * one script picks light or dark before first paint and maps Enter and Esc to them. The stylesheet is HorizonUI's plus
+ * these pages' utilities (pages.css), served at PAGES_CSS_PATH. */
+import { Avatar, Badge, Button, Card, Divider, HorizonProvider, Icons, Inline, InlineAlert, Kbd, Link, PropertyGrid, Stack, Stat, StatusPill, Tray } from "@horizonloop/ui";
 import type { ConsentDescription } from "@cloudflare/workers-oauth-provider";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,8 +17,13 @@ export function pagesCss(): Response {
   return new Response(css, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=31536000, immutable" } });
 }
 
-// The server renders dark; this switches to light when the system asks for it, before the page is painted.
-const THEME_SCRIPT = `if(matchMedia("(prefers-color-scheme: light)").matches)document.querySelector("[data-hz-theme]").dataset.hzTheme="light"`;
+/* The server renders dark; this switches to light when the system asks for it, before the page is painted. Enter
+ * presses Continue and Esc presses Cancel, as their keycaps say; Enter on a focused button or link keeps its own
+ * meaning. */
+const PAGE_SCRIPT = `if(matchMedia("(prefers-color-scheme: light)").matches)document.querySelector("[data-hz-theme]").dataset.hzTheme="light";`
+  + `addEventListener("keydown",e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;const t=e.target;`
+  + `if(e.key==="Escape")document.querySelector('button[value="deny"]')?.click();`
+  + `else if(e.key==="Enter"&&!(t instanceof HTMLButtonElement||t instanceof HTMLAnchorElement))document.querySelector('button[value="approve"]')?.click()})`;
 
 function html(title: string, body: ReactNode, init?: ResponseInit): Response {
   const headers = new Headers(init?.headers);
@@ -35,18 +42,14 @@ function html(title: string, body: ReactNode, init?: ResponseInit): Response {
       </head>
       <body style={{ margin: 0 }}>
         <HorizonProvider theme="dark" className="flex min-h-dvh items-center justify-center p-6">
-          <Stack gap={4} className="w-full max-w-[30rem]">
-            <Inline gap={2}>
-              <Mark size={28} />
-              <span className="text-hz-md font-semibold text-hz-fg">HorizonUI MCP</span>
-            </Inline>
+          <div className="flex w-full max-w-[32rem] flex-col items-center gap-6">
             {body}
             <p className="text-hz-xs text-hz-fg-muted">
               What the server keeps: <Link href="https://horizonui.dev/privacy/" muted>horizonui.dev/privacy</Link>
             </p>
-          </Stack>
+          </div>
         </HorizonProvider>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PAGE_SCRIPT }} />
       </body>
     </html>,
   );
@@ -62,43 +65,69 @@ function GitHubMark() {
   );
 }
 
-/** The consent page: which app asks, where access goes, then Continue with GitHub or Cancel. Every string the app
- * supplied (its name, domain, redirect host) is text React escapes. */
+/** HorizonUI's mark on a keycap: the right half of the handshake, and the failure page's header. */
+function MarkKey() {
+  return <Tray padding="sm" radius="key"><Mark size={40} /></Tray>;
+}
+
+/** The consent page: the app and HorizonUI meeting over OAuth, what signing in gives, which app asks and where access
+ * goes, then Continue with GitHub or Cancel. Every string the app supplied (its name, domain, redirect host) is text
+ * React escapes. */
 export function consentPage(d: ConsentDescription, handle: string, limits: { anonymous: number; signedIn: number }, headers: Headers): Response {
-  return html(`Sign in to HorizonUI MCP from ${d.clientName}`, (
-    <form method="post">
+  return html(`${d.clientName} wants to use HorizonUI`, (
+    <form method="post" className="flex w-full flex-col items-center gap-6">
       <input type="hidden" name="handle" value={handle} />
-      <Card
-        elevation={2}
-        padding="lg"
-        title="Sign in to HorizonUI MCP"
-        description={null}
-        footer={(
-          <Inline justify="end" gap={2}>
-            <Button type="submit" name="decision" value="deny">Cancel</Button>
-            <Button type="submit" name="decision" value="approve" variant="primary" leading={<GitHubMark />}>Continue with GitHub</Button>
-          </Inline>
-        )}
-      >
-        <Stack gap={4} className="pt-2">
-          <PropertyGrid
-            rows={[
-              { key: "App", value: d.clientName },
-              { key: "Published by", value: d.clientDomain ?? "Not verified" },
-              { key: "Access goes to", value: d.redirectHost, mono: true },
-            ]}
-          />
-          {d.redirectIsLoopback && (
-            <InlineAlert tone="warning" title="This sends access to an app on your computer">
-              Continue only if you just started signing in from it.
-            </InlineAlert>
-          )}
-          <p className="text-hz-sm text-hz-fg-muted">
-            Signing in raises the limit from {limits.anonymous} to {limits.signedIn} tool calls a minute. GitHub tells
-            us your account id and login, nothing else: no email, no repositories.
-          </p>
+      <Inline gap={3}>
+        <Tray padding="sm" radius="key"><Avatar name={d.clientName} size={40} /></Tray>
+        <Divider variant="dashed" className="w-8" />
+        <Badge tone="neutral" icon={<Icons.Lock />}>OAuth</Badge>
+        <Divider variant="dashed" className="w-8" />
+        <MarkKey />
+      </Inline>
+      <Stack gap={2} align="center">
+        <h1 className="text-center text-hz-xl font-semibold text-hz-fg sm:text-hz-2xl">{d.clientName} wants to use HorizonUI</h1>
+        <p className="text-center text-hz-base text-hz-fg-muted">
+          Sign in with GitHub to give it the full rate. We learn your account id and login: no email, no repositories.
+        </p>
+      </Stack>
+      <Tray className="w-full">
+        <Inline justify="between" gap={3} className="w-full">
+          <Stat label="Signed out" value={String(limits.anonymous)} unit="calls/min" delta={null} />
+          <Icons.ArrowRight className="size-5 text-hz-fg-muted" />
+          <Stack gap={1} align="end">
+            <Stat label="Signed in" value={String(limits.signedIn)} unit="calls/min" delta={null} />
+            <Badge tone="success" size="sm">{Math.round(limits.signedIn / limits.anonymous)}× the rate</Badge>
+          </Stack>
+        </Inline>
+      </Tray>
+      <div className="w-full">
+        <PropertyGrid
+          rows={[
+            { key: "App", value: d.clientName },
+            {
+              key: "Published by",
+              value: d.clientDomain
+                ? <Inline gap={2}><span>{d.clientDomain}</span><Badge tone="success" size="sm" icon={<Icons.ShieldCheck />}>Verified</Badge></Inline>
+                : <Badge tone="warning" size="sm">Not verified</Badge>,
+            },
+            { key: "Access goes to", value: d.redirectHost, mono: true },
+          ]}
+        />
+      </div>
+      {d.redirectIsLoopback && (
+        <Stack gap={2} align="center">
+          <StatusPill status="warning" label="Local app" detail={d.redirectHost} />
+          <p className="text-center text-hz-sm text-hz-fg-muted">Continue only if you just started signing in from {d.clientName}.</p>
         </Stack>
-      </Card>
+      )}
+      <Stack gap={2} className="w-full">
+        <Button type="submit" name="decision" value="approve" variant="primary" size="lg" fullWidth leading={<GitHubMark />} trailing={<Kbd keys={["↵"]} size="sm" />}>
+          Continue with GitHub
+        </Button>
+        <Button type="submit" name="decision" value="deny" variant="ghost" size="lg" fullWidth trailing={<Kbd keys={["Esc"]} size="sm" />}>
+          Cancel
+        </Button>
+      </Stack>
     </form>
   ), { headers });
 }
@@ -106,11 +135,14 @@ export function consentPage(d: ConsentDescription, handle: string, limits: { ano
 /** A sign-in that cannot go on: what went wrong, and where to start again. */
 export function failurePage(message: string, status: number): Response {
   return html("Sign-in failed", (
-    <Card elevation={2} padding="lg" title="Sign-in failed" description={null}>
-      <Stack gap={3} className="pt-2">
-        <InlineAlert tone="danger">{message}</InlineAlert>
-        <p className="text-hz-sm text-hz-fg-muted">Start again from your MCP client.</p>
-      </Stack>
-    </Card>
+    <>
+      <MarkKey />
+      <Card elevation={2} padding="lg" title="Sign-in failed" description={null} className="w-full">
+        <Stack gap={3} className="pt-2">
+          <InlineAlert tone="danger">{message}</InlineAlert>
+          <p className="text-hz-sm text-hz-fg-muted">Start again from your MCP client.</p>
+        </Stack>
+      </Card>
+    </>
   ), { status });
 }
