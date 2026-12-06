@@ -3,10 +3,10 @@ import type { Platform } from "./PlatformIcon";
 
 /** horizon-native's released version (its VERSION_NAME): the Maven Central artifact
  * com.horizonloop:horizon-compose and the Swift package tag. Bump it when horizon-native releases. */
-export const NATIVE_VERSION = "0.4.0";
+export const NATIVE_VERSION = "0.4.1";
 
 /** horizon-gpui's release tag: Rust apps depend on it by git (it isn't on crates.io). Bump it when horizon-gpui tags. */
-export const GPUI_VERSION = "0.4.0";
+export const GPUI_VERSION = "0.4.1";
 const GPUI_DEPENDENCY = `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v${GPUI_VERSION}" }`;
 
 /** The native install lines, shown in the docs' Installation section. */
@@ -49,7 +49,7 @@ export interface InstallGuide {
 
 const SWIFT_PACKAGE = `.package(url: "https://github.com/horizon-loop/horizon-native", from: "${NATIVE_VERSION}")`;
 /** horizon-zgx is vendored into the app's script folder, from its release tag. */
-export const ZGX_VERSION = "0.4.2";
+export const ZGX_VERSION = "0.4.3";
 const ZGX_CLONE = `git clone -b v${ZGX_VERSION} https://github.com/horizon-loop/horizon-zgx`;
 
 /** The Prompt tab: one prompt for a coding agent, pointing it at install.md (site/src/shared/agent-install.ts), the

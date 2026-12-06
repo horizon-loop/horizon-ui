@@ -6,10 +6,10 @@ fetch it when in doubt, it carries the current versions. Each has an A2UI render
 | Framework | Platforms | Library | Root |
 |---|---|---|---|
 | React 19 · Tailwind 4 | Web | `@horizonloop/ui` (npm) | `HorizonProvider` |
-| Compose | Android, desktop JVM, iOS (Multiplatform) | `com.horizonloop:horizon-compose:0.4.0` (Maven Central) | `HzTheme` |
-| SwiftUI | iOS 17+ (`HorizonMobile`), macOS 14+ (`HorizonDesktop`) | Swift package `https://github.com/horizon-loop/horizon-native`, from 0.4.0 | `.hzAutomaticTheme()`, `.hzDesktopAutomaticTheme()` |
-| Rust · GPUI | macOS | `horizon` from `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.0` (not on crates.io) | `horizon::init` |
-| Luau · zgx | macOS, Linux | `horizon-zgx` v0.4.2, vendored as `horizon/` | `horizon.HzTheme.setup()` |
+| Compose | Android, desktop JVM, iOS (Multiplatform) | `com.horizonloop:horizon-compose:0.4.1` (Maven Central) | `HzTheme` |
+| SwiftUI | iOS 17+ (`HorizonMobile`), macOS 14+ (`HorizonDesktop`) | Swift package `https://github.com/horizon-loop/horizon-native`, from 0.4.1 | `.hzAutomaticTheme()`, `.hzDesktopAutomaticTheme()` |
+| Rust · GPUI | macOS | `horizon` from `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.1` (not on crates.io) | `horizon::init` |
+| Luau · zgx | macOS, Linux | `horizon-zgx` v0.4.3, vendored as `horizon/` | `horizon.HzTheme.setup()` |
 
 ## Names across runtimes
 
@@ -60,7 +60,7 @@ get the stylesheet and tokens, or a React island; never hand-port components.
 
 ```kotlin
 dependencies {
-    implementation("com.horizonloop:horizon-compose:0.4.0")
+    implementation("com.horizonloop:horizon-compose:0.4.1")
     implementation(compose.desktop.currentOs) // desktop only
 }
 // Kotlin Multiplatform: the same coordinate in sourceSets.commonMain.dependencies, with iosArm64() and iosSimulatorArm64()
@@ -79,7 +79,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController { HzTheme {
 ## SwiftUI (iOS, macOS)
 
 ```swift
-dependencies: [.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.0")],
+dependencies: [.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.1")],
 targets: [.target(name: "App", dependencies: [.product(name: "HorizonDesktop", package: "horizon-native")])] // HorizonMobile on iOS
 ```
 
@@ -95,7 +95,7 @@ HzButton("Start a session") { start() }
 ```toml
 [dependencies]
 # The only dependency: horizon re-exports its GPUI as horizon::gpui
-horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.0" }
+horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.1" }
 ```
 
 ```rust
@@ -115,7 +115,7 @@ Needs Rust 1.98.
 ## Luau (zgx)
 
 ```sh
-git clone -b v0.4.0 https://github.com/horizon-loop/horizon-zgx
+git clone -b v0.4.3 https://github.com/horizon-loop/horizon-zgx
 cp -R horizon-zgx/horizon ui/horizon
 ```
 

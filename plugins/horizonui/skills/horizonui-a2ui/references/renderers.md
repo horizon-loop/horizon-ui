@@ -2,15 +2,15 @@
 
 Every renderer draws the same surface the same way: data binding, functions, checks and actions follow A2UI 1.0. All
 of them hold two catalogs, the HorizonUI catalog and the A2UI basic catalog, draw all 67 components, and are checked
-against the same fixtures. All are at 0.4.0.
+against the same fixtures. Native at 0.4.1 (Compose, SwiftUI, GPUI), zgx at 0.4.3, web at 0.4.2.
 
 | Platform | Package | Engine |
 |---|---|---|
 | Web (React 19) | `@horizonloop/a2ui` (npm) | `@a2ui/react`, `@a2ui/web_core` |
-| iOS, macOS (SwiftUI) | product `HorizonA2UI` of `https://github.com/horizon-loop/horizon-native`, from 0.4.0 | A2UI SwiftUI renderer |
-| Android, desktop JVM, iOS (Compose Multiplatform) | `com.horizonloop:horizon-compose-a2ui:0.4.0` (Maven Central) | its own A2UI 1.0 engine, common Kotlin |
-| macOS (Rust, GPUI) | crate `horizon-a2ui` of `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.0` | its own A2UI 1.0 processor |
-| macOS, Linux (Luau, zgx) | `horizon.a2ui`, built into horizon-zgx v0.4.0 | a Luau port of the GPUI processor |
+| iOS, macOS (SwiftUI) | product `HorizonA2UI` of `https://github.com/horizon-loop/horizon-native`, from 0.4.1 | A2UI SwiftUI renderer |
+| Android, desktop JVM, iOS (Compose Multiplatform) | `com.horizonloop:horizon-compose-a2ui:0.4.1` (Maven Central) | its own A2UI 1.0 engine, common Kotlin |
+| macOS (Rust, GPUI) | crate `horizon-a2ui` of `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.1` | its own A2UI 1.0 processor |
+| macOS, Linux (Luau, zgx) | `horizon.a2ui`, built into horizon-zgx v0.4.3 | a Luau port of the GPUI processor |
 
 ## Web
 
@@ -40,7 +40,7 @@ export function AgentAnswer() {
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.0"),
+.package(url: "https://github.com/horizon-loop/horizon-native", from: "0.4.1"),
 .product(name: "HorizonA2UI", package: "horizon-native")
 ```
 
@@ -61,7 +61,7 @@ its build-tool plugin asks for consent once in Xcode, and command-line `xcodebui
 
 ```kotlin
 dependencies {
-    implementation("com.horizonloop:horizon-compose-a2ui:0.4.0")   // KMP with iOS: in commonMain.dependencies
+    implementation("com.horizonloop:horizon-compose-a2ui:0.4.1")   // KMP with iOS: in commonMain.dependencies
 }
 ```
 
@@ -79,7 +79,7 @@ Android and iOS and Horizon Desktop on desktop, on its own A2UI 1.0 engine.
 
 ```toml
 [dependencies]
-horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.0" }
+horizon-a2ui = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.1" }
 ```
 
 ```rust
@@ -94,7 +94,7 @@ let view = cx.new(|cx| A2uiSurface::new(session.clone(), "main", cx));
 
 ## Luau (zgx)
 
-`horizon.a2ui` ships inside the vendored `horizon/` folder of horizon-zgx v0.4.0 (see runtimes in the `horizonui` skill).
+`horizon.a2ui` ships inside the vendored `horizon/` folder of horizon-zgx v0.4.3 (see runtimes in the `horizonui` skill).
 
 ```lua
 local horizon = require("@horizon")

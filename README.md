@@ -13,13 +13,13 @@ The same tokens, components and looks on the web and natively, each with an [A2U
 | Platform | Framework | Library | A2UI renderer |
 | --- | --- | --- | --- |
 | Web | React 19 · Tailwind 4 | `npm i @horizonloop/ui` | `npm i @horizonloop/a2ui` |
-| Android | Jetpack Compose | [`com.horizonloop:horizon-compose:0.4.0`](https://github.com/horizon-loop/horizon-native) | `com.horizonloop:horizon-compose-a2ui:0.4.0` |
+| Android | Jetpack Compose | [`com.horizonloop:horizon-compose:0.4.1`](https://github.com/horizon-loop/horizon-native) | `com.horizonloop:horizon-compose-a2ui:0.4.1` |
 | iOS 17+ | SwiftUI | [horizon-native](https://github.com/horizon-loop/horizon-native) Swift package, product `HorizonMobile` | product `HorizonA2UI` |
-| Android + iOS | Compose Multiplatform | [`com.horizonloop:horizon-compose:0.4.0`](https://github.com/horizon-loop/horizon-native) in `commonMain` | `com.horizonloop:horizon-compose-a2ui:0.4.0` in `commonMain` |
+| Android + iOS | Compose Multiplatform | [`com.horizonloop:horizon-compose:0.4.1`](https://github.com/horizon-loop/horizon-native) in `commonMain` | `com.horizonloop:horizon-compose-a2ui:0.4.1` in `commonMain` |
 | macOS 14+ | SwiftUI | [horizon-native](https://github.com/horizon-loop/horizon-native) Swift package, product `HorizonDesktop` | product `HorizonA2UI` |
-| macOS, Windows, Linux | Compose Desktop | [`com.horizonloop:horizon-compose:0.4.0`](https://github.com/horizon-loop/horizon-native) + `compose.desktop.currentOs` | `com.horizonloop:horizon-compose-a2ui:0.4.0` |
-| macOS | Rust · GPUI | [horizon-gpui](https://github.com/horizon-loop/horizon-gpui), git tag `v0.4.0` | `horizon-a2ui`, same tag |
-| macOS, Linux | Luau · zgx | [horizon-zgx](https://github.com/horizon-loop/horizon-zgx) v0.4.2, vendored `horizon/` | `horizon.a2ui`, built in |
+| macOS, Windows, Linux | Compose Desktop | [`com.horizonloop:horizon-compose:0.4.1`](https://github.com/horizon-loop/horizon-native) + `compose.desktop.currentOs` | `com.horizonloop:horizon-compose-a2ui:0.4.1` |
+| macOS | Rust · GPUI | [horizon-gpui](https://github.com/horizon-loop/horizon-gpui), git tag `v0.4.1` | `horizon-a2ui`, same tag |
+| macOS, Linux | Luau · zgx | [horizon-zgx](https://github.com/horizon-loop/horizon-zgx) v0.4.3, vendored `horizon/` | `horizon.a2ui`, built in |
 
 Step-by-step installs for each are on [horizonui.dev](https://horizonui.dev/#install); every renderer draws the same [A2UI 1.0 catalog](https://horizonui.dev/a2ui/v1/catalog.json) of 67 components.
 
