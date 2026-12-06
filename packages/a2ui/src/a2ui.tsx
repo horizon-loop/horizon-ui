@@ -188,7 +188,9 @@ export interface HorizonA2UISurfaceProps {
 /** One A2UI surface drawn with HorizonUI, in its own HorizonProvider. The provider's element carries
  * `data-a2ui-surface` (the surface id), a public API for host pages; see the component attributes above. */
 export function HorizonA2UISurface({ surface, theme, density, scale, className }: HorizonA2UISurfaceProps) {
-  const surfaceRef = useCallback((el: HTMLDivElement | null) => el?.setAttribute("data-a2ui-surface", surface.id), [surface.id]);
+  const surfaceRef = useCallback((el: HTMLDivElement | null) => {
+    el?.setAttribute("data-a2ui-surface", surface.id);
+  }, [surface.id]);
   return (
     <HorizonProvider ref={surfaceRef} theme={theme} density={density} scale={scale} className={className}>
       <A2uiSurface surface={surface} />
