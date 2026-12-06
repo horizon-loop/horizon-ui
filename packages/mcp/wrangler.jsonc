@@ -1,0 +1,11 @@
+// The hosted HorizonUI MCP server (src/worker.ts). build.mjs --worker bundles it into dist-worker/worker.js, which
+// deploys as is. Deployed by .github/workflows/mcp-worker.yml on release tags; `npx wrangler dev` runs it locally.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "horizonui-mcp",
+  "main": "dist-worker/worker.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-11-25",
+  // Workers Logs and invocation logs off: request bodies (validate_a2ui input) can hold the user's own data.
+  "observability": { "enabled": false }
+}

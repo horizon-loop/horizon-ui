@@ -4,6 +4,8 @@
  *   dist/data.json        components (pages, props, first story), install steps, tokens, A2UI catalog (scripts/data.ts)
  *   dist/server.js        the MCP server on stdio; dist/cli.js the bin (server by default, plus shot and validate)
  *   dist/render/          the render page: HorizonUI, the A2UI renderer and every story in one classic script
+ *   dist-worker/worker.js with --worker: the hosted server (src/worker.ts) for Cloudflare Workers, everything bundled,
+ *                         data.json included; wrangler.jsonc deploys it as is. Not part of the npm package.
  *
  * HorizonUI and @horizonloop/a2ui are bundled from their sources; the MCP SDK, playwright-core and zod stay external
  * (the package's dependencies). Needs the repo's dist/horizon-ui.css (npm run build at the root). */
@@ -95,3 +97,38 @@ await build({
 });
 copyFileSync(join(HERE, "src/render/index.html"), join(DIST, "render/index.html"));
 copyFileSync(CSS, join(DIST, "render/horizon-ui.css"));
+
+if (process.argv.includes("--worker")) {
+  /* hz:data: data.json as one string literal parsed at startup (JSON.parse is faster than an object literal this size). */
+  const hzData = {
+    name: "hz-data",
+    setup(b) {
+      b.onResolve({ filter: /^hz:data$/ }, () => ({ path: "hz:data", namespace: "hz-data" }));
+      b.onLoad({ filter: /.*/, namespace: "hz-data" }, () => ({ contents: `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});`, loader: "js" }));
+    },
+  };
+  // Written over in place, not cleared first: a running `wrangler dev` keeps the file open and reloads on change.
+  const WORKER = join(HERE, "dist-worker");
+  await build({
+    entryPoints: { worker: "src/worker.ts" },
+    outdir: WORKER,
+    absWorkingDir: HERE,
+    bundle: true,
+    format: "esm",
+    platform: "neutral",
+    mainFields: ["module", "main"],
+    // "node" picks lit's server build (its DOM shim): @a2ui/web_core defines custom elements at import, and Workers
+    // have no HTMLElement. Nothing bundled imports a node: module (esbuild would fail on it with platform neutral).
+    conditions: ["workerd", "worker", "node", "import"],
+    target: "es2022",
+    minifyWhitespace: true,
+    minifySyntax: true,
+    jsx: "automatic",
+    alias,
+    define,
+    external: ["cloudflare:*"],
+    plugins: [hzData],
+    legalComments: "none",
+    logLevel: "info",
+  });
+}
