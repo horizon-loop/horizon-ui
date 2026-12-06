@@ -12,7 +12,7 @@ export function Privacy() {
             horizonui.dev counts visits so we can tell which docs and components help. It sets no cookies, keeps no IP addresses
             and stores nothing in your browser to track you; only a light or dark theme you pick stays there, to show it next time.
           </p>
-          <p className="legal-date">Updated 5 December 2026</p>
+          <p className="legal-date">Updated 6 December 2026</p>
 
           <h2>Who we are</h2>
           <p>
