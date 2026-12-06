@@ -538,6 +538,96 @@
      ]
     }
    ]
+  },
+  {
+   "rev": "7",
+   "date": "2026-12-06",
+   "built": "2026-12-06T15:17:40+00:00",
+   "head": {
+    "id": "golden-tests",
+    "title": "Golden and instrumented tests on self-hosted runners",
+    "emoji": "🧪",
+    "subtitle": "Catch padding and visual regressions on every platform with goldens against the web reference, run the heavy jobs on titan and this Mac.",
+    "meta": {
+     "org": "HorizonLoop",
+     "kind": "Plan",
+     "type": "plan",
+     "rev": "7",
+     "date": "2026-12-06"
+    },
+    "state": [
+     {
+      "label": "paused: waiting for the Apple-jobs Mac to be set up",
+      "kind": "warn"
+     }
+    ],
+    "tldr": "Every platform gets goldens, a padding audit across scale × density, and real-device-style tests (Playwright, Android emulator, XCUITest). A nightly fidelity report diffs every platform against the web, so unpleasant padding shows up as a red sheet instead of a user report. Heavy jobs run on two self-hosted runners, titan (Linux, KVM) and a dedicated Mac (iOS/macOS); fork PRs stay on hosted runners. 9 steps; 2 questions still open: which Mac, and where goldens live.",
+    "changes": [
+     "Andrei picked: goldens live next to the tests in each repo, plain git (not titan)."
+    ]
+   },
+   "sections": [
+    {
+     "id": "context",
+     "title": "Context",
+     "lead": "Padding audits exist on four platforms but not on the web reference, run only at regular comfortable, and no job compares platforms against the web on every change.",
+     "blocks": [
+      "72bb32f156cfe1f4",
+      "6f92cc8776029bb8",
+      "e19ce7c3398610de"
+     ]
+    },
+    {
+     "id": "approach",
+     "title": "Approach",
+     "lead": "The web is the reference: every platform is checked against its own committed goldens on each push and against the web nightly, and only trusted events reach the self-hosted machines.",
+     "blocks": [
+      "7a3e2b2745922b08",
+      "96958bf85a3b7bbb"
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Steps",
+     "lead": "Runners first, then the web reference, then each platform; the nightly report comes last because it needs every platform's shots.",
+     "blocks": [
+      "f9e404a294c39581"
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "lead": "New CI and test files in all four repos; runner setup lives in horizon-ui `ci/runners/` until you pick a home.",
+     "blocks": [
+      "7484eda9e6b52f3e"
+     ]
+    },
+    {
+     "id": "questions",
+     "title": "Open questions",
+     "lead": "Five picks set the safety model, where goldens live and how strict the gate is.",
+     "blocks": [
+      "3e317f6f8977be77"
+     ]
+    },
+    {
+     "id": "risks",
+     "title": "Risks",
+     "lead": "The main risk is running untrusted code on your machines.",
+     "blocks": [
+      "8082c6cee11fe895"
+     ]
+    },
+    {
+     "id": "verify",
+     "title": "Verification",
+     "lead": "Done when both runners take jobs, every platform's goldens pass at all scales and densities, and a planted padding bug turns the report red.",
+     "blocks": [
+      "75c0800b292926eb",
+      "1ba284113d8d47de"
+     ]
+    }
+   ]
   }
  ],
  "blocks": {
@@ -2582,6 +2672,159 @@
       }
      ],
      "choice": "titan"
+    },
+    {
+     "id": "gate",
+     "text": "Do golden diffs block merges from day one?",
+     "sub": "Recommend report-only for two weeks, then block: flaky diffs get found first.",
+     "recommend": "ramp",
+     "choices": [
+      {
+       "id": "ramp",
+       "label": "Report, then block",
+       "md": "For two weeks a failing golden only comments with the diff sheet; after that it blocks. Costs two weeks of reading reports."
+      },
+      {
+       "id": "block",
+       "label": "Block now",
+       "md": "Every diff blocks from the first run. Strict, but font and anti-aliasing flakes will block real work until thresholds are tuned."
+      },
+      {
+       "id": "report",
+       "label": "Report only",
+       "md": "Never blocks. No friction, and regressions can merge when nobody reads the comment."
+      }
+     ],
+     "choice": "ramp"
+    },
+    {
+     "id": "mac-isolation",
+     "text": "Which Mac runs the Apple jobs?",
+     "sub": "You chose a dedicated Mac; tell me which one.",
+     "recommend": "dedicated",
+     "choices": [
+      {
+       "id": "dedicated",
+       "label": "A dedicated Mac",
+       "md": "A second Mac used only as a runner, so jobs never touch your own machine. Simulators and XCUITest need a logged-in session on it (auto-login plus a LaunchAgent). Which one: `defiant` from your SSH config, or another?"
+      },
+      {
+       "id": "user",
+       "label": "Separate user on this Mac",
+       "md": "A `ci` user on this M4 Max. Cheap, but jobs share your disk (240 GB free) and machine."
+      },
+      {
+       "id": "tart",
+       "label": "Tart VMs",
+       "md": "A fresh macOS VM per job. Strongest isolation, but 40–60 GB per VM, at most 2 at once, slower simulators."
+      }
+     ],
+     "choice": "dedicated",
+     "replies": [
+      {
+       "rev": "2",
+       "md": "Recorded: a dedicated Mac. Your SSH config has `defiant` (a macOS box on Tailscale); is that the one? Its chip, RAM, disk and Xcode version decide how many simulator jobs it can run at once."
+      }
+     ]
+    },
+    {
+     "id": "runner-home",
+     "text": "Where does the runner setup live?",
+     "sub": "Recommend a new private `horizon-loop/ci` repo: machine details stay out of public repos.",
+     "recommend": "ci-repo",
+     "choices": [
+      {
+       "id": "ci-repo",
+       "label": "Private horizon-loop/ci repo",
+       "md": "Runner scripts, compose files and the nightly report workflow in one private repo. One more repo to keep up to date."
+      },
+      {
+       "id": "horizon-ui",
+       "label": "horizon-ui ci/runners",
+       "md": "Next to the web library, as the files list shows today. Public: titan's and the Mac's setup becomes readable by anyone."
+      }
+     ],
+     "choice": "ci-repo"
+    }
+   ]
+  },
+  "3e317f6f8977be77": {
+   "type": "checklist",
+   "id": "decisions",
+   "title": "Open questions",
+   "numbered": false,
+   "items": [
+    {
+     "id": "fork-policy",
+     "text": "Which events may run on the self-hosted machines?",
+     "sub": "Recommend trusted events only: push, same-repo PRs, nightly and manual runs.",
+     "recommend": "trusted",
+     "detail": "All four repos are public. GitHub's guidance is not to use self-hosted runners for public repos, because a fork PR can execute code on the runner.",
+     "choices": [
+      {
+       "id": "trusted",
+       "label": "Trusted events only",
+       "md": "Fork PRs run hosted checks only; maintainers see golden results after merge or by re-pushing to a branch. Safe; outside contributors wait for the nightly run."
+      },
+      {
+       "id": "label",
+       "label": "Plus label-approved forks",
+       "md": "A maintainer adds a `run-goldens` label to run a fork PR on the runners after reading the diff. Contributors get full results; one careless label runs untrusted code on titan or your Mac."
+      },
+      {
+       "id": "private-mirror",
+       "label": "Private mirror repos",
+       "md": "Goldens run in private mirrors that pull from the public repos. Fully isolated, but adds sync jobs and a second set of workflow files."
+      }
+     ],
+     "choice": "trusted"
+    },
+    {
+     "id": "golden-store",
+     "text": "Where do golden PNGs live?",
+     "sub": "Recommend the standard: goldens next to the tests in each repo, plain git, with a trimmed matrix.",
+     "recommend": "plain",
+     "detail": "What projects do (2026):\n\n| Practice | Who | Fits when |\n|---|---|---|\n| Next to the tests, plain git | Playwright (`*-snapshots/`), swift-snapshot-testing (`__Snapshots__`), most open-source libraries | up to a few hundred MB of goldens |\n| Next to the tests, Git LFS | Paparazzi recommends it, many Android apps | goldens churn a lot; LFS quota ok |\n| Object storage keyed by commit | reg-suit (S3/GCS), Skia Gold (Chromium, Flutter) | thousands of images, big orgs |\n| Hosted service | Chromatic, Percy, Applitools | teams that pay for review UIs; free tiers are small |\n\nA separate goldens repo or a self-hosted box is rarer; it shows up when goldens are too big for the main repo.",
+     "choices": [
+      {
+       "id": "plain",
+       "label": "Next to the tests (standard)",
+       "md": "Each repo commits its goldens beside the tests in plain git, like Playwright's `*-snapshots/`, swift-snapshot-testing's `__Snapshots__` and Paparazzi's `snapshots/`. PRs show the image diffs, and goldens version with the code. To keep repos small: the full story set at regular comfortable, other scales and densities only for about 15 core stories (menus, buttons, fields, lists), PNGs crushed with oxipng. That is roughly 30–60 MB per repo. If a repo passes ~1 GB, move its goldens to LFS or a bucket."
+      },
+      {
+       "id": "goldens-repo",
+       "label": "Normal GitHub repo",
+       "md": "A plain private `horizon-loop/goldens` repo on GitHub, no LFS. Normal git traffic isn't metered and self-hosted jobs use no Actions minutes. Each runner clones it once and then fetches only changed images; goldens stay browsable on GitHub, with no single machine to back up. Keep it under GitHub's ~1–5 GB guidance by squashing its history when it grows: old goldens don't matter."
+      },
+      {
+       "id": "titan",
+       "label": "On titan",
+       "md": "A bare git repo on titan (`/srv/horizon-goldens.git`), fetched over Tailscale by both runners: history, no GitHub metering, LAN speed. Only self-hosted jobs read it, which matches trusted events only. Costs: titan becomes a single point of failure (nightly backup to a private GitHub repo or another disk), and contributors only see goldens through the report's diff sheets."
+      }
+     ],
+     "replies": [
+      {
+       "rev": "2",
+       "md": "Downloads only. Uploads cost no bandwidth, but each pushed version counts as storage until it's deleted. GitHub Actions checkouts, forks and archive downloads all count as downloads, against the repo owner. With ephemeral runners that adds up fast, so I added a goldens-repo option and now recommend it. Numbers are in the question's detail."
+      },
+      {
+       "rev": "3",
+       "md": "Yes. With trusted-only runners nothing outside your machines needs the goldens, so titan works: a bare git repo there, fetched over Tailscale by both runners. Updates go through a manual `goldens-approve` workflow that commits the candidate shots of a merged change. The cost is a single point of failure, so I added a nightly backup. I made it the recommended option."
+      },
+      {
+       "rev": "4",
+       "md": "No. The goldens live in a plain bare git repo on titan, so no LFS anywhere. I removed the LFS option."
+      },
+      {
+       "rev": "5",
+       "md": "Yes. A normal private GitHub repo with plain git works well: normal clones and fetches aren't metered, and self-hosted jobs use no Actions minutes. GitHub only asks that repos stay small (~1–5 GB) and files under 100 MB. Our PNGs are KBs, and the repo's history can be squashed when it grows. It's better than titan: browsable, and no machine to back up. I made it the recommendation; switch your pick from On titan if you agree."
+      },
+      {
+       "rev": "6",
+       "md": "The standard for a library like this is goldens next to the tests, in the same repo, plain git: Playwright, swift-snapshot-testing and most open-source projects do it. PRs show the image diffs. Teams move to LFS (Paparazzi suggests it), a bucket (reg-suit, Skia Gold) or a service (Chromatic, Percy) only at large scale. I trimmed the matrix so each repo stays around 30–60 MB, and made that the recommendation. The table is in the question's detail."
+      }
+     ],
+     "choice": "plain"
     },
     {
      "id": "gate",
