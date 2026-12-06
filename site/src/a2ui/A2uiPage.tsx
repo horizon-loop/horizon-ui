@@ -50,6 +50,11 @@ function Hero({ theme }: { theme: Theme }) {
           An A2UI catalog: your agent sends HorizonUI components and data, and your app draws them natively, on the web, in Compose,
           SwiftUI, GPUI and zgx.
         </p>
+        <div className="a2-catalog">
+          <span className="a2-catalog-tag">Catalog</span>
+          <a className="mono" href={siteHref("a2ui", "catalog")}>{CATALOG_URL}</a>
+          <IconButton variant="ghost" size="sm" label="Copy the catalog URL" icon={<Icons.Copy />} onClick={() => copyText(CATALOG_URL)} />
+        </div>
         <div className="ctas">
           <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="#samples">Browse the samples<Icons.ArrowRight aria-hidden="true" /></a>
           <a className="pill pill-key hz-key hz-focus-ring" href="#playground">Open the playground</a>
@@ -57,13 +62,6 @@ function Hero({ theme }: { theme: Theme }) {
         </div>
       </div>
       <div className="wrap"><Compare theme={theme} /></div>
-      <div className="wrap a2-catalog-row">
-        <div className="a2-catalog">
-          <span className="a2-catalog-tag">Catalog</span>
-          <a className="mono" href={siteHref("a2ui", "catalog")}>{CATALOG_URL}</a>
-          <IconButton variant="ghost" size="sm" label="Copy the catalog URL" icon={<Icons.Copy />} onClick={() => copyText(CATALOG_URL)} />
-        </div>
-      </div>
     </header>
   );
 }
