@@ -487,7 +487,7 @@ function Sizes() {
   return (
     <section className="sect wrap" id="sizes">
       <div className="head2">
-        <div><p className="eyebrow">Sizes</p><h2 className="display h2">Three sizes, <span className="dim">one feel.</span></h2></div>
+        <div><p className="eyebrow">Sizes</p><h2 className="display h2">Three densities, <span className="dim">same feel.</span></h2></div>
         <p className="sub">Small, regular and large change the geometry: control heights, paddings, gaps, icons and corner radii. Depth, gradients, shadows and colour stay exactly the same.</p>
       </div>
       <div className="sizes">{SIZES.map((s) => <SizeColumn key={s.scale} {...s} />)}</div>
