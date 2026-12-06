@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.4 — unreleased
+
+`@horizonloop/ui` 0.4.4 and `@horizonloop/a2ui` 0.4.4 (no changes; it moves with `@horizonloop/ui`).
+
+### Changed
+
+- The stylesheet no longer restyles the host page. Tailwind's preflight reset now applies only inside HorizonUI's
+  trees (`HorizonProvider` and the wrappers its portals render into), and so does the reduced-motion override that
+  shortens animations. Markup outside the provider keeps its own base styles; markup inside it is reset as before. If
+  your page relied on HorizonUI's stylesheet to reset markup outside the provider, move that markup inside the provider
+  or add your own reset.
+- Next.js App Router: the components ship as client components (`"use client"`), so server layouts and pages import
+  `HorizonProvider` and the components from `@horizonloop/ui` directly, with no re-export file. `cn`, `Icons`,
+  `wrapIcon`, `FileIcon`, `fileKindFromName`, `fuzzyMatch` and `highlight` stay plain exports that server code can call.
+- install.md's React steps say which theme to pass (the app's own; light when it has none), where the provider goes
+  (the app's root) and what the app's own CSS still changes inside it. The no-build examples use the light theme.
+
 ## 0.4.3 — 2026-12-06
 
 `@horizonloop/ui` 0.4.3, `@horizonloop/a2ui` 0.4.3 and `@horizonloop/mcp` 0.4.2.

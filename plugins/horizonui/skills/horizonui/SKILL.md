@@ -23,7 +23,7 @@ full set of agent components. Version 0.4.0 everywhere.
 ## Hard rules
 
 1. Wrap the app in `HorizonProvider` (React), `HzTheme` (Compose), `.hzAutomaticTheme()` / `.hzDesktopAutomaticTheme()` (SwiftUI), `horizon::init` (GPUI) or `horizon.HzTheme.setup()` (zgx). Components need it for tokens, density and reduced motion.
-2. Import `@horizonloop/ui/styles.css` once, at the app's entry. It includes Tailwind's preflight reset for the whole page.
+2. Import `@horizonloop/ui/styles.css` once, at the app's entry. Its Tailwind preflight reset applies inside `HorizonProvider` only. Next.js App Router: server layouts and pages import the components directly; the package marks them `"use client"`.
 3. Use a HorizonUI component before hand-rolling one. 131 exist; search them first.
 4. Demo content: a component shows its built-in demo only when rendered with no props at all. Pass any data or content prop and the rest renders empty or neutral ("—", 0, an empty list), never invented data. So pass every piece of real data the component shows; a half-filled component looks blank, not demo-filled.
 5. The AI gradient (`ai-1` to `ai-3`, violet to amber) marks AI at work. Live activity uses the gradient or its shimmer and stops when the activity stops. AI-originated things that are not live use the component's `ai` variant or tone. Gradient text uses `ai-text-1` to `ai-text-3`. Data visualisation, settings controls and decoration never use it.

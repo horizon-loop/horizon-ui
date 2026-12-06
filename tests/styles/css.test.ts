@@ -140,3 +140,12 @@ test("hz-ai-ring is a masked gradient ring that does not capture the pointer", (
   expect(b).toContain("pointer-events");
   expect(b).toMatch(/mask-composite/);
 });
+
+test("the reset and the reduced-motion override reach only HorizonUI trees, never the host page", () => {
+  // Every rule whose selector starts with an element or `*` (outside Tailwind's @property fallbacks) restyles the host page.
+  const css2 = css.replace(/@layer properties \{[\s\S]*?\n\}\n/, "");
+  const global = css2.match(/^\s*(\*|html|body|h[1-6]|ol|ul|img|button|input|a|hr|::placeholder)[\s,{][^{]*\{/gm) ?? [];
+  expect(global).toEqual([]);
+  expect(css).toMatch(/:where\(\.hz-root\) h1,\s*:where\(\.hz-root\) h2/);
+  expect(css).toMatch(/:where\(\.hz-root\),\s*:where\(\.hz-root\) \*,/);
+});

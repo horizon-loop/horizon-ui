@@ -23,6 +23,17 @@ function fence(file: string, language: string): string {
   return language === "plain" ? "" : language;
 }
 
+/** After the React steps: what the three steps leave to the agent, from fresh Vite and Next.js installs run headless. */
+const REACT_NOTES = [
+  "Notes for React:",
+  "",
+  "- Theme: `theme` is `\"light\"` or `\"dark\"`; the value in the examples is a placeholder. Use the theme the app shows now: its own light/dark setting if it has one; if its CSS follows the system (`prefers-color-scheme`), read `matchMedia(\"(prefers-color-scheme: dark)\")` in a client component and re-render when it changes; light if neither. A component in the other theme than its page looks broken.",
+  "- Where the provider goes: at the app's root, around everything (Next.js App Router: inside `<body>` in `app/layout.tsx`; Vite: around the root component), so the components and the page share one theme. The provider paints its tree in the HorizonUI canvas, font and text colour and applies Tailwind's reset there (no default margins, headings at body size, unstyled lists and links); outside it, the page keeps its own styles. In an existing app with its own design, ask the user whether HorizonUI takes the whole app or only new screens, and wrap only those in the second case.",
+  "- The app's own CSS still reaches inside the provider: global rules on bare elements (`h1`, `a`, `button`) beat the components' styles (plain CSS outranks Tailwind's layers), and font classes on the app's wrappers (`font-sans` in the Next.js starter) pass their font to the components. If a component looks off, scope such rules to the app's own markup.",
+  "- Next.js App Router: the components are client components and the package marks them `\"use client\"`, so layouts and pages that are server components import `HorizonProvider` and the components from `@horizonloop/ui` directly; no re-export file is needed. Event handlers such as `onClick` go in a client component of the app's, as with any client component.",
+  "",
+];
+
 /** install.md at the site root: the setup guide the Prompt tab points coding agents at. One section per framework, from
  * the same INSTALL_GUIDES the home page shows, so its versions and steps never drift from the site's. */
 export function installMd(siteUrl: string): string {
@@ -63,6 +74,7 @@ export function installMd(siteUrl: string): string {
       v.steps.forEach((s, i) => {
         out.push(`${i + 1}. ${s.title} (${s.file})`, "", "```" + fence(s.file, s.language), s.code, "```", "");
       });
+      if (v.id === "react") out.push(...REACT_NOTES);
     }
   }
   const cdn = `https://cdn.jsdelivr.net/npm/@horizonloop`;
@@ -100,7 +112,7 @@ export function installMd(siteUrl: string): string {
     "  import { createRoot } from \"react-dom/client\";",
     "  import { HorizonProvider, Button } from \"@horizonloop/ui\";",
     "  createRoot(document.getElementById(\"root\")).render(",
-    "    h(HorizonProvider, { theme: \"dark\" }, h(Button, { variant: \"primary\" }, \"Start a session\")));",
+    "    h(HorizonProvider, { theme: \"light\" }, h(Button, { variant: \"primary\" }, \"Start a session\")));",
     "</script>",
     "```",
     "",
@@ -121,7 +133,7 @@ export function installMd(siteUrl: string): string {
     "// app.js: no JSX without a build step; React.createElement instead.",
     "const h = React.createElement, { HorizonProvider, Card, Button } = HorizonUI;",
     "ReactDOM.createRoot(document.getElementById(\"root\")).render(",
-    "  h(HorizonProvider, { theme: \"dark\" }, h(Card, { title: \"Deploy\" }, h(Button, { variant: \"primary\" }, \"Start\"))));",
+    "  h(HorizonProvider, { theme: \"light\" }, h(Card, { title: \"Deploy\" }, h(Button, { variant: \"primary\" }, \"Start\"))));",
     "```",
     "",
     "A2UI on such a page: `HorizonA2UI.createHorizonProcessor(onAction)`, `processor.processMessages(messages)`, and in a component `HorizonA2UI.useA2uiSurfaces(processor)` mapped to `h(HorizonA2UI.HorizonA2UISurface, { key: s.id, surface: s })`.",
@@ -207,7 +219,7 @@ export function agentsSnippet(siteUrl: string): string {
     "This project's UI uses HorizonUI (React: `@horizonloop/ui`; native: horizon-native, horizon-gpui or horizon-zgx).",
     "",
     `- Before writing UI, find the component: ${siteUrl}llms.txt lists them all; read its page at ${siteUrl}docs/components/<name>.md for props and examples. Use a component before hand-rolling markup.`,
-    "- Everything sits inside one `HorizonProvider` (theme `light` or `dark`, density). Check both themes.",
+    "- Everything sits inside one `HorizonProvider` at the app's root, its theme (`light` or `dark`) matching the app's. Check both themes.",
     "- Style your own markup with the `hz` token utilities (`bg-hz-surface`, `text-hz-fg-muted`, `rounded-hz-card`, `shadow-hz-2`), never raw colours or Tailwind's default palette.",
     "- A component rendered with no props shows demo content; pass real data props in app code.",
     "- The AI gradient (`ai-1` to `ai-3`) marks AI at work only: live agent activity, AI actions and suggestions. Never on data, settings or decoration.",

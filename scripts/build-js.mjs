@@ -1,9 +1,16 @@
 import { build } from "esbuild";
-import { writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 
+/* Two entries sharing chunks: dist/client.js (src/index.ts, the whole API) under "use client", and dist/shared.js
+ * (src/shared.ts) with the exports that run anywhere. dist/index.js takes those from shared.js and the rest from
+ * client.js, so React Server Components get client references for the components and the real `cn`, `Icons` and
+ * friends. Bundlers without Server Components ignore the directive. */
+for (const old of ["dist/index.js", "dist/client.js", "dist/shared.js", "dist/chunks"]) rmSync(old, { recursive: true, force: true });
 const result = await build({
-  entryPoints: ["src/index.ts"],
-  outfile: "dist/index.js",
+  entryPoints: { client: "src/index.ts", shared: "src/shared.ts" },
+  outdir: "dist",
+  chunkNames: "chunks/[name]-[hash]",
+  splitting: true,
   bundle: true,
   format: "esm",
   platform: "browser",
@@ -14,5 +21,18 @@ const result = await build({
   metafile: true,
   logLevel: "info",
 });
+
+const exportsOf = (file) => result.metafile.outputs[file].exports;
+const all = exportsOf("dist/client.js");
+const shared = exportsOf("dist/shared.js");
+const stray = shared.filter((name) => !all.includes(name));
+if (stray.length) throw new Error(`src/shared.ts exports ${stray.join(", ")}, missing from src/index.ts`);
+
+writeFileSync("dist/client.js", `"use client";\n${readFileSync("dist/client.js", "utf8")}`);
+const list = (names) => names.map((n) => `  ${n},`).join("\n");
+writeFileSync(
+  "dist/index.js",
+  `export {\n${list(shared)}\n} from "./shared.js";\nexport {\n${list(all.filter((n) => !shared.includes(n)))}\n} from "./client.js";\n`,
+);
 // dist/meta.json lists every bundled input (kept for inspecting bundle size). The runtime dependencies are external (R98) and listed in THIRD_PARTY_NOTICES.md by hand.
 writeFileSync("dist/meta.json", JSON.stringify(result.metafile));

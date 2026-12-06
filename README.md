@@ -105,24 +105,19 @@ Every component needs a `HorizonProvider` above it. It sets the theme tokens, th
 - The stylesheet does not scan your source. It contains the library's own classes plus a shipped set of layout families (flex, grid, gap, padding, margin, sizing, position, overflow and text utilities for the common values). If you need another value, add your own utility or an inline style.
 - Motion utilities (`hz-animate-fade-in`, `hz-animate-slide-up`, `hz-transition` and others) share one set of durations and easing curves and switch off with reduced motion.
 
-### The global reset and using a host Tailwind v4 setup
+### The reset and using a host Tailwind v4 setup
 
-`@horizonloop/ui/styles.css` is a compiled Tailwind v4 build and includes Tailwind's preflight reset. The reset is not scoped to `.hz-root`: it sits in `@layer base` and applies to the whole page (`*`, `html`, `body`, headings, lists, `button`, `input`, `img` and so on), so importing the stylesheet changes the look of any markup outside HorizonUI too. Only HorizonUI's own typography, colour and box-sizing rules are scoped to `.hz-root`.
+`@horizonloop/ui/styles.css` is a compiled Tailwind v4 build. It carries Tailwind's preflight reset scoped to HorizonUI's trees: the `HorizonProvider` element and the wrappers its portals (dialogs, menus, toasts) render into. Inside them, headings, lists, links, buttons and inputs start unstyled; the rest of the page keeps its own base styles. Your own markup inside the provider gets the reset too.
 
 The stylesheet declares the same layer order Tailwind v4 uses (`@layer theme, base, components, utilities`), so it merges with a host that uses Tailwind v4:
 
-- Importing it next to a host Tailwind v4 stylesheet is safe: the second copy of preflight is a repeat of the same rules.
+- Importing it next to a host Tailwind v4 stylesheet is safe: the host's own preflight still resets its page.
 - The stylesheet also defines Tailwind's default theme variables (`--spacing`, `--font-sans`, `--default-*`). If your host customises any of them in its own `@theme`, import `@horizonloop/ui/styles.css` before the host stylesheet so the host's values win within the same layer. HorizonUI's own tokens are all prefixed (`--color-hz-*`, `--radius-hz-*`, `--text-hz-*`, `--spacing-hz-*`) and never collide with the host's.
-- Unlayered host CSS always beats layered CSS, whatever the import order.
-- To drop the global reset, rebuild the stylesheet without preflight. In `src/styles/index.css` replace `@import "tailwindcss" source(none);` with the pieces and keep the rest:
+- Unlayered host CSS always beats layered CSS, whatever the import order: a host rule on bare `button`, `a` or `h1` reaches inside the provider and restyles the components. Scope such rules to your own markup.
 
-  ```css
-  @layer theme, base, components, utilities;
-  @import "tailwindcss/theme.css" layer(theme);
-  @import "tailwindcss/utilities.css" layer(utilities) source(none);
-  ```
+### Next.js App Router
 
-  Then run `npm run build`. Without preflight your host must supply its own reset, because the components assume border-box sizing, unstyled buttons and inputs, and zeroed heading margins.
+The components are client components, and the package marks them `"use client"`: layouts and pages that are server components import `HorizonProvider` and any component from `@horizonloop/ui` directly. `cn`, `Icons`, `FileIcon`, `fileKindFromName`, `fuzzyMatch` and `highlight` stay plain exports, callable on the server.
 
 ### The AI gradient rule
 

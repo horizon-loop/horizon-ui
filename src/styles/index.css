@@ -1,6 +1,10 @@
-/* HorizonUI library stylesheet. source(none) disables automatic scanning so only
+/* HorizonUI library stylesheet. Tailwind without its global preflight: preflight.css is the same reset scoped to
+ * HorizonUI's trees, so the host page keeps its own base styles. source(none) disables automatic scanning so only
  * library sources and the explicit safelist produce utilities. */
-@import "tailwindcss" source(none);
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./preflight.css";
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";
