@@ -1,5 +1,5 @@
-/* The MCP tools' behaviour, answered from dist/data.json; server.ts registers them with their input schemas, cli.ts
- * reuses the target and report helpers. */
+/* The MCP tools' behaviour, answered from dist/data.json; create-server.ts registers them with their input schemas,
+ * cli.ts reuses the target and report helpers. render takes the local browser, which only the stdio server has. */
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { RUNTIMES, loadData } from "./data";
 import type { ComponentData, RuntimeId, TokenData } from "./data";

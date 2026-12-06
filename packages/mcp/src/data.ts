@@ -1,6 +1,6 @@
 /* dist/data.json: everything the tools answer from, generated at build (scripts/data.ts) from the same sources as the
- * docs site, so the published server works offline and matches the HorizonUI version it ships with. */
-import { readFileSync } from "node:fs";
+ * docs site, so the published server works offline and matches the HorizonUI version it ships with. No Node APIs here:
+ * the stdio server and the CLI read the file and pass it in, the Worker bundles it. */
 
 export const RUNTIMES = ["compose", "swiftui", "gpui"] as const;
 export type RuntimeId = (typeof RUNTIMES)[number];
@@ -67,13 +67,14 @@ export interface McpData {
   gettingStarted: string;
 }
 
-let cached: McpData | undefined;
+let current: McpData | undefined;
+
+/** Makes `data` what the tools answer from. */
+export function useData(data: McpData): void {
+  current = data;
+}
 
 export function loadData(): McpData {
-  if (!cached) {
-    // Our own build output, next to the bundle: its shape is McpData.
-    const parsed: McpData = JSON.parse(readFileSync(new URL("./data.json", import.meta.url), "utf8"));
-    cached = parsed;
-  }
-  return cached;
+  if (!current) throw new Error("No HorizonUI data: useData() was not called.");
+  return current;
 }

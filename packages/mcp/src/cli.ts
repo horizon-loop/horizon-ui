@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { useData } from "./data";
 import { parseMessages } from "./messages";
 import { Renderer } from "./render";
 import { formatReport, resolveRenderTarget } from "./tools";
@@ -38,6 +39,7 @@ async function shot(args: string[]): Promise<number> {
   if (width !== undefined && !(Number.isInteger(width) && width > 0)) throw new Error(`--width takes a whole number of pixels, not ${values.width}.`);
   // A .json or .jsonl path (- for stdin) is A2UI; anything else names a component.
   const isFile = /\.jsonl?$/i.test(input) || input === "-";
+  useData(JSON.parse(readFileSync(new URL("./data.json", import.meta.url), "utf8")));
   const target = resolveRenderTarget(isFile ? parseMessages(read(input)) : input);
   const renderer = new Renderer();
   try {
