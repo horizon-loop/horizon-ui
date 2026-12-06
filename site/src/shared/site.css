@@ -482,7 +482,8 @@ body { margin: 0; }
 .cmp-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 /* Each pane is an agents-at-work window (.a2l-win): status, the prompt, a body that follows the stream, the last message. */
 .cmp-pane.a2l-win { height: 600px; }
-.cmp-with .a2l-winbody { background: radial-gradient(70% 40% at 70% 0%, color-mix(in oklch, var(--color-hz-ai-1) 8%, transparent), transparent 70%); }
+/* Keep the canvas under the glow: a surface paints its own canvas (it is a HorizonProvider root), so the body must match it. */
+.cmp-with .a2l-winbody { background: radial-gradient(70% 40% at 70% 0%, color-mix(in oklch, var(--color-hz-ai-1) 8%, transparent), transparent 70%), var(--color-hz-canvas); }
 .cmp-wintag-with { color: var(--color-hz-fg); }
 .cmp-md { font-size: 14px; line-height: 22px; color: var(--color-hz-fg-muted); }
 .a2l-winfoot b[data-kind="markdown"] { color: var(--color-hz-fg-muted); }
