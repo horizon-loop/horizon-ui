@@ -149,8 +149,8 @@ function Run({ startAt, paused, userPaused, reduced, theme, onPick, onTogglePaus
 }) {
   const agent = useScriptedAgent(RUN_SCENARIOS, { startAt, paused, timing: agentTiming(reduced, TIMING) });
   const surfaces = useA2uiSurfaces(agent.processor);
-  const pair = PAIRS.find((p) => p.scenario.id === agent.scenario.id)!;
-  const [side, setSide] = useState<"without" | "with">("with");
+  const at = PAIRS.findIndex((p) => p.scenario.id === agent.scenario.id);
+  const pair = PAIRS[at];
   const answering = agent.phase === "streaming" || agent.phase === "live";
   // The Markdown streams in chunks once the agent answers; under reduced motion it arrives whole.
   const [shown, setShown] = useState(0);
@@ -170,10 +170,16 @@ function Run({ startAt, paused, userPaused, reduced, theme, onPick, onTogglePaus
   const leftBody = useFollow(`${agent.phase}-${shown}`, reduced);
   const rightBody = useFollow(`${agent.phase}-${log.length}`, reduced);
   return (
-    <div className="cmp" data-side={side}>
+    <div className="cmp">
       <div className="cmp-bar">
-        <SegmentedControl aria-label="Kind of answer" value={pair.id} onValueChange={(v) => onPick(PAIRS.findIndex((p) => p.id === v))}
+        <SegmentedControl className="cmp-tabs" aria-label="Kind of answer" value={pair.id} onValueChange={(v) => onPick(PAIRS.findIndex((p) => p.id === v))}
           options={PAIRS.map((p) => ({ value: p.id, label: p.label }))} />
+        {/* Phones: no room for five tabs, so one answer at a time with previous and next. */}
+        <span className="cmp-step">
+          <IconButton variant="ghost" size="sm" label="Previous answer" icon={<Icons.ChevronLeft />} onClick={() => onPick((at + PAIRS.length - 1) % PAIRS.length)} />
+          <span className="cmp-step-label" aria-live="polite"><b>{pair.label}</b><span className="mono">{at + 1} / {PAIRS.length}</span></span>
+          <IconButton variant="ghost" size="sm" label="Next answer" icon={<Icons.ChevronRight />} onClick={() => onPick((at + 1) % PAIRS.length)} />
+        </span>
         <span className="cmp-timer" data-resting={resting || undefined} data-paused={paused || undefined}>
           {/* The ring fills while the answer rests; a fresh element per answer restarts the fill. */}
           <svg key={`${agent.scenario.id}-${agent.played}-${agent.phase}`} className="cmp-ring-svg" viewBox="0 0 36 36" aria-hidden="true">
@@ -182,10 +188,6 @@ function Run({ startAt, paused, userPaused, reduced, theme, onPick, onTogglePaus
           </svg>
           <IconButton variant="ghost" size="sm" label={userPaused ? "Play" : "Pause"} icon={userPaused ? <Icons.Play /> : <Icons.Pause />} onClick={onTogglePause} />
         </span>
-      </div>
-      <div className="cmp-side">
-        <SegmentedControl aria-label="Answer" size="sm" value={side} onValueChange={(v) => setSide(v as "without" | "with")}
-          options={[{ value: "without", label: "Without" }, { value: "with", label: WITH_LABEL }]} />
       </div>
       <div className="cmp-stage">
         <article className="a2l-win cmp-pane cmp-without" data-phase={agent.phase === "streaming" || (answering && shown < pair.markdown.length) ? "streaming" : agent.phase} aria-label="Without: the plain Markdown answer">
