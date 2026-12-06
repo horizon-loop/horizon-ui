@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.8 — 2026-12-06
+
+`@horizonloop/ui` 0.4.8 and `@horizonloop/a2ui` 0.4.8 (no changes; they move with the release line).
+
+### Changed
+
+- The hosted MCP server's sign-in page shows which app is asking, the limit signing in raises (20 to 240 tool calls a
+  minute) and whether the app is verified or local. Enter continues with GitHub, Esc cancels.
+
 ## 0.4.7 — 2026-12-06
 
 `@horizonloop/ui` 0.4.7 and `@horizonloop/a2ui` 0.4.7 (no changes; they move with the release line).
