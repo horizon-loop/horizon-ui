@@ -1,6 +1,6 @@
 /* HorizonUI for @a2ui/react: the HorizonUI catalog, the A2UI basic catalog drawn with HorizonUI, and a surface that wraps
  * the renderer in HorizonUI's theme and density. Data binding, actions, functions and validation are the renderer's. */
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   A2uiValidationError, Catalog, MAX_DYNAMIC_CHILD_LIST_SIZE, MessageProcessor, mapErrorToRendererMessage,
   type ActionListener, type ComponentApi, type ExecutionContext, type MessageProcessorOptions, type ProcessableMessagePayload,
@@ -25,6 +25,23 @@ function childRef(ref: ChildRef): { id: string; basePath?: string } | undefined 
   return undefined;
 }
 
+/** Public API for host pages: the renderer's host element of each component (`a2ui-react-<type>`, display: contents)
+ * carries `data-a2ui-id` (the component id), `data-a2ui-type` (its catalog type) and `data-a2ui-path` (the data path its
+ * bindings resolve against: `/` outside a template, `/items/2` for a templated instance). Set from a hidden marker
+ * rendered as the host's child, because the host element belongs to @a2ui/react. */
+function useHostIdentity(id: string, type: string, path: string) {
+  return useCallback(
+    (marker: HTMLTemplateElement | null) => {
+      const host = marker?.parentElement;
+      if (!host?.localName.startsWith("a2ui-react-")) return;
+      host.setAttribute("data-a2ui-id", id);
+      host.setAttribute("data-a2ui-type", type);
+      host.setAttribute("data-a2ui-path", path);
+    },
+    [id, type, path],
+  );
+}
+
 /** A React implementation of one catalog component: the binder resolves its props, the HorizonUI view draws them. */
 function implement(api: ComponentApi): ReactCatalogComponent {
   const name = api.name as ComponentName;
@@ -32,7 +49,9 @@ function implement(api: ComponentApi): ReactCatalogComponent {
   const View = views[name] as (props: { p: Props; child: (ref: ChildRef | undefined) => ReactNode; a11yRef?: (el: Element | null) => void }) => ReactNode;
   if (!View) throw new Error(`@horizonloop/a2ui: no view for ${name}`);
   const actions = Object.keys(COMPONENT_META[name]?.actions ?? {});
-  return createComponentImplementation(api, ({ props, buildChild, accessibilityRef }) => {
+  return createComponentImplementation(api, ({ props, buildChild, accessibilityRef, context }) => {
+    // `context` is the renderer's only source of the component's id and data path (deprecated for reading props).
+    const hostRef = useHostIdentity(context.componentModel.id, context.componentModel.type, context.dataContext.path);
     const resolved = props as Props;
     const p: Props = { ...resolved };
     // Item actions (a node, a row, a hunk) carry their item as metadata.extensions.horizonui.
@@ -48,7 +67,12 @@ function implement(api: ComponentApi): ReactCatalogComponent {
     };
     const view = <View p={p} child={child} a11yRef={accessibilityRef} />;
     // Basic components carry a flex weight inside a Row or Column; the renderer's host element is display: contents.
-    return typeof resolved.weight === "number" ? <div style={{ flex: `${resolved.weight} 1 0%`, minWidth: 0 }}>{view}</div> : view;
+    return (
+      <>
+        {typeof resolved.weight === "number" ? <div style={{ flex: `${resolved.weight} 1 0%`, minWidth: 0 }}>{view}</div> : view}
+        <template ref={hostRef} />
+      </>
+    );
   });
 }
 
@@ -161,10 +185,12 @@ export interface HorizonA2UISurfaceProps {
   className?: string;
 }
 
-/** One A2UI surface drawn with HorizonUI, in its own HorizonProvider. */
+/** One A2UI surface drawn with HorizonUI, in its own HorizonProvider. The provider's element carries
+ * `data-a2ui-surface` (the surface id), a public API for host pages; see the component attributes above. */
 export function HorizonA2UISurface({ surface, theme, density, scale, className }: HorizonA2UISurfaceProps) {
+  const surfaceRef = useCallback((el: HTMLDivElement | null) => el?.setAttribute("data-a2ui-surface", surface.id), [surface.id]);
   return (
-    <HorizonProvider theme={theme} density={density} scale={scale} className={className}>
+    <HorizonProvider ref={surfaceRef} theme={theme} density={density} scale={scale} className={className}>
       <A2uiSurface surface={surface} />
     </HorizonProvider>
   );

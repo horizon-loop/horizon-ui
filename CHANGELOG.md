@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.6 — 2026-12-06
+
+`@horizonloop/ui` 0.4.6 (no changes; it moves with the release line) and `@horizonloop/a2ui` 0.4.6.
+
+### Added
+
+- `@horizonloop/a2ui`: each component's host element carries `data-a2ui-id`, `data-a2ui-type` and `data-a2ui-path`, and
+  the surface root carries `data-a2ui-surface`, a stable public API for host pages that need a component's DOM (to pin
+  a comment on a button, say) without the renderer's internals. Templated instances share the id and differ by path.
+
 ## 0.4.5 — 2026-12-06
 
 `@horizonloop/ui` 0.4.5 and `@horizonloop/a2ui` 0.4.5 (no changes; they move with the release line).

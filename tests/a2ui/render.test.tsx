@@ -90,6 +90,22 @@ test("run summary: data model updates after the components reach the view", asyn
   expect(screen.getByText("Run ./gradlew test")).toBeTruthy();
 });
 
+test("host identity: each component's host element carries its id, type and data path; the surface root its id", async () => {
+  const { container } = await show("run-summary.json");
+  expect(container.querySelector("[data-a2ui-surface]")?.getAttribute("data-a2ui-surface")).toBe("run");
+  const host = (id: string) => [...container.querySelectorAll(`[data-a2ui-id="${id}"]`)];
+  const [card] = host("root");
+  expect(card.localName).toMatch(/^a2ui-react-card/);
+  expect([card.getAttribute("data-a2ui-type"), card.getAttribute("data-a2ui-path")]).toEqual(["Card", "/"]);
+  // A weighted child (its view sits in a flex wrapper) is found the same way.
+  expect(host("statFiles").map((el) => el.getAttribute("data-a2ui-type"))).toEqual(["Stat"]);
+  // Templated instances share the component id and differ by data path; each host holds its own instance's DOM.
+  const runs = host("toolRun");
+  expect(runs.length).toBeGreaterThan(1);
+  expect(runs.map((el) => el.getAttribute("data-a2ui-path"))).toEqual(runs.map((_, i) => `/run/tools/${i}`));
+  expect(runs.filter((el) => el.textContent?.includes("Run ./gradlew test"))).toHaveLength(1);
+});
+
 test("settings form: inputs write to the data model, checks block an invalid save", async () => {
   const { actions, surface, container } = await show("settings-form.json");
   const name = screen.getByDisplayValue("Apollo") as HTMLInputElement;

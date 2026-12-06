@@ -37,6 +37,12 @@ Data binding, actions, functions and validation checks are the A2UI renderer's. 
 
 Give the agent the catalog: it ships as `@horizonloop/a2ui/catalog.json`, and `horizonCatalog` is the same catalog as an `@a2ui/web_core` `Catalog`.
 
+To find a component's DOM from the host page (to pin a comment on a button, say), use the attributes on each component's host element, a stable public API: `data-a2ui-id` (the component id), `data-a2ui-type` (its catalog type) and `data-a2ui-path` (the data path its bindings resolve against: `/`, or `/items/2` for a templated instance, whose instances share the id). The surface's root element carries `data-a2ui-surface` (the surface id). The host element is `display: contents`; its children are the component's DOM.
+
+```ts
+const approve = surfaceEl.querySelector('[data-a2ui-id="approve"]');
+```
+
 ## OpenUI
 
 ```tsx
