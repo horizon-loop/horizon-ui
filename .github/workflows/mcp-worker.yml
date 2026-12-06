@@ -35,6 +35,7 @@ jobs:
       - run: npm run build
       - run: npm run build:worker -w @horizonloop/mcp
       - run: npm run test:worker -w @horizonloop/mcp
+        timeout-minutes: 5
       # The first deploy creates the OAUTH_KV namespace and the mcp.horizonui.dev custom domain.
       - run: npx wrangler deploy --var "POSTHOG_PROJECT_TOKEN:$POSTHOG_PROJECT_TOKEN"
         working-directory: packages/mcp

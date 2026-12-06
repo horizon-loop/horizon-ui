@@ -36,7 +36,7 @@ const state = mkdtempSync(join(tmpdir(), "hz-worker-"));
 const wrangler = spawn("npx", [
   "wrangler", "dev", "--port", String(port), "--ip", "127.0.0.1", "--local-upstream", `127.0.0.1:${port}`, "--persist-to", state,
   "--var", "GITHUB_CLIENT_ID:local", "--var", "GITHUB_CLIENT_SECRET:local", "--var", "COOKIE_ENCRYPTION_KEY:local-test-key-0123456789abcdef0123",
-], { cwd: PKG, env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+], { cwd: PKG, env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }, stdio: ["ignore", "pipe", "pipe"], detached: true });
 let log = "";
 await new Promise((resolve, reject) => {
   const timer = setTimeout(() => reject(new Error(`wrangler dev did not start in 60 s:\n${log}`)), 60_000);
@@ -172,7 +172,19 @@ try {
   }
 } finally {
   await client.close().catch(() => undefined);
-  wrangler.kill("SIGINT");
-  await new Promise((resolve) => wrangler.once("exit", resolve));
+  // npx, wrangler and workerd share the group started above; on Linux a signal to npx alone leaves them running.
+  // Signalling a group that has already exited throws ESRCH, which is fine here.
+  const killGroup = (signal) => {
+    try {
+      process.kill(-wrangler.pid, signal);
+    } catch {}
+  };
+  const exited = wrangler.exitCode !== null || wrangler.signalCode !== null
+    ? Promise.resolve()
+    : new Promise((resolve) => wrangler.once("exit", resolve));
+  killGroup("SIGTERM");
+  const killer = setTimeout(() => killGroup("SIGKILL"), 5_000);
+  await exited;
+  clearTimeout(killer);
   rmSync(state, { recursive: true, force: true });
 }
