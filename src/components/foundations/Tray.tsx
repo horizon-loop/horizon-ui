@@ -1,6 +1,6 @@
 import { cn } from "../../lib/cn";
 
-const PAD = { sm: "p-1.5", md: "p-2" } as const;
+const PAD = { sm: "p-1.5", md: "p-hz-tray-pad" } as const;
 /* key: card 12, tray: 16, full: a pill (one-row toolbars of round keys, concentric by construction). */
 const RADIUS = { key: "rounded-hz-card", tray: "rounded-hz-tray", full: "rounded-full" } as const;
 

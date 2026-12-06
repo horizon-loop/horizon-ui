@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import type { CSSProperties, ReactNode, Ref } from "react";
+import { useRef, useState } from "react";
+import type { CSSProperties, MouseEvent, ReactElement, ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { highlight, SYNTAX_CLASS } from "../../lib/highlight";
 import type { CodeLine, CodeToken, Language } from "../../lib/highlight";
@@ -8,6 +8,9 @@ import { useMotionReduced } from "../../lib/useMotionReduced";
 import { useRoving } from "../../lib/useRoving";
 import { DEMO_CODE_LINES, DEMO_EDITOR_STATE } from "./fixtures";
 import { Minimap } from "./Minimap";
+import { ContextMenu } from "../overlays/ContextMenu";
+import type { MenuItem } from "../overlays/Menu";
+import * as Icons from "../../icons/index";
 import { isDemo } from "../../lib/demo";
 
 export interface CodeEditorProps {
@@ -28,6 +31,15 @@ export interface CodeEditorProps {
   /** Controlled breakpoint lines; leave undefined to let the gutter manage them. */
   breakpoints?: number[];
   onToggleBreakpoint?: (line: number) => void;
+  /**
+   * Extra items for the line context menu, appended after a separator. With the gutter shown, right-clicking a line
+   * or its gutter button opens a menu: Toggle breakpoint (a full-size equivalent of the small gutter target), then
+   * Copy (the selection in the editor), Copy line N, Go to definition when `onGoToDefinition` is set, then these.
+   */
+  lineMenuItems?: (line: number) => MenuItem[];
+  /** Adds Go to definition to the line context menu, called with the identifier under the pointer. The editor has no
+   * symbol index, so without this the item is not shown. */
+  onGoToDefinition?: (target: { line: number; word: string }) => void;
   /** Right-side inline content per line (an AI suggestion chip, an error lens). */
   inlineHints?: Record<number, ReactNode>;
   "aria-label"?: string;
@@ -55,6 +67,22 @@ function visualWidth(text: string): number {
   return col;
 }
 
+/** The identifier at a viewport point when it falls in code text (not the gutter), or "". */
+function wordAt(x: number, y: number): string {
+  const doc = document as Document & { caretRangeFromPoint?: (x: number, y: number) => Range | null };
+  const pos = doc.caretPositionFromPoint?.(x, y);
+  const range = pos ? null : doc.caretRangeFromPoint?.(x, y);
+  const node = pos?.offsetNode ?? range?.startContainer;
+  const offset = pos?.offset ?? range?.startOffset ?? 0;
+  if (node?.nodeType !== Node.TEXT_NODE || !node.parentElement?.closest("[data-line]")) return "";
+  const text = node.textContent ?? "";
+  let a = offset;
+  let b = offset;
+  while (a > 0 && /[\w$]/.test(text[a - 1])) a--;
+  while (b < text.length && /[\w$]/.test(text[b])) b++;
+  return text.slice(a, b);
+}
+
 function Tokens({ tokens }: { tokens: CodeToken[] }) {
   const first = tokens[0];
   const lead = first && first.kind === undefined ? /^ +/.exec(first.text)?.[0].length ?? 0 : 0;
@@ -79,6 +107,8 @@ const BP_H = { 12: "h-5", 13: "h-[21px]", 14: "h-[22px]" } as const;
  * (a "Breakpoints" group with one tab stop and Up/Down/Home/End) and the code (the textbox) are subgrids over the same
  * rows, so wrapped lines stay aligned. The textbox holds only code text: line numbers, markers, diff signs, the ghost
  * chip and inline hints are siblings outside it.
+ * With the gutter shown, right-clicking a line or its gutter button opens a context menu: Toggle breakpoint, Copy, Copy
+ * line N, Go to definition (with `onGoToDefinition`), then `lineMenuItems`.
  *
  * @example
  * ```tsx
@@ -90,7 +120,7 @@ export function CodeEditor(props: CodeEditorProps) {
   const demo = isDemo(props, ["language", "firstLine", "showGutter", "showMinimap", "wrap", "fontSize"]);
   const {
     lines, code, language = "plain", firstLine = 1, caretLine, selection, showGutter = true, showMinimap = false, wrap = false, fontSize = 13,
-    breakpoints, onToggleBreakpoint, inlineHints, "aria-label": ariaLabel = "Code editor", className, ref,
+    breakpoints, onToggleBreakpoint, lineMenuItems, onGoToDefinition, inlineHints, "aria-label": ariaLabel = "Code editor", className, ref,
   } = props;
   const resolved = lines ?? (code !== undefined ? highlight(code, language) : demo ? DEMO_CODE_LINES : []);
   const caret = caretLine ?? (demo ? DEMO_EDITOR_STATE.caretLine : undefined);
@@ -105,6 +135,35 @@ export function CodeEditor(props: CodeEditorProps) {
   const stop = caret !== undefined && numbers.includes(caret) ? caret : firstLine;
   const roving = useRoving({ ids: numbers.map(String), containerRef: gutter, attr: "data-item-id", selectedId: String(stop) });
 
+  // What the context menu acts on, captured by the right-click (or touch press) that opens it: the line, the editor's
+  // selected text and the identifier under the pointer.
+  const [menu, setMenu] = useState({ line: stop, selection: "", word: "" });
+  const pickLine = (e: MouseEvent<HTMLDivElement>) => {
+    const grid = e.currentTarget;
+    const sel = window.getSelection();
+    const selection = sel && !sel.isCollapsed && grid.contains(sel.anchorNode) ? sel.toString() : "";
+    const word = wordAt(e.clientX, e.clientY);
+    const hit = (e.target as Element).closest<HTMLElement>("[data-line],[data-item-id]");
+    // Line numbers, markers and decorations: the row under the pointer. The menu key on the textbox: the caret line.
+    const row = hit ?? [...grid.querySelectorAll<HTMLElement>("[data-line]")].find((el) => {
+      const r = el.getBoundingClientRect();
+      return e.clientY >= r.top && e.clientY < r.bottom;
+    });
+    setMenu({ line: row ? Number(row.dataset.line ?? row.dataset.itemId) : stop, selection, word });
+  };
+  const menuItems: MenuItem[] = [
+    { id: "toggle-breakpoint", label: "Toggle breakpoint", icon: <Icons.Breakpoint />, onSelect: () => toggle(menu.line) },
+    { type: "separator", id: "copy-separator" },
+    { id: "copy", label: "Copy", icon: <Icons.Copy />, shortcut: "⌘C", disabled: !menu.selection, onSelect: () => void navigator.clipboard?.writeText(menu.selection) },
+    { id: "copy-line", label: `Copy line ${menu.line}`, onSelect: () => void navigator.clipboard?.writeText(resolved[menu.line - firstLine]?.tokens.map((t) => t.text).join("") ?? "") },
+  ];
+  if (onGoToDefinition) {
+    menuItems.push({ id: "go-to-definition", label: "Go to definition", disabled: !menu.word, onSelect: () => onGoToDefinition({ line: menu.line, word: menu.word }) });
+  }
+  const extra = showGutter ? lineMenuItems?.(menu.line) ?? [] : [];
+  if (extra.length) menuItems.push({ type: "separator", id: "line-menu-separator" }, ...extra);
+  const withMenu = (grid: ReactElement) => (showGutter ? <ContextMenu items={menuItems}>{grid}</ContextMenu> : grid);
+
   const codeCol = showGutter ? 4 : 1;
   const rows: CSSProperties = { gridTemplateRows: `repeat(${resolved.length}, auto)` };
   const span = (col: string | number, row: number | string): CSSProperties => ({ gridColumn: col, gridRow: row });
@@ -112,7 +171,13 @@ export function CodeEditor(props: CodeEditorProps) {
   return (
     <div ref={ref} className={cn("flex min-h-0 bg-hz-surface font-hz-mono text-hz-fg", SIZE[fontSize], className)}>
       <div className="min-w-0 flex-1 overflow-auto py-2.5">
-        <div style={rows} className={cn("grid", wrap ? "w-full" : "w-max min-w-full", showGutter ? "grid-cols-[16px_34px_3px_1fr]" : "grid-cols-[1fr]")}>
+        {withMenu(
+        <div
+          style={rows}
+          onContextMenu={showGutter ? pickLine : undefined}
+          onPointerDown={showGutter ? (e) => { if (e.pointerType !== "mouse") pickLine(e); } : undefined}
+          className={cn("grid", wrap ? "w-full" : "w-max min-w-full", showGutter ? "grid-cols-[16px_34px_3px_1fr]" : "grid-cols-[1fr]")}
+        >
           {/* Decorative row backgrounds, behind everything. */}
           {resolved.map((line, i) => {
             const n = numbers[i];
@@ -145,7 +210,8 @@ export function CodeEditor(props: CodeEditorProps) {
                       aria-pressed={on}
                       onFocus={() => roving.onItemFocus(String(n))}
                       onClick={() => toggle(n)}
-                      className={cn("group/bp grid place-items-center self-start rounded-hz-chip hz-focus-ring", BP_H[fontSize])}
+                      /* Stacked above a neighbouring SplitPane's 24px hit strip (z-10), which would otherwise cover the dot. */
+                      className={cn("group/bp relative z-20 grid place-items-center self-start rounded-hz-chip hz-focus-ring", BP_H[fontSize])}
                     >
                       <span className={cn("size-[9px] rounded-full hz-transition", on ? "bg-hz-danger ring-2 ring-hz-danger/20" : "group-hover/bp:bg-hz-danger/30")} />
                     </button>
@@ -212,7 +278,8 @@ export function CodeEditor(props: CodeEditorProps) {
             }
             return cells;
           })}
-        </div>
+        </div>,
+        )}
       </div>
       {showMinimap && <Minimap lines={resolved} viewport={{ from: 1, to: Math.min(resolved.length, 24) }} />}
     </div>

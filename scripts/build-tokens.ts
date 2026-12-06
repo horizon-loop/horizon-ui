@@ -17,6 +17,7 @@ export function renderTokensCss(t: Tokens): string {
   L.push(`  --font-hz-sans: ${t.font.sans};`);
   L.push(`  --font-hz-mono: ${t.font.mono};`);
   for (const [k, v] of Object.entries(t.spacing)) L.push(`  --spacing-hz-${k}: ${v};`);
+  for (const [k, v] of Object.entries(t.inset)) L.push(`  --spacing-hz-${k}: ${v};`);
   L.push("}", "", ":root {");
   for (const [k, v] of Object.entries(t.shadow.light)) L.push(`  --hz-shadow-${k}: ${v};`);
   for (const [k, v] of Object.entries(t.gradient.light)) L.push(`  --hz-gradient-${k}: ${v};`);
@@ -36,6 +37,23 @@ export function renderTokensCss(t: Tokens): string {
   L.push("}", "", '[data-hz-density="compact"] {');
   for (const [k, v] of Object.entries(t.spacingCompact)) L.push(`  --spacing-hz-${k}: ${v};`);
   L.push("}", "");
+  // Scales (HorizonProvider `scale`): unit, radius, type and inset per scale, heights per scale × density. The
+  // provider always writes data-hz-scale, so a regular block restores the defaults under a small or large parent.
+  const geometry = (s: { unit: string; radius: object; text: object; inset: object }) => [
+    `  --spacing: ${s.unit};`,
+    ...Object.entries(s.radius).map(([k, v]) => `  --radius-hz-${k}: ${v};`),
+    ...Object.entries(s.text as Record<string, readonly [string, string]>).flatMap(([k, [size, lh]]) => [`  --text-hz-${k}: ${size};`, `  --text-hz-${k}--line-height: ${lh};`]),
+    ...Object.entries(s.inset).map(([k, v]) => `  --spacing-hz-${k}: ${v};`),
+  ];
+  L.push('[data-hz-scale="regular"] {', ...geometry(t), "}", "");
+  for (const [name, s] of Object.entries(t.scale)) {
+    L.push(`[data-hz-scale="${name}"] {`, ...geometry(s), "}", "");
+    for (const [density, map] of [["comfortable", s.spacing], ["compact", s.spacingCompact]] as const) {
+      L.push(`[data-hz-scale="${name}"][data-hz-density="${density}"] {`);
+      for (const [k, v] of Object.entries(map)) L.push(`  --spacing-hz-${k}: ${v};`);
+      L.push("}", "");
+    }
+  }
   return L.join("\n");
 }
 
@@ -52,7 +70,7 @@ export function renderTokensJson(t: Tokens) {
     })),
     shadows: Object.keys(t.shadow.light).map((name) => ({ name, utility: `shadow-hz-${name}` })),
     gradients: Object.keys(t.gradient.light).map((name) => ({ name, utility: GRADIENT_UTILITY[name] ?? `bg-hz-${name}` })),
-    radius: t.radius, text: t.text, font: t.font, spacing: t.spacing, duration: t.duration, easing: t.easing,
+    radius: t.radius, text: t.text, font: t.font, spacing: t.spacing, inset: t.inset, scale: t.scale, duration: t.duration, easing: t.easing,
   };
 }
 

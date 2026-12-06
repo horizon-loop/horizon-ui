@@ -42,6 +42,8 @@ export interface TokenData {
   colors: { name: string; cssVar: string; light: string; dark: string }[];
   spacing: Record<string, string>;
   spacingCompact: Record<string, string>;
+  /** HorizonProvider `scale` small and large: Tailwind unit, radii, type overrides, tray padding, heights per density. */
+  scale: Record<"small" | "large", { unit: string; radius: Record<string, string>; text: Record<string, readonly [string, string]>; spacing: Record<string, string>; spacingCompact: Record<string, string> }>;
   radius: Record<string, string>;
   text: Record<string, readonly [string, string]>;
   shadow: { light: Record<string, string>; dark: Record<string, string> };

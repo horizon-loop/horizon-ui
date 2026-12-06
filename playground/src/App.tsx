@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { HorizonProvider } from "@horizonloop/ui";
-import type { Theme } from "@horizonloop/ui";
+import type { Density, Scale, Theme } from "@horizonloop/ui";
 import { SectionPage } from "./Section";
 import { sections } from "./sections/registry";
 
@@ -8,13 +8,17 @@ const params = new URLSearchParams(location.search);
 const themeParam: Theme = params.get("theme") === "dark" ? "dark" : "light";
 /** `?w=1440` pins the page width in single-section mode (composed screens are designed at 1440). */
 const widthParam = Number(params.get("w")) || undefined;
+/** `?density=compact` renders single-section mode in compact density (check:targets audits both densities). */
+const densityParam: Density = params.get("density") === "compact" ? "compact" : "comfortable";
+/** `?size=small|large` sets the provider `scale` (regular is the default). */
+const sizeParam: Scale = params.get("size") === "small" ? "small" : params.get("size") === "large" ? "large" : "regular";
 
 function Single({ id }: { id: string }) {
   const [ready, setReady] = useState(false);
   useEffect(() => { document.fonts.ready.then(() => setReady(true)); }, []);
   const def = sections.find((s) => s.id === id);
   return (
-    <HorizonProvider theme={themeParam} className="min-h-screen">
+    <HorizonProvider theme={themeParam} density={densityParam} scale={sizeParam} className="min-h-screen">
       <div data-ready={!def ? "error" : ready ? "true" : undefined} style={widthParam ? { width: widthParam } : undefined}>
         {def ? <SectionPage def={def} /> : <p className="p-8 text-hz-danger">Unknown section: {id}</p>}
       </div>
@@ -24,24 +28,26 @@ function Single({ id }: { id: string }) {
 
 function Gallery() {
   const [theme, setTheme] = useState<Theme>("light");
+  const [scale, setScale] = useState<Scale>(sizeParam);
   const [active, setActive] = useState(sections[0]?.id);
   const def = sections.find((s) => s.id === active) ?? sections[0];
   const groups = [...new Set(sections.map((s) => s.group))];
-  const toggle = (t: Theme) => (
+  const toggle = <T extends string>(value: T, current: T, onPick: (v: T) => void) => (
     <button
-      key={t}
-      onClick={() => setTheme(t)}
-      className={`rounded-hz-control px-3 h-hz-control-sm text-hz-sm capitalize ${theme === t ? "bg-hz-selected text-hz-fg font-medium" : "text-hz-fg-muted hover:bg-hz-hover"}`}
+      key={value}
+      onClick={() => onPick(value)}
+      className={`rounded-hz-control px-3 h-hz-control-sm text-hz-sm capitalize ${current === value ? "bg-hz-selected text-hz-fg font-medium" : "text-hz-fg-muted hover:bg-hz-hover"}`}
     >
-      {t}
+      {value}
     </button>
   );
   return (
-    <HorizonProvider theme={theme} className="min-h-screen">
+    <HorizonProvider theme={theme} scale={scale} className="min-h-screen">
       <div className="flex min-h-screen">
         <nav className="bg-hz-panel hz-hairline-r w-56 shrink-0 p-4 flex flex-col gap-4">
           <div className="text-hz-md font-semibold text-hz-fg">HorizonUI</div>
-          <div className="flex gap-1">{(["light", "dark"] as Theme[]).map(toggle)}</div>
+          <div className="flex gap-1">{(["light", "dark"] as Theme[]).map((t) => toggle(t, theme, setTheme))}</div>
+          <div className="flex gap-1">{(["small", "regular", "large"] as Scale[]).map((s) => toggle(s, scale, setScale))}</div>
           {groups.map((g) => (
             <div key={g} className="flex flex-col gap-0.5">
               <div className="hz-caps text-hz-xs text-hz-fg-subtle mb-1">{g}</div>

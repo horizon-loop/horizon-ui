@@ -228,7 +228,8 @@ export function CommandPalette(props: CommandPaletteProps) {
           placeholder={placeholder}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={onKeyDown}
-          className={cn(FIELD_BARE, "text-hz-lg")}
+          /* Full field height: a 24px+ target (WCAG 2.5.8) that also takes clicks above and below the text, which stays centred. */
+          className={cn(FIELD_BARE, "self-stretch text-hz-lg")}
         />
         {hotkey && !inline && <span aria-hidden="true"><Kbd size="md" keys={["⌘K"]} /></span>}
       </div>

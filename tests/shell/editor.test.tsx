@@ -71,6 +71,58 @@ test("CodeEditor breakpoints can be controlled", async () => {
   expect(screen.getByRole("button", { name: "Toggle breakpoint on line 1" }).getAttribute("aria-pressed")).toBe("true");
 });
 
+test("CodeEditor line context menu toggles the right-clicked line's breakpoint, uncontrolled and controlled", async () => {
+  const onToggleBreakpoint = vi.fn();
+  const { unmount } = render(<CodeEditor code={"a\nb\nc"} language="plain" onToggleBreakpoint={onToggleBreakpoint} lineMenuItems={(n) => [{ id: "blame", label: `Blame line ${n}` }]} />);
+  fireEvent.contextMenu(screen.getByRole("button", { name: "Toggle breakpoint on line 2" }));
+  expect(await screen.findByRole("menuitem", { name: "Blame line 2" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("menuitem", { name: "Toggle breakpoint" }));
+  expect(onToggleBreakpoint).toHaveBeenCalledWith(2);
+  expect(screen.getByRole("button", { name: "Toggle breakpoint on line 2" }).getAttribute("aria-pressed")).toBe("true");
+  unmount();
+
+  const onControlled = vi.fn();
+  render(<CodeEditor code={"a\nb\nc"} language="plain" breakpoints={[1]} onToggleBreakpoint={onControlled} />);
+  fireEvent.contextMenu(screen.getByText("c"));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Toggle breakpoint" }));
+  expect(onControlled).toHaveBeenCalledWith(3);
+  expect(screen.getByRole("button", { name: "Toggle breakpoint on line 3" }).getAttribute("aria-pressed")).toBe("false");
+  expect(screen.getByRole("button", { name: "Toggle breakpoint on line 1" }).getAttribute("aria-pressed")).toBe("true");
+});
+
+test("CodeEditor line context menu copies the line and the selection, and offers Go to definition only with a handler", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  const { unmount } = render(<CodeEditor code={"val rate = 1\nreturn rate"} language="plain" />);
+  fireEvent.contextMenu(screen.getByText("return rate"));
+  expect((await screen.findByRole("menuitem", { name: "Copy" })).getAttribute("aria-disabled")).toBe("true");
+  expect(screen.queryByRole("menuitem", { name: "Go to definition" })).toBeNull();
+  await userEvent.click(screen.getByRole("menuitem", { name: "Copy line 2" }));
+  expect(writeText).toHaveBeenCalledWith("return rate");
+  unmount();
+
+  const onGoToDefinition = vi.fn();
+  render(<CodeEditor code={"val rate = 1\nreturn rate"} language="plain" onGoToDefinition={onGoToDefinition} />);
+  const text = screen.getByText("return rate").firstChild!;
+  // jsdom has no caret-from-point API: point at offset 8 ("rate") the way a browser would.
+  Object.defineProperty(document, "caretRangeFromPoint", { configurable: true, value: () => { const r = document.createRange(); r.setStart(text, 8); return r; } });
+  const range = document.createRange(); range.setStart(text, 0); range.setEnd(text, 6);
+  window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(range);
+  fireEvent.contextMenu(screen.getByText("return rate"));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Copy" }));
+  expect(writeText).toHaveBeenCalledWith("return");
+  fireEvent.contextMenu(screen.getByText("return rate"));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Go to definition" }));
+  expect(onGoToDefinition).toHaveBeenCalledWith({ line: 2, word: "rate" });
+  Reflect.deleteProperty(document, "caretRangeFromPoint");
+});
+
+test("CodeEditor without a gutter keeps the native context menu", () => {
+  render(<CodeEditor code={"a\nb"} language="plain" showGutter={false} />);
+  expect(fireEvent.contextMenu(screen.getByText("b"))).toBe(true);
+  expect(screen.queryByRole("menu")).toBeNull();
+});
+
 test("CodeEditor is a labelled read-only multiline textbox with demo defaults", () => {
   render(<CodeEditor />);
   const box = screen.getByRole("textbox", { name: "Code editor" });

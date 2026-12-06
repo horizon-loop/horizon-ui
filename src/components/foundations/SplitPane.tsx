@@ -12,7 +12,7 @@ export interface SplitPaneProps {
   max?: number;
   /** Which pane `size` belongs to; the other fills the rest. Default `first`. */
   fixed?: "first" | "second";
-  /** Floating-panel layout: no pane padding or text styling, and the divider is a 6px transparent gap that shows a line on hover, focus and drag. */
+  /** Floating-panel layout: no pane padding or text styling, and the divider is a 6px transparent gap that shows a line on hover, focus and drag. Either way the divider's pointer target is 24px across, centred on the line. */
   bare?: boolean;
   /** Hides the sized pane (size 0, no divider) while keeping the tree stable; with `animated` it slides open and shut. */
   collapsed?: boolean;
@@ -26,7 +26,7 @@ export interface SplitPaneProps {
   ref?: React.Ref<HTMLDivElement>;
 }
 
-/** Two resizable panes with a 1px divider and a 6px hit area; arrow keys resize by 16px.
+/** Two resizable panes with a 1px divider and a 24px hit area centred on it (WCAG 2.5.8); arrow keys resize by 16px.
  * `size` belongs to the `fixed` pane (first by default); with `fixed="second"` the divider moves opposite to the arrow keys' direction of growth.
  * `bare` is the floating-panel layout: unpadded panes and a 6px transparent divider that shows a line on hover and drag and a focus ring on keyboard focus.
  * `collapsed` hides the fixed pane and its divider (keeping the tree stable); with `animated` the size change transitions.
@@ -126,6 +126,9 @@ export function SplitPane(props: SplitPaneProps) {
     <div ref={ref} className={cn("flex size-full min-h-0 min-w-0", horizontal ? "flex-row" : "flex-col", className)}>
       {pane("first", first)}
       {!collapsed && (
+      /* The separator is the pointer target, a fixed 24px across at every spacing scale; negative margins keep its layout
+         footprint at the visible width (the 1px line, or the 1.5-unit bare gap), and the line is drawn in place (a
+         pseudo-element, or the bare accent span). */
       <div
         role="separator"
         tabIndex={0}
@@ -140,13 +143,18 @@ export function SplitPane(props: SplitPaneProps) {
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
         className={cn(
-          "relative shrink-0 touch-none outline-none",
+          "relative z-10 shrink-0 touch-none outline-none",
+          horizontal ? "w-[24px] cursor-col-resize" : "h-[24px] cursor-row-resize",
           bare
-            ? cn("group hz-focus-ring rounded-full", horizontal ? "w-1.5 cursor-col-resize" : "h-1.5 cursor-row-resize")
-            : cn(horizontal ? "w-px cursor-col-resize" : "h-px cursor-row-resize", dragging ? "bg-hz-accent" : "bg-hz-line focus-visible:bg-hz-accent hover:bg-hz-accent"),
+            ? cn("group", horizontal ? "mx-[calc(var(--spacing)*0.75_-_12px)]" : "my-[calc(var(--spacing)*0.75_-_12px)]")
+            : cn(
+              "before:absolute",
+              horizontal ? "-mx-[11.5px] before:inset-y-0 before:left-[11.5px] before:w-px" : "-my-[11.5px] before:inset-x-0 before:top-[11.5px] before:h-px",
+              dragging ? "before:bg-hz-accent" : "before:bg-hz-line focus-visible:before:bg-hz-accent hover:before:bg-hz-accent",
+            ),
         )}
       >
-        {bare ? (
+        {bare && (
           <span
             className={cn(
               "absolute rounded-full bg-hz-accent opacity-0 hz-transition group-hover:opacity-100 group-focus-visible:opacity-100",
@@ -154,8 +162,6 @@ export function SplitPane(props: SplitPaneProps) {
               dragging && "opacity-100",
             )}
           />
-        ) : (
-          <span className={cn("absolute", horizontal ? "inset-y-0 -left-0.5 w-1.5" : "inset-x-0 -top-0.5 h-1.5")} />
         )}
       </div>
       )}

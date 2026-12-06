@@ -92,6 +92,19 @@ const ROW_H = { comfortable: "h-hz-list-row", compact: "h-hz-row" } as const;
 const MIN_RESIZE = 60;
 const KEY_STEP = 8;
 const SELECT_COL = 40;
+/** Column resize handle: a fixed 24×24 pointer target (WCAG 2.5.8, at every spacing scale) centred on the column edge
+ *  (inside the last cell, so the grid does not scroll sideways). It draws the 2-unit hover chip and 1px line just inside
+ *  the edge, 6 units tall, as before. */
+const RESIZE = "absolute inset-y-[min(var(--spacing),calc(50%_-_12px))] z-10 w-[24px] cursor-col-resize touch-none outline-none before:absolute before:inset-y-[calc(50%_-_var(--spacing)*3)] before:w-2 before:rounded-hz-chip before:outline-2 before:outline-offset-1 before:outline-transparent hover:before:bg-hz-hover focus-visible:before:outline-hz-focus-ring after:absolute after:inset-y-[calc(50%_-_var(--spacing)*3)] after:w-px after:bg-hz-line-strong";
+/** Resizable sort buttons stop 12px short of a shared column edge so they never overlap a strip; the label span cancels
+ *  that inset (zero at regular and large) so text and focus ring stay put. In the last column the label keeps its place,
+ *  aligned with the cells below; the resize strip inside that cell sits over the label's last 12px (and a right-aligned
+ *  column's sort arrow), so a click there resizes. */
+const HIT_L = "[--hz-hit-l:max(0px,calc(12px_-_var(--spacing)*3))]";
+const HIT_R = "[--hz-hit-r:max(0px,calc(12px_-_var(--spacing)*3))]";
+/** Selection checkboxes: the (visually hidden) label fills the select cell, stretched to the row height, so the whole cell
+ *  is the pointer target (WCAG 2.5.8) while the box stays 4 units; the box stacks above the label so it keeps its own hover. */
+const SELECT_BOX = "gap-0 [&>button]:relative [&>button]:z-[1] [&_label]:absolute [&_label]:inset-0";
 
 const cellValue = <Row,>(c: Column<Row>, row: Row) => (c.accessor ? c.accessor(row) : (row as Record<string, unknown>)[c.key] as string | number | undefined);
 /** Text a column shows for a row: used by sorting and by FilteredTable. */
@@ -214,18 +227,19 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
         className={cn("grid h-8 items-center bg-hz-panel/90 backdrop-blur-sm hz-hairline-b", stickyHeader ? "sticky top-0 z-10" : "relative")}
       >
         {selectable && (
-          <div role="columnheader" className="flex items-center justify-center">
+          <div role="columnheader" className="relative flex items-center justify-center self-stretch">
             <Checkbox
               checked={allState}
               onCheckedChange={() => setSel(allState === true ? [] : allIds)}
               disabled={loading || rows.length === 0}
-              className="gap-0"
+              className={SELECT_BOX}
             >
               <VisuallyHidden>Select all rows</VisuallyHidden>
             </Checkbox>
           </div>
         )}
-        {columns.map((c) => {
+        {columns.map((c, ci) => {
+          const last = ci === columns.length - 1;
           const active = sortState?.key === c.key;
           const label = typeof c.header === "string" ? c.header : c.key;
           return (
@@ -239,13 +253,20 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
                 <button
                   type="button"
                   onClick={() => toggleSort(c.key)}
-                  className={cn("group/h -mx-1.5 flex min-w-0 items-center gap-1 rounded-hz-chip px-1.5 py-0.5 uppercase hz-transition hz-focus-ring hover:text-hz-fg", active && "text-hz-fg")}
+                  className={cn(
+                    "group/h flex h-full min-w-0 items-center uppercase outline-none hz-transition hover:text-hz-fg",
+                    resizableColumns ? cn("ml-[var(--hz-hit-l,0px)]", ci > 0 && HIT_L, !last && cn(HIT_R, "mr-[var(--hz-hit-r,0px)]")) : "-mx-1.5 px-1.5",
+                    active && "text-hz-fg",
+                  )}
                 >
-                  <span className="truncate">{c.header}</span>
-                  <Icons.ArrowUp
-                    aria-hidden="true"
-                    className={cn("size-3 shrink-0 hz-transition", active ? "opacity-100" : "opacity-0 group-hover/h:opacity-60", active && sortState.dir === "desc" && "rotate-180")}
-                  />
+                  {/* The button fills the header height (a 24px+ target); the focus ring keeps its compact chip around the label. */}
+                  <span className="-ml-[calc(var(--spacing)*1.5_+_var(--hz-hit-l,0px))] -mr-[calc(var(--spacing)*1.5_+_var(--hz-hit-r,0px))] flex min-w-0 items-center gap-1 rounded-hz-chip px-1.5 py-0.5 outline-2 outline-offset-1 outline-transparent group-focus-visible/h:outline-hz-focus-ring">
+                    <span className="truncate">{c.header}</span>
+                    <Icons.ArrowUp
+                      aria-hidden="true"
+                      className={cn("size-3 shrink-0 hz-transition", active ? "opacity-100" : "opacity-0 group-hover/h:opacity-60", active && sortState.dir === "desc" && "rotate-180")}
+                    />
+                  </span>
                 </button>
               ) : (
                 <span className="truncate">{c.header}</span>
@@ -263,7 +284,7 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
                   onPointerUp={() => { drag.current = null; }}
                   onPointerCancel={() => { drag.current = null; }}
                   onKeyDown={(e) => keyResize(e, c)}
-                  className="absolute inset-y-1 right-0 flex w-2 cursor-col-resize touch-none justify-center rounded-hz-chip hz-focus-ring after:w-px after:bg-hz-line-strong hover:bg-hz-hover"
+                  className={cn(RESIZE, last ? "right-0 before:right-0 after:right-[calc(var(--spacing)_-_0.5px)]" : "-right-[12px] before:right-[12px] after:right-[calc(12px_+_var(--spacing)_-_0.5px)]")}
                 />
               )}
             </div>
@@ -311,8 +332,8 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
                   )}
                 >
                   {selectable && (
-                    <div role="gridcell" onClick={(e) => e.stopPropagation()} className="flex items-center justify-center">
-                      <Checkbox checked={on} tabIndex={-1} onCheckedChange={() => { roving.onItemFocus(row.id); toggleRow(row.id); }} className="gap-0">
+                    <div role="gridcell" onClick={(e) => e.stopPropagation()} className="relative flex items-center justify-center self-stretch">
+                      <Checkbox checked={on} tabIndex={-1} onCheckedChange={() => { roving.onItemFocus(row.id); toggleRow(row.id); }} className={SELECT_BOX}>
                         <VisuallyHidden>{`Select ${cellText(columns[0], row) || "row"}`}</VisuallyHidden>
                       </Checkbox>
                     </div>

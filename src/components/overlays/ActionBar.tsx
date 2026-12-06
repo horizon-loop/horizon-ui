@@ -44,7 +44,7 @@ export function ActionBar(props: ActionBarProps) {
       role="group"
       aria-label={typeof title === "string" ? title : "Actions"}
       className={cn(
-        "hz-tray flex items-center gap-2 rounded-hz-tray p-2 text-hz-fg",
+        "hz-tray flex items-center gap-2 rounded-hz-tray p-hz-tray-pad text-hz-fg",
         floating && "fixed bottom-6 left-1/2 z-50 -translate-x-1/2 hz-animate-slide-up",
         className,
       )}

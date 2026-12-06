@@ -85,17 +85,19 @@ Pages with no build step (server-rendered templates, static HTML, IDE webviews) 
 
 An import map from esm.sh works too, and [install.md](https://horizonui.dev/install.md) covers it, IDE webviews (CSP, the host's theme) and what is not supported.
 
-## Provider, theme and density
+## Provider, theme, density and scale
 
 Every component needs a `HorizonProvider` above it. It sets the theme tokens, the density and the reduced-motion switch for everything inside.
 
 ```tsx
-<HorizonProvider theme="dark" density="compact">
+<HorizonProvider theme="dark" density="compact" scale="small">
   <App />
 </HorizonProvider>
 ```
 
-`theme` is `"light"` or `"dark"`. `density` changes control heights and row sizes. `reducedMotion` turns off all HorizonUI animation; the operating-system setting is honoured as well.
+`theme` is `"light"` or `"dark"`. `density` changes control heights and row sizes. `scale` is the size of the whole UI, after macOS control sizes: `"small"`, `"regular"` (the default) or `"large"`. It changes control heights, paddings, gaps, icon sizes and corner radii, and at large the type steps up 1px; depth and colour stay the same, and every clickable size stays at least 24px (WCAG 2.5.8). `reducedMotion` turns off all HorizonUI animation; the operating-system setting is honoured as well. Each setting inherits from the nearest provider above, so one panel can run at a different scale.
+
+`scale` sets Tailwind's `--spacing`, so your own Tailwind v4 spacing utilities inside the provider follow it too: `p-4` is 14px at small and 18px at large, and so are widths and heights such as `w-64`. Type, radius, container and fraction utilities and arbitrary values (`p-[16px]`) don't change. To keep an area at regular spacing, put `[--spacing:0.25rem]` on its wrapper.
 
 ## Styling
 

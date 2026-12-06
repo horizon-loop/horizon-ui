@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HorizonUI Flat — direction sketch v7 (throwaway)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ---------- Flat tokens: same hues as 1.1, no depth, tighter geometry ---------- */
+:root {
+  /* radius: 6/8/8/8/12/16/16 → 3/4/4/4/6/6/8 */
+  --r-chip: 3px; --r-ctl: 4px; --r-field: 4px; --r-card: 6px; --r-pop: 6px; --r-win: 8px;
+  /* size: control 26/30/36 → 20/24/28 · field 34 → 26 · row 26 → 22 · list 36 → 24 · palette 40 → 28 */
+  --h-sm: 20px; --h-md: 24px; --h-lg: 28px; --h-field: 26px; --h-row: 22px; --h-list: 24px; --h-pal: 28px;
+  --t-xs: 11px; --t-sm: 12px; --t-base: 13px;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: oklch(15.5% 0.003 264); --panel: oklch(18% 0.0035 264); --surface: oklch(20.5% 0.004 264);
+  --overlay: oklch(22% 0.0045 264); --field: oklch(16.5% 0.003 264);
+  --fg: oklch(95% 0.002 264); --fg-muted: oklch(78% 0.005 264); --fg-subtle: oklch(62% 0.006 264); --fg-disabled: oklch(46% 0.005 264);
+  --line: oklch(27% 0.005 264); --line-strong: oklch(34% 0.006 264);
+  --hover: oklch(100% 0 0 / 0.06); --pressed: oklch(100% 0 0 / 0.1); --selected: oklch(100% 0 0 / 0.09);
+  --accent: oklch(66% 0.17 254); --accent-solid: oklch(55% 0.17 254); --accent-tint: oklch(66% 0.17 254 / 0.16); --accent-fg: oklch(80% 0.11 254);
+  --success: oklch(71% 0.15 152); --success-tint: oklch(71% 0.15 152 / 0.14); --success-fg: oklch(82% 0.12 152);
+  --warning: oklch(80% 0.14 80); --warning-tint: oklch(80% 0.14 80 / 0.14); --warning-fg: oklch(86% 0.11 85);
+  --danger: oklch(68% 0.18 25); --danger-solid: oklch(52% 0.2 25); --danger-tint: oklch(68% 0.18 25 / 0.15); --danger-fg: oklch(82% 0.11 25);
+  --ai: oklch(71% 0.19 305);
+  --kw: oklch(76% 0.12 285); --str: oklch(78% 0.1 170); --num: oklch(80% 0.12 80); --com: oklch(58% 0.008 264);
+  --fn: oklch(80% 0.1 230); --ty: oklch(78% 0.11 350); --an: oklch(78% 0.1 115);
+  /* The one shadow left: floating layers only. */
+  --pop-shadow: 0 8px 24px oklch(0% 0 0 / 0.45);
+  /* 1.1 tactile reference values, used only by the "Current" column. */
+  --cur-tray: linear-gradient(180deg, oklch(24% 0.004 264), oklch(21% 0.0035 264));
+  --cur-tray-shadow: 0 0 0 1px oklch(0% 0 0 / 0.55), 0 10px 28px oklch(0% 0 0 / 0.35), inset 0 1px 0 oklch(100% 0 0 / 0.07);
+  --cur-key: linear-gradient(180deg, oklch(95% 0.002 264 / 0.11), oklch(95% 0.002 264 / 0.08));
+  --cur-key-shadow: 0 0 0 1px oklch(95% 0.002 264 / 0.09), 0 1px 2px oklch(0% 0 0 / 0.25), inset 0 1px 0 oklch(100% 0 0 / 0.05);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: oklch(96.4% 0.002 264); --panel: oklch(98.6% 0.0015 264); --surface: oklch(100% 0 0);
+  --overlay: oklch(100% 0 0); --field: oklch(100% 0 0);
+  --fg: oklch(23% 0.006 264); --fg-muted: oklch(45% 0.008 264); --fg-subtle: oklch(55% 0.007 264); --fg-disabled: oklch(74% 0.005 264);
+  --line: oklch(91.5% 0.003 264); --line-strong: oklch(86% 0.004 264);
+  --hover: oklch(23% 0.01 264 / 0.05); --pressed: oklch(23% 0.01 264 / 0.09); --selected: oklch(23% 0.01 264 / 0.07);
+  --accent: oklch(62% 0.19 254); --accent-solid: oklch(55% 0.19 254); --accent-tint: oklch(95.6% 0.025 254); --accent-fg: oklch(48% 0.17 254);
+  --success: oklch(62% 0.15 152); --success-tint: oklch(95.8% 0.03 152); --success-fg: oklch(45% 0.12 152);
+  --warning: oklch(75% 0.16 70); --warning-tint: oklch(96.4% 0.04 80); --warning-fg: oklch(51% 0.13 60);
+  --danger: oklch(61% 0.2 25); --danger-solid: oklch(52% 0.2 25); --danger-tint: oklch(95.8% 0.025 25); --danger-fg: oklch(49% 0.18 25);
+  --ai: oklch(63% 0.22 305);
+  --kw: oklch(48% 0.19 285); --str: oklch(50% 0.12 170); --num: oklch(55% 0.15 70); --com: oklch(60% 0.008 264);
+  --fn: oklch(47% 0.15 240); --ty: oklch(52% 0.17 350); --an: oklch(52% 0.12 120);
+  --pop-shadow: 0 6px 20px oklch(23% 0.01 264 / 0.1);
+  --cur-tray: linear-gradient(180deg, oklch(99.2% 0.001 264), oklch(96.6% 0.002 264));
+  --cur-tray-shadow: 0 0 0 1px oklch(23% 0.01 264 / 0.06), 0 8px 24px oklch(23% 0.01 264 / 0.07), inset 0 1px 0 oklch(100% 0 0);
+  --cur-key: linear-gradient(180deg, oklch(100% 0 0), oklch(97.2% 0.002 264));
+  --cur-key-shadow: 0 0 0 1px oklch(23% 0.01 264 / 0.08), 0 1px 1.5px oklch(23% 0.01 264 / 0.05), inset 0 1px 0 oklch(100% 0 0);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--canvas); color: var(--fg); font: 400 var(--t-base)/18px var(--sans); -webkit-font-smoothing: antialiased; padding: 32px 40px 64px; }
+svg.lucide { width: 14px; height: 14px; stroke-width: 1.75; flex-shrink: 0; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--fg-muted); } .subtle { color: var(--fg-subtle); }
+.row { display: flex; align-items: center; gap: 8px; } .col { display: flex; flex-direction: column; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+.hr { height: 1px; background: var(--line); }
+.vr { width: 1px; align-self: stretch; background: var(--line); }
+
+/* ---------- page chrome ---------- */
+.page-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+.page-head h1 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.label { font: 500 var(--t-xs)/14px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-subtle); margin: 40px 0 12px; }
+.note { color: var(--fg-subtle); font-size: var(--t-sm); margin-top: 10px; max-width: 520px; }
+
+/* ---------- Flat primitives ---------- */
+.btn { height: var(--h-md); padding: 0 10px; border-radius: var(--r-ctl); border: 1px solid transparent; background: none; color: var(--fg); font: 500 var(--t-base)/1 var(--sans); display: inline-flex; align-items: center; gap: 6px; cursor: default; white-space: nowrap; }
+.btn.sm { height: var(--h-sm); padding: 0 8px; font-size: var(--t-sm); gap: 4px; }
+.btn.lg { height: var(--h-lg); padding: 0 12px; }
+.btn.primary { background: var(--accent-solid); color: #fff; }
+.btn.secondary { border-color: var(--line-strong); }
+.btn.secondary:hover, .btn.secondary.hover { background: var(--hover); }
+.btn.ghost:hover, .btn.ghost.hover { background: var(--hover); }
+.btn.danger { background: var(--danger-solid); color: #fff; }
+.btn[disabled] { color: var(--fg-disabled); }
+.btn.secondary[disabled] { border-color: var(--line); }
+.icon-btn { width: var(--h-md); height: var(--h-md); border-radius: var(--r-ctl); display: inline-flex; align-items: center; justify-content: center; color: var(--fg-muted); border: 0; background: none; }
+.icon-btn.sm { width: var(--h-sm); height: var(--h-sm); }
+.icon-btn:hover, .icon-btn.hover { background: var(--hover); color: var(--fg); }
+.icon-btn.on { background: var(--selected); color: var(--fg); }
+.kbd { font: 400 var(--t-xs)/1 var(--mono); color: var(--fg-subtle); }
+.kbd.box { padding: 2px 4px; border: 1px solid var(--line-strong); border-radius: var(--r-chip); }
+
+.field { height: var(--h-field); padding: 0 8px; border-radius: var(--r-field); border: 1px solid var(--line-strong); background: var(--field); display: flex; align-items: center; gap: 6px; color: var(--fg); font-size: var(--t-base); }
+.field .ph { color: var(--fg-subtle); flex: 1; }
+.field.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.field.error { border-color: var(--danger); }
+
+.seg { display: inline-flex; height: var(--h-md); padding: 2px; gap: 2px; border-radius: var(--r-ctl); background: var(--hover); }
+.seg span { padding: 0 8px; display: flex; align-items: center; border-radius: 3px; color: var(--fg-muted); font-size: var(--t-sm); font-weight: 500; }
+.seg span.on { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line-strong); }
+
+.check { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-strong); display: inline-flex; align-items: center; justify-content: center; background: var(--field); }
+.check.on { background: var(--accent-solid); border-color: var(--accent-solid); color: #fff; }
+.check.on svg.lucide { width: 10px; height: 10px; stroke-width: 3; }
+.radio { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--field); display: inline-flex; align-items: center; justify-content: center; }
+.radio.on { border: 4px solid var(--accent-solid); background: #fff; }
+.switch { width: 26px; height: 14px; border-radius: 7px; background: var(--line-strong); position: relative; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.switch.on { background: var(--accent-solid); } .switch.on::after { left: 14px; }
+
+.badge { height: 18px; padding: 0 6px; border-radius: var(--r-chip); font: 500 var(--t-xs)/18px var(--sans); display: inline-flex; align-items: center; gap: 4px; background: var(--hover); color: var(--fg-muted); }
+.badge.ok { background: var(--success-tint); color: var(--success-fg); }
+.badge.warn { background: var(--warning-tint); color: var(--warning-fg); }
+.badge.err { background: var(--danger-tint); color: var(--danger-fg); }
+.badge.acc { background: var(--accent-tint); color: var(--accent-fg); }
+.badge.outline { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+.tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--line); }
+.tabs span { height: 28px; display: flex; align-items: center; color: var(--fg-muted); font-weight: 500; margin-bottom: -1px; border-bottom: 1px solid transparent; }
+.tabs span.on { color: var(--fg); border-bottom-color: var(--fg); }
+
+.pop { background: var(--overlay); border: 1px solid var(--line-strong); border-radius: var(--r-pop); box-shadow: var(--pop-shadow); padding: 4px; min-width: 200px; }
+.mi { height: var(--h-list); padding: 0 8px; border-radius: var(--r-ctl); display: flex; align-items: center; gap: 8px; font-size: var(--t-base); }
+.mi .slot { width: 14px; display: flex; justify-content: center; color: var(--fg-muted); }
+.mi.hl { background: var(--selected); }
+.mi.danger { color: var(--danger-fg); } .mi.danger .slot { color: inherit; }
+.mi .kbd { margin-left: auto; padding-left: 20px; }
+.mi-sep { height: 1px; background: var(--line); margin: 4px 0; }
+.mi-label { font: 500 var(--t-xs)/14px var(--sans); color: var(--fg-subtle); padding: 6px 8px 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.tooltip { background: var(--fg); color: var(--canvas); font-size: var(--t-sm); padding: 3px 6px; border-radius: var(--r-ctl); display: inline-flex; gap: 8px; }
+.tooltip .kbd { color: inherit; opacity: 0.6; }
+.progress { height: 2px; background: var(--line); border-radius: 1px; overflow: hidden; } .progress i { display: block; height: 100%; background: var(--accent); }
+
+/* ---------- 1.1 tactile reference ("Current") ---------- */
+.cur-tray { background: var(--cur-tray); box-shadow: var(--cur-tray-shadow); border-radius: 16px; padding: 8px; min-width: 300px; }
+.cur-row { height: 36px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.cur-row.hl { background: var(--cur-key); box-shadow: var(--cur-key-shadow); }
+.cur-bar { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+.cur-bar .title { font-size: 16px; font-weight: 600; }
+.cur-key { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg-muted); }
+.cur-key svg.lucide { width: 17px; height: 17px; }
+
+/* ---------- Before / after ---------- */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.stage { border: 1px solid var(--line); border-radius: var(--r-win); background: var(--panel); height: 210px; position: relative; overflow: hidden; }
+.stage .tag { position: absolute; right: 12px; top: 12px; }
+.flat-bar { height: 36px; display: flex; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.run-cfg { height: var(--h-md); padding: 0 6px 0 8px; border-radius: var(--r-ctl); display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+.run-cfg.open { background: var(--selected); }
+
+/* ---------- IDE window ---------- */
+.win { border: 1px solid var(--line-strong); border-radius: var(--r-win); overflow: hidden; background: var(--panel); display: grid; grid-template-rows: 36px 1fr 22px; height: 660px; }
+.titlebar { display: flex; align-items: center; gap: 2px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); }
+.lights { display: flex; gap: 8px; margin-right: 12px; } .lights i { width: 12px; height: 12px; border-radius: 50%; background: var(--line-strong); }
+.body { display: grid; grid-template-columns: 36px 232px 1fr 344px; min-height: 0; }
+.strip { border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; }
+.side { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.pane-head { height: 30px; display: flex; align-items: center; gap: 2px; padding: 0 6px 0 12px; font-size: var(--t-sm); font-weight: 600; flex-shrink: 0; }
+.tree { padding: 2px 4px; }
+.tr { height: var(--h-row); display: flex; align-items: center; gap: 6px; border-radius: var(--r-ctl); font-size: var(--t-base); color: var(--fg); white-space: nowrap; }
+.tr .chev { color: var(--fg-subtle); width: 14px; }
+.tr.sel { background: var(--selected); }
+.tr .vcs-m { color: oklch(70% 0.13 250); } .tr .vcs-a { color: oklch(72% 0.14 150); }
+[data-theme="light"] .tr .vcs-m { color: oklch(52% 0.14 250); } [data-theme="light"] .tr .vcs-a { color: oklch(50% 0.15 150); }
+.ftype { width: 14px; height: 14px; border-radius: 3px; font: 600 8px/14px var(--mono); text-align: center; color: #fff; flex-shrink: 0; }
+.editor { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+.etabs { height: 30px; display: flex; border-bottom: 1px solid var(--line); background: var(--panel); flex-shrink: 0; }
+.etab { padding: 0 8px 0 12px; display: flex; align-items: center; gap: 6px; border-right: 1px solid var(--line); color: var(--fg-muted); font-size: var(--t-base); }
+.etab.on { background: var(--surface); color: var(--fg); box-shadow: inset 0 1px 0 var(--accent); margin-bottom: -1px; }
+.etab .x { color: var(--fg-subtle); }
+.crumbs { height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 12px; color: var(--fg-subtle); font-size: var(--t-sm); flex-shrink: 0; }
+.code { font: 400 12.5px/20px var(--mono); padding: 4px 0; overflow: hidden; flex: 1; }
+.ln { display: flex; white-space: pre; } .ln .n { width: 56px; text-align: right; padding-right: 16px; color: var(--fg-disabled); flex-shrink: 0; position: relative; }
+.ln.cur { background: var(--hover); } .ln.cur .n { color: var(--fg-muted); }
+.ln .gut { position: absolute; left: 8px; top: 4px; width: 12px; height: 12px; display: flex; align-items: center; justify-content: center; }
+.ln .gut svg.lucide { width: 12px; height: 12px; }
+.kw { color: var(--kw); } .str { color: var(--str); } .num { color: var(--num); } .com { color: var(--com); font-style: italic; } .fn { color: var(--fn); } .ty { color: var(--ty); } .an { color: var(--an); }
+.run-panel { border-top: 1px solid var(--line); height: 176px; display: flex; flex-direction: column; background: var(--panel); flex-shrink: 0; }
+.run-panel .tabs { padding: 0 12px; gap: 14px; } .run-panel .tabs span { height: 30px; font-size: var(--t-sm); }
+.tests { display: grid; grid-template-columns: 260px 1fr; flex: 1; min-height: 0; }
+.tests .list { border-right: 1px solid var(--line); padding: 4px; }
+.out { font: 400 12px/18px var(--mono); padding: 6px 12px; color: var(--fg-muted); }
+
+.agent { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-left: 1px solid var(--line); }
+.chat { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.msg-user { align-self: flex-end; max-width: 85%; background: var(--hover); border-radius: var(--r-card); padding: 6px 10px; }
+.tool { border: 1px solid var(--line); border-radius: var(--r-card); }
+.tool-row { height: var(--h-list); display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: var(--t-sm); }
+.tool-row + .tool-row { border-top: 1px solid var(--line); }
+.composer { margin: 0 12px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--field); padding: 8px 8px 6px; }
+.composer .ph { color: var(--fg-subtle); height: 36px; }
+.statusbar { border-top: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 0 12px; font-size: var(--t-xs); color: var(--fg-subtle); }
+.statusbar .row { gap: 4px; }
+
+/* ---------- Component sheet ---------- */
+.sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.cell { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.cell h3 { font: 500 var(--t-xs)/14px var(--sans); color: var(--fg-subtle); }
+.palette { width: 100%; }
+.palette .field { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; height: 34px; background: none; padding: 0 10px; }
+.palette .mi { height: var(--h-pal); }
+.toast { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; }
+table.tok { border-collapse: collapse; font-size: var(--t-sm); width: 100%; }
+table.tok td, table.tok th { text-align: left; padding: 0 12px; height: 24px; border-bottom: 1px solid var(--line); }
+table.tok th { font-weight: 500; color: var(--fg-subtle); }
+table.tok td.mono { font-size: var(--t-xs); }
+.swatch { display: inline-block; vertical-align: middle; background: var(--accent-tint); border: 1px solid var(--accent); }
+</style>
+</head>
+<body>
+<script>
+  document.body.dataset.theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark';
+</script>
+
+<header class="page-head">
+  <h1>HorizonUI Flat</h1>
+  <span class="subtle">direction sketch v7 · flatter, quieter, smaller</span>
+  <span class="grow"></span>
+  <div class="seg" id="theme"><span data-t="dark">Dark</span><span data-t="light">Light</span></div>
+</header>
+
+<!-- ======================= 1. The dropdown, before / after ======================= -->
+<div class="label" style="margin-top:0">01 · Run configuration menu</div>
+<div class="compare">
+  <div class="stage">
+    <span class="badge outline tag">Current · tactile 1.1</span>
+    <div class="cur-bar">
+      <span class="title">InvoiceServiceTest</span>
+      <i data-lucide="chevron-down" style="color:var(--fg-subtle)"></i>
+      <span style="width:12px"></span>
+      <span class="cur-key"><i data-lucide="play"></i></span>
+      <span class="cur-key"><i data-lucide="bug"></i></span>
+      <span class="cur-key" style="color:var(--danger)"><i data-lucide="square"></i></span>
+    </div>
+    <div class="cur-tray" style="position:absolute;left:12px;top:56px">
+      <div class="cur-row"><span style="width:16px;display:flex;justify-content:center"><span style="width:6px;height:6px;border-radius:50%;background:currentColor"></span></span>InvoiceServiceTest</div>
+      <div class="cur-row hl"><span style="width:16px"></span>All tests</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <span class="badge acc tag">Flat</span>
+    <div class="flat-bar">
+      <span class="run-cfg open"><i data-lucide="flask-conical" style="color:var(--success)"></i>InvoiceServiceTest<i data-lucide="chevron-down" style="color:var(--fg-subtle)"></i></span>
+      <span class="icon-btn"><i data-lucide="play" style="color:var(--success)"></i></span>
+      <span class="icon-btn"><i data-lucide="bug"></i></span>
+      <span class="icon-btn"><i data-lucide="square" style="color:var(--danger)"></i></span>
+    </div>
+    <div class="pop" style="position:absolute;left:8px;top:40px;width:240px">
+      <div class="mi"><span class="slot"><i data-lucide="check" style="color:var(--fg)"></i></span>InvoiceServiceTest</div>
+      <div class="mi hl"><span class="slot"></span>All tests</div>
+      <div class="mi-sep"></div>
+      <div class="mi"><span class="slot"><i data-lucide="pencil"></i></span>Edit configurations…<span class="kbd">⌥⇧E</span></div>
+      <div class="mi"><span class="slot"><i data-lucide="save"></i></span>Save configuration</div>
+    </div>
+  </div>
+</div>
+<p class="note">Same content, roughly half the footprint: 36px rows → 24px, 16px tray radius → 6px, 8px padding → 4px. The raised keycap highlight becomes a flat tint; the gradient tray becomes one fill, a 1px border and a single shadow.</p>
+
+<!-- ======================= 2. IDE window ======================= -->
+<div class="label">02 · In context</div>
+<div class="win">
+  <div class="titlebar">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <span class="btn ghost sm" style="font-weight:600">billing-service<i data-lucide="chevron-down" style="color:var(--fg-subtle)"></i></span>
+    <span class="btn ghost sm muted"><i data-lucide="git-branch"></i>feat/invoice-rounding<i data-lucide="chevron-down" style="color:var(--fg-subtle)"></i></span>
+    <span class="grow"></span>
+    <span class="run-cfg" style="font-size:var(--t-sm)"><i data-lucide="flask-conical" style="color:var(--success)"></i>InvoiceServiceTest<i data-lucide="chevron-down" style="color:var(--fg-subtle)"></i></span>
+    <span class="icon-btn"><i data-lucide="play" style="color:var(--success)"></i></span>
+    <span class="icon-btn"><i data-lucide="bug"></i></span>
+    <span class="icon-btn"><i data-lucide="square" style="color:var(--danger)"></i></span>
+    <span class="vr" style="margin:8px 6px"></span>
+    <span class="icon-btn"><i data-lucide="search"></i></span>
+    <span class="icon-btn"><i data-lucide="settings"></i></span>
+  </div>
+
+  <div class="body">
+    <div class="strip">
+      <span class="icon-btn on"><i data-lucide="folder"></i></span>
+      <span class="icon-btn"><i data-lucide="git-commit-horizontal"></i></span>
+      <span class="icon-btn"><i data-lucide="search"></i></span>
+      <span class="icon-btn"><i data-lucide="sparkles"></i></span>
+      <span class="grow"></span>
+      <span class="icon-btn"><i data-lucide="terminal"></i></span>
+      <span class="icon-btn"><i data-lucide="circle-alert"></i></span>
+    </div>
+
+    <div class="side">
+      <div class="pane-head">Project<span class="grow"></span><span class="icon-btn sm"><i data-lucide="plus"></i></span><span class="icon-btn sm"><i data-lucide="ellipsis"></i></span></div>
+      <div class="tree">
+        <div class="tr" style="padding-left:4px"><i data-lucide="chevron-down" class="chev"></i><i data-lucide="folder" style="color:var(--fg-subtle)"></i>billing-service</div>
+        <div class="tr" style="padding-left:16px"><i data-lucide="chevron-down" class="chev"></i><i data-lucide="folder" style="color:var(--fg-subtle)"></i>src/main/kotlin</div>
+        <div class="tr" style="padding-left:28px"><i data-lucide="chevron-right" class="chev"></i><i data-lucide="folder" style="color:var(--fg-subtle)"></i>api</div>
+        <div class="tr" style="padding-left:28px"><i data-lucide="chevron-down" class="chev"></i><i data-lucide="folder" style="color:var(--fg-subtle)"></i>invoice</div>
+        <div class="tr" style="padding-left:54px"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span><span class="vcs-m">InvoiceService.kt</span></div>
+        <div class="tr" style="padding-left:54px"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span>Money.kt</div>
+        <div class="tr" style="padding-left:54px"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span>TaxRule.kt</div>
+        <div class="tr" style="padding-left:16px"><i data-lucide="chevron-down" class="chev"></i><i data-lucide="folder" style="color:var(--fg-subtle)"></i>src/test/kotlin</div>
+        <div class="tr sel" style="padding-left:42px"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span><span class="vcs-a">InvoiceServiceTest.kt</span></div>
+        <div class="tr" style="padding-left:42px"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span>MoneyTest.kt</div>
+        <div class="tr" style="padding-left:16px"><span class="chev"></span><span class="ftype" style="background:oklch(62% 0.02 264)">G</span>build.gradle.kts</div>
+        <div class="tr" style="padding-left:16px"><span class="chev"></span><span class="ftype" style="background:oklch(64% 0.12 230)">M</span>README.md</div>
+      </div>
+    </div>
+
+    <div class="editor">
+      <div class="etabs">
+        <div class="etab"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span>InvoiceService.kt<i data-lucide="x" class="x"></i></div>
+        <div class="etab on"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span>InvoiceServiceTest.kt<i data-lucide="x" class="x"></i></div>
+        <div class="etab"><span class="ftype" style="background:oklch(60% 0.18 295)">K</span>Money.kt<i data-lucide="x" class="x"></i></div>
+      </div>
+      <div class="crumbs">src/test/kotlin<i data-lucide="chevron-right"></i>invoice<i data-lucide="chevron-right"></i><span class="muted">InvoiceServiceTest</span><i data-lucide="chevron-right"></i><span class="muted">rounds half-even</span></div>
+      <div class="code">
+        <div class="ln"><span class="n">12</span><span><span class="an">@Test</span></span></div>
+        <div class="ln"><span class="n"><span class="gut"><i data-lucide="circle-check" style="color:var(--success)"></i></span>13</span><span><span class="kw">fun</span> <span class="fn">`rounds half-even`</span>() {</span></div>
+        <div class="ln"><span class="n">14</span><span>    <span class="kw">val</span> invoice = service.<span class="fn">draft</span>(customer, lines = <span class="fn">listOf</span>(<span class="ty">Line</span>(<span class="str">"seat"</span>, <span class="num">3</span>, <span class="ty">Money</span>(<span class="str">"19.995"</span>))))</span></div>
+        <div class="ln"><span class="n">15</span><span>    <span class="fn">assertEquals</span>(<span class="ty">Money</span>(<span class="str">"59.98"</span>), invoice.total)</span></div>
+        <div class="ln"><span class="n">16</span><span>}</span></div>
+        <div class="ln"><span class="n">17</span><span></span></div>
+        <div class="ln"><span class="n">18</span><span><span class="an">@Test</span></span></div>
+        <div class="ln cur"><span class="n"><span class="gut"><i data-lucide="circle-x" style="color:var(--danger)"></i></span>19</span><span><span class="kw">fun</span> <span class="fn">`applies tax after discount`</span>() {</span></div>
+        <div class="ln"><span class="n">20</span><span>    <span class="kw">val</span> invoice = service.<span class="fn">draft</span>(customer, discount = <span class="ty">Percent</span>(<span class="num">10</span>))</span></div>
+        <div class="ln"><span class="n">21</span><span>    <span class="com">// 100.00 − 10% = 90.00, then 20% VAT</span></span></div>
+        <div class="ln"><span class="n">22</span><span>    <span class="fn">assertEquals</span>(<span class="ty">Money</span>(<span class="str">"108.00"</span>), invoice.total)</span></div>
+        <div class="ln"><span class="n">23</span><span>}</span></div>
+      </div>
+      <div class="run-panel">
+        <div class="tabs"><span class="on">Run</span><span>Problems</span><span>Terminal</span><span class="grow"></span></div>
+        <div class="tests">
+          <div class="list">
+            <div class="tr" style="padding:0 6px"><i data-lucide="circle-x" style="color:var(--danger)"></i>InvoiceServiceTest<span class="grow"></span><span class="subtle mono" style="font-size:11px">412ms</span></div>
+            <div class="tr" style="padding:0 6px 0 22px"><i data-lucide="circle-check" style="color:var(--success)"></i>rounds half-even<span class="grow"></span><span class="subtle mono" style="font-size:11px">38ms</span></div>
+            <div class="tr sel" style="padding:0 6px 0 22px"><i data-lucide="circle-x" style="color:var(--danger)"></i>applies tax after discount<span class="grow"></span><span class="subtle mono" style="font-size:11px">21ms</span></div>
+            <div class="tr" style="padding:0 6px 0 22px"><i data-lucide="circle-check" style="color:var(--success)"></i>voids a paid invoice<span class="grow"></span><span class="subtle mono" style="font-size:11px">9ms</span></div>
+          </div>
+          <div class="out">
+            <div><span style="color:var(--danger-fg)">AssertionFailedError:</span> expected: &lt;108.00&gt; but was: &lt;110.00&gt;</div>
+            <div>  at InvoiceServiceTest.applies tax after discount(InvoiceServiceTest.kt:22)</div>
+            <div style="margin-top:6px" class="subtle">Tests: 1 failed, 2 passed · 412ms</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent">
+      <div class="pane-head"><i data-lucide="sparkles" style="color:var(--ai)"></i>&nbsp;Apollo<span class="grow"></span><span class="icon-btn sm"><i data-lucide="history"></i></span><span class="icon-btn sm"><i data-lucide="square-pen"></i></span></div>
+      <div class="chat">
+        <div class="msg-user">Why does the tax test fail?</div>
+        <div class="col" style="gap:8px">
+          <div>Tax is applied <b style="font-weight:600">before</b> the discount in <span class="mono" style="font-size:12px">InvoiceService.total()</span>, so 100 × 1.2 − 10% = 110.00.</div>
+          <div class="tool">
+            <div class="tool-row"><i data-lucide="file-search" class="subtle"></i>Read<span class="mono muted">InvoiceService.kt</span><span class="grow"></span><span class="subtle">48 lines</span></div>
+            <div class="tool-row"><i data-lucide="file-diff" class="subtle"></i>Edit<span class="mono muted">InvoiceService.kt</span><span class="grow"></span><span class="mono" style="color:var(--success-fg)">+3</span><span class="mono" style="color:var(--danger-fg)">−2</span></div>
+            <div class="tool-row"><i data-lucide="loader" class="subtle"></i>Run<span class="mono muted">InvoiceServiceTest</span><span class="grow"></span><span class="badge acc"><span class="dot"></span>running</span></div>
+          </div>
+          <div class="progress"><i style="width:62%"></i></div>
+        </div>
+      </div>
+      <div class="composer">
+        <div class="ph">Ask Apollo, @ to add context</div>
+        <div class="row">
+          <span class="btn ghost sm muted"><i data-lucide="at-sign"></i></span>
+          <span class="btn ghost sm muted">Agent<i data-lucide="chevron-down"></i></span>
+          <span class="grow"></span>
+          <span class="icon-btn sm" style="background:var(--fg);color:var(--canvas)"><i data-lucide="arrow-up"></i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span class="row"><i data-lucide="git-branch"></i>feat/invoice-rounding</span>
+    <span class="row" style="color:var(--danger-fg)"><i data-lucide="circle-x"></i>1</span>
+    <span class="row"><i data-lucide="triangle-alert"></i>0</span>
+    <span class="grow"></span>
+    <span>22:5</span><span>UTF-8</span><span>Kotlin</span>
+  </div>
+</div>
+
+<!-- ======================= 3. Component sheet ======================= -->
+<div class="label">03 · Components</div>
+<div class="sheet">
+  <div class="card cell">
+    <h3>Buttons · 20 / 24 / 28</h3>
+    <div class="row"><span class="btn primary">Run tests</span><span class="btn secondary">Cancel</span><span class="btn ghost hover">Skip</span><span class="btn danger">Delete</span></div>
+    <div class="row"><span class="btn primary sm">Small</span><span class="btn secondary sm"><i data-lucide="plus"></i>Add</span><span class="btn secondary lg">Large</span><span class="btn secondary" disabled>Disabled</span></div>
+    <div class="row"><span class="icon-btn"><i data-lucide="play"></i></span><span class="icon-btn hover"><i data-lucide="bug"></i></span><span class="icon-btn on"><i data-lucide="panel-left"></i></span><span class="icon-btn sm"><i data-lucide="x"></i></span>
+      <span class="vr"></span><div class="seg"><span class="on">Code</span><span>Split</span><span>Preview</span></div></div>
+  </div>
+
+  <div class="card cell">
+    <h3>Fields · 26</h3>
+    <div class="field"><i data-lucide="search" class="subtle"></i><span class="ph">Search files</span><span class="kbd">⌘P</span></div>
+    <div class="field focus">invoice-rounding<span class="grow"></span></div>
+    <div class="row"><div class="field grow error">19.995<span class="grow"></span><i data-lucide="circle-alert" style="color:var(--danger)"></i></div><div class="field" style="width:110px">EUR<span class="grow"></span><i data-lucide="chevrons-up-down" class="subtle"></i></div></div>
+  </div>
+
+  <div class="card cell">
+    <h3>Choice</h3>
+    <div class="row"><span class="check on"><i data-lucide="check"></i></span>Run on save<span class="grow"></span><span class="switch on"></span></div>
+    <div class="row"><span class="check"></span>Include integration tests<span class="grow"></span><span class="switch"></span></div>
+    <div class="row"><span class="radio on"></span>Current file<span style="width:12px"></span><span class="radio"></span>Module<span style="width:12px"></span><span class="radio"></span>Project</div>
+    <div class="tabs"><span class="on">General</span><span>Editor</span><span>Agents</span><span>Keymap</span></div>
+  </div>
+
+  <div class="card cell" style="background:var(--panel)">
+    <h3>Menu</h3>
+    <div class="pop">
+      <div class="mi-label">Run</div>
+      <div class="mi"><span class="slot"><i data-lucide="play"></i></span>Run 'InvoiceServiceTest'<span class="kbd">⌃R</span></div>
+      <div class="mi hl"><span class="slot"><i data-lucide="bug"></i></span>Debug<span class="kbd">⌃D</span></div>
+      <div class="mi"><span class="slot"><i data-lucide="gauge"></i></span>Run with coverage</div>
+      <div class="mi"><span class="slot"></span>Modify run configuration<i data-lucide="chevron-right" style="margin-left:auto" class="subtle"></i></div>
+      <div class="mi-sep"></div>
+      <div class="mi danger"><span class="slot"><i data-lucide="trash-2"></i></span>Delete configuration</div>
+    </div>
+  </div>
+
+  <div class="card cell" style="background:var(--panel)">
+    <h3>Command palette · 28</h3>
+    <div class="pop palette" style="padding:0">
+      <div class="field"><i data-lucide="search" class="subtle"></i><span>run inv</span><span class="grow"></span><span class="kbd box">esc</span></div>
+      <div style="padding:4px">
+        <div class="mi hl"><span class="slot"><i data-lucide="play"></i></span><span><b style="font-weight:600">Run Inv</b>oiceServiceTest</span><span class="kbd">⌃R</span></div>
+        <div class="mi"><span class="slot"><i data-lucide="file-code"></i></span><span><b style="font-weight:600">Inv</b>oiceService.kt</span><span class="subtle" style="margin-left:auto;font-size:12px">invoice/</span></div>
+        <div class="mi"><span class="slot"><i data-lucide="git-branch"></i></span><span>Checkout feat/<b style="font-weight:600">inv</b>oice-rounding</span></div>
+        <div class="mi"><span class="slot"><i data-lucide="sparkles" style="color:var(--ai)"></i></span><span>Ask Apollo “run inv”</span><span class="kbd">⌘↵</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card cell" style="background:var(--panel)">
+    <h3>Feedback</h3>
+    <div class="row" style="flex-wrap:wrap;gap:6px"><span class="badge ok"><span class="dot"></span>Passed</span><span class="badge err"><span class="dot"></span>1 failed</span><span class="badge warn">Flaky</span><span class="badge acc">main</span><span class="badge">v0.4.1</span><span class="badge outline">draft</span></div>
+    <div class="pop toast" style="min-width:0">
+      <i data-lucide="circle-check" style="color:var(--success);margin-top:2px"></i>
+      <div class="grow"><div style="font-weight:500">Tests passed</div><div class="subtle" style="font-size:12px">3 of 3 in 412ms</div></div>
+      <span class="btn ghost sm">Open</span><span class="icon-btn sm"><i data-lucide="x"></i></span>
+    </div>
+    <div class="row"><span class="tooltip">Debug<span class="kbd">⌃D</span></span><span class="grow"></span></div>
+  </div>
+</div>
+
+<!-- ======================= 4. Token delta ======================= -->
+<div class="label">04 · Token delta</div>
+<div class="card" style="padding:4px 0">
+<table class="tok">
+  <tr><th>Token</th><th>Current</th><th>Flat</th><th>Token</th><th>Current</th><th>Flat</th></tr>
+  <tr><td>radius-chip</td><td class="mono">6px</td><td class="mono">3px</td><td>control-sm / md / lg</td><td class="mono">26 / 30 / 36</td><td class="mono">20 / 24 / 28</td></tr>
+  <tr><td>radius-control · field · key</td><td class="mono">8px</td><td class="mono">4px</td><td>field</td><td class="mono">34</td><td class="mono">26</td></tr>
+  <tr><td>radius-card</td><td class="mono">12px</td><td class="mono">6px</td><td>row (tree)</td><td class="mono">26</td><td class="mono">22</td></tr>
+  <tr><td>radius-tray (menus)</td><td class="mono">16px</td><td class="mono">6px</td><td>list-row (menus)</td><td class="mono">36</td><td class="mono">24</td></tr>
+  <tr><td>radius-window</td><td class="mono">16px</td><td class="mono">8px</td><td>palette-row</td><td class="mono">40</td><td class="mono">28</td></tr>
+  <tr><td>menu text</td><td class="mono">14px</td><td class="mono">13px</td><td>tray padding</td><td class="mono">8</td><td class="mono">4</td></tr>
+  <tr><td>gradients (key, tray, accent, ink)</td><td>2-stop</td><td>none</td><td>shadows</td><td>key, tray, well, 1–4</td><td>overlay only</td></tr>
+</table>
+</div>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  const seg = document.getElementById('theme');
+  const sync = () => seg.querySelectorAll('span').forEach((s) => s.classList.toggle('on', s.dataset.t === document.body.dataset.theme));
+  seg.addEventListener('click', (e) => { const t = e.target.closest('[data-t]'); if (t) { document.body.dataset.theme = t.dataset.t; sync(); } });
+  sync();
+</script>
+</body>
+</html>

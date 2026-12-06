@@ -21,6 +21,9 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 const LINE = 20; // text-hz-md line height in px
+/** Vertical padding of a bare textarea, cancelled by equal negative margins: the one-line box is 24px tall (a WCAG 2.5.8
+ *  target) while the text and the layout stay where they were. */
+const BARE_PAD = 2;
 
 /** Multi-line text input in a sunken well.
  *
@@ -58,11 +61,12 @@ export function TextArea(props: TextAreaProps) {
   const innerRef = useRef<HTMLTextAreaElement>(null);
   const ws = wellState(state);
 
+  const pad = bare ? 2 * BARE_PAD : 0;
   const grow = () => {
     const el = innerRef.current;
     if (!el || !autoGrow) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(Math.max(el.scrollHeight, minRows * LINE), maxRows * LINE)}px`;
+    el.style.height = `${Math.min(Math.max(el.scrollHeight, minRows * LINE + pad), maxRows * LINE + pad)}px`;
   };
   useLayoutEffect(grow);
 
@@ -91,8 +95,8 @@ export function TextArea(props: TextAreaProps) {
           grow();
           onChange?.(e);
         }}
-        style={{ minHeight: minRows * LINE, maxHeight: autoGrow ? maxRows * LINE : undefined }}
-        className={cn(FIELD_BARE, "leading-5", autoGrow ? "resize-none overflow-y-auto" : "resize-y", mono && "font-hz-mono")}
+        style={{ minHeight: minRows * LINE + pad, maxHeight: autoGrow ? maxRows * LINE + pad : undefined }}
+        className={cn(FIELD_BARE, "leading-5", bare && "-my-[2px] py-[2px]", autoGrow ? "resize-none overflow-y-auto" : "resize-y", mono && "font-hz-mono")}
         {...rest}
       />
     </div>

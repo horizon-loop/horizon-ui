@@ -119,8 +119,8 @@ function tokenSection(t: TokenData, category: TokenCategory): string {
       return `## Colors\n\nCSS variable \`--color-hz-<name>\`; Tailwind \`bg-hz-<name>\`, \`text-hz-<name>\`, \`border-hz-<name>\`. Light and dark switch with HorizonProvider's theme.\n\n${
         table(["Name", "Light", "Dark"], t.colors.map((c) => [c.name, c.light, c.dark]))}`;
     case "spacing":
-      return `## Spacing (control sizes)\n\nCSS variable \`--spacing-hz-<name>\`; Tailwind \`h-hz-<name>\`, \`w-hz-<name>\`. Compact applies under \`density="compact"\`.\n\n${
-        table(["Name", "Comfortable", "Compact"], Object.entries(t.spacing).map(([k, v]) => [k, v, t.spacingCompact[k] ?? ""]))}`;
+      return `## Spacing (control sizes)\n\nCSS variable \`--spacing-hz-<name>\`; Tailwind \`h-hz-<name>\`, \`w-hz-<name>\`. Compact applies under \`density="compact"\`; small and large apply under HorizonProvider \`scale\` (regular is the default).\n\n${
+        table(["Name", "Comfortable", "Compact", "Small", "Small compact", "Large", "Large compact"], Object.entries(t.spacing).map(([k, v]) => [k, v, t.spacingCompact[k] ?? "", t.scale.small.spacing[k] ?? "", t.scale.small.spacingCompact[k] ?? "", t.scale.large.spacing[k] ?? "", t.scale.large.spacingCompact[k] ?? ""]))}`;
     case "radius":
       return `## Radius\n\nCSS variable \`--radius-hz-<name>\`; Tailwind \`rounded-hz-<name>\`. Nested surfaces are concentric: inner radius = outer radius − padding.\n\n${
         table(["Name", "Value"], Object.entries(t.radius))}`;

@@ -47,7 +47,7 @@ test("menu is a tray with grooves, a caps label and a mono shortcut", async () =
   ];
   render(<DropdownMenu defaultOpen items={items} />);
   const menu = await screen.findByRole("menu");
-  for (const c of ["hz-tray", "rounded-hz-tray", "p-2", "min-w-[240px]", "hz-overlay-motion"]) expect(cls(menu)).toContain(c);
+  for (const c of ["hz-tray", "rounded-hz-tray", "p-hz-tray-pad", "min-w-[240px]", "hz-overlay-motion"]) expect(cls(menu)).toContain(c);
   expect(cls(screen.getByText("Actions"))).toEqual(expect.arrayContaining(["hz-caps", "text-hz-fg-subtle"]));
   const sep = screen.getByRole("separator");
   expect(cls(sep)).toEqual(expect.arrayContaining(["h-px", "my-[8.5px]", "bg-hz-groove"]));

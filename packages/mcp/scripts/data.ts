@@ -63,6 +63,7 @@ export function buildMcpData(): McpData {
       colors: json.colors,
       spacing: tokens.spacing,
       spacingCompact: tokens.spacingCompact,
+      scale: tokens.scale,
       radius: tokens.radius,
       text: tokens.text,
       shadow: tokens.shadow,

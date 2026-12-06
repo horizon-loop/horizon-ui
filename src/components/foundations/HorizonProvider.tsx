@@ -1,11 +1,16 @@
 import { createContext, useContext, useMemo } from "react";
 import { Tooltip } from "radix-ui";
 import { cn } from "../../lib/cn";
-import type { Density, Theme } from "../../lib/types";
+import type { Density, Scale, Theme } from "../../lib/types";
 
 export interface HorizonProviderProps {
   theme?: Theme;
   density?: Density;
+  /** Whole-UI size: control heights, paddings, gaps, icon sizes, corner radii and (large) the type ramp. Depth,
+   * colour and motion are the same at every size, and every clickable size stays >= 24px. It also scales an app's
+   * own Tailwind v4 spacing utilities inside the provider (`p-4` is 14px at small, 18px at large); set
+   * `[--spacing:0.25rem]` on a wrapper to keep an area at the regular spacing. Default regular. */
+  scale?: Scale;
   /** Forces `data-hz-reduced-motion="true"` (disables all HorizonUI animation). */
   reducedMotion?: boolean;
   className?: string;
@@ -14,16 +19,16 @@ export interface HorizonProviderProps {
   children?: React.ReactNode;
 }
 
-interface HorizonContextValue { theme: Theme; density: Density; reducedMotion: boolean }
-const HorizonContext = createContext<HorizonContextValue>({ theme: "light", density: "comfortable", reducedMotion: false });
+interface HorizonContextValue { theme: Theme; density: Density; scale: Scale; reducedMotion: boolean }
+const HorizonContext = createContext<HorizonContextValue>({ theme: "light", density: "comfortable", scale: "regular", reducedMotion: false });
 
-/** Reads the nearest HorizonProvider's theme, density and reduced-motion setting. */
+/** Reads the nearest HorizonProvider's theme, density, scale and reduced-motion setting. */
 export function useHorizon(): HorizonContextValue {
   return useContext(HorizonContext);
 }
 
 /** Root of a HorizonUI tree: applies tokens via data attributes and provides tooltips. Nestable;
- * unset props inherit from the parent provider (top-level defaults: light / comfortable / false).
+ * unset props inherit from the parent provider (top-level defaults: light / comfortable / regular / false).
  *
  * @example
  * ```tsx
@@ -38,6 +43,7 @@ export function useHorizon(): HorizonContextValue {
 export function HorizonProvider({
   theme: themeProp,
   density: densityProp,
+  scale: scaleProp,
   reducedMotion: reducedMotionProp,
   className,
   style,
@@ -47,8 +53,9 @@ export function HorizonProvider({
   const parent = useContext(HorizonContext);
   const theme = themeProp ?? parent.theme;
   const density = densityProp ?? parent.density;
+  const scale = scaleProp ?? parent.scale;
   const reducedMotion = reducedMotionProp ?? parent.reducedMotion;
-  const value = useMemo(() => ({ theme, density, reducedMotion }), [theme, density, reducedMotion]);
+  const value = useMemo(() => ({ theme, density, scale, reducedMotion }), [theme, density, scale, reducedMotion]);
   return (
     <HorizonContext.Provider value={value}>
       <div
@@ -57,6 +64,7 @@ export function HorizonProvider({
         style={style}
         data-hz-theme={theme}
         data-hz-density={density}
+        data-hz-scale={scale}
         data-hz-reduced-motion={reducedMotion ? "true" : undefined}
       >
         <Tooltip.Provider delayDuration={400} skipDelayDuration={200}>

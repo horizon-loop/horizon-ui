@@ -90,7 +90,7 @@ test("Checkbox and Switch take their id from FormField; ShortcutInput and Inline
 
 /* R40 */
 test("list constants follow the menu spec", () => {
-  expect(TRAY).toBe("hz-tray rounded-hz-tray p-2");
+  expect(TRAY).toBe("hz-tray rounded-hz-tray p-hz-tray-pad");
   expect(OPTION).toContain("h-hz-list-row");
   expect(OPTION).toContain("rounded-hz-key");
   expect(OPTION).toContain("data-[highlighted]:bg-hz-key");

@@ -112,15 +112,20 @@ export function Tabs(props: TabsProps) {
                   {it.count != null && <Counter count={it.count} />}
                 </RTabs.Trigger>
                 {it.closable && (
+                  /* A fixed 24px target (WCAG 2.5.8, independent of the spacing scale) around the 4-unit circle. Margins keep
+                     the 4-unit footprint and the circle in place; the box reaches into the tab's right padding (1.5 units)
+                     and, at the small scale, ~1px into the next tab's padding, so it stacks above the tabs. */
                   <button
                     type="button"
                     tabIndex={-1}
                     aria-hidden="true"
                     aria-label={`Close ${typeof it.label === "string" ? it.label : it.value}`}
                     onClick={() => onClose?.(it.value)}
-                    className="relative z-10 -ml-1 mr-1 grid size-4 place-items-center rounded-full text-hz-fg-subtle hz-focus-ring hz-transition hover:bg-hz-hover-2 hover:text-hz-fg"
+                    className="group/close relative z-20 my-[calc(var(--spacing)*2_-_12px)] -ml-1.5 mr-[calc(var(--spacing)*5.5_-_24px)] flex size-[24px] items-center outline-none"
                   >
-                    <Icons.Close className="size-3" />
+                    <span className="ml-0.5 grid size-4 place-items-center rounded-full text-hz-fg-subtle outline-2 outline-offset-1 outline-transparent hz-transition group-hover/close:bg-hz-hover-2 group-hover/close:text-hz-fg group-focus-visible/close:outline-hz-focus-ring">
+                      <Icons.Close className="size-3" />
+                    </span>
                   </button>
                 )}
               </span>

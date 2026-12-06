@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.4.2 — 2026-12-05
+## 0.4.2 — 2026-12-06
 
-`@horizonloop/ui` 0.4.2 and `@horizonloop/a2ui` 0.4.2.
+`@horizonloop/ui` 0.4.2, `@horizonloop/a2ui` 0.4.2 and `@horizonloop/mcp` 0.4.1.
 
 ### Added
 
@@ -14,6 +14,17 @@
 - install.md covers more than `npm i`: the project's package manager and monorepos, npm's `min-release-age`, pages with
   no build step (an import map from esm.sh, or the browser build), IDE webviews (CSP, the host's theme) and what is not
   supported (React 18, other frameworks, utilities without Tailwind).
+- `HorizonProvider` `scale`: `"small" | "regular" | "large"`, the size of the whole UI, after macOS control sizes.
+  Regular is unchanged; small and large change control heights, paddings, gaps, icon sizes and corner radii (large
+  also steps the type up 1px), with the same depth and colour. Portals and `useHorizon()` carry it. It sets Tailwind's
+  `--spacing`, so an app's own Tailwind v4 spacing utilities inside the provider follow it too.
+  `HorizonA2UISurface` takes `scale` too (default: the enclosing provider's), and the MCP server's `get_tokens`
+  spacing table lists the small and large heights.
+- `CodeEditor` opens a context menu on right-click over a line or its gutter: Toggle breakpoint, Copy (the selection),
+  Copy line N, and Go to definition when you pass `onGoToDefinition` (called with the line and the identifier under
+  the pointer). `lineMenuItems` adds your own items after them.
+- `npm run check:targets` checks every playground section at each scale and density against WCAG 2.5.8 (target size
+  minimum) and fails on any undersized target that isn't allowlisted with its exception.
 
 ### Changed
 
@@ -22,6 +33,9 @@
   agents copy the skills from `plugins/horizonui/skills/`.
 - The plugin shares the packages' version: `npm run set-version -- <version>` sets the packages, the lockfile, the
   plugin and its marketplace entry, and the npm release stops while any of them differ.
+- Every pointer target meets WCAG 2.5.8 (24×24px or enough space around it). The Tabs close button, SplitPane
+  handles and DataGrid sort headers and column-resize handles have larger click areas with the same look.
+- Compact density rows are 24px instead of 22px, so stacked tree, list and grid rows meet WCAG 2.5.8.
 
 ## 0.4.1 — 2026-12-04
 

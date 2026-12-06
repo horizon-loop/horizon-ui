@@ -98,3 +98,32 @@ test("tokens.json gradient utilities name utilities that exist in tactile.css", 
   for (const g of json.gradients) expect(tactile, `${g.name} -> ${g.utility}`).toContain(`@utility ${g.utility} `);
   expect(Object.fromEntries(json.gradients.map((g) => [g.name, g.utility]))).toMatchObject({ ink: "bg-hz-ink-fill", accent: "bg-hz-accent-fill", thumb: "bg-hz-thumb" });
 });
+
+const px = (v: string) => Number.parseFloat(v);
+const scales = { regular: tokens, ...tokens.scale };
+
+test("every scale keeps menus concentric: tray radius = key radius + tray padding", () => {
+  for (const [name, s] of Object.entries(scales)) {
+    expect(px(s.radius.tray), name).toBe(px(s.radius.key) + px(s.inset["tray-pad"]));
+  }
+});
+
+test("every control and row height stays >= 24px at every scale and density (WCAG 2.5.8)", () => {
+  for (const [name, s] of Object.entries(scales)) {
+    for (const [k, v] of [...Object.entries(s.spacing), ...Object.entries(s.spacingCompact)]) expect(px(v), `${name} ${k}`).toBeGreaterThanOrEqual(24);
+  }
+});
+
+test("css restores regular geometry and sets heights per scale and density", () => {
+  const css = renderTokensCss(tokens);
+  const block = (sel: string) => { const at = css.indexOf(`${sel} {`); expect(at, sel).toBeGreaterThan(0); return css.slice(at, css.indexOf("}", at)); };
+  const regular = block('[data-hz-scale="regular"]');
+  expect(regular).toContain(`--spacing: ${tokens.unit};`);
+  for (const [k, v] of Object.entries(tokens.radius)) expect(regular).toContain(`--radius-hz-${k}: ${v};`);
+  for (const [k, [size]] of Object.entries(tokens.text)) expect(regular).toContain(`--text-hz-${k}: ${size};`);
+  for (const [name, s] of Object.entries(tokens.scale)) {
+    expect(block(`[data-hz-scale="${name}"]`)).toContain(`--spacing: ${s.unit};`);
+    expect(block(`[data-hz-scale="${name}"][data-hz-density="compact"]`)).toContain(`--spacing-hz-row: ${s.spacingCompact.row};`);
+    expect(block(`[data-hz-scale="${name}"][data-hz-density="comfortable"]`)).toContain(`--spacing-hz-control-sm: ${s.spacing["control-sm"]};`);
+  }
+});

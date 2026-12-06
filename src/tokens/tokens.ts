@@ -257,9 +257,47 @@ export const tokens = {
     "control-sm": "26px", "control-md": "30px", "control-lg": "36px", field: "34px", "field-lg": "40px",
     "key-sm": "30px", key: "40px", row: "26px", "list-row": "36px", "palette-row": "40px",
   },
+  /* Rows stay >= 24px so stacked rows pass WCAG 2.5.8 (target size minimum). */
   spacingCompact: {
     "control-sm": "24px", "control-md": "26px", "control-lg": "32px", field: "30px", "field-lg": "36px",
-    "key-sm": "26px", key: "34px", row: "22px", "list-row": "30px", "palette-row": "34px",
+    "key-sm": "26px", key: "34px", row: "24px", "list-row": "30px", "palette-row": "34px",
+  },
+  /* Padding inside a menu or list tray; radius.tray = radius.key + tray-pad keeps the highlight concentric. */
+  inset: { "tray-pad": "8px" },
+  /* Tailwind's spacing unit (--spacing): every p-*, m-*, gap-* and size-* utility is a multiple of it. */
+  unit: "0.25rem",
+  /* UI sizes (HorizonProvider `scale`), after macOS control sizes. Regular is the values above; small and large change
+   * geometry only (depth, colour and motion are shared). Every clickable size stays >= 24px (WCAG 2.5.8). `unit` also
+   * scales an app's own Tailwind v4 spacing inside the provider. Text keys not listed keep the regular ramp. */
+  scale: {
+    small: {
+      unit: "3.5px",
+      radius: { chip: "4px", control: "6px", field: "6px", key: "6px", card: "9px", tray: "10px", window: "10px" },
+      text: { md: ["13px", "18px"] },
+      inset: { "tray-pad": "4px" },
+      spacing: {
+        "control-sm": "24px", "control-md": "26px", "control-lg": "30px", field: "28px", "field-lg": "32px",
+        "key-sm": "26px", key: "32px", row: "24px", "list-row": "28px", "palette-row": "32px",
+      },
+      spacingCompact: {
+        "control-sm": "24px", "control-md": "24px", "control-lg": "28px", field: "24px", "field-lg": "28px",
+        "key-sm": "24px", key: "28px", row: "24px", "list-row": "24px", "palette-row": "28px",
+      },
+    },
+    large: {
+      unit: "4.5px",
+      radius: { chip: "7px", control: "10px", field: "10px", key: "10px", card: "14px", tray: "18px", window: "18px" },
+      text: { xs: ["12px", "16px"], sm: ["13px", "18px"], base: ["14px", "20px"], md: ["15px", "22px"] },
+      inset: { "tray-pad": "8px" },
+      spacing: {
+        "control-sm": "30px", "control-md": "34px", "control-lg": "40px", field: "38px", "field-lg": "44px",
+        "key-sm": "34px", key: "44px", row: "30px", "list-row": "40px", "palette-row": "44px",
+      },
+      spacingCompact: {
+        "control-sm": "26px", "control-md": "30px", "control-lg": "36px", field: "34px", "field-lg": "40px",
+        "key-sm": "30px", key: "40px", row: "26px", "list-row": "34px", "palette-row": "40px",
+      },
+    },
   },
   duration: { press: "90ms", "1": "120ms", "2": "180ms", "3": "260ms" },
   easing: {

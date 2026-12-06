@@ -129,13 +129,16 @@ export function OptionRow({ option: o, id, on, multiple, disabled, open, onPick,
         </span>
         {on && open && !multiple && <span className={cn("relative text-hz-xs text-hz-fg-subtle", NARROW_HIDE)}>Your pick</span>}
         {details && (
+          /* The 6-unit circle sits in a box of at least 24px (WCAG 2.5.8 at the small scale); margins keep the 6-unit footprint. */
           <button
             type="button" aria-expanded={open} aria-controls={open ? `${id}-more` : undefined}
             aria-label={`${open ? "Hide" : "Show"} trade-offs: ${o.label}`}
             onClick={() => onOpenChange(!open)}
-            className="relative -mr-1 grid size-6 shrink-0 place-items-center rounded-full text-hz-fg-subtle hz-transition hover:bg-hz-hover hover:text-hz-fg hz-focus-ring"
+            className="group/more relative my-[min(0px,calc(var(--spacing)*3_-_12px))] ml-[min(0px,calc(var(--spacing)*3_-_12px))] mr-[calc(min(0px,calc(var(--spacing)*3_-_12px))_-_var(--spacing))] grid size-[max(24px,calc(var(--spacing)*6))] shrink-0 place-items-center outline-none"
           >
-            {open ? <Icons.ChevronUp aria-hidden="true" className="size-3.5" /> : <Icons.ChevronDown aria-hidden="true" className="size-3.5" />}
+            <span className="grid size-6 place-items-center rounded-full text-hz-fg-subtle outline-2 outline-offset-1 outline-transparent hz-transition group-hover/more:bg-hz-hover group-hover/more:text-hz-fg group-focus-visible/more:outline-hz-focus-ring">
+              {open ? <Icons.ChevronUp aria-hidden="true" className="size-3.5" /> : <Icons.ChevronDown aria-hidden="true" className="size-3.5" />}
+            </span>
           </button>
         )}
       </div>

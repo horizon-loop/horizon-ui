@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Catalog, MessageProcessor, type ActionListener, type ComponentApi, type MessageProcessorOptions, type SurfaceModel } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
 import { A2uiSurface, createComponentImplementation, type ReactCatalogComponent } from "@a2ui/react";
-import { HorizonProvider, type Density, type Theme } from "@horizonloop/ui";
+import { HorizonProvider, type Density, type Scale, type Theme } from "@horizonloop/ui";
 import { COMPONENT_META, catalogDocument, type ChildRef, type ComponentName } from "./catalog.gen";
 import { views } from "./views";
 
@@ -89,13 +89,15 @@ export interface HorizonA2UISurfaceProps {
   theme?: Theme;
   /** Defaults to the enclosing HorizonProvider's density. */
   density?: Density;
+  /** Defaults to the enclosing HorizonProvider's scale (small, regular or large). */
+  scale?: Scale;
   className?: string;
 }
 
 /** One A2UI surface drawn with HorizonUI, in its own HorizonProvider. */
-export function HorizonA2UISurface({ surface, theme, density, className }: HorizonA2UISurfaceProps) {
+export function HorizonA2UISurface({ surface, theme, density, scale, className }: HorizonA2UISurfaceProps) {
   return (
-    <HorizonProvider theme={theme} density={density} className={className}>
+    <HorizonProvider theme={theme} density={density} scale={scale} className={className}>
       <A2uiSurface surface={surface} />
     </HorizonProvider>
   );
