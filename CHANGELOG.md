@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.3 — 2026-12-06
+
+`@horizonloop/ui` 0.4.3, `@horizonloop/a2ui` 0.4.3 and `@horizonloop/mcp` 0.4.2.
+
+### Security
+
+- `createHorizonProcessor` refuses an oversized A2UI payload before validation runs: an array over 10 000 items (the
+  renderer's own child-list cap) or over 200 000 values in one call. The A2UI renderer validates with zod 3, which can
+  exhaust memory on a huge array ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)); zod 3 has no
+  fixed release and `@a2ui/web_core` 0.17 requires it. The refusal is an A2UI validation error, thrown or sent to
+  `errorHandler` like any other. `options.limits` (`maxArrayLength`, `maxValues`) changes the caps.
+- `@horizonloop/mcp` 0.4.2: `validate_a2ui` goes through the same check.
+- `@horizonloop/ui` 0.4.3 has no changes; it moves with `@horizonloop/a2ui`.
+
 ## 0.4.2 — 2026-12-06
 
 `@horizonloop/ui` 0.4.2, `@horizonloop/a2ui` 0.4.2 and `@horizonloop/mcp` 0.4.1.

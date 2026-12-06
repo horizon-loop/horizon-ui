@@ -2,7 +2,7 @@
   {
     "advisory": "GHSA-mrhx-c7xc-m3w5",
     "package": "zod",
-    "reason": "Only via @horizonloop/a2ui: @a2ui/react and @a2ui/web_core 0.17 require zod ^3, and zod 3 has no fixed release (the fix is 4.6.6). Needs an oversized message against a size-limited collection; the agent is the only source.",
+    "reason": "@a2ui/react and @a2ui/web_core 0.17 require zod ^3, zod 3 has no fixed release (the fix is 4.6.6), and the MCP SDK resolves the same zod 3 in this workspace. Mitigated since 0.4.3: createHorizonProcessor (also behind the MCP server's validate_a2ui) refuses payloads with an array over 10 000 items or over 200 000 values before validation runs. MCP tool arguments come only from the local coding agent.",
     "review": "2027-01-15"
   }
 ]

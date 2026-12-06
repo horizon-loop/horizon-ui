@@ -1,7 +1,11 @@
 /* HorizonUI for @a2ui/react: the HorizonUI catalog, the A2UI basic catalog drawn with HorizonUI, and a surface that wraps
  * the renderer in HorizonUI's theme and density. Data binding, actions, functions and validation are the renderer's. */
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { Catalog, MessageProcessor, type ActionListener, type ComponentApi, type MessageProcessorOptions, type SurfaceModel } from "@a2ui/web_core";
+import {
+  A2uiValidationError, Catalog, MAX_DYNAMIC_CHILD_LIST_SIZE, MessageProcessor, mapErrorToRendererMessage,
+  type ActionListener, type ComponentApi, type ExecutionContext, type MessageProcessorOptions, type ProcessableMessagePayload,
+  type RendererErrorMessage, type SurfaceModel,
+} from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
 import { A2uiSurface, createComponentImplementation, type ReactCatalogComponent } from "@a2ui/react";
 import { HorizonProvider, type Density, type Scale, type Theme } from "@horizonloop/ui";
@@ -62,9 +66,72 @@ export const horizonBasicCatalog: Catalog<ReactCatalogComponent> = basicCatalog.
   components: [...basicCatalog.components.values()].map(implement),
 });
 
-/** A message processor that renders both catalogs with HorizonUI. `onAction` receives the user's actions for the agent. */
-export function createHorizonProcessor(onAction?: ActionListener, options?: MessageProcessorOptions): MessageProcessor<ReactCatalogComponent> {
-  return new MessageProcessor<ReactCatalogComponent>([horizonCatalog, horizonBasicCatalog], onAction, options);
+/** Caps on one payload, checked before the renderer validates it. Validation (zod 3) collects an issue per failing array
+ * element with no cap, so an oversized array from an agent could exhaust memory (GHSA-mrhx-c7xc-m3w5, unfixed in zod 3). */
+export interface A2uiPayloadLimits {
+  /** Longest array anywhere in the payload. Default 10 000, the renderer's own child-list cap. */
+  maxArrayLength?: number;
+  /** Most values (objects, arrays and leaves) in the payload. Default 200 000. */
+  maxValues?: number;
+}
+
+/** Throws an A2UI validation error (code `PAYLOAD_TOO_LARGE`) when `payload` breaks `limits`; walks it without recursion
+ * and stops at the first breach, so an oversized payload costs at most `maxValues` steps. */
+function checkPayload(payload: unknown, { maxArrayLength = MAX_DYNAMIC_CHILD_LIST_SIZE, maxValues = 200_000 }: A2uiPayloadLimits): void {
+  const tooLarge = (why: string) => new A2uiValidationError(why, undefined, "PAYLOAD_TOO_LARGE");
+  const stack: unknown[] = [payload];
+  let values = 1;
+  while (stack.length) {
+    const v = stack.pop();
+    if (v === null || typeof v !== "object") continue;
+    const items = Array.isArray(v) ? v : Object.values(v);
+    if (Array.isArray(v) && v.length > maxArrayLength) throw tooLarge(`Array of ${v.length} items exceeds the limit of ${maxArrayLength}`);
+    values += items.length;
+    if (values > maxValues) throw tooLarge(`Payload has more than ${maxValues} values`);
+    for (const item of items) stack.push(item);
+  }
+}
+
+/** A MessageProcessor that refuses oversized payloads before they reach validation. */
+class HorizonMessageProcessor extends MessageProcessor<ReactCatalogComponent> {
+  constructor(onAction: ActionListener | undefined, private readonly opts: MessageProcessorOptions & { limits?: A2uiPayloadLimits } = {}) {
+    super([horizonCatalog, horizonBasicCatalog], onAction, opts);
+  }
+
+  /** True when the payload fits; otherwise reports the error like the renderer does (throw, or errorHandler when `reportErrorsOnly`). */
+  private fits(payload: unknown): boolean {
+    try {
+      checkPayload(payload, this.opts.limits ?? {});
+      return true;
+    } catch (err) {
+      if (!this.opts.reportErrorsOnly) throw err;
+      this.opts.errorHandler?.(mapErrorToRendererMessage(err));
+      return false;
+    }
+  }
+
+  override processMessages(messages: ProcessableMessagePayload, context?: ExecutionContext): void {
+    if (this.fits(messages)) super.processMessages(messages, context);
+  }
+
+  override processMessagesWithErrors(messages: unknown, context?: ExecutionContext): RendererErrorMessage[] {
+    try {
+      checkPayload(messages, this.opts.limits ?? {});
+    } catch (err) {
+      return [mapErrorToRendererMessage(err)];
+    }
+    return super.processMessagesWithErrors(messages, context);
+  }
+
+  override async processMessagesAsync(messages: ProcessableMessagePayload, context?: ExecutionContext) {
+    return this.fits(messages) ? super.processMessagesAsync(messages, context) : [];
+  }
+}
+
+/** A message processor that renders both catalogs with HorizonUI. `onAction` receives the user's actions for the agent.
+ * Payloads over `options.limits` (default: arrays of 10 000 items, 200 000 values) are rejected before validation. */
+export function createHorizonProcessor(onAction?: ActionListener, options?: MessageProcessorOptions & { limits?: A2uiPayloadLimits }): MessageProcessor<ReactCatalogComponent> {
+  return new HorizonMessageProcessor(onAction, options);
 }
 
 /** The surfaces a processor holds, kept current as the agent creates and deletes them. */

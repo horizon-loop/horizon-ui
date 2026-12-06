@@ -192,3 +192,27 @@ test("OpenUI Lang renders with the HorizonUI library", async () => {
   expect(horizonOpenUILibrary.prompt().length).toBeGreaterThan(1000);
   expect(consoleErrors).toEqual([]);
 });
+
+test("oversized payloads are refused before validation, valid ones still render", () => {
+  const messages = fixture("approval-card.json");
+  const huge = structuredClone(messages);
+  huge[1].updateComponents.components.push({ id: "spam", component: "Column", children: Array.from({ length: 10_001 }, (_, i) => `c${i}`) });
+  const processor = createHorizonProcessor();
+  expect(() => processor.processMessages(huge)).toThrow(/10001 items exceeds the limit of 10000/);
+  expect(processor.model.surfacesMap.size).toBe(0);
+  const [error, ...rest] = processor.processMessagesWithErrors(huge);
+  expect(rest).toEqual([]);
+  expect(error.error.code).toBe("VALIDATION_FAILED");
+  expect(JSON.stringify(error)).toMatch(/exceeds the limit of 10000/);
+
+  const capped = createHorizonProcessor(undefined, { limits: { maxValues: 50 } });
+  expect(() => capped.processMessages(messages)).toThrow(/more than 50 values/);
+  const reported: unknown[] = [];
+  const quiet = createHorizonProcessor(undefined, { limits: { maxValues: 50 }, reportErrorsOnly: true, errorHandler: (e) => { reported.push(e); } });
+  expect(() => quiet.processMessages(messages)).not.toThrow();
+  expect(reported).toHaveLength(1);
+
+  const ok = createHorizonProcessor();
+  ok.processMessages(messages);
+  expect(ok.model.surfacesMap.has(messages[0].createSurface.surfaceId)).toBe(true);
+});
