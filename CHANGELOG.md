@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.5 — 2026-12-06
+
+`@horizonloop/ui` 0.4.5 and `@horizonloop/a2ui` 0.4.5 (no changes; they move with the release line).
+
+### Added
+
+- The HorizonUI MCP server is hosted at `https://mcp.horizonui.dev/mcp`: the same docs, tokens and A2UI validation as
+  `npx -y @horizonloop/mcp`, with nothing to install. `render` stays local (it needs a browser). Sign-in is optional:
+  20 tool calls a minute per IP without it, 240 a minute with a GitHub sign-in. It keeps no request bodies; each tool
+  call counts one anonymous event (tool and client name).
+
 ## 0.4.4 — 2026-12-06
 
 `@horizonloop/ui` 0.4.4 and `@horizonloop/a2ui` 0.4.4 (no changes; it moves with `@horizonloop/ui`). Includes the
