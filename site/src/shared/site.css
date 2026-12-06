@@ -464,8 +464,11 @@ body { margin: 0; }
 .a2-catalog-row { display: flex; justify-content: center; margin-top: 24px; }
 .cmp { position: relative; padding: 12px; border-radius: 24px; background: var(--color-hz-panel);
   box-shadow: inset 0 0 0 1px var(--line), 0 40px 120px -40px color-mix(in oklch, var(--color-hz-ai-1) 45%, transparent); }
-.cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 12px; }
+/* Tabs centred, the timer at the end: a three-column bar whose empty first column balances the timer's. */
+.cmp-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 0 12px; }
+.cmp-bar::before { content: ""; }
 .cmp-bar > :first-child { max-width: 100%; overflow-x: auto; }
+.cmp-bar > .cmp-timer { justify-self: end; }
 .cmp-side { display: none; }
 /* The pause key sits in a ring that fills while an answer rests; when it closes, the next tab starts. */
 .cmp-timer { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; }
@@ -485,6 +488,8 @@ body { margin: 0; }
 .a2l-winfoot b[data-kind="markdown"] { color: var(--color-hz-fg-muted); }
 @media (max-width: 760px) {
   .cmp { padding: 8px; border-radius: 20px; }
+  .cmp-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .cmp-bar::before { display: none; }
   .cmp-side { display: flex; justify-content: center; padding: 0 0 8px; }
   .cmp-stage { grid-template-columns: minmax(0, 1fr); }
   .cmp[data-side="with"] .cmp-without, .cmp[data-side="without"] .cmp-with { display: none; }
