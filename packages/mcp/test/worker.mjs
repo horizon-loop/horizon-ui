@@ -148,7 +148,10 @@ try {
 
   // Signed out: 20 tool calls a minute from one address; the 21st is told to sign in.
   const toolCall = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_tokens", arguments: { category: "radius" } } });
-  for (let i = 1; i <= 20; i++) assert.equal((await post(toolCall, "10.3.0.1")).status, 200, `anonymous call ${i}`);
+  for (let i = 1; i <= 20; i++) {
+    const res = await post(toolCall, "10.3.0.1");
+    if (res.status !== 200) assert.fail(`anonymous call ${i}: ${res.status} ${(await res.text()).slice(0, 500)}`);
+  }
   const refused = await post(toolCall, "10.3.0.1");
   assert.equal(refused.status, 401);
   const challenge = refused.headers.get("www-authenticate") ?? "";
