@@ -1,10 +1,12 @@
 /* The hosted HorizonUI MCP server, https://mcp.horizonui.dev/mcp: a Cloudflare Worker serving create-server.ts over
  * Streamable HTTP, stateless (a fresh server and transport per request, JSON answers, no SSE), without render. Request
  * bodies are never logged: validate_a2ui input can hold the user's own data. Each tool call sends one PostHog event
- * with the tool's name and the client's name, never arguments or identity. */
+ * with the tool's name and the client's name, never arguments or identity. Rate limits and the optional GitHub
+ * sign-in are worker-auth.ts's. */
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import data from "hz:data";
 import { DATA_TOOLS, createServer } from "./create-server";
+import { withSignIn } from "./worker-auth";
 import { isRecord } from "./messages";
 // Evaluated at startup, not inside the first validate_a2ui call: it bundles the renderer, React included.
 import "./validate";
@@ -14,15 +16,22 @@ export interface Env {
   POSTHOG_PROJECT_TOKEN?: string;
 }
 
-/** Decides whether a request with this many tool calls runs: a refusal response, or undefined to go ahead. */
-export type Admit = (toolCalls: number) => Promise<Response | undefined>;
+/** Why a request is not served: the HTTP status, the JSON-RPC error message, extra headers. */
+export interface Refusal {
+  status: number;
+  message: string;
+  headers: Record<string, string>;
+}
+
+/** Decides whether a request with this many tool calls runs: a refusal, or undefined to go ahead. */
+export type Admit = (toolCalls: number) => Promise<Refusal | undefined>;
 
 const MAX_BODY = 256 * 1024;
 /** JSON-RPC batches: older clients may send a few messages at once; more is not a client. */
 const MAX_MESSAGES = 8;
 const POSTHOG_CAPTURE = "https://b.horizonui.dev/i/v0/e/";
 
-export function rpcError(status: number, code: number, message: string, headers?: Record<string, string>): Response {
+function rpcError(status: number, code: number, message: string, headers?: Record<string, string>): Response {
   return Response.json({ jsonrpc: "2.0", error: { code, message }, id: null }, { status, headers });
 }
 
@@ -89,8 +98,9 @@ function sendEvents(env: Env, ctx: ExecutionContext, tools: string[], client: st
   }
 }
 
-/** One POST /mcp: size and batch caps, then `admit` with the request's tool-call count, then the MCP server. */
-export async function serveMcp(request: Request, env: Env, ctx: ExecutionContext, admit: Admit): Promise<Response> {
+/** One request to /mcp: POST only, size and batch caps, then `admit` with its tool-call count, then the MCP server. */
+async function serveMcp(request: Request, env: Env, ctx: ExecutionContext, admit: Admit): Promise<Response> {
+  if (request.method !== "POST") return rpcError(405, -32000, "Method not allowed: this server is stateless and answers POST only.", { Allow: "POST" });
   const text = await readCapped(request);
   if (text === undefined) return rpcError(413, -32600, `Request body over ${MAX_BODY / 1024} KB.`);
   let body: unknown;
@@ -103,7 +113,7 @@ export async function serveMcp(request: Request, env: Env, ctx: ExecutionContext
   if (messages.length > MAX_MESSAGES) return rpcError(400, -32600, `At most ${MAX_MESSAGES} messages per request.`);
   const calls = messages.filter((m) => isRecord(m) && m.method === "tools/call");
   const refused = await admit(calls.length);
-  if (refused) return refused;
+  if (refused) return rpcError(refused.status, -32001, refused.message, refused.headers);
 
   const server = createServer(data);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
@@ -121,16 +131,8 @@ export async function serveMcp(request: Request, env: Env, ctx: ExecutionContext
 }
 
 /** GET / : what this endpoint serves, for uptime checks and the curious. */
-export function health(): Response {
+function health(): Response {
   return Response.json({ name: "horizonui", version: data.version, mcp: "/mcp", tools: DATA_TOOLS });
 }
 
-export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/" && request.method === "GET") return health();
-    if (pathname !== "/mcp") return new Response("Not found\n", { status: 404 });
-    if (request.method !== "POST") return rpcError(405, -32000, "Method not allowed: this server is stateless and answers POST only.", { Allow: "POST" });
-    return serveMcp(request, env, ctx, async () => undefined);
-  },
-} satisfies ExportedHandler<Env>;
+export default withSignIn(serveMcp, health);
