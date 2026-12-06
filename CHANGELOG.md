@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.7 — 2026-12-06
+
+`@horizonloop/ui` 0.4.7 and `@horizonloop/a2ui` 0.4.7 (no changes; they move with the release line).
+
+### Changed
+
+- The hosted MCP server's sign-in and error pages (mcp.horizonui.dev) are drawn with HorizonUI, dark or light with
+  the system setting.
+
 ## 0.4.6 — 2026-12-06
 
 `@horizonloop/ui` 0.4.6 (no changes; it moves with the release line) and `@horizonloop/a2ui` 0.4.6.
