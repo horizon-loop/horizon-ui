@@ -458,6 +458,38 @@ body { margin: 0; }
 /* No overscroll containment: at either end of the chat a swipe or wheel carries on into the page instead of trapping it. */
 .a2l-chat { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; overflow-y: auto; scrollbar-width: thin;
   background: radial-gradient(60% 40% at 30% 0%, color-mix(in oklch, var(--color-hz-ai-1) 9%, transparent), transparent 70%), var(--color-hz-canvas); }
+/* The hook (Compare): one framed stage, tabs on top, the same prompt answered as Markdown and as a HorizonUI surface. */
+.cmp-wrap { position: relative; margin-top: 40px; }
+.cmp-wrap > .horizon { left: calc(50% - 50vw); right: calc(50% - 50vw); }
+.a2-catalog-row { display: flex; justify-content: center; margin-top: 24px; }
+.cmp { position: relative; padding: 12px; border-radius: 24px; background: var(--color-hz-panel);
+  box-shadow: inset 0 0 0 1px var(--line), 0 40px 120px -40px color-mix(in oklch, var(--color-hz-ai-1) 45%, transparent); }
+.cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 12px; }
+.cmp-bar > :first-child { max-width: 100%; overflow-x: auto; }
+.cmp-side { display: none; }
+.cmp-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.cmp-pane { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; height: 600px; padding: 20px 20px 0; overflow: hidden;
+  border-radius: 16px; background: var(--color-hz-canvas); box-shadow: inset 0 0 0 1px var(--line); animation: a2l-in .35s ease-out both; }
+.cmp-with { background: radial-gradient(70% 40% at 70% 0%, color-mix(in oklch, var(--color-hz-ai-1) 10%, transparent), transparent 70%), var(--color-hz-canvas); }
+/* The panes end in a fade, not a cut: the answers run longer than the frame on purpose. */
+.cmp-pane::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--color-hz-canvas)); }
+.cmp-tag { align-self: center; margin: 0; padding: 3px 12px; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 500;
+  color: var(--color-hz-fg-muted); background: var(--color-hz-hover); box-shadow: inset 0 0 0 1px var(--line); }
+.cmp-tag-with { color: var(--color-hz-fg); }
+.cmp-answer { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cmp-reply { margin: 0; font-size: 14px; line-height: 22px; color: var(--color-hz-fg); }
+.cmp-md { font-size: 14px; line-height: 22px; color: var(--color-hz-fg-muted); }
+@media (max-width: 760px) {
+  .cmp { padding: 8px; border-radius: 20px; }
+  .cmp-side { display: flex; justify-content: center; padding: 0 0 8px; }
+  .cmp-stage { grid-template-columns: minmax(0, 1fr); }
+  .cmp[data-side="with"] .cmp-without, .cmp[data-side="without"] .cmp-with { display: none; }
+  .cmp-pane { height: 560px; padding: 16px 14px 0; }
+  .cmp-tag { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cmp-pane { animation: none; } }
+
 /* The exchange, shared by the stage and the windows. */
 .a2l-ask { display: flex; justify-content: flex-end; }
 .a2l-bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; font-size: 14px; line-height: 20px; color: var(--color-hz-fg);

@@ -11,7 +11,8 @@ import { GuideHead, usePlatformGuide } from "../shared/PlatformGuide";
 import { Playground } from "./Playground";
 import type { PlaygroundLoad } from "./Playground";
 import { Samples } from "./Samples";
-import { AgentWindow, HeroStage } from "./live/LiveAgent";
+import { AgentWindow } from "./live/LiveAgent";
+import { Compare } from "./Compare";
 import type { WindowAgent } from "./live/LiveAgent";
 import { formatMessages, surfaceMessages } from "./live/hooks";
 import type { Scenario } from "./live/scenario";
@@ -46,21 +47,23 @@ function Hero({ theme }: { theme: Theme }) {
         <p className="eyebrow">Generative UI · A2UI 1.0</p>
         <h1 className="display h1">Agents reply <span className="dim">in HorizonUI.</span></h1>
         <p className="lede">
-          HorizonUI is agentic-first, and an A2UI catalog. An agent sends a surface as a flat list of HorizonUI components and a data model; your app
-          draws it with HorizonUI on the web, in Compose, in SwiftUI, on GPUI and on zgx, light or dark, and sends the user&apos;s actions back.
+          An A2UI catalog: your agent sends HorizonUI components and data, and your app draws them natively, on the web, in Compose,
+          SwiftUI, GPUI and zgx.
         </p>
-        <div className="a2-catalog">
-          <span className="a2-catalog-tag">Catalog</span>
-          <a className="mono" href={siteHref("a2ui", "catalog")}>{CATALOG_URL}</a>
-          <IconButton variant="ghost" size="sm" label="Copy the catalog URL" icon={<Icons.Copy />} onClick={() => copyText(CATALOG_URL)} />
-        </div>
         <div className="ctas">
           <a className="pill bg-hz-ink-fill text-hz-on-ink shadow-hz-fill hz-focus-ring" href="#samples">Browse the samples<Icons.ArrowRight aria-hidden="true" /></a>
           <a className="pill pill-key hz-key hz-focus-ring" href="#playground">Open the playground</a>
           <a className="pill pill-key hz-key hz-focus-ring" href={siteHref("a2ui", "agentSide")}>Agent Integrations</a>
         </div>
       </div>
-      <div className="wrap"><HeroStage scenarios={SCENARIOS} theme={theme} /></div>
+      <div className="wrap"><Compare theme={theme} /></div>
+      <div className="wrap a2-catalog-row">
+        <div className="a2-catalog">
+          <span className="a2-catalog-tag">Catalog</span>
+          <a className="mono" href={siteHref("a2ui", "catalog")}>{CATALOG_URL}</a>
+          <IconButton variant="ghost" size="sm" label="Copy the catalog URL" icon={<Icons.Copy />} onClick={() => copyText(CATALOG_URL)} />
+        </div>
+      </div>
     </header>
   );
 }
