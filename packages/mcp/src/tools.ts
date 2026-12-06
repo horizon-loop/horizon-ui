@@ -152,11 +152,14 @@ export function formatReport(r: A2uiReport, strict: boolean): string {
   const mode = strict ? "strict" : "relaxed";
   const surfaces = r.surfaces.length ? `surface${r.surfaces.length === 1 ? "" : "s"} ${r.surfaces.join(", ")}` : "no surface";
   if (!r.problems.length) return `ok: ${r.messages} message${r.messages === 1 ? "" : "s"} pass ${mode} validation against the HorizonUI catalog (${surfaces}).`;
-  const out = [`${r.problems.length} of ${r.messages} messages rejected (${mode} validation):`, ""];
+  const rejected = new Set(r.problems.map((p) => p.message)).size;
+  const total = r.problems.reduce((n, p) => n + (p.omitted ?? 1), 0);
+  const out = [`${total} problem${total === 1 ? "" : "s"} in ${rejected} of ${r.messages} messages (${mode} validation):`, ""];
   for (const p of r.problems) {
     const where = [p.kind, p.surfaceId && `surface ${p.surfaceId}`].filter(Boolean).join(", ");
-    const what = p.componentId ? `component "${p.componentId}"${p.component ? ` (${p.component})` : ""}: ` : "";
-    out.push(`- message ${p.message}${where ? ` (${where})` : ""}: ${what}${p.error}${p.fields.length ? ` [fields: ${p.fields.join(", ")}]` : ""}`);
+    const what = p.componentId ? `component "${p.componentId}"${p.component ? ` (${p.component})` : ""}` : "";
+    const at = [what, p.path && `at ${p.path}`].filter(Boolean).join(" ");
+    out.push(`- message ${p.message}${where ? ` (${where})` : ""}: ${at ? `${at}: ` : ""}${p.error}`);
   }
   return out.join("\n");
 }

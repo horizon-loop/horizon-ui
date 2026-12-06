@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { tsImport } from "tsx/esm/api";
+import { checkReports } from "./a2ui-cases.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(process.argv[2] ?? tmpdir());
@@ -61,6 +62,7 @@ try {
 
   const gpui = await call("get_install", { framework: "gpui" });
   assert.match(textOf(gpui), /Cargo\.toml/);
+  assert.match(textOf(gpui), /tag = "v0\.4\.4"/);
   const unknown = await call("get_install", { framework: "flutter" });
   assert.ok(unknown.isError);
   assert.match(textOf(unknown), /`react`/);
@@ -82,6 +84,7 @@ try {
   });
   assert.match(textOf(broken), /component "w" \(FooWidget\)/, textOf(broken));
   console.log(`  ${textOf(broken).split("\n").pop()}`);
+  await checkReports(call, textOf);
 
   savePng(await call("render", { target: "Button", theme: "dark" }), "mcp-button.png");
   savePng(await call("render", { target: messages, theme: "light" }), "mcp-surface.png");

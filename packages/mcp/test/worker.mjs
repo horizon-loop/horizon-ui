@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { tsImport } from "tsx/esm/api";
+import { checkReports } from "./a2ui-cases.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PKG = join(HERE, "..");
@@ -97,7 +98,9 @@ try {
   assert.match(textOf(await call("get_component", { name: "Toolbar" })), /## Props\n\n\| Prop \| Type \| Default \| Description \|/);
   assert.match(textOf(await call("get_component", { name: "toolbar", runtime: "compose" })), /## Compose \(Kotlin, horizon-native\)/);
   assert.ok((await call("get_component", { name: "Toolbarr" })).isError);
-  assert.match(textOf(await call("get_install", { framework: "gpui" })), /Cargo\.toml/);
+  const gpui = textOf(await call("get_install", { framework: "gpui" }));
+  assert.match(gpui, /Cargo\.toml/);
+  assert.match(gpui, /tag = "v0\.4\.4"/);
   assert.ok((await call("get_install", { framework: "flutter" })).isError);
   const tokens = textOf(await call("get_tokens", {}));
   for (const h of ["Colors", "Spacing", "Radius", "Text", "Shadow"]) assert.match(tokens, new RegExp(`## ${h}`));
@@ -111,6 +114,7 @@ try {
     ],
   });
   assert.match(textOf(broken), /component "w" \(FooWidget\)/);
+  await checkReports(call, textOf);
   const render = await client.callTool({ name: "render", arguments: { target: "Button" } }).catch((e) => ({ isError: true, content: [{ type: "text", text: String(e) }] }));
   assert.ok(render.isError, "render answered on the hosted server");
   console.log("✓ render: unknown tool");

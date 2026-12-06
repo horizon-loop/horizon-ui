@@ -100,7 +100,7 @@ args = ["-y", "@horizonloop/mcp"]
 | `get_component` | `name`, `runtime?` | The component's Markdown page: import, description, props table with types and defaults, keyboard, examples, related components. `runtime` (`compose`, `swiftui` or `gpui`) adds its native counterpart and a usage snippet. |
 | `get_install` | `framework` | That framework's setup steps with code: `react`, `android`, `ios`, `kmp`, `compose`, `macos`, `gpui`, `zgx`. An unknown id lists the valid ones. |
 | `get_tokens` | `category?` | Design tokens with their CSS variables and Tailwind utilities, light and dark: `colors`, `spacing`, `radius`, `text`, `shadow`, `gradient`, `font`, `motion`. All of them when omitted. |
-| `validate_a2ui` | `messages`, `strict = true` | Runs A2UI 1.0 messages (a JSON array, one envelope, or JSONL text) through the `@horizonloop/a2ui` processor, both catalogs, strict validation by default. Returns `ok`, or each rejected message with its component id, component type, error and flagged fields. |
+| `validate_a2ui` | `messages`, `strict = true` | Runs A2UI 1.0 messages (a JSON array, one envelope, or JSONL text) through the `@horizonloop/a2ui` processor, both catalogs, strict validation by default. Returns `ok`, or every problem, up to 20 per message: its component id and type, the JSON path of the faulty value in the message, and what the catalog expects there (`expected one of "low", "medium", "high", got "extreme"`). |
 | `render` | `target`, `theme = light`, `width?` | A PNG of a component's first story (`target: "Button"`) or of A2UI messages, drawn by HorizonUI in a headless browser. Local server only. |
 
 ## Resources
