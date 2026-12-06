@@ -10,8 +10,9 @@
  *
  * The KV (OAUTH_KV) keeps, beside each grant, only the GitHub id (as the grant's user) and login (encrypted props). */
 import { AuthorizationError, CimdFetchError, OAuthProvider, authorizationErrorRedirect } from "@cloudflare/workers-oauth-provider";
-import type { ConsentDescription, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
+import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import type { Admit, Env as McpEnv } from "./worker";
+import { PAGES_CSS_PATH, consentPage, failurePage, pagesCss } from "./worker-pages";
 
 export interface Env extends McpEnv {
   OAUTH_KV: KVNamespace;
@@ -40,29 +41,6 @@ const USER_PER_MINUTE = 240;
 async function within(limiter: RateLimit, key: string, calls: number): Promise<boolean> {
   for (let i = 0; i < calls; i++) if (!(await limiter.limit({ key })).success) return false;
   return true;
-}
-
-const escape = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-function page(title: string, body: string, init?: ResponseInit): Response {
-  const headers = new Headers(init?.headers);
-  headers.set("Content-Type", "text/html; charset=utf-8");
-  return new Response(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escape(title)}</title>`
-      + `<body style="font:16px/1.5 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem">${body}</body></html>`,
-    { ...init, headers },
-  );
-}
-
-function consentPage(d: ConsentDescription, handle: string, headers: Headers): Response {
-  const name = escape(d.clientName);
-  const origin = d.clientDomain ? `Published by <strong>${escape(d.clientDomain)}</strong>.` : "This app registered itself; its name is not verified.";
-  return page(`Sign in to HorizonUI MCP`, `<h1>Sign in to HorizonUI MCP from ${name}?</h1>
-<p>${origin} Access goes to <strong>${escape(d.redirectHost)}</strong>.</p>
-${d.redirectIsLoopback ? "<p><strong>This sends access to an app on your computer.</strong> Continue only if you just started signing in from it.</p>" : ""}
-<p>Signing in lifts the limit from ${ANON_PER_MINUTE} to ${USER_PER_MINUTE} tool calls a minute. GitHub tells us your account id and login, nothing else: no email, no repositories.</p>
-<form method="post"><input type="hidden" name="handle" value="${escape(handle)}">
-<p><button name="decision" value="approve">Continue with GitHub</button> <button name="decision" value="deny">Cancel</button></p></form>`, { headers });
 }
 
 const base64url = (bytes: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -112,7 +90,7 @@ async function signInPages(request: Request, env: Env): Promise<Response> {
       if (await oauth.isConsentRemembered(request, auth, remember)) return await toGitHub(oauth, env, url.origin, auth);
       const details = await oauth.describeConsent(auth);
       const consent = await oauth.beginConsent(auth);
-      return consentPage(details, consent.handle, consent.headers);
+      return consentPage(details, consent.handle, { anonymous: ANON_PER_MINUTE, signedIn: USER_PER_MINUTE }, consent.headers);
     }
     if (url.pathname === "/authorize" && request.method === "POST") {
       const form = await request.formData();
@@ -136,7 +114,7 @@ async function signInPages(request: Request, env: Env): Promise<Response> {
       try {
         user = await githubUser(env, url.origin, code, resumed.data.verifier);
       } catch (e) {
-        return page("Sign-in failed", `<h1>Sign-in failed</h1><p>${escape(e instanceof Error ? e.message : String(e))} Start again from your MCP client.</p>`, { status: 502 });
+        return failurePage(e instanceof Error ? e.message : String(e), 502);
       }
       const { redirectTo } = await oauth.completeAuthorization({
         request: resumed.request,
@@ -153,7 +131,7 @@ async function signInPages(request: Request, env: Env): Promise<Response> {
     if (e instanceof AuthorizationError && e.redirectTo) return Response.redirect(e.redirectTo, 302);
     if (e instanceof AuthorizationError || e instanceof CimdFetchError) {
       const message = e instanceof AuthorizationError ? e.description : "This app could not be verified.";
-      return page("Sign-in failed", `<h1>Sign-in failed</h1><p>${escape(message)} Start again from your MCP client.</p>`, { status: 400 });
+      return failurePage(message, 400);
     }
     throw e;
   }
@@ -200,6 +178,7 @@ export function withSignIn(serve: ServeMcp, health: () => Response): ExportedHan
         return Response.redirect(url.href, 308);
       }
       if (url.pathname === "/" && request.method === "GET") return health();
+      if (url.pathname === PAGES_CSS_PATH && request.method === "GET") return pagesCss();
       if (url.pathname === "/mcp" && !request.headers.has("authorization")) {
         // Cloudflare sets this header itself; a client cannot choose its own key.
         const ip = request.headers.get("cf-connecting-ip") ?? "unknown";

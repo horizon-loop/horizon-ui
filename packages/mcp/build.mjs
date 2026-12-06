@@ -5,12 +5,16 @@
  *   dist/server.js        the MCP server on stdio; dist/cli.js the bin (server by default, plus shot and validate)
  *   dist/render/          the render page: HorizonUI, the A2UI renderer and every story in one classic script
  *   dist-worker/worker.js with --worker: the hosted server (src/worker.ts) for Cloudflare Workers, everything bundled,
- *                         data.json included; wrangler.jsonc deploys it as is. Not part of the npm package.
+ *                         data.json and its pages' stylesheet (src/pages.css) included; wrangler.jsonc deploys it as
+ *                         is. Not part of the npm package.
  *
  * HorizonUI and @horizonloop/a2ui are bundled from their sources; the MCP SDK, playwright-core and zod stay external
  * (the package's dependencies). Needs the repo's dist/horizon-ui.css (npm run build at the root). */
 import { build } from "esbuild";
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tsImport } from "tsx/esm/api";
@@ -107,6 +111,22 @@ if (process.argv.includes("--worker")) {
       b.onLoad({ filter: /.*/, namespace: "hz-data" }, () => ({ contents: `export default JSON.parse(${JSON.stringify(JSON.stringify(data))});`, loader: "js" }));
     },
   };
+  /* hz:pages-css: HorizonUI's stylesheet with the utilities the sign-in pages use, and its content hash (the URL the
+   * Worker serves it at). */
+  const pagesCssFile = join(tmpdir(), `hz-pages-${process.pid}.css`);
+  execFileSync(join(ROOT, "node_modules/.bin/tailwindcss"), ["-i", "src/pages.css", "-o", pagesCssFile, "--minify"], { cwd: HERE, stdio: "inherit" });
+  const pagesCss = readFileSync(pagesCssFile, "utf8");
+  rmSync(pagesCssFile);
+  const hzPagesCss = {
+    name: "hz-pages-css",
+    setup(b) {
+      b.onResolve({ filter: /^hz:pages-css$/ }, () => ({ path: "hz:pages-css", namespace: "hz-pages-css" }));
+      b.onLoad({ filter: /.*/, namespace: "hz-pages-css" }, () => ({
+        contents: `export const css = ${JSON.stringify(pagesCss)}; export const hash = ${JSON.stringify(createHash("sha256").update(pagesCss).digest("hex").slice(0, 12))};`,
+        loader: "js",
+      }));
+    },
+  };
   // Written over in place, not cleared first: a running `wrangler dev` keeps the file open and reloads on change.
   const WORKER = join(HERE, "dist-worker");
   await build({
@@ -127,7 +147,7 @@ if (process.argv.includes("--worker")) {
     alias,
     define,
     external: ["cloudflare:*"],
-    plugins: [hzData],
+    plugins: [hzData, hzPagesCss],
     legalComments: "none",
     logLevel: "info",
   });

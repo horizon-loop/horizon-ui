@@ -167,6 +167,27 @@ try {
   const health = await (await fetch(`${BASE}/`)).json();
   assert.deepEqual(health.tools, ["search_components", "get_component", "get_install", "get_tokens", "validate_a2ui"]);
 
+  // The consent page: HorizonUI markup, the app's own name escaped, the form posting the handle, the stylesheet served.
+  const registered = await (await fetch(`${BASE}/register`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ client_name: "Evil <img src=x onerror=alert(1)>", redirect_uris: ["http://127.0.0.1:33418/callback"], token_endpoint_auth_method: "none", grant_types: ["authorization_code"], response_types: ["code"] }),
+  })).json();
+  const pkce = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("v".repeat(50)))).toString("base64url");
+  const consent = await fetch(`${BASE}/authorize?${new URLSearchParams({ response_type: "code", client_id: registered.client_id, redirect_uri: "http://127.0.0.1:33418/callback", state: "s", code_challenge: pkce, code_challenge_method: "S256", resource: `${BASE}/mcp` })}`);
+  assert.equal(consent.status, 200);
+  const page = await consent.text();
+  assert.match(page, /data-hz-theme="dark"/);
+  assert.match(page, /Evil &lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(page, /<img src=x/);
+  assert.match(page, /name="handle" value="[^"]+"/);
+  assert.match(page, /<button type="submit"[^>]*value="approve" name="decision"/);
+  const stylesheet = /<link rel="stylesheet" href="([^"]+)"/.exec(page)?.[1];
+  const styles = await fetch(`${BASE}${stylesheet}`);
+  assert.equal(styles.headers.get("content-type"), "text/css; charset=utf-8");
+  assert.match(await styles.text(), /\.hz-root/);
+  console.log(`✓ consent page: HorizonUI, app name escaped, stylesheet at ${stylesheet}`);
+
   console.log("\nTime per call, upper bound on CPU (loopback HTTP and JSON included):");
   console.log("| Tool | First | Median warm | Max warm |\n| --- | --- | --- | --- |");
   for (const [name, all] of timings) {
