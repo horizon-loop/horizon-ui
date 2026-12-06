@@ -7,6 +7,9 @@
   "main": "dist-worker/worker.js",
   "no_bundle": true,
   "compatibility_date": "2026-11-25",
+  // Served only on its own host: the first deploy creates the DNS record and certificate. No workers.dev URL.
+  "routes": [{ "pattern": "mcp.horizonui.dev", "custom_domain": true }],
+  "workers_dev": false,
   // The OAuth provider fetches clients' metadata documents (CIMD): public addresses only.
   "compatibility_flags": ["global_fetch_strictly_public"],
   // Workers Logs and invocation logs off: request bodies (validate_a2ui input) can hold the user's own data.

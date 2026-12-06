@@ -31,9 +31,10 @@ const port = await new Promise((resolve) => {
   });
 });
 const state = mkdtempSync(join(tmpdir(), "hz-worker-"));
-// Placeholder sign-in secrets: nothing here talks to GitHub.
+// Placeholder sign-in secrets: nothing here talks to GitHub. --local-upstream keeps request URLs on this address
+// (wrangler dev would otherwise rewrite them to the route's host, mcp.horizonui.dev, over http).
 const wrangler = spawn("npx", [
-  "wrangler", "dev", "--port", String(port), "--ip", "127.0.0.1", "--persist-to", state,
+  "wrangler", "dev", "--port", String(port), "--ip", "127.0.0.1", "--local-upstream", `127.0.0.1:${port}`, "--persist-to", state,
   "--var", "GITHUB_CLIENT_ID:local", "--var", "GITHUB_CLIENT_SECRET:local", "--var", "COOKIE_ENCRYPTION_KEY:local-test-key-0123456789abcdef0123",
 ], { cwd: PKG, env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = "";

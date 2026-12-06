@@ -194,6 +194,11 @@ export function withSignIn(serve: ServeMcp, health: () => Response): ExportedHan
   return {
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
+      // OAuth needs https (the provider refuses an http issuer off loopback): send plain http over before anything else.
+      if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+        url.protocol = "https:";
+        return Response.redirect(url.href, 308);
+      }
       if (url.pathname === "/" && request.method === "GET") return health();
       if (url.pathname === "/mcp" && !request.headers.has("authorization")) {
         // Cloudflare sets this header itself; a client cannot choose its own key.
