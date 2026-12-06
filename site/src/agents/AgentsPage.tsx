@@ -1,8 +1,6 @@
-import { useState } from "react";
-import { SegmentedControl } from "@horizonloop/ui";
 import { SiteChrome, siteHref } from "../shared/Chrome";
 import { AGENT_PROMPT } from "../shared/snippets";
-import { CLIENTS, Code, SKILLS, TOOLS } from "./parts";
+import { Code, McpClients, SKILLS, TOOLS } from "./parts";
 
 const SITE = "https://horizonui.dev/";
 
@@ -25,8 +23,6 @@ const { ok, errors } = validate(answer);   // not ok: send the errors back for o
 
 /** /agents/: every way an agent works with HorizonUI, from one prompt to the MCP server, on one page. */
 export function AgentsPage() {
-  const [client, setClient] = useState(CLIENTS[0].id);
-  const c = CLIENTS.find((x) => x.id === client) ?? CLIENTS[0];
   return (
     <SiteChrome page="agents">
       {() => (
@@ -64,13 +60,9 @@ export function AgentsPage() {
 
           <section className="wrap sect ag-sect">
             <div className="ag-head"><span className="ag-n">04</span><div><h2 className="ag-h2">Give it tools</h2>
-              <p>The MCP server bundles the docs and the catalog for the release it ships with, and works offline.</p></div></div>
+              <p>Add the hosted server: nothing to install, always the latest release. It answers 20 tool calls a minute; your client offers a GitHub sign-in when you need more (240). For offline use, a pinned version or PNG renders, run it locally with npx.</p></div></div>
             <div className="ag-mcp">
-              <div className="ag-mcp-head">
-                <SegmentedControl aria-label="Client" value={client} onValueChange={setClient} options={CLIENTS.map((x) => ({ value: x.id, label: x.label }))} />
-                <span className="mono">{c.file}</span>
-              </div>
-              <Code code={c.code} language={c.language} label={`the ${c.label} config`} />
+              <McpClients headClass="ag-mcp-head" />
             </div>
             <ul className="ag-tools">
               {TOOLS.map((t) => <li key={t.name}><b className="mono">{t.name}</b><span>{t.body}</span></li>)}

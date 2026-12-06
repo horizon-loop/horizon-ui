@@ -46,6 +46,8 @@ export function Privacy() {
           <ul>
             <li><b>PostHog</b> runs the analytics in its EU cloud (Frankfurt), as our data processor.</li>
             <li><b>GitHub Pages</b> serves the site. Like any web server, it sees your IP address to deliver the pages.</li>
+            <li><b>Cloudflare</b> runs the hosted MCP server and stores sign-in tokens. Like any web server, it sees your IP address to answer.</li>
+            <li><b>GitHub</b> signs you in to the hosted MCP server, if you choose to.</li>
           </ul>
 
           <h2>How long</h2>
@@ -57,8 +59,28 @@ export function Privacy() {
             be tied to you, there's usually nothing to find; we'll say so. Blocking scripts or using a content blocker turns
             the analytics off. You can also complain to your data protection authority.
           </p>
+
+          <h2>The hosted MCP server</h2>
+          <p>mcp.horizonui.dev answers coding agents and chat apps that connect to HorizonUI's MCP server over the web.</p>
+          <ul>
+            <li>
+              What you send it (search words, component names, the A2UI messages you ask it to check) is answered and
+              forgotten. We don't log or store request bodies.
+            </li>
+            <li>
+              It counts each tool call: one analytics event with the tool's name and the name your MCP client gives itself.
+              Not what you asked, not your IP address, not your account.
+            </li>
+            <li>
+              Signing in is optional. If you sign in with GitHub to raise the limit, GitHub tells us your account id and
+              login, nothing else: no email, no repositories. We keep those two beside your sign-in token for 30 days after
+              you sign in, then they are deleted; ask us to delete them sooner.
+            </li>
+            <li>To limit use, the server counts calls per IP address over one minute; the count is kept no longer than that.</li>
+          </ul>
           <p>
-            The HorizonUI package itself collects nothing: <code>@horizonloop/ui</code> sends no telemetry from your apps.
+            The HorizonUI package itself collects nothing: <code>@horizonloop/ui</code> sends no telemetry from your apps, and
+            neither does the local MCP server.
           </p>
         </main>
       )}
