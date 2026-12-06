@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { IconButton, Icons, Markdown, SegmentedControl, Spinner } from "@horizonloop/ui";
+import { AgentStatus, IconButton, Icons, Markdown, SegmentedControl, Spinner } from "@horizonloop/ui";
 import type { Theme } from "@horizonloop/ui";
 import { HorizonA2UISurface, useA2uiSurfaces } from "../../../packages/a2ui/src/index";
 import { SurfaceBoundary } from "./Playground";
 import { useScriptedAgent } from "./live/agent";
-import { agentTiming, useOnScreen, usePageVisible, useReducedMotion } from "./live/hooks";
+import { agentTiming, currentLog, useOnScreen, usePageVisible, useReducedMotion } from "./live/hooks";
 import type { Scenario } from "./live/scenario";
 import { SCENARIOS } from "./live/scenarios";
 import { Horizon } from "../shared/Atmosphere";
@@ -112,8 +112,21 @@ const params = new URLSearchParams(typeof location === "undefined" ? "" : locati
 const START = Math.max(0, PAIRS.findIndex((p) => p.id === params.get("cmp")));
 export const WITH_LABEL = params.get("label") === "a2ui" ? "With A2UI" : "With HorizonUI";
 
-function Thinking() {
-  return <p className="cmp-thinking"><Spinner size={14} />Thinking</p>;
+/** The agent's state and what it is doing, per pane: the Markdown side writes text, the HorizonUI side streams A2UI. */
+const STATE = { typing: "idle", thinking: "thinking", streaming: "acting", live: "done" } as const;
+const DETAIL = {
+  without: { typing: "Reading the prompt", thinking: "Writing an answer", streaming: "Streaming Markdown", live: "Plain text" },
+  with: { typing: "Reading the prompt", thinking: "Planning the surface", streaming: "Streaming A2UI", live: "Live data" },
+} as const;
+
+/** Keeps a pane's body pinned to its end while the agent writes into it, as the agents-at-work windows do. */
+function useFollow(key: unknown, reduced: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduced ? "auto" : "smooth" });
+  }, [key, reduced]);
+  return ref;
 }
 
 /** One run of the agent from a tab: its own scripted agent, so picking a tab restarts it there. */
@@ -136,9 +149,13 @@ function Run({ startAt, paused, userPaused, reduced, theme, onPick, onTogglePaus
     return () => clearTimeout(t);
   }, [answering, paused, shown, pair, reduced]);
   const prompt = (
-    <div className="a2l-ask"><p className="a2l-bubble">{agent.typed}{agent.phase === "typing" && <span className="a2l-caret" aria-hidden="true" />}</p></div>
+    <div className="a2l-winask"><div className="a2l-ask"><span className="a2l-bubble">{agent.typed}{agent.phase === "typing" && <span className="a2l-caret" aria-hidden="true" />}</span></div></div>
   );
   const resting = agent.phase === "live";
+  const log = currentLog(agent);
+  const last = log[log.length - 1];
+  const leftBody = useFollow(`${agent.phase}-${shown}`, reduced);
+  const rightBody = useFollow(`${agent.phase}-${log.length}`, reduced);
   return (
     <div className="cmp" data-side={side}>
       <div className="cmp-bar">
@@ -158,23 +175,40 @@ function Run({ startAt, paused, userPaused, reduced, theme, onPick, onTogglePaus
           options={[{ value: "without", label: "Without" }, { value: "with", label: WITH_LABEL }]} />
       </div>
       <div className="cmp-stage">
-        <section className="cmp-pane cmp-without" aria-label="Without: the plain Markdown answer">
-          <p className="cmp-tag">Without</p>
+        <article className="a2l-win cmp-pane cmp-without" data-phase={agent.phase === "streaming" || (answering && shown < pair.markdown.length) ? "streaming" : agent.phase} aria-label="Without: the plain Markdown answer">
+          <header className="a2l-winhead">
+            <AgentStatus compact name="Apollo" model="apollo-deep" state={STATE[agent.phase]} detail={DETAIL.without[agent.phase]} className="a2l-status" />
+            <span className="a2l-wintag">Without</span>
+          </header>
           {prompt}
-          {agent.phase === "thinking" && <Thinking />}
-          {answering && <div className="cmp-answer cmp-md"><Markdown source={pair.markdown.slice(0, shown)} streaming={shown < pair.markdown.length} /></div>}
-        </section>
-        <section className="cmp-pane cmp-with" aria-label={`${WITH_LABEL}: the A2UI surface`}>
-          <p className="cmp-tag cmp-tag-with">{WITH_LABEL}</p>
+          <div ref={leftBody} className="a2l-winbody">
+            {agent.phase === "thinking" && <div className="a2l-think"><Spinner size={12} tone="ai" />Apollo is writing an answer</div>}
+            {answering && <div className="cmp-md"><Markdown source={pair.markdown.slice(0, shown)} streaming={shown < pair.markdown.length} /></div>}
+          </div>
+          <footer className="a2l-winfoot mono">
+            {answering ? <><b data-kind="markdown">Markdown</b><span>{shown} of {pair.markdown.length} characters</span></> : <span>{paused ? "Paused" : "Waiting for the prompt"}</span>}
+          </footer>
+        </article>
+        <article className="a2l-win cmp-pane cmp-with" data-phase={agent.phase} aria-label={`${WITH_LABEL}: the A2UI surface`}>
+          <header className="a2l-winhead">
+            <AgentStatus compact name="Apollo" model="apollo-deep" state={STATE[agent.phase]} detail={DETAIL.with[agent.phase]} className="a2l-status" />
+            <span className="a2l-wintag cmp-wintag-with">{WITH_LABEL}</span>
+          </header>
           {prompt}
-          {agent.phase === "thinking" && <Thinking />}
-          {answering && (
-            <div className="cmp-answer a2l-answer">
-              <p className="cmp-reply">{pair.scenario.reply}</p>
-              <SurfaceBoundary>{surfaces.map((s) => <HorizonA2UISurface key={s.id} surface={s} theme={theme} className="a2l-surface" />)}</SurfaceBoundary>
-            </div>
-          )}
-        </section>
+          <div ref={rightBody} className="a2l-winbody">
+            {agent.phase === "thinking" && <div className="a2l-think"><Spinner size={12} tone="ai" />Apollo is planning the surface</div>}
+            {answering && (
+              <div className="a2l-answer">
+                <Markdown source={pair.scenario.reply} className="a2l-reply" />
+                <span className="a2l-tag"><Icons.Sparkles aria-hidden="true" />A2UI · {pair.scenario.kind}</span>
+                <SurfaceBoundary>{surfaces.map((s) => <HorizonA2UISurface key={s.id} surface={s} theme={theme} className="a2l-surface" />)}</SurfaceBoundary>
+              </div>
+            )}
+          </div>
+          <footer className="a2l-winfoot mono">
+            {last ? <><b data-kind={last.kind}>{last.kind}</b><span>#{last.n} · {last.json.length} B</span></> : <span>{paused ? "Paused" : "Waiting for the prompt"}</span>}
+          </footer>
+        </article>
       </div>
     </div>
   );
