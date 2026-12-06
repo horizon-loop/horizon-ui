@@ -9,7 +9,7 @@ import type { Scenario } from "./live/scenario";
 import { SCENARIOS } from "./live/scenarios";
 import { Horizon } from "../shared/Atmosphere";
 
-/* The /a2ui/ hook (design prototype): the same prompt answered twice, live. Both panes play one scripted agent: the
+/* The /a2ui/ hook: the same prompt answered twice, live. Both panes play one scripted agent: the
  * prompt is typed, the agent thinks, then the left pane streams the plain Markdown it would write while the right pane
  * streams the A2UI surface it sends, drawn by @horizonloop/a2ui message by message, then stays live. A ring around the
  * pause key fills while the answer rests; when it closes, the next tab starts. Every number on the left is in the
@@ -120,10 +120,10 @@ const RUN_SCENARIOS = PAIRS.map((p) => p.scenario);
 const CHUNK = 4;
 const CHUNK_MS = 30;
 
-/** `?cmp=<tab>` starts on a tab (design captures); `?label=a2ui` tries the other label. */
+/** `?cmp=<tab>` starts on a tab, for links to one answer. */
 const params = new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 const START = Math.max(0, PAIRS.findIndex((p) => p.id === params.get("cmp")));
-export const WITH_LABEL = params.get("label") === "a2ui" ? "With A2UI" : "With HorizonUI";
+const WITH_LABEL = "With HorizonUI";
 
 /** The agent's state and what it is doing, per pane: the Markdown side writes text, the HorizonUI side streams A2UI. */
 const STATE = { typing: "idle", thinking: "thinking", streaming: "acting", live: "done" } as const;
