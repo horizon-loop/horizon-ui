@@ -419,7 +419,7 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
     "",
     "Native libraries from https://github.com/horizon-loop/horizon-native: Jetpack Compose for Android and Compose Desktop as the Maven Central artifact com.horizonloop:horizon-compose, and SwiftUI for iOS (product HorizonMobile) and macOS (product HorizonDesktop) as a Swift package from that repo URL.",
     "",
-    "Rust on GPUI from https://github.com/horizon-loop/horizon-gpui, by git tag (not on crates.io): horizon = { git = \"https://github.com/horizon-loop/horizon-gpui\", tag = \"v0.4.3\" }; macOS.",
+    "Rust on GPUI from https://github.com/horizon-loop/horizon-gpui, by git tag (not on crates.io): horizon = { git = \"https://github.com/horizon-loop/horizon-gpui\", tag = \"v0.4.4\" }; macOS.",
     "",
     "## Docs",
     "",

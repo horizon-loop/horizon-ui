@@ -8,7 +8,7 @@ fetch it when in doubt, it carries the current versions. Each has an A2UI render
 | React 19 · Tailwind 4 | Web | `@horizonloop/ui` (npm) | `HorizonProvider` |
 | Compose | Android, desktop JVM, iOS (Multiplatform) | `com.horizonloop:horizon-compose:0.4.1` (Maven Central) | `HzTheme` |
 | SwiftUI | iOS 17+ (`HorizonMobile`), macOS 14+ (`HorizonDesktop`) | Swift package `https://github.com/horizon-loop/horizon-native`, from 0.4.1 | `.hzAutomaticTheme()`, `.hzDesktopAutomaticTheme()` |
-| Rust · GPUI | macOS | `horizon` from `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.3` (not on crates.io) | `horizon::init` |
+| Rust · GPUI | macOS | `horizon` from `https://github.com/horizon-loop/horizon-gpui`, tag `v0.4.4` (not on crates.io) | `horizon::init` |
 | Luau · zgx | macOS, Linux | `horizon-zgx` v0.4.3, vendored as `horizon/` | `horizon.HzTheme.setup()` |
 
 ## Names across runtimes
@@ -95,7 +95,7 @@ HzButton("Start a session") { start() }
 ```toml
 [dependencies]
 # The only dependency: horizon re-exports its GPUI as horizon::gpui
-horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.3" }
+horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v0.4.4" }
 ```
 
 ```rust
