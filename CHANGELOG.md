@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.4.4 — unreleased
+## 0.4.4 — 2026-12-06
 
-`@horizonloop/ui` 0.4.4 and `@horizonloop/a2ui` 0.4.4 (no changes; it moves with `@horizonloop/ui`).
+`@horizonloop/ui` 0.4.4 and `@horizonloop/a2ui` 0.4.4 (no changes; it moves with `@horizonloop/ui`). Includes the
+0.4.3 security fix below.
 
 ### Changed
 
