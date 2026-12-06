@@ -1,0 +1,1945 @@
+{
+ "bluedoc_history": 1,
+ "created": "1.3.3-beta78",
+ "revs": [
+  {
+   "rev": "1",
+   "date": "2026-12-06",
+   "built": "2026-12-06T10:54:03+00:00",
+   "head": {
+    "id": "golden-tests",
+    "title": "Golden and instrumented tests on self-hosted runners",
+    "emoji": "🧪",
+    "subtitle": "Catch padding and visual regressions on every platform with goldens against the web reference, run the heavy jobs on titan and this Mac.",
+    "meta": {
+     "org": "HorizonLoop",
+     "kind": "Plan",
+     "type": "plan",
+     "rev": "1",
+     "date": "2026-12-06"
+    },
+    "state": [
+     {
+      "label": "proposal: nothing built yet",
+      "kind": "warn"
+     }
+    ],
+    "tldr": "Every platform gets committed goldens, a padding audit across scale × density, and real-device-style tests (Playwright, Android emulator, XCUITest). A nightly fidelity report diffs every platform against the web, so unpleasant padding shows up as a red sheet instead of a user report. Heavy jobs run on two self-hosted runners, titan (Linux, KVM) and this Mac (iOS/macOS); hosted runners keep only fork-PR checks. 9 steps; 5 questions need a pick."
+   },
+   "sections": [
+    {
+     "id": "context",
+     "title": "Context",
+     "lead": "Padding audits exist on four platforms but not on the web reference, run only at regular comfortable, and no job compares platforms against the web on every change.",
+     "blocks": [
+      "72bb32f156cfe1f4",
+      "6f92cc8776029bb8",
+      "e19ce7c3398610de"
+     ]
+    },
+    {
+     "id": "approach",
+     "title": "Approach",
+     "lead": "The web is the reference: every platform is checked against its own committed goldens on each push and against the web nightly, and only trusted events reach the self-hosted machines.",
+     "blocks": [
+      "2fe42f2f4e1d5cb4",
+      "96958bf85a3b7bbb"
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Steps",
+     "lead": "Runners first, then the web reference, then each platform; the nightly report comes last because it needs every platform's shots.",
+     "blocks": [
+      "e484bd028b7cce5e"
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "lead": "New CI and test files in all four repos; runner setup lives in horizon-ui `ci/runners/` until you pick a home.",
+     "blocks": [
+      "7484eda9e6b52f3e"
+     ]
+    },
+    {
+     "id": "questions",
+     "title": "Open questions",
+     "lead": "Five picks set the safety model, where goldens live and how strict the gate is.",
+     "blocks": [
+      "428e7332ebab0ed6"
+     ]
+    },
+    {
+     "id": "risks",
+     "title": "Risks",
+     "lead": "The main risk is running untrusted code on your machines.",
+     "blocks": [
+      "192fd698ad79a3d3"
+     ]
+    },
+    {
+     "id": "verify",
+     "title": "Verification",
+     "lead": "Done when both runners take jobs, every platform's goldens pass at all scales and densities, and a planted padding bug turns the report red.",
+     "blocks": [
+      "75c0800b292926eb",
+      "4196f840141c3832"
+     ]
+    }
+   ]
+  },
+  {
+   "rev": "2",
+   "date": "2026-12-06",
+   "built": "2026-12-06T11:19:55+00:00",
+   "head": {
+    "id": "golden-tests",
+    "title": "Golden and instrumented tests on self-hosted runners",
+    "emoji": "🧪",
+    "subtitle": "Catch padding and visual regressions on every platform with goldens against the web reference, run the heavy jobs on titan and this Mac.",
+    "meta": {
+     "org": "HorizonLoop",
+     "kind": "Plan",
+     "type": "plan",
+     "rev": "2",
+     "date": "2026-12-06"
+    },
+    "state": [
+     {
+      "label": "proposal: nothing built yet",
+      "kind": "warn"
+     }
+    ],
+    "tldr": "Every platform gets goldens, a padding audit across scale × density, and real-device-style tests (Playwright, Android emulator, XCUITest). A nightly fidelity report diffs every platform against the web, so unpleasant padding shows up as a red sheet instead of a user report. Heavy jobs run on two self-hosted runners, titan (Linux, KVM) and a dedicated Mac (iOS/macOS); fork PRs stay on hosted runners. 9 steps; 2 questions still open: which Mac, and where goldens live.",
+    "changes": [
+     "Rev 2: picks recorded (trusted events, report-then-block, private ci repo); Mac runner moves to a dedicated Mac; golden storage options reworked after the LFS bandwidth question."
+    ]
+   },
+   "sections": [
+    {
+     "id": "context",
+     "title": "Context",
+     "lead": "Padding audits exist on four platforms but not on the web reference, run only at regular comfortable, and no job compares platforms against the web on every change.",
+     "blocks": [
+      "72bb32f156cfe1f4",
+      "6f92cc8776029bb8",
+      "e19ce7c3398610de"
+     ]
+    },
+    {
+     "id": "approach",
+     "title": "Approach",
+     "lead": "The web is the reference: every platform is checked against its own committed goldens on each push and against the web nightly, and only trusted events reach the self-hosted machines.",
+     "blocks": [
+      "0758ccfd1fc78b17",
+      "96958bf85a3b7bbb"
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Steps",
+     "lead": "Runners first, then the web reference, then each platform; the nightly report comes last because it needs every platform's shots.",
+     "blocks": [
+      "f9e404a294c39581"
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "lead": "New CI and test files in all four repos; runner setup lives in horizon-ui `ci/runners/` until you pick a home.",
+     "blocks": [
+      "7484eda9e6b52f3e"
+     ]
+    },
+    {
+     "id": "questions",
+     "title": "Open questions",
+     "lead": "Five picks set the safety model, where goldens live and how strict the gate is.",
+     "blocks": [
+      "bc0a8d428011ed8b"
+     ]
+    },
+    {
+     "id": "risks",
+     "title": "Risks",
+     "lead": "The main risk is running untrusted code on your machines.",
+     "blocks": [
+      "8082c6cee11fe895"
+     ]
+    },
+    {
+     "id": "verify",
+     "title": "Verification",
+     "lead": "Done when both runners take jobs, every platform's goldens pass at all scales and densities, and a planted padding bug turns the report red.",
+     "blocks": [
+      "75c0800b292926eb",
+      "1ba284113d8d47de"
+     ]
+    }
+   ]
+  },
+  {
+   "rev": "3",
+   "date": "2026-12-06",
+   "built": "2026-12-06T11:21:58+00:00",
+   "head": {
+    "id": "golden-tests",
+    "title": "Golden and instrumented tests on self-hosted runners",
+    "emoji": "🧪",
+    "subtitle": "Catch padding and visual regressions on every platform with goldens against the web reference, run the heavy jobs on titan and this Mac.",
+    "meta": {
+     "org": "HorizonLoop",
+     "kind": "Plan",
+     "type": "plan",
+     "rev": "3",
+     "date": "2026-12-06"
+    },
+    "state": [
+     {
+      "label": "proposal: nothing built yet",
+      "kind": "warn"
+     }
+    ],
+    "tldr": "Every platform gets goldens, a padding audit across scale × density, and real-device-style tests (Playwright, Android emulator, XCUITest). A nightly fidelity report diffs every platform against the web, so unpleasant padding shows up as a red sheet instead of a user report. Heavy jobs run on two self-hosted runners, titan (Linux, KVM) and a dedicated Mac (iOS/macOS); fork PRs stay on hosted runners. 9 steps; 2 questions still open: which Mac, and where goldens live.",
+    "changes": [
+     "Rev 3: goldens can live on titan (new recommended option), with the update flow and backup it needs."
+    ]
+   },
+   "sections": [
+    {
+     "id": "context",
+     "title": "Context",
+     "lead": "Padding audits exist on four platforms but not on the web reference, run only at regular comfortable, and no job compares platforms against the web on every change.",
+     "blocks": [
+      "72bb32f156cfe1f4",
+      "6f92cc8776029bb8",
+      "e19ce7c3398610de"
+     ]
+    },
+    {
+     "id": "approach",
+     "title": "Approach",
+     "lead": "The web is the reference: every platform is checked against its own committed goldens on each push and against the web nightly, and only trusted events reach the self-hosted machines.",
+     "blocks": [
+      "7a3e2b2745922b08",
+      "96958bf85a3b7bbb"
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Steps",
+     "lead": "Runners first, then the web reference, then each platform; the nightly report comes last because it needs every platform's shots.",
+     "blocks": [
+      "f9e404a294c39581"
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "lead": "New CI and test files in all four repos; runner setup lives in horizon-ui `ci/runners/` until you pick a home.",
+     "blocks": [
+      "7484eda9e6b52f3e"
+     ]
+    },
+    {
+     "id": "questions",
+     "title": "Open questions",
+     "lead": "Five picks set the safety model, where goldens live and how strict the gate is.",
+     "blocks": [
+      "9b5f1ca5854d1d7c"
+     ]
+    },
+    {
+     "id": "risks",
+     "title": "Risks",
+     "lead": "The main risk is running untrusted code on your machines.",
+     "blocks": [
+      "8082c6cee11fe895"
+     ]
+    },
+    {
+     "id": "verify",
+     "title": "Verification",
+     "lead": "Done when both runners take jobs, every platform's goldens pass at all scales and densities, and a planted padding bug turns the report red.",
+     "blocks": [
+      "75c0800b292926eb",
+      "1ba284113d8d47de"
+     ]
+    }
+   ]
+  }
+ ],
+ "blocks": {
+  "72bb32f156cfe1f4": {
+   "type": "table",
+   "caption": "What each platform tests today (read from the repos, 2026-12-06).",
+   "columns": [
+    "Platform",
+    "Padding audit (P1–P6)",
+    "Goldens / shots",
+    "Interaction tests",
+    "Real device / browser",
+    "CI"
+   ],
+   "rows": [
+    [
+     "Web",
+     "none (it is the reference, and nothing checks it)",
+     "`scripts/screenshot.mjs`, manual",
+     "vitest + Testing Library in jsdom (1456)",
+     "`check:targets` only, manual",
+     "no tests in CI"
+    ],
+    [
+     "Compose desktop",
+     "`*PaddingAuditTest.kt` (7 files)",
+     "`GalleryShotsTest`, 182 shots",
+     "Compose UI tests (`*BehaviourTest.kt`)",
+     "no",
+     "hosted ubuntu"
+    ],
+    [
+     "Compose Android",
+     "`mobileTest/PaddingAuditTests.kt`",
+     "`ReferenceShotsTest` (Robolectric)",
+     "Robolectric host tests",
+     "no emulator, no `androidTest`",
+     "hosted ubuntu"
+    ],
+    [
+     "Compose iOS",
+     "none",
+     "none",
+     "none",
+     "no",
+     "build only"
+    ],
+    [
+     "SwiftUI iOS",
+     "`PaddingAuditTests.swift`",
+     "`ScreenshotTests`, 25 shots",
+     "almost none (2 click calls in all tests)",
+     "simulator for logic only, no XCUITest",
+     "hosted macos-26"
+    ],
+    [
+     "SwiftUI macOS",
+     "`DesktopPaddingAuditTests+*.swift` (9 files)",
+     "`DesktopScreenshotTests`, 150 shots",
+     "none",
+     "no UI-test target",
+     "hosted macos-26"
+    ],
+    [
+     "GPUI",
+     "`tests/padding.rs` per crate + `spacing_scale.rs`",
+     "kitchensink shots, `fidelity/run.sh` vs web (47 stories), manual",
+     "274 `#[gpui::test]` with simulated input",
+     "headless window",
+     "hosted macos-26 + ubuntu"
+    ],
+    [
+     "zgx",
+     "`shell_pages.test.luau` (partial)",
+     "364 shots, `tools/compare.py` vs web, manual",
+     "Luau tests with interactions (276)",
+     "Rust harness, real engine",
+     "hosted macos-26 + ubuntu"
+    ]
+   ]
+  },
+  "6f92cc8776029bb8": {
+   "type": "chart",
+   "kind": "hbar",
+   "title": "Minutes per CI run on GitHub-hosted runners (latest CI run per repo)",
+   "unit": "min",
+   "items": [
+    {
+     "label": "native · macOS + iOS xcodebuild",
+     "value": 13,
+     "tone": "warning"
+    },
+    {
+     "label": "gpui · macOS",
+     "value": 9,
+     "tone": "warning"
+    },
+    {
+     "label": "native · Compose iOS + KMP sample",
+     "value": 8,
+     "tone": "warning"
+    },
+    {
+     "label": "zgx · macOS Metal",
+     "value": 7,
+     "tone": "warning"
+    },
+    {
+     "label": "gpui · Linux build",
+     "value": 5
+    },
+    {
+     "label": "zgx · Linux llvmpipe",
+     "value": 4
+    },
+    {
+     "label": "native · samples",
+     "value": 3
+    },
+    {
+     "label": "native · Android",
+     "value": 1
+    },
+    {
+     "label": "native · desktop JVM",
+     "value": 1
+    }
+   ],
+   "caption": "37 of 51 minutes per round are macOS jobs. 217 runs in the last 14 days across the four repos."
+  },
+  "96958bf85a3b7bbb": {
+   "type": "table",
+   "caption": "Test kinds this plan adds, per platform.",
+   "columns": [
+    "Platform",
+    "Goldens",
+    "Padding audit",
+    "Instrumented / end to end",
+    "Runner"
+   ],
+   "rows": [
+    [
+     "Web",
+     "Playwright, every playground section × theme × scale × density",
+     "new: DOM bounds of tagged parts vs P1–P6",
+     "Playwright specs for overlays, menus, editor, keyboard",
+     "titan"
+    ],
+    [
+     "Compose desktop",
+     "`GalleryShotsTest` → committed goldens",
+     "existing, all scales × densities",
+     "existing Compose UI tests",
+     "titan (Xvfb)"
+    ],
+    [
+     "Compose Android",
+     "Robolectric goldens + emulator screenshots",
+     "existing, all scales",
+     "new `androidDeviceTest` on an API 35 emulator",
+     "titan (KVM)"
+    ],
+    [
+     "Compose iOS",
+     "new shots in the iOS simulator",
+     "new",
+     "new smoke tests in the simulator",
+     "Mac"
+    ],
+    [
+     "SwiftUI iOS + macOS",
+     "existing shots → committed goldens",
+     "existing, all scales",
+     "new XCUITest targets for `Gallery` and `GalleryMac`",
+     "Mac"
+    ],
+    [
+     "GPUI",
+     "kitchensink shots → committed goldens",
+     "existing, all scales",
+     "existing `#[gpui::test]`",
+     "Mac (+ titan Linux build)"
+    ],
+    [
+     "zgx",
+     "existing shots → committed goldens",
+     "extend to all components",
+     "existing Luau + harness tests",
+     "Mac (Metal) + titan (llvmpipe)"
+    ]
+   ]
+  },
+  "7484eda9e6b52f3e": {
+   "type": "files",
+   "title": "Changed files",
+   "items": [
+    {
+     "path": "ci/runners/README.md",
+     "action": "add",
+     "why": "How to register, update and remove both runners.",
+     "step": "runners"
+    },
+    {
+     "path": "ci/runners/titan/compose.yml",
+     "action": "add",
+     "why": "Ephemeral runner containers with KVM and cache volumes.",
+     "step": "runners"
+    },
+    {
+     "path": "ci/runners/titan/Dockerfile",
+     "action": "add",
+     "why": "Runner image with Node, JDK, Android SDK, Rust and Playwright browsers.",
+     "step": "runners"
+    },
+    {
+     "path": "ci/runners/mac/install.sh",
+     "action": "add",
+     "why": "Creates the `ci` user and installs the runner.",
+     "step": "runners"
+    },
+    {
+     "path": "ci/runners/mac/com.horizonloop.ci-runner.plist",
+     "action": "add",
+     "why": "LaunchAgent that re-registers an ephemeral runner after each job.",
+     "step": "runners"
+    },
+    {
+     "path": "ci/runners/mac/cleanup.sh",
+     "action": "add",
+     "why": "Nightly DerivedData and simulator cleanup, 60 GB cap.",
+     "step": "runners"
+    },
+    {
+     "path": "tests/e2e/goldens.spec.ts",
+     "action": "add",
+     "why": "Web goldens over the playground matrix.",
+     "step": "web"
+    },
+    {
+     "path": "tests/e2e/padding.spec.ts",
+     "action": "add",
+     "why": "P1–P6 padding audit from DOM bounds.",
+     "step": "web"
+    },
+    {
+     "path": "tests/e2e/interactions.spec.ts",
+     "action": "add",
+     "why": "Real-browser menus, dialogs, palette, editor, keyboard.",
+     "step": "web"
+    },
+    {
+     "path": "playwright.config.ts",
+     "action": "add",
+     "why": "Projects per theme, scale and density.",
+     "step": "web"
+    },
+    {
+     "path": "package.json",
+     "action": "edit",
+     "why": "`test:e2e`, `goldens:update` scripts.",
+     "step": "web"
+    },
+    {
+     "path": ".github/workflows/ci.yml",
+     "action": "add",
+     "why": "Hosted: npm test and tsc on every push and PR.",
+     "step": "web"
+    },
+    {
+     "path": ".github/workflows/goldens.yml",
+     "action": "add",
+     "why": "titan: build, check:targets, Playwright.",
+     "step": "web"
+    },
+    {
+     "path": "goldens/stories.txt",
+     "action": "add",
+     "why": "The shared story list every platform shoots.",
+     "step": "stories"
+    },
+    {
+     "path": "horizon-native/android/horizon/build.gradle.kts",
+     "action": "edit",
+     "why": "`androidDeviceTest` source set.",
+     "step": "compose"
+    },
+    {
+     "path": "horizon-native/android/horizon/src/androidDeviceTest/kotlin/com/horizonloop/mobile/GalleryDeviceTest.kt",
+     "action": "add",
+     "why": "Emulator navigation, input and screenshots.",
+     "step": "compose"
+    },
+    {
+     "path": "horizon-native/android/gallery-desktop/src/test/kotlin/com/horizonloop/desktop/gallery/GalleryShotsTest.kt",
+     "action": "edit",
+     "why": "Compares against committed goldens.",
+     "step": "compose"
+    },
+    {
+     "path": "horizon-native/.github/workflows/goldens.yml",
+     "action": "add",
+     "why": "titan and Mac golden jobs.",
+     "step": "compose"
+    },
+    {
+     "path": "horizon-native/ios/Gallery/Gallery.xcodeproj/project.pbxproj",
+     "action": "edit",
+     "why": "Adds the GalleryUITests target.",
+     "step": "swiftui"
+    },
+    {
+     "path": "horizon-native/ios/Gallery/GalleryUITests/GalleryUITests.swift",
+     "action": "add",
+     "why": "iOS gallery UI tests and shots.",
+     "step": "swiftui"
+    },
+    {
+     "path": "horizon-native/ios/GalleryMac/GalleryMac.xcodeproj/project.pbxproj",
+     "action": "edit",
+     "why": "Adds the GalleryMacUITests target.",
+     "step": "swiftui"
+    },
+    {
+     "path": "horizon-native/ios/GalleryMac/GalleryMacUITests/GalleryMacUITests.swift",
+     "action": "add",
+     "why": "macOS gallery UI tests and shots.",
+     "step": "swiftui"
+    },
+    {
+     "path": "horizon-native/.github/workflows/ci.yml",
+     "action": "edit",
+     "why": "macOS jobs move to the Mac runner.",
+     "step": "swiftui"
+    },
+    {
+     "path": "horizon-gpui/.github/workflows/ci.yml",
+     "action": "edit",
+     "why": "macOS job to the Mac runner, Linux to titan.",
+     "step": "gpui"
+    },
+    {
+     "path": "horizon-gpui/.github/workflows/fidelity.yml",
+     "action": "add",
+     "why": "Nightly fidelity against web shots.",
+     "step": "gpui"
+    },
+    {
+     "path": "horizon-gpui/fidelity/run.sh",
+     "action": "edit",
+     "why": "Reads the shared story list and CI artifacts.",
+     "step": "gpui"
+    },
+    {
+     "path": "horizon-zgx/.github/workflows/ci.yml",
+     "action": "edit",
+     "why": "Jobs move to the two runners.",
+     "step": "zgx"
+    },
+    {
+     "path": "horizon-zgx/.github/workflows/fidelity.yml",
+     "action": "add",
+     "why": "Nightly compare.py against web shots.",
+     "step": "zgx"
+    },
+    {
+     "path": "horizon-zgx/tests/padding.test.luau",
+     "action": "add",
+     "why": "Padding audit for every component family.",
+     "step": "zgx"
+    },
+    {
+     "path": "horizon-native/android/horizon/src/desktopTest/kotlin/com/horizonloop/desktop/AuditHarness.kt",
+     "action": "edit",
+     "why": "Scale and density parameters.",
+     "step": "audit-matrix"
+    },
+    {
+     "path": "horizon-native/ios/Tests/HorizonDesktopTests/DesktopAuditSupport.swift",
+     "action": "edit",
+     "why": "Scale and density parameters.",
+     "step": "audit-matrix"
+    },
+    {
+     "path": "horizon-native/ios/Tests/HorizonMobileTests/PaddingAuditTests.swift",
+     "action": "edit",
+     "why": "Runs at every scale.",
+     "step": "audit-matrix"
+    },
+    {
+     "path": "horizon-gpui/crates/horizon-actions/tests/padding.rs",
+     "action": "edit",
+     "why": "Pattern for looping scale × density in every crate's padding test.",
+     "step": "audit-matrix"
+    },
+    {
+     "path": ".github/workflows/fidelity.yml",
+     "action": "add",
+     "why": "Nightly cross-platform fidelity run.",
+     "step": "report"
+    },
+    {
+     "path": "scripts/fidelity-report.mjs",
+     "action": "add",
+     "why": "Scores shots and writes the bluedoc report.",
+     "step": "report"
+    }
+   ]
+  },
+  "428e7332ebab0ed6": {
+   "type": "checklist",
+   "id": "decisions",
+   "title": "Open questions",
+   "numbered": false,
+   "items": [
+    {
+     "id": "fork-policy",
+     "text": "Which events may run on the self-hosted machines?",
+     "sub": "Recommend trusted events only: push, same-repo PRs, nightly and manual runs.",
+     "recommend": "trusted",
+     "detail": "All four repos are public. GitHub's guidance is not to use self-hosted runners for public repos, because a fork PR can execute code on the runner.",
+     "choices": [
+      {
+       "id": "trusted",
+       "label": "Trusted events only",
+       "md": "Fork PRs run hosted checks only; maintainers see golden results after merge or by re-pushing to a branch. Safe; outside contributors wait for the nightly run."
+      },
+      {
+       "id": "label",
+       "label": "Plus label-approved forks",
+       "md": "A maintainer adds a `run-goldens` label to run a fork PR on the runners after reading the diff. Contributors get full results; one careless label runs untrusted code on titan or your Mac."
+      },
+      {
+       "id": "private-mirror",
+       "label": "Private mirror repos",
+       "md": "Goldens run in private mirrors that pull from the public repos. Fully isolated, but adds sync jobs and a second set of workflow files."
+      }
+     ]
+    },
+    {
+     "id": "golden-store",
+     "text": "Where do golden PNGs live?",
+     "sub": "Recommend Git LFS: diffs stay reviewable in PRs without bloating clones.",
+     "recommend": "lfs",
+     "detail": "Roughly 70 web sections × 2 themes × 3 scales × 2 densities ≈ 840 web goldens; native, GPUI and zgx add 500–1000 each. At 50–150 KB each that is 150–400 MB per full rewrite.",
+     "choices": [
+      {
+       "id": "lfs",
+       "label": "Git LFS",
+       "md": "PRs show golden diffs; clones stay small. Uses LFS bandwidth (1 GB/month free per account, more is paid) and needs `git lfs` on both runners."
+      },
+      {
+       "id": "plain",
+       "label": "Plain git",
+       "md": "Simplest, reviewable in PRs; every golden rewrite adds hundreds of MB to history for good."
+      },
+      {
+       "id": "artifacts",
+       "label": "Release artifacts",
+       "md": "Goldens are a versioned zip on a GitHub release, fetched by tests. Repos stay small, but golden changes aren't visible in the PR diff."
+      }
+     ]
+    },
+    {
+     "id": "gate",
+     "text": "Do golden diffs block merges from day one?",
+     "sub": "Recommend report-only for two weeks, then block: flaky diffs get found first.",
+     "recommend": "ramp",
+     "choices": [
+      {
+       "id": "ramp",
+       "label": "Report, then block",
+       "md": "For two weeks a failing golden only comments with the diff sheet; after that it blocks. Costs two weeks of reading reports."
+      },
+      {
+       "id": "block",
+       "label": "Block now",
+       "md": "Every diff blocks from the first run. Strict, but font and anti-aliasing flakes will block real work until thresholds are tuned."
+      },
+      {
+       "id": "report",
+       "label": "Report only",
+       "md": "Never blocks. No friction, and regressions can merge when nobody reads the comment."
+      }
+     ]
+    },
+    {
+     "id": "mac-isolation",
+     "text": "How is the Mac runner isolated from your own account?",
+     "sub": "Recommend a separate macOS user: simulators and UI tests need a real login session.",
+     "recommend": "user",
+     "choices": [
+      {
+       "id": "user",
+       "label": "Separate macOS user",
+       "md": "A `ci` user with its own keychain and files, logged in in the background for UI tests. Cheap; a job could still read anything that user can read."
+      },
+      {
+       "id": "tart",
+       "label": "Tart macOS VMs",
+       "md": "Each job runs in a fresh macOS VM. Strongest isolation, but VMs are 40–60 GB each, Apple allows 2 running at once, and simulators inside VMs are slower."
+      },
+      {
+       "id": "same",
+       "label": "Your own user",
+       "md": "No setup at all, but every job runs as you, with your keychain and SSH keys."
+      }
+     ]
+    },
+    {
+     "id": "runner-home",
+     "text": "Where does the runner setup live?",
+     "sub": "Recommend a new private `horizon-loop/ci` repo: machine details stay out of public repos.",
+     "recommend": "ci-repo",
+     "choices": [
+      {
+       "id": "ci-repo",
+       "label": "Private horizon-loop/ci repo",
+       "md": "Runner scripts, compose files and the nightly report workflow in one private repo. One more repo to keep up to date."
+      },
+      {
+       "id": "horizon-ui",
+       "label": "horizon-ui ci/runners",
+       "md": "Next to the web library, as the files list shows today. Public: titan's and the Mac's setup becomes readable by anyone."
+      }
+     ]
+    }
+   ]
+  },
+  "192fd698ad79a3d3": {
+   "type": "table",
+   "columns": [
+    "Risk",
+    "Likelihood",
+    "Impact",
+    "Mitigation"
+   ],
+   "rows": [
+    [
+     "A fork PR runs code on titan or the Mac",
+     "Medium",
+     "High",
+     "Trusted events only (question 1), outside-collaborator approval on, ephemeral runners, no secrets on the machines."
+    ],
+    [
+     "Golden flakes from fonts, anti-aliasing or GPU drivers",
+     "High",
+     "Medium",
+     "Bundled fonts, a pixel threshold, goldens shot on the same runner that checks them, report-only ramp (question 3)."
+    ],
+    [
+     "The Mac is asleep, travelling or busy",
+     "Medium",
+     "Medium",
+     "Mac jobs fall back to hosted `macos-26` after 30 minutes queued; nightly runs schedule for when it is usually on."
+    ],
+    [
+     "titan is busy with AI workloads (GPU, RAM)",
+     "Medium",
+     "Low",
+     "Runners capped to N CPUs and no GPU access; CI never needs the 3090s."
+    ],
+    [
+     "Disk fills up (Mac has 240 GB free)",
+     "High",
+     "Medium",
+     "Nightly cleanup with a 60 GB cap; goldens and DerivedData on a separate volume if possible."
+    ],
+    [
+     "titan facts (KVM, Docker, disk) differ from what the plan assumes",
+     "Medium",
+     "Medium",
+     "Step 1 starts with a check script; ssh to titan failed from this session (key agent), so none of it is verified."
+    ]
+   ]
+  },
+  "75c0800b292926eb": {
+   "type": "checklist",
+   "id": "verification",
+   "title": "Checks",
+   "items": [
+    {
+     "id": "runners-online",
+     "text": "Confirm both runners show online and take a test job",
+     "code": "gh api orgs/horizon-loop/actions/runners -q '.runners[] | [.name,.status] | @tsv'",
+     "verify": "titan and the Mac both `online`; a `workflow_dispatch` test job succeeds on each"
+    },
+    {
+     "id": "fork-blocked",
+     "text": "Open a PR from a fork and confirm no self-hosted job runs",
+     "verify": "only hosted jobs appear on the fork PR"
+    },
+    {
+     "id": "goldens-green",
+     "text": "Run every repo's golden job across the full matrix",
+     "verify": "all goldens pass at light/dark × small/regular/large × comfortable/compact"
+    },
+    {
+     "id": "planted-bug",
+     "text": "Plant a 2px padding change in one menu and push it to a branch",
+     "verify": "the web padding audit, the platform goldens and the nightly report all flag that menu"
+    },
+    {
+     "id": "instrumented",
+     "text": "Run the emulator and XCUITest suites",
+     "verify": "Android emulator suite and both XCUITest targets pass on their runners"
+    },
+    {
+     "id": "minutes",
+     "text": "Compare hosted minutes for one week before and after",
+     "verify": "macOS hosted minutes near zero; hosted jobs are fork checks only"
+    }
+   ]
+  },
+  "4196f840141c3832": {
+   "type": "checklist",
+   "id": "your-steps",
+   "title": "Only you can do these",
+   "owner": "you",
+   "items": [
+    {
+     "id": "titan-access",
+     "text": "Give the runner setup ssh access to titan (load your key in the agent)",
+     "verify": "`ssh titan uname -a` works from this machine"
+    },
+    {
+     "id": "org-token",
+     "text": "Create the org runner registration token (org admin)",
+     "verify": "`gh api -X POST orgs/horizon-loop/actions/runners/registration-token` succeeds"
+    },
+    {
+     "id": "mac-user",
+     "text": "Approve creating the `ci` macOS user (needs your admin password)"
+    }
+   ]
+  },
+  "2fe42f2f4e1d5cb4": {
+   "type": "canvas",
+   "id": "ci",
+   "title": "Where each check runs",
+   "height": 460,
+   "nodes": [
+    {
+     "id": "gh",
+     "label": "GitHub (4 public repos)",
+     "sub": "push, PR, nightly",
+     "kind": "cloud",
+     "state": "live",
+     "col": 1,
+     "row": 0,
+     "md": "`ci.yml` per repo. New: `goldens.yml` (per push, self-hosted) and `fidelity.yml` (nightly, self-hosted)."
+    },
+    {
+     "id": "hosted",
+     "label": "Hosted ubuntu",
+     "sub": "fork PRs, lint, unit",
+     "kind": "service",
+     "state": "live",
+     "col": 0,
+     "row": 1,
+     "md": "Keeps everything a fork PR may run: lint, unit tests, token checks. No self-hosted job ever runs for a fork PR."
+    },
+    {
+     "id": "titan",
+     "label": "titan",
+     "sub": "Linux · KVM · 2× RTX 3090",
+     "kind": "hardware",
+     "state": "proposed",
+     "col": 1,
+     "row": 1,
+     "md": "Labels `self-hosted, linux, titan, kvm`. Ephemeral runner containers (one job each). Runs: web Playwright goldens + padding audit + `check:targets`, Compose desktop goldens, the Android emulator suite, zgx llvmpipe, GPUI Linux. Hardware facts are from `~/.ssh/config` comments; `/dev/kvm`, Docker and free disk are unverified (ssh needs your key agent)."
+    },
+    {
+     "id": "mac",
+     "label": "This Mac",
+     "sub": "M4 Max · 128 GB · Xcode 26.3",
+     "kind": "hardware",
+     "state": "proposed",
+     "col": 2,
+     "row": 1,
+     "md": "Labels `self-hosted, macOS, arm64, m4`. Runs: SwiftUI iOS + macOS goldens and XCUITest, Compose iOS, GPUI macOS + fidelity, zgx Metal. 240 GB free disk today (88% used), so DerivedData and simulator caches need a cap."
+    },
+    {
+     "id": "goldens",
+     "label": "Committed goldens",
+     "sub": "per platform, per story",
+     "kind": "store",
+     "state": "proposed",
+     "col": 0,
+     "row": 2,
+     "md": "PNG per story × theme × scale × density, compared with a per-pixel threshold. `npm run goldens:update` (and the equivalent per repo) rewrites them in one commit."
+    },
+    {
+     "id": "audit",
+     "label": "Padding audit",
+     "sub": "P1–P6, every scale × density",
+     "kind": "process",
+     "state": "proposed",
+     "col": 1,
+     "row": 2,
+     "md": "Same rules as `horizon-gpui/skills/horizon-gpui/references/padding.md`. New on the web and Compose iOS; existing audits run across small/regular/large × comfortable/compact instead of regular comfortable only."
+    },
+    {
+     "id": "fidelity",
+     "label": "Nightly fidelity report",
+     "sub": "every platform vs web",
+     "kind": "process",
+     "state": "proposed",
+     "col": 2,
+     "row": 2,
+     "md": "Shoots the shared story list on the web and on each platform, then scores each platform against the web like `fidelity/run.sh` and zgx `tools/compare.py` do. It publishes a sheet of the worst stories as an artifact and a bluedoc page."
+    }
+   ],
+   "edges": [
+    {
+     "from": "gh",
+     "to": "hosted",
+     "label": "fork PRs + all"
+    },
+    {
+     "from": "gh",
+     "to": "titan",
+     "label": "push, same-repo PR, nightly"
+    },
+    {
+     "from": "gh",
+     "to": "mac",
+     "label": "push, same-repo PR, nightly"
+    },
+    {
+     "from": "titan",
+     "to": "goldens",
+     "label": "compares"
+    },
+    {
+     "from": "mac",
+     "to": "goldens",
+     "label": "compares"
+    },
+    {
+     "from": "titan",
+     "to": "audit",
+     "label": "runs"
+    },
+    {
+     "from": "mac",
+     "to": "audit",
+     "label": "runs"
+    },
+    {
+     "from": "titan",
+     "to": "fidelity",
+     "label": "web + Linux shots"
+    },
+    {
+     "from": "mac",
+     "to": "fidelity",
+     "label": "Apple shots"
+    }
+   ]
+  },
+  "e19ce7c3398610de": {
+   "type": "text",
+   "md": "All four repos are **public**, so standard GitHub-hosted runners (macOS included) cost no minutes today. Self-hosting still pays: faster machines, more than 5 concurrent macOS jobs, KVM for an Android emulator, and a real GPU. The heavier suites this plan adds also stay off the shared queue. The catch: GitHub advises against self-hosted runners on public repos, because a fork PR can run code on the machine. The approach below keeps fork PRs off them."
+  },
+  "e484bd028b7cce5e": {
+   "type": "steps",
+   "id": "plan",
+   "title": "Implementation order",
+   "items": [
+    {
+     "id": "runners",
+     "title": "Register titan and this Mac as ephemeral self-hosted runners",
+     "status": "todo",
+     "effort": "M",
+     "md": "- **titan:** a `docker compose` file that starts N ephemeral `actions-runner` containers (one job each, then replaced), `/dev/kvm` passed through, a cache volume for Gradle/npm/cargo. Org-level runner group `horizon-trusted`, visible to the four repos.\n- **Mac:** a dedicated macOS user `ci` with the runner as a LaunchAgent, `--ephemeral` re-registration via a wrapper script, nightly cleanup of DerivedData and old simulators (cap 60 GB).\n- **Org settings:** require approval for workflows from outside collaborators; self-hosted jobs carry an `if:` that rejects `pull_request` events from forks.\n- You run the registration (it needs an org admin token and ssh to titan); the scripts print the exact commands.",
+     "files": [
+      "ci/runners/README.md",
+      "ci/runners/titan/compose.yml",
+      "ci/runners/titan/Dockerfile",
+      "ci/runners/mac/install.sh",
+      "ci/runners/mac/com.horizonloop.ci-runner.plist",
+      "ci/runners/mac/cleanup.sh"
+     ],
+     "refs": [
+      "ci/titan",
+      "ci/mac"
+     ]
+    },
+    {
+     "id": "web",
+     "title": "Add web goldens, a web padding audit and Playwright specs, run on titan",
+     "status": "todo",
+     "effort": "L",
+     "md": "- `tests/e2e/` with Playwright: goldens for every playground section at light/dark × small/regular/large × comfortable/compact. The diff threshold is 0.1% of pixels and tolerates anti-aliasing. Specs cover menus, dialogs, command palette, the editor context menu and keyboard flows.\n- Padding audit: components tag trays, keys and items with `data-hz-audit` (the tags native uses), and a spec checks P1–P6 from DOM bounds. This makes the reference itself audited.\n- `ci.yml`: a hosted job runs `npm test` and `tsc`. `goldens.yml` on titan runs the build, `check:targets` and Playwright, and uploads diff sheets on failure.",
+     "files": [
+      "tests/e2e/goldens.spec.ts",
+      "tests/e2e/padding.spec.ts",
+      "tests/e2e/interactions.spec.ts",
+      "playwright.config.ts",
+      "package.json",
+      ".github/workflows/ci.yml",
+      ".github/workflows/goldens.yml"
+     ],
+     "refs": [
+      "ci/goldens",
+      "ci/audit"
+     ]
+    },
+    {
+     "id": "stories",
+     "title": "Publish one shared story list that every platform shoots",
+     "status": "todo",
+     "effort": "S",
+     "md": "Grow `horizon-gpui/fidelity/stories.txt` (47 stories) into a web-owned list: `goldens/stories.txt`, with component, story, viewport and themes. The web harness, `fidelity/run.sh`, zgx `tools/compare.py` and the native shot tests all read it, so every platform shoots the same set with the same names.",
+     "files": [
+      "goldens/stories.txt"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    },
+    {
+     "id": "compose",
+     "title": "Commit Compose goldens and add an Android emulator suite on titan",
+     "status": "todo",
+     "effort": "L",
+     "md": "- `GalleryShotsTest` and `ReferenceShotsTest` compare against committed goldens instead of a fresh baseline.\n- New `androidDeviceTest` source set: gallery navigation, menus, text input/IME and touch-target checks on an API 35 emulator (`reactivecircus/android-emulator-runner` with KVM on titan), plus emulator screenshots of the shared stories.\n- Padding audits run for all three scales × both densities.",
+     "files": [
+      "horizon-native/android/horizon/build.gradle.kts",
+      "horizon-native/android/horizon/src/androidDeviceTest/kotlin/com/horizonloop/mobile/GalleryDeviceTest.kt",
+      "horizon-native/android/gallery-desktop/src/test/kotlin/com/horizonloop/desktop/gallery/GalleryShotsTest.kt",
+      "horizon-native/.github/workflows/goldens.yml"
+     ],
+     "refs": [
+      "ci/titan",
+      "ci/goldens"
+     ]
+    },
+    {
+     "id": "swiftui",
+     "title": "Add XCUITest targets and committed goldens for SwiftUI on the Mac runner",
+     "status": "todo",
+     "effort": "L",
+     "md": "- `GalleryUITests` (iOS) and `GalleryMacUITests` (macOS): launch the gallery apps, open every page, drive menus, sheets, text fields and the scale switch, capture `XCUIScreen` shots of the shared stories.\n- `ScreenshotTests` and `DesktopScreenshotTests` compare against committed goldens.\n- Compose iOS gets simulator smoke tests and shots in the same job.\n- The two macOS jobs move from hosted `macos-26` to the Mac runner.",
+     "files": [
+      "horizon-native/ios/Gallery/Gallery.xcodeproj/project.pbxproj",
+      "horizon-native/ios/Gallery/GalleryUITests/GalleryUITests.swift",
+      "horizon-native/ios/GalleryMac/GalleryMac.xcodeproj/project.pbxproj",
+      "horizon-native/ios/GalleryMac/GalleryMacUITests/GalleryMacUITests.swift",
+      "horizon-native/.github/workflows/ci.yml"
+     ],
+     "refs": [
+      "ci/mac",
+      "ci/goldens"
+     ]
+    },
+    {
+     "id": "gpui",
+     "title": "Run GPUI goldens and fidelity on the Mac runner",
+     "status": "todo",
+     "effort": "M",
+     "md": "Kitchensink shots of the shared stories become committed goldens; `fidelity/run.sh` runs nightly against the web shots from step 2. The macOS job moves to the Mac runner; the Linux build moves to titan.",
+     "files": [
+      "horizon-gpui/.github/workflows/ci.yml",
+      "horizon-gpui/.github/workflows/fidelity.yml",
+      "horizon-gpui/fidelity/run.sh"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    },
+    {
+     "id": "zgx",
+     "title": "Run zgx goldens and compare.py on both runners",
+     "status": "todo",
+     "effort": "M",
+     "md": "Shots become committed goldens per renderer (Metal on the Mac, llvmpipe on titan); `tools/compare.py` runs nightly against the web shots; extend the padding test from shell pages to every component family.",
+     "files": [
+      "horizon-zgx/.github/workflows/ci.yml",
+      "horizon-zgx/.github/workflows/fidelity.yml",
+      "horizon-zgx/tests/padding.test.luau"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    },
+    {
+     "id": "audit-matrix",
+     "title": "Run every padding audit across scale × density",
+     "status": "todo",
+     "effort": "M",
+     "md": "Each platform's audit harness takes scale and density as parameters and the suites loop over all six combinations. Most padding complaints should surface here first, since today the audits only see regular comfortable.",
+     "files": [
+      "horizon-native/android/horizon/src/desktopTest/kotlin/com/horizonloop/desktop/AuditHarness.kt",
+      "horizon-native/ios/Tests/HorizonDesktopTests/DesktopAuditSupport.swift",
+      "horizon-native/ios/Tests/HorizonMobileTests/PaddingAuditTests.swift",
+      "horizon-gpui/crates/horizon-actions/tests/padding.rs"
+     ],
+     "refs": [
+      "ci/audit"
+     ]
+    },
+    {
+     "id": "report",
+     "title": "Publish a nightly fidelity report of every platform against the web",
+     "status": "todo",
+     "effort": "M",
+     "md": "A `fidelity.yml` in horizon-ui runs nightly on titan and fans out to the Mac job. It gathers each platform's shots, scores them against the web, and writes a bluedoc page: worst stories first, web | platform | diff sheets, and the padding audit failures. Known gaps stay listed per platform (like zgx `docs/Gaps.md`), so the report shows only new regressions.",
+     "files": [
+      ".github/workflows/fidelity.yml",
+      "scripts/fidelity-report.mjs"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    }
+   ]
+  },
+  "bc0a8d428011ed8b": {
+   "type": "checklist",
+   "id": "decisions",
+   "title": "Open questions",
+   "numbered": false,
+   "items": [
+    {
+     "id": "fork-policy",
+     "text": "Which events may run on the self-hosted machines?",
+     "sub": "Recommend trusted events only: push, same-repo PRs, nightly and manual runs.",
+     "recommend": "trusted",
+     "detail": "All four repos are public. GitHub's guidance is not to use self-hosted runners for public repos, because a fork PR can execute code on the runner.",
+     "choices": [
+      {
+       "id": "trusted",
+       "label": "Trusted events only",
+       "md": "Fork PRs run hosted checks only; maintainers see golden results after merge or by re-pushing to a branch. Safe; outside contributors wait for the nightly run."
+      },
+      {
+       "id": "label",
+       "label": "Plus label-approved forks",
+       "md": "A maintainer adds a `run-goldens` label to run a fork PR on the runners after reading the diff. Contributors get full results; one careless label runs untrusted code on titan or your Mac."
+      },
+      {
+       "id": "private-mirror",
+       "label": "Private mirror repos",
+       "md": "Goldens run in private mirrors that pull from the public repos. Fully isolated, but adds sync jobs and a second set of workflow files."
+      }
+     ],
+     "choice": "trusted"
+    },
+    {
+     "id": "golden-store",
+     "text": "Where do golden PNGs live?",
+     "sub": "Recommend a separate goldens repo in plain git, cached on the runners: no LFS metering, and its history can be reset.",
+     "recommend": "goldens-repo",
+     "detail": "GitHub's LFS billing (docs.github.com/en/billing/concepts/product-billing/git-lfs): **bandwidth counts downloads only**; uploads are free but every pushed version counts as **storage**, kept until the objects are deleted. A free org gets 10 GiB of each per month, and downloads by GitHub Actions, forks and archive downloads all count against the owner. Over the bandwidth quota with no payment method, LFS is disabled until next month.\n\nFor this plan: a full golden set is roughly 150–400 MB per platform. Ephemeral runners would download it on every job: 30 jobs × 300 MB is 9 GiB, close to the monthly quota in a few days. Each full rewrite adds another 150–400 MB of storage.",
+     "choices": [
+      {
+       "id": "goldens-repo",
+       "label": "Goldens repo, plain git",
+       "md": "A `horizon-loop/goldens` repo, cloned once on each runner and fetched incrementally, so jobs move only changed images. Not metered. Its history isn't precious: squash it when it grows. Golden changes show up as the report's diff sheets, not in the code PR's diff."
+      },
+      {
+       "id": "lfs",
+       "label": "Git LFS + runner cache",
+       "md": "Goldens in each repo via LFS, with a persistent LFS cache on the runners so most jobs download nothing. PRs show the image diffs. Storage still grows with every rewrite, and a cache miss on many jobs can exhaust the 10 GiB bandwidth."
+      },
+      {
+       "id": "plain",
+       "label": "Plain git in each repo",
+       "md": "Simplest, reviewable in PRs, not metered. Every golden rewrite adds hundreds of MB to each library's history for good, and every clone carries it."
+      }
+     ],
+     "replies": [
+      {
+       "rev": "2",
+       "md": "Downloads only. Uploads cost no bandwidth, but each pushed version counts as storage until it's deleted. GitHub Actions checkouts, forks and archive downloads all count as downloads, against the repo owner. With ephemeral runners that adds up fast, so I added a goldens-repo option and now recommend it. Numbers are in the question's detail."
+      }
+     ]
+    },
+    {
+     "id": "gate",
+     "text": "Do golden diffs block merges from day one?",
+     "sub": "Recommend report-only for two weeks, then block: flaky diffs get found first.",
+     "recommend": "ramp",
+     "choices": [
+      {
+       "id": "ramp",
+       "label": "Report, then block",
+       "md": "For two weeks a failing golden only comments with the diff sheet; after that it blocks. Costs two weeks of reading reports."
+      },
+      {
+       "id": "block",
+       "label": "Block now",
+       "md": "Every diff blocks from the first run. Strict, but font and anti-aliasing flakes will block real work until thresholds are tuned."
+      },
+      {
+       "id": "report",
+       "label": "Report only",
+       "md": "Never blocks. No friction, and regressions can merge when nobody reads the comment."
+      }
+     ],
+     "choice": "ramp"
+    },
+    {
+     "id": "mac-isolation",
+     "text": "Which Mac runs the Apple jobs?",
+     "sub": "You chose a dedicated Mac; tell me which one.",
+     "recommend": "dedicated",
+     "choices": [
+      {
+       "id": "dedicated",
+       "label": "A dedicated Mac",
+       "md": "A second Mac used only as a runner, so jobs never touch your own machine. Simulators and XCUITest need a logged-in session on it (auto-login plus a LaunchAgent). Which one: `defiant` from your SSH config, or another?"
+      },
+      {
+       "id": "user",
+       "label": "Separate user on this Mac",
+       "md": "A `ci` user on this M4 Max. Cheap, but jobs share your disk (240 GB free) and machine."
+      },
+      {
+       "id": "tart",
+       "label": "Tart VMs",
+       "md": "A fresh macOS VM per job. Strongest isolation, but 40–60 GB per VM, at most 2 at once, slower simulators."
+      }
+     ],
+     "choice": "dedicated",
+     "replies": [
+      {
+       "rev": "2",
+       "md": "Recorded: a dedicated Mac. Your SSH config has `defiant` (a macOS box on Tailscale); is that the one? Its chip, RAM, disk and Xcode version decide how many simulator jobs it can run at once."
+      }
+     ]
+    },
+    {
+     "id": "runner-home",
+     "text": "Where does the runner setup live?",
+     "sub": "Recommend a new private `horizon-loop/ci` repo: machine details stay out of public repos.",
+     "recommend": "ci-repo",
+     "choices": [
+      {
+       "id": "ci-repo",
+       "label": "Private horizon-loop/ci repo",
+       "md": "Runner scripts, compose files and the nightly report workflow in one private repo. One more repo to keep up to date."
+      },
+      {
+       "id": "horizon-ui",
+       "label": "horizon-ui ci/runners",
+       "md": "Next to the web library, as the files list shows today. Public: titan's and the Mac's setup becomes readable by anyone."
+      }
+     ],
+     "choice": "ci-repo"
+    }
+   ]
+  },
+  "0758ccfd1fc78b17": {
+   "type": "canvas",
+   "id": "ci",
+   "title": "Where each check runs",
+   "height": 460,
+   "nodes": [
+    {
+     "id": "gh",
+     "label": "GitHub (4 public repos)",
+     "sub": "push, PR, nightly",
+     "kind": "cloud",
+     "state": "live",
+     "col": 1,
+     "row": 0,
+     "md": "`ci.yml` per repo. New: `goldens.yml` (per push, self-hosted) and `fidelity.yml` (nightly, self-hosted)."
+    },
+    {
+     "id": "hosted",
+     "label": "Hosted ubuntu",
+     "sub": "fork PRs, lint, unit",
+     "kind": "service",
+     "state": "live",
+     "col": 0,
+     "row": 1,
+     "md": "Keeps everything a fork PR may run: lint, unit tests, token checks. No self-hosted job ever runs for a fork PR."
+    },
+    {
+     "id": "titan",
+     "label": "titan",
+     "sub": "Linux · KVM · 2× RTX 3090",
+     "kind": "hardware",
+     "state": "proposed",
+     "col": 1,
+     "row": 1,
+     "md": "Labels `self-hosted, linux, titan, kvm`. Ephemeral runner containers (one job each). Runs: web Playwright goldens + padding audit + `check:targets`, Compose desktop goldens, the Android emulator suite, zgx llvmpipe, GPUI Linux. Hardware facts are from `~/.ssh/config` comments; `/dev/kvm`, Docker and free disk are unverified (ssh needs your key agent)."
+    },
+    {
+     "id": "mac",
+     "label": "Dedicated Mac",
+     "sub": "Apple jobs only (which Mac: open)",
+     "kind": "hardware",
+     "state": "proposed",
+     "col": 2,
+     "row": 1,
+     "md": "Labels `self-hosted, macOS, arm64`. A second Mac used only as a runner, never your own machine. Runs: SwiftUI iOS + macOS goldens and XCUITest, Compose iOS, GPUI macOS + fidelity, zgx Metal. Auto-login so simulators and UI tests have a session; nightly cleanup of DerivedData and simulators."
+    },
+    {
+     "id": "goldens",
+     "label": "Committed goldens",
+     "sub": "per platform, per story",
+     "kind": "store",
+     "state": "proposed",
+     "col": 0,
+     "row": 2,
+     "md": "PNG per story × theme × scale × density, compared with a per-pixel threshold. `npm run goldens:update` (and the equivalent per repo) rewrites them in one commit."
+    },
+    {
+     "id": "audit",
+     "label": "Padding audit",
+     "sub": "P1–P6, every scale × density",
+     "kind": "process",
+     "state": "proposed",
+     "col": 1,
+     "row": 2,
+     "md": "Same rules as `horizon-gpui/skills/horizon-gpui/references/padding.md`. New on the web and Compose iOS; existing audits run across small/regular/large × comfortable/compact instead of regular comfortable only."
+    },
+    {
+     "id": "fidelity",
+     "label": "Nightly fidelity report",
+     "sub": "every platform vs web",
+     "kind": "process",
+     "state": "proposed",
+     "col": 2,
+     "row": 2,
+     "md": "Shoots the shared story list on the web and on each platform, then scores each platform against the web like `fidelity/run.sh` and zgx `tools/compare.py` do. It publishes a sheet of the worst stories as an artifact and a bluedoc page."
+    }
+   ],
+   "edges": [
+    {
+     "from": "gh",
+     "to": "hosted",
+     "label": "fork PRs + all"
+    },
+    {
+     "from": "gh",
+     "to": "titan",
+     "label": "push, same-repo PR, nightly"
+    },
+    {
+     "from": "gh",
+     "to": "mac",
+     "label": "push, same-repo PR, nightly"
+    },
+    {
+     "from": "titan",
+     "to": "goldens",
+     "label": "compares"
+    },
+    {
+     "from": "mac",
+     "to": "goldens",
+     "label": "compares"
+    },
+    {
+     "from": "titan",
+     "to": "audit",
+     "label": "runs"
+    },
+    {
+     "from": "mac",
+     "to": "audit",
+     "label": "runs"
+    },
+    {
+     "from": "titan",
+     "to": "fidelity",
+     "label": "web + Linux shots"
+    },
+    {
+     "from": "mac",
+     "to": "fidelity",
+     "label": "Apple shots"
+    }
+   ]
+  },
+  "f9e404a294c39581": {
+   "type": "steps",
+   "id": "plan",
+   "title": "Implementation order",
+   "items": [
+    {
+     "id": "runners",
+     "title": "Register titan and this Mac as ephemeral self-hosted runners",
+     "status": "todo",
+     "effort": "M",
+     "md": "All runner files live in the new private `horizon-loop/ci` repo (the `ci/` paths below).\n- **titan:** a `docker compose` file that starts N ephemeral `actions-runner` containers (one job each, then replaced), `/dev/kvm` passed through, a cache volume for Gradle/npm/cargo and the goldens clone. Org-level runner group `horizon-trusted`, visible to the four repos.\n- **Dedicated Mac:** the runner as a LaunchAgent under an auto-login user, re-registered after each job by a wrapper script, nightly cleanup of DerivedData and old simulators.\n- **Org settings:** require approval for workflows from outside collaborators. Self-hosted jobs carry an `if:` that rejects `pull_request` events from forks.\n- You run the registration (it needs an org admin token and ssh to both machines); the scripts print the exact commands.",
+     "files": [
+      "ci/runners/README.md",
+      "ci/runners/titan/compose.yml",
+      "ci/runners/titan/Dockerfile",
+      "ci/runners/mac/install.sh",
+      "ci/runners/mac/com.horizonloop.ci-runner.plist",
+      "ci/runners/mac/cleanup.sh"
+     ],
+     "refs": [
+      "ci/titan",
+      "ci/mac"
+     ]
+    },
+    {
+     "id": "web",
+     "title": "Add web goldens, a web padding audit and Playwright specs, run on titan",
+     "status": "todo",
+     "effort": "L",
+     "md": "- `tests/e2e/` with Playwright: goldens for every playground section at light/dark × small/regular/large × comfortable/compact. The diff threshold is 0.1% of pixels and tolerates anti-aliasing. Specs cover menus, dialogs, command palette, the editor context menu and keyboard flows.\n- Padding audit: components tag trays, keys and items with `data-hz-audit` (the tags native uses), and a spec checks P1–P6 from DOM bounds. This makes the reference itself audited.\n- `ci.yml`: a hosted job runs `npm test` and `tsc`. `goldens.yml` on titan runs the build, `check:targets` and Playwright, and uploads diff sheets on failure.",
+     "files": [
+      "tests/e2e/goldens.spec.ts",
+      "tests/e2e/padding.spec.ts",
+      "tests/e2e/interactions.spec.ts",
+      "playwright.config.ts",
+      "package.json",
+      ".github/workflows/ci.yml",
+      ".github/workflows/goldens.yml"
+     ],
+     "refs": [
+      "ci/goldens",
+      "ci/audit"
+     ]
+    },
+    {
+     "id": "stories",
+     "title": "Publish one shared story list that every platform shoots",
+     "status": "todo",
+     "effort": "S",
+     "md": "Grow `horizon-gpui/fidelity/stories.txt` (47 stories) into a web-owned list: `goldens/stories.txt`, with component, story, viewport and themes. The web harness, `fidelity/run.sh`, zgx `tools/compare.py` and the native shot tests all read it, so every platform shoots the same set with the same names.",
+     "files": [
+      "goldens/stories.txt"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    },
+    {
+     "id": "compose",
+     "title": "Commit Compose goldens and add an Android emulator suite on titan",
+     "status": "todo",
+     "effort": "L",
+     "md": "- `GalleryShotsTest` and `ReferenceShotsTest` compare against committed goldens instead of a fresh baseline.\n- New `androidDeviceTest` source set: gallery navigation, menus, text input/IME and touch-target checks on an API 35 emulator (`reactivecircus/android-emulator-runner` with KVM on titan), plus emulator screenshots of the shared stories.\n- Padding audits run for all three scales × both densities.",
+     "files": [
+      "horizon-native/android/horizon/build.gradle.kts",
+      "horizon-native/android/horizon/src/androidDeviceTest/kotlin/com/horizonloop/mobile/GalleryDeviceTest.kt",
+      "horizon-native/android/gallery-desktop/src/test/kotlin/com/horizonloop/desktop/gallery/GalleryShotsTest.kt",
+      "horizon-native/.github/workflows/goldens.yml"
+     ],
+     "refs": [
+      "ci/titan",
+      "ci/goldens"
+     ]
+    },
+    {
+     "id": "swiftui",
+     "title": "Add XCUITest targets and committed goldens for SwiftUI on the Mac runner",
+     "status": "todo",
+     "effort": "L",
+     "md": "- `GalleryUITests` (iOS) and `GalleryMacUITests` (macOS): launch the gallery apps, open every page, drive menus, sheets, text fields and the scale switch, capture `XCUIScreen` shots of the shared stories.\n- `ScreenshotTests` and `DesktopScreenshotTests` compare against committed goldens.\n- Compose iOS gets simulator smoke tests and shots in the same job.\n- The two macOS jobs move from hosted `macos-26` to the Mac runner.",
+     "files": [
+      "horizon-native/ios/Gallery/Gallery.xcodeproj/project.pbxproj",
+      "horizon-native/ios/Gallery/GalleryUITests/GalleryUITests.swift",
+      "horizon-native/ios/GalleryMac/GalleryMac.xcodeproj/project.pbxproj",
+      "horizon-native/ios/GalleryMac/GalleryMacUITests/GalleryMacUITests.swift",
+      "horizon-native/.github/workflows/ci.yml"
+     ],
+     "refs": [
+      "ci/mac",
+      "ci/goldens"
+     ]
+    },
+    {
+     "id": "gpui",
+     "title": "Run GPUI goldens and fidelity on the Mac runner",
+     "status": "todo",
+     "effort": "M",
+     "md": "Kitchensink shots of the shared stories become committed goldens; `fidelity/run.sh` runs nightly against the web shots from step 2. The macOS job moves to the Mac runner; the Linux build moves to titan.",
+     "files": [
+      "horizon-gpui/.github/workflows/ci.yml",
+      "horizon-gpui/.github/workflows/fidelity.yml",
+      "horizon-gpui/fidelity/run.sh"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    },
+    {
+     "id": "zgx",
+     "title": "Run zgx goldens and compare.py on both runners",
+     "status": "todo",
+     "effort": "M",
+     "md": "Shots become committed goldens per renderer (Metal on the Mac, llvmpipe on titan); `tools/compare.py` runs nightly against the web shots; extend the padding test from shell pages to every component family.",
+     "files": [
+      "horizon-zgx/.github/workflows/ci.yml",
+      "horizon-zgx/.github/workflows/fidelity.yml",
+      "horizon-zgx/tests/padding.test.luau"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    },
+    {
+     "id": "audit-matrix",
+     "title": "Run every padding audit across scale × density",
+     "status": "todo",
+     "effort": "M",
+     "md": "Each platform's audit harness takes scale and density as parameters and the suites loop over all six combinations. Most padding complaints should surface here first, since today the audits only see regular comfortable.",
+     "files": [
+      "horizon-native/android/horizon/src/desktopTest/kotlin/com/horizonloop/desktop/AuditHarness.kt",
+      "horizon-native/ios/Tests/HorizonDesktopTests/DesktopAuditSupport.swift",
+      "horizon-native/ios/Tests/HorizonMobileTests/PaddingAuditTests.swift",
+      "horizon-gpui/crates/horizon-actions/tests/padding.rs"
+     ],
+     "refs": [
+      "ci/audit"
+     ]
+    },
+    {
+     "id": "report",
+     "title": "Publish a nightly fidelity report of every platform against the web",
+     "status": "todo",
+     "effort": "M",
+     "md": "A `fidelity.yml` in horizon-ui runs nightly on titan and fans out to the Mac job. It gathers each platform's shots, scores them against the web, and writes a bluedoc page: worst stories first, web | platform | diff sheets, and the padding audit failures. Known gaps stay listed per platform (like zgx `docs/Gaps.md`), so the report shows only new regressions.",
+     "files": [
+      ".github/workflows/fidelity.yml",
+      "scripts/fidelity-report.mjs"
+     ],
+     "refs": [
+      "ci/fidelity"
+     ]
+    }
+   ]
+  },
+  "1ba284113d8d47de": {
+   "type": "checklist",
+   "id": "your-steps",
+   "title": "Only you can do these",
+   "owner": "you",
+   "items": [
+    {
+     "id": "titan-access",
+     "text": "Give the runner setup ssh access to titan (load your key in the agent)",
+     "verify": "`ssh titan uname -a` works from this machine"
+    },
+    {
+     "id": "org-token",
+     "text": "Create the org runner registration token (org admin)",
+     "verify": "`gh api -X POST orgs/horizon-loop/actions/runners/registration-token` succeeds"
+    },
+    {
+     "id": "mac-user",
+     "text": "Set up the dedicated Mac: auto-login user, Xcode 26.3, Tailscale",
+     "verify": "`ssh <mac> xcodebuild -version` works from this machine"
+    }
+   ]
+  },
+  "8082c6cee11fe895": {
+   "type": "table",
+   "columns": [
+    "Risk",
+    "Likelihood",
+    "Impact",
+    "Mitigation"
+   ],
+   "rows": [
+    [
+     "A fork PR runs code on titan or the Mac",
+     "Medium",
+     "High",
+     "Trusted events only (question 1), outside-collaborator approval on, ephemeral runners, no secrets on the machines."
+    ],
+    [
+     "Golden flakes from fonts, anti-aliasing or GPU drivers",
+     "High",
+     "Medium",
+     "Bundled fonts, a pixel threshold, goldens shot on the same runner that checks them, report-only ramp (question 3)."
+    ],
+    [
+     "The dedicated Mac is asleep or offline",
+     "Medium",
+     "Medium",
+     "Apple jobs fall back to hosted `macos-26` after 30 minutes queued; energy settings keep it awake."
+    ],
+    [
+     "titan is busy with AI workloads (GPU, RAM)",
+     "Medium",
+     "Low",
+     "Runners capped to N CPUs and no GPU access; CI never needs the 3090s."
+    ],
+    [
+     "Runner disks fill up (simulators, DerivedData, caches)",
+     "High",
+     "Medium",
+     "Nightly cleanup with a size cap on both runners; goldens fetched incrementally, never re-cloned."
+    ],
+    [
+     "titan facts (KVM, Docker, disk) differ from what the plan assumes",
+     "Medium",
+     "Medium",
+     "Step 1 starts with a check script; ssh to titan failed from this session (key agent), so none of it is verified."
+    ]
+   ]
+  },
+  "9b5f1ca5854d1d7c": {
+   "type": "checklist",
+   "id": "decisions",
+   "title": "Open questions",
+   "numbered": false,
+   "items": [
+    {
+     "id": "fork-policy",
+     "text": "Which events may run on the self-hosted machines?",
+     "sub": "Recommend trusted events only: push, same-repo PRs, nightly and manual runs.",
+     "recommend": "trusted",
+     "detail": "All four repos are public. GitHub's guidance is not to use self-hosted runners for public repos, because a fork PR can execute code on the runner.",
+     "choices": [
+      {
+       "id": "trusted",
+       "label": "Trusted events only",
+       "md": "Fork PRs run hosted checks only; maintainers see golden results after merge or by re-pushing to a branch. Safe; outside contributors wait for the nightly run."
+      },
+      {
+       "id": "label",
+       "label": "Plus label-approved forks",
+       "md": "A maintainer adds a `run-goldens` label to run a fork PR on the runners after reading the diff. Contributors get full results; one careless label runs untrusted code on titan or your Mac."
+      },
+      {
+       "id": "private-mirror",
+       "label": "Private mirror repos",
+       "md": "Goldens run in private mirrors that pull from the public repos. Fully isolated, but adds sync jobs and a second set of workflow files."
+      }
+     ],
+     "choice": "trusted"
+    },
+    {
+     "id": "golden-store",
+     "text": "Where do golden PNGs live?",
+     "sub": "Recommend titan: goldens never touch GitHub, both runners reach it over Tailscale, and only trusted jobs need it.",
+     "recommend": "titan",
+     "detail": "GitHub's LFS billing (docs.github.com/en/billing/concepts/product-billing/git-lfs): **bandwidth counts downloads only**; uploads are free but every pushed version counts as **storage**, kept until the objects are deleted. A free org gets 10 GiB of each per month, and downloads by GitHub Actions, forks and archive downloads all count against the owner. Over the bandwidth quota with no payment method, LFS is disabled until next month.\n\nFor this plan: a full golden set is roughly 150–400 MB per platform. Ephemeral runners would download it on every job: 30 jobs × 300 MB is 9 GiB, close to the monthly quota in a few days. Each full rewrite adds another 150–400 MB of storage.",
+     "choices": [
+      {
+       "id": "titan",
+       "label": "On titan",
+       "md": "A bare git repo on titan (`/srv/horizon-goldens.git`), fetched over Tailscale by both runners: history, no GitHub metering, LAN speed. Only self-hosted jobs read it, which matches trusted events only. Costs: titan becomes a single point of failure (nightly backup to a private GitHub repo or another disk), and contributors only see goldens through the report's diff sheets."
+      },
+      {
+       "id": "goldens-repo",
+       "label": "Goldens repo on GitHub",
+       "md": "A `horizon-loop/goldens` repo, cloned once on each runner and fetched incrementally. Not metered; its history can be squashed. Golden changes show up as diff sheets, not in the code PR's diff."
+      },
+      {
+       "id": "lfs",
+       "label": "Git LFS + runner cache",
+       "md": "Goldens in each repo via LFS with a persistent cache on the runners. PRs show image diffs; storage grows with every rewrite and cache misses can exhaust the 10 GiB bandwidth."
+      },
+      {
+       "id": "plain",
+       "label": "Plain git in each repo",
+       "md": "Simplest and reviewable in PRs; every golden rewrite adds hundreds of MB to each library's history for good."
+      }
+     ],
+     "replies": [
+      {
+       "rev": "2",
+       "md": "Downloads only. Uploads cost no bandwidth, but each pushed version counts as storage until it's deleted. GitHub Actions checkouts, forks and archive downloads all count as downloads, against the repo owner. With ephemeral runners that adds up fast, so I added a goldens-repo option and now recommend it. Numbers are in the question's detail."
+      },
+      {
+       "rev": "3",
+       "md": "Yes. With trusted-only runners nothing outside your machines needs the goldens, so titan works: a bare git repo there, fetched over Tailscale by both runners. Updates go through a manual `goldens-approve` workflow that commits the candidate shots of a merged change. The cost is a single point of failure, so I added a nightly backup. I made it the recommended option."
+      }
+     ]
+    },
+    {
+     "id": "gate",
+     "text": "Do golden diffs block merges from day one?",
+     "sub": "Recommend report-only for two weeks, then block: flaky diffs get found first.",
+     "recommend": "ramp",
+     "choices": [
+      {
+       "id": "ramp",
+       "label": "Report, then block",
+       "md": "For two weeks a failing golden only comments with the diff sheet; after that it blocks. Costs two weeks of reading reports."
+      },
+      {
+       "id": "block",
+       "label": "Block now",
+       "md": "Every diff blocks from the first run. Strict, but font and anti-aliasing flakes will block real work until thresholds are tuned."
+      },
+      {
+       "id": "report",
+       "label": "Report only",
+       "md": "Never blocks. No friction, and regressions can merge when nobody reads the comment."
+      }
+     ],
+     "choice": "ramp"
+    },
+    {
+     "id": "mac-isolation",
+     "text": "Which Mac runs the Apple jobs?",
+     "sub": "You chose a dedicated Mac; tell me which one.",
+     "recommend": "dedicated",
+     "choices": [
+      {
+       "id": "dedicated",
+       "label": "A dedicated Mac",
+       "md": "A second Mac used only as a runner, so jobs never touch your own machine. Simulators and XCUITest need a logged-in session on it (auto-login plus a LaunchAgent). Which one: `defiant` from your SSH config, or another?"
+      },
+      {
+       "id": "user",
+       "label": "Separate user on this Mac",
+       "md": "A `ci` user on this M4 Max. Cheap, but jobs share your disk (240 GB free) and machine."
+      },
+      {
+       "id": "tart",
+       "label": "Tart VMs",
+       "md": "A fresh macOS VM per job. Strongest isolation, but 40–60 GB per VM, at most 2 at once, slower simulators."
+      }
+     ],
+     "choice": "dedicated",
+     "replies": [
+      {
+       "rev": "2",
+       "md": "Recorded: a dedicated Mac. Your SSH config has `defiant` (a macOS box on Tailscale); is that the one? Its chip, RAM, disk and Xcode version decide how many simulator jobs it can run at once."
+      }
+     ]
+    },
+    {
+     "id": "runner-home",
+     "text": "Where does the runner setup live?",
+     "sub": "Recommend a new private `horizon-loop/ci` repo: machine details stay out of public repos.",
+     "recommend": "ci-repo",
+     "choices": [
+      {
+       "id": "ci-repo",
+       "label": "Private horizon-loop/ci repo",
+       "md": "Runner scripts, compose files and the nightly report workflow in one private repo. One more repo to keep up to date."
+      },
+      {
+       "id": "horizon-ui",
+       "label": "horizon-ui ci/runners",
+       "md": "Next to the web library, as the files list shows today. Public: titan's and the Mac's setup becomes readable by anyone."
+      }
+     ],
+     "choice": "ci-repo"
+    }
+   ]
+  },
+  "7a3e2b2745922b08": {
+   "type": "canvas",
+   "id": "ci",
+   "title": "Where each check runs",
+   "height": 460,
+   "nodes": [
+    {
+     "id": "gh",
+     "label": "GitHub (4 public repos)",
+     "sub": "push, PR, nightly",
+     "kind": "cloud",
+     "state": "live",
+     "col": 1,
+     "row": 0,
+     "md": "`ci.yml` per repo. New: `goldens.yml` (per push, self-hosted) and `fidelity.yml` (nightly, self-hosted)."
+    },
+    {
+     "id": "hosted",
+     "label": "Hosted ubuntu",
+     "sub": "fork PRs, lint, unit",
+     "kind": "service",
+     "state": "live",
+     "col": 0,
+     "row": 1,
+     "md": "Keeps everything a fork PR may run: lint, unit tests, token checks. No self-hosted job ever runs for a fork PR."
+    },
+    {
+     "id": "titan",
+     "label": "titan",
+     "sub": "Linux · KVM · 2× RTX 3090",
+     "kind": "hardware",
+     "state": "proposed",
+     "col": 1,
+     "row": 1,
+     "md": "Labels `self-hosted, linux, titan, kvm`. Ephemeral runner containers (one job each). Runs: web Playwright goldens + padding audit + `check:targets`, Compose desktop goldens, the Android emulator suite, zgx llvmpipe, GPUI Linux. Hardware facts are from `~/.ssh/config` comments; `/dev/kvm`, Docker and free disk are unverified (ssh needs your key agent)."
+    },
+    {
+     "id": "mac",
+     "label": "Dedicated Mac",
+     "sub": "Apple jobs only (which Mac: open)",
+     "kind": "hardware",
+     "state": "proposed",
+     "col": 2,
+     "row": 1,
+     "md": "Labels `self-hosted, macOS, arm64`. A second Mac used only as a runner, never your own machine. Runs: SwiftUI iOS + macOS goldens and XCUITest, Compose iOS, GPUI macOS + fidelity, zgx Metal. Auto-login so simulators and UI tests have a session; nightly cleanup of DerivedData and simulators."
+    },
+    {
+     "id": "goldens",
+     "label": "Goldens (storage: open)",
+     "sub": "per platform, per story",
+     "kind": "store",
+     "state": "proposed",
+     "col": 0,
+     "row": 2,
+     "md": "PNG per story × theme × scale × density, compared with a per-pixel threshold. If they live on titan: a bare git repo at `/srv/horizon-goldens.git`, fetched over Tailscale, keyed by platform/story. A PR compares against main's goldens. A manual `goldens-approve` workflow (trusted, on titan) commits a merged change's candidate shots as the new baseline. A nightly job backs the repo up off titan."
+    },
+    {
+     "id": "audit",
+     "label": "Padding audit",
+     "sub": "P1–P6, every scale × density",
+     "kind": "process",
+     "state": "proposed",
+     "col": 1,
+     "row": 2,
+     "md": "Same rules as `horizon-gpui/skills/horizon-gpui/references/padding.md`. New on the web and Compose iOS; existing audits run across small/regular/large × comfortable/compact instead of regular comfortable only."
+    },
+    {
+     "id": "fidelity",
+     "label": "Nightly fidelity report",
+     "sub": "every platform vs web",
+     "kind": "process",
+     "state": "proposed",
+     "col": 2,
+     "row": 2,
+     "md": "Shoots the shared story list on the web and on each platform, then scores each platform against the web like `fidelity/run.sh` and zgx `tools/compare.py` do. It publishes a sheet of the worst stories as an artifact and a bluedoc page."
+    }
+   ],
+   "edges": [
+    {
+     "from": "gh",
+     "to": "hosted",
+     "label": "fork PRs + all"
+    },
+    {
+     "from": "gh",
+     "to": "titan",
+     "label": "push, same-repo PR, nightly"
+    },
+    {
+     "from": "gh",
+     "to": "mac",
+     "label": "push, same-repo PR, nightly"
+    },
+    {
+     "from": "titan",
+     "to": "goldens",
+     "label": "compares"
+    },
+    {
+     "from": "mac",
+     "to": "goldens",
+     "label": "compares"
+    },
+    {
+     "from": "titan",
+     "to": "audit",
+     "label": "runs"
+    },
+    {
+     "from": "mac",
+     "to": "audit",
+     "label": "runs"
+    },
+    {
+     "from": "titan",
+     "to": "fidelity",
+     "label": "web + Linux shots"
+    },
+    {
+     "from": "mac",
+     "to": "fidelity",
+     "label": "Apple shots"
+    }
+   ]
+  }
+ }
+}
