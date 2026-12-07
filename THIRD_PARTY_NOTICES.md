@@ -126,3 +126,11 @@ Runtime dependencies, installed with the package and not bundled into its `dist`
 - `zod` 3.25.76 (MIT, Copyright (c) 2025 Colin McDonnell)
 - `lucide-react` (see Lucide above)
 - `@openuidev/react-lang` 1.2.0 (MIT, Copyright (c) 2011-2024 Thesys Inc.), an optional peer dependency used by `@horizonloop/a2ui/openui`
+
+## UI SDK agent benchmark (scripts/agent-bench)
+
+- Files: `scripts/agent-bench/settings.ts` (the bench task's labels, members, switches and scorer), `scripts/agent-bench/task.ts` (the task text, system prompt and per-run prompt, word for word), and the harness shape in `scripts/agent-bench/run.ts`, `browser.ts` and `tool.mjs`. Ported from UI SDK's agent benchmark, `benchmarks/agent` in https://github.com/vercel-labs/ui (commit 7c65998), so HorizonUI's results compare with theirs. The HorizonUI screen (`playground/src/screens/ProjectSettingsBench.tsx`) is our own code.
+- Licence: Apache-2.0
+- Copyright: the UI SDK authors (vercel-labs/ui); the repository carries no NOTICE file
+- Licence text: https://github.com/vercel-labs/ui/blob/main/LICENSE
+- Changes: rewritten in TypeScript; the screen saves to `window.__benchSave`; arms for the HorizonUI playground screen; the run skips session persistence.
