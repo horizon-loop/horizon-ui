@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.13 — unreleased
+
+`@horizonloop/ui` 0.4.13, `@horizonloop/a2ui` 0.4.13, `@horizonloop/a2ui-agent` 0.4.4 and `@horizonloop/mcp` 0.4.6.
+
+### Added
+
+- Question: picking Tell me more opens a text field under its row, like Other's, for what the user wants explained, and
+  the send button reads Ask while it is the pick. `moreText` (two-way, with `defaultMoreText` and `onMoreTextChange`)
+  holds the text and `morePlaceholder` sets the field's placeholder (default "What should the agent explain?").
+- A2UI catalog: Question's `moreText` (bind it, e.g. `{"@path": "/a/more"}`, and put it in `onSubmit`'s context) and
+  `morePlaceholder`. `@horizonloop/a2ui` renders them; `validate_a2ui` and `@horizonloop/a2ui-agent` accept them, and
+  its prompt and schemas list them (it needs `@horizonloop/a2ui` 0.4.13). A renderer without them shows Question as
+  before.
+
 ## 0.4.12 — 2026-12-07
 
 `@horizonloop/ui` 0.4.12 and `@horizonloop/a2ui` 0.4.12 (no changes; they move with the release line) and
