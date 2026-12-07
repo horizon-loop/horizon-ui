@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-07",
+  "model": "sonnet",
+  "runs": 3,
+  "rounds": [
+    [
+      {
+        "arm": "horizonui-agent",
+        "library": "HorizonUI",
+        "tools": "agent",
+        "calls": 5,
+        "chars": 4210,
+        "seconds": 16.361,
+        "tokens": 52247,
+        "cost": 0.048646999999999996,
+        "correct": true,
+        "message": "The changes are made and saved, I've checked Priya Shah's role and Tom Becker's removal, and I've run `done`; I'm writing the final report now."
+      }
+    ],
+    [
+      {
+        "arm": "horizonui-agent",
+        "library": "HorizonUI",
+        "tools": "agent",
+        "calls": 5,
+        "chars": 4094,
+        "seconds": 15.53,
+        "tokens": 50582,
+        "cost": 0.0466052,
+        "correct": true,
+        "message": "The settings are changed and saved, and I've run `done`; I'm now writing the final report.\n\nSucceeded. Tool calls: 5 (one `act`, three `query`, one `done`).\n\n- Name is Atlas and visibility is Internal.\n- Priya Shah is an admin, and a search for Tom Becker returns nothing.\n- Email: Deploy failures is on and Weekly digest is off. I made no Slack changes.\n\nOne difficulty: `act` didn't list a change for Priya's role, so I checked it afterwards. Save was in that same `act` call, so these extra checks came after saving."
+      }
+    ],
+    [
+      {
+        "arm": "horizonui-agent",
+        "library": "HorizonUI",
+        "tools": "agent",
+        "calls": 4,
+        "chars": 4092,
+        "seconds": 16.3,
+        "tokens": 41541,
+        "cost": 0.0448807,
+        "correct": true,
+        "message": "Succeeded. I made 4 tool calls: `act`, two `query` checks and `done`.\n\n- The project is named Atlas, with Internal visibility.\n- Priya Shah is an admin.\n- Tom Becker was removed, with the dialog confirmed.\n- Email: Deploy failures is on and Weekly digest is off.\n- I changed no Slack settings.\n- I pressed Save settings.\n\nEach `act` step had to take effect before the save could run. My two read-back queries came after saving, and confirmed the name, visibility, email switches and Priya's role. Nothing went wrong."
+      }
+    ]
+  ],
+  "medians": [
+    {
+      "arm": "horizonui-agent",
+      "library": "HorizonUI",
+      "tools": "agent",
+      "calls": 5,
+      "chars": 4094,
+      "seconds": 16.3,
+      "tokens": 50582,
+      "cost": 0.0466052,
+      "correct": "3/3"
+    }
+  ]
+}

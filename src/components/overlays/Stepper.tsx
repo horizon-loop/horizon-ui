@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
@@ -8,6 +8,9 @@ import { VisuallyHidden } from "../foundations/VisuallyHidden";
 import { Button } from "../actions/Button";
 import { STEP_LABEL, STEP_NODE, StepConnector } from "../feedback/ProgressSteps";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface StepperStep { id: string; label: ReactNode; description?: ReactNode }
 export interface StepperProps {
@@ -16,7 +19,8 @@ export interface StepperProps {
   /** Index of the current step (controlled / uncontrolled). Default 1. */
   current?: number;
   defaultCurrent?: number;
-  onCurrentChange?: (i: number) => void;
+  /** The new step, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onCurrentChange?: (i: number, details: ChangeDetails) => void;
   /** Called when the Finish button on the last step is pressed. */
   onFinish?: () => void;
   /** Content of the current step. */
@@ -50,9 +54,11 @@ export function Stepper(props: StepperProps) {
   const last = steps.length - 1;
   const index = Math.min(Math.max(0, value), Math.max(0, last));
   const status = (i: number): Status => (i < index ? "done" : i === index ? "active" : "pending");
+  const self = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({ kind: "Stepper", element: self, label: "Steps", state: { current: index }, set: setValue, items: steps.map((s, i) => ({ value: String(i), label: s.label })), extra: { last, onFinish } }));
   const body = children ?? <p className="text-hz-md text-hz-fg-muted">{steps[index]?.description ?? `Step ${index + 1} of ${steps.length}`}</p>;
   return (
-    <div ref={ref} className={cn("flex flex-col gap-5", className)}>
+    <div ref={setRefs(self, ref)} className={cn("flex flex-col gap-5", className)}>
       <ol className="flex items-start">
         {steps.map((s, i) => {
           const st = status(i);

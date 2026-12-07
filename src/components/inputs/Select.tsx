@@ -9,7 +9,7 @@ import { useFieldWiring } from "./field";
 import { GROUP_LABEL, OPTION, TRAY } from "./list";
 import { WELL_BASE, WELL_DISABLED, WELL_HEIGHT, WELL_VALIDATION, wellState } from "./well";
 import type { ChangeDetails } from "../../lib/changeDetails";
-import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
+import { useAgentNode } from "../../lib/useAgentNode";
 import { setRefs } from "../../lib/setRefs";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
@@ -127,10 +127,7 @@ export function Select(props: SelectProps) {
   });
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
   const trigger = useRef<HTMLButtonElement>(null);
-  useAgentNode(() => ({
-    kind: "Select", element: trigger, disabled, state: { value: current }, items: itemsOf(options),
-    actions: { setValue: (v: string) => setCurrent(v, "agent") },
-  }));
+  useAgentNode(() => ({ kind: "Select", element: trigger, disabled, state: { value: current }, items: options, set: setCurrent }));
 
   // Keep first-seen group order; ungrouped options come first.
   const groups: Array<[string | undefined, SelectOption[]]> = [];

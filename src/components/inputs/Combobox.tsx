@@ -14,15 +14,20 @@ import { OPTION, TRAY } from "./list";
 import { FIELD_BARE, WELL_BASE, WELL_DISABLED, WELL_HEIGHT, WELL_VALIDATION, focusField, wellState } from "./well";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface ComboboxProps {
   options?: SelectOption[];
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** The chosen value, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: string, details: ChangeDetails) => void;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (v: boolean) => void;
+  /** Open or closed, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onOpenChange?: (v: boolean, details: ChangeDetails) => void;
   placeholder?: string;
   emptyText?: string;
   size?: ControlSize;
@@ -116,6 +121,9 @@ export function Combobox(props: ComboboxProps) {
   const well = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useControllable<string>({ value, defaultValue: defaultValue ?? "", onChange: onValueChange });
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
+  const input = useRef<HTMLInputElement>(null);
+  // Its choices are props: the bridge lists them without opening the popup.
+  useAgentNode(() => ({ kind: "Combobox", element: input, disabled, state: { value: current }, items: options, set: setCurrent }));
   const [text, setText] = useState("");
   const [dirty, setDirty] = useState(false);
 
@@ -152,7 +160,7 @@ export function Combobox(props: ComboboxProps) {
       <Popover.Anchor asChild>
         <div ref={well} data-hz-focused={ws["data-hz-focused"]} data-hz-hover={ws["data-hz-hover"]} onMouseDown={focusField} className={cn(WELL_BASE, "flex items-center gap-2", WELL_HEIGHT[size], WELL_VALIDATION[field.validation], disabled && WELL_DISABLED, className)}>
           <input
-            ref={ref}
+            ref={setRefs(input, ref)}
             id={field.id}
             role="combobox"
             aria-label={ariaLabel}

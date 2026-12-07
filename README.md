@@ -177,6 +177,24 @@ function Answer({ source }: { source: () => AsyncIterable<string> }) {
 
 While `streaming` is true the answer shows a caret and `aria-busy`; when it turns false the caret goes, and sources and follow-up chips appear if you passed them. `ChatThread` takes `suggestions` (an array of prompt strings) for the empty-state hero; each one is reported through `onSuggestion`, and none are shown unless you pass them. Demo content: a component shows its built-in demo only when it is rendered with no props at all (class names, refs, `aria-*`, `data-*`, event handlers and pure presentation props such as `size`, `variant`, `tone`, `open` or `state` do not count). As soon as you pass any data or content prop, even `cost={undefined}`, the rest renders empty or neutral ("—", 0, an empty list) and never mixes in invented data. `Toaster` is the one exception: it shows demo toasts only with `demo`.
 
+## Agents can use your page
+
+`@horizonloop/ui/agent` (preview) lets an agent read the components on a page and call their actions directly: one `act`
+with every step of a task, instead of reading the accessibility tree and clicking. Pass the bridge to the provider:
+
+```tsx
+import { createAgent, registerTools } from "@horizonloop/ui/agent";
+
+const agent = createAgent({ allow: (step) => !step.confirm });
+registerTools(agent, { allow: (step) => !step.confirm }); // the browser's agent, through WebMCP
+
+<HorizonProvider agent={agent}><App /></HorizonProvider>;
+```
+
+Every `on…Change` callback gets `{ source: "user" | "agent", cancel() }` as its second argument. Marks control what an agent
+may do: `data-agent-hidden`, `data-agent-confirm="…"` and `data-agent-secret`. The guide:
+[docs/agent-bridge.md](https://horizonui.dev/docs/agent-bridge.md).
+
 ## Icons
 
 Icons come from Lucide (ISC, portions MIT) and are re-exported through the `Icons` namespace, so your code depends on HorizonUI names. File-type icons are HorizonUI's own neutral monograms. Third-party licences and notices are listed in `THIRD_PARTY_NOTICES.md`.

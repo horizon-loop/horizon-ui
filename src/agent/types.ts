@@ -1,5 +1,6 @@
 import type { ChangeSource } from "../lib/changeDetails";
 import type { AgentHost, AgentItem } from "../lib/agentKey";
+import type { AgentTool } from "./tools";
 
 export type { AgentItem, AgentNodeSpec } from "../lib/agentKey";
 
@@ -133,4 +134,6 @@ export interface Agent extends AgentHost {
   query(input: QueryInput): Promise<QueryResult>;
   /** Reports each settled change, from a person or an agent. Returns the unsubscribe. */
   subscribe(listener: (change: ObservedChange) => void): () => void;
+  /** The three tools' definitions (`agentTools`), so an agent that finds the bridge can read how to call it. */
+  readonly tools: readonly AgentTool[];
 }

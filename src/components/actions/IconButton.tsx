@@ -57,10 +57,7 @@ export function IconButton(props: IconButtonProps) {
     ...rest
   } = props;
   const self = useRef<HTMLButtonElement>(null);
-  useAgentNode(() => ({
-    kind: "IconButton", element: self, disabled: !!rest.disabled || !!loading,
-    actions: { press: () => self.current?.click() },
-  }));
+  useAgentNode(() => ({ kind: "IconButton", element: self, disabled: !!rest.disabled || !!loading }));
   const button = (
     <Button
       ref={setRefs(self, ref)}

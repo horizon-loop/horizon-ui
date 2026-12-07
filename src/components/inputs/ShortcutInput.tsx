@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { DISABLED } from "../../lib/disabled";
@@ -9,11 +9,15 @@ import { useFieldWiring } from "./field";
 import { WELL_BASE, WELL_HEIGHT, WELL_VALIDATION, wellState } from "./well";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface ShortcutInputProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   value?: string[];
   defaultValue?: string[];
-  onValueChange?: (keys: string[]) => void;
+  /** The new shortcut, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (keys: string[], details: ChangeDetails) => void;
   placeholder?: string;
   disabled?: boolean;
   validation?: Validation;
@@ -73,6 +77,8 @@ export function ShortcutInput(props: ShortcutInputProps) {
     id: idProp, "aria-describedby": describedByProp, "aria-label": ariaLabel, ref, onFocus, onBlur, onKeyDown: onKeyDownProp, onKeyUp, ...rest
   } = props;
   const [value, setValue] = useControllable<string[]>({ value: valueProp, defaultValue, onChange: onValueChange });
+  const self = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({ kind: "ShortcutInput", element: self, disabled: rest["aria-disabled"] === true, state: { value }, set: setValue }));
   const field = useFieldWiring({ id: idProp, validation: validationProp, "aria-describedby": describedByProp });
   const ws = wellState(state);
   const [focused, setFocused] = useState(false);
@@ -101,7 +107,7 @@ export function ShortcutInput(props: ShortcutInputProps) {
   return (
     <div
       {...rest}
-      ref={ref}
+      ref={setRefs(self, ref)}
       id={field.id}
       role="textbox"
       aria-label={ariaLabel ?? (field.labelId ? undefined : "Keyboard shortcut")}

@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { execFileSync } from "node:child_process";
 
 // dist is built once by tests/global-setup.ts.
 
@@ -47,14 +48,18 @@ test("@horizonloop/ui/agent is its own client entry in the export map", () => {
   expect(existsSync("dist/types/agent/index.d.ts")).toBe(true);
 });
 
-test("the bridge stays out of the root entry, which grows by at most 3 KB gzip for the hooks", () => {
-  // 154,366 bytes: dist/client.js and its chunks at 0.4.13, before the bridge. The registration hooks of the 15 bench-screen
-  // components, change details and the text-field writer cost about 2.9 KB.
-  expect(loadedGzip("dist/client.js")).toBeLessThanOrEqual(154_366 + 3 * 1024);
+test("the bridge stays out of the root entry, which grows by at most 2.5 KB gzip for the registration hooks", () => {
+  // 154,366 bytes: dist/client.js and its chunks at 0.4.13, before the bridge. Components hand the bridge raw facts
+  // (src/lib/useAgentNode.ts); the actions are in dist/agent.js. 33 kinds register, about 2.2 KB.
+  expect(loadedGzip("dist/client.js")).toBeLessThanOrEqual(154_366 + 2.5 * 1024);
   expect(readFileSync("dist/client.js", "utf8")).not.toMatch(/names nothing on the page/);
+  expect(readFileSync("dist/client.js", "utf8")).not.toMatch(/from "\.\/agent\.js"/);
 });
 
-test("dist/agent.js stays under 14 KB gzip [budget]", () => {
-  const own = loadedGzip("dist/agent.js");
-  expect(own).toBeLessThan(14 * 1024);
+test("dist/agent.js stays under 14 KB gzip once an app's bundler minifies it [budget]", () => {
+  // Built apart from client.js: it takes components from "@horizonloop/ui" and splits nothing out of the root entry.
+  expect(readFileSync("dist/agent.js", "utf8")).toMatch(/from "@horizonloop\/ui"/);
+  // esbuild runs in its own process: its JS API refuses jsdom's TextEncoder.
+  const code = execFileSync("node_modules/.bin/esbuild", ["dist/agent.js", "--minify", "--format=esm", "--log-level=error"]);
+  expect(gzipSync(code).length).toBeLessThan(14 * 1024);
 });

@@ -96,8 +96,7 @@ export function Button(props: ButtonProps) {
   const self = useRef<HTMLButtonElement>(null);
   useAgentNode(() => ({
     kind: "Button", element: self, disabled: !!rest.disabled || loading,
-    guard: variant === "danger" ? "A danger button: a person presses it." : undefined,
-    actions: { press: () => self.current?.click() },
+    danger: variant === "danger",
   }));
   return (
     <button

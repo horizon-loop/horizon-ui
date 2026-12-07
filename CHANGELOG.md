@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.4.16 — unreleased
+
+`@horizonloop/ui` 0.4.16.
+
+### Added
+
+- Agent bridge: a step finds its component behind closed tabs, accordion sections, collapsibles and pagination pages. The
+  bridge opens each in turn, looks and puts it back (24 places at most, each one `allow` decides), then opens the one
+  that holds it. A name in two places fails and names both; put the place first, `"Email > Deploy failures"`.
+  `query({ closed: true })` reads them, and the snapshot ends with a `closed` entry naming them.
+- `agentTools` (also `agent.tools`): the three tool definitions for a model loop of your own.
+- `registerTools(agent, { allow })` registers them with the browser's agent through WebMCP (`document.modelContext`);
+  its `allow` runs after the bridge's.
+- `<AgentConfirm agent={agent} />` shows a step that needs a person as a PermissionPrompt and answers it with their
+  decision.
+- Registered with the bridge: SearchField, NumberField, Combobox, ColorSwatchPicker, Slider, TagInput, ShortcutInput,
+  InlineEdit, ToggleButton, Collapsible, Popover, Pagination, Stepper, Sidebar, ContextMenu and CommandPalette (31 kinds
+  in all; SplitButton registers as its Button and its menu). A number outside a field's range is refused.
+- The guide: [docs/agent-bridge.md](https://horizonui.dev/docs/agent-bridge.md), the docs page `#/agent-bridge`, and the
+  `horizonui` skill's `agent-bridge.md` reference.
+- The bench page shows the agent bench: on UI SDK's project-settings task, Sonnet took 2 tool calls and 22.7k tokens with
+  the bridge, 17 calls and 240.2k tokens with browser tools (medians of 3, HorizonLoop-run; `scripts/agent-bench`).
+- `act` reports a row's changed text (`key: "row"`), a press as `result`, and the fields that left the page in `values`.
+
+### Changed
+
+- Components hand the bridge their state and setter; the actions live in `@horizonloop/ui/agent`, which is now built
+  apart from the root entry. The root entry costs about 2.2 KB gzip for the registration of all 31 kinds.
+
 ## 0.4.15 — unreleased
 
 `@horizonloop/ui` 0.4.15.

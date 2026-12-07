@@ -8,7 +8,7 @@ import { setRefs } from "../../lib/setRefs";
 import { useSlidingBox } from "../../lib/useSlidingBox";
 import { isDemo } from "../../lib/demo";
 import type { ChangeDetails } from "../../lib/changeDetails";
-import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface SegmentedOption { value: string; label: React.ReactNode; icon?: React.ReactNode; disabled?: boolean }
 
@@ -69,10 +69,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
   } = props;
   const [current, setCurrent] = useControllable<string>({ value, defaultValue: defaultValue ?? options[0]?.value ?? "", onChange: onValueChange });
   const root = useRef<HTMLDivElement>(null);
-  useAgentNode(() => ({
-    kind: "SegmentedControl", element: root, disabled, state: { value: current }, items: itemsOf(options),
-    actions: { setValue: (v: string) => setCurrent(v, "agent") },
-  }));
+  useAgentNode(() => ({ kind: "SegmentedControl", element: root, disabled, state: { value: current }, items: options, set: setCurrent }));
   const { box, animate } = useSlidingBox(root, '[data-state="on"]', [current, options, size]);
 
   return (

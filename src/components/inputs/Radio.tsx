@@ -7,7 +7,7 @@ import { useControllable } from "../../lib/useControllable";
 import { CHOICE_DESCRIPTION, CHOICE_DISABLED, CHOICE_FOCUS, CHOICE_LIVE_OFF_ATTR, CHOICE_LIVE_ON_ATTR, CHOICE_OFF_ATTR, CHOICE_ROW, choiceState } from "./choice";
 import { isDemo } from "../../lib/demo";
 import type { ChangeDetails } from "../../lib/changeDetails";
-import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
+import { useAgentNode } from "../../lib/useAgentNode";
 import { setRefs } from "../../lib/setRefs";
 
 export interface RadioOption { value: string; label: React.ReactNode; description?: React.ReactNode; disabled?: boolean }
@@ -72,11 +72,7 @@ export function RadioGroup(props: RadioGroupProps) {
     onChange: onValueChange,
   });
   const root = useRef<HTMLDivElement>(null);
-  useAgentNode(() => ({
-    kind: "RadioGroup", element: root, disabled, state: { value: current },
-    items: items ? itemsOf(items) : [...(root.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? [])].map((b) => ({ value: b.value, label: (b.closest("label") ?? b.parentElement)?.textContent?.trim() || b.value })),
-    actions: { setValue: (v: string) => setCurrent(v, "agent") },
-  }));
+  useAgentNode(() => ({ kind: "RadioGroup", element: root, disabled, state: { value: current }, items, set: setCurrent }));
   return (
     <RRadioGroup.Root
       ref={setRefs(root, ref)}

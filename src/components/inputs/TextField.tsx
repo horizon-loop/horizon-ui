@@ -8,7 +8,7 @@ import { FIELD_BARE, WELL_BASE, WELL_DISABLED, WELL_HEIGHT, WELL_VALIDATION, foc
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
 import type { ChangeDetails } from "../../lib/changeDetails";
-import { setNativeValue, useAgentText } from "../../lib/useAgentText";
+import { useAgentText } from "../../lib/useAgentText";
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
   size?: ControlSize;
@@ -76,12 +76,14 @@ export function TextField(props: TextFieldProps) {
   const [innerFilled, setInnerFilled] = useState(isFilled(defaultValue));
   const filled = value !== undefined ? isFilled(value) : innerFilled;
   const ws = wellState(state);
-  const changed = useAgentText("TextField", inputRef, onValueChange, disabled);
+  const changed = useAgentText(rest.type === "search" ? "SearchField" : "TextField", inputRef, onValueChange, disabled);
 
   const clear = () => {
     const el = inputRef.current;
     if (el) {
-      setNativeValue(el, "");
+      // Native setter + input event so React's onChange fires for controlled and uncontrolled fields.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, "");
+      el.dispatchEvent(new Event("input", { bubbles: true }));
       el.focus();
     }
     onClear?.();

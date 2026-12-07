@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-07",
+  "model": "sonnet",
+  "runs": 3,
+  "note": "One machine, one day. The bridge arm ran after its act results gained row changes and the remembered fields; its first three runs (5 calls median) are in bridge-first.json.",
+  "rounds": [
+    [
+      {
+        "arm": "horizonui-browser",
+        "library": "HorizonUI",
+        "tools": "browser",
+        "calls": 17,
+        "chars": 33936,
+        "seconds": 40.251,
+        "tokens": 241551,
+        "cost": 0.1195686,
+        "correct": true,
+        "message": "Succeeded: I made the changes and clicked Save settings. The app showed no save confirmation, so I couldn't verify that the save persisted.\n\nChecked before saving:\n- Name Atlas, visibility Internal\n- Priya Shah is Admin, Tom Becker removed\n- Email: Deploy failures on, Weekly digest off\n- Slack: never opened or changed\n\nTool calls: 16, including `done`. Nothing went wrong."
+      },
+      {
+        "arm": "horizonui-agent",
+        "library": "HorizonUI",
+        "tools": "agent",
+        "calls": 2,
+        "chars": 1900,
+        "seconds": 10.613,
+        "tokens": 22535,
+        "cost": 0.033621200000000004,
+        "correct": true,
+        "message": "The task succeeded in 2 tool calls (one `act`, one `done`).\n\n- The project name is Atlas and visibility is Internal.\n- Priya Shah is an admin.\n- Tom Becker is removed, with the dialog confirmed.\n- Email: Deploy failures is on and Weekly digest is off.\n- I did not change any Slack notifications.\n\nSave settings was pressed after every earlier step had taken effect. I did not re-read the page after saving. Nothing went wrong."
+      },
+      {
+        "arm": "uisdk-agent",
+        "library": "ui-sdk",
+        "tools": "agent",
+        "calls": 2,
+        "chars": 2235,
+        "seconds": 9.288,
+        "tokens": 23065,
+        "cost": 0.0343165,
+        "correct": true,
+        "message": "The task succeeded, in 2 tool calls (one `act`, one `done`). The `act` call reported:\n\n- Project name set to Atlas and visibility to Internal.\n- Priya Shah shows as Admin.\n- Tom Becker removed, after confirming the dialog.\n- Email notifications: Deploy failures on, Weekly digest off.\n- Slack notifications were not changed.\n- \"Save settings\" was pressed.\n\nNothing went wrong. I didn't re-read the page after saving, so the save is confirmed only by the button press succeeding."
+      }
+    ],
+    [
+      {
+        "arm": "horizonui-browser",
+        "library": "HorizonUI",
+        "tools": "browser",
+        "calls": 17,
+        "chars": 33677,
+        "seconds": 39.615,
+        "tokens": 240024,
+        "cost": 0.1178565,
+        "correct": true,
+        "message": "Succeeded: I made the changes and clicked Save settings. The page showed no save confirmation message.\n\nValues checked before saving:\n- Name Atlas, visibility Internal.\n- Priya Shah is Admin; Tom Becker is removed.\n- Email: Deploy failures on, Weekly digest off.\n- Slack: never opened or changed.\n\nTool calls: 17, including `done`. Nothing went wrong."
+      },
+      {
+        "arm": "horizonui-agent",
+        "library": "HorizonUI",
+        "tools": "agent",
+        "calls": 3,
+        "chars": 9712,
+        "seconds": 14.344,
+        "tokens": 37999,
+        "cost": 0.0537108,
+        "correct": true,
+        "message": "Succeeded. I made 3 tool calls: `act`, `snapshot` and `done`.\n\n- The project is named Atlas, with visibility Internal.\n- Priya Shah is an admin.\n- Tom Becker is removed, and I confirmed the dialog.\n- Under Email, Deploy failures is on and Weekly digest is off. I didn't touch Slack.\n- I pressed \"Save settings\" after every change step passed. I saw no separate save confirmation message.\n\nOne minor difficulty: the snapshot still listed old off-page entries for Tom Becker and for Priya as \"Member\". A newer entry shows Priya as Admin."
+      },
+      {
+        "arm": "uisdk-agent",
+        "library": "ui-sdk",
+        "tools": "agent",
+        "calls": 2,
+        "chars": 2235,
+        "seconds": 9.478,
+        "tokens": 23282,
+        "cost": 0.0355682,
+        "correct": true,
+        "message": "The task succeeded and the settings are saved. I made 2 tool calls: one `act` and one `done`.\n\n- The project name is Atlas and visibility is Internal.\n- Priya Shah is an Admin.\n- Tom Becker is removed (confirmed in the dialog).\n- Under Email, Deploy failures is on and Weekly digest is off.\n- Slack notifications were not changed.\n\nEach change took effect before \"Save settings\" was pressed. I did not reload the page afterward to check that the values persisted. Nothing went wrong."
+      }
+    ],
+    [
+      {
+        "arm": "horizonui-browser",
+        "library": "HorizonUI",
+        "tools": "browser",
+        "calls": 17,
+        "chars": 33677,
+        "seconds": 46.832,
+        "tokens": 240181,
+        "cost": 0.11769280000000003,
+        "correct": true,
+        "message": "Succeeded. I renamed the project to Atlas, set visibility to Internal, made Priya Shah an admin, removed Tom Becker, turned on email Deploy failures and turned off Weekly digest. I never opened the Slack section. Then I saved.\n\nI checked each value on screen before saving. The app showed no confirmation message after saving, so I can't confirm from the page that the save persisted.\n\nTool calls: 16, including `done`. Nothing went wrong."
+      },
+      {
+        "arm": "horizonui-agent",
+        "library": "HorizonUI",
+        "tools": "agent",
+        "calls": 2,
+        "chars": 1900,
+        "seconds": 11.346,
+        "tokens": 22703,
+        "cost": 0.034410500000000004,
+        "correct": true,
+        "message": "The task succeeded in 2 tool calls (one `act`, one `done`). The project is renamed to Atlas, visibility is Internal, Priya Shah is an admin, and Tom Becker is removed. Under Email, Deploy failures is on and Weekly digest is off. I didn't touch the Slack notifications.\n\nEach change registered before \"Save settings\" was pressed. I didn't read the page again after saving to look for a save confirmation. Nothing went wrong."
+      },
+      {
+        "arm": "uisdk-agent",
+        "library": "ui-sdk",
+        "tools": "agent",
+        "calls": 2,
+        "chars": 2235,
+        "seconds": 10.112,
+        "tokens": 23022,
+        "cost": 0.0340833,
+        "correct": true,
+        "message": "The task succeeded in 2 tool calls (one `act`, one `done`).\n\n- The project is renamed to Atlas, with visibility set to Internal.\n- Priya Shah is now an admin, and Tom Becker is removed (confirmed in the dialog).\n- Under Email notifications, Deploy failures is on and Weekly digest is off. I made no changes to Slack.\n- I pressed \"Save settings\" after every change step had succeeded.\n\nNothing went wrong. I didn't take a separate look after saving to confirm it persisted."
+      }
+    ]
+  ],
+  "medians": [
+    {
+      "arm": "horizonui-browser",
+      "library": "HorizonUI",
+      "tools": "browser",
+      "calls": 17,
+      "chars": 33677,
+      "seconds": 40.251,
+      "tokens": 240181,
+      "cost": 0.1178565,
+      "correct": "3/3"
+    },
+    {
+      "arm": "horizonui-agent",
+      "library": "HorizonUI",
+      "tools": "agent",
+      "calls": 2,
+      "chars": 1900,
+      "seconds": 11.346,
+      "tokens": 22703,
+      "cost": 0.034410500000000004,
+      "correct": "3/3"
+    },
+    {
+      "arm": "uisdk-agent",
+      "library": "ui-sdk",
+      "tools": "agent",
+      "calls": 2,
+      "chars": 2235,
+      "seconds": 9.478,
+      "tokens": 23065,
+      "cost": 0.0343165,
+      "correct": "3/3"
+    }
+  ]
+}

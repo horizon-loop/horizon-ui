@@ -64,10 +64,7 @@ export function Checkbox(props: CheckboxProps) {
   const [current, setCurrent] = useControllable<CheckedState>({ value: checked, defaultValue: defaultChecked ?? false, onChange: onCheckedChange });
   const on = current !== false;
   const root = useRef<HTMLButtonElement>(null);
-  useAgentNode(() => ({
-    kind: "Checkbox", element: root, disabled, state: { checked: current },
-    actions: { setChecked: (v: boolean) => setCurrent(v, "agent"), toggle: () => setCurrent(current !== true, "agent") },
-  }));
+  useAgentNode(() => ({ kind: "Checkbox", element: root, disabled, state: { checked: current }, set: setCurrent }));
   const cs = choiceState(state, on);
   return (
     <div className={cn(CHOICE_ROW, disabled && CHOICE_DISABLED, className)}>

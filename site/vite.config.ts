@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildDocsData, llmsTxt } from "../scripts/docs-data";
-import { componentMd, componentsManifest, docsIndexMd, llmsFull, readRuntimes } from "../scripts/agent-docs";
+import { agentBridgeMd, componentMd, componentsManifest, docsIndexMd, llmsFull, readRuntimes } from "../scripts/agent-docs";
 import { version as VERSION } from "../package.json";
 import type { DocsData } from "../scripts/docs-data";
 import { agentsSnippet, installMd } from "./src/shared/agent-install";
@@ -22,6 +22,7 @@ function agentFiles(data: DocsData): Map<string, string> {
     ["install.md", install],
     ["agents-snippet.md", agentsSnippet(SITE_URL)],
     ["docs/index.md", docsIndexMd(SITE_URL)],
+    ["docs/agent-bridge.md", agentBridgeMd()],
     ["docs/components.json", JSON.stringify(componentsManifest(data, runtimes, VERSION, SITE_URL), null, 2)],
   ]);
   for (const c of data.components) files.set(`docs/components/${c.slug}.md`, componentMd(c, runtimes, SITE_URL));

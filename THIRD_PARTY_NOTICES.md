@@ -134,3 +134,11 @@ Runtime dependencies, installed with the package and not bundled into its `dist`
 - Copyright: the UI SDK authors (vercel-labs/ui); the repository carries no NOTICE file
 - Licence text: https://github.com/vercel-labs/ui/blob/main/LICENSE
 - Changes: rewritten in TypeScript; the screen saves to `window.__benchSave`; arms for the HorizonUI playground screen; the run skips session persistence.
+
+## UI SDK agent tool definitions (src/agent/tools.ts)
+
+- Files: `src/agent/tools.ts`, the `act`, `query` and `snapshot` tool descriptions and input schemas, adapted from UI SDK's `agentTools` (`packages/core/src/page/agent/agent.ts` in https://github.com/vercel-labs/ui, commit 7c65998) so an agent that learned UI SDK's tools works with HorizonUI's bridge. The bridge itself (`src/agent/`) is our own code; it follows UI SDK's public contract (method, field and mark names).
+- Licence: Apache-2.0
+- Copyright: the UI SDK authors (vercel-labs/ui)
+- Licence text: https://github.com/vercel-labs/ui/blob/main/LICENSE
+- Changes: wording follows HorizonUI's bridge (kind names, what a press with text does, row menus run their items from data).

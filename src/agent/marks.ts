@@ -17,7 +17,8 @@ export function confirmOf(el: Element | null, spec: AgentNodeSpec, guards: boole
     if (mark != null) texts.unshift(mark.trim() || "A person must confirm this.");
     if (dev()) warnMisspelled(e);
   }
-  if (guards && spec.guard) texts.push(spec.guard);
+  const guard = spec.kind === "ConfirmPopover" ? "Confirming needs a person." : spec.danger ? "A danger button: a person presses it." : undefined;
+  if (guards && guard) texts.push(guard);
   return texts.length ? [...new Set(texts)].join("; ") : undefined;
 }
 

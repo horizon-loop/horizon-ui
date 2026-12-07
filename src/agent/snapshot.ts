@@ -1,6 +1,8 @@
 /* What the bridge reports about registered components: a view per component (element, name, row, section, visibility),
  * the snapshot entry an agent reads, and the values record `act` returns. */
-import type { AgentNodeSpec } from "../lib/agentKey";
+import type { AgentItem, AgentNodeSpec } from "../lib/agentKey";
+import { actionsOf, itemsOf } from "./adapters";
+import { closedPlaces } from "./closed";
 import type { Bridge, Entry } from "./createAgent";
 import { MANIFEST } from "./manifest.gen";
 import { confirmOf } from "./marks";
@@ -29,6 +31,9 @@ export interface View {
   section: string[];
   secret: boolean;
   manifest?: KindManifest;
+  items?: AgentItem[];
+  /** Its actions, callable by name. */
+  run: Record<string, (...args: never[]) => unknown>;
   actions: string[];
   confirm?: string;
 }
@@ -43,7 +48,8 @@ export function view(bridge: Bridge, entry: Entry): View {
   // An open menu or popover leaves its trigger aria-hidden behind the popup; it still answers to its name.
   const shown = !!el && (isShown(el) || (spec.state?.open === true && el.isConnected && !el.closest("[hidden], [inert]")));
   const manifest = MANIFEST[spec.kind];
-  const actions = spec.disabled ? [] : Object.keys(spec.actions).filter((a) => !manifest || a in manifest.actions);
+  const run = actionsOf(spec, el);
+  const actions = spec.disabled ? [] : Object.keys(run).filter((a) => !manifest || a in manifest.actions);
   return {
     entry, spec, el, shown,
     hidden: !!el && isAgentHidden(el),
@@ -52,6 +58,8 @@ export function view(bridge: Bridge, entry: Entry): View {
     section: el ? sectionOf(el) : [],
     secret: isSecret(el, spec),
     manifest,
+    items: itemsOf(spec, el),
+    run,
     actions,
     confirm: confirmOf(el, spec, bridge.guards),
   };
@@ -88,7 +96,7 @@ export function describe(v: View, withSection = false): AgentComponent {
   if (v.row && v.row !== v.label) entry.row = v.row;
   if (withSection && v.section.length) entry.section = v.section.join(" > ");
   Object.assign(entry, stateOf(v));
-  const items = v.spec.items;
+  const items = v.items;
   if (items?.length) {
     if (items.length > ITEMS_CAP) entry.more = items.length;
     else entry.items = items.map(({ value, label }) => ({ value, label }));
@@ -124,12 +132,14 @@ export function snapshot(bridge: Bridge): AgentComponent[] {
   const shared = sharedLabels(vs);
   const entries = vs.map((v) => describe(v, shared.has((v.label ?? "").toLowerCase())));
   const offPage = bridge.remembered.map((r) => ({ ...r }));
+  const places = closedPlaces(vs);
+  const closed: AgentComponent[] = places.length ? [{ ref: "closed", component: "closed", closed: places.map((p) => p.path.join(" > ")), note: "One act reaches the components behind these by label; query with closed: true lists them.", actions: [] }] : [];
   const all = [...entries, ...offPage];
-  if (all.length <= SNAPSHOT_CAP) return all;
+  if (all.length + closed.length <= SNAPSHOT_CAP) return [...all, ...closed];
   // Keep open overlays, then fill up to the cap, and say how many were left out.
   const open = all.filter((e) => e.open === true);
-  const rest = all.filter((e) => e.open !== true).slice(0, SNAPSHOT_CAP - 1 - open.length);
-  return [...open, ...rest, { ref: "more", component: "more", more: all.length - open.length - rest.length, use: "query", actions: [] }];
+  const rest = all.filter((e) => e.open !== true).slice(0, SNAPSHOT_CAP - 1 - closed.length - open.length);
+  return [...open, ...rest, { ref: "more", component: "more", more: all.length - open.length - rest.length, use: "query", actions: [] }, ...closed];
 }
 
 /** Every field's value or checked state, keyed by ref and label, remembered fields included; open overlays left out. */

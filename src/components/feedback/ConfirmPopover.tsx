@@ -48,17 +48,7 @@ export function ConfirmPopover(props: ConfirmPopoverProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   // Confirming is guarded: while the bridge's guards are on, an agent's confirm needs a person (`allow`).
   useAgentNode(() => ({
-    kind: "ConfirmPopover", element: trigger, state: { open: isOpen }, guard: "Confirming needs a person.",
-    actions: {
-      open: () => setOpen(true, "agent"),
-      close: () => setOpen(false, "agent"),
-      press: (text?: string) => {
-        if (text != null && text.trim().toLowerCase() === cancelLabel.toLowerCase()) { setOpen(false, "agent"); return; }
-        if (text != null && text.trim().toLowerCase() !== confirmLabel.toLowerCase()) throw new Error(`there is no button "${text}". Buttons: ${cancelLabel}, ${confirmLabel}.`);
-        onConfirm?.();
-        setOpen(false, "agent");
-      },
-    },
+    kind: "ConfirmPopover", element: trigger, state: { open: isOpen }, set: setOpen, extra: { confirmLabel, cancelLabel, onConfirm },
   }));
   return (
     <Popover.Root open={isOpen} onOpenChange={(o) => setOpen(o)}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { HorizonProvider } from "@horizonloop/ui";
 import type { Density, Scale, Theme } from "@horizonloop/ui";
-import { createAgent } from "@horizonloop/ui/agent";
+import { createAgent, registerTools } from "@horizonloop/ui/agent";
 import { SectionPage } from "./Section";
 import { sections } from "./sections/registry";
 
@@ -14,10 +14,12 @@ const densityParam: Density = params.get("density") === "compact" ? "compact" : 
 /** `?size=small|large` sets the provider `scale` (regular is the default). */
 const sizeParam: Scale = params.get("size") === "small" ? "small" : params.get("size") === "large" ? "large" : "regular";
 
-/** `?agent` puts an agent bridge on the single-section page as `window.__horizonAgent` (scripts/agent-bench drives it);
- * `?agent=noguards` turns its guards off. Created before the first render so every component registers. */
+/** `?agent` puts an agent bridge on the single-section page as `window.__horizonAgent`, with its tool definitions as
+ * `window.__horizonAgentTools` (scripts/agent-bench drives it); `?agent=noguards` turns its guards off; `&webmcp` registers
+ * the tools with the browser's WebMCP (scripts/agent-bench/webmcp-check.mjs). Created before the first render. */
 const agent = params.has("agent") ? createAgent({ guards: params.get("agent") !== "noguards" }) : undefined;
-if (agent) Object.assign(window, { __horizonAgent: agent });
+if (agent) Object.assign(window, { __horizonAgent: agent, __horizonAgentTools: agent.tools });
+if (agent && params.has("webmcp")) Object.assign(window, { __horizonUnregister: registerTools(agent, { allow: () => true }) });
 
 function Single({ id }: { id: string }) {
   const [ready, setReady] = useState(false);

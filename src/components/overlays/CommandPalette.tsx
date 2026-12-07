@@ -13,6 +13,8 @@ import { useListNav } from "../../lib/useListNav";
 import { revealIn } from "../../lib/reveal";
 import { setRefs } from "../../lib/setRefs";
 import * as Icons from "../../icons/index";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
 import { FileIcon } from "../../icons/fileTypes";
 import type { FileKind } from "../../icons/fileTypes";
 import { Kbd } from "../foundations/Kbd";
@@ -40,14 +42,16 @@ export interface CommandItem {
 export interface CommandPaletteProps {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** Open or closed, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   /** Default: twenty neutral Files, Symbols and Actions. */
   items?: CommandItem[];
   /** "All" (or the first tab) shows everything; every other tab filters by `group`. Pass [] to hide the strip. */
   tabs?: string[];
   query?: string;
   defaultQuery?: string;
-  onQueryChange?: (query: string) => void;
+  /** The new query, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onQueryChange?: (query: string, details: ChangeDetails) => void;
   placeholder?: string;
   /** Registers ⌘K / Ctrl+K on window; the shortcut toggles the palette. Default true. */
   hotkey?: boolean;
@@ -119,6 +123,8 @@ export function CommandPalette(props: CommandPaletteProps) {
   const [q, setQ] = useControllable<string>({ value: query, defaultValue: defaultQuery ?? "", onChange: onQueryChange });
   const [tab, setTab] = useControllable<string>({ defaultValue: tabs[0] ?? "" });
   const shown = inline || isOpen;
+  const input = useRef<HTMLInputElement>(null);
+  useAgentNode(() => ({ kind: "CommandPalette", element: input, label: "Command palette", state: { open: shown, query: q }, set: setOpen, items, extra: { setQuery: setQ } }));
 
   const openRef = useRef(isOpen);
   openRef.current = isOpen;
@@ -215,7 +221,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       <div className="hz-field relative flex h-12 items-center gap-3 rounded-hz-card pl-4 pr-2 text-hz-fg hz-transition">
         <Icons.Search aria-hidden="true" className="size-[17px] shrink-0 text-hz-fg-subtle" />
         <input
-          ref={setRefs(ref)}
+          ref={setRefs(input, ref)}
           role="combobox"
           aria-expanded={true}
           aria-controls={nav.listId}

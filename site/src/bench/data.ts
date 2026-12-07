@@ -180,3 +180,21 @@ export const surfaceUrl = (surface: string) => {
   const i = surface.lastIndexOf("/surfaces/");
   return i < 0 ? null : surface.slice(i + 1);
 };
+
+/* ---------- the agent bench (scripts/agent-bench): one task on a page, browser tools or the page's own tools ---------- */
+
+/** One arm's medians, as scripts/agent-bench/run.ts writes them. */
+export interface AgentRow { arm: string; library: string; tools: string; calls: number; chars: number; seconds: number; tokens: number; cost: number; correct: string }
+
+export const AGENT_ARMS: Record<string, string> = {
+  "horizonui-browser": "HorizonUI, browser tools",
+  "horizonui-agent": "HorizonUI, its bridge",
+  "uisdk-browser": "UI SDK, browser tools",
+  "uisdk-agent": "UI SDK, its bridge",
+};
+
+/** UI SDK's own published figures for its React screen (vercel-labs/ui, benchmarks/agent README, 24 Nov 2026): vendor-run. */
+export const UISDK_VENDOR: Pick<AgentRow, "arm" | "calls" | "tokens" | "seconds" | "cost">[] = [
+  { arm: "uisdk-browser", calls: 17, tokens: 293_800, seconds: 59, cost: 0.14 },
+  { arm: "uisdk-agent", calls: 2, tokens: 21_800, seconds: 13, cost: 0.021 },
+];

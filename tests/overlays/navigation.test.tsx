@@ -134,7 +134,7 @@ test("Sidebar selects an item", async () => {
   const onValueChange = vi.fn();
   wrap(<Sidebar onValueChange={onValueChange} />);
   await userEvent.click(screen.getByText("Agents"));
-  expect(onValueChange).toHaveBeenCalledWith(expect.any(String));
+  expect(onValueChange).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ source: "user" }));
 });
 
 test("Sidebar marks the active item and moves with arrow keys", async () => {

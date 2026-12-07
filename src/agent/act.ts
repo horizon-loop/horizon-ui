@@ -5,7 +5,7 @@ import type { Bridge } from "./createAgent";
 import { confirmOf } from "./marks";
 import { hasWords, norm, textOf, words } from "./names";
 import { REDACTED, redactValue, scrub } from "./redact";
-import { resolve } from "./resolve";
+import { closing, lookClosed, resolve } from "./resolve";
 import { stateOf, values, view, visibleViews, type View } from "./snapshot";
 import type { ActResult, AgentAction, AgentChange, AgentItem, AgentStep, StepResult } from "./types";
 
@@ -69,6 +69,8 @@ function coerce(v: View, action: string, args: unknown[], name: string): unknown
       case "number": {
         const n = typeof arg === "number" ? arg : typeof arg === "string" && /^-?\d+(\.\d+)?/.test(arg.trim()) && !/^-?\d{1,3}(,\d{3})+/.test(arg.trim()) ? parseFloat(arg) : NaN;
         if (!Number.isFinite(n)) return `${action} on ${name} takes a number, not ${quote(arg)}.`;
+        const { min, max } = (v.spec.extra ?? {}) as { min?: number; max?: number };
+        if ((min != null && n < min) || (max != null && n > max)) return `${action} on ${name} takes a number from ${min ?? "-∞"} to ${max ?? "∞"}, not ${n}.`;
         out.push(n);
         break;
       }
@@ -81,7 +83,7 @@ function coerce(v: View, action: string, args: unknown[], name: string): unknown
         out.push(arg);
         break;
       case "item": {
-        const items = v.spec.items ?? [];
+        const items = v.items ?? [];
         const pick = pickItem(items, arg, name);
         if (typeof pick === "string") return pick;
         out.push(pick.value);
@@ -89,7 +91,7 @@ function coerce(v: View, action: string, args: unknown[], name: string): unknown
       }
       case "text": {
         if (typeof arg !== "string") return `${action} on ${name} takes a button's text, not ${quote(arg)}.`;
-        const items = v.spec.items;
+        const items = v.items;
         if (items?.length) {
           const pick = pickItem(items, arg, name);
           if (typeof pick === "string") return pick;
@@ -110,7 +112,7 @@ function expectation(v: View, arg: unknown, name: string): string | undefined {
     if (!(key in state)) continue;
     const now = state[key];
     if (same(now, arg)) return undefined;
-    const item = v.spec.items?.find((it) => it.value === now);
+    const item = v.items?.find((it) => it.value === now);
     if (item && typeof arg === "string" && norm(item.label) === norm(arg)) return undefined;
     return `${name} is ${quote(item?.label ?? now)}, not ${quote(arg)}.`;
   }
@@ -129,25 +131,45 @@ function innerConfirm(bridge: Bridge, v: View, text: string): string | undefined
   return confirmOf(button, registered?.spec ?? { kind: "", element: () => button, actions: {} }, bridge.guards);
 }
 
-/** Asks `allow`, bounded by the bridge's timeout and the call's signal. Returns an error message, or nothing when allowed. */
-async function decide(bridge: Bridge, action: AgentAction, outer?: AbortSignal): Promise<string | undefined> {
-  const allow = bridge.options.allow;
-  if (!allow) return action.confirm ? `Needs a person: ${action.confirm} Tell them what this step does and let them do it or approve it.` : undefined;
-  const controller = new AbortController();
-  const stop = () => controller.abort();
-  outer?.addEventListener("abort", stop, { once: true });
-  let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, bridge.timeout);
-  try {
-    const aborted = new Promise<"aborted">((resolve) => controller.signal.addEventListener("abort", () => resolve("aborted"), { once: true }));
-    const answer = await Promise.race([Promise.resolve(allow(action, { signal: controller.signal })), aborted]);
-    if (answer === "aborted") return timedOut ? `Nobody answered in time: ${action.action} on ${action.label ?? action.ref} didn't run.` : "Cancelled.";
-    if (answer !== true) return action.confirm ? `Needs a person: ${action.confirm} The person said no.` : `Not allowed: ${action.action} on ${action.label ?? action.ref} was refused.`;
-    return undefined;
-  } finally {
-    clearTimeout(timer);
-    outer?.removeEventListener("abort", stop);
+export type Allow = NonNullable<Bridge["options"]["allow"]>;
+/** A person's answer through AgentConfirm: `always` lets the same step run again without asking. */
+export interface Answer { allowed: boolean; note?: string; always?: boolean }
+/** Asks a person through a mounted AgentConfirm. */
+export type Confirmer = (action: AgentAction, signal: AbortSignal) => Promise<Answer>;
+
+/** Decides a resolved action: the bridge's `allow`, then the caller's (registerTools'), each bounded by the bridge's timeout
+ * and the call's signal. Without any `allow`, a step with `confirm` goes to a mounted AgentConfirm, else it needs a person.
+ * Returns an error message, or nothing when allowed. */
+export async function decide(bridge: Bridge, action: AgentAction, outer?: AbortSignal, extra?: Allow): Promise<string | undefined> {
+  const asks: ((signal: AbortSignal) => Promise<Answer>)[] = [];
+  for (const allow of [bridge.options.allow, extra]) {
+    if (allow) asks.push(async (signal) => ({ allowed: (await allow(action, { signal })) === true }));
   }
+  if (!asks.length && action.confirm) {
+    const confirmer = [...bridge.confirmers].at(-1);
+    if (!confirmer) return `Needs a person: ${action.confirm} Tell them what this step does and let them do it or approve it.`;
+    asks.push((signal) => confirmer(action, signal));
+  }
+  for (const ask of asks) {
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    outer?.addEventListener("abort", stop, { once: true });
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, bridge.timeout);
+    try {
+      const aborted = new Promise<"aborted">((resolve) => controller.signal.addEventListener("abort", () => resolve("aborted"), { once: true }));
+      const answer = await Promise.race([ask(controller.signal), aborted]);
+      if (answer === "aborted") return timedOut ? `Nobody answered in time: ${action.action} on ${action.label ?? action.ref} didn't run.` : "Cancelled.";
+      if (!answer.allowed) {
+        const note = answer.note ? ` They said: ${answer.note}` : "";
+        return action.confirm ? `Needs a person: ${action.confirm} The person said no.${note}` : `Not allowed: ${action.action} on ${action.label ?? action.ref} was refused.${note}`;
+      }
+    } finally {
+      clearTimeout(timer);
+      outer?.removeEventListener("abort", stop);
+    }
+  }
+  return undefined;
 }
 
 /** Waits until a set took (React commits on its own schedule), up to about a second. */
@@ -176,7 +198,7 @@ function expected(v: View, action: string, args: unknown[]): [string, unknown] |
   return undefined;
 }
 
-export async function act(bridge: Bridge, input: { steps: AgentStep[] }, signal?: AbortSignal): Promise<ActResult> {
+export async function act(bridge: Bridge, input: { steps: AgentStep[] }, signal?: AbortSignal, extra?: Allow): Promise<ActResult> {
   const shape = shapeError(input);
   if (shape) return { ok: false, error: { step: 0, message: shape }, steps: [], values: values(bridge, visibleViews(bridge)) };
   const steps: StepResult[] = [];
@@ -204,15 +226,29 @@ export async function act(bridge: Bridge, input: { steps: AgentStep[] }, signal?
       return finish({ step: i, message: `${message}${i > 0 ? ` Steps before it stay done.` : ""}${left > 0 ? ` ${left} step${left > 1 ? "s" : ""} after it didn't run.` : ""}` });
     };
     if (signal?.aborted) return fail("Cancelled.");
+    // Before the step: what it opens to reach its component counts among its changes.
+    const shownBefore = visibleViews(bridge);
+    const before = new Map(shownBefore.map((x) => [x.entry.ref, stateOf(x)]));
+    // A change carries the label the component had before the step: a closing dialog's title may empty as it closes.
+    const labelBefore = new Map(shownBefore.map((x) => [x.entry.ref, x.label]));
+    const rowsBefore = new Map(shownBefore.map((x) => [x.entry.ref, x.row]));
+    const beforeRefs = new Set([...bridge.entries.values()].map((e) => `${e.ref} ${e.last?.label ?? e.last?.component ?? ""}`.trim()));
     let found = resolve(bridge, step);
     // What an earlier step revealed or closed may still be on its way (a closing dialog keeps the page aria-hidden until
     // its exit animation ends): look again for a moment before failing.
-    for (const until = Date.now() + SETTLE_MS; "error" in found && !found.ambiguous && Date.now() < until;) {
+    for (const until = Date.now() + SETTLE_MS; "error" in found && !found.ambiguous && closing(bridge) && Date.now() < until;) {
       await new Promise((resolve) => setTimeout(resolve, 50));
       found = resolve(bridge, step);
     }
+    if ("error" in found && !found.ambiguous && !found.hidden) {
+      const behind = await lookClosed(bridge, step, (a) => decide(bridge, a, signal, extra), found.error);
+      if (typeof behind === "string") return fail(behind);
+      found = behind;
+    }
     if ("error" in found) return fail(found.error);
-    const { v, action } = found;
+    const { v } = found;
+    // setValue with a button's text on a component that only has buttons (a row's menu) is a press of that button.
+    const action = found.action === "setValue" && !v.actions.includes("setValue") && v.actions.includes("press") && found.args.length ? "press" : found.action;
     const name = label(v);
     if (action !== "expect" && !v.actions.includes(action)) {
       return fail(v.actions.length ? `${name} takes ${v.actions.join(", ")}, not ${action}.` : `${name} is ${v.spec.disabled ? "disabled" : "read-only"}: it takes no actions.`);
@@ -230,15 +266,13 @@ export async function act(bridge: Bridge, input: { steps: AgentStep[] }, signal?
     if (v.label) request.label = v.label;
     const confirm = [v.confirm, action === "press" && typeof args[0] === "string" ? innerConfirm(bridge, v, args[0]) : undefined].filter(Boolean).join("; ");
     if (confirm) request.confirm = confirm;
-    const refused = await decide(bridge, request, signal);
+    const refused = await decide(bridge, request, signal, extra);
     if (refused) return fail(refused);
 
-    const before = new Map(visibleViews(bridge).map((x) => [x.entry.ref, stateOf(x)]));
-    const beforeRefs = new Set([...bridge.entries.values()].map((e) => `${e.ref} ${e.last?.label ?? e.last?.component ?? ""}`.trim()));
     bridge.acting.add(v.entry.node);
     let result: unknown;
     try {
-      result = await (v.spec.actions[action] as (...a: unknown[]) => unknown)(...args);
+      result = await (v.run[action] as (...a: unknown[]) => unknown)(...args);
     } catch (error) {
       bridge.acting.delete(v.entry.node);
       return fail(`${action} on ${name} failed: ${(error as Error)?.message ?? String(error)}`);
@@ -257,20 +291,35 @@ export async function act(bridge: Bridge, input: { steps: AgentStep[] }, signal?
 
     const after = visibleViews(bridge);
     const changes: AgentChange[] = [];
+    const change = (x: View, key: string, value: unknown) => {
+      const name = labelBefore.get(x.entry.ref) ?? x.label;
+      changes.push({ ref: x.entry.ref, component: x.spec.kind, key, value, ...(name ? { label: name } : {}) });
+      touched.add(x.entry.ref);
+    };
     for (const x of after) {
       const prev = before.get(x.entry.ref);
-      if (!prev) continue;
-      for (const [key, value] of Object.entries(stateOf(x))) {
-        if (!same(prev[key], value)) {
-          changes.push({ ref: x.entry.ref, component: x.spec.kind, key, value, ...(x.label ? { label: x.label } : {}) });
-          touched.add(x.entry.ref);
+      if (!prev) {
+        // Mounted during the step: a section it opened on its way, or the component it reached behind one.
+        if (x.spec.reveals && x.spec.state) {
+          const closed = { value: Array.isArray(x.spec.state.value) ? [] : x.spec.state.value, open: false };
+          for (const [key, value] of Object.entries(stateOf(x))) if (!same(closed[key as keyof typeof closed], value)) change(x, key, value);
+        } else if (x.spec.overlay && x.spec.state?.open === true) change(x, "open", true);
+        else if (x.entry === v.entry) {
+          if (want) change(x, want[0], stateOf(x)[want[0]]);
+          else if (x.row) change(x, "row", x.row);
         }
+        continue;
       }
+      for (const [key, value] of Object.entries(stateOf(x))) if (!same(prev[key], value)) change(x, key, value);
+      // A row's own text changed (a member's role): report it on the row's component.
+      const rowBefore = rowsBefore.get(x.entry.ref);
+      if (rowBefore !== undefined && x.row !== undefined && rowBefore !== x.row) change(x, "row", x.row);
     }
     const nowRefs = new Set([...bridge.entries.values()].map((e) => e.ref));
     const gone = [...beforeRefs].filter((r) => !nowRefs.has(r.split(" ")[0]));
     const record: StepResult = { step: i, ref: v.entry.ref };
-    if (result !== undefined && (typeof result !== "object" || result === null)) record.result = v.secret ? REDACTED : result;
+    if (action === "press") record.result = `Pressed ${typeof args[0] === "string" ? quote(v.items?.find((it) => it.value === args[0])?.label ?? args[0]) : quote(v.label ?? v.spec.kind)}.`;
+    else if (typeof result === "string" || typeof result === "number") record.result = v.secret ? REDACTED : result;
     if (changes.length) record.changes = changes;
     if (gone.length) record.gone = gone.length > 10 ? [...gone.slice(0, 10), `and ${gone.length - 10} more`] : gone;
     steps.push(record);

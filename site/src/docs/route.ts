@@ -5,10 +5,12 @@ import type { ComponentDoc } from "./data";
 /* Hash routes, so every page is one static docs/index.html and deep links survive any host (GitHub Pages included):
  *   #/                         Getting started        #/theming          a section of it
  *   #/components               every family           #/components/data  one family on that page
- *   #/components/toolbar       a component            #/components/toolbar/props  a section of its page */
+ *   #/components/toolbar       a component            #/components/toolbar/props  a section of its page
+ *   #/agent-bridge             the agent bridge guide */
 export type Route =
   | { kind: "start"; section?: string }
   | { kind: "index"; family?: string }
+  | { kind: "agent" }
   | { kind: "component"; doc: ComponentDoc; section?: string }
   | { kind: "missing"; path: string };
 
@@ -16,6 +18,7 @@ export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, "").replace(/\/$/, "");
   const [head, slug, section] = path.split("/");
   if (!head) return { kind: "start" };
+  if (head === "agent-bridge" && !slug) return { kind: "agent" };
   if (head !== "components") {
     return START_SECTIONS.some((s) => s.id === head) && !slug ? { kind: "start", section: head } : { kind: "missing", path };
   }
@@ -27,6 +30,7 @@ export function parseRoute(hash: string): Route {
 
 export const href = {
   start: (section?: string) => (section ? `#/${section}` : "#/"),
+  agent: "#/agent-bridge",
   index: (family?: string) => (family ? `#/components/${family}` : "#/components"),
   component: (slug: string, section?: string) => `#/components/${slug}${section ? `/${section}` : ""}`,
 };

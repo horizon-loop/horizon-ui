@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
@@ -6,11 +6,15 @@ import * as Icons from "../../icons/index";
 import { TextField } from "./TextField";
 import type { TextFieldProps } from "./TextField";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { AgentPart, useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface NumberFieldProps extends Omit<TextFieldProps, "value" | "defaultValue" | "onChange" | "onValueChange" | "type"> {
   value?: number;
   defaultValue?: number;
-  onValueChange?: (v: number) => void;
+  /** The committed number, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: number, details: ChangeDetails) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -56,6 +60,8 @@ export function NumberField(props: NumberFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const precision = Math.max(decimals(step), decimals(min));
   const clamp = (n: number) => Math.min(max, Math.max(min, Number(n.toFixed(precision))));
+  const input = useRef<HTMLInputElement>(null);
+  useAgentNode(() => ({ kind: "NumberField", element: input, disabled, state: { value }, set: setValue, extra: { min, max } }));
 
   const commit = (n: number) => {
     setDraft(null);
@@ -84,8 +90,11 @@ export function NumberField(props: NumberFieldProps) {
 
   const stepper = "flex h-3.5 w-5 items-center justify-center rounded-hz-chip text-hz-fg-subtle hz-transition hover:bg-hz-hover hover:text-hz-fg disabled:pointer-events-none";
   return (
+    // The inner TextField is this field's part: only the NumberField registers with an agent bridge.
+    <AgentPart.Provider value>
     <TextField
       {...rest}
+      ref={setRefs(input, rest.ref)}
       role="spinbutton"
       type="text"
       inputMode="decimal"
@@ -116,5 +125,6 @@ export function NumberField(props: NumberFieldProps) {
         </>
       }
     />
+    </AgentPart.Provider>
   );
 }

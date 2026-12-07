@@ -29,8 +29,9 @@ await browserBundle({
   entry: "src/agent/index.ts",
   outfile: "dist/browser/horizon-ui-agent.global.js",
   globalName: "HorizonUIAgent",
-  globals: REACT_GLOBALS,
-  banner: `@horizonloop/ui/agent ${version(".")} (Apache-2.0, HorizonLoop SRL): window.HorizonUIAgent, the agent bridge. Pass createAgent()'s bridge to HorizonUI.HorizonProvider's agent prop.`,
+  // AgentConfirm takes PermissionPrompt from horizon-ui.global.js, which loads first.
+  globals: { ...REACT_GLOBALS, "@horizonloop/ui": "window.HorizonUI" },
+  banner: `@horizonloop/ui/agent ${version(".")} (Apache-2.0, HorizonLoop SRL): window.HorizonUIAgent, the agent bridge. Load horizon-ui.global.js first; pass createAgent()'s bridge to HorizonUI.HorizonProvider's agent prop.`,
 });
 
 /* The fonts out of the data: URIs, named by family and subset (the latin-ext subset's range starts at U+0100). */

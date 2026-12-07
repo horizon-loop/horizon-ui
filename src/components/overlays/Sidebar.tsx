@@ -12,6 +12,9 @@ import { Kbd } from "../foundations/Kbd";
 import { VisuallyHidden } from "../foundations/VisuallyHidden";
 import { Tooltip } from "./Tooltip";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface SidebarItem { id: string; label: ReactNode; icon?: ReactNode; badge?: ReactNode; /** Keycap glyphs for the badge, exposed as `aria-keyshortcuts` (the badge itself is aria-hidden). */ shortcut?: string[]; children?: SidebarItem[]; /** Start with the children shown. */ defaultOpen?: boolean }
 export interface SidebarSection { id: string; title?: string; items: SidebarItem[] }
@@ -21,7 +24,8 @@ export interface SidebarProps {
   /** Id of the active item (controlled / uncontrolled). */
   value?: string;
   defaultValue?: string;
-  onValueChange?: (id: string) => void;
+  /** The selected item, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (id: string, details: ChangeDetails) => void;
   /** Top slot. Default: a workspace switcher. */
   header?: ReactNode;
   /** Bottom slot. Default: the signed-in user. */
@@ -29,7 +33,8 @@ export interface SidebarProps {
   /** Icons-only rail (controlled / uncontrolled). */
   collapsed?: boolean;
   defaultCollapsed?: boolean;
-  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Collapsed or not, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onCollapsedChange?: (collapsed: boolean, details: ChangeDetails) => void;
   className?: string;
   ref?: Ref<HTMLElement>;
 }
@@ -99,8 +104,13 @@ export function Sidebar(props: SidebarProps) {
     sections = demo ? DEFAULT_SECTIONS : [], value, defaultValue = demo ? "agents" : undefined, onValueChange, header, footer,
     collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, className, ref,
   } = props;
-  const [current, setCurrent] = useControllable<string | undefined>({ value, defaultValue, onChange: (v) => v !== undefined && onValueChange?.(v) });
+  const [current, setCurrent] = useControllable<string | undefined>({ value, defaultValue, onChange: (v, d) => v !== undefined && onValueChange?.(v, d) });
   const [collapsed, setCollapsed] = useControllable<boolean>({ value: collapsedProp, defaultValue: defaultCollapsed, onChange: onCollapsedChange });
+  const self = useRef<HTMLElement>(null);
+  useAgentNode(() => ({
+    kind: "Sidebar", element: self, label: "Sidebar", state: { value: current, collapsed }, set: setCurrent, extra: { setCollapsed },
+    items: sections.flatMap((s) => s.items.flatMap((i) => [i, ...(i.children ?? [])])).map((i) => ({ value: i.id, label: i.label })),
+  }));
   const [openIds, setOpenIds] = useState<string[]>(() => sections.flatMap((s) => s.items.filter((i) => i.defaultOpen).map((i) => i.id)));
   const uid = useId();
   const nav = useRef<HTMLElement>(null);
@@ -160,7 +170,7 @@ export function Sidebar(props: SidebarProps) {
 
   return (
     <aside
-      ref={ref}
+      ref={setRefs(self, ref)}
       className={cn(
         "flex h-full shrink-0 flex-col overflow-hidden bg-hz-panel hz-hairline-r transition-[width] duration-[var(--hz-dur-3)] ease-[var(--hz-ease-out)]",
         collapsed ? "w-12" : "w-60",

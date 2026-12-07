@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Icons } from "@horizonloop/ui";
 import { SiteChrome, siteHref } from "../shared/Chrome";
+import { AgentBench } from "../bench/AgentBench";
 import { Answers } from "../bench/Answers";
 import { HBars, Heatmap, Legend, Scatter } from "../bench/charts";
 import type { BarRow } from "../bench/charts";
@@ -248,6 +249,8 @@ export function Bench() {
               </section>
             </>
           )}
+          {/* Not A2UI: how much work it takes an agent to use a page, with and without @horizonloop/ui/agent. */}
+          <AgentBench />
         </main>
       )}
     </SiteChrome>

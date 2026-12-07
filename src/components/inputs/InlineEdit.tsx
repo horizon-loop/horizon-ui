@@ -9,11 +9,14 @@ import { useControllable } from "../../lib/useControllable";
 import { useFieldWiring } from "./field";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface InlineEditProps {
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** The committed text, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: string, details: ChangeDetails) => void;
   placeholder?: string;
   disabled?: boolean;
   validation?: Validation;
@@ -54,6 +57,7 @@ export function InlineEdit(props: InlineEditProps) {
   const [draft, setDraft] = useState(value);
   const done = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({ kind: "InlineEdit", element: () => buttonRef.current ?? document.getElementById(field.id ?? ""), disabled, state: { value }, set: setValue }));
   const refocus = useRef(false);
 
   const start = () => {

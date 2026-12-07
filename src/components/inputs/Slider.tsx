@@ -1,17 +1,21 @@
 import { Slider as RSlider } from "radix-ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
 import type { ControlState } from "../../lib/types";
 import { CHOICE_DISABLED } from "./choice";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface SliderProps {
   /** One value = single slider, two = range. */
   value?: number[];
   defaultValue?: number[];
-  onValueChange?: (v: number[]) => void;
+  /** The new values, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: number[], details: ChangeDetails) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -51,15 +55,20 @@ export function Slider(props: SliderProps) {
     marks, disabled, tone = "accent", state, className, "aria-label": ariaLabel, ref,
   } = props;
   const [current, setCurrent] = useControllable<number[]>({ value, defaultValue, onChange: onValueChange });
+  const self = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({
+    kind: "Slider", element: self, label: ariaLabel, disabled, state: { value: current.length === 1 ? current[0] : current }, extra: { min, max },
+    set: (v: number | number[], s) => setCurrent(Array.isArray(v) ? v : [v], s),
+  }));
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);
   const bubble = dragging || focused || state === "focused" || state === "pressed";
   const pct = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   return (
-    <div ref={ref} className={cn("flex w-full min-w-40 items-center gap-3 text-hz-md text-hz-fg", disabled && CHOICE_DISABLED, className)}>
+    <div ref={setRefs(self, ref)} className={cn("flex w-full min-w-40 items-center gap-3 text-hz-md text-hz-fg", disabled && CHOICE_DISABLED, className)}>
       <RSlider.Root
         value={current}
-        onValueChange={setCurrent}
+        onValueChange={(v) => setCurrent(v)}
         onValueCommit={() => setDragging(false)}
         onPointerDown={() => setDragging(true)}
         onPointerUp={() => setDragging(false)}

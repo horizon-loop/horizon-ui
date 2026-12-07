@@ -425,6 +425,7 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
     "",
     `- [Install guide for coding agents](${siteUrl}install.md): find the project's framework, then its steps and versions`,
     `- [Getting started](${siteUrl}docs/index.md): install, HorizonProvider, theming and density, the demo rule, the AI gradient rule`,
+    `- [Agent bridge](${siteUrl}docs/agent-bridge.md): let an agent use a HorizonUI page: snapshot, act and query, permissions, WebMCP`,
     `- [Everything in one file](${siteUrl}llms-full.txt): getting started, install, every component page and the A2UI instructions`,
     `- [Components as data](${siteUrl}docs/components.json): every component's props, stories, keyboard and native runtimes`,
     `- [Kitchen sink](${siteUrl}kitchensink/): every component, live, light and dark`,

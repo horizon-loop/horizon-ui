@@ -1,5 +1,5 @@
 import { Popover } from "radix-ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import { isComposing } from "../../lib/ime";
@@ -13,11 +13,15 @@ import { OPTION, TRAY } from "./list";
 import { FIELD_BARE, WELL_BASE, WELL_DISABLED, WELL_VALIDATION, focusField, wellState } from "./well";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface TagInputProps {
   value?: string[];
   defaultValue?: string[];
-  onValueChange?: (v: string[]) => void;
+  /** The new tags, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: string[], details: ChangeDetails) => void;
   suggestions?: string[];
   placeholder?: string;
   max?: number;
@@ -72,6 +76,8 @@ export function TagInput(props: TagInputProps) {
   } = props;
   const field = useFieldWiring({ id: idProp, validation: validationProp, required: requiredProp, "aria-describedby": describedByProp });
   const [tags, setTags] = useControllable<string[]>({ value, defaultValue, onChange: onValueChange });
+  const self = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({ kind: "TagInput", element: self, disabled, state: { value: tags }, set: setTags }));
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -111,7 +117,7 @@ export function TagInput(props: TagInputProps) {
     <Popover.Root open={open}>
       <Popover.Anchor asChild>
         <div
-          ref={ref}
+          ref={setRefs(self, ref)}
           data-hz-focused={ws["data-hz-focused"]}
           data-hz-hover={ws["data-hz-hover"]}
           onMouseDown={focusField}

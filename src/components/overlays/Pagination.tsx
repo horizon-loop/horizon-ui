@@ -7,6 +7,8 @@ import * as Icons from "../../icons/index";
 import { IconButton } from "../actions/IconButton";
 import { HIGHLIGHT } from "../actions/selected";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { AgentPart, useAgentNode } from "../../lib/useAgentNode";
 
 export interface PaginationProps {
   /** Current page, 1-based (controlled / uncontrolled). Default 3. */
@@ -14,7 +16,8 @@ export interface PaginationProps {
   defaultPage?: number;
   /** Default 12. */
   pageCount?: number;
-  onPageChange?: (p: number) => void;
+  /** The new page, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onPageChange?: (p: number, details: ChangeDetails) => void;
   /** Pages shown on each side of the current one. Default 1. */
   siblings?: number;
   className?: string;
@@ -54,6 +57,10 @@ export function Pagination(props: PaginationProps) {
   const { page, defaultPage = demo ? 3 : 1, pageCount = demo ? 12 : 1, onPageChange, siblings = 1, className, ref } = props;
   const [value, setValue] = useControllable<number>({ value: page, defaultValue: defaultPage, onChange: onPageChange });
   const current = Math.min(Math.max(1, value), Math.max(1, pageCount));
+  useAgentNode(() => ({
+    kind: "Pagination", element: nav, label: "Pagination", state: { value: current }, set: setValue, extra: { min: 1, max: pageCount }, reveals: true,
+    items: Array.from({ length: pageCount }, (_, i) => ({ value: String(i + 1), label: `page ${i + 1}` })),
+  }));
   const nav = useRef<HTMLElement>(null);
   // Page that Previous or Next was heading to when it will disable itself there. Controlled parents may ignore the change,
   // so the refocus applies only when `current` actually arrives at that page, and any other interaction cancels it.
@@ -67,6 +74,8 @@ export function Pagination(props: PaginationProps) {
   const go = (p: number) => { refocus.current = null; if (p >= 1 && p <= pageCount && p !== current) setValue(p); };
   return (
     <nav ref={setRefs(nav, ref)} aria-label="Pagination" className={cn("flex items-center gap-1", className)}>
+      {/* Its buttons are the pagination's parts: an agent sets the page on the Pagination itself. */}
+      <AgentPart.Provider value>
       <IconButton label="Previous page" icon={<Icons.ChevronLeft />} disabled={current <= 1} onClick={() => step(current - 1)} />
       {entries(current, pageCount, Math.max(0, siblings)).map((e) =>
         typeof e === "number" ? (
@@ -85,6 +94,7 @@ export function Pagination(props: PaginationProps) {
         ),
       )}
       <IconButton label="Next page" icon={<Icons.ChevronRight />} disabled={current >= pageCount} onClick={() => step(current + 1)} />
+      </AgentPart.Provider>
     </nav>
   );
 }

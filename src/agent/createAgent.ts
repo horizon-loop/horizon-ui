@@ -1,9 +1,11 @@
 /* The agent bridge: a registry of the components mounted under `<HorizonProvider agent={agent}>`, and the four methods an
  * agent calls. Components find the registry under AGENT_KEY on the agent object (see src/lib/useAgentNode.ts). */
 import { AGENT_KEY, type AgentNode, type AgentRegistry } from "../lib/agentKey";
-import { act } from "./act";
+import { act, type Confirmer } from "./act";
 import { MANIFEST } from "./manifest.gen";
 import { query } from "./query";
+import { agentTools } from "./tools";
+import { allowing } from "./webmcp";
 import { redactValue } from "./redact";
 import { describe, signature, snapshot, view } from "./snapshot";
 import type { Agent, AgentComponent, AgentOptions, ObservedChange } from "./types";
@@ -19,6 +21,10 @@ export interface Entry {
   /** The last entry described, kept for when the component leaves the page. */
   last?: AgentComponent;
   secret?: boolean;
+  /** Registered while the bridge looked behind a closed place: not remembered when it leaves. */
+  forLook?: boolean;
+  /** The state as the registry last saw it, to report what a render changed. */
+  seen?: Record<string, unknown>;
 }
 
 /** The bridge's state, shared by snapshot, act and query. */
@@ -31,9 +37,13 @@ export interface Bridge {
   /** Components an agent is acting on now: their changes report source "agent". */
   acting: Set<AgentNode>;
   listeners: Set<(change: ObservedChange) => void>;
+  /** Mounted AgentConfirm prompts: a confirm step without `allow` asks the newest. */
+  confirmers: Set<Confirmer>;
   options: AgentOptions;
   guards: boolean;
   timeout: number;
+  /** True while the bridge looks behind closed places: what mounts only for a look isn't remembered when it leaves. */
+  looking: boolean;
   /** Bumped on every register and unregister, so a step can wait for what it revealed. */
   version: number;
   next: number;
@@ -47,10 +57,12 @@ export function createAgent(options: AgentOptions = {}): Agent {
     refs: new Map(),
     acting: new Set(),
     listeners: new Set(),
+    confirmers: new Set(),
     options,
     guards: options.guards ?? true,
     timeout: options.timeout ?? DEFAULT_TIMEOUT,
     version: 0,
+    looking: false,
     next: 0,
   };
   const include = new Set(options.include ?? []);
@@ -60,14 +72,15 @@ export function createAgent(options: AgentOptions = {}): Agent {
       const kind = node.read().kind;
       const manifest = MANIFEST[kind];
       if (manifest && !manifest.auto && !include.has(kind)) return () => {};
-      const entry: Entry = { node, ref: "", order: ++bridge.next };
+      const entry: Entry = { node, ref: "", order: ++bridge.next, seen: { ...node.read().state }, forLook: bridge.looking };
       bridge.entries.set(node, entry);
       const v = view(bridge, entry);
       const sig = signature(v);
       const taken = new Set([...bridge.entries.values()].map((e) => e.ref));
       const known = bridge.refs.get(sig);
       entry.ref = known && !taken.has(known) ? known : `c${entry.order}`;
-      bridge.remembered = bridge.remembered.filter((r) => r.ref !== entry.ref);
+      // A component back for a look only keeps its remembered entry: the look puts it away again.
+      if (!bridge.looking) bridge.remembered = bridge.remembered.filter((r) => r.ref !== entry.ref);
       describe(v);
       bridge.version++;
       return () => {
@@ -78,24 +91,31 @@ export function createAgent(options: AgentOptions = {}): Agent {
         bridge.refs.delete(sig);
         bridge.refs.set(sig, entry.ref);
         if (bridge.refs.size > REMEMBER_REFS) bridge.refs.delete(bridge.refs.keys().next().value!);
-        if (entry.secret || last.ref === "") return;
+        if (entry.secret || entry.forLook) return;
         bridge.remembered = [...bridge.remembered.filter((r) => r.ref !== entry.ref), { ...last, offPage: true as const, actions: [] }].slice(-REMEMBER);
       };
     },
-    changed(node, key, value, previous) {
+    changed(node) {
       const entry = bridge.entries.get(node);
       if (!entry) return;
+      const state = node.read().state ?? {};
+      const seen = entry.seen ?? {};
+      entry.seen = { ...state };
+      const keys = Object.keys(state).filter((k) => JSON.stringify(state[k]) !== JSON.stringify(seen[k]));
+      if (!keys.length) return;
       const v = view(bridge, entry);
       if (!v.shown || v.hidden) return;
       describe(v);
-      const shown = (x: unknown) => (v.secret && key !== "open" ? redactValue(x) : x);
-      const change: ObservedChange = {
-        ref: entry.ref, component: v.spec.kind, key, value: shown(value), previous: shown(previous),
-        source: bridge.acting.has(node) ? "agent" : "user",
-        ...(v.label ? { label: v.label } : {}),
-        ...(v.row ? { row: v.row } : {}),
-      };
-      for (const listener of bridge.listeners) listener(change);
+      for (const key of keys) {
+        const shown = (x: unknown) => (v.secret && key !== "open" ? redactValue(x) : x);
+        const change: ObservedChange = {
+          ref: entry.ref, component: v.spec.kind, key, value: shown(state[key]), previous: shown(seen[key]),
+          source: bridge.acting.has(node) ? "agent" : "user",
+          ...(v.label ? { label: v.label } : {}),
+          ...(v.row ? { row: v.row } : {}),
+        };
+        for (const listener of bridge.listeners) listener(change);
+      }
     },
   };
 
@@ -107,7 +127,7 @@ export function createAgent(options: AgentOptions = {}): Agent {
     return result;
   };
 
-  return {
+  const agent: Agent = {
     [AGENT_KEY]: registry,
     snapshot: () => snapshot(bridge),
     act: (input, opts) => enqueue(() => act(bridge, input, opts?.signal)),
@@ -116,5 +136,15 @@ export function createAgent(options: AgentOptions = {}): Agent {
       bridge.listeners.add(listener);
       return () => { bridge.listeners.delete(listener); };
     },
+    tools: agentTools,
   };
+  allowing.set(agent, {
+    act: (input, allow, signal) => enqueue(() => act(bridge, input, signal, allow)),
+    query: (input, allow) => enqueue(() => query(bridge, input, allow)),
+  });
+  bridges.set(agent, bridge);
+  return agent;
 }
+
+/** Each agent's state, for AgentConfirm to add its prompt. */
+export const bridges = new WeakMap<Agent, Bridge>();

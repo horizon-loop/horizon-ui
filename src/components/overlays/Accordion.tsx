@@ -7,7 +7,7 @@ import { CHEVRON_FLIP, HEADER_BASE } from "./disclosure";
 import { isDemo } from "../../lib/demo";
 import type { ChangeDetails } from "../../lib/changeDetails";
 import { setRefs } from "../../lib/setRefs";
-import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface AccordionItem { value: string; title: ReactNode; content: ReactNode; icon?: ReactNode; meta?: ReactNode }
 export interface AccordionProps {
@@ -49,17 +49,7 @@ export function Accordion(props: AccordionProps) {
   const { items = demo ? DEFAULT_ITEMS : [], type = "multiple", value, defaultValue = demo ? ["workspace"] : [], onValueChange, variant = "plain", className, ref } = props;
   const [open, setOpen] = useControllable<string[]>({ value, defaultValue, onChange: onValueChange });
   const root = useRef<HTMLDivElement>(null);
-  const set = (next: string[]) => setOpen(type === "single" ? next.slice(-1) : next, "agent");
-  useAgentNode(() => ({
-    kind: "Accordion", element: root, state: { value: open },
-    items: itemsOf(items.map((it) => ({ value: it.value, label: it.title }))), reveals: items.map((it) => it.value),
-    actions: {
-      setValue: (v: string[]) => set(v),
-      open: (v: string) => set(open.includes(v) ? open : [...open, v]),
-      close: (v: string) => set(open.filter((x) => x !== v)),
-      toggle: (v: string) => set(open.includes(v) ? open.filter((x) => x !== v) : [...open, v]),
-    },
-  }));
+  useAgentNode(() => ({ kind: "Accordion", element: root, state: { value: open }, items, reveals: true, set: (v: string[], s) => setOpen(type === "single" ? v.slice(-1) : v, s) }));
   const shared = { ref: setRefs(root, ref), className: cn("flex flex-col", variant === "card" && "gap-2", className) };
   const children = items.map((it) => (
     <RAccordion.Item key={it.value} value={it.value} className={cn("overflow-hidden", ITEM[variant])}>

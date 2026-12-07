@@ -120,6 +120,11 @@ export function componentsManifest(data: DocsData, runtimes: Runtimes, version: 
 }
 
 /** Everything in one file, for agents that load docs whole: getting started, install, every component, A2UI. */
+/** The agent bridge guide (@horizonloop/ui/agent), from the skill's reference, at docs/agent-bridge.md. */
+export function agentBridgeMd(): string {
+  return readFileSync(join(ROOT, "plugins/horizonui/skills/horizonui/references/agent-bridge.md"), "utf8");
+}
+
 export function llmsFull(data: DocsData, runtimes: Runtimes, siteUrl: string, installGuide: string): string {
   const a2ui = readFileSync(join(ROOT, "a2ui/instructions.md"), "utf8");
   return [
@@ -133,6 +138,8 @@ export function llmsFull(data: DocsData, runtimes: Runtimes, siteUrl: string, in
     `Catalog: ${siteUrl}a2ui/v1/catalog.json · Live: ${siteUrl}a2ui/`,
     "",
     a2ui.trim(),
+    "",
+    agentBridgeMd().trim(),
     "",
   ].join("\n");
 }

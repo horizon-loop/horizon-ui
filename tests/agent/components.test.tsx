@@ -87,7 +87,9 @@ test("DropdownMenu: a press runs the item from data without opening; open and cl
   expect(menu).toMatchObject({ component: "DropdownMenu", label: "Actions for Jane Doe", row: "Jane Doe Member", open: false, items: [{ value: "admin", label: "Make admin" }] });
   expect(agent.snapshot()).toHaveLength(1);
   expect((await one(agent, "Jane Doe", "press", ["Make admin"])).ok).toBe(true);
-  expect(ran).toEqual(["admin"]);
+  // setValue with an item's words on a menu is a press of that item.
+  expect((await one(agent, "Jane Doe", "setValue", ["Admin"])).ok).toBe(true);
+  expect(ran).toEqual(["admin", "admin"]);
   expect(screen.queryByRole("menu")).toBeNull();
   expect((await one(agent, "Jane Doe", "open")).ok).toBe(true);
   expect(screen.getByRole("menu")).toBeTruthy();

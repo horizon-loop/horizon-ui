@@ -1,10 +1,12 @@
-import type { ReactNode, Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { Collapsible as RCollapsible } from "radix-ui";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
 import * as Icons from "../../icons/index";
 import { CHEVRON, HEADER_BASE } from "./disclosure";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface CollapsibleProps {
   /** Default "Advanced options". */
@@ -13,7 +15,8 @@ export interface CollapsibleProps {
   children?: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** Open or closed, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   /** Muted text at the end of the header (a count, a hint). */
   meta?: ReactNode;
   /** `default`: a 36px settings row. `caps`: mono-caps group header with a hairline (PropertyGrid). `link`: small muted inline toggle (ErrorCard). */
@@ -49,15 +52,17 @@ export function Collapsible(props: CollapsibleProps) {
     open, defaultOpen = false, onOpenChange, meta, variant = "default", wrapTrigger, role, className, ref,
   } = props;
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen, onChange: onOpenChange });
+  const triggerEl = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({ kind: "Collapsible", element: triggerEl, state: { open: isOpen }, reveals: true, set: setOpen }));
   const trigger = (
-    <RCollapsible.Trigger className={cn(HEADER_BASE, TRIGGER[variant])}>
+    <RCollapsible.Trigger ref={triggerEl} className={cn(HEADER_BASE, TRIGGER[variant])}>
       <Icons.ChevronRight className={ICON[variant]} />
       <span className="min-w-0 flex-1 truncate">{title}</span>
       {meta != null && <span className="shrink-0 text-hz-sm font-normal text-hz-fg-subtle">{meta}</span>}
     </RCollapsible.Trigger>
   );
   return (
-    <RCollapsible.Root ref={ref} role={role} open={isOpen} onOpenChange={setOpen} className={cn("flex flex-col", className)}>
+    <RCollapsible.Root ref={ref} role={role} open={isOpen} onOpenChange={(o) => setOpen(o)} className={cn("flex flex-col", className)}>
       {wrapTrigger ? wrapTrigger(trigger) : trigger}
       <RCollapsible.Content className="hz-collapsible-motion">{children}</RCollapsible.Content>
     </RCollapsible.Root>

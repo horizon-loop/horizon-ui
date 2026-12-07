@@ -3,7 +3,8 @@
  * come first, "Email > Deploy failures", when two sections hold the same label. Names match regardless of case and accents. */
 import type { Bridge } from "./createAgent";
 import { hasWords, norm, words } from "./names";
-import { buttonsOf, views, type View } from "./snapshot";
+import { closedPlaces, lookBehind, reopen, type Decide } from "./closed";
+import { buttonsOf, describe, views, visibleViews, type View } from "./snapshot";
 import type { AgentStep } from "./types";
 
 export interface Resolved { v: View; action: string; args: unknown[] }
@@ -21,7 +22,9 @@ function within(v: View, place: string[], all: View[]): boolean {
   return place.every((w) => have.has(w));
 }
 
-export function resolve(bridge: Bridge, step: AgentStep): Resolved | { error: string; ambiguous?: true } {
+export type Unresolved = { error: string; ambiguous?: true; hidden?: true };
+
+export function resolve(bridge: Bridge, step: AgentStep): Resolved | Unresolved {
   const action = ALIASES[step.action] ?? step.action;
   const args = step.args ?? [];
   const all = views(bridge).filter((v) => v.shown);
@@ -31,7 +34,7 @@ export function resolve(bridge: Bridge, step: AgentStep): Resolved | { error: st
   if (/^c\d+$/.test(step.ref)) {
     const v = visible.find((x) => x.entry.ref === step.ref);
     if (v) return { v, action, args };
-    if (all.some((x) => x.entry.ref === step.ref)) return { error: hiddenNote(step.ref) };
+    if (all.some((x) => x.entry.ref === step.ref)) return { hidden: true, error: hiddenNote(step.ref) };
     const gone = bridge.remembered.find((r) => r.ref === step.ref);
     if (gone) return { error: `${step.ref} ${gone.label ?? gone.component} isn't on the page now${gone.section ? ` (it was in ${gone.section})` : ""}: open what holds it first.` };
     return { error: `No component has the ref ${step.ref}. ${onPage(visible)}` };
@@ -46,10 +49,10 @@ export function resolve(bridge: Bridge, step: AgentStep): Resolved | { error: st
   let found = here.filter((v) => hasWords(v.label, nameWords) || hasWords(v.row, nameWords));
   if (!found.length) {
     // An item the component offers: a tab, a section.
-    const byItem = here.filter((v) => v.spec.items?.some((it) => norm(it.label) === norm(name) || it.value === name));
+    const byItem = here.filter((v) => v.items?.some((it) => norm(it.label) === norm(name) || it.value === name));
     if (byItem.length === 1 && !args.length) {
       const v = byItem[0];
-      const item = v.spec.items!.find((it) => norm(it.label) === norm(name) || it.value === name)!;
+      const item = v.items!.find((it) => norm(it.label) === norm(name) || it.value === name)!;
       const verb = action === "press" || action === "select" ? (v.actions.includes("open") ? "open" : "setValue") : action;
       return { v, action: verb, args: [item.value] };
     }
@@ -61,7 +64,7 @@ export function resolve(bridge: Bridge, step: AgentStep): Resolved | { error: st
     if (holders.length === 1) return { v: holders[0], action: "press", args: [name] };
   }
   if (!found.length) {
-    if (all.some((v) => v.hidden && (hasWords(v.label, nameWords) || hasWords(v.row, nameWords)))) return { error: hiddenNote(name) };
+    if (all.some((v) => v.hidden && (hasWords(v.label, nameWords) || hasWords(v.row, nameWords)))) return { hidden: true, error: hiddenNote(name) };
     return { error: `"${step.ref}" names nothing on the page${place.length ? ` in ${parts.join(" > ")}` : ""}. ${onPage(visible)}` };
   }
   if (found.length > 1) {
@@ -79,4 +82,36 @@ function onPage(vs: View[]): string {
   if (!vs.length) return "Nothing is registered on the page.";
   const names = vs.slice(0, LIST).map(brief);
   return `On the page: ${names.join(", ")}${vs.length > LIST ? `, and ${vs.length - LIST} more` : ""}.`;
+}
+
+/** An overlay is closing (its exit animation keeps the page aria-hidden): what the step names may be back in a moment. */
+export const closing = (bridge: Bridge) => views(bridge).some((v) => v.spec.overlay && v.spec.state?.open === false && v.el?.isConnected);
+
+/** When nothing on the page fits a step, looks behind closed tabs, sections and pages. Exactly one place holding it opens
+ * again and the step resolves there; otherwise the error says where the name is, or what the closed places hold. */
+export async function lookClosed(bridge: Bridge, step: AgentStep, decider: Decide, error: string): Promise<Resolved | string> {
+  const vs = visibleViews(bridge);
+  const modal = vs.find((v) => v.spec.overlay && v.spec.state?.open === true);
+  if (modal) return `${error} ${modal.label ?? modal.spec.kind} (${modal.entry.ref}) is open over the rest of the page, with the buttons ${modal.el ? buttonsOf(modal.el).join(", ") : "none"}: finish it first.`;
+  const named = words(step.ref);
+  if (!closedPlaces(vs, named).length) return error;
+  const { looks, error: refused } = await lookBehind(bridge, decider, (fresh) => {
+    const r = resolve(bridge, step);
+    return "error" in r || !fresh.some((f) => f.entry === r.v.entry) ? [] : [describe(r.v)];
+  }, named);
+  if (refused) return refused;
+  const hits = looks.filter((l) => l.found.length);
+  const name = step.ref.split(">").pop()!.trim();
+  if (hits.length > 1) {
+    const where = hits.map((h) => h.place.path.join(" > "));
+    return `"${step.ref}" is in ${hits.length} closed places: ${where.join(", ")}. Put the one you mean first, like "${hits[0].place.path.at(-1)} > ${name}".`;
+  }
+  if (!hits.length) {
+    const held = looks.filter((l) => l.labels.length).map((l) => `${l.place.path.join(" > ")}: ${l.labels.slice(0, 12).join(", ")}${l.labels.length > 12 ? ", …" : ""}`);
+    return held.length ? `${error} Behind what is closed: ${held.join(". ")}.` : error;
+  }
+  const again = await reopen(bridge, decider, hits[0].place.path);
+  if (again) return again;
+  const found = resolve(bridge, step);
+  return "error" in found ? found.error : found;
 }

@@ -57,10 +57,7 @@ export function Switch(props: SwitchProps) {
   const id = useFieldWiring({ id: idProp }).id ?? auto;
   const [current, setCurrent] = useControllable<boolean>({ value: checked, defaultValue: defaultChecked ?? false, onChange: onCheckedChange });
   const root = useRef<HTMLButtonElement>(null);
-  useAgentNode(() => ({
-    kind: "Switch", element: root, disabled, state: { checked: current },
-    actions: { setChecked: (v: boolean) => setCurrent(v, "agent"), toggle: () => setCurrent(!current, "agent") },
-  }));
+  useAgentNode(() => ({ kind: "Switch", element: root, disabled, state: { checked: current }, set: setCurrent }));
   const cs = choiceState(state, current);
   return (
     <div className={cn("inline-flex items-center gap-2 text-hz-md text-hz-fg", disabled && CHOICE_DISABLED, className)}>

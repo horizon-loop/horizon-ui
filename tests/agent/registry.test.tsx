@@ -18,11 +18,9 @@ test("a component registers on mount, leaves on unmount, and a returning one kee
   const [first] = agent.snapshot();
   expect(first).toMatchObject({ component: "Switch", label: "Alerts" });
   show(false);
-  await new Promise((r) => setTimeout(r, 0));
-  expect(agent.snapshot()).toEqual([expect.objectContaining({ ref: first.ref, offPage: true, actions: [] })]);
+  await vi.waitFor(() => expect(agent.snapshot()).toEqual([expect.objectContaining({ ref: first.ref, offPage: true, actions: [] })]));
   show(true);
-  await new Promise((r) => setTimeout(r, 0));
-  expect(agent.snapshot()).toEqual([expect.objectContaining({ ref: first.ref, label: "Alerts", actions: ["setChecked", "toggle"] })]);
+  await vi.waitFor(() => expect(agent.snapshot()).toEqual([expect.objectContaining({ ref: first.ref, label: "Alerts", actions: ["setChecked", "toggle"] })]));
 });
 
 test("switching the provider's bridge moves the registration", async () => {
@@ -37,8 +35,7 @@ test("switching the provider's bridge moves the registration", async () => {
   render(<Root />);
   expect(a.snapshot()).toHaveLength(1);
   pick(b);
-  await new Promise((r) => setTimeout(r, 0));
-  expect(b.snapshot()).toHaveLength(1);
+  await vi.waitFor(() => expect(b.snapshot()).toHaveLength(1));
   expect(a.snapshot().every((c) => c.offPage)).toBe(true);
 });
 

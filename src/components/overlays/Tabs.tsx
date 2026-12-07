@@ -10,7 +10,7 @@ import * as Icons from "../../icons/index";
 import { Counter } from "../data/Counter";
 import { isDemo } from "../../lib/demo";
 import type { ChangeDetails } from "../../lib/changeDetails";
-import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface TabItem { value: string; label: ReactNode; icon?: ReactNode; count?: number; disabled?: boolean; closable?: boolean }
 export interface TabsProps {
@@ -80,12 +80,7 @@ export function Tabs(props: TabsProps) {
   } = props;
   const [current, setCurrent] = useControllable<string>({ value, defaultValue: defaultValue ?? items[0]?.value ?? "", onChange: onValueChange });
   const list = useRef<HTMLDivElement>(null);
-  useAgentNode(() => ({
-    kind: "Tabs", element: list, state: { value: current },
-    items: itemsOf(items.map((it) => ({ value: it.value, label: it.label, disabled: it.disabled }))),
-    reveals: children == null ? undefined : items.map((it) => it.value),
-    actions: { setValue: (v: string) => setCurrent(v, "agent"), open: (v: string) => setCurrent(v, "agent") },
-  }));
+  useAgentNode(() => ({ kind: "Tabs", element: list, state: { value: current }, items, reveals: children != null, set: setCurrent }));
   const { box, animate } = useSlidingBox(list, '[role="tab"][data-state="active"]', [current, items, size, variant]);
   return (
     <Present.Provider value>

@@ -37,7 +37,8 @@ const { values: flags } = parseArgs({
 interface Arm { id: string; library: string; tools: "browser" | "agent"; spec: (app: string) => ScreenSpec }
 
 const horizon = (agent: boolean) => (app: string): ScreenSpec => ({
-  url: `${app}/?section=screens-agent-bench${agent ? "&agent" : ""}`,
+  // Guards off, like UI SDK's bench screen: the task itself tells the agent to confirm the removal.
+  url: `${app}/?section=screens-agent-bench${agent ? "&agent=noguards" : ""}`,
   ready: '[data-ready="true"]',
   saves: "__benchSave",
   agent: { bridge: "__horizonAgent", tools: "__horizonAgentTools" },

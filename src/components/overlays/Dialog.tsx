@@ -13,7 +13,7 @@ import { TextField } from "../inputs/TextField";
 import { Portal } from "../foundations/Portal";
 import { isDemo } from "../../lib/demo";
 import type { ChangeDetails } from "../../lib/changeDetails";
-import { pressButton, useAgentNode } from "../../lib/useAgentNode";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface DialogProps {
   open?: boolean;
@@ -64,10 +64,7 @@ export function DialogShell({
 }: DialogShellProps) {
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
   const innerRef = useRef<HTMLDivElement | null>(null);
-  useAgentNode(() => ({
-    kind: side ? "Sheet" : "Dialog", element: innerRef, state: { open: isOpen }, overlay: true,
-    actions: { close: () => setOpen(false, "agent"), press: (text: string) => pressButton(innerRef.current, text) },
-  }));
+  useAgentNode(() => ({ kind: side ? "Sheet" : "Dialog", element: innerRef, state: { open: isOpen }, overlay: true, set: setOpen }));
   const setRef = (node: HTMLDivElement | null) => {
     innerRef.current = node;
     if (typeof ref === "function") ref(node);

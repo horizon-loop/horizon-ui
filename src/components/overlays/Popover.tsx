@@ -13,11 +13,14 @@ import { FormField } from "../inputs/FormField";
 import { Select } from "../inputs/Select";
 import { Portal } from "../foundations/Portal";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { AgentPart, useAgentNode } from "../../lib/useAgentNode";
 
 export interface PopoverProps {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** Open or closed, with who changed it (`details.source`); `details.cancel()` keeps the current one. */
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   /** Element that toggles the popover; default is a "Filter" icon button. */
   trigger?: ReactElement;
   children?: ReactNode;
@@ -75,10 +78,15 @@ export function Popover(props: PopoverProps) {
   // another open popover. Opened by the user, it moves focus into the content as usual.
   const startedOpen = useRef(isOpen);
   const onOpenAutoFocus = (e: Event) => { if (startedOpen.current) e.preventDefault(); startedOpen.current = false; };
+  const triggerEl = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({ kind: "Popover", element: triggerEl, state: { open: isOpen }, set: setOpen }));
   if (!trigger) return null; // nothing to anchor to
   return (
-    <RPopover.Root open={isOpen} onOpenChange={setOpen}>
-      <RPopover.Trigger asChild>{trigger}</RPopover.Trigger>
+    <RPopover.Root open={isOpen} onOpenChange={(o) => setOpen(o)}>
+      {/* The trigger is the popover's part: the popover registers with an agent bridge, not its button. */}
+      <AgentPart.Provider value>
+        <RPopover.Trigger asChild ref={triggerEl}>{trigger}</RPopover.Trigger>
+      </AgentPart.Provider>
       <Portal container={container}>
         <RPopover.Content ref={ref} aria-label={ariaLabel} side={side} align={align} sideOffset={arrow ? 8 : 6} collisionPadding={8} collisionBoundary={container ?? undefined} avoidCollisions={avoidCollisions} onOpenAutoFocus={onOpenAutoFocus} onEscapeKeyDown={(e) => { if (ownsEscape(e)) e.preventDefault(); }} onPointerDownOutside={ignoreToaster} onInteractOutside={ignoreToaster} style={{ width }} className={cn(LAYER.overlay, "p-3 text-hz-md", SURFACE, className)}>
           {children}
