@@ -58,7 +58,7 @@ export function createServer(data: McpData, renderer?: Renderer): McpServer {
 
   server.registerTool("validate_a2ui", {
     title: "Validate A2UI messages",
-    description: "Checks A2UI 1.0 messages against the HorizonUI catalog with the @horizonloop/a2ui processor, the one that renders them. Returns ok, or every problem (up to 20 per message): its component, the JSON path of the faulty value and what the catalog expects there.",
+    description: "Checks A2UI 1.0 messages against the HorizonUI catalog with the @horizonloop/a2ui processor, the one that renders them. Returns ok, or every problem (up to 20 per message): a message's own fields (version, catalogId), each component's props, and the tree (a root, a component for every child id, no orphans), each with its component, the JSON path of the faulty value and what is expected there.",
     inputSchema: {
       messages: a2uiInput.describe("A JSON array of messages, one message envelope, or JSONL text (one message per line)."),
       strict: z.boolean().default(true).describe("Strict validation (default): every literal prop is checked, dangling references and orphans are rejected."),

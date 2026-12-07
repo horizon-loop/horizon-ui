@@ -17,8 +17,9 @@ export interface PropIssue {
   message: string;
 }
 
-/** Just the parts of a zod 3 schema this reads; the catalog's schemas come from @a2ui/web_core's own zod. */
-interface ZodLike {
+/** Just the parts of a zod 3 schema this reads; the catalog's schemas come from @a2ui/web_core's own zod. Exported (with
+ * the helpers below) for check.ts, not from the package. */
+export interface ZodLike {
   _def: {
     typeName: string;
     innerType?: ZodLike;
@@ -45,9 +46,9 @@ interface ZodIssue {
   unionErrors?: { issues: ZodIssue[] }[];
 }
 
-const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const show = (v: unknown) => (v === undefined ? "nothing" : JSON.stringify(v)?.slice(0, 80) ?? String(v));
-const pointer = (base: string, key: string | number) => `${base}/${String(key).replace(/~/g, "~0").replace(/\//g, "~1")}`;
+export const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+export const show = (v: unknown) => (v === undefined ? "nothing" : JSON.stringify(v)?.slice(0, 80) ?? String(v));
+export const pointer = (base: string, key: string | number) => `${base}/${String(key).replace(/~/g, "~0").replace(/\//g, "~1")}`;
 
 /** A component's props: its catalog schema is a zod object. */
 function propSchemas(catalog: PropCatalog, component: string): Record<string, ZodLike> | undefined {
@@ -78,7 +79,7 @@ export function standInProp(catalog: PropCatalog, component: string, prop: strin
 }
 
 /** The schema under its wrappers: optional, default, nullable, refinements and pipelines (their output side). */
-function unwrap(s: ZodLike): ZodLike {
+export function unwrap(s: ZodLike): ZodLike {
   for (;;) {
     const d = s._def;
     const inner = d.innerType ?? (d.typeName === "ZodEffects" ? d.schema : d.typeName === "ZodPipeline" ? d.out : undefined);
@@ -117,7 +118,7 @@ function branchFor(options: ZodLike[], value: unknown): ZodLike | undefined {
 }
 
 /** Every issue with `value` against `schema`, under `path`. Empty when the value is valid. */
-function explainValue(schema: ZodLike, value: unknown, path: string): PropIssue[] {
+export function explainValue(schema: ZodLike, value: unknown, path: string): PropIssue[] {
   const result = schema.safeParse(value);
   if (result.success) return [];
   // Missing: every union branch would say so in its own type.
@@ -175,7 +176,9 @@ function describe(issues: ZodIssue[], base: string): PropIssue[] {
     }
   };
   issues.forEach(visit);
-  for (const [path, { expected, received }] of literalsAt) out.push({ path, message: `expected one of ${expected.map(show).join(", ")}, got ${show(received)}` });
+  for (const [path, { expected, received }] of literalsAt) {
+    out.push({ path, message: `expected ${expected.length === 1 ? "" : "one of "}${expected.map(show).join(", ")}, got ${show(received)}` });
+  }
   // A union reports the same issue once per branch.
   const seen = new Set<string>();
   return out.filter((i) => !seen.has(`${i.path}|${i.message}`) && seen.add(`${i.path}|${i.message}`));
@@ -183,7 +186,7 @@ function describe(issues: ZodIssue[], base: string): PropIssue[] {
 
 /** A value `schema` accepts: undefined when the value may be left out, else a data binding where the prop takes one,
  * else the simplest value of its type. Undefined when nothing simple fits. */
-function standInValue(schema: ZodLike): unknown {
+export function standInValue(schema: ZodLike): unknown {
   const ok = (v: unknown) => schema.safeParse(v).success;
   if (ok(undefined)) return undefined;
   for (const v of [{ path: "/" }, "", 0, false, []]) if (ok(v)) return v;

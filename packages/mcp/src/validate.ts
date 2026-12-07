@@ -3,14 +3,17 @@
  * every literal prop against the catalog and rejects dangling references and orphans.
  *
  * The processor stops at a message's first fault and words union failures badly, so a rejected message is looked at
- * again: each of its components on its own, every failing prop explained from the catalog schema (@horizonloop/a2ui's
- * explainProp), then the whole sequence once more with stand-ins for those props, for the faults they hid (a dangling
- * child, a missing root). Valid input costs one pass. Loaded on first use: it bundles the renderer, React included. */
+ * again, fault by fault: its own fields (explainMessage), each of its components on its own with every failing prop
+ * explained from the catalog schema (explainProp), and the tree it leaves (structureFaults). Then the whole sequence
+ * runs once more, with those faults repaired and the tree checks off, for what is left (a cycle, a child a container
+ * does not accept, a surface sent twice). Valid input costs one pass. Loaded on first use: it bundles the renderer,
+ * React included. */
 import { RELAXED_VALIDATION, STRICT_VALIDATION } from "@a2ui/web_core";
 import type { ValidationConfig } from "@a2ui/web_core";
 import type { ProcessableMessagePayload } from "@a2ui/web_core";
 import {
-  catalogPropNames, createHorizonProcessor, explainProp, horizonBasicCatalog, horizonCatalog, HORIZON_CATALOG_ID, standInProp,
+  catalogFor, catalogPropNames, createHorizonProcessor, explainMessage, explainProp, horizonBasicCatalog, horizonCatalog,
+  repairMessage, standInProp, structureFaults, type MessageFault,
 } from "@horizonloop/a2ui";
 import { isRecord, messageKind } from "./messages";
 
@@ -41,6 +44,8 @@ const CATALOGS = [horizonCatalog, horizonBasicCatalog];
 // Each component on its own: only its props are judged, not the references to and from it (and, relaxed, not whether
 // its type is in the catalog).
 const ISOLATED = { ...STRICT_VALIDATION, allowOrphanComponents: true, allowDanglingReferences: true, allowMissingRoot: true };
+// The second pass: the tree and unknown types are already reported, so the processor looks past them.
+const PAST_REPORTED = { ...ISOLATED, allowUnknownElements: true };
 
 export function validateMessages(messages: unknown[], strict: boolean): A2uiReport {
   const config = strict ? { validationConfig: STRICT_VALIDATION } : undefined;
@@ -56,53 +61,87 @@ export function validateMessages(messages: unknown[], strict: boolean): A2uiRepo
   const report = { messages: messages.length, surfaces: [...processor.model.surfacesMap.keys()], problems: [] as A2uiProblem[] };
   if (!rejected.size) return report;
 
-  // The rejected messages' components, prop by prop.
+  // Each rejected message, fault by fault: its own fields, its components' props, the tree it leaves.
   const catalogOf = surfaceCatalogs(messages);
+  const tree = strict ? structureFaults(messages, CATALOGS) : new Map<number, MessageFault[]>();
   const byMessage = new Map<number, A2uiProblem[]>();
   const patched = structuredClone(messages);
   for (const i of rejected.keys()) {
-    const found = propProblems(messages[i], i + 1, catalogOf, strict ? ISOLATED : RELAXED_VALIDATION);
-    if (!found.length) continue;
-    byMessage.set(i, found);
-    // With valid stand-ins for the faulty props, the second pass gets past these components to what they hid.
-    const list = componentList(patched[i]);
-    for (const p of found) {
-      const at = p.path && list ? new RegExp(`^/${list.key}/components/(\\d+)/([^/]+)`).exec(p.path) : null;
-      const c = at ? list!.components[Number(at[1])] : undefined;
-      const prop = at ? at[2].replace(/~1/g, "/").replace(/~0/g, "~") : "";
-      if (!isRecord(c) || prop === "id" || prop === "component") continue;
-      const { catalog } = catalogFor(list!.surfaceId, catalogOf);
-      const value = catalog && typeof c.component === "string" ? standInProp(catalog, c.component, prop) : undefined;
-      if (value === undefined) delete c[prop];
-      else c[prop] = value;
-    }
+    const m = messages[i];
+    const own = explainMessage(m, CATALOGS);
+    // A repaired message lets the second pass check the rest of the sequence (an updateComponents after a faulty
+    // createSurface would otherwise only say its surface does not exist).
+    if (own.length) patched[i] = repairMessage(patched[i], CATALOGS);
+    const props = propProblems(m, i + 1, catalogOf, strict ? ISOLATED : RELAXED_VALIDATION);
+    standIn(patched[i], props, catalogOf);
+    byMessage.set(i, byComponent([...own.map((f) => fault(m, i + 1, f)), ...props, ...(tree.get(i) ?? []).map((f) => fault(m, i + 1, f))]));
   }
-  const again = byMessage.size ? createHorizonProcessor(undefined, config) : undefined;
+
+  const again = createHorizonProcessor(undefined, strict ? { validationConfig: PAST_REPORTED } : undefined);
+  let reported = false;
   messages.forEach((m, i) => {
-    let error = rejected.get(i);
-    if (again) {
-      try {
-        again.processMessages([patched[i]] as ProcessableMessagePayload);
-        error = undefined;
-      } catch (e) {
-        error = e;
-      }
+    let error: unknown;
+    try {
+      again.processMessages([patched[i]] as ProcessableMessagePayload);
+    } catch (e) {
+      error = e;
     }
     const found = byMessage.get(i) ?? [];
     if (error !== undefined) {
       const p = problem(m, i + 1, error);
-      // A component already reported fails again in the second pass when no stand-in fits (an unknown type).
-      const repeat = p.componentId !== undefined && found.some((f) => f.componentId === p.componentId)
-        && (/^Validation failed for component/.test(p.error) || /\/component$/.test(p.path ?? ""));
-      if (!repeat) found.push(p);
+      if (!restates(p, found)) found.push(p);
+    } else if (rejected.has(i) && !found.length && !reported) {
+      // Rejected for a reason none of the checks names, and not as a consequence of an earlier fault: the renderer's words.
+      found.push(problem(m, i + 1, rejected.get(i)));
     }
     if (found.length > MAX_PER_MESSAGE) {
       const more = found.length - MAX_PER_MESSAGE;
       found.splice(MAX_PER_MESSAGE, more, { message: i + 1, kind: found[0].kind, surfaceId: found[0].surfaceId, error: `and ${more} more`, omitted: more });
     }
+    reported ||= found.length > 0;
     report.problems.push(...found);
   });
   return report;
+}
+
+/** A shared check's fault as a problem of message `n`. */
+function fault(m: unknown, n: number, f: MessageFault): A2uiProblem {
+  const kind = messageKind(m);
+  const body = kind && isRecord(m) && isRecord(m[kind]) ? m[kind] : undefined;
+  const out: A2uiProblem = { message: n, kind, error: f.message, path: f.path };
+  if (typeof body?.surfaceId === "string") out.surfaceId = body.surfaceId;
+  if (f.componentId !== undefined) out.componentId = f.componentId;
+  if (f.component !== undefined) out.component = f.component;
+  return out;
+}
+
+/** The component index a problem's path points into, -1 for the message itself. */
+const componentIndex = (p: A2uiProblem) => Number(/^\/(?:createSurface|updateComponents)\/components\/(\d+)/.exec(p.path ?? "")?.[1] ?? -1);
+
+/** Problems in the order of the message: its own fields first, then component by component (a stable sort). */
+const byComponent = (problems: A2uiProblem[]) => problems.sort((a, b) => componentIndex(a) - componentIndex(b));
+
+/** Whether the processor's error says again what a listed problem says: at, under or above its path, or a component
+ * already listed failing again (an unknown type, which no stand-in fixes). */
+function restates(p: A2uiProblem, found: A2uiProblem[]): boolean {
+  return found.some((f) => (p.path !== undefined && f.path !== undefined && (p.path === f.path || p.path.startsWith(`${f.path}/`) || f.path.startsWith(`${p.path}/`)))
+    || (p.componentId !== undefined && f.componentId === p.componentId && (/^Validation failed for component/.test(p.error) || /\/component$/.test(p.path ?? ""))));
+}
+
+/** Valid stand-ins in `m` for the props `props` reports, so the second pass gets past these components. */
+function standIn(m: unknown, props: A2uiProblem[], catalogOf: Map<string, string>) {
+  const list = componentList(m);
+  if (!list) return;
+  const catalog = catalogFor(CATALOGS, list.surfaceId && catalogOf.get(list.surfaceId));
+  for (const p of props) {
+    const at = p.path ? new RegExp(`^/${list.key}/components/(\\d+)/([^/]+)`).exec(p.path) : null;
+    const c = at ? list.components[Number(at[1])] : undefined;
+    const prop = at ? at[2].replace(/~1/g, "/").replace(/~0/g, "~") : "";
+    if (!isRecord(c) || prop === "id" || prop === "component") continue;
+    const value = typeof c.component === "string" ? standInProp(catalog, c.component, prop) : undefined;
+    if (value === undefined) delete c[prop];
+    else c[prop] = value;
+  }
 }
 
 /** Each surface's catalog id, from its createSurface. */
@@ -127,29 +166,20 @@ function componentList(m: unknown): { key: string; components: unknown[]; surfac
   return undefined;
 }
 
-interface SurfaceCatalog {
-  id: string;
-  catalog: typeof horizonCatalog | undefined;
-}
-
-/** The catalog a surface uses, by its createSurface; HorizonUI's when unknown. */
-function catalogFor(surfaceId: string | undefined, catalogOf: Map<string, string>): SurfaceCatalog {
-  const id = (surfaceId && catalogOf.get(surfaceId)) || HORIZON_CATALOG_ID;
-  return { id, catalog: CATALOGS.find((c) => c.id === id) };
-}
-
-/** Every bad prop of every component in message `n`, each with its path and what the catalog expects. */
+/** Every bad prop of every component in message `n`, each with its path and what the catalog expects. Components are
+ * judged against their surface's catalog, or HorizonUI's when the surface names one the renderer lacks (reported on its
+ * createSurface). */
 function propProblems(m: unknown, n: number, catalogOf: Map<string, string>, isolatedConfig: ValidationConfig): A2uiProblem[] {
   const list = componentList(m);
   if (!list) return [];
-  const where = catalogFor(list.surfaceId, catalogOf);
+  const catalog = catalogFor(CATALOGS, list.surfaceId && catalogOf.get(list.surfaceId));
   const out: A2uiProblem[] = [];
   list.components.forEach((c, j) => {
     if (!isRecord(c)) return;
     const isolated = createHorizonProcessor(undefined, { validationConfig: isolatedConfig });
     try {
       isolated.processMessages([
-        { version: "1.0", createSurface: { surfaceId: "check", catalogId: where.id } },
+        { version: "1.0", createSurface: { surfaceId: "check", catalogId: catalog.id } },
         { version: "1.0", updateComponents: { surfaceId: "check", components: [c] } },
       ] as ProcessableMessagePayload);
       return;
@@ -157,11 +187,11 @@ function propProblems(m: unknown, n: number, catalogOf: Map<string, string>, iso
       const base = `/${list.key}/components/${j}`;
       const type = typeof c.component === "string" ? c.component : undefined;
       const who = { message: n, kind: list.key, surfaceId: list.surfaceId, componentId: typeof c.id === "string" ? c.id : undefined, component: type };
-      const known = type && where.catalog ? catalogPropNames(where.catalog, type) : undefined;
+      const known = type ? catalogPropNames(catalog, type) : undefined;
       const failing = isRecord(e) && Array.isArray(e.details)
         ? [...new Set(e.details.flatMap((d) => (isRecord(d) && typeof d.path === "string" ? [d.path.split("/")[1] ?? ""] : [])))]
         : [];
-      if (!known || !where.catalog || !type || !failing.length || failing.some((p) => !p)) {
+      if (!known || !type || !failing.length || failing.some((p) => !p)) {
         // No schema to read (an unknown type), or an error about the component as a whole: the renderer's words, with
         // its path moved from the one-component check message to this one.
         const at = isRecord(e) && typeof e.path === "string" ? e.path.replace(/^\/components\/0/, "") : "";
@@ -170,7 +200,7 @@ function propProblems(m: unknown, n: number, catalogOf: Map<string, string>, iso
       }
       const before = out.length;
       for (const p of failing) {
-        const issues = explainProp(where.catalog, type, p, c[p], `${base}/${p}`);
+        const issues = explainProp(catalog, type, p, c[p], `${base}/${p}`);
         if (issues) out.push(...issues.map((x) => ({ ...who, error: x.message, path: x.path })));
         else out.push({ ...who, error: `"${p}" is not a prop of ${type}; its props: ${known.join(", ")}`, path: `${base}/${p}` });
       }
@@ -189,9 +219,9 @@ function problem(m: unknown, n: number, e: unknown): A2uiProblem {
   const out: A2uiProblem = { message: n, kind, error };
   if (typeof body?.surfaceId === "string") out.surfaceId = body.surfaceId;
   if (!isRecord(e)) return out;
-  // Component errors point into the message body ("/components/1/component"): name the component by its id.
-  if (typeof e.path === "string" && kind) out.path = `/${kind}${e.path}`;
-  const at = typeof e.path === "string" ? /^\/components\/(\d+)/.exec(e.path) : null;
+  // The renderer's paths start at the message ("/version"), or at its update ("/components/1/component", "/surfaceId").
+  if (typeof e.path === "string" && kind) out.path = e.path === "/version" || e.path.startsWith(`/${kind}/`) ? e.path : `/${kind}${e.path}`;
+  const at = typeof e.path === "string" ? /^(?:\/[^/]+)?\/components\/(\d+)/.exec(e.path) : null;
   const components = body && Array.isArray(body.components) ? body.components : [];
   const c: unknown = at ? components[Number(at[1])] : undefined;
   if (isRecord(c)) {
