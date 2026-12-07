@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.12 — unreleased
+## 0.4.12 — 2026-12-07
 
 `@horizonloop/ui` 0.4.12 and `@horizonloop/a2ui` 0.4.12 (no changes; they move with the release line) and
 `@horizonloop/mcp` 0.4.5.
