@@ -35,4 +35,12 @@ export const MANIFEST: Record<string, KindManifest> = {
   CommandPalette: {"state":{"open":"boolean","query":"string"},"actions":{"setQuery":["string"],"open":[],"close":[],"press":["text"]},"auto":true},
   ContextMenu: {"state":{},"actions":{"press":["text"]},"auto":true},
   ConfirmPopover: {"state":{"open":"boolean"},"actions":{"open":[],"close":[],"press":["text?"]},"auto":true,"guarded":true},
+  Question: {"state":{"value":"stringList","otherText":"string","moreText":"string"},"actions":{"setValue":["stringList"],"setOtherText":["string"],"setMoreText":["string"],"submit":[]},"auto":false},
+  PromptComposer: {"state":{"value":"string","model":"string"},"actions":{"setValue":["string"],"setModel":["string"],"submit":[]},"auto":false},
+  ModelPicker: {"state":{"value":"item"},"actions":{"setValue":["item"]},"auto":false},
+  DecisionCard: {"state":{"value":"item"},"actions":{"setValue":["item"],"select":["item"],"confirm":[]},"auto":false},
+  DiffReview: {"state":{"pending":"number"},"actions":{},"auto":false},
+  DataGrid: {"state":{"selected":"stringList"},"actions":{"setSelected":["stringList"]},"auto":false},
+  Tree: {"state":{"selected":"item","expanded":"stringList"},"actions":{"setSelected":["item"],"setExpanded":["stringList"],"open":["item"],"close":["item"]},"auto":false},
+  PermissionPrompt: {"state":{"decided":"string"},"actions":{},"auto":false,"person":true},
 };

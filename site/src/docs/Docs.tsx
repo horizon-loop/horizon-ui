@@ -8,7 +8,7 @@ import type { ComponentDoc } from "./data";
 import { ComponentPage } from "./ComponentPage";
 import { IndexPage } from "./IndexPage";
 import { StartPage } from "./StartPage";
-import { AgentPage } from "./AgentPage";
+import { GUIDE_IDS, GUIDES, GuidePage } from "./GuidePage";
 import { href, parseRoute, useHash } from "./route";
 import type { Route } from "./route";
 
@@ -83,7 +83,7 @@ function Sidebar({ route }: { route: Route }) {
             {START_SECTIONS.map((s) => (
               <NavLink key={s.id} to={href.start(s.id)} on={route.kind === "start" && (route.section ?? START_SECTIONS[0].id) === s.id}>{s.label}</NavLink>
             ))}
-            <NavLink to={href.agent} on={route.kind === "agent"}>Agent bridge</NavLink>
+            {GUIDE_IDS.map((id) => <NavLink key={id} to={href.guide(id)} on={route.kind === "guide" && route.guide === id}>{GUIDES[id].title}</NavLink>)}
           </NavGroup>
           {current && <NavGroup title={current}>{FAMILIES.find((f) => f.group === current)!.docs.map(link)}</NavGroup>}
           <NavGroup title="Families">
@@ -101,7 +101,7 @@ function Sidebar({ route }: { route: Route }) {
 function useSearchItems(): CommandItem[] {
   return useMemo(() => [
     ...START_SECTIONS.map((s) => ({ id: `start-${s.id}`, label: s.label, group: "Getting started", icon: <Icons.FileText />, onSelect: () => { window.location.hash = href.start(s.id); } })),
-    { id: "agent-bridge", label: "Agent bridge", group: "Getting started", icon: <Icons.FileText />, onSelect: () => { window.location.hash = href.agent; } },
+    ...GUIDE_IDS.map((id) => ({ id, label: GUIDES[id].title, group: "Getting started", icon: <Icons.FileText />, onSelect: () => { window.location.hash = href.guide(id); } })),
     ...DOCS.map((d) => ({ id: d.slug, label: d.name, group: d.family, detail: d.family, onSelect: () => { window.location.hash = href.component(d.slug); } })),
   ], []);
 }
@@ -140,7 +140,7 @@ export function Docs() {
   }, [pageKey, section]);
 
   useEffect(() => {
-    document.title = route.kind === "component" ? `${route.doc.name} · ${TITLE}` : route.kind === "index" ? `Components · ${TITLE}` : route.kind === "agent" ? `Agent bridge · ${TITLE}` : TITLE;
+    document.title = route.kind === "component" ? `${route.doc.name} · ${TITLE}` : route.kind === "index" ? `Components · ${TITLE}` : route.kind === "guide" ? `${GUIDES[route.guide].title} · ${TITLE}` : TITLE;
   }, [route]);
 
   return (
@@ -154,8 +154,8 @@ export function Docs() {
             <IndexPage />
           ) : route.kind === "start" ? (
             <StartPage theme={theme} />
-          ) : route.kind === "agent" ? (
-            <AgentPage />
+          ) : route.kind === "guide" ? (
+            <GuidePage guide={route.guide} />
           ) : (
             <main className="doc-main">
               <h1 className="doc-h1">Not found</h1>

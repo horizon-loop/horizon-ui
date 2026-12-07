@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.4.17 — unreleased
+
+`@horizonloop/ui` 0.4.17.
+
+### Added
+
+- `@horizonloop/ui/behaviors`: the hooks HorizonUI's components are built from, for components of your own:
+  - `useRoving`: one tab stop and arrow keys.
+  - `useListNav`: a field's filtered list.
+  - `useGlide`: the gliding highlight.
+  - `ownsEscape` and `OWNS_ESCAPE_ATTR`.
+  - `revealIn`.
+  - `useAgentNode`: joins the agent bridge.
+
+  They share the components' provider. Each has a page at `docs/behaviors/<name>.md`. The guide is
+  [docs/build-a-component.md](https://horizonui.dev/docs/build-a-component.md) (the docs page `#/build-a-component`, and
+  the `horizonui` skill's `build-a-component.md` reference).
+- Agent bridge: opt-in kinds through `createAgent({ include })`. Question, PromptComposer, ModelPicker, DecisionCard and
+  Tree take actions. DataGrid's rows come through `query`. DiffReview and PermissionPrompt are read-only. Every action on
+  a PermissionPrompt fails with "Needs a person".
+- Agent bridge: a list argument (a Question's options, an accordion's sections, a grid's rows) takes labels as well as
+  values.
+
+### Changed
+
+- The AI kit's and the data components' rows, fields and buttons no longer register on their own. Before, a
+  PermissionPrompt's Allow button was an ordinary Button to an agent.
+- Agent bridge: a disabled choice fails ("… is disabled"), as it does for a person.
+
 ## 0.4.16 — unreleased
 
 `@horizonloop/ui` 0.4.16.

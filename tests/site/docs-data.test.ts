@@ -1,5 +1,6 @@
 import { buildDocsData, llmsTxt } from "../../scripts/docs-data";
-import { componentMd, readRuntimes } from "../../scripts/agent-docs";
+import { behaviorMd, componentMd, readRuntimes } from "../../scripts/agent-docs";
+import * as behaviors from "../../src/behaviors";
 import { CATALOG, familySlug } from "../../site/src/shared/catalog";
 import { SNIPPETS } from "../../site/src/shared/snippets";
 import runtimes from "../../site/src/docs/runtimes.json";
@@ -49,4 +50,19 @@ test("every component's Markdown page carries its props and examples", () => {
     for (const p of c.props) expect(md, `${c.name}.${p.name}`).toContain(`\`${p.name}\``);
     if (c.stories.length) expect(md, c.name).toContain("## Examples");
   }
+});
+
+test("every export of @horizonloop/ui/behaviors has a page from its JSDoc, linked from llms.txt", () => {
+  const values = Object.keys(behaviors).sort();
+  expect(data.behaviors.filter((b) => b.kind !== "type").map((b) => b.name).sort()).toEqual(values);
+  expect(data.behaviors.filter((b) => b.kind === "type").map((b) => b.name).sort()).toEqual(["AgentItem", "AgentNodeSpec", "GlideOptions", "ListNavOptions", "RovingOptions"]);
+  const txt = llmsTxt(data, "https://example.test/");
+  for (const b of data.behaviors) {
+    expect(b.description.length, b.name).toBeGreaterThan(0);
+    expect(txt).toContain(`[${b.name}](https://example.test/docs/behaviors/${b.slug}.md)`);
+    const md = behaviorMd(b, "https://example.test/");
+    expect(md.startsWith(`# ${b.name}\n`), b.name).toBe(true);
+    for (const f of b.fields ?? []) expect(md, `${b.name}.${f.name}`).toContain(`\`${f.name}`);
+  }
+  expect(data.behaviors.find((b) => b.name === "useListNav")!.signature).toMatch(/^function useListNav\(\{/);
 });

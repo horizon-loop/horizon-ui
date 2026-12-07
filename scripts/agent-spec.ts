@@ -27,6 +27,10 @@ export interface AgentKindSpec {
   reveals?: boolean;
   /** Counts as confirm-marked without a mark while guards are on (createAgent's default). */
   guarded?: boolean;
+  /** Two-way props the bridge doesn't report (a Question's thread: content, not state). */
+  omit?: string[];
+  /** A person's decision: an agent reads it, and every action fails with "Needs a person". */
+  person?: boolean;
 }
 
 const press = { press: ["text?"] };
@@ -63,4 +67,13 @@ export const AGENT_SPEC: Record<string, AgentKindSpec> = {
   CommandPalette: { auto: true, state: { open: "boolean", query: "string" }, readOnly: ["open"], verbs: { open: [], close: [], press: ["text"] } },
   ContextMenu: { auto: true, verbs: { press: ["text"] } },
   ConfirmPopover: { auto: true, state: { open: "boolean" }, readOnly: ["open"], guarded: true, verbs: { open: [], close: [], press: ["text?"] } },
+  // The AI kit and the data components register only through createAgent({ include }); their parts never show alone.
+  Question: { auto: false, state: { value: "stringList" }, omit: ["status", "thread"], verbs: { submit: [] } },
+  PromptComposer: { auto: false, state: { value: "string", model: "string" }, verbs: { submit: [] } },
+  ModelPicker: { auto: false, state: { value: "item" }, choice: ["value"] },
+  DecisionCard: { auto: false, choice: ["value"], verbs: { select: ["item"], confirm: [] } },
+  DiffReview: { auto: false, state: { pending: "number" }, omit: ["files"], readOnly: ["pending"] },
+  DataGrid: { auto: false, state: { selected: "stringList" } },
+  Tree: { auto: false, state: { selected: "item", expanded: "stringList" }, choice: ["selected"], verbs: { open: ["item"], close: ["item"] } },
+  PermissionPrompt: { auto: false, state: { decided: "string" }, omit: ["decidedNote"], readOnly: ["decided"], person: true },
 };

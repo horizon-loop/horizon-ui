@@ -37,6 +37,12 @@ function shapeError(input: unknown): string | undefined {
 
 /** The item an argument names: its exact value, else its label regardless of case and accents. */
 function pickItem(items: AgentItem[], arg: unknown, what: string): AgentItem | string {
+  const pick = matchItem(items, arg, what);
+  // A disabled choice is one a person can't make either.
+  return typeof pick !== "string" && pick.disabled ? `${quote(pick.label)} is disabled in ${what}.` : pick;
+}
+
+function matchItem(items: AgentItem[], arg: unknown, what: string): AgentItem | string {
   const text = String(arg);
   const byValue = items.find((it) => it.value === text);
   if (byValue) return byValue;
@@ -80,7 +86,16 @@ function coerce(v: View, action: string, args: unknown[], name: string): unknown
         break;
       case "stringList":
         if (!Array.isArray(arg) || arg.some((x) => typeof x !== "string")) return `${action} on ${name} takes a list of text, like ["a", "b"].`;
-        out.push(arg);
+        if (v.items?.length) {
+          // A list of choices (a question's options, a grid's rows): each by value or label.
+          const picks: string[] = [];
+          for (const x of arg as string[]) {
+            const pick = pickItem(v.items, x, name);
+            if (typeof pick === "string") return pick;
+            picks.push(pick.value);
+          }
+          out.push(picks);
+        } else out.push(arg);
         break;
       case "item": {
         const items = v.items ?? [];
@@ -250,6 +265,7 @@ export async function act(bridge: Bridge, input: { steps: AgentStep[] }, signal?
     // setValue with a button's text on a component that only has buttons (a row's menu) is a press of that button.
     const action = found.action === "setValue" && !v.actions.includes("setValue") && v.actions.includes("press") && found.args.length ? "press" : found.action;
     const name = label(v);
+    if (action !== "expect" && v.manifest?.person) return fail(`Needs a person: ${name} is a person's decision. An agent reads it; it can't answer it.`);
     if (action !== "expect" && !v.actions.includes(action)) {
       return fail(v.actions.length ? `${name} takes ${v.actions.join(", ")}, not ${action}.` : `${name} is ${v.spec.disabled ? "disabled" : "read-only"}: it takes no actions.`);
     }

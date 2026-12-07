@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { KeyboardEvent, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
@@ -9,6 +9,8 @@ import { OPTION } from "../inputs/list";
 import { Popover } from "../overlays/Popover";
 import { Badge } from "../data/Badge";
 import { isDemo } from "../../lib/demo";
+import { setRefs } from "../../lib/setRefs";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface ModelOption { id: string; name: string; provider?: string; description?: string; context?: string; badge?: string; speed?: 1 | 2 | 3; intelligence?: 1 | 2 | 3 }
 export interface ModelPickerProps {
@@ -125,9 +127,13 @@ export function ModelPicker(props: ModelPickerProps) {
   const [current, setCurrent] = useControllable<string>({ value, defaultValue, onChange: onValueChange });
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen, onChange: onOpenChange });
   const selected = models.find((m) => m.id === current) ?? models[0];
+  // Opt-in for an agent bridge (include "ModelPicker"): the models are its items.
+  const self = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({ kind: "ModelPicker", element: self, label: "Model", disabled, state: { value: current }, items: models.map((m) => ({ value: m.id, label: m.name })), set: setCurrent }));
   const trigger = (
     <Button
-      ref={ref}
+      ref={setRefs(self, ref)}
+      data-hz-agent-owner="ModelPicker"
       variant={compact ? "ghost" : "secondary"}
       size={compact ? "sm" : "md"}
       disabled={disabled}

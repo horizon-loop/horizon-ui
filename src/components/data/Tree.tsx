@@ -12,6 +12,7 @@ import { FileIcon } from "../../icons/fileTypes";
 import { VisuallyHidden } from "../foundations/VisuallyHidden";
 import type { FileKind } from "../../icons/fileTypes";
 import { isDemo } from "../../lib/demo";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface TreeNode {
   id: string; label: ReactNode; kind?: FileKind; icon?: ReactNode;
@@ -240,9 +241,12 @@ export function Tree(props: TreeProps) {
       );
     });
 
+  // Opt-in for an agent bridge (include "Tree"): the nodes are its items; open and close take a node's label.
+  useAgentNode(() => ({ kind: "Tree", element: rootRef, label: ariaLabel, state: { selected: sel ?? null, expanded: open }, items: data, set: setSel, extra: { setExpanded: setOpen } }));
   return (
     <div
       ref={setRefs(rootRef, ref)}
+      data-hz-agent-owner="Tree"
       role="tree"
       aria-label={ariaLabel}
       className={cn("relative flex flex-col gap-px px-1.5 py-1.5 font-hz-sans", className)}

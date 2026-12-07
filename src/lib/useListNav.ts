@@ -1,12 +1,15 @@
 import { useId, useState } from "react";
 import type { KeyboardEvent } from "react";
 
+/** What useListNav needs: how many options show, which are disabled, and the list's open state. */
 export interface ListNavOptions {
   /** Number of options currently shown. */
   count: number;
   /** Disabled options are skipped. */
   isDisabled?: (index: number) => boolean;
+  /** Whether the list shows. */
   open: boolean;
+  /** Called to open or close the list: an arrow key opens it, Escape closes it. */
   onOpenChange: (open: boolean) => void;
   /** Extra work when Escape closes the list (reset a draft, mark dismissed). */
   onEscape?: () => void;

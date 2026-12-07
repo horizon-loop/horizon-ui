@@ -136,6 +136,24 @@ ColorSwatchPicker, Slider, TagInput, ShortcutInput, InlineEdit, Button, IconButt
 Collapsible, Pagination, Stepper, Sidebar, Dialog, Sheet, Popover, DropdownMenu, ContextMenu, ConfirmPopover and
 CommandPalette. SplitButton registers as its Button and its menu. `MANIFEST` lists each kind's state keys and actions.
 
+The AI kit and the data components register only when `createAgent({ include: [...] })` names them:
+
+| Kind | What an agent gets |
+| --- | --- |
+| `Question` | `setValue` (options by label), `setOtherText`, `setMoreText`, `submit` |
+| `PromptComposer` | `setValue`, `setModel`, `submit` |
+| `ModelPicker` | `setValue` (a model by name) |
+| `DecisionCard` | `select` (an option by title), `confirm` |
+| `DiffReview` | Read-only: its hunks as items, the pending count |
+| `DataGrid` | `setSelected` (rows by id or first-column text); rows through `query`, never whole in a snapshot |
+| `Tree` | `setSelected`, `setExpanded`, `open` and `close` (nodes by label) |
+| `PermissionPrompt` | Read-only: `decided`. Every action fails with "Needs a person", so an agent can't approve its own request |
+
+Their rows, fields and buttons are parts of them. These parts never show on their own, whether the kind is included or
+not. An agent sees a Question, not its Send button, and it never sees a PermissionPrompt's Allow button.
+
+A component of your own joins through `useAgentNode` from `@horizonloop/ui/behaviors`: see `docs/build-a-component.md`.
+
 ## Reference
 
 | `createAgent` option | |

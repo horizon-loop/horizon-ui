@@ -19,6 +19,7 @@ full set of agent components. Version 0.4.0 everywhere.
 | Building an agent console, chat or review screen | The AI family in [references/components.md](references/components.md) |
 | Porting a screen between runtimes | [references/runtimes.md](references/runtimes.md), name mapping |
 | Letting an agent operate a page (agent bridge, permissions, WebMCP) | [references/agent-bridge.md](references/agent-bridge.md) |
+| Building a component no HorizonUI component covers (keyboard hooks, hz tokens, agent bridge) | [references/build-a-component.md](references/build-a-component.md) |
 | Letting an agent answer with HorizonUI surfaces | The `horizonui-a2ui` skill |
 
 ## Hard rules

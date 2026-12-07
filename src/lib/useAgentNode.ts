@@ -1,13 +1,20 @@
 import { createContext, useContext, useEffect, useRef } from "react";
+import type { Context } from "react";
 import { AGENT_KEY, type AgentHost, type AgentNode, type AgentNodeSpec } from "./agentKey";
 
 export { AGENT_KEY };
 export type { AgentHost, AgentItem, AgentNode, AgentNodeSpec, AgentRegistry } from "./agentKey";
 
-export const AgentContext = createContext<AgentHost | null>(null);
+/* Both contexts live on globalThis under registered symbols, so every copy of this module shares them: the package's
+ * client entry, @horizonloop/ui/behaviors (bundled apart) and a second copy of the package an app's bundler pulled in. */
+const shared = globalThis as { [key: symbol]: unknown };
+const CONTEXT = Symbol.for("horizonui.agent.context");
+const PART = Symbol.for("horizonui.agent.part");
+
+export const AgentContext = (shared[CONTEXT] ??= createContext<AgentHost | null>(null)) as Context<AgentHost | null>;
 
 /** True inside a part another component already registers (a menu's trigger button), so that part stays out. */
-export const AgentPart = createContext(false);
+export const AgentPart = (shared[PART] ??= createContext(false)) as Context<boolean>;
 
 /** Registers a mounted component with the bridge of the nearest `HorizonProvider agent`. `read` runs only when a bridge is
  * there; without one this is a context read. Inside an AgentPart (a part another component registers) it stays out.

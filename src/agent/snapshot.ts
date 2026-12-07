@@ -42,11 +42,22 @@ export function elementOf(spec: AgentNodeSpec): Element | null {
   return typeof spec.element === "function" ? spec.element() : spec.element.current;
 }
 
+const OWNER = "[data-hz-agent-owner]";
+
+/** Inside a component that speaks for its parts (a Question's rows, a PermissionPrompt's buttons, a composer's model
+ * picker): the part never shows on its own, whether or not the bridge includes the owner. */
+function isPart(el: Element, kind: string): boolean {
+  const own = el.closest(OWNER);
+  if (!own) return false;
+  if (own !== el || own.getAttribute("data-hz-agent-owner") !== kind) return true;
+  return !!el.parentElement?.closest(OWNER);
+}
+
 export function view(bridge: Bridge, entry: Entry): View {
   const spec = entry.node.read();
   const el = elementOf(spec);
   // An open menu or popover leaves its trigger aria-hidden behind the popup; it still answers to its name.
-  const shown = !!el && (isShown(el) || (spec.state?.open === true && el.isConnected && !el.closest("[hidden], [inert]")));
+  const shown = !!el && !isPart(el, spec.kind) && (isShown(el) || (spec.state?.open === true && el.isConnected && !el.closest("[hidden], [inert]")));
   const manifest = MANIFEST[spec.kind];
   const run = actionsOf(spec, el);
   const actions = spec.disabled ? [] : Object.keys(run).filter((a) => !manifest || a in manifest.actions);

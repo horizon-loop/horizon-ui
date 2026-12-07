@@ -20,6 +20,8 @@ export interface KindManifest {
   secret?: true;
   reveals?: true;
   guarded?: true;
+  /** A person's decision: an agent reads it, and every action fails with "Needs a person". */
+  person?: true;
 }
 
 const DYNAMIC: Record<string, ArgKind> = {
@@ -61,7 +63,8 @@ export function buildManifest(): Record<string, KindManifest> {
   for (const [kind, spec] of Object.entries(AGENT_SPEC)) {
     const binds = Object.entries(SPEC[kind]?.props ?? {})
       .filter((entry): entry is [string, PropSpec] => typeof entry[1] === "object" && entry[1].bind === true)
-      .map(([key, prop]) => prop.from ?? key);
+      .map(([key, prop]) => prop.from ?? key)
+      .filter((key) => !spec.omit?.includes(key));
     const state: Record<string, ArgKind> = {};
     for (const key of [...binds, ...(spec.basic ?? [])]) state[key] = spec.choice?.includes(key) ? "item" : argKind(catalog, kind, key);
     Object.assign(state, spec.state);
@@ -73,6 +76,7 @@ export function buildManifest(): Record<string, KindManifest> {
       ...(spec.secret ? { secret: true as const } : {}),
       ...(spec.reveals ? { reveals: true as const } : {}),
       ...(spec.guarded ? { guarded: true as const } : {}),
+      ...(spec.person ? { person: true as const } : {}),
     };
   }
   return out;

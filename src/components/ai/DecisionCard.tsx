@@ -1,5 +1,5 @@
 import { RadioGroup as RRadioGroup } from "radix-ui";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
@@ -9,6 +9,7 @@ import { Card } from "../data/Card";
 import { OptionRow } from "./Question";
 import { DEMO_DECISIONS } from "./fixtures";
 import { isDemo } from "../../lib/demo";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface DecisionOption { id: string; title: string; description: string; pros?: string[]; cons?: string[]; recommended?: boolean; effort?: "low" | "medium" | "high" }
 export interface DecisionCardProps {
@@ -46,9 +47,12 @@ export function DecisionCard(props: DecisionCardProps) {
   // The picked row starts open; picking another opens it instead.
   const [open, setOpen] = useState<string | undefined>(current || undefined);
   const pick = (id: string) => { setCurrent(id); setOpen(id); };
+  // Opt-in for an agent bridge (include "DecisionCard"): select picks an option by its title.
+  const self = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({ kind: "DecisionCard", element: self, label: title, state: { value: current }, items: options, set: pick, extra: { confirm: () => onConfirm?.(current) } }));
   return (
     // The outer box is the query container for the rows' and the card's narrow layout (a container cannot query itself).
-    <div className="@container min-w-0">
+    <div ref={self} data-hz-agent-owner="DecisionCard" className="@container min-w-0">
     <Card
       ref={ref} description={null} className={cn("font-hz-sans @max-[32rem]:p-3.5", className)}
       title={<span className="flex items-center gap-1.5"><Icons.Sparkles aria-hidden="true" className="size-4 text-hz-ai-2" /><span id={`${uid}-title`} role="heading" aria-level={3}>{title}</span></span>}

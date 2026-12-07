@@ -3,6 +3,8 @@
  *   docs/components/<slug>.md   one page per component: lede, props, keyboard, examples, related, other runtimes
  *   docs/index.md               Getting started: the README from the platforms table to Icons
  *   docs/components.json        every component as data: props, stories, keyboard, runtimes (versioned)
+ *   docs/behaviors/<slug>.md    one page per export of @horizonloop/ui/behaviors, from its JSDoc
+ *   docs/agent-bridge.md, docs/build-a-component.md  the skill's references, as they ship
  *   llms-full.txt               all of the above plus install.md and the A2UI instructions, in one file
  *
  * The docs app routes with hashes (docs/#/components/x), which a fetch never sends to the server, so these static files
@@ -12,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { slugOf } from "./docs-data";
-import type { ComponentDoc, DocsData, PropDoc } from "./docs-data";
+import type { BehaviorDoc, ComponentDoc, DocsData, PropDoc } from "./docs-data";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = "https://github.com/horizon-loop/horizon-ui";
@@ -119,11 +121,40 @@ export function componentsManifest(data: DocsData, runtimes: Runtimes, version: 
   };
 }
 
-/** Everything in one file, for agents that load docs whole: getting started, install, every component, A2UI. */
 /** The agent bridge guide (@horizonloop/ui/agent), from the skill's reference, at docs/agent-bridge.md. */
 export function agentBridgeMd(): string {
   return readFileSync(join(ROOT, "plugins/horizonui/skills/horizonui/references/agent-bridge.md"), "utf8");
 }
+
+/** Building a component from @horizonloop/ui/behaviors, from the skill's reference, at docs/build-a-component.md. */
+export function buildComponentMd(): string {
+  return readFileSync(join(ROOT, "plugins/horizonui/skills/horizonui/references/build-a-component.md"), "utf8");
+}
+
+const BEHAVIOR_KIND = { hook: "Hook", function: "Function", constant: "Constant", type: "Type" } as const;
+
+/** One behaviors page: what it does (its JSDoc), its declaration, and a type's fields. */
+export function behaviorMd(b: BehaviorDoc, siteUrl: string): string {
+  const lines = [
+    `# ${b.name}`,
+    "",
+    `${BEHAVIOR_KIND[b.kind]} in \`@horizonloop/ui/behaviors\` · source: ${REPO}/blob/main/${b.source}`,
+    "",
+    `\`\`\`ts\nimport ${b.kind === "type" ? "type " : ""}{ ${b.name} } from "@horizonloop/ui/behaviors";\n\`\`\``,
+    "",
+    ...b.description.flatMap((p) => [p, ""]),
+  ];
+  if (b.kind !== "type") lines.push("```ts", b.signature, "```", "");
+  if (b.fields?.length) {
+    lines.push("## Fields", "", "| Field | Type | Description |", "| --- | --- | --- |");
+    for (const f of b.fields) lines.push(`| \`${f.name}${f.optional ? "?" : ""}\` | \`${f.type.replace(/\|/g, "\\|")}\` | ${f.doc.replace(/\|/g, "\\|")} |`);
+    lines.push("");
+  }
+  lines.push(`Building a component with it: ${siteUrl}docs/build-a-component.md`, "");
+  return lines.join("\n");
+}
+
+/** Everything in one file, for agents that load docs whole: getting started, install, every component, A2UI. */
 
 export function llmsFull(data: DocsData, runtimes: Runtimes, siteUrl: string, installGuide: string): string {
   const a2ui = readFileSync(join(ROOT, "a2ui/instructions.md"), "utf8");
@@ -141,5 +172,10 @@ export function llmsFull(data: DocsData, runtimes: Runtimes, siteUrl: string, in
     "",
     agentBridgeMd().trim(),
     "",
+    buildComponentMd().trim(),
+    "",
+    "# Behaviors: @horizonloop/ui/behaviors",
+    "",
+    ...data.behaviors.map((b) => behaviorMd(b, siteUrl).replace(/^# /, "## ").replace(/\n## /g, "\n### ")),
   ].join("\n");
 }

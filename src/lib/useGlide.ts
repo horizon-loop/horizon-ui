@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { CSSProperties, FocusEvent, PointerEvent, RefObject } from "react";
 import { useMotionReduced } from "./useMotionReduced";
 
+/** Which rows of the container the useGlide highlight can land on. */
 export interface GlideOptions {
   /** Matches the rows the highlight can land on. Default `[data-glide-row]`. */
   selector?: string;

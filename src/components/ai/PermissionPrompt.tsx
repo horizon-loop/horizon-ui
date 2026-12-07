@@ -13,6 +13,7 @@ import { Kbd } from "../foundations/Kbd";
 import { Badge } from "../data/Badge";
 import { TextField } from "../inputs/TextField";
 import { isDemo } from "../../lib/demo";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export type PermissionDecision = "allow-once" | "allow-always" | "deny";
 export interface PermissionAction { tool: string; summary: string; command?: string; files?: string[]; risk?: "low" | "medium" | "high" }
@@ -123,9 +124,13 @@ function PermissionPromptView(props: PermissionPromptProps & { action: Permissio
     }
   };
 
+  // Opt-in for an agent bridge (include "PermissionPrompt"), read-only: every action fails with "Needs a person".
+  // Its buttons are its parts, so an agent never presses Allow, included or not.
+  useAgentNode(() => ({ kind: "PermissionPrompt", element: rootRef, label: title, state: { decided: decision ?? null } }));
   return (
     <div
       ref={setRefs(rootRef, ref)}
+      data-hz-agent-owner="PermissionPrompt"
       role="group"
       aria-label={title}
       tabIndex={-1}

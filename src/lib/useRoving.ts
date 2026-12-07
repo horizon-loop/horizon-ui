@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { KeyboardEvent, RefObject } from "react";
 
+/** What useRoving needs: the items' ids in order, their container and the attribute that names each item. */
 export interface RovingOptions {
   /** Every item id in visual order, disabled ones included. */
   ids: string[];

@@ -195,6 +195,10 @@ Every `on…Change` callback gets `{ source: "user" | "agent", cancel() }` as it
 may do: `data-agent-hidden`, `data-agent-confirm="…"` and `data-agent-secret`. The guide:
 [docs/agent-bridge.md](https://horizonui.dev/docs/agent-bridge.md).
 
+A component of your own can use the same hooks HorizonUI's components use: `@horizonloop/ui/behaviors` (`useRoving`,
+`useListNav`, `useGlide`, `ownsEscape`, `revealIn`, `useAgentNode`). Then it handles keys the way the shipped ones do,
+and it joins the bridge. The guide: [docs/build-a-component.md](https://horizonui.dev/docs/build-a-component.md).
+
 ## Icons
 
 Icons come from Lucide (ISC, portions MIT) and are re-exported through the `Icons` namespace, so your code depends on HorizonUI names. File-type icons are HorizonUI's own neutral monograms. Third-party licences and notices are listed in `THIRD_PARTY_NOTICES.md`.

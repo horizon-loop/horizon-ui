@@ -1,5 +1,5 @@
 import { RadioGroup as RRadioGroup } from "radix-ui";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, Ref } from "react";
 import { cn } from "../../lib/cn";
 import { DISABLED } from "../../lib/disabled";
@@ -11,6 +11,8 @@ import { DEMO_QUESTION } from "./fixtures";
 import { InlineText, ReplyField, ThreadMessages } from "./thread";
 import type { ThreadReply } from "./thread";
 import { isDemo } from "../../lib/demo";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface QuestionOption {
   id: string;
@@ -338,9 +340,16 @@ export function Question(props: QuestionProps) {
     </div>
   );
 
+  // Opt-in for an agent bridge (createAgent({ include: ["Question"] })): its rows, fields and buttons are its parts.
+  const self = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({
+    kind: "Question", element: self, disabled, state: { value, otherText: other, moreText }, items: options, set: setValue,
+    extra: { submit, setOtherText: setOther, setMoreText },
+  }));
+
   return (
     // The outer box is the query container; the card inside follows its width (a container cannot query itself).
-    <div ref={ref} role="group" aria-labelledby={titleId} data-status={status} onKeyDown={onKeyDown} className={cn("@container min-w-0", className)}>
+    <div ref={setRefs(self, ref)} data-hz-agent-owner="Question" role="group" aria-labelledby={titleId} data-status={status} onKeyDown={onKeyDown} className={cn("@container min-w-0", className)}>
     <div className="flex flex-col gap-3 rounded-hz-card bg-hz-surface p-4 font-hz-sans shadow-hz-1 ring-1 ring-hz-line-soft @max-[32rem]:p-3.5">
       <div className={cn("flex gap-2.5", answered ? "items-center" : "items-start")}>
         {answered ? (

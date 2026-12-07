@@ -15,6 +15,8 @@ export interface KindManifest {
   secret?: true;
   reveals?: true;
   guarded?: true;
+  /** A person's decision: an agent reads it, and every action fails with "Needs a person". */
+  person?: true;
 }
 
 /** One registered component as an agent sees it. State keys (`value`, `checked`, `open` …) sit beside the fields below. */

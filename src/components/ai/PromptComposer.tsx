@@ -24,6 +24,7 @@ import { DEMO_COMMANDS, DEMO_MENTIONS } from "./fixtures";
 import { DEFAULT_MODELS, DEFAULT_MODEL_ID, ModelPicker } from "./ModelPicker";
 import type { ModelOption } from "./ModelPicker";
 import { isDemo } from "../../lib/demo";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface SlashCommand { name: string; description: string; icon?: ReactNode }
 export interface MentionItem { id: string; label: string; kind?: FileKind; detail?: string }
@@ -206,6 +207,10 @@ export function PromptComposer(props: PromptComposerProps) {
     </ul>
   );
 
+  // Opt-in for an agent bridge (include "PromptComposer"): the text area, its buttons and model picker are its parts.
+  const self = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({ kind: "PromptComposer", element: self, label: "Prompt", disabled, state: { value: text, model: modelId }, set: setText, extra: { submit, setModel: setModelId } }));
+
   const textarea = (
     <TextArea
       bare
@@ -243,7 +248,7 @@ export function PromptComposer(props: PromptComposerProps) {
   const picker = modelList.length > 0 ? <ModelPicker compact models={modelList} value={modelId} onValueChange={setModelId} disabled={disabled} /> : null;
 
   return (
-    <div className={cn("flex w-full flex-col gap-2", className)}>
+    <div ref={self} data-hz-agent-owner="PromptComposer" className={cn("flex w-full flex-col gap-2", className)}>
       {pill && chips}
       <Popover.Root open={open} onOpenChange={(o) => setDismissed(o ? null : key)}>
         <Popover.Anchor asChild>

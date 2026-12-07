@@ -13,6 +13,7 @@ import { Badge } from "./Badge";
 import { Skeleton } from "../feedback/Skeleton";
 import { EmptyState } from "../feedback/EmptyState";
 import { isDemo } from "../../lib/demo";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export interface Column<Row> {
   key: string;
@@ -210,10 +211,17 @@ export function DataGrid<Row extends { id: string }>(props: DataGridProps<Row>) 
   };
   const tabbableId = roving.tabId;
 
+  // Opt-in for an agent bridge (include "DataGrid"): rows are its items, named by the first column; a snapshot lists the first ten.
+  const first = columns[0]?.key;
+  useAgentNode(() => ({
+    kind: "DataGrid", element: rootRef, label: ariaLabel, state: { selected: sel },
+    items: rows.map((r) => ({ value: r.id, label: first ? String((r as Record<string, unknown>)[first] ?? r.id) : r.id })), set: setSel,
+  }));
   const cellBase = "flex min-w-0 items-center px-3";
   return (
     <div
       ref={setRefs(rootRef, ref)}
+      data-hz-agent-owner="DataGrid"
       role="grid"
       aria-label={ariaLabel}
       aria-busy={loading || undefined}

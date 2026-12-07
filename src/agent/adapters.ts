@@ -14,7 +14,7 @@ export function nodeText(node: unknown): string {
   return "";
 }
 
-interface RawItem { value?: string; id?: string; label?: unknown; title?: unknown; disabled?: boolean; type?: string; items?: RawItem[] }
+interface RawItem { value?: string; id?: string; label?: unknown; title?: unknown; name?: unknown; disabled?: boolean; type?: string; items?: RawItem[]; children?: RawItem[] }
 
 /** A component's choices as the bridge lists them: options, tab and accordion items, menu items (submenus flattened). */
 export function itemsOf(spec: AgentNodeSpec, el: Element | null): AgentItem[] | undefined {
@@ -29,7 +29,9 @@ export function itemsOf(spec: AgentNodeSpec, el: Element | null): AgentItem[] | 
       if (it.type === "submenu") return flat(it.items ?? []);
       if (it.type === "separator" || it.type === "label" || it.type === "radio") return [];
       const value = it.value ?? it.id ?? "";
-      return [{ value, label: nodeText(it.label ?? it.title) || value, ...(it.disabled ? { disabled: true } : {}) }];
+      const own: AgentItem = { value, label: nodeText(it.label ?? it.title ?? it.name) || value, ...(it.disabled ? { disabled: true } : {}) };
+      // A tree's nodes, children after their parent.
+      return it.children ? [own, ...flat(it.children)] : [own];
     });
   return flat(spec.items as readonly RawItem[]);
 }
@@ -146,6 +148,31 @@ export function actionsOf(spec: AgentNodeSpec, el: Element | null): Record<strin
           if (state.open) set(false);
         },
       };
+    case "Question": {
+      const { submit, setOtherText, setMoreText } = (spec.extra ?? {}) as Record<string, (v?: string) => void>;
+      return { setValue: (v: string[]) => set(v), setOtherText: (v: string) => setOtherText(v), setMoreText: (v: string) => setMoreText(v), submit: () => submit() };
+    }
+    case "PromptComposer": {
+      const { submit, setModel } = (spec.extra ?? {}) as Record<string, (v?: string) => void>;
+      return { setValue: (v: string) => set(v), setModel: (v: string) => setModel(v), submit: () => submit() };
+    }
+    case "DecisionCard":
+      return { setValue: (v: string) => set(v), select: (v: string) => set(v), confirm: () => (spec.extra?.confirm as () => void)() };
+    case "DataGrid":
+      return { setSelected: (v: string[]) => set(v) };
+    case "Tree": {
+      const open = (state.expanded as string[] | undefined) ?? [];
+      const setExpanded = spec.extra?.setExpanded as (v: string[]) => void;
+      return {
+        setSelected: (v: string) => set(v),
+        setExpanded: (v: string[]) => setExpanded(v),
+        open: (v: string) => setExpanded(open.includes(v) ? open : [...open, v]),
+        close: (v: string) => setExpanded(open.filter((x) => x !== v)),
+      };
+    }
+    case "DiffReview":
+    case "PermissionPrompt":
+      return {};
     case "ConfirmPopover": {
       const { confirmLabel = "Confirm", cancelLabel = "Cancel", onConfirm } = (spec.extra ?? {}) as { confirmLabel?: string; cancelLabel?: string; onConfirm?: () => void };
       return {

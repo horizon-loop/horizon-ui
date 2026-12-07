@@ -62,8 +62,22 @@ export interface ComponentDoc {
   stories: StoryDoc[];
   related: string[];
 }
+/** One export of @horizonloop/ui/behaviors (src/behaviors.ts), from its JSDoc: a page at docs/behaviors/<slug>.md. */
+export interface BehaviorDoc {
+  name: string;
+  slug: string;
+  kind: "hook" | "function" | "constant" | "type";
+  description: string[];
+  summary: string;
+  /** The declaration as TypeScript prints it (a type's fields are in `fields`). */
+  signature: string;
+  source: string;
+  fields?: { name: string; type: string; optional: boolean; doc: string }[];
+}
+
 export interface DocsData {
   components: ComponentDoc[];
+  behaviors: BehaviorDoc[];
 }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -365,7 +379,7 @@ function rendersOf(decl: ts.Declaration, catalog: Set<string>, self: string): st
 export function buildDocsData(): DocsData {
   const configPath = join(ROOT, "tsconfig.json");
   const cfg = ts.parseJsonConfigFileContent(ts.readConfigFile(configPath, ts.sys.readFile).config, ts.sys, ROOT);
-  const program = ts.createProgram([join(ROOT, "src/index.ts")], { ...cfg.options, types: [], noEmit: true });
+  const program = ts.createProgram([join(ROOT, "src/index.ts"), join(ROOT, "src/behaviors.ts")], { ...cfg.options, types: [], noEmit: true });
   const checker = program.getTypeChecker();
   const index = program.getSourceFile(join(ROOT, "src/index.ts"));
   if (!index) throw new Error("docs-data: src/index.ts not found");
@@ -405,7 +419,36 @@ export function buildDocsData(): DocsData {
       });
     }
   }
-  return { components };
+  return { components, behaviors: behaviorDocs(program, checker) };
+}
+
+/** The behaviors export, one doc per name, in src/behaviors.ts's order. Every export needs JSDoc. */
+function behaviorDocs(program: ts.Program, checker: ts.TypeChecker): BehaviorDoc[] {
+  const file = program.getSourceFile(join(ROOT, "src/behaviors.ts"));
+  if (!file) throw new Error("docs-data: src/behaviors.ts not found");
+  return checker.getExportsOfModule(checker.getSymbolAtLocation(file)!).map((alias): BehaviorDoc => {
+    const sym = alias.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(alias) : alias;
+    const decl = sym.declarations?.[0];
+    if (!decl) throw new Error(`docs-data: no declaration for ${alias.name}`);
+    const name = alias.name;
+    const description = ts.displayPartsToString(sym.getDocumentationComment(checker)).split(/\n\s*\n/).map(squash).filter(Boolean);
+    if (!description.length) throw new Error(`docs-data: ${name} (src/behaviors.ts) has no JSDoc`);
+    const base = { name, slug: slugOf(name).replace(/_/g, "-"), description, summary: firstSentence(description[0]), source: relative(ROOT, decl.getSourceFile().fileName) };
+    if (ts.isFunctionDeclaration(decl)) {
+      const sig = checker.getSignatureFromDeclaration(decl)!;
+      return { ...base, kind: name.startsWith("use") ? "hook" : "function", signature: `function ${name}${checker.signatureToString(sig, undefined, ts.TypeFormatFlags.NoTruncation)}` };
+    }
+    if (ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl)) {
+      const fields = checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(sym)).map((p) => ({
+        name: p.name,
+        type: checker.typeToString(checker.getTypeOfSymbolAtLocation(p, decl), undefined, ts.TypeFormatFlags.NoTruncation),
+        optional: !!(p.flags & ts.SymbolFlags.Optional),
+        doc: squash(ts.displayPartsToString(p.getDocumentationComment(checker))),
+      }));
+      return { ...base, kind: "type", signature: `interface ${name}`, fields };
+    }
+    return { ...base, kind: "constant", signature: `const ${name}: ${checker.typeToString(checker.getTypeOfSymbolAtLocation(sym, decl))}` };
+  });
 }
 
 /** llms.txt (https://llmstxt.org): the component list with one-line descriptions and links, at the site root. */
@@ -426,6 +469,7 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
     `- [Install guide for coding agents](${siteUrl}install.md): find the project's framework, then its steps and versions`,
     `- [Getting started](${siteUrl}docs/index.md): install, HorizonProvider, theming and density, the demo rule, the AI gradient rule`,
     `- [Agent bridge](${siteUrl}docs/agent-bridge.md): let an agent use a HorizonUI page: snapshot, act and query, permissions, WebMCP`,
+    `- [Build a component](${siteUrl}docs/build-a-component.md): a component of your own from @horizonloop/ui/behaviors, with HorizonUI's keyboard model, hz tokens and the agent bridge`,
     `- [Everything in one file](${siteUrl}llms-full.txt): getting started, install, every component page and the A2UI instructions`,
     `- [Components as data](${siteUrl}docs/components.json): every component's props, stories, keyboard and native runtimes`,
     `- [Kitchen sink](${siteUrl}kitchensink/): every component, live, light and dark`,
@@ -439,5 +483,8 @@ export function llmsTxt(data: DocsData, siteUrl: string): string {
     }
     lines.push("");
   }
+  lines.push("## Behaviors", "", "@horizonloop/ui/behaviors: the hooks HorizonUI's components are built from, for components of your own.", "");
+  for (const b of data.behaviors) lines.push(`- [${b.name}](${siteUrl}docs/behaviors/${b.slug}.md): ${b.summary.replace(/`/g, "")}`);
+  lines.push("");
   return lines.join("\n");
 }

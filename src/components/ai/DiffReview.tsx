@@ -14,6 +14,7 @@ import { SegmentedControl } from "../actions/SegmentedControl";
 import { Collapsible } from "../overlays/Collapsible";
 import { DEMO_DIFF } from "./fixtures";
 import { isDemo } from "../../lib/demo";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 type Decision = "accepted" | "rejected";
 type View = "unified" | "split";
@@ -245,8 +246,14 @@ export function DiffReview(props: DiffReviewProps) {
     for (const { fi, h } of pending) onHunkDecision?.(fi, h.id, d);
   };
 
+  // Opt-in for an agent bridge (include "DiffReview"), read-only: an agent reads the hunks, a person decides them.
+  useAgentNode(() => ({
+    kind: "DiffReview", element: root, label: "Diff review", state: { pending: pending.length },
+    items: files.flatMap((f, fi) => f.hunks.map((h) => ({ value: `${fi}:${h.id}`, label: `${f.path} ${h.header}` }))),
+  }));
+
   return (
-    <div ref={setRefs(root, ref)} role="group" aria-label="Diff review" className={cn("flex min-w-0 flex-col gap-3 font-hz-sans", className)}>
+    <div ref={setRefs(root, ref)} data-hz-agent-owner="DiffReview" role="group" aria-label="Diff review" className={cn("flex min-w-0 flex-col gap-3 font-hz-sans", className)}>
       <span role="status" className="sr-only">{announce}</span>
       <div className="hz-tray flex flex-wrap items-center gap-3 rounded-hz-card py-2 pl-3.5 pr-2">
         <span className="flex min-w-0 flex-1 items-baseline gap-2 text-hz-base text-hz-fg">
