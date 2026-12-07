@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.11 — unreleased
+
+`@horizonloop/ui` 0.4.11 (no changes; it moves with the release line), `@horizonloop/a2ui` 0.4.11,
+`@horizonloop/a2ui-agent` 0.4.3 and `@horizonloop/mcp` 0.4.4.
+
+### Added
+
+- `@horizonloop/a2ui`: `explainMessage`, `structureFaults`, `repairMessage` and `catalogFor`: every fault of a
+  message's own fields and of the component tree, where the renderer stops at the first.
+
+### Fixed
+
+- `validate_a2ui` (the MCP server, local and hosted) and `@horizonloop/a2ui-agent`'s `validate()` report a message's
+  tree faults (no `root`, a child id no component has, a component nothing under the root lists) together with its
+  props' faults, every one of them: a missing child and an orphan in one message are both reported. The cap of 20 per
+  message, then "and N more", counts them all.
+- Both report every fault of a `createSurface` (a `version` of `"v1.0"` and an unknown `catalogId` together), and a
+  version fault points at `/version`, not `/createSurface/version`.
+- A component in a surface whose `catalogId` the renderer lacks is checked against the HorizonUI catalog, not
+  reported once per component as an unknown catalog.
+
 ## 0.4.10 — 2026-12-07
 
 `@horizonloop/ui` 0.4.10 (no changes; it moves with the release line), `@horizonloop/a2ui` 0.4.10 and
