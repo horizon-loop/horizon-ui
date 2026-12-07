@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.10 — unreleased
+## 0.4.10 — 2026-12-07
 
 `@horizonloop/ui` 0.4.10 (no changes; it moves with the release line), `@horizonloop/a2ui` 0.4.10 and
 `@horizonloop/a2ui-agent` 0.4.2.
