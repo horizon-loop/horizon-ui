@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.13 — unreleased
+## 0.4.13 — 2026-12-07
 
 `@horizonloop/ui` 0.4.13, `@horizonloop/a2ui` 0.4.13, `@horizonloop/a2ui-agent` 0.4.4 and `@horizonloop/mcp` 0.4.6.
 
