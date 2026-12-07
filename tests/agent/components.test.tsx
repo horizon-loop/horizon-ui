@@ -122,3 +122,15 @@ test("guards: a danger Button and ConfirmPopover's confirm need a person; guards
   expect((await open.act({ steps: [{ ref: "Delete project", action: "press" }, { ref: "Delete branch", action: "press" }] })).ok).toBe(true);
   expect(done).toEqual(["delete", "branch"]);
 });
+
+test("pressing a guarded or marked button through its dialog needs a person too", async () => {
+  let removed = 0;
+  const agent = mount(
+    <Dialog defaultOpen trigger={null} title="Remove Tom?" footer={<><Button>Cancel</Button><Button variant="danger" onClick={() => removed++}>Remove</Button></>} />,
+    createAgent(),
+  );
+  const result = await one(agent, "dialog", "press", ["Remove"]);
+  expect(result.error!.message).toMatch(/^Needs a person: A danger button: a person presses it\./);
+  expect(removed).toBe(0);
+  expect((await one(agent, "dialog", "press", ["Cancel"])).ok).toBe(true);
+});

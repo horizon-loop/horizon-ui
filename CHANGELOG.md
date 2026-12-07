@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.4.15 — unreleased
+
+`@horizonloop/ui` 0.4.15.
+
+### Added
+
+- `@horizonloop/ui/agent` (preview): an agent bridge. `createAgent({ allow, timeout, guards })` returns an object with
+  `snapshot()`, `act({ steps })`, `query()` and `subscribe()`; pass it to `<HorizonProvider agent={agent}>` and the
+  components below register with it, portals included. An agent reads their labels, state, choices and actions and calls
+  them directly, like `{ "ref": "Project name", "action": "setValue", "args": ["Atlas"] }`, instead of clicking through the
+  page. This release registers TextField, TextArea, Select, Checkbox, Switch, RadioGroup, SegmentedControl, Button,
+  IconButton, Tabs, Accordion, Dialog, Sheet, DropdownMenu and ConfirmPopover; the other components follow. Also as
+  `dist/browser/horizon-ui-agent.global.js` (`window.HorizonUIAgent`).
+- Marks, with UI SDK's names: `data-agent-hidden` (left out), `data-agent-confirm="…"` (a person must make the change:
+  without `allow` the step fails with "Needs a person") and `data-agent-secret` (values read `"[redacted]"`). Password,
+  one-time-code and card fields are redacted without a mark. Danger Buttons and ConfirmPopover's confirm count as marked
+  while `guards` is on (the default).
+- Every `on…Change` callback gets a second argument, `{ source: "user" | "agent", cancel(), cancelled }`: `cancel()` keeps
+  the current value. TextField and TextArea gain `onValueChange(value, details)`.
+
+### Changed
+
+- Handlers written `(v) => …` keep working. A handler typed with a different second parameter stops compiling. A
+  component's own state now updates after its `on…Change` callback runs, not before.
+
 ## 0.4.14 — 2026-12-07
 
 `@horizonloop/ui` 0.4.14, `@horizonloop/a2ui` 0.4.14, `@horizonloop/a2ui-agent` 0.4.5 and `@horizonloop/mcp` 0.4.7.

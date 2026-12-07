@@ -2,7 +2,8 @@
  * `allow` (a step with `confirm` needs a person), call the component's action with source "agent", and check that a `set`
  * took. The first failure stops the call; earlier steps stay applied. */
 import type { Bridge } from "./createAgent";
-import { hasWords, norm, words } from "./names";
+import { confirmOf } from "./marks";
+import { hasWords, norm, textOf, words } from "./names";
 import { REDACTED, redactValue, scrub } from "./redact";
 import { resolve } from "./resolve";
 import { stateOf, values, view, visibleViews, type View } from "./snapshot";
@@ -118,6 +119,16 @@ function expectation(v: View, arg: unknown, name: string): string | undefined {
   return `${name} is ${quote(v.row ?? v.label ?? v.spec.kind)}, not ${quote(arg)}.`;
 }
 
+/** A press by text inside an overlay (a dialog's Delete) carries that button's marks and guard: pressing it through the
+ * dialog needs the same person as pressing it directly. */
+function innerConfirm(bridge: Bridge, v: View, text: string): string | undefined {
+  if (!v.spec.overlay || !v.el) return undefined;
+  const button = [...v.el.querySelectorAll("button")].find((b) => norm(textOf(b) || b.getAttribute("aria-label") || "") === norm(text));
+  if (!button) return undefined;
+  const registered = [...bridge.entries.values()].map((e) => view(bridge, e)).find((x) => x.el === button);
+  return confirmOf(button, registered?.spec ?? { kind: "", element: () => button, actions: {} }, bridge.guards);
+}
+
 /** Asks `allow`, bounded by the bridge's timeout and the call's signal. Returns an error message, or nothing when allowed. */
 async function decide(bridge: Bridge, action: AgentAction, outer?: AbortSignal): Promise<string | undefined> {
   const allow = bridge.options.allow;
@@ -217,7 +228,8 @@ export async function act(bridge: Bridge, input: { steps: AgentStep[] }, signal?
     if (typeof args === "string") return fail(args);
     const request: AgentAction = { ref: v.entry.ref, component: v.spec.kind, action, args: v.secret ? args.map(redactValue) : args };
     if (v.label) request.label = v.label;
-    if (v.confirm) request.confirm = v.confirm;
+    const confirm = [v.confirm, action === "press" && typeof args[0] === "string" ? innerConfirm(bridge, v, args[0]) : undefined].filter(Boolean).join("; ");
+    if (confirm) request.confirm = confirm;
     const refused = await decide(bridge, request, signal);
     if (refused) return fail(refused);
 
