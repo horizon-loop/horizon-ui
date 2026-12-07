@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.12 — unreleased
+
+`@horizonloop/ui` 0.4.12 and `@horizonloop/a2ui` 0.4.12 (no changes; they move with the release line) and
+`@horizonloop/mcp` 0.4.5.
+
+### Changed
+
+- `validate_a2ui` with `strict: false` (and `horizonui-mcp validate --relaxed`) allows only what a surface streamed in
+  parts has: orphans, dangling children and a missing root. An unknown component type is now reported, as in strict
+  mode and as `@horizonloop/a2ui-agent`'s `validate({ strict: false })` already did; it used to follow A2UI's relaxed
+  validation, which lets unknown types through.
+
 ## 0.4.11 — 2026-12-07
 
 `@horizonloop/ui` 0.4.11 (no changes; it moves with the release line), `@horizonloop/a2ui` 0.4.11,
