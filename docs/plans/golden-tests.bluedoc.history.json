@@ -812,7 +812,7 @@
   {
    "rev": "10",
    "date": "2026-12-07",
-   "built": "2026-12-07T16:08:45+00:00",
+   "built": "2026-12-07T16:08:54+00:00",
    "head": {
     "id": "golden-tests",
     "title": "Golden and instrumented tests on self-hosted runners",
@@ -833,7 +833,9 @@
     ],
     "tldr": "Every platform gets goldens, a padding audit across scale × density, and real-device-style tests (Playwright, Android emulator, XCUITest). A nightly fidelity report diffs every platform against the web, so unpleasant padding shows up as a red sheet instead of a user report. Heavy jobs run on two self-hosted runners, titan (Linux, KVM) and a dedicated Mac (iOS/macOS); fork PRs stay on hosted runners. 9 steps; 2 questions still open: which Mac, and where goldens live.",
     "changes": [
-     "titan check job passed: Ubuntu 26.04.1, 32 CPUs, 121 GiB RAM, 1.1 TB free, Docker 29.9.3, 2× RTX 3090 (21–22 of 24 GB in use), git, JDK 17, Python 3.14; no Node, Rust or Chrome (the jobs install them). /dev/kvm is not usable yet: the runner runs as andrei, who is not in the kvm group."
+     "The titan check job passed: Ubuntu 26.04.1, 32 CPUs, 121 GiB RAM, 1.1 TB free, Docker 29.9.3, 2× RTX 3090 (21–22 of 24 GB in use).",
+     "Host tools: git, JDK 17, Python 3.14. No Node, Rust or Chrome: the jobs install them.",
+     "/dev/kvm is not usable yet: the runner runs as andrei, who is not in the kvm group (new step for you)."
     ]
    },
    "sections": [
@@ -895,6 +897,96 @@
      "blocks": [
       "8fccccd622e7c05c",
       "3821f485c2e06c95"
+     ]
+    }
+   ]
+  },
+  {
+   "rev": "11",
+   "date": "2026-12-07",
+   "built": "2026-12-07T17:31:20+00:00",
+   "head": {
+    "id": "golden-tests",
+    "title": "Golden and instrumented tests on self-hosted runners",
+    "emoji": "🧪",
+    "subtitle": "Catch padding and visual regressions on every platform with goldens against the web reference, run the heavy jobs on titan and this Mac.",
+    "meta": {
+     "org": "HorizonLoop",
+     "kind": "Plan",
+     "type": "plan",
+     "rev": "11",
+     "date": "2026-12-07"
+    },
+    "state": [
+     {
+      "label": "paused: waiting for the Apple-jobs Mac to be set up",
+      "kind": "warn"
+     }
+    ],
+    "tldr": "Every platform gets goldens, a padding audit across scale × density, and real-device-style tests (Playwright, Android emulator, XCUITest). A nightly fidelity report diffs every platform against the web, so unpleasant padding shows up as a red sheet instead of a user report. Heavy jobs run on two self-hosted runners, titan (Linux, KVM) and a dedicated Mac (iOS/macOS); fork PRs stay on hosted runners. 9 steps; 2 questions still open: which Mac, and where goldens live.",
+    "changes": [
+     "The titan runner was uninstalled; the paste-once command is back, with a fresh token."
+    ]
+   },
+   "sections": [
+    {
+     "id": "context",
+     "title": "Context",
+     "lead": "Padding audits exist on four platforms but not on the web reference, run only at regular comfortable, and no job compares platforms against the web on every change.",
+     "blocks": [
+      "72bb32f156cfe1f4",
+      "6f92cc8776029bb8",
+      "e19ce7c3398610de"
+     ]
+    },
+    {
+     "id": "approach",
+     "title": "Approach",
+     "lead": "The web is the reference: every platform is checked against its own committed goldens on each push and against the web nightly, and only trusted events reach the self-hosted machines.",
+     "blocks": [
+      "ead7a982ce3108cd",
+      "96958bf85a3b7bbb"
+     ]
+    },
+    {
+     "id": "steps",
+     "title": "Steps",
+     "lead": "Runners first, then the web reference, then each platform; the nightly report comes last because it needs every platform's shots.",
+     "blocks": [
+      "99a03b64df84992e"
+     ]
+    },
+    {
+     "id": "files",
+     "title": "Files",
+     "lead": "New CI and test files in all four repos; runner setup lives in horizon-ui `ci/runners/` until you pick a home.",
+     "blocks": [
+      "309b5c84595590c6"
+     ]
+    },
+    {
+     "id": "questions",
+     "title": "Open questions",
+     "lead": "Five picks set the safety model, where goldens live and how strict the gate is.",
+     "blocks": [
+      "3e317f6f8977be77"
+     ]
+    },
+    {
+     "id": "risks",
+     "title": "Risks",
+     "lead": "The main risk is running untrusted code on your machines.",
+     "blocks": [
+      "cbff5af515b53232"
+     ]
+    },
+    {
+     "id": "verify",
+     "title": "Verification",
+     "lead": "Done when both runners take jobs, every platform's goldens pass at all scales and densities, and a planted padding bug turns the report red.",
+     "blocks": [
+      "23245c7a4a5e5117",
+      "f487e7e1d13b78a9"
      ]
     }
    ]
@@ -3912,6 +4004,71 @@
      "verify": "Done 18:04: GitHub lists `titan` online, labels `self-hosted, Linux, X64, kvm, titan`. The token is removed. Another repo: mint a token with `gh api -X POST repos/horizon-loop/<repo>/actions/runners/registration-token -q .token`, then rerun config.sh in a new folder with that repo's URL.",
      "code": "mkdir -p ~/actions-runner && cd ~/actions-runner && curl -fsSL -o runner.tar.gz https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz && echo \"baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40  runner.tar.gz\" | sha256sum -c - && tar xzf runner.tar.gz && ./config.sh --url https://github.com/horizon-loop/horizon-ui --token \"$TOKEN\" --name titan --labels kvm,titan --unattended && sudo ./svc.sh install && sudo ./svc.sh start",
      "done": true
+    },
+    {
+     "id": "titan-kvm",
+     "text": "On titan, let the runner use /dev/kvm (for the Android emulator)",
+     "code": "sudo usermod -aG kvm andrei && cd ~/actions-runner && sudo ./svc.sh stop && sudo ./svc.sh start",
+     "verify": "The titan check workflow prints `kvm: usable by andrei` instead of the warning"
+    },
+    {
+     "id": "mac-user",
+     "text": "Set up the dedicated Mac: auto-login user, Xcode 26.3, Tailscale",
+     "verify": "`ssh <mac> xcodebuild -version` works from this machine"
+    }
+   ]
+  },
+  "23245c7a4a5e5117": {
+   "type": "checklist",
+   "id": "verification",
+   "title": "Checks",
+   "items": [
+    {
+     "id": "runners-online",
+     "text": "Confirm both runners show online and take a test job",
+     "code": "gh api repos/horizon-loop/horizon-ui/actions/runners -q '.runners[] | [.name,.status,(.labels|map(.name)|join(\",\"))] | @tsv'",
+     "verify": "titan: online with labels `self-hosted, Linux, X64, kvm, titan` once re-registered (the first registration passed the titan check, run 47862597179, then was uninstalled). The Mac too, once it exists.",
+     "done": false
+    },
+    {
+     "id": "fork-blocked",
+     "text": "Open a PR from a fork and confirm no self-hosted job runs",
+     "verify": "only hosted jobs appear on the fork PR"
+    },
+    {
+     "id": "goldens-green",
+     "text": "Run every repo's golden job across the full matrix",
+     "verify": "all goldens pass at light/dark × small/regular/large × comfortable/compact"
+    },
+    {
+     "id": "planted-bug",
+     "text": "Plant a 2px padding change in one menu and push it to a branch",
+     "verify": "the web padding audit, the platform goldens and the nightly report all flag that menu"
+    },
+    {
+     "id": "instrumented",
+     "text": "Run the emulator and XCUITest suites",
+     "verify": "Android emulator suite and both XCUITest targets pass on their runners"
+    },
+    {
+     "id": "minutes",
+     "text": "Compare hosted minutes for one week before and after",
+     "verify": "macOS hosted minutes near zero; hosted jobs are fork checks only"
+    }
+   ]
+  },
+  "f487e7e1d13b78a9": {
+   "type": "checklist",
+   "id": "your-steps",
+   "title": "Only you can do these",
+   "owner": "you",
+   "items": [
+    {
+     "id": "titan-access",
+     "text": "Paste one command on titan: it installs the GitHub Actions runner as a service",
+     "verify": "The token expired at 19:31 unused, so it is removed. Ask for the command again and I mint a fresh token (valid one hour). The command downloads runner v2.338.2 for linux-x64, checks its SHA-256, registers titan with horizon-ui (labels kvm, titan) and starts it as a service.",
+     "code": "mkdir -p ~/actions-runner && cd ~/actions-runner && curl -fsSL -o runner.tar.gz https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz && echo \"baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40  runner.tar.gz\" | sha256sum -c - && tar xzf runner.tar.gz && ./config.sh --url https://github.com/horizon-loop/horizon-ui --token \"$TOKEN\" --name titan --labels kvm,titan --unattended && sudo ./svc.sh install && sudo ./svc.sh start",
+     "done": false
     },
     {
      "id": "titan-kvm",
