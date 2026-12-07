@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.10 — unreleased
+
+`@horizonloop/ui` 0.4.10 (no changes; it moves with the release line), `@horizonloop/a2ui` 0.4.10 and
+`@horizonloop/a2ui-agent` 0.4.2.
+
+### Added
+
+- `@horizonloop/a2ui`: `explainProp`, `catalogPropNames` and `standInProp` say what is wrong with a component's prop,
+  read from the catalog schema, in the words `validate_a2ui` uses.
+
+### Fixed
+
+- `@horizonloop/a2ui-agent`'s `validate()` names the real fault of a prop that takes a value or a data binding, down to
+  the field: an `action` with `risk: "extreme"` now reads `action.risk: expected one of "low", "medium", "high", got
+  "extreme"`, not `Either '@path' or 'path' must be provided`. A literal union is one line (`gap: expected one of 0, 1,
+  2, 3, 4, 6, 8, got 5`), a message reports at most 20 errors and then `message n: and N more`, and a bad prop no longer
+  hides a dangling child or a missing root in the same message. It needs `@horizonloop/a2ui` 0.4.10.
+
 ## 0.4.9 — 2026-12-07
 
 `@horizonloop/ui` 0.4.9 and `@horizonloop/a2ui` 0.4.9 (no changes; they move with the release line) and
