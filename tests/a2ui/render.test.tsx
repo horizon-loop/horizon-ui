@@ -172,7 +172,7 @@ test("question: the pick, the sent status and replies go to the data model and t
   expect(screen.getByText("Answered · 3 replies")).toBeTruthy();
 });
 
-test("question: Tell me more opens a field bound to moreText, Send reads Ask, and the answer carries the text", async () => {
+test("question: Tell me more opens a field bound to moreText, Send reads Ask over submitLabel, and the answer carries the text", async () => {
   const messages = [
     { version: "1.0", createSurface: { surfaceId: "feed", catalogId: "https://horizonui.dev/a2ui/v1/catalog.json" } },
     { version: "1.0", updateComponents: { surfaceId: "feed", components: [{
@@ -180,10 +180,10 @@ test("question: Tell me more opens a field bound to moreText, Send reads Ask, an
       options: [{ id: "sqlite", label: "SQLite" }, { id: "json", label: "JSON files" }],
       allowOther: true, allowMore: true,
       value: { "@path": "/a/value" }, otherText: { "@path": "/a/other" }, moreText: { "@path": "/a/more" },
-      morePlaceholder: "What should omp explain?",
+      morePlaceholder: "What should omp explain?", submitLabel: { "@path": "/a/label" },
       onSubmit: { event: { name: "feed.answer", context: { value: { "@path": "/a/value" }, other: { "@path": "/a/other" }, more: { "@path": "/a/more" } } } },
     }] } },
-    { version: "1.0", updateDataModel: { surfaceId: "feed", path: "/", value: { a: { value: ["more"], more: "How much slower is search with JSON files at 5,000 notes?" } } } },
+    { version: "1.0", updateDataModel: { surfaceId: "feed", path: "/", value: { a: { value: ["more"], more: "How much slower is search with JSON files at 5,000 notes?", label: "Answer" } } } },
   ];
   const { actions, surface } = await show("", messages);
   const field = screen.getByRole("textbox", { name: "What should the agent explain?" }) as HTMLInputElement;
@@ -192,6 +192,13 @@ test("question: Tell me more opens a field bound to moreText, Send reads Ask, an
   fireEvent.change(field, { target: { value: "And at 50,000?" } });
   await settle();
   expect(surface.dataModel.get("/a/more")).toBe("And at 50,000?");
+  // Another pick: the bound submitLabel names the button. Back on Tell me more it reads Ask, the text kept.
+  fireEvent.click(screen.getByRole("radio", { name: "SQLite" }));
+  await settle();
+  expect(screen.getByRole("button", { name: "Answer" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("radio", { name: "Tell me more" }));
+  await settle();
+  expect((screen.getByRole("textbox", { name: "What should the agent explain?" }) as HTMLInputElement).value).toBe("And at 50,000?");
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
   await settle();
   expect(actions.at(-1)).toMatchObject({ name: "feed.answer", context: { value: ["more"], more: "And at 50,000?" } });

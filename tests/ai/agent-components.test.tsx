@@ -244,6 +244,17 @@ test("Question: picking an option instead closes the Tell me more field and Send
   expect(screen.getByRole("button", { name: "Send answer" })).toBeTruthy();
 });
 
+test("Question: submitLabel names the send button, and Tell me more still reads Ask", async () => {
+  const onSubmit = vi.fn();
+  wrap(<Question title="Pick one" options={OPTIONS} allowMore defaultValue={["a"]} submitLabel="Ship it" onSubmit={onSubmit} />);
+  await userEvent.click(screen.getByRole("radio", { name: "Tell me more" }));
+  expect(screen.queryByRole("button", { name: "Ship it" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Ask" })).toBeTruthy();
+  await userEvent.click(screen.getAllByRole("radio")[0]);
+  await userEvent.click(screen.getByRole("button", { name: "Ship it" }));
+  expect(onSubmit).toHaveBeenCalledWith(["a"], undefined);
+});
+
 test("Question: Cmd+Enter sends from anywhere; sending shows Send busy; disabled locks the rows", async () => {
   const onSubmit = vi.fn();
   const { rerender } = wrap(<Question title="Pick one" options={OPTIONS} defaultValue={["a"]} status="open" onSubmit={onSubmit} />);

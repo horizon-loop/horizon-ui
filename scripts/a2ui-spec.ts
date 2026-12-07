@@ -482,6 +482,7 @@ export const SPEC: Record<string, ComponentSpec> = {
       otherText: { bind: true, description: "The Other row's text; bind it to read it." },
       moreText: { bind: true, description: "The Tell me more field's text, what the user wants explained; it opens under the row once Tell me more is picked, and Send reads Ask. Bind it to read it." },
       morePlaceholder: { description: "The Tell me more field's placeholder, e.g. \"What should the agent explain?\"." },
+      submitLabel: { description: "The send button's label, \"Send answer\" when unset. It reads \"Ask\" while Tell me more is the pick." },
       status: { kind: "string", bind: true, description: "\"open\", \"sending\" or \"answered\". The renderer writes \"answered\" when the user sends; write \"sending\" while you act on the answer." },
       thread: { bindable: true, bind: true, description: "The conversation about the question, oldest first. The renderer appends the user's replies (author \"You\"); append yours with `agent: true`." },
       onSubmit: action("Fires when the user sends the answer; `value`, `otherText` and `moreText` hold it (put them in the event's context)."),

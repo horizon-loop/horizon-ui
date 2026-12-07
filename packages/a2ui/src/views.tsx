@@ -173,7 +173,7 @@ function QuestionView({ p }: ViewProps<CatalogProps["Question"]>) {
     <Question
       title={p.title} description={p.description} options={p.options ?? NONE} multiple={p.multiple} allowOther={p.allowOther} allowMore={p.allowMore}
       value={value} onValueChange={setValue} otherText={otherText} onOtherTextChange={setOtherText}
-      moreText={moreText} onMoreTextChange={setMoreText} morePlaceholder={p.morePlaceholder} status={status}
+      moreText={moreText} onMoreTextChange={setMoreText} morePlaceholder={p.morePlaceholder} submitLabel={p.submitLabel} status={status}
       thread={thread} disabled={p.disabled}
       onSubmit={() => { setStatus("answered"); p.onSubmit?.(); }}
       onReply={p.onReply ? (text) => { p.setThread?.([...thread, { author: "You", text }]); p.onReply?.({ text }); } : undefined}

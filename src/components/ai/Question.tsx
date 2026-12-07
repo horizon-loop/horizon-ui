@@ -54,6 +54,8 @@ export interface QuestionProps {
   onMoreTextChange?: (text: string) => void;
   /** The Tell me more field's placeholder. */
   morePlaceholder?: string;
+  /** The send button's label; "Send answer" when unset. While Tell me more is the pick it reads "Ask". */
+  submitLabel?: string;
   /** Controls the lifecycle: `sending` shows Send busy, `answered` collapses the question to its answer. While undefined, Send answers in place. */
   status?: QuestionStatus;
   /** The conversation about the question, oldest first. */
@@ -206,7 +208,7 @@ export function Question(props: QuestionProps) {
     allowMore = demo ? true : false,
     value: valueProp, defaultValue = demo ? DEMO_QUESTION.value : [], onValueChange,
     otherText: otherProp, defaultOtherText = "", onOtherTextChange,
-    moreText: moreProp, defaultMoreText = "", onMoreTextChange, morePlaceholder = "What should the agent explain?",
+    moreText: moreProp, defaultMoreText = "", onMoreTextChange, morePlaceholder = "What should the agent explain?", submitLabel,
     status: statusProp,
     thread = demo ? DEMO_QUESTION.thread : [],
     onSubmit, onReply,
@@ -381,7 +383,7 @@ export function Question(props: QuestionProps) {
                 variant="primary" size="sm" loading={status === "sending"} disabled={disabled || !ready} onClick={submit}
                 className="@max-[32rem]:h-hz-control-lg @max-[32rem]:px-4 @max-[32rem]:text-hz-base"
               >
-                {asking ? "Ask" : "Send answer"}
+                {asking ? "Ask" : submitLabel || "Send answer"}
               </Button>
             </div>
           )}

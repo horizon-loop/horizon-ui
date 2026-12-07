@@ -88,12 +88,12 @@ test("relaxed: a dangling child, an orphan and no root yet pass", () => {
   expect(validate(update([{ id: "a", component: "Text", text: "Hi" }]), { strict: false }).errors).toEqual([]);
 });
 
-test("Question's moreText and morePlaceholder pass, the field's text bound and sent in onSubmit's context", () => {
+test("Question's moreText, morePlaceholder and submitLabel pass, the field's text bound and sent in onSubmit's context", () => {
   const messages = [
     ...update([{
       id: "root", component: "Question", title: "Where should notes live?", options: [{ id: "sqlite", label: "SQLite" }, { id: "json", label: "JSON files" }],
       allowOther: true, allowMore: true, value: { "@path": "/a/value" }, otherText: { "@path": "/a/other" }, moreText: { "@path": "/a/more" },
-      morePlaceholder: "What should omp explain?",
+      morePlaceholder: "What should omp explain?", submitLabel: "Answer",
       onSubmit: { event: { name: "feed.answer", context: { value: { "@path": "/a/value" }, other: { "@path": "/a/other" }, more: { "@path": "/a/more" } } } },
     }]),
     { version: "1.0", updateDataModel: { surfaceId: "s", path: "/", value: { a: { value: ["more"], more: "How much slower is search with JSON files at 5,000 notes?" } } } },

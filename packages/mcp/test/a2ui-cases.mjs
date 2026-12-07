@@ -145,13 +145,13 @@ export const CASES = [
     },
   },
   {
-    name: "Question's moreText and morePlaceholder",
+    name: "Question's moreText, morePlaceholder and submitLabel",
     messages: [
       surface,
       { version: "1.0", updateComponents: { surfaceId: "s", components: [{
         id: "root", component: "Question", title: "Where should notes live?", options: [{ id: "sqlite", label: "SQLite" }, { id: "json", label: "JSON files" }],
         allowOther: true, allowMore: true, value: { "@path": "/a/value" }, otherText: { "@path": "/a/other" }, moreText: { "@path": "/a/more" },
-        morePlaceholder: "What should omp explain?",
+        morePlaceholder: "What should omp explain?", submitLabel: "Answer",
         onSubmit: { event: { name: "feed.answer", context: { value: { "@path": "/a/value" }, other: { "@path": "/a/other" }, more: { "@path": "/a/more" } } } },
       }] } },
       { version: "1.0", updateDataModel: { surfaceId: "s", path: "/", value: { a: { value: ["more"], more: "How much slower is search with JSON files at 5,000 notes?" } } } },

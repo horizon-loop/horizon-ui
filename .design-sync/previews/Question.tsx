@@ -41,6 +41,14 @@ export const TellMeMore = () => (
   </HorizonProvider>
 );
 
+export const SubmitLabel = () => (
+  <HorizonProvider>
+    <div style={box}>
+      <Question title="Ship the fix behind a feature flag?" options={FLAG} defaultValue={["flag"]} allowMore submitLabel="Ship it" onSubmit={noop} />
+    </div>
+  </HorizonProvider>
+);
+
 export const Answered = () => (
   <HorizonProvider>
     <div style={box}>
