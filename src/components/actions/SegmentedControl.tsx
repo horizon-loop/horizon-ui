@@ -7,6 +7,8 @@ import { useControllable } from "../../lib/useControllable";
 import { setRefs } from "../../lib/setRefs";
 import { useSlidingBox } from "../../lib/useSlidingBox";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
 
 export interface SegmentedOption { value: string; label: React.ReactNode; icon?: React.ReactNode; disabled?: boolean }
 
@@ -14,7 +16,8 @@ export interface SegmentedControlProps {
   options?: SegmentedOption[];
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** The chosen value, with who chose it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: string, details: ChangeDetails) => void;
   size?: ControlSize;
   disabled?: boolean;
   /** Renders a hover, pressed or focused look statically (mocks, docs): hover and pressed act on the sliding key. */
@@ -66,6 +69,10 @@ export function SegmentedControl(props: SegmentedControlProps) {
   } = props;
   const [current, setCurrent] = useControllable<string>({ value, defaultValue: defaultValue ?? options[0]?.value ?? "", onChange: onValueChange });
   const root = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({
+    kind: "SegmentedControl", element: root, disabled, state: { value: current }, items: itemsOf(options),
+    actions: { setValue: (v: string) => setCurrent(v, "agent") },
+  }));
   const { box, animate } = useSlidingBox(root, '[data-state="on"]', [current, options, size]);
 
   return (

@@ -7,7 +7,7 @@ test("Checkbox toggles and supports indeterminate", async () => {
   const onCheckedChange = vi.fn();
   const { rerender } = render(<Checkbox onCheckedChange={onCheckedChange}>Lint</Checkbox>);
   await userEvent.click(screen.getByRole("checkbox", { name: "Lint" }));
-  expect(onCheckedChange).toHaveBeenCalledWith(true);
+  expect(onCheckedChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
   rerender(<Checkbox checked="indeterminate">Lint</Checkbox>);
   expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe("mixed");
 });
@@ -16,7 +16,7 @@ test("RadioGroup selects", async () => {
   const onValueChange = vi.fn();
   render(<RadioGroup onValueChange={onValueChange} aria-label="Strategy" />);
   await userEvent.click(screen.getByRole("radio", { name: "Rebase" }));
-  expect(onValueChange).toHaveBeenCalledWith("rebase");
+  expect(onValueChange).toHaveBeenCalledWith("rebase", expect.objectContaining({ source: "user" }));
 });
 
 test("Switch toggles", async () => {
@@ -55,7 +55,7 @@ test("Combobox filters and selects with keyboard", async () => {
   await userEvent.type(input, "fea");
   expect(screen.getAllByRole("option")).toHaveLength(1);
   await userEvent.keyboard("{ArrowDown}{Enter}");
-  expect(onValueChange).toHaveBeenCalledWith("feature/x");
+  expect(onValueChange).toHaveBeenCalledWith("feature/x", expect.objectContaining({ source: "user" }));
 });
 
 test("TagInput adds and removes", async () => {
@@ -63,9 +63,9 @@ test("TagInput adds and removes", async () => {
   render(<TagInput defaultValue={["a"]} onValueChange={onValueChange} aria-label="tags" />);
   const input = screen.getByLabelText("tags");
   await userEvent.type(input, "b{Enter}");
-  expect(onValueChange).toHaveBeenLastCalledWith(["a", "b"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["a", "b"], expect.objectContaining({ source: "user" }));
   await userEvent.type(input, "{Backspace}");
-  expect(onValueChange).toHaveBeenLastCalledWith(["a"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["a"], expect.objectContaining({ source: "user" }));
 });
 
 test("Combobox Escape closes, empty state, aria wiring", async () => {
@@ -89,9 +89,9 @@ test("TagInput comma adds, max limits, chip remove button works", async () => {
   render(<TagInput defaultValue={["a"]} max={2} onValueChange={onValueChange} aria-label="tags" />);
   const input = screen.getByLabelText("tags");
   await userEvent.type(input, "b,c,");
-  expect(onValueChange).toHaveBeenLastCalledWith(["a", "b"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["a", "b"], expect.objectContaining({ source: "user" }));
   await userEvent.click(screen.getByRole("button", { name: "Remove a" }));
-  expect(onValueChange).toHaveBeenLastCalledWith(["b"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["b"], expect.objectContaining({ source: "user" }));
 });
 
 test("RadioGroup children mode renders Radio items", async () => {
@@ -100,7 +100,7 @@ test("RadioGroup children mode renders Radio items", async () => {
   expect(screen.getAllByRole("radio")).toHaveLength(2);
   expect(screen.getByRole("radio", { name: "Alpha" }).getAttribute("aria-checked")).toBe("true");
   await userEvent.click(screen.getByRole("radio", { name: "Beta" }));
-  expect(onValueChange).toHaveBeenCalledWith("b");
+  expect(onValueChange).toHaveBeenCalledWith("b", expect.objectContaining({ source: "user" }));
 });
 
 const OPTS = [{ value: "a", label: "alpha" }, { value: "b", label: "beta", disabled: true }, { value: "c", label: "gamma" }];
@@ -125,7 +125,7 @@ test("Combobox typing leaves no active option; ArrowDown wraps; skips disabled; 
   await userEvent.keyboard("{ArrowDown}");
   expect(input.getAttribute("aria-activedescendant")).toBe(id0);
   await userEvent.keyboard("{Enter}");
-  expect(onValueChange).toHaveBeenCalledWith("a");
+  expect(onValueChange).toHaveBeenCalledWith("a", expect.objectContaining({ source: "user" }));
   expect(input.getAttribute("aria-expanded")).toBe("false");
 });
 
@@ -142,7 +142,7 @@ test("TagInput suggestions: combobox role, keyboard pick, Escape, IME guard", as
   await userEvent.keyboard("{ArrowDown}{ArrowDown}");
   expect(document.getElementById(input.getAttribute("aria-activedescendant")!)!.textContent).toBe("infra");
   await userEvent.keyboard("{Enter}");
-  expect(onValueChange).toHaveBeenLastCalledWith(["infra"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["infra"], expect.objectContaining({ source: "user" }));
   await userEvent.keyboard("{Escape}");
   expect(input.getAttribute("aria-expanded")).toBe("false");
   fireEvent.change(input, { target: { value: "zz" } });

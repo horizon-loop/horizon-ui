@@ -87,7 +87,7 @@ test("NumberField steps with arrows and clamps", async () => {
   render(<NumberField defaultValue={9} max={10} onValueChange={onValueChange} aria-label="n" />);
   const input = screen.getByLabelText("n");
   await userEvent.type(input, "{ArrowUp}{ArrowUp}");
-  expect(onValueChange).toHaveBeenLastCalledWith(10);
+  expect(onValueChange).toHaveBeenLastCalledWith(10, expect.objectContaining({ source: "user" }));
 });
 
 test("NumberField clamps at min, steps via buttons, commits typed value on blur", async () => {
@@ -95,13 +95,13 @@ test("NumberField clamps at min, steps via buttons, commits typed value on blur"
   render(<NumberField defaultValue={1} min={0} max={50} unit="px" onValueChange={onValueChange} aria-label="n" />);
   const input = screen.getByLabelText("n") as HTMLInputElement;
   await userEvent.type(input, "{ArrowDown}{ArrowDown}{ArrowDown}");
-  expect(onValueChange).toHaveBeenLastCalledWith(0);
+  expect(onValueChange).toHaveBeenLastCalledWith(0, expect.objectContaining({ source: "user" }));
   await userEvent.click(screen.getByRole("button", { name: /increase/i }));
-  expect(onValueChange).toHaveBeenLastCalledWith(1);
+  expect(onValueChange).toHaveBeenLastCalledWith(1, expect.objectContaining({ source: "user" }));
   await userEvent.clear(input);
   await userEvent.type(input, "99");
   await userEvent.tab();
-  expect(onValueChange).toHaveBeenLastCalledWith(50);
+  expect(onValueChange).toHaveBeenLastCalledWith(50, expect.objectContaining({ source: "user" }));
   expect(input.value).toBe("50");
   expect(screen.getByText("px")).toBeTruthy();
 });
@@ -113,7 +113,7 @@ test("InlineEdit commits on Enter and cancels on Escape", async () => {
   const input = screen.getByRole("textbox");
   await userEvent.clear(input);
   await userEvent.type(input, "dev{Enter}");
-  expect(onValueChange).toHaveBeenCalledWith("dev");
+  expect(onValueChange).toHaveBeenCalledWith("dev", expect.objectContaining({ source: "user" }));
   expect(screen.getByText("dev")).toBeTruthy();
 
   onValueChange.mockClear();
@@ -129,7 +129,7 @@ test("ShortcutInput records a combo", async () => {
   await userEvent.click(screen.getByRole("textbox"));
   expect(screen.getByText("Press keys…")).toBeTruthy();
   await userEvent.keyboard("{Meta>}{Shift>}k{/Shift}{/Meta}");
-  expect(onValueChange).toHaveBeenLastCalledWith(["⌘", "⇧", "K"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["⌘", "⇧", "K"], expect.objectContaining({ source: "user" }));
 });
 
 test("ShortcutInput Backspace clears", async () => {
@@ -138,7 +138,7 @@ test("ShortcutInput Backspace clears", async () => {
   expect(screen.getByText("P")).toBeTruthy();
   await userEvent.click(screen.getByRole("textbox"));
   await userEvent.keyboard("{Backspace}");
-  expect(onValueChange).toHaveBeenLastCalledWith([]);
+  expect(onValueChange).toHaveBeenLastCalledWith([], expect.objectContaining({ source: "user" }));
 });
 
 test("TextArea renders with placeholder default", () => {
@@ -157,9 +157,9 @@ test("ShortcutInput records the physical key, not the modified character", async
   render(<ShortcutInput defaultValue={[]} onValueChange={onValueChange} />);
   await userEvent.click(screen.getByRole("textbox"));
   await userEvent.keyboard("{Alt>}p{/Alt}");
-  expect(onValueChange).toHaveBeenLastCalledWith(["⌥", "P"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["⌥", "P"], expect.objectContaining({ source: "user" }));
   await userEvent.keyboard("{Shift>}1{/Shift}");
-  expect(onValueChange).toHaveBeenLastCalledWith(["⇧", "1"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["⇧", "1"], expect.objectContaining({ source: "user" }));
 });
 
 test("InlineEdit returns focus to the display button after Enter and Escape", async () => {
@@ -184,7 +184,7 @@ test("ShortcutInput uses e.code when the modified character differs (Option+P, C
   render(<ShortcutInput defaultValue={[]} onValueChange={onValueChange} />);
   const el = screen.getByRole("textbox");
   fireEvent.keyDown(el, { key: "π", code: "KeyP", altKey: true });
-  expect(onValueChange).toHaveBeenLastCalledWith(["⌥", "P"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["⌥", "P"], expect.objectContaining({ source: "user" }));
   fireEvent.keyDown(el, { key: "!", code: "Digit1", shiftKey: true, metaKey: true });
-  expect(onValueChange).toHaveBeenLastCalledWith(["⌘", "⇧", "1"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["⌘", "⇧", "1"], expect.objectContaining({ source: "user" }));
 });

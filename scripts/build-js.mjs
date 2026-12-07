@@ -1,13 +1,14 @@
 import { build } from "esbuild";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 
-/* Two entries sharing chunks: dist/client.js (src/index.ts, the whole API) under "use client", and dist/shared.js
- * (src/shared.ts) with the exports that run anywhere. dist/index.js takes those from shared.js and the rest from
+/* Entries sharing chunks: dist/client.js (src/index.ts, the whole API) under "use client", dist/shared.js
+ * (src/shared.ts) with the exports that run anywhere, and dist/agent.js (src/agent/index.ts, @horizonloop/ui/agent: the
+ * agent bridge, which touches the DOM) under "use client" too. dist/index.js takes those from shared.js and the rest from
  * client.js, so React Server Components get client references for the components and the real `cn`, `Icons` and
  * friends. Bundlers without Server Components ignore the directive. */
-for (const old of ["dist/index.js", "dist/client.js", "dist/shared.js", "dist/chunks"]) rmSync(old, { recursive: true, force: true });
+for (const old of ["dist/index.js", "dist/client.js", "dist/shared.js", "dist/agent.js", "dist/chunks"]) rmSync(old, { recursive: true, force: true });
 const result = await build({
-  entryPoints: { client: "src/index.ts", shared: "src/shared.ts" },
+  entryPoints: { client: "src/index.ts", shared: "src/shared.ts", agent: "src/agent/index.ts" },
   outdir: "dist",
   chunkNames: "chunks/[name]-[hash]",
   splitting: true,
@@ -28,7 +29,7 @@ const shared = exportsOf("dist/shared.js");
 const stray = shared.filter((name) => !all.includes(name));
 if (stray.length) throw new Error(`src/shared.ts exports ${stray.join(", ")}, missing from src/index.ts`);
 
-writeFileSync("dist/client.js", `"use client";\n${readFileSync("dist/client.js", "utf8")}`);
+for (const file of ["dist/client.js", "dist/agent.js"]) writeFileSync(file, `"use client";\n${readFileSync(file, "utf8")}`);
 const list = (names) => names.map((n) => `  ${n},`).join("\n");
 writeFileSync(
   "dist/index.js",

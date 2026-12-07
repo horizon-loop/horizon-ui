@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 
 // dist is built once by tests/global-setup.ts.
 
@@ -22,4 +23,38 @@ test("only client.js is a client boundary; index.js takes the server-safe export
   expect(from("shared.js")).toEqual(expect.arrayContaining(["cn", "Icons", "FileIcon", "highlight"]));
   expect(from("client.js")).toEqual(expect.arrayContaining(["Button", "HorizonProvider", "toast"]));
   expect(from("client.js")).not.toContain("cn");
+});
+
+// What an app loads for an entry: the file and the chunks it imports, transitively, gzipped.
+function loadedGzip(entry: string): number {
+  const seen = new Set<string>();
+  const visit = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    for (const m of readFileSync(file, "utf8").matchAll(/from\s*"\.\/(chunks\/[^"]+|\.\.\/chunks\/[^"]+|[^"/]+\.js)"/g)) {
+      const rel = m[1].replace(/^\.\.\//, "");
+      visit(rel.startsWith("chunks/") ? `dist/${rel}` : `${file.slice(0, file.lastIndexOf("/"))}/${rel}`);
+    }
+  };
+  visit(entry);
+  return [...seen].reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
+}
+
+test("@horizonloop/ui/agent is its own client entry in the export map", () => {
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  expect(pkg.exports["./agent"]).toEqual({ types: "./dist/types/agent/index.d.ts", import: "./dist/agent.js" });
+  expect(readFileSync("dist/agent.js", "utf8").startsWith('"use client";')).toBe(true);
+  expect(existsSync("dist/types/agent/index.d.ts")).toBe(true);
+});
+
+test("the bridge stays out of the root entry, which grows by at most 3 KB gzip for the hooks", () => {
+  // 154,366 bytes: dist/client.js and its chunks at 0.4.13, before the bridge. The registration hooks of the 15 bench-screen
+  // components, change details and the text-field writer cost about 2.9 KB.
+  expect(loadedGzip("dist/client.js")).toBeLessThanOrEqual(154_366 + 3 * 1024);
+  expect(readFileSync("dist/client.js", "utf8")).not.toMatch(/names nothing on the page/);
+});
+
+test("dist/agent.js stays under 14 KB gzip [budget]", () => {
+  const own = loadedGzip("dist/agent.js");
+  expect(own).toBeLessThan(14 * 1024);
 });

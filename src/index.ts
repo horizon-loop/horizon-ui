@@ -1,6 +1,7 @@
 export { cn } from "./lib/cn";
 export type { ControlState, ControlSize, Tone, Density, Scale, Theme } from "./lib/types";
 export { useControllable } from "./lib/useControllable";
+export type { ChangeDetails, ChangeSource } from "./lib/changeDetails";
 export { useStream } from "./lib/useStream";
 export { useReducedMotion } from "./lib/useReducedMotion";
 

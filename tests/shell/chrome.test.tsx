@@ -62,14 +62,14 @@ test("RunControl configuration chip opens a menu and reports the choice", async 
   wrap(<RunControl configurations={["InvoiceServiceTest", "RateTableTest"]} onConfigurationChange={onConfigurationChange} />);
   await userEvent.click(screen.getByRole("button", { name: /InvoiceServiceTest/ }));
   await userEvent.click(await screen.findByRole("menuitemradio", { name: "RateTableTest" }));
-  expect(onConfigurationChange).toHaveBeenCalledWith("RateTableTest");
+  expect(onConfigurationChange).toHaveBeenCalledWith("RateTableTest", expect.objectContaining({ source: "user" }));
 });
 
 test("DockBar toggles active off on second click", async () => {
   const onActiveChange = vi.fn();
   wrap(<DockBar top={[{ id: "project", label: "Project", icon: <span /> }]} defaultActive="project" onActiveChange={onActiveChange} />);
   await userEvent.click(screen.getByRole("button", { name: "Project" }));
-  expect(onActiveChange).toHaveBeenLastCalledWith(null);
+  expect(onActiveChange).toHaveBeenLastCalledWith(null, expect.objectContaining({ source: "user" }));
 });
 
 test("DockBar selects another item, shows badge, and moves with arrow keys", async () => {
@@ -81,7 +81,7 @@ test("DockBar selects another item, shows badge, and moves with arrow keys", asy
   />);
   expect(within(screen.getByRole("button", { name: "Problems, 4" })).getByText("4")).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: "Git" }));
-  expect(onActiveChange).toHaveBeenLastCalledWith("git");
+  expect(onActiveChange).toHaveBeenLastCalledWith("git", expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("button", { name: "Git" }).getAttribute("aria-pressed")).toBe("true");
   screen.getByRole("button", { name: "Project" }).focus();
   await userEvent.keyboard("{ArrowDown}");
@@ -100,7 +100,7 @@ test("DockPanel tabs", async () => {
   const onActiveTabChange = vi.fn();
   wrap(<DockPanel title="Problems" tabs={[{ id: "a", label: "Current File", count: 3 }, { id: "b", label: "Project" }]} onActiveTabChange={onActiveTabChange} />);
   await userEvent.click(screen.getByRole("tab", { name: /Project/ }));
-  expect(onActiveTabChange).toHaveBeenCalledWith("b");
+  expect(onActiveTabChange).toHaveBeenCalledWith("b", expect.objectContaining({ source: "user" }));
 });
 
 test("DockPanel default shows the Files tree, neutral header actions, and hide fires onHide", async () => {

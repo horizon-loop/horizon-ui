@@ -190,7 +190,7 @@ test("DiffReview view is controllable and split pairs removed and added lines in
   const { container } = render(<DiffReview view="unified" onViewChange={onViewChange} />);
   expect(container.querySelector("[data-split-row]")).toBeNull();
   await userEvent.click(screen.getByRole("radio", { name: "Split" }));
-  expect(onViewChange).toHaveBeenCalledWith("split");
+  expect(onViewChange).toHaveBeenCalledWith("split", expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("radio", { name: "Unified" }).getAttribute("data-state")).toBe("on");
 });
 

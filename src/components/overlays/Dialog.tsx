@@ -12,11 +12,14 @@ import { FormField } from "../inputs/FormField";
 import { TextField } from "../inputs/TextField";
 import { Portal } from "../foundations/Portal";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { pressButton, useAgentNode } from "../../lib/useAgentNode";
 
 export interface DialogProps {
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** Open or closed, with who did it (`details.source`); `details.cancel()` keeps it as it is. */
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   /** Element that opens the dialog; default is an "Open dialog" button. Pass `null` for none (controlled use). */
   trigger?: ReactElement | null;
   /** Without a title the dialog gets a visually hidden "Dialog" label so it stays named. */
@@ -61,6 +64,10 @@ export function DialogShell({
 }: DialogShellProps) {
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
   const innerRef = useRef<HTMLDivElement | null>(null);
+  useAgentNode(() => ({
+    kind: side ? "Sheet" : "Dialog", element: innerRef, state: { open: isOpen }, overlay: true,
+    actions: { close: () => setOpen(false, "agent"), press: (text: string) => pressButton(innerRef.current, text) },
+  }));
   const setRef = (node: HTMLDivElement | null) => {
     innerRef.current = node;
     if (typeof ref === "function") ref(node);
@@ -95,7 +102,7 @@ export function DialogShell({
     if (!dismissible || beyondMock) e.preventDefault();
   };
   return (
-    <RDialog.Root open={isOpen} onOpenChange={setOpen} modal={modal}>
+    <RDialog.Root open={isOpen} onOpenChange={(o) => setOpen(o)} modal={modal}>
       {trigger !== null && <RDialog.Trigger asChild>{trigger ?? <Button>Open dialog</Button>}</RDialog.Trigger>}
       <Portal container={container}>
         {/* Radix renders no Overlay for a non-modal dialog; the scrim is still part of the look. */}

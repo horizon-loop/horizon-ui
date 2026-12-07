@@ -7,10 +7,10 @@ test("keyboard resizes within min/max and reports size", () => {
   const handle = screen.getByRole("separator");
   expect(handle.getAttribute("aria-valuenow")).toBe("200");
   fireEvent.keyDown(handle, { key: "ArrowRight" });
-  expect(onSizeChange).toHaveBeenLastCalledWith(216);
+  expect(onSizeChange).toHaveBeenLastCalledWith(216, expect.objectContaining({ source: "user" }));
   fireEvent.keyDown(handle, { key: "ArrowRight" });
   fireEvent.keyDown(handle, { key: "ArrowRight" });
-  expect(onSizeChange).toHaveBeenLastCalledWith(240);
+  expect(onSizeChange).toHaveBeenLastCalledWith(240, expect.objectContaining({ source: "user" }));
 });
 
 test("fixed=second sizes the second pane and the divider moves opposite", () => {
@@ -18,9 +18,9 @@ test("fixed=second sizes the second pane and the divider moves opposite", () => 
   render(<SplitPane fixed="second" defaultSize={200} onSizeChange={onSizeChange} first="A" second="B" />);
   const handle = screen.getByRole("separator");
   fireEvent.keyDown(handle, { key: "ArrowLeft" });
-  expect(onSizeChange).toHaveBeenLastCalledWith(216);
+  expect(onSizeChange).toHaveBeenLastCalledWith(216, expect.objectContaining({ source: "user" }));
   fireEvent.keyDown(handle, { key: "ArrowRight" });
-  expect(onSizeChange).toHaveBeenLastCalledWith(200);
+  expect(onSizeChange).toHaveBeenLastCalledWith(200, expect.objectContaining({ source: "user" }));
 });
 
 test("bare panes carry no padding or text styling", () => {

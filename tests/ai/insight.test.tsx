@@ -133,7 +133,7 @@ test("InsightCarousel page is controllable", async () => {
   render(<InsightCarousel insights={DEMO_INSIGHTS} page={1} onPageChange={onPageChange} />);
   expect(screen.getByText("Page 2 of 2")).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: /previous/i }));
-  expect(onPageChange).toHaveBeenCalledWith(0);
+  expect(onPageChange).toHaveBeenCalledWith(0, expect.objectContaining({ source: "user" }));
   expect(screen.getByText("Page 2 of 2")).toBeTruthy();
 });
 
@@ -243,7 +243,7 @@ test("DecisionCard value is controllable and lists pros and cons", async () => {
   expect(screen.getByText("Hides the bug")).toBeTruthy();
   expect(screen.getByText("Low effort")).toBeTruthy();
   await userEvent.click(fix);
-  expect(onValueChange).toHaveBeenCalledWith("fix");
+  expect(onValueChange).toHaveBeenCalledWith("fix", expect.objectContaining({ source: "user" }));
   expect(retry.getAttribute("aria-checked")).toBe("true");
 });
 

@@ -85,7 +85,7 @@ test("Banner controlled: dismiss reports, stays until the parent closes it", asy
   const onOpenChange = vi.fn(); const onDismiss = vi.fn();
   const { rerender } = render(<HorizonProvider reducedMotion><Banner open onOpenChange={onOpenChange} onDismiss={onDismiss} /></HorizonProvider>);
   await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
   expect(onDismiss).toHaveBeenCalled();
   expect(screen.getByText("Sync paused")).toBeTruthy();
   rerender(<HorizonProvider reducedMotion><Banner open={false} onOpenChange={onOpenChange} /></HorizonProvider>);
@@ -111,7 +111,7 @@ test("ErrorCard disclosure: controlled and uncontrolled", async () => {
   const onOpenChange = vi.fn();
   const { rerender, unmount } = render(<ErrorCard stack="TRACE-LINE" open={false} onOpenChange={onOpenChange} />);
   await userEvent.click(screen.getByRole("button", { name: /Stack trace/ }));
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
   expect(screen.queryByText("TRACE-LINE")).toBeNull();
   rerender(<ErrorCard stack="TRACE-LINE" open onOpenChange={onOpenChange} />);
   expect(screen.getByText("TRACE-LINE")).toBeTruthy();

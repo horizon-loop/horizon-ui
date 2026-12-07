@@ -7,7 +7,7 @@ import { TextField } from "./TextField";
 import type { TextFieldProps } from "./TextField";
 import { isDemo } from "../../lib/demo";
 
-export interface NumberFieldProps extends Omit<TextFieldProps, "value" | "defaultValue" | "onChange" | "type"> {
+export interface NumberFieldProps extends Omit<TextFieldProps, "value" | "defaultValue" | "onChange" | "onValueChange" | "type"> {
   value?: number;
   defaultValue?: number;
   onValueChange?: (v: number) => void;

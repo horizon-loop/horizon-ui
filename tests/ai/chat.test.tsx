@@ -51,7 +51,7 @@ test("ModelPicker changes model", async () => {
   view(<ModelPicker onValueChange={onValueChange} />);
   await userEvent.click(screen.getByRole("button", { name: /Apollo Deep/ }));
   await userEvent.click(await screen.findByRole("option", { name: /Apollo Fast/ }));
-  expect(onValueChange).toHaveBeenCalledWith("apollo-fast");
+  expect(onValueChange).toHaveBeenCalledWith("apollo-fast", expect.objectContaining({ source: "user" }));
 });
 
 test("ModelPicker defaults to apollo-deep and marks it selected", async () => {
@@ -69,7 +69,7 @@ test("ModelPicker arrow keys and Enter choose an option", async () => {
   const list = await screen.findByRole("listbox");
   act(() => list.focus());
   await userEvent.keyboard("{ArrowDown}{Enter}");
-  expect(onValueChange).toHaveBeenCalledWith("apollo-balanced");
+  expect(onValueChange).toHaveBeenCalledWith("apollo-balanced", expect.objectContaining({ source: "user" }));
 });
 
 test("ModelPicker renders its open list inside the given container", async () => {
@@ -184,7 +184,7 @@ test("PromptComposer mention inserts a token and adds an attachment chip", async
   expect((await screen.findAllByRole("option")).length).toBeGreaterThan(0);
   await userEvent.keyboard("{Enter}");
   expect(box.value).toBe("see @InvoiceService.kt ");
-  expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({ name: "InvoiceService.kt" })]);
+  expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({ name: "InvoiceService.kt" })], expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("button", { name: "Remove InvoiceService.kt" })).toBeTruthy();
 });
 
@@ -201,7 +201,7 @@ test("PromptComposer remove button reports the remaining attachments", async () 
   const onAttachmentsChange = vi.fn();
   view(<PromptComposer onAttachmentsChange={onAttachmentsChange} attachments={[{ id: "1", name: "RateTable.kt" }, { id: "2", name: "build.config" }]} />);
   await userEvent.click(screen.getByRole("button", { name: "Remove RateTable.kt" }));
-  expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({ id: "2" })]);
+  expect(onAttachmentsChange).toHaveBeenCalledWith([expect.objectContaining({ id: "2" })], expect.objectContaining({ source: "user" }));
 });
 
 test("PromptComposer clears the text after submit when uncontrolled", async () => {

@@ -1,6 +1,8 @@
 /* @horizonloop/ui for pages with no bundler, in dist/browser/:
  *   react.global.js       window.React, window.ReactDOM (with createRoot), window.ReactJSXRuntime
  *   horizon-ui.global.js  window.HorizonUI, on react.global.js's React
+ *   horizon-ui-agent.global.js  window.HorizonUIAgent: the agent bridge (createAgent); works with horizon-ui.global.js
+ *                         because components find a bridge by Symbol.for, not through a shared module
  *   horizon-ui.css        the stylesheet with its fonts as files in fonts/, for a Content Security Policy without data:
  *   integrity.json        each file's SRI hash
  * dist/horizon-ui.css (fonts inline) works there too where the policy allows data: fonts. @horizonloop/a2ui's build adds
@@ -21,6 +23,14 @@ await browserBundle({
   globalName: "HorizonUI",
   globals: REACT_GLOBALS,
   banner: `@horizonloop/ui ${version(".")} (Apache-2.0, HorizonLoop SRL): window.HorizonUI. Load react.global.js first, and horizon-ui.css.`,
+});
+
+await browserBundle({
+  entry: "src/agent/index.ts",
+  outfile: "dist/browser/horizon-ui-agent.global.js",
+  globalName: "HorizonUIAgent",
+  globals: REACT_GLOBALS,
+  banner: `@horizonloop/ui/agent ${version(".")} (Apache-2.0, HorizonLoop SRL): window.HorizonUIAgent, the agent bridge. Pass createAgent()'s bridge to HorizonUI.HorizonProvider's agent prop.`,
 });
 
 /* The fonts out of the data: URIs, named by family and subset (the latin-ext subset's range starts at U+0100). */

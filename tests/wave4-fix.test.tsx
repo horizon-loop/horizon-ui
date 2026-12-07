@@ -46,7 +46,7 @@ test("Escape in an editing InlineEdit inside a Dialog cancels the edit and keeps
   expect(onOpenChange).not.toHaveBeenCalled();
   expect(screen.getByRole("dialog")).toBeTruthy();
   await userEvent.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("Escape while ShortcutInput records inside a Dialog does not close the dialog", async () => {
@@ -63,7 +63,7 @@ test("Escape while ShortcutInput records inside a Dialog does not close the dial
   expect(field.hasAttribute("data-hz-owns-escape")).toBe(false);
   // …so a second Escape closes the dialog.
   await userEvent.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("Escape in an editing InlineEdit inside a Popover keeps the popover open", async () => {

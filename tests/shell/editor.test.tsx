@@ -10,7 +10,7 @@ test("EditorTabs activate and close", async () => {
   const onActiveChange = vi.fn(); const onClose = vi.fn();
   render(<EditorTabs tabs={[{ id: "a", label: "A.kt" }, { id: "b", label: "B.kt" }]} defaultActive="a" onActiveChange={onActiveChange} onClose={onClose} />);
   await userEvent.click(screen.getByRole("tab", { name: /B.kt/ }));
-  expect(onActiveChange).toHaveBeenCalledWith("b");
+  expect(onActiveChange).toHaveBeenCalledWith("b", expect.objectContaining({ source: "user" }));
   await userEvent.click(closeBtn("Close B.kt"));
   expect(onClose).toHaveBeenCalledWith("b");
 });
@@ -49,7 +49,7 @@ test("EditorTabs is controlled by active", async () => {
   const onActiveChange = vi.fn();
   render(<EditorTabs tabs={[{ id: "a", label: "A.kt" }, { id: "b", label: "B.kt" }]} active="a" onActiveChange={onActiveChange} />);
   await userEvent.click(screen.getByRole("tab", { name: /B.kt/ }));
-  expect(onActiveChange).toHaveBeenCalledWith("b");
+  expect(onActiveChange).toHaveBeenCalledWith("b", expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("tab", { name: /A.kt/ }).getAttribute("aria-selected")).toBe("true");
 });
 

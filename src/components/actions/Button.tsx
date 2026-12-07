@@ -1,9 +1,11 @@
-import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import { useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
 import { cn } from "../../lib/cn";
 import { DISABLED_ATTR } from "../../lib/disabled";
 import type { ControlSize, ControlState } from "../../lib/types";
 import { Spinner } from "./Spinner";
 import { isDemo } from "../../lib/demo";
+import { setRefs } from "../../lib/setRefs";
+import { useAgentNode } from "../../lib/useAgentNode";
 
 export type ButtonVariant = "primary" | "accent" | "secondary" | "soft" | "ghost" | "danger" | "ai";
 
@@ -91,9 +93,15 @@ export function Button(props: ButtonProps) {
   const isKey = variant === "secondary";
   const staticLook = !isKey && (state === "hover" || state === "pressed") ? STATE[variant][state] : undefined;
   const hasLabel = children != null && children !== false;
+  const self = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({
+    kind: "Button", element: self, disabled: !!rest.disabled || loading,
+    guard: variant === "danger" ? "A danger button: a person presses it." : undefined,
+    actions: { press: () => self.current?.click() },
+  }));
   return (
     <button
-      ref={ref}
+      ref={setRefs(self, ref)}
       type={type}
       aria-busy={loading || undefined}
       aria-disabled={loading || undefined}

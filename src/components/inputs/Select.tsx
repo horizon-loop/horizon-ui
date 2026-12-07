@@ -1,5 +1,5 @@
 import { Select as RSelect } from "radix-ui";
-import type { Ref } from "react";
+import { useRef, type Ref } from "react";
 import { cn } from "../../lib/cn";
 import type { ControlSize, ControlState } from "../../lib/types";
 import { useControllable } from "../../lib/useControllable";
@@ -8,6 +8,9 @@ import { Portal } from "../foundations/Portal";
 import { useFieldWiring } from "./field";
 import { GROUP_LABEL, OPTION, TRAY } from "./list";
 import { WELL_BASE, WELL_DISABLED, WELL_HEIGHT, WELL_VALIDATION, wellState } from "./well";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
 
@@ -24,7 +27,8 @@ export interface SelectProps {
   options?: SelectOption[];
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** The chosen value, with who chose it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: string, details: ChangeDetails) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (v: boolean) => void;
@@ -122,6 +126,11 @@ export function Select(props: SelectProps) {
     onChange: onValueChange,
   });
   const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
+  const trigger = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({
+    kind: "Select", element: trigger, disabled, state: { value: current }, items: itemsOf(options),
+    actions: { setValue: (v: string) => setCurrent(v, "agent") },
+  }));
 
   // Keep first-seen group order; ungrouped options come first.
   const groups: Array<[string | undefined, SelectOption[]]> = [];
@@ -133,9 +142,9 @@ export function Select(props: SelectProps) {
   groups.sort((a, b) => Number(a[0] !== undefined) - Number(b[0] !== undefined));
 
   return (
-    <RSelect.Root value={current} onValueChange={setCurrent} open={isOpen} onOpenChange={setOpen} disabled={disabled} required={field.required}>
+    <RSelect.Root value={current} onValueChange={(v) => setCurrent(v)} open={isOpen} onOpenChange={(o) => setOpen(o)} disabled={disabled} required={field.required}>
       <RSelect.Trigger
-        ref={ref}
+        ref={setRefs(trigger, ref)}
         id={field.id}
         data-hz-focused={ws["data-hz-focused"]}
         data-hz-hover={ws["data-hz-hover"]}

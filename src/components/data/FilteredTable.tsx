@@ -116,7 +116,7 @@ export function FilteredTable<Row extends { id: string }>(props: FilteredTablePr
         <DropdownMenu
           modal={false}
           open={open}
-          onOpenChange={setOpen}
+          onOpenChange={(o) => setOpen(o)}
           align="start"
           onCloseAutoFocus={onCloseAutoFocus}
           trigger={<Button variant="secondary" size="sm" leading={<Icons.Plus aria-hidden="true" />}>Filter</Button>}

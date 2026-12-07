@@ -1,10 +1,13 @@
-import type { ReactNode, Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { Accordion as RAccordion } from "radix-ui";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
 import * as Icons from "../../icons/index";
 import { CHEVRON_FLIP, HEADER_BASE } from "./disclosure";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { setRefs } from "../../lib/setRefs";
+import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
 
 export interface AccordionItem { value: string; title: ReactNode; content: ReactNode; icon?: ReactNode; meta?: ReactNode }
 export interface AccordionProps {
@@ -14,7 +17,8 @@ export interface AccordionProps {
   /** Values of the open items (controlled / uncontrolled). */
   value?: string[];
   defaultValue?: string[];
-  onValueChange?: (v: string[]) => void;
+  /** The open sections, with who opened or closed one (`details.source`); `details.cancel()` keeps them as they were. */
+  onValueChange?: (v: string[], details: ChangeDetails) => void;
   variant?: "plain" | "card";
   className?: string;
   ref?: Ref<HTMLDivElement>;
@@ -44,7 +48,19 @@ export function Accordion(props: AccordionProps) {
   const demo = isDemo(props);
   const { items = demo ? DEFAULT_ITEMS : [], type = "multiple", value, defaultValue = demo ? ["workspace"] : [], onValueChange, variant = "plain", className, ref } = props;
   const [open, setOpen] = useControllable<string[]>({ value, defaultValue, onChange: onValueChange });
-  const shared = { ref, className: cn("flex flex-col", variant === "card" && "gap-2", className) };
+  const root = useRef<HTMLDivElement>(null);
+  const set = (next: string[]) => setOpen(type === "single" ? next.slice(-1) : next, "agent");
+  useAgentNode(() => ({
+    kind: "Accordion", element: root, state: { value: open },
+    items: itemsOf(items.map((it) => ({ value: it.value, label: it.title }))), reveals: items.map((it) => it.value),
+    actions: {
+      setValue: (v: string[]) => set(v),
+      open: (v: string) => set(open.includes(v) ? open : [...open, v]),
+      close: (v: string) => set(open.filter((x) => x !== v)),
+      toggle: (v: string) => set(open.includes(v) ? open.filter((x) => x !== v) : [...open, v]),
+    },
+  }));
+  const shared = { ref: setRefs(root, ref), className: cn("flex flex-col", variant === "card" && "gap-2", className) };
   const children = items.map((it) => (
     <RAccordion.Item key={it.value} value={it.value} className={cn("overflow-hidden", ITEM[variant])}>
       <RAccordion.Header className="m-0 flex">
@@ -63,6 +79,6 @@ export function Accordion(props: AccordionProps) {
   return type === "single" ? (
     <RAccordion.Root type="single" collapsible value={open[0] ?? ""} onValueChange={(v) => setOpen(v ? [v] : [])} {...shared}>{children}</RAccordion.Root>
   ) : (
-    <RAccordion.Root type="multiple" value={open} onValueChange={setOpen} {...shared}>{children}</RAccordion.Root>
+    <RAccordion.Root type="multiple" value={open} onValueChange={(v) => setOpen(v)} {...shared}>{children}</RAccordion.Root>
   );
 }

@@ -39,7 +39,7 @@ test("Tabs link tab and panel with aria-controls, support arrows, counts and con
   expect(screen.getByRole("tab", { name: /Changes/ }).textContent).toContain("12");
   tab.focus();
   await userEvent.keyboard("{ArrowRight}");
-  expect(onValueChange).toHaveBeenCalledWith("changes");
+  expect(onValueChange).toHaveBeenCalledWith("changes", expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("tab", { name: /Overview/ }).getAttribute("aria-selected")).toBe("true");
 });
 
@@ -60,7 +60,7 @@ test("Accordion single mode closes the other item and reports values", async () 
   const onValueChange = vi.fn();
   wrap(<Accordion type="single" defaultValue={["a"]} onValueChange={onValueChange} items={[{ value: "a", title: "One", content: "c1" }, { value: "b", title: "Two", content: "c2" }]} />);
   await userEvent.click(screen.getByRole("button", { name: /Two/ }));
-  expect(onValueChange).toHaveBeenLastCalledWith(["b"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["b"], expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("button", { name: /One/ }).getAttribute("aria-expanded")).toBe("false");
 });
 
@@ -80,7 +80,7 @@ test("Collapsible is controllable", async () => {
   const onOpenChange = vi.fn();
   wrap(<Collapsible title="Advanced options" open={false} onOpenChange={onOpenChange}>body</Collapsible>);
   await userEvent.click(screen.getByRole("button", { name: /Advanced options/ }));
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("button", { name: /Advanced options/ }).getAttribute("aria-expanded")).toBe("false");
 });
 
@@ -111,7 +111,7 @@ test("Pagination next", async () => {
   const onPageChange = vi.fn();
   wrap(<Pagination defaultPage={1} pageCount={5} onPageChange={onPageChange} />);
   await userEvent.click(screen.getByRole("button", { name: /next/i }));
-  expect(onPageChange).toHaveBeenCalledWith(2);
+  expect(onPageChange).toHaveBeenCalledWith(2, expect.objectContaining({ source: "user" }));
 });
 
 test("Pagination marks the current page, shows ellipses and disables prev on the first page", async () => {
@@ -152,7 +152,7 @@ test("Sidebar collapsed keeps labels accessible and calls onCollapsedChange", as
   expect(screen.getByRole("button", { name: /Agents/ })).toBeTruthy();
   expect(container.querySelector("aside")!.className).toContain("w-12");
   await userEvent.click(screen.getByRole("button", { name: /expand sidebar/i }));
-  expect(onCollapsedChange).toHaveBeenCalledWith(false);
+  expect(onCollapsedChange).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("Sidebar expands items that have children", async () => {
@@ -166,7 +166,7 @@ test("Stepper next advances", async () => {
   const onCurrentChange = vi.fn();
   wrap(<Stepper steps={DEFAULT_STEPS} defaultCurrent={0} onCurrentChange={onCurrentChange} />);
   await userEvent.click(screen.getByRole("button", { name: "Next" }));
-  expect(onCurrentChange).toHaveBeenCalledWith(1);
+  expect(onCurrentChange).toHaveBeenCalledWith(1, expect.objectContaining({ source: "user" }));
 });
 
 test("Stepper marks current step, bounds Back/Next, and shows children", async () => {

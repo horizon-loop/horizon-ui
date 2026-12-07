@@ -1,10 +1,13 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Popover } from "radix-ui";
 import { LAYER, ignoreToaster } from "../../lib/layers";
 import { cn } from "../../lib/cn";
 import { Button } from "../actions/Button";
 import { Portal } from "../foundations/Portal";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useControllable } from "../../lib/useControllable";
+import { AgentPart, useAgentNode } from "../../lib/useAgentNode";
 
 export interface ConfirmPopoverProps {
   title?: React.ReactNode;
@@ -17,7 +20,8 @@ export interface ConfirmPopoverProps {
   children?: React.ReactElement;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** Open or closed, with who did it (`details.source`); `details.cancel()` keeps it as it is. */
+  onOpenChange?: (open: boolean, details: ChangeDetails) => void;
   className?: string;
 }
 
@@ -40,9 +44,27 @@ export function ConfirmPopover(props: ConfirmPopoverProps) {
     open, defaultOpen, onOpenChange, className,
   } = props;
   const titleId = useId();
+  const [isOpen, setOpen] = useControllable<boolean>({ value: open, defaultValue: defaultOpen ?? false, onChange: onOpenChange });
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Confirming is guarded: while the bridge's guards are on, an agent's confirm needs a person (`allow`).
+  useAgentNode(() => ({
+    kind: "ConfirmPopover", element: trigger, state: { open: isOpen }, guard: "Confirming needs a person.",
+    actions: {
+      open: () => setOpen(true, "agent"),
+      close: () => setOpen(false, "agent"),
+      press: (text?: string) => {
+        if (text != null && text.trim().toLowerCase() === cancelLabel.toLowerCase()) { setOpen(false, "agent"); return; }
+        if (text != null && text.trim().toLowerCase() !== confirmLabel.toLowerCase()) throw new Error(`there is no button "${text}". Buttons: ${cancelLabel}, ${confirmLabel}.`);
+        onConfirm?.();
+        setOpen(false, "agent");
+      },
+    },
+  }));
   return (
-    <Popover.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      <Popover.Trigger asChild>{children}</Popover.Trigger>
+    <Popover.Root open={isOpen} onOpenChange={(o) => setOpen(o)}>
+      <AgentPart.Provider value>
+        <Popover.Trigger asChild ref={trigger}>{children}</Popover.Trigger>
+      </AgentPart.Provider>
       <Portal>
         <Popover.Content onPointerDownOutside={ignoreToaster} onInteractOutside={ignoreToaster} align="start" sideOffset={6} aria-labelledby={titleId} className={cn(LAYER.overlay, "w-[280px] p-3", overlaySurface, className)}>
           <div id={titleId} className="text-hz-md font-medium">{title}</div>

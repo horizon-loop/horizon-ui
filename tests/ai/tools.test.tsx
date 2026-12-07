@@ -22,7 +22,7 @@ test("ToolRun is controllable and names its status for assistive tech", async ()
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(trigger.textContent).toMatch(/Failed/);
   await userEvent.click(trigger);
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
   expect(screen.queryByText("exit 1")).toBeNull();
 });
 

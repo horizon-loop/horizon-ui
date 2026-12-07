@@ -10,7 +10,7 @@ test("Key toggles pressed and shows a live dot", async () => {
   const { container } = render(wrap(<Key label="Note" live defaultPressed={false} onPressedChange={onPressedChange} />));
   const k = screen.getByRole("button", { name: "Note" });
   await userEvent.click(k);
-  expect(onPressedChange).toHaveBeenCalledWith(true);
+  expect(onPressedChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
   expect(k.hasAttribute("data-pressed")).toBe(true);
   expect(container.querySelector(".hz-live-dot")).not.toBeNull();
 });
@@ -67,7 +67,7 @@ test("SegmentedControl uncontrolled selection", async () => {
   render(<SegmentedControl options={[{ value: "code", label: "Code" }, { value: "split", label: "Split" }, { value: "preview", label: "Preview" }]} defaultValue="split" onValueChange={onValueChange} aria-label="View" />);
   expect(screen.getByRole("radio", { name: "Split" }).getAttribute("data-state")).toBe("on");
   await userEvent.click(screen.getByRole("radio", { name: "Preview" }));
-  expect(onValueChange).toHaveBeenCalledWith("preview");
+  expect(onValueChange).toHaveBeenCalledWith("preview", expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("radio", { name: "Preview" }).getAttribute("data-state")).toBe("on");
 });
 

@@ -9,7 +9,7 @@ test("Slider shows formatted value and responds to keyboard", () => {
   const thumb = screen.getByRole("slider");
   expect(screen.getByText("0.7")).toBeTruthy();
   fireEvent.keyDown(thumb, { key: "ArrowRight" });
-  expect(onValueChange).toHaveBeenLastCalledWith([0.8]);
+  expect(onValueChange).toHaveBeenLastCalledWith([0.8], expect.objectContaining({ source: "user" }));
 });
 
 test("range slider renders two thumbs", () => {
@@ -30,7 +30,7 @@ test("ColorSwatchPicker selects a token", async () => {
   const onValueChange = vi.fn();
   render(<ColorSwatchPicker onValueChange={onValueChange} aria-label="Colour" />);
   await userEvent.click(screen.getAllByRole("radio")[2]);
-  expect(onValueChange).toHaveBeenCalledWith("cat-3");
+  expect(onValueChange).toHaveBeenCalledWith("cat-3", expect.objectContaining({ source: "user" }));
 });
 
 test("ColorSwatchPicker forwards ref and supports disabled", () => {

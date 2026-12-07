@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo } from "react";
 import { Tooltip } from "radix-ui";
 import { cn } from "../../lib/cn";
 import type { Density, Scale, Theme } from "../../lib/types";
+import { AgentContext, type AgentHost } from "../../lib/useAgentNode";
 
 export interface HorizonProviderProps {
   theme?: Theme;
@@ -13,6 +14,9 @@ export interface HorizonProviderProps {
   scale?: Scale;
   /** Forces `data-hz-reduced-motion="true"` (disables all HorizonUI animation). */
   reducedMotion?: boolean;
+  /** An agent bridge from `createAgent()` (`@horizonloop/ui/agent`): the components below register with it, portals
+   * included. Nested providers inherit it; without one, components register nowhere. */
+  agent?: AgentHost;
   className?: string;
   style?: React.CSSProperties;
   ref?: React.Ref<HTMLDivElement>;
@@ -45,6 +49,7 @@ export function HorizonProvider({
   density: densityProp,
   scale: scaleProp,
   reducedMotion: reducedMotionProp,
+  agent: agentProp,
   className,
   style,
   ref,
@@ -56,7 +61,10 @@ export function HorizonProvider({
   const scale = scaleProp ?? parent.scale;
   const reducedMotion = reducedMotionProp ?? parent.reducedMotion;
   const value = useMemo(() => ({ theme, density, scale, reducedMotion }), [theme, density, scale, reducedMotion]);
+  const parentAgent = useContext(AgentContext);
+  const agent = agentProp ?? parentAgent;
   return (
+    <AgentContext.Provider value={agent}>
     <HorizonContext.Provider value={value}>
       <div
         ref={ref}
@@ -72,5 +80,6 @@ export function HorizonProvider({
         </Tooltip.Provider>
       </div>
     </HorizonContext.Provider>
+    </AgentContext.Provider>
   );
 }

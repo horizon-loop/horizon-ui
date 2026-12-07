@@ -12,7 +12,7 @@ test("Dialog opens from trigger, is labelled, closes on Escape", async () => {
   const dialog = await screen.findByRole("dialog", { name: "Rename file" });
   expect(dialog).toBeTruthy();
   await userEvent.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("Non-modal Dialog in a container keeps the page usable and ignores clicks outside the container", async () => {
@@ -176,7 +176,7 @@ test("Dialog close button closes, controlled open is respected, ref lands on con
   expect(ref.current).toBe(screen.getByRole("dialog"));
   expect(cls(ref.current)).toContain("x-dlg");
   await userEvent.click(screen.getByRole("button", { name: "Close" }));
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("dialog")).toBeTruthy();
 });
 
@@ -214,7 +214,7 @@ test("Popover is controllable and reports changes", async () => {
   const onOpenChange = vi.fn();
   render(<Popover trigger={<button>Open</button>} onOpenChange={onOpenChange}>Body</Popover>);
   await userEvent.click(screen.getByRole("button", { name: "Open" }));
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
 });
 
 test("HoverCard opens controlled and shows stats", () => {
@@ -226,7 +226,7 @@ test("HoverCard reports onOpenChange via defaultOpen close", async () => {
   const onOpenChange = vi.fn();
   render(<HoverCard defaultOpen onOpenChange={onOpenChange} openDelay={0} />);
   await userEvent.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("R61: Tooltip lives under overlays, uses the control radius; Skeleton control radius too", () => {
@@ -274,7 +274,7 @@ test("outside click closes a dismissible dialog and is ignored when not dismissi
   const a = vi.fn();
   const { unmount } = render(<Dialog open onOpenChange={a} />);
   await userEvent.click(document.querySelector("[data-hz-scrim]")!);
-  expect(a).toHaveBeenCalledWith(false);
+  expect(a).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
   unmount();
   const b = vi.fn();
   render(<Dialog open dismissible={false} onOpenChange={b} />);

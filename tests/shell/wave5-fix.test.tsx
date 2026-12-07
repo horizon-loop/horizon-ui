@@ -67,7 +67,7 @@ test("AppFrame: open state is controllable per side", async () => {
   const { container, rerender } = wrap(<AppFrame leftOpen={false} onLeftOpenChange={onLeft} />);
   expect(container.querySelector("[data-panel=left]")).toBeNull();
   await userEvent.click(btn(leftBar(), "Files"));
-  expect(onLeft).toHaveBeenLastCalledWith(true);
+  expect(onLeft).toHaveBeenLastCalledWith(true, expect.objectContaining({ source: "user" }));
   expect(container.querySelector("[data-panel=left]")).toBeNull();
   rerender(<HorizonProvider><AppFrame leftOpen onLeftOpenChange={onLeft} /></HorizonProvider>);
   expect(container.querySelector("[data-panel=left]")).toBeTruthy();
@@ -296,7 +296,7 @@ test("Terminal session tabs: Tabs underline sm, keyed by index, controllable", a
   expect(tabs[0].className).toContain("h-8");
   expect(tabs[0].getAttribute("aria-selected")).toBe("true");
   await userEvent.click(tabs[1]);
-  expect(onActiveTabChange).toHaveBeenCalledWith(1);
+  expect(onActiveTabChange).toHaveBeenCalledWith(1, expect.objectContaining({ source: "user" }));
   expect(tabs[1].getAttribute("aria-selected")).toBe("true");
   rerender(<HorizonProvider><Terminal tabs={["sh", "sh"]} activeTab={0} onActiveTabChange={onActiveTabChange} /></HorizonProvider>);
   expect(screen.getAllByRole("tab")[0].getAttribute("aria-selected")).toBe("true");
@@ -375,7 +375,7 @@ test("RunControl configuration menu uses radio items", async () => {
   expect(current.getAttribute("aria-checked")).toBe("true");
   expect(screen.getByRole("menuitemradio", { name: "RateTableTest" }).getAttribute("aria-checked")).toBe("false");
   await userEvent.click(screen.getByRole("menuitemradio", { name: "RateTableTest" }));
-  expect(onConfigurationChange).toHaveBeenCalledWith("RateTableTest");
+  expect(onConfigurationChange).toHaveBeenCalledWith("RateTableTest", expect.objectContaining({ source: "user" }));
 });
 
 test("DockBar wraps its buttons in a vertical toolbar; the nav carries no orientation", () => {
@@ -417,7 +417,7 @@ test("bottomTool: pressing Issues reports it and the zero-prop frame shows the I
   const { container } = wrap(<AppFrame onBottomToolChange={onBottomToolChange} />);
   expect(container.querySelector("[data-panel=bottom]")).toBeNull();
   await userEvent.click(btn(leftBar(), "Issues, 3"));
-  expect(onBottomToolChange).toHaveBeenCalledWith("issues");
+  expect(onBottomToolChange).toHaveBeenCalledWith("issues", expect.objectContaining({ source: "user" }));
   const slot = container.querySelector("[data-panel=bottom]") as HTMLElement;
   expect(within(slot).getByRole("region", { name: "Issues" })).toBeTruthy();
   expect(within(slot).getByRole("tree", { name: "Issues" })).toBeTruthy();

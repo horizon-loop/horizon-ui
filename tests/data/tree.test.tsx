@@ -19,10 +19,10 @@ test("tree semantics and keyboard expand/collapse", async () => {
   expect(src.getAttribute("aria-expanded")).toBe("false");
   src.focus();
   await userEvent.keyboard("{ArrowRight}");
-  expect(onExpandedChange).toHaveBeenLastCalledWith(["src"]);
+  expect(onExpandedChange).toHaveBeenLastCalledWith(["src"], expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("treeitem", { name: /App.tsx/ })).toBeTruthy();
   await userEvent.keyboard("{ArrowLeft}");
-  expect(onExpandedChange).toHaveBeenLastCalledWith([]);
+  expect(onExpandedChange).toHaveBeenLastCalledWith([], expect.objectContaining({ source: "user" }));
 });
 
 test("selection and activation", async () => {

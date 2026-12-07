@@ -1,5 +1,5 @@
 import { Checkbox as RCheckbox } from "radix-ui";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import type { ControlState } from "../../lib/types";
@@ -7,13 +7,17 @@ import { useControllable } from "../../lib/useControllable";
 import { CHOICE_DESCRIPTION, CHOICE_DISABLED, CHOICE_FOCUS, CHOICE_LIVE_OFF, CHOICE_LIVE_ON, CHOICE_OFF, CHOICE_ON, CHOICE_ROW, choiceState } from "./choice";
 import { useFieldWiring } from "./field";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export type CheckedState = boolean | "indeterminate";
 
 export interface CheckboxProps {
   checked?: CheckedState;
   defaultChecked?: CheckedState;
-  onCheckedChange?: (v: CheckedState) => void;
+  /** The new state, with who changed it (`details.source`); `details.cancel()` keeps it as it was. */
+  onCheckedChange?: (v: CheckedState, details: ChangeDetails) => void;
   disabled?: boolean;
   state?: ControlState;
   children?: React.ReactNode;
@@ -59,14 +63,19 @@ export function Checkbox(props: CheckboxProps) {
   const id = useFieldWiring({ id: idProp }).id ?? auto;
   const [current, setCurrent] = useControllable<CheckedState>({ value: checked, defaultValue: defaultChecked ?? false, onChange: onCheckedChange });
   const on = current !== false;
+  const root = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({
+    kind: "Checkbox", element: root, disabled, state: { checked: current },
+    actions: { setChecked: (v: boolean) => setCurrent(v, "agent"), toggle: () => setCurrent(current !== true, "agent") },
+  }));
   const cs = choiceState(state, on);
   return (
     <div className={cn(CHOICE_ROW, disabled && CHOICE_DISABLED, className)}>
       <RCheckbox.Root
-        ref={ref}
+        ref={setRefs(root, ref)}
         id={id}
         checked={current}
-        onCheckedChange={setCurrent}
+        onCheckedChange={(v) => setCurrent(v)}
         disabled={disabled}
         tabIndex={tabIndex}
         aria-describedby={description ? `${id}-desc` : undefined}

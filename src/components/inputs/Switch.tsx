@@ -1,5 +1,5 @@
 import { Switch as RSwitch } from "radix-ui";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import { useControllable } from "../../lib/useControllable";
@@ -7,11 +7,15 @@ import type { ControlState } from "../../lib/types";
 import { CHOICE_DISABLED, CHOICE_FOCUS, CHOICE_LIVE_OFF, CHOICE_LIVE_ON, choiceState } from "./choice";
 import { useFieldWiring } from "./field";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface SwitchProps {
   checked?: boolean;
   defaultChecked?: boolean;
-  onCheckedChange?: (v: boolean) => void;
+  /** The new state, with who changed it (`details.source`); `details.cancel()` keeps it as it was. */
+  onCheckedChange?: (v: boolean, details: ChangeDetails) => void;
   size?: "sm" | "md";
   disabled?: boolean;
   children?: React.ReactNode;
@@ -52,14 +56,19 @@ export function Switch(props: SwitchProps) {
   const auto = useId();
   const id = useFieldWiring({ id: idProp }).id ?? auto;
   const [current, setCurrent] = useControllable<boolean>({ value: checked, defaultValue: defaultChecked ?? false, onChange: onCheckedChange });
+  const root = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({
+    kind: "Switch", element: root, disabled, state: { checked: current },
+    actions: { setChecked: (v: boolean) => setCurrent(v, "agent"), toggle: () => setCurrent(!current, "agent") },
+  }));
   const cs = choiceState(state, current);
   return (
     <div className={cn("inline-flex items-center gap-2 text-hz-md text-hz-fg", disabled && CHOICE_DISABLED, className)}>
       <RSwitch.Root
-        ref={ref}
+        ref={setRefs(root, ref)}
         id={id}
         checked={current}
-        onCheckedChange={setCurrent}
+        onCheckedChange={(v) => setCurrent(v)}
         disabled={disabled}
         aria-label={ariaLabel}
         data-hz-focused={cs["data-hz-focused"]}

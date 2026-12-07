@@ -6,6 +6,8 @@ import { useFieldWiring } from "./field";
 import { FIELD_BARE, WELL_BASE, WELL_DISABLED, WELL_VALIDATION, setRefs, wellState } from "./well";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { useAgentText } from "../../lib/useAgentText";
 
 export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** Grow with content between `minRows` and `maxRows`. */
@@ -17,6 +19,9 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   /** No well chrome: a bare textarea for hosts that draw their own surface (a prompt composer). */
   bare?: boolean;
   state?: ControlState;
+  /** The new text on every change, with who made it (`details.source`: "user" or "agent"). `details.cancel()` keeps the
+   * old text, and `onChange` doesn't fire. */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   ref?: Ref<HTMLTextAreaElement>;
 }
 
@@ -51,6 +56,7 @@ export function TextArea(props: TextAreaProps) {
     disabled,
     id: idProp,
     onChange,
+    onValueChange,
     "aria-describedby": describedByProp,
     required: requiredProp,
     ref,
@@ -60,6 +66,7 @@ export function TextArea(props: TextAreaProps) {
   const validation = field.validation;
   const innerRef = useRef<HTMLTextAreaElement>(null);
   const ws = wellState(state);
+  const changed = useAgentText("TextArea", innerRef, onValueChange, disabled);
 
   const pad = bare ? 2 * BARE_PAD : 0;
   const grow = () => {
@@ -92,6 +99,7 @@ export function TextArea(props: TextAreaProps) {
         aria-invalid={field["aria-invalid"]}
         aria-describedby={field.describedBy}
         onChange={(e) => {
+          if (!changed(e.target.value)) return;
           grow();
           onChange?.(e);
         }}

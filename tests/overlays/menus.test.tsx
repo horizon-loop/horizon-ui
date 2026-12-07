@@ -130,7 +130,7 @@ test("controlled open, onOpenChange, className and ref reach the content", async
   expect(ref.current).toBe(menu);
   expect(cls(menu)).toContain("extra");
   await userEvent.keyboard("{Escape}");
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("ContextMenu renders submenu, checkbox, radio and danger items and forwards className and ref", async () => {

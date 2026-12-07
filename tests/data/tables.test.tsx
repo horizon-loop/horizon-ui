@@ -29,7 +29,7 @@ test("DataGrid sort cycles back to the original order and reports aria-sort", as
   await userEvent.click(btn);
   expect(header.getAttribute("aria-sort")).toBe("descending");
   await userEvent.click(btn);
-  expect(onSortChange).toHaveBeenLastCalledWith(null);
+  expect(onSortChange).toHaveBeenLastCalledWith(null, expect.objectContaining({ source: "user" }));
   expect(firstCells()).toEqual(["b", "a", "c"]);
 });
 
@@ -45,10 +45,10 @@ test("DataGrid select-all goes indeterminate on partial selection", async () => 
   render(<DataGrid columns={cols} rows={rows} selectable onSelectedChange={onSelectedChange} />);
   const boxes = screen.getAllByRole("checkbox");
   await userEvent.click(boxes[1]);
-  expect(onSelectedChange).toHaveBeenLastCalledWith([expect.any(String)]);
+  expect(onSelectedChange).toHaveBeenLastCalledWith([expect.any(String)], expect.objectContaining({ source: "user" }));
   expect(boxes[0].getAttribute("aria-checked")).toBe("mixed");
   await userEvent.click(boxes[0]);
-  expect(onSelectedChange).toHaveBeenLastCalledWith(["1", "2", "3"]);
+  expect(onSelectedChange).toHaveBeenLastCalledWith(["1", "2", "3"], expect.objectContaining({ source: "user" }));
 });
 
 test("DataGrid checkbox does not activate the row", async () => {
@@ -106,7 +106,7 @@ test("FilteredTable removes a filter chip", async () => {
   render(<FilteredTable columns={cols} rows={rows} defaultFilters={[{ id: "f", field: "name", op: "contains", value: "a" }]} onFiltersChange={onFiltersChange} />);
   expect(screen.getAllByRole("row")).toHaveLength(2);
   await userEvent.click(screen.getByRole("button", { name: /Remove filter/ }));
-  expect(onFiltersChange).toHaveBeenCalledWith([]);
+  expect(onFiltersChange).toHaveBeenCalledWith([], expect.objectContaining({ source: "user" }));
 });
 
 test("FilteredTable adds a filter from the + Filter menu", async () => {
@@ -114,7 +114,7 @@ test("FilteredTable adds a filter from the + Filter menu", async () => {
   render(<FilteredTable columns={cols} rows={rows} defaultFilters={[]} onFiltersChange={onFiltersChange} />);
   await userEvent.click(screen.getByRole("button", { name: /Filter/ }));
   await userEvent.click(await screen.findByRole("menuitem", { name: "Duration" }));
-  expect(onFiltersChange).toHaveBeenCalledWith([expect.objectContaining({ field: "ms", op: "contains", value: "" })]);
+  expect(onFiltersChange).toHaveBeenCalledWith([expect.objectContaining({ field: "ms", op: "contains", value: "" })], expect.objectContaining({ source: "user" }));
 });
 
 test("FilteredTable filters by substring on the chip field", async () => {
@@ -172,7 +172,7 @@ test("DataGrid Space toggles selection, Enter activates", async () => {
   render(<DataGrid columns={cols} rows={rows} selectable onSelectedChange={onSelectedChange} onRowActivate={onRowActivate} />);
   screen.getAllByRole("row")[1].focus();
   await userEvent.keyboard(" ");
-  expect(onSelectedChange).toHaveBeenLastCalledWith(["1"]);
+  expect(onSelectedChange).toHaveBeenLastCalledWith(["1"], expect.objectContaining({ source: "user" }));
   expect(onRowActivate).not.toHaveBeenCalled();
   await userEvent.keyboard("{Enter}");
   expect(onRowActivate).toHaveBeenCalledWith(rows[0]);
@@ -189,7 +189,7 @@ test("FilteredTable menu is controllable", async () => {
   const onMenuOpenChange = vi.fn();
   render(<FilteredTable columns={cols} rows={rows} defaultFilters={[]} menuOpen={false} onMenuOpenChange={onMenuOpenChange} />);
   await userEvent.click(screen.getByRole("button", { name: /Filter/ }));
-  expect(onMenuOpenChange).toHaveBeenCalledWith(true);
+  expect(onMenuOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
   expect(screen.queryByRole("menuitem")).toBeNull();
 });
 

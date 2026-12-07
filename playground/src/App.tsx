@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { HorizonProvider } from "@horizonloop/ui";
 import type { Density, Scale, Theme } from "@horizonloop/ui";
+import { createAgent } from "@horizonloop/ui/agent";
 import { SectionPage } from "./Section";
 import { sections } from "./sections/registry";
 
@@ -13,12 +14,17 @@ const densityParam: Density = params.get("density") === "compact" ? "compact" : 
 /** `?size=small|large` sets the provider `scale` (regular is the default). */
 const sizeParam: Scale = params.get("size") === "small" ? "small" : params.get("size") === "large" ? "large" : "regular";
 
+/** `?agent` puts an agent bridge on the single-section page as `window.__horizonAgent` (scripts/agent-bench drives it);
+ * `?agent=noguards` turns its guards off. Created before the first render so every component registers. */
+const agent = params.has("agent") ? createAgent({ guards: params.get("agent") !== "noguards" }) : undefined;
+if (agent) Object.assign(window, { __horizonAgent: agent });
+
 function Single({ id }: { id: string }) {
   const [ready, setReady] = useState(false);
   useEffect(() => { document.fonts.ready.then(() => setReady(true)); }, []);
   const def = sections.find((s) => s.id === id);
   return (
-    <HorizonProvider theme={themeParam} density={densityParam} scale={sizeParam} className="min-h-screen">
+    <HorizonProvider theme={themeParam} density={densityParam} scale={sizeParam} agent={agent} className="min-h-screen">
       <div data-ready={!def ? "error" : ready ? "true" : undefined} style={widthParam ? { width: widthParam } : undefined}>
         {def ? <SectionPage def={def} /> : <p className="p-8 text-hz-danger">Unknown section: {id}</p>}
       </div>

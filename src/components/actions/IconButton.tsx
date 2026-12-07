@@ -5,6 +5,9 @@ import { Button, type ButtonProps } from "./Button";
 import { SELECTED_GHOST } from "./selected";
 import type { ControlSize } from "../../lib/types";
 import { isDemo } from "../../lib/demo";
+import { useRef } from "react";
+import { setRefs } from "../../lib/setRefs";
+import { AgentPart, useAgentNode } from "../../lib/useAgentNode";
 
 export interface IconButtonProps extends Omit<ButtonProps, "leading" | "trailing" | "fullWidth" | "children" | "variant"> {
   icon?: React.ReactNode;
@@ -50,10 +53,17 @@ export function IconButton(props: IconButtonProps) {
     loading,
     tooltip = true,
     className,
+    ref,
     ...rest
   } = props;
+  const self = useRef<HTMLButtonElement>(null);
+  useAgentNode(() => ({
+    kind: "IconButton", element: self, disabled: !!rest.disabled || !!loading,
+    actions: { press: () => self.current?.click() },
+  }));
   const button = (
     <Button
+      ref={setRefs(self, ref)}
       variant={variant}
       size={size}
       loading={loading}
@@ -65,10 +75,14 @@ export function IconButton(props: IconButtonProps) {
       {loading ? null : icon}
     </Button>
   );
-  if (!tooltip || !label) return button;
+  // The inner Button is this IconButton's part: only the IconButton registers with an agent bridge.
   return (
-    <Tooltip content={label} shortcut={[]} side="bottom">
-      {button}
-    </Tooltip>
+    <AgentPart.Provider value>
+      {!tooltip || !label ? button : (
+        <Tooltip content={label} shortcut={[]} side="bottom">
+          {button}
+        </Tooltip>
+      )}
+    </AgentPart.Provider>
   );
 }

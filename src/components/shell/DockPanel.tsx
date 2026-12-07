@@ -68,7 +68,7 @@ export function DockPanel(props: DockPanelProps) {
         <Tabs
           variant="underline" size="sm" aria-label={typeof title === "string" ? `${title} views` : "Views"}
           items={tabs.map((t) => ({ value: t.id, label: t.label, count: t.count }))}
-          value={tab} onValueChange={setTab}
+          value={tab} onValueChange={(v) => setTab(v)}
           className="min-h-0 flex-1 gap-0 [&>[role=tablist]]:shrink-0 [&>[role=tablist]]:px-2.5"
         >
           {/* Every tab has a panel so each aria-controls resolves. The body lives in one stable panel (key "body") whose

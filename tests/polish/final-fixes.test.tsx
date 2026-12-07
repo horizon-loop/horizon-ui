@@ -88,7 +88,7 @@ test("InlineEdit ignores Enter and Escape while an IME is composing", async () =
   expect(screen.getByRole("textbox")).toBeTruthy();
   expect(onValueChange).not.toHaveBeenCalled();
   fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
-  expect(onValueChange).toHaveBeenCalledWith("x");
+  expect(onValueChange).toHaveBeenCalledWith("x", expect.objectContaining({ source: "user" }));
 });
 test("Terminal input ignores Enter while an IME is composing", () => {
   const onCommand = vi.fn();

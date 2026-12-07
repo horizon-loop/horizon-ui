@@ -44,7 +44,7 @@ test("AppFrame left is omitted with null and resizes from the keyboard", () => {
   const [leftSep, rightSep] = screen.getAllByRole("separator");
   expect(leftSep.getAttribute("aria-valuenow")).toBe("280");
   fireEvent.keyDown(leftSep, { key: "ArrowRight" });
-  expect(onLeft).toHaveBeenLastCalledWith(296);
+  expect(onLeft).toHaveBeenLastCalledWith(296, expect.objectContaining({ source: "user" }));
   // The right panel is anchored to the right edge, so moving its divider left makes it wider.
   expect(rightSep.getAttribute("aria-valuenow")).toBe("380");
 });
@@ -62,7 +62,7 @@ test("SettingsLayout shows the selected page as a breadcrumb title and reports s
   wrap(<SettingsLayout onSelectedChange={onSelectedChange} />);
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Apollo › Models");
   await userEvent.click(screen.getByRole("treeitem", { name: /Font/ }));
-  expect(onSelectedChange).toHaveBeenLastCalledWith("editor-font");
+  expect(onSelectedChange).toHaveBeenLastCalledWith("editor-font", expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Editor › Font");
 });
 
@@ -115,14 +115,14 @@ test("AppFrame right (anchored) and bottom dividers resize from the keyboard", (
   // DOM order: the bottom divider sits inside the centre column, before the right divider.
   const [bottomSep, rightSep] = seps;
   fireEvent.keyDown(rightSep, { key: "ArrowLeft" });
-  expect(onRight).toHaveBeenLastCalledWith(396);
+  expect(onRight).toHaveBeenLastCalledWith(396, expect.objectContaining({ source: "user" }));
   fireEvent.keyDown(rightSep, { key: "ArrowRight" });
-  expect(onRight).toHaveBeenLastCalledWith(364);
+  expect(onRight).toHaveBeenLastCalledWith(364, expect.objectContaining({ source: "user" }));
   expect(bottomSep.getAttribute("aria-orientation")).toBe("horizontal");
   fireEvent.keyDown(bottomSep, { key: "ArrowUp" });
-  expect(onBottom).toHaveBeenLastCalledWith(236);
+  expect(onBottom).toHaveBeenLastCalledWith(236, expect.objectContaining({ source: "user" }));
   fireEvent.keyDown(bottomSep, { key: "ArrowDown" });
-  expect(onBottom).toHaveBeenLastCalledWith(204);
+  expect(onBottom).toHaveBeenLastCalledWith(204, expect.objectContaining({ source: "user" }));
 });
 
 test("AppFrame without panels has no dividers", () => {

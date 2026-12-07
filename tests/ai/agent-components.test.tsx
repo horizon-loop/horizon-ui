@@ -71,7 +71,7 @@ test("Blueprint steps through a flow: current edge animated, past lit, next fain
   expect(state("n:processor>n:data")).toBe("off");
   expect(node("SSE stream").hasAttribute("data-current")).toBe(true);
   await userEvent.click(screen.getByRole("button", { name: "Next step" }));
-  expect(onStepChange).toHaveBeenLastCalledWith(3);
+  expect(onStepChange).toHaveBeenLastCalledWith(3, expect.objectContaining({ source: "user" }));
   expect(screen.getByText("Step 4 of 5")).toBeTruthy();
   expect(state("n:processor>n:registry")).toBe("cur");
   await userEvent.click(screen.getByRole("button", { name: "Next step" }));
@@ -84,7 +84,7 @@ test("Blueprint step is controllable", async () => {
   wrap(<Blueprint {...DEMO_BLUEPRINT} step={0} onStepChange={onStepChange} />);
   expect((screen.getByRole("button", { name: "Previous step" }) as HTMLButtonElement).disabled).toBe(true);
   await userEvent.click(screen.getByRole("button", { name: "Next step" }));
-  expect(onStepChange).toHaveBeenCalledWith(1);
+  expect(onStepChange).toHaveBeenCalledWith(1, expect.objectContaining({ source: "user" }));
   expect(screen.getByText("Step 1 of 5")).toBeTruthy();
 });
 
@@ -92,14 +92,14 @@ test("Blueprint opens a group from its label, shows a breadcrumb and goes back w
   const onLevelChange = vi.fn();
   wrap(<Blueprint onLevelChange={onLevelChange} />);
   await userEvent.click(screen.getByRole("button", { name: /^Open Client app/ }));
-  expect(onLevelChange).toHaveBeenCalledWith("client");
+  expect(onLevelChange).toHaveBeenCalledWith("client", expect.objectContaining({ source: "user" }));
   const crumb = screen.getByRole("navigation", { name: "Diagram level" });
   expect(within(crumb).getByText("Client app").getAttribute("aria-current")).toBe("location");
   expect(screen.queryByText("Model")).toBeNull();
   expect(screen.getByText("from SSE stream")).toBeTruthy();
   node("Processor").focus();
   fireEvent.keyDown(node("Processor"), { key: "Escape" });
-  expect(onLevelChange).toHaveBeenLastCalledWith("");
+  expect(onLevelChange).toHaveBeenLastCalledWith("", expect.objectContaining({ source: "user" }));
   expect(screen.getByText("Model")).toBeTruthy();
 });
 
@@ -154,7 +154,7 @@ test("Blueprint flow menu picks another flow and restarts it", async () => {
   wrap(<Blueprint onFlowChange={onFlowChange} />);
   await userEvent.click(screen.getByRole("button", { name: "Flow: Render a reply" }));
   await userEvent.click(await screen.findByRole("menuitemradio", { name: "Send an answer" }));
-  expect(onFlowChange).toHaveBeenCalledWith("answer");
+  expect(onFlowChange).toHaveBeenCalledWith("answer", expect.objectContaining({ source: "user" }));
   expect(screen.getByText("Step 1 of 2")).toBeTruthy();
 });
 
@@ -177,7 +177,7 @@ test("Question: one answer, the recommendation starred, trade-offs on the open r
   expect(screen.getByText("Fast")).toBeTruthy();
   expect(alpha.closest("[data-option-id]")!.textContent).toContain("Recommended");
   await userEvent.click(beta);
-  expect(onValueChange).toHaveBeenLastCalledWith(["b"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["b"], expect.objectContaining({ source: "user" }));
   expect(screen.getByText("1 picked · not sent yet")).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: "Send answer" }));
   expect(onSubmit).toHaveBeenCalledWith(["b"], undefined);
@@ -213,10 +213,10 @@ test("Question: Tell me more is its own answer, and several answers use checkbox
   const boxes = screen.getAllByRole("checkbox");
   expect(boxes.map((b) => b.getAttribute("aria-checked"))).toEqual(["true", "false", "false"]);
   await userEvent.click(boxes[1]);
-  expect(onValueChange).toHaveBeenLastCalledWith(["a", "b"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["a", "b"], expect.objectContaining({ source: "user" }));
   expect(screen.getByText("2 picked")).toBeTruthy();
   await userEvent.click(screen.getByRole("checkbox", { name: "Tell me more" }));
-  expect(onValueChange).toHaveBeenLastCalledWith(["more"]);
+  expect(onValueChange).toHaveBeenLastCalledWith(["more"], expect.objectContaining({ source: "user" }));
   expect(screen.getByText("Tell me more · not sent yet")).toBeTruthy();
 });
 
@@ -231,7 +231,7 @@ test("Question: picking Tell me more opens its field, typing writes moreText, Se
   expect(field.placeholder).toBe("What should omp explain?");
   expect(screen.getByRole("button", { name: "Ask" })).toBeTruthy();
   await userEvent.type(field, "Why?");
-  expect(onMoreTextChange).toHaveBeenLastCalledWith("Why?");
+  expect(onMoreTextChange).toHaveBeenLastCalledWith("Why?", expect.objectContaining({ source: "user" }));
   await userEvent.type(field, "{Enter}");
   expect(onSubmit).toHaveBeenCalledWith(["more"], undefined);
 });
@@ -336,7 +336,7 @@ test("ReviewFinding: choosing a finding in the list opens it; active is controll
   const onActiveChange = vi.fn();
   wrap(<ReviewFinding onActiveChange={onActiveChange} />);
   await userEvent.click(screen.getByRole("button", { name: /^Major: Backoff ignores/ }));
-  expect(onActiveChange).toHaveBeenCalledWith("retry-after");
+  expect(onActiveChange).toHaveBeenCalledWith("retry-after", expect.objectContaining({ source: "user" }));
   expect(screen.getByRole("article", { name: "Backoff ignores the gateway's Retry-After header" })).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Blocker: A retry can charge/ })).toBeTruthy();
   act(() => { (document.activeElement as HTMLElement | null)?.blur(); });

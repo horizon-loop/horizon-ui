@@ -1,11 +1,14 @@
 import { RadioGroup as RRadioGroup } from "radix-ui";
-import { createContext, useContext, useId } from "react";
+import { createContext, useContext, useId, useRef } from "react";
 import type { Ref } from "react";
 import { cn } from "../../lib/cn";
 import type { ControlState } from "../../lib/types";
 import { useControllable } from "../../lib/useControllable";
 import { CHOICE_DESCRIPTION, CHOICE_DISABLED, CHOICE_FOCUS, CHOICE_LIVE_OFF_ATTR, CHOICE_LIVE_ON_ATTR, CHOICE_OFF_ATTR, CHOICE_ROW, choiceState } from "./choice";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
+import { setRefs } from "../../lib/setRefs";
 
 export interface RadioOption { value: string; label: React.ReactNode; description?: React.ReactNode; disabled?: boolean }
 
@@ -13,7 +16,8 @@ export interface RadioGroupProps {
   options?: RadioOption[];
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** The chosen value, with who chose it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: string, details: ChangeDetails) => void;
   orientation?: "vertical" | "horizontal";
   disabled?: boolean;
   /** Custom layout made of `Radio` items; used when `options` is omitted. */
@@ -67,11 +71,17 @@ export function RadioGroup(props: RadioGroupProps) {
     defaultValue: defaultValue ?? (demo ? DEFAULT_OPTIONS[0].value : ""),
     onChange: onValueChange,
   });
+  const root = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({
+    kind: "RadioGroup", element: root, disabled, state: { value: current },
+    items: items ? itemsOf(items) : [...(root.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]') ?? [])].map((b) => ({ value: b.value, label: (b.closest("label") ?? b.parentElement)?.textContent?.trim() || b.value })),
+    actions: { setValue: (v: string) => setCurrent(v, "agent") },
+  }));
   return (
     <RRadioGroup.Root
-      ref={ref}
+      ref={setRefs(root, ref)}
       value={current}
-      onValueChange={setCurrent}
+      onValueChange={(v) => setCurrent(v)}
       orientation={orientation}
       disabled={disabled}
       aria-label={ariaLabel}

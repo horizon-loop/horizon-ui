@@ -9,6 +9,8 @@ import { useSlidingBox } from "../../lib/useSlidingBox";
 import * as Icons from "../../icons/index";
 import { Counter } from "../data/Counter";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { itemsOf, useAgentNode } from "../../lib/useAgentNode";
 
 export interface TabItem { value: string; label: ReactNode; icon?: ReactNode; count?: number; disabled?: boolean; closable?: boolean }
 export interface TabsProps {
@@ -16,7 +18,8 @@ export interface TabsProps {
   items?: TabItem[];
   value?: string;
   defaultValue?: string;
-  onValueChange?: (v: string) => void;
+  /** The selected tab, with who selected it (`details.source`); `details.cancel()` keeps the current one. */
+  onValueChange?: (v: string, details: ChangeDetails) => void;
   /** Called when a closable tab's close button is pressed, or Delete or Backspace is pressed on the focused tab. */
   onClose?: (value: string) => void;
   /** `pill` (default): a well with a sliding keycap. `underline`: dense chrome with a sliding ink bar. */
@@ -77,10 +80,16 @@ export function Tabs(props: TabsProps) {
   } = props;
   const [current, setCurrent] = useControllable<string>({ value, defaultValue: defaultValue ?? items[0]?.value ?? "", onChange: onValueChange });
   const list = useRef<HTMLDivElement>(null);
+  useAgentNode(() => ({
+    kind: "Tabs", element: list, state: { value: current },
+    items: itemsOf(items.map((it) => ({ value: it.value, label: it.label, disabled: it.disabled }))),
+    reveals: children == null ? undefined : items.map((it) => it.value),
+    actions: { setValue: (v: string) => setCurrent(v, "agent"), open: (v: string) => setCurrent(v, "agent") },
+  }));
   const { box, animate } = useSlidingBox(list, '[role="tab"][data-state="active"]', [current, items, size, variant]);
   return (
     <Present.Provider value>
-      <RTabs.Root ref={ref} value={current} onValueChange={setCurrent} className={cn("flex flex-col gap-3", className)}>
+      <RTabs.Root ref={ref} value={current} onValueChange={(v) => setCurrent(v)} className={cn("flex flex-col gap-3", className)}>
         <RTabs.List ref={list} aria-label={ariaLabel} className={cn(LIST[variant], variant === "pill" && "self-start")}>
           {/* Always rendered (hidden until measured) so its classes exist in static markup. The inline transition-duration keeps the first position from gliding in. */}
           <span

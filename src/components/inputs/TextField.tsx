@@ -7,6 +7,8 @@ import { useFieldWiring } from "./field";
 import { FIELD_BARE, WELL_BASE, WELL_DISABLED, WELL_HEIGHT, WELL_VALIDATION, focusField, setRefs, wellState } from "./well";
 import type { Validation } from "./well";
 import { isDemo } from "../../lib/demo";
+import type { ChangeDetails } from "../../lib/changeDetails";
+import { setNativeValue, useAgentText } from "../../lib/useAgentText";
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
   size?: ControlSize;
@@ -22,6 +24,9 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   clearable?: boolean;
   onClear?: () => void;
   mono?: boolean;
+  /** The new text on every change, with who made it (`details.source`: "user" or "agent"). `details.cancel()` keeps the
+   * old text, and `onChange` doesn't fire. */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -60,6 +65,7 @@ export function TextField(props: TextFieldProps) {
     value,
     defaultValue,
     onChange,
+    onValueChange,
     "aria-describedby": describedByProp,
     required: requiredProp,
     ...rest
@@ -70,13 +76,12 @@ export function TextField(props: TextFieldProps) {
   const [innerFilled, setInnerFilled] = useState(isFilled(defaultValue));
   const filled = value !== undefined ? isFilled(value) : innerFilled;
   const ws = wellState(state);
+  const changed = useAgentText("TextField", inputRef, onValueChange, disabled);
 
   const clear = () => {
     const el = inputRef.current;
     if (el) {
-      // Native setter + input event so React's onChange fires for controlled and uncontrolled fields.
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, "");
-      el.dispatchEvent(new Event("input", { bubbles: true }));
+      setNativeValue(el, "");
       el.focus();
     }
     onClear?.();
@@ -108,6 +113,7 @@ export function TextField(props: TextFieldProps) {
         value={value}
         defaultValue={defaultValue}
         onChange={(e) => {
+          if (!changed(e.target.value)) return;
           setInnerFilled(isFilled(e.target.value));
           onChange?.(e);
         }}

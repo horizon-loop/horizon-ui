@@ -29,7 +29,7 @@ test("⌘K opens the dialog", async () => {
   const onOpenChange = vi.fn();
   render(<CommandPalette items={items} onOpenChange={onOpenChange} />);
   await userEvent.keyboard("{Meta>}k{/Meta}");
-  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(onOpenChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: "user" }));
 });
 
 test("Ctrl+K opens, the dialog is named, and focus lands in the input", async () => {
@@ -51,7 +51,7 @@ test("⌘K while open closes (toggle)", async () => {
   const onOpenChange = vi.fn();
   render(<CommandPalette defaultOpen items={items} onOpenChange={onOpenChange} />);
   await userEvent.keyboard("{Meta>}k{/Meta}");
-  expect(onOpenChange).toHaveBeenCalledWith(false);
+  expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("arrow keys move aria-activedescendant, skipping nothing, and Enter selects that row then closes", async () => {
@@ -66,7 +66,7 @@ test("arrow keys move aria-activedescendant, skipping nothing, and Enter selects
   expect(input.getAttribute("aria-activedescendant")).toBe(opts[1].id);
   await userEvent.keyboard("{Enter}");
   expect(onSelect).toHaveBeenCalledTimes(1);
-  expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ source: "user" }));
 });
 
 test("combobox controls the listbox", () => {
@@ -185,7 +185,7 @@ test("query is controllable and reports changes", async () => {
   render(<CommandPalette inline items={items} query="rate" onQueryChange={onQueryChange} />);
   expect(screen.getAllByRole("option")).toHaveLength(1);
   await userEvent.type(screen.getByRole("combobox"), "x");
-  expect(onQueryChange).toHaveBeenCalledWith("ratex");
+  expect(onQueryChange).toHaveBeenCalledWith("ratex", expect.objectContaining({ source: "user" }));
 });
 
 test("default items are neutral and the default footer renders", () => {
