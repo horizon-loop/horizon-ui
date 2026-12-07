@@ -1,6 +1,7 @@
 /* A2UI validation the way scripts/a2ui-scenarios-check.ts does it: every message through @horizonloop/a2ui's processor
  * (both catalogs, HorizonUI and basic), one at a time so each rejection names its message. Strict validation checks
- * every literal prop against the catalog and rejects dangling references and orphans.
+ * every literal prop and component type against the catalog and rejects dangling references, orphans and a missing
+ * root; relaxed allows only those three, which a surface streamed in parts passes through.
  *
  * The processor stops at a message's first fault and words union failures badly, so a rejected message is looked at
  * again, fault by fault: its own fields (explainMessage), each of its components on its own with every failing prop
@@ -8,8 +9,7 @@
  * runs once more, with those faults repaired and the tree checks off, for what is left (a cycle, a child a container
  * does not accept, a surface sent twice). Valid input costs one pass. Loaded on first use: it bundles the renderer,
  * React included. */
-import { RELAXED_VALIDATION, STRICT_VALIDATION } from "@a2ui/web_core";
-import type { ValidationConfig } from "@a2ui/web_core";
+import { STRICT_VALIDATION } from "@a2ui/web_core";
 import type { ProcessableMessagePayload } from "@a2ui/web_core";
 import {
   catalogFor, catalogPropNames, createHorizonProcessor, explainMessage, explainProp, horizonBasicCatalog, horizonCatalog,
@@ -41,15 +41,14 @@ export interface A2uiReport {
 const MAX_PER_MESSAGE = 20;
 
 const CATALOGS = [horizonCatalog, horizonBasicCatalog];
-// Each component on its own: only its props are judged, not the references to and from it (and, relaxed, not whether
-// its type is in the catalog).
-const ISOLATED = { ...STRICT_VALIDATION, allowOrphanComponents: true, allowDanglingReferences: true, allowMissingRoot: true };
+// Relaxed validation, and each component on its own: props and types judged as strictly, but not the references to and
+// from it (a surface streamed in parts has orphans, dangling children and no root yet).
+const STREAMING = { ...STRICT_VALIDATION, allowOrphanComponents: true, allowDanglingReferences: true, allowMissingRoot: true };
 // The second pass: the tree and unknown types are already reported, so the processor looks past them.
-const PAST_REPORTED = { ...ISOLATED, allowUnknownElements: true };
+const PAST_REPORTED = { ...STREAMING, allowUnknownElements: true };
 
 export function validateMessages(messages: unknown[], strict: boolean): A2uiReport {
-  const config = strict ? { validationConfig: STRICT_VALIDATION } : undefined;
-  const processor = createHorizonProcessor(undefined, config);
+  const processor = createHorizonProcessor(undefined, { validationConfig: strict ? STRICT_VALIDATION : STREAMING });
   const rejected = new Map<number, unknown>();
   messages.forEach((m, i) => {
     try {
@@ -72,12 +71,12 @@ export function validateMessages(messages: unknown[], strict: boolean): A2uiRepo
     // A repaired message lets the second pass check the rest of the sequence (an updateComponents after a faulty
     // createSurface would otherwise only say its surface does not exist).
     if (own.length) patched[i] = repairMessage(patched[i], CATALOGS);
-    const props = propProblems(m, i + 1, catalogOf, strict ? ISOLATED : RELAXED_VALIDATION);
+    const props = propProblems(m, i + 1, catalogOf);
     standIn(patched[i], props, catalogOf);
     byMessage.set(i, byComponent([...own.map((f) => fault(m, i + 1, f)), ...props, ...(tree.get(i) ?? []).map((f) => fault(m, i + 1, f))]));
   }
 
-  const again = createHorizonProcessor(undefined, strict ? { validationConfig: PAST_REPORTED } : undefined);
+  const again = createHorizonProcessor(undefined, { validationConfig: PAST_REPORTED });
   let reported = false;
   messages.forEach((m, i) => {
     let error: unknown;
@@ -166,17 +165,17 @@ function componentList(m: unknown): { key: string; components: unknown[]; surfac
   return undefined;
 }
 
-/** Every bad prop of every component in message `n`, each with its path and what the catalog expects. Components are
- * judged against their surface's catalog, or HorizonUI's when the surface names one the renderer lacks (reported on its
- * createSurface). */
-function propProblems(m: unknown, n: number, catalogOf: Map<string, string>, isolatedConfig: ValidationConfig): A2uiProblem[] {
+/** Every bad prop of every component in message `n`, each with its path and what the catalog expects: each component
+ * on its own, as strictly in relaxed mode (an unknown type included). Components are judged against their surface's
+ * catalog, or HorizonUI's when the surface names one the renderer lacks (reported on its createSurface). */
+function propProblems(m: unknown, n: number, catalogOf: Map<string, string>): A2uiProblem[] {
   const list = componentList(m);
   if (!list) return [];
   const catalog = catalogFor(CATALOGS, list.surfaceId && catalogOf.get(list.surfaceId));
   const out: A2uiProblem[] = [];
   list.components.forEach((c, j) => {
     if (!isRecord(c)) return;
-    const isolated = createHorizonProcessor(undefined, { validationConfig: isolatedConfig });
+    const isolated = createHorizonProcessor(undefined, { validationConfig: STREAMING });
     try {
       isolated.processMessages([
         { version: "1.0", createSurface: { surfaceId: "check", catalogId: catalog.id } },

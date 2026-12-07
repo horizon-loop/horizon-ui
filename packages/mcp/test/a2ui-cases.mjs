@@ -115,11 +115,40 @@ export const CASES = [
       assert.match(report, /^A2UI JSONL line 2 is not valid JSON: /);
     },
   },
+  {
+    name: "relaxed: an unknown component type is still reported",
+    strict: false,
+    messages: update({ id: "root", component: "Column", children: ["fw"] }, { id: "fw", component: "FancyWidget" }),
+    expect(report) {
+      assert.match(report, /^1 problem in 1 of 2 messages \(relaxed validation\)/);
+      assert.match(report, /component "fw" \(FancyWidget\) at \/updateComponents\/components\/1\/component: Unknown component type 'FancyWidget'/);
+    },
+  },
+  {
+    name: "relaxed: a dangling child and an orphan pass",
+    strict: false,
+    messages: update(
+      { id: "root", component: "Column", children: ["a", "missing"] },
+      { id: "a", component: "Text", text: "Hi" },
+      { id: "orphan", component: "Text", text: "alone" },
+    ),
+    expect(report) {
+      assert.match(report, /^ok: 2 messages pass relaxed validation/);
+    },
+  },
+  {
+    name: "relaxed: no root yet passes",
+    strict: false,
+    messages: update({ id: "a", component: "Text", text: "Hi" }),
+    expect(report) {
+      assert.match(report, /^ok: 2 messages pass relaxed validation/);
+    },
+  },
 ];
 
 export async function checkReports(call, textOf) {
   for (const c of CASES) {
-    const report = textOf(await call("validate_a2ui", { messages: c.messages }));
+    const report = textOf(await call("validate_a2ui", { messages: c.messages, ...(c.strict === false ? { strict: false } : {}) }));
     try {
       c.expect(report);
     } catch (e) {

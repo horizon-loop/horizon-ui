@@ -100,7 +100,7 @@ args = ["-y", "@horizonloop/mcp"]
 | `get_component` | `name`, `runtime?` | The component's Markdown page: import, description, props table with types and defaults, keyboard, examples, related components. `runtime` (`compose`, `swiftui` or `gpui`) adds its native counterpart and a usage snippet. |
 | `get_install` | `framework` | That framework's setup steps with code: `react`, `android`, `ios`, `kmp`, `compose`, `macos`, `gpui`, `zgx`. An unknown id lists the valid ones. |
 | `get_tokens` | `category?` | Design tokens with their CSS variables and Tailwind utilities, light and dark: `colors`, `spacing`, `radius`, `text`, `shadow`, `gradient`, `font`, `motion`. All of them when omitted. |
-| `validate_a2ui` | `messages`, `strict = true` | Runs A2UI 1.0 messages (a JSON array, one envelope, or JSONL text) through the `@horizonloop/a2ui` processor, both catalogs, strict validation by default. Returns `ok`, or every problem, up to 20 per message: a message's own fields (a version other than `"1.0"`, an unknown catalog, an unknown key), each component's props, and the tree (no `root`, a child id no component has, a component nothing under the root lists), each with its component id and type, the JSON path of the faulty value in the message, and what is expected there (`expected one of "low", "medium", "high", got "extreme"`). |
+| `validate_a2ui` | `messages`, `strict = true` | Runs A2UI 1.0 messages (a JSON array, one envelope, or JSONL text) through the `@horizonloop/a2ui` processor, both catalogs, strict validation by default. Returns `ok`, or every problem, up to 20 per message: a message's own fields (a version other than `"1.0"`, an unknown catalog, an unknown key), each component's props, and the tree (no `root`, a child id no component has, a component nothing under the root lists), each with its component id and type, the JSON path of the faulty value in the message, and what is expected there (`expected one of "low", "medium", "high", got "extreme"`). `strict: false` allows only the tree faults a surface streamed in parts has (orphans, dangling children, no root yet); unknown component types and bad props are still reported. |
 | `render` | `target`, `theme = light`, `width?` | A PNG of a component's first story (`target: "Button"`) or of A2UI messages, drawn by HorizonUI in a headless browser. Local server only. |
 
 ## Resources
@@ -126,7 +126,7 @@ The package's bin, `horizonui-mcp`, is the MCP server when run with no command, 
 npx -y @horizonloop/mcp shot Button --theme dark --out button.png
 npx -y @horizonloop/mcp shot surface.jsonl --width 640
 
-# Validate A2UI messages (strict; --relaxed for the processor's default checks). Exits 1 when a message is rejected.
+# Validate A2UI messages (strict; --relaxed allows orphans, dangling children and a missing root). Exits 1 when a message is rejected.
 npx -y @horizonloop/mcp validate surface.jsonl
 ```
 

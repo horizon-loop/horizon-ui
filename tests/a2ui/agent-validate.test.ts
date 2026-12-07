@@ -71,3 +71,19 @@ test("JSONL text is checked like the array it holds", () => {
   expect(validate(fiveFaults.map((m) => JSON.stringify(m)).join("\n")).errors.map((e) => e.path)).toEqual(fivePaths);
   expect(validate(update([{ id: "root", component: "Text", text: "Hello" }]).map((m) => JSON.stringify(m)).join("\n")).ok).toBe(true);
 });
+
+test("relaxed: an unknown component type is still reported", () => {
+  const result = validate(update([{ id: "root", component: "Column", children: ["fw"] }, { id: "fw", component: "FancyWidget" }]), { strict: false });
+  expect(result.errors.map((e) => e.path)).toEqual(["/1/updateComponents/components/1/component"]);
+  expect(result.errors[0].message).toMatch(/^FancyWidget "fw": component: Unknown component type 'FancyWidget'/);
+});
+
+test("relaxed: a dangling child, an orphan and no root yet pass", () => {
+  const tree = update([
+    { id: "root", component: "Column", children: ["a", "missing"] },
+    { id: "a", component: "Text", text: "Hi" },
+    { id: "orphan", component: "Text", text: "alone" },
+  ]);
+  expect(validate(tree, { strict: false }).errors).toEqual([]);
+  expect(validate(update([{ id: "a", component: "Text", text: "Hi" }]), { strict: false }).errors).toEqual([]);
+});

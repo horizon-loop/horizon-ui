@@ -20,7 +20,8 @@ Usage:
       --width <px>         viewport width in CSS pixels (default: the story's size, else 960; 720 for A2UI)
   horizonui-mcp validate <file|-> [--relaxed]
       Validate A2UI messages (.json array or .jsonl; - reads stdin) against the HorizonUI catalog, strictly unless
-      --relaxed. Exits 1 when a message is rejected.
+      --relaxed, which allows orphans, dangling children and a missing root (a surface streamed in parts) and checks
+      the rest as strictly. Exits 1 when a message is rejected.
   horizonui-mcp help`;
 
 const read = (file: string) => readFileSync(file === "-" ? 0 : file, "utf8");
