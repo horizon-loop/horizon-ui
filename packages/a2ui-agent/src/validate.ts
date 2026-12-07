@@ -3,7 +3,7 @@
  * looked for on its own: every message's own fields (explainMessage), every component's props (explainProp), the tree
  * each message leaves (structureFaults), in one pass, which is what a repair turn needs. The same checks and words as the
  * MCP server's validate_a2ui. */
-import { RELAXED_VALIDATION, STRICT_VALIDATION, type ProcessableMessagePayload } from "@a2ui/web_core";
+import { DataModel, RELAXED_VALIDATION, STRICT_VALIDATION, type ProcessableMessagePayload } from "@a2ui/web_core";
 import {
   catalogFor, createHorizonProcessor, explainMessage, explainProp, horizonBasicCatalog, horizonCatalog, repairMessage, standInProp,
   structureFaults, type PropCatalog,
@@ -171,31 +171,6 @@ function capPerMessage(errors: ValidationError[]): ValidationError[] {
   return out;
 }
 
-function getPointer(root: unknown, pointer: string): unknown {
-  if (pointer === "/" || pointer === "") return root;
-  return pointer.split("/").slice(1).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"))
-    .reduce<unknown>((node, key) => (Array.isArray(node) ? node[Number(key)] : isObject(node) ? node[key] : undefined), root);
-}
-
-function setPointer(model: Record<string, unknown>, pointer: string | undefined, value: unknown): Record<string, unknown> {
-  if (!pointer || pointer === "/") return isObject(value) ? structuredClone(value) : {};
-  const keys = pointer.split("/").slice(1).map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"));
-  const last = keys.pop() ?? "";
-  let node: Record<string, unknown> = model;
-  for (const key of keys) {
-    const next = node[key];
-    if (isObject(next)) node = next;
-    else {
-      const fresh: Record<string, unknown> = {};
-      node[key] = fresh;
-      node = fresh;
-    }
-  }
-  if (value === null) delete node[last];
-  else node[last] = structuredClone(value);
-  return model;
-}
-
 const isolated = { ...STRICT_VALIDATION, allowOrphanComponents: true, allowDanglingReferences: true, allowMissingRoot: true };
 // The sequence pass once faults are reported: the tree and unknown types are structureFaults' and the component checks',
 // so the processor looks past them to what is left (a cycle, a child a container does not accept).
@@ -203,13 +178,13 @@ const pastReported = { ...isolated, allowUnknownElements: true };
 
 /** Checks one component's props; with `data`, checks its absolute bindings against the values they point at. Returns
  * the error and the component as checked (bindings replaced), so the error can quote the value that failed. */
-function checkComponent(c: Component, surfaceCatalog: string, data?: unknown): { error: ProcessorError; checked: Component } | undefined {
+function checkComponent(c: Component, surfaceCatalog: string, data?: DataModel): { error: ProcessorError; checked: Component } | undefined {
   let component = c;
   if (data !== undefined) {
     let bound = false;
     component = Object.fromEntries(Object.entries(c).map(([k, v]) => {
       const path = isObject(v) && typeof v["@path"] === "string" ? v["@path"] : undefined;
-      const value = path?.startsWith("/") ? getPointer(data, path) : undefined;
+      const value = path?.startsWith("/") ? valueAt(data, path) : undefined;
       if (value === undefined || value === null) return [k, v];
       bound = true;
       return [k, value];
@@ -224,6 +199,16 @@ function checkComponent(c: Component, surfaceCatalog: string, data?: unknown): {
     return undefined;
   } catch (error) {
     return { error: asProcessorError(error), checked: component };
+  }
+}
+
+/** The value at `path` in a surface's data, undefined when nothing is there or the path is one the renderer refuses
+ * (the binding's own check reports that). */
+function valueAt(data: DataModel, path: string): unknown {
+  try {
+    return data.get(path);
+  } catch {
+    return undefined;
   }
 }
 
@@ -257,18 +242,25 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
     }
   };
 
-  // The data model each surface ends with, to check bound props against.
-  const models = new Map<string, Record<string, unknown>>();
+  // The data each surface ends with, to check bound props against: the renderer's own data model, so a write into an
+  // array (`/run/plan/3`) lands in the array as it will when rendered.
+  const models = new Map<string, DataModel>();
   const catalogs = new Map<string, unknown>();
   for (const m of messages) {
     if (!isObject(m)) continue;
     if (isObject(m.createSurface) && typeof m.createSurface.surfaceId === "string") {
       catalogs.set(m.createSurface.surfaceId, m.createSurface.catalogId);
-      models.set(m.createSurface.surfaceId, isObject(m.createSurface.dataModel) ? structuredClone(m.createSurface.dataModel) : {});
+      models.set(m.createSurface.surfaceId, new DataModel(isObject(m.createSurface.dataModel) ? structuredClone(m.createSurface.dataModel) : {}));
     }
     const u = m.updateDataModel;
     if (isObject(u) && typeof u.surfaceId === "string") {
-      models.set(u.surfaceId, setPointer(models.get(u.surfaceId) ?? {}, typeof u.path === "string" ? u.path : undefined, u.value));
+      const model = models.get(u.surfaceId) ?? new DataModel();
+      models.set(u.surfaceId, model);
+      try {
+        model.set(typeof u.path === "string" ? u.path : "/", u.value);
+      } catch {
+        // A write the renderer refuses: the sequence pass reports it.
+      }
     }
   }
   const surfaceCatalog = (surface: string) => catalogFor(CATALOGS, catalogs.get(surface));
@@ -302,7 +294,7 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
         failed.set(`${i}/${j}`, [...unknown, ...invalid]);
         return;
       }
-      const withData = checkComponent(c, cat.id, models.get(list.surface) ?? {});
+      const withData = checkComponent(c, cat.id, models.get(list.surface) ?? new DataModel());
       if (withData) componentErrors(withData.checked, base, withData.error, cat, "with its bound data: ").forEach(add);
     });
   });

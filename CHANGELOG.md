@@ -20,6 +20,9 @@
   version fault points at `/version`, not `/createSurface/version`.
 - A component in a surface whose `catalogId` the renderer lacks is checked against the HorizonUI catalog, not
   reported once per component as an unknown catalog.
+- `@horizonloop/a2ui-agent`'s `validate()` no longer rejects a prop bound to a list that a later `updateDataModel`
+  writes an item of (`/run/plan/3`): it kept the surface's data in its own model, which turned the list into an object.
+  It now uses the renderer's data model, and every fixture in `a2ui/fixtures` passes it and `validate_a2ui`.
 
 ## 0.4.10 — 2026-12-07
 
