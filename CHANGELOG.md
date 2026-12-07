@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.18 — unreleased
+
+`@horizonloop/a2ui` 0.4.18.
+
+### Added
+
+- `@horizonloop/a2ui/openui`: `HorizonOpenUIRenderer`, OpenUI's `Renderer` with `horizonOpenUILibrary` inside a
+  `HorizonProvider`. The library's components need the provider; rendering them without it threw on the first tooltip.
+- `@horizonloop/a2ui/openui`: an input that takes A2UI checks takes OpenUI validation rules as its last prop, `rules`
+  (`{ required: true, maxLength: 24 }`; `required`, `email`, `url`, `numeric`, `minLength`, `maxLength`, `min`, `max`,
+  `pattern`). The first failing rule shows once the user changes the value, or inside a form that validates, when it
+  says.
+- `openui/`: what every HorizonUI OpenUI Lang client matches. `library.json` is the library's spec (`npm run
+  openui:spec`); `fixtures/` holds the A2UI fixtures as OpenUI Lang programs, whole and streamed, with lang-core's
+  results (`npm run openui:fixtures`); `spec-1.0/` holds OpenUI's own spec 1.0 cases, vendored. Both sets use the
+  layout of OpenUI's spec (Appendix B); `tests/openui` runs them on the web.
+
+### Fixed
+
+- OpenUI Lang: a `$variable` bound to a two-way prop (`TextField($name)`) stays bound, so it follows what the user
+  types; it was read once, as a value. The library's spec marks those props `$binding<…>`.
+- OpenUI Lang: child slots take components only. A string or plain object where a component belongs is now a parser
+  type mismatch, so a model's repair turn sees it, instead of rendering as text.
+
 ## 0.4.17 — unreleased
 
 `@horizonloop/ui` 0.4.17.

@@ -48,17 +48,20 @@ const approve = surfaceEl.querySelector('[data-a2ui-id="approve"]');
 ## OpenUI
 
 ```tsx
-import { Renderer } from "@openuidev/react-lang";
-import { horizonOpenUILibrary } from "@horizonloop/a2ui/openui";
+import { HorizonOpenUIRenderer, horizonOpenUILibrary } from "@horizonloop/a2ui/openui";
 
 const systemPrompt = horizonOpenUILibrary.prompt();
 
 export function AgentAnswer({ response, streaming }: { response: string; streaming: boolean }) {
-  return <Renderer response={response} library={horizonOpenUILibrary} isStreaming={streaming} onAction={(e) => sendToAgent(e)} />;
+  return <HorizonOpenUIRenderer response={response} isStreaming={streaming} onAction={(e) => sendToAgent(e)} />;
 }
 ```
 
-Programs start with `root = Column([...])`. Two-way props are reactive, so a `$variable` bound to an input follows what the user types.
+`HorizonOpenUIRenderer` is OpenUI's `Renderer` with the HorizonUI library inside a `HorizonProvider`; pass `theme`, `density` and `scale` like the provider's. To use OpenUI's `Renderer` directly, put it inside a `HorizonProvider`: the components need one, and tooltips throw without it.
+
+Programs start with `root = Column([...])`. Two-way props are reactive, so a `$variable` bound to an input follows what the user types. A child slot takes components only: the parser reports a string or a plain object there as a type mismatch. An input that takes A2UI checks takes OpenUI validation rules as its last prop, `rules` (`{ required: true, maxLength: 24 }`): the first failing rule shows once the user changes the value.
+
+The library's spec, `horizonOpenUILibrary.toSpec()`, is in the repository as [`openui/library.json`](https://github.com/horizon-loop/horizon-ui/blob/main/openui/library.json), beside the conformance suite every HorizonUI OpenUI client runs ([`openui/`](https://github.com/horizon-loop/horizon-ui/tree/main/openui)).
 
 ## Licence
 

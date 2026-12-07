@@ -3,10 +3,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Renderer } from "@openuidev/react-lang";
+import { createParser, parseStructuredRules, validate } from "@openuidev/lang-core";
 import type { ActionPayload } from "@a2ui/web_core";
 import { HorizonA2UISurface, createHorizonProcessor, horizonCatalog, views } from "../../packages/a2ui/src/index";
-import { horizonOpenUILibrary } from "../../packages/a2ui/src/openui";
+import { HorizonOpenUIRenderer, horizonOpenUILibrary } from "../../packages/a2ui/src/openui";
 import { classExists } from "../../scripts/class-matcher";
 
 const FIXTURES = readdirSync("a2ui/fixtures").filter((f) => f.endsWith(".json")).sort();
@@ -233,12 +233,43 @@ test("OpenUI Lang renders with the HorizonUI library", async () => {
     'stat = Stat("Build time", "3m 12s")',
     'btn = Button(@ToAssistant("Show the logs"), null, "primary", "Show logs")',
   ].join("\n");
-  render(<Renderer response={program} library={horizonOpenUILibrary} />);
+  render(<HorizonOpenUIRenderer response={program} />);
   await settle();
   expect(screen.getByText("Deploy finished")).toBeTruthy();
   expect(screen.getByText("3m 12s")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Show logs" })).toBeTruthy();
   expect(horizonOpenUILibrary.prompt().length).toBeGreaterThan(1000);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("OpenUI Lang: a child slot takes components only", () => {
+  const parser = createParser(horizonOpenUILibrary.toJSONSchema(), horizonOpenUILibrary.root);
+  const errors = (src: string) => parser.parse(src).meta.errors.map((e) => e.code);
+  expect(errors('root = Column([Text("hi")])')).toEqual([]);
+  expect(errors('root = Column(["ts"])')).toEqual(["type-mismatch"]);
+  expect(errors('root = Column([Card({label: "x"})])')).toEqual(["type-mismatch"]);
+});
+
+test("OpenUI Lang: a two-way prop stays bound to its $variable, and an input's rules show the first failing one", async () => {
+  const program = [
+    "root = Column([name, echo])",
+    '$name = "Ada"',
+    'name = TextField($name, "Name", null, null, null, null, null, null, null, {required: true, maxLength: 4})',
+    'echo = Text("Hello " + $name)',
+  ].join("\n");
+  render(<HorizonOpenUIRenderer response={program} />);
+  await settle();
+  const field = screen.getByRole("textbox", { name: "Name" });
+  expect(screen.getByText("Hello Ada")).toBeTruthy();
+  // No error before the user changes the value, though "Ada" passes anyway.
+  expect(field.getAttribute("aria-invalid")).not.toBe("true");
+  fireEvent.change(field, { target: { value: "Adam!" } });
+  await settle();
+  expect(screen.getByText("Hello Adam!")).toBeTruthy();
+  expect(screen.getByText(validate("Adam!", parseStructuredRules({ maxLength: 4 }))!)).toBeTruthy();
+  fireEvent.change(field, { target: { value: "Ada" } });
+  await settle();
+  expect(screen.queryByText(validate("Adam!", parseStructuredRules({ maxLength: 4 }))!)).toBeNull();
   expect(consoleErrors).toEqual([]);
 });
 
