@@ -2,7 +2,7 @@
 
 ## 0.4.18 — unreleased
 
-`@horizonloop/a2ui` 0.4.18.
+`@horizonloop/a2ui` 0.4.18. `@horizonloop/a2ui/openui` needs `@openuidev/react-lang` 1.3.
 
 ### Added
 
