@@ -3,14 +3,15 @@
  * every literal prop against the catalog and rejects dangling references and orphans.
  *
  * The processor stops at a message's first fault and words union failures badly, so a rejected message is looked at
- * again: each of its components on its own, every failing prop explained from the catalog schema (explain.ts), then the
- * whole sequence once more without those props, for the faults they hid (a dangling child, a missing root). Valid input
- * costs one pass. Loaded on first use: it bundles the renderer, React included. */
+ * again: each of its components on its own, every failing prop explained from the catalog schema (@horizonloop/a2ui's
+ * explainProp), then the whole sequence once more with stand-ins for those props, for the faults they hid (a dangling
+ * child, a missing root). Valid input costs one pass. Loaded on first use: it bundles the renderer, React included. */
 import { RELAXED_VALIDATION, STRICT_VALIDATION } from "@a2ui/web_core";
 import type { ValidationConfig } from "@a2ui/web_core";
 import type { ProcessableMessagePayload } from "@a2ui/web_core";
-import { createHorizonProcessor, horizonBasicCatalog, horizonCatalog, HORIZON_CATALOG_ID } from "@horizonloop/a2ui";
-import { explain, standIn, type Schema } from "./explain";
+import {
+  catalogPropNames, createHorizonProcessor, explainProp, horizonBasicCatalog, horizonCatalog, HORIZON_CATALOG_ID, standInProp,
+} from "@horizonloop/a2ui";
 import { isRecord, messageKind } from "./messages";
 
 export interface A2uiProblem {
@@ -70,8 +71,8 @@ export function validateMessages(messages: unknown[], strict: boolean): A2uiRepo
       const c = at ? list!.components[Number(at[1])] : undefined;
       const prop = at ? at[2].replace(/~1/g, "/").replace(/~0/g, "~") : "";
       if (!isRecord(c) || prop === "id" || prop === "component") continue;
-      const schema = typeof c.component === "string" ? shapeOf(c.component, catalogFor(list!.surfaceId, catalogOf))?.[prop] : undefined;
-      const value = schema && standIn(schema);
+      const { catalog } = catalogFor(list!.surfaceId, catalogOf);
+      const value = catalog && typeof c.component === "string" ? standInProp(catalog, c.component, prop) : undefined;
       if (value === undefined) delete c[prop];
       else c[prop] = value;
     }
@@ -137,11 +138,6 @@ function catalogFor(surfaceId: string | undefined, catalogOf: Map<string, string
   return { id, catalog: CATALOGS.find((c) => c.id === id) };
 }
 
-/** A catalog component's props: its schema is a zod object. */
-function shapeOf(type: string, { catalog }: SurfaceCatalog): Record<string, Schema> | undefined {
-  return (catalog?.components.get(type)?.schema as unknown as Schema | undefined)?.shape;
-}
-
 /** Every bad prop of every component in message `n`, each with its path and what the catalog expects. */
 function propProblems(m: unknown, n: number, catalogOf: Map<string, string>, isolatedConfig: ValidationConfig): A2uiProblem[] {
   const list = componentList(m);
@@ -161,11 +157,11 @@ function propProblems(m: unknown, n: number, catalogOf: Map<string, string>, iso
       const base = `/${list.key}/components/${j}`;
       const type = typeof c.component === "string" ? c.component : undefined;
       const who = { message: n, kind: list.key, surfaceId: list.surfaceId, componentId: typeof c.id === "string" ? c.id : undefined, component: type };
-      const shape = type ? shapeOf(type, where) : undefined;
-      const props = isRecord(e) && Array.isArray(e.details)
+      const known = type && where.catalog ? catalogPropNames(where.catalog, type) : undefined;
+      const failing = isRecord(e) && Array.isArray(e.details)
         ? [...new Set(e.details.flatMap((d) => (isRecord(d) && typeof d.path === "string" ? [d.path.split("/")[1] ?? ""] : [])))]
         : [];
-      if (!shape || !props.length || props.some((p) => !p)) {
+      if (!known || !where.catalog || !type || !failing.length || failing.some((p) => !p)) {
         // No schema to read (an unknown type), or an error about the component as a whole: the renderer's words, with
         // its path moved from the one-component check message to this one.
         const at = isRecord(e) && typeof e.path === "string" ? e.path.replace(/^\/components\/0/, "") : "";
@@ -173,9 +169,10 @@ function propProblems(m: unknown, n: number, catalogOf: Map<string, string>, iso
         return;
       }
       const before = out.length;
-      for (const p of props) {
-        if (p in shape) out.push(...explain(shape[p], c[p], `${base}/${p}`).map((x) => ({ ...who, error: x.message, path: x.path })));
-        else out.push({ ...who, error: `"${p}" is not a prop of ${type}; its props: ${Object.keys(shape).join(", ")}`, path: `${base}/${p}` });
+      for (const p of failing) {
+        const issues = explainProp(where.catalog, type, p, c[p], `${base}/${p}`);
+        if (issues) out.push(...issues.map((x) => ({ ...who, error: x.message, path: x.path })));
+        else out.push({ ...who, error: `"${p}" is not a prop of ${type}; its props: ${known.join(", ")}`, path: `${base}/${p}` });
       }
       if (out.length === before) out.push({ ...who, error: e instanceof Error ? e.message : String(e), path: base });
     }

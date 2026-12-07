@@ -1,10 +1,17 @@
 /* Validates what an agent sent with the renderer's own checks: @horizonloop/a2ui's processor with A2UI strict validation,
  * the same path scripts/a2ui-scenarios-check.ts takes. The processor stops at the first problem, so each component is
- * also checked on its own: one pass reports every bad prop, which is what a repair turn needs. */
+ * also checked on its own: one pass reports every bad prop, which is what a repair turn needs. Each bad prop is explained
+ * from the catalog schema by @horizonloop/a2ui's explainProp, the same words as the MCP server's validate_a2ui. */
 import { RELAXED_VALIDATION, STRICT_VALIDATION, type ProcessableMessagePayload } from "@a2ui/web_core";
-import { createHorizonProcessor } from "@horizonloop/a2ui";
+import { createHorizonProcessor, explainProp, horizonBasicCatalog, horizonCatalog, standInProp, type PropCatalog } from "@horizonloop/a2ui";
 import { catalog, catalogId, isObject } from "./catalog";
 import { typeOf } from "./prompt";
+
+/** Errors per message; past it, one "and N more" error stands for the rest. */
+const MAX_PER_MESSAGE = 20;
+
+/** The renderer's catalog for a surface's catalog id, to explain its components' props. */
+const catalogById = (id: string): PropCatalog | undefined => [horizonCatalog, horizonBasicCatalog].find((c) => c.id === id);
 
 export interface ValidationError {
   message: string;
@@ -97,26 +104,60 @@ function catalogProps(name: string): Record<string, unknown> {
   return out;
 }
 
-/** One error per bad prop, worded for a model: the prop, what is wrong and the type the catalog wants. */
-function componentErrors(c: Component, base: string, error: ProcessorError, prefix = ""): ValidationError[] {
+/** One error per bad prop, worded for a model: the prop (or the field inside it), what is wrong and what the catalog
+ * wants. `cat`, the surface's catalog, explains a prop from its schema; without it, or for keys the schema doesn't
+ * have, the renderer's message is reworded. */
+function componentErrors(c: Component, base: string, error: ProcessorError, cat: PropCatalog | undefined, prefix = ""): ValidationError[] {
   const id = typeof c.id === "string" ? c.id : undefined;
   const name = typeof c.component === "string" ? c.component : "?";
   const who = `${name} "${id ?? "?"}"`;
   if (!error.details?.length) return [{ message: `${who}: ${prefix}${error.message}`, componentId: id, path: base + (error.path?.replace(/^\/components\/\d+/, "") ?? "") }];
-  return error.details.map((d) => {
+  const explained = new Set<string>();
+  return error.details.flatMap((d) => {
     const prop = d.path?.split("/")[1] ?? "";
     const unknownKey = d.message?.match(/Unrecognized key\(s\) in object: (.*)$/)?.[1];
     if (unknownKey) {
       const known = Object.keys(catalogProps(name)).filter((k) => k !== "component");
-      return { message: `${who}: ${prefix}${unknownKey} ${unknownKey.includes(",") ? "are not props" : "is not a prop"} of ${name}; its props are ${known.join(", ")}`, componentId: id, path: base };
+      return [{ message: `${who}: ${prefix}${unknownKey} ${unknownKey.includes(",") ? "are not props" : "is not a prop"} of ${name}; its props are ${known.join(", ")}`, componentId: id, path: base }];
+    }
+    if (explained.has(prop)) return [];
+    const issues = cat && prop ? explainProp(cat, name, prop, c[prop], `${base}/${prop}`) : undefined;
+    if (issues?.length) {
+      explained.add(prop);
+      // The field the issue is about, from the prop down: "action.risk".
+      const field = (path: string) => path.slice(base.length + 1).split("/").map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~")).join(".");
+      return issues.map((x) => ({ message: `${who}: ${prefix}${field(x.path)}: ${x.message}`, componentId: id, path: x.path }));
     }
     const schema = catalogProps(name)[prop];
     const expected = schema === undefined ? "" : `; expected ${typeOf(schema)}`;
     const got = prop && prop in c ? `, got ${JSON.stringify(c[prop])?.slice(0, 80)}` : "";
     const what = d.message === "Invalid input" || !d.message ? `invalid value${got}${expected}` : `${d.message}${d.message.includes("received") ? "" : expected}`;
     const hint = prop === "id" ? " (use letters, digits and _ only, not starting with a digit: cpuStat, cpu_stat)" : "";
-    return { message: `${who}: ${prefix}${prop || "props"}: ${what}${hint}`, componentId: id, path: base + (d.path ?? "") };
+    return [{ message: `${who}: ${prefix}${prop || "props"}: ${what}${hint}`, componentId: id, path: base + (d.path ?? "") }];
   });
+}
+
+/** At most MAX_PER_MESSAGE errors per message (by the message index their path starts with), then one "and N more". */
+function capPerMessage(errors: ValidationError[]): ValidationError[] {
+  const out: ValidationError[] = [];
+  const counts = new Map<string, { n: number; more?: ValidationError }>();
+  for (const e of errors) {
+    const i = e.path?.match(/^\/(\d+)/)?.[1];
+    if (i === undefined) {
+      out.push(e);
+      continue;
+    }
+    const entry = counts.get(i) ?? { n: 0 };
+    counts.set(i, entry);
+    entry.n++;
+    if (entry.n <= MAX_PER_MESSAGE) out.push(e);
+    else if (!entry.more) {
+      entry.more = { message: "", path: `/${i}` };
+      out.push(entry.more);
+    }
+  }
+  for (const [i, { n, more }] of counts) if (more) more.message = `message ${Number(i) + 1}: and ${n - MAX_PER_MESSAGE} more`;
+  return out;
 }
 
 function getPointer(root: unknown, pointer: string): unknown {
@@ -228,9 +269,10 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
       if (!isObject(c)) return;
       componentCount++;
       const base = `/${i}/${list.key}/components/${j}`;
+      const cat = catalogById(catalogs.get(list.surface) ?? catalogId);
       const own = checkComponent(c, catalogs.get(list.surface) ?? catalogId);
       if (own) {
-        componentErrors(c, base, own.error).forEach(add);
+        componentErrors(c, base, own.error, cat).forEach(add);
         const details = own.error.details ?? [];
         const unknown = details.flatMap((d) => d.message?.match(/Unrecognized key\(s\) in object: (.*)$/)?.[1].split(",").map((k) => k.trim().replace(/^'|'$/g, "")) ?? []);
         const invalid = details.map((d) => d.path?.split("/")[1] ?? "").filter(Boolean);
@@ -238,17 +280,26 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
         return;
       }
       const withData = checkComponent(c, catalogs.get(list.surface) ?? catalogId, models.get(list.surface) ?? {});
-      if (withData) componentErrors(withData.checked, base, withData.error, "with its bound data: ").forEach(add);
+      if (withData) componentErrors(withData.checked, base, withData.error, cat, "with its bound data: ").forEach(add);
     });
   });
 
   // The whole sequence, in order, as the renderer gets it: envelope, surfaces, root, references, orphans. Props already
-  // reported are taken out first, so a bad prop does not hide a dangling child or a missing root in the same message.
+  // reported get valid stand-ins first (a data binding, the simplest value, or nothing), so a bad prop does not hide a
+  // dangling child or a missing root in the same message.
   const patched = structuredClone(messages);
   for (const [key, props] of failed) {
     const [i, j] = key.split("/").map(Number);
-    const c = componentList(patched[i])?.components[j];
-    if (isObject(c)) for (const prop of props) if (prop !== "id" && prop !== "component") delete c[prop];
+    const list = componentList(patched[i]);
+    const c = list?.components[j];
+    if (!isObject(c)) continue;
+    const cat = catalogById(catalogs.get(list!.surface) ?? catalogId);
+    for (const prop of props) {
+      if (prop === "id" || prop === "component") continue;
+      const value = cat && typeof c.component === "string" ? standInProp(cat, c.component, prop) : undefined;
+      if (value === undefined) delete c[prop];
+      else c[prop] = value;
+    }
   }
   const processor = createHorizonProcessor(undefined, { validationConfig: strict ? STRICT_VALIDATION : RELAXED_VALIDATION });
   for (const [i, m] of patched.entries()) {
@@ -261,7 +312,7 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
       const target = list?.components[index];
       if (list && isObject(target)) {
         // A component whose props were already reported: what remains is the same problem.
-        if (!failed.has(`${i}/${index}`)) componentErrors(target, `/${i}/${list.key}/components/${index}`, e).forEach(add);
+        if (!failed.has(`${i}/${index}`)) componentErrors(target, `/${i}/${list.key}/components/${index}`, e, catalogById(catalogs.get(list.surface) ?? catalogId)).forEach(add);
       } else {
         const named = e.message.match(/[Cc]omponent '([^']+)'/)?.[1];
         const kind = isObject(m) ? Object.keys(m).find((k) => k !== "version") : undefined;
@@ -272,5 +323,6 @@ export function validate(input: unknown, { strict = true }: ValidateOptions = {}
     }
   }
   if (!componentCount && !errors.length) errors.push({ message: "No components: send them in updateComponents (or inline in createSurface); the surface has nothing to show" });
-  return { ok: errors.length === 0, errors, messages, normalized };
+  const reported = capPerMessage(errors);
+  return { ok: reported.length === 0, errors: reported, messages, normalized };
 }
