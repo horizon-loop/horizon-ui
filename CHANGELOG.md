@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.14 — unreleased
+
+`@horizonloop/ui` 0.4.14, `@horizonloop/a2ui` 0.4.14, `@horizonloop/a2ui-agent` 0.4.5 and `@horizonloop/mcp` 0.4.7.
+
+### Added
+
+- Question: `submitLabel` names the send button ("Send answer" when unset). While Tell me more is the pick the button
+  reads "Ask", whatever `submitLabel` says.
+- A2UI catalog: Question's `submitLabel` (a DynamicString). `@horizonloop/a2ui` renders it; `validate_a2ui` and
+  `@horizonloop/a2ui-agent` accept it, and its prompt and schemas list it (it needs `@horizonloop/a2ui` 0.4.14). A
+  renderer without it shows "Send answer" as before.
+
+### Changed
+
+- The GPUI install lines and `get_install` point at horizon-gpui v0.4.5.
+
 ## 0.4.13 — 2026-12-07
 
 `@horizonloop/ui` 0.4.13, `@horizonloop/a2ui` 0.4.13, `@horizonloop/a2ui-agent` 0.4.4 and `@horizonloop/mcp` 0.4.6.
