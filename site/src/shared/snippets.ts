@@ -6,7 +6,7 @@ import type { Platform } from "./PlatformIcon";
 export const NATIVE_VERSION = "0.4.1";
 
 /** horizon-gpui's release tag: Rust apps depend on it by git (it isn't on crates.io). Bump it when horizon-gpui tags. */
-export const GPUI_VERSION = "0.4.4";
+export const GPUI_VERSION = "0.4.5";
 const GPUI_DEPENDENCY = `horizon = { git = "https://github.com/horizon-loop/horizon-gpui", tag = "v${GPUI_VERSION}" }`;
 
 /** The native install lines, shown in the docs' Installation section. */

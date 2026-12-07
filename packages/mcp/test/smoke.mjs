@@ -62,7 +62,7 @@ try {
 
   const gpui = await call("get_install", { framework: "gpui" });
   assert.match(textOf(gpui), /Cargo\.toml/);
-  assert.match(textOf(gpui), /tag = "v0\.4\.4"/);
+  assert.match(textOf(gpui), /tag = "v0\.4\.5"/);
   const unknown = await call("get_install", { framework: "flutter" });
   assert.ok(unknown.isError);
   assert.match(textOf(unknown), /`react`/);

@@ -100,7 +100,7 @@ try {
   assert.ok((await call("get_component", { name: "Toolbarr" })).isError);
   const gpui = textOf(await call("get_install", { framework: "gpui" }));
   assert.match(gpui, /Cargo\.toml/);
-  assert.match(gpui, /tag = "v0\.4\.4"/);
+  assert.match(gpui, /tag = "v0\.4\.5"/);
   assert.ok((await call("get_install", { framework: "flutter" })).isError);
   const tokens = textOf(await call("get_tokens", {}));
   for (const h of ["Colors", "Spacing", "Radius", "Text", "Shadow"]) assert.match(tokens, new RegExp(`## ${h}`));
