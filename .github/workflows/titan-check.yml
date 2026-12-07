@@ -1,0 +1,34 @@
+# The self-hosted runner on titan: checks what the golden and emulator jobs need (CPU, RAM, disk, /dev/kvm, Docker,
+# GPUs). Manual only: titan takes no pull_request or fork events.
+name: titan check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: [self-hosted, titan]
+    timeout-minutes: 10
+    steps:
+      - name: Machine
+        run: |
+          uname -a
+          . /etc/os-release && echo "$PRETTY_NAME"
+          echo "cpus: $(nproc)"
+          free -h
+          df -h "$RUNNER_WORKSPACE" "$RUNNER_TOOL_CACHE" /tmp
+      - name: KVM (Android emulator)
+        run: |
+          ls -l /dev/kvm
+          id
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then echo "kvm: usable by $(id -un)"; else echo "::warning::/dev/kvm is not readable and writable by $(id -un); add it to the kvm group"; fi
+      - name: Docker and GPUs
+        run: |
+          if command -v docker >/dev/null; then docker version --format 'docker {{.Server.Version}}' || echo "::warning::docker is installed but $(id -un) cannot reach the daemon"; else echo "docker: not installed"; fi
+          if command -v nvidia-smi >/dev/null; then nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv; else echo "nvidia-smi: not installed"; fi
+      - name: Toolchains already on the host
+        run: |
+          for t in git node java rustc cargo python3 chromium google-chrome; do printf '%-14s %s\n' "$t" "$(command -v $t >/dev/null && ($t --version 2>&1 | head -1) || echo -)"; done
