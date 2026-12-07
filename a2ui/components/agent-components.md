@@ -19,8 +19,13 @@ the component's own width is under 512 px (Question, ReviewFinding: a container 
 
 Props: `title`, `description`, `options[] { id, label, description?, pros?, cons?, recommended?, effort?, detail? }`,
 `multiple`, `allowOther`, `allowMore`, `value: string[]` (two-way; reserved ids `"other"`, `"more"`), `otherText`
-(two-way), `status: "open" | "sending" | "answered"` (two-way; the renderer writes `answered` on send), `thread`
-(two-way), `disabled`. Events: `onSubmit` (value and otherText in the data model), `onReply { text }` (appended to thread).
+(two-way), `moreText` (two-way; the Tell me more field), `morePlaceholder`, `status: "open" | "sending" | "answered"`
+(two-way; the renderer writes `answered` on send), `thread` (two-way), `disabled`. Events: `onSubmit` (value, otherText
+and moreText in the data model), `onReply { text }` (appended to thread).
+
+Tell me more: picking it opens a text field under its row (like Other's field, placeholder `morePlaceholder`, default
+"What should the agent explain?"); typing writes `moreText`, Enter sends, and the send button reads "Ask" while Tell me
+more is the pick.
 
 States: open, sending (Send busy, inputs locked, status line "Sending…"), answered (collapsed: success check, "Answered ·
 N replies", success badge with the answer, chevron to reopen read-only), disabled (choices at 45% opacity).

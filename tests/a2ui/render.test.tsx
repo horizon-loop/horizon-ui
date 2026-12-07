@@ -172,6 +172,32 @@ test("question: the pick, the sent status and replies go to the data model and t
   expect(screen.getByText("Answered · 3 replies")).toBeTruthy();
 });
 
+test("question: Tell me more opens a field bound to moreText, Send reads Ask, and the answer carries the text", async () => {
+  const messages = [
+    { version: "1.0", createSurface: { surfaceId: "feed", catalogId: "https://horizonui.dev/a2ui/v1/catalog.json" } },
+    { version: "1.0", updateComponents: { surfaceId: "feed", components: [{
+      id: "root", component: "Question", title: "Where should notes live?",
+      options: [{ id: "sqlite", label: "SQLite" }, { id: "json", label: "JSON files" }],
+      allowOther: true, allowMore: true,
+      value: { "@path": "/a/value" }, otherText: { "@path": "/a/other" }, moreText: { "@path": "/a/more" },
+      morePlaceholder: "What should omp explain?",
+      onSubmit: { event: { name: "feed.answer", context: { value: { "@path": "/a/value" }, other: { "@path": "/a/other" }, more: { "@path": "/a/more" } } } },
+    }] } },
+    { version: "1.0", updateDataModel: { surfaceId: "feed", path: "/", value: { a: { value: ["more"], more: "How much slower is search with JSON files at 5,000 notes?" } } } },
+  ];
+  const { actions, surface } = await show("", messages);
+  const field = screen.getByRole("textbox", { name: "What should the agent explain?" }) as HTMLInputElement;
+  expect(field.value).toBe("How much slower is search with JSON files at 5,000 notes?");
+  expect(field.placeholder).toBe("What should omp explain?");
+  fireEvent.change(field, { target: { value: "And at 50,000?" } });
+  await settle();
+  expect(surface.dataModel.get("/a/more")).toBe("And at 50,000?");
+  fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+  await settle();
+  expect(actions.at(-1)).toMatchObject({ name: "feed.answer", context: { value: ["more"], more: "And at 50,000?" } });
+  expect(consoleErrors).toEqual([]);
+});
+
 test("review finding: apply, reply and opening another finding write the findings and carry the finding as metadata", async () => {
   const { actions, surface } = await show("review-finding.json");
   const reply = screen.getByRole("button", { name: "Reply" });

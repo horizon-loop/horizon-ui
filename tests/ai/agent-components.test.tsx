@@ -220,6 +220,30 @@ test("Question: Tell me more is its own answer, and several answers use checkbox
   expect(screen.getByText("Tell me more · not sent yet")).toBeTruthy();
 });
 
+test("Question: picking Tell me more opens its field, typing writes moreText, Send reads Ask, Enter sends", async () => {
+  const onSubmit = vi.fn();
+  const onMoreTextChange = vi.fn();
+  wrap(<Question title="Pick one" options={OPTIONS} allowMore morePlaceholder="What should omp explain?" onMoreTextChange={onMoreTextChange} onSubmit={onSubmit} />);
+  expect(screen.queryByRole("textbox", { name: "What should the agent explain?" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Send answer" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("radio", { name: "Tell me more" }));
+  const field = screen.getByRole("textbox", { name: "What should the agent explain?" }) as HTMLInputElement;
+  expect(field.placeholder).toBe("What should omp explain?");
+  expect(screen.getByRole("button", { name: "Ask" })).toBeTruthy();
+  await userEvent.type(field, "Why?");
+  expect(onMoreTextChange).toHaveBeenLastCalledWith("Why?");
+  await userEvent.type(field, "{Enter}");
+  expect(onSubmit).toHaveBeenCalledWith(["more"], undefined);
+});
+
+test("Question: picking an option instead closes the Tell me more field and Send reads Send answer again", async () => {
+  wrap(<Question title="Pick one" options={OPTIONS} allowMore defaultValue={["more"]} defaultMoreText="Why?" />);
+  expect((screen.getByRole("textbox", { name: "What should the agent explain?" }) as HTMLInputElement).value).toBe("Why?");
+  await userEvent.click(screen.getAllByRole("radio")[0]);
+  expect(screen.queryByRole("textbox", { name: "What should the agent explain?" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Send answer" })).toBeTruthy();
+});
+
 test("Question: Cmd+Enter sends from anywhere; sending shows Send busy; disabled locks the rows", async () => {
   const onSubmit = vi.fn();
   const { rerender } = wrap(<Question title="Pick one" options={OPTIONS} defaultValue={["a"]} status="open" onSubmit={onSubmit} />);

@@ -144,6 +144,22 @@ export const CASES = [
       assert.match(report, /^ok: 2 messages pass relaxed validation/);
     },
   },
+  {
+    name: "Question's moreText and morePlaceholder",
+    messages: [
+      surface,
+      { version: "1.0", updateComponents: { surfaceId: "s", components: [{
+        id: "root", component: "Question", title: "Where should notes live?", options: [{ id: "sqlite", label: "SQLite" }, { id: "json", label: "JSON files" }],
+        allowOther: true, allowMore: true, value: { "@path": "/a/value" }, otherText: { "@path": "/a/other" }, moreText: { "@path": "/a/more" },
+        morePlaceholder: "What should omp explain?",
+        onSubmit: { event: { name: "feed.answer", context: { value: { "@path": "/a/value" }, other: { "@path": "/a/other" }, more: { "@path": "/a/more" } } } },
+      }] } },
+      { version: "1.0", updateDataModel: { surfaceId: "s", path: "/", value: { a: { value: ["more"], more: "How much slower is search with JSON files at 5,000 notes?" } } } },
+    ],
+    expect(report) {
+      assert.match(report, /^ok: 3 messages pass strict validation/);
+    },
+  },
 ];
 
 export async function checkReports(call, textOf) {

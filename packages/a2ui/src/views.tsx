@@ -166,12 +166,14 @@ const QUESTION_STATUS: readonly string[] = ["open", "sending", "answered"] satis
 function QuestionView({ p }: ViewProps<CatalogProps["Question"]>) {
   const [value, setValue] = useTwoWay(p.value ?? NONE, p.setValue);
   const [otherText, setOtherText] = useTwoWay(p.otherText ?? "", p.setOtherText);
+  const [moreText, setMoreText] = useTwoWay(p.moreText ?? "", p.setMoreText);
   const [status, setStatus] = useTwoWay(QUESTION_STATUS.includes(p.status ?? "") ? (p.status as QuestionStatus) : "open", p.setStatus);
   const thread = p.thread ?? NONE;
   return (
     <Question
       title={p.title} description={p.description} options={p.options ?? NONE} multiple={p.multiple} allowOther={p.allowOther} allowMore={p.allowMore}
-      value={value} onValueChange={setValue} otherText={otherText} onOtherTextChange={setOtherText} status={status}
+      value={value} onValueChange={setValue} otherText={otherText} onOtherTextChange={setOtherText}
+      moreText={moreText} onMoreTextChange={setMoreText} morePlaceholder={p.morePlaceholder} status={status}
       thread={thread} disabled={p.disabled}
       onSubmit={() => { setStatus("answered"); p.onSubmit?.(); }}
       onReply={p.onReply ? (text) => { p.setThread?.([...thread, { author: "You", text }]); p.onReply?.({ text }); } : undefined}

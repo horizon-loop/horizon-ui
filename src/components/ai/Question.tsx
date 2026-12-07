@@ -38,7 +38,7 @@ export interface QuestionProps {
   multiple?: boolean;
   /** Adds an Other row with a text field; picking it puts `"other"` in the value. */
   allowOther?: boolean;
-  /** Adds Tell me more, an answer that asks you to explain before the user picks; it is the value `["more"]`. */
+  /** Adds Tell me more, an answer that asks you to explain before the user picks; it is the value `["more"]`. Picking it opens a field for what the user wants explained, and Send reads Ask. */
   allowMore?: boolean;
   /** Ids of the picked options, plus `"other"` or `"more"`. Controlled when set. */
   value?: string[];
@@ -48,6 +48,12 @@ export interface QuestionProps {
   otherText?: string;
   defaultOtherText?: string;
   onOtherTextChange?: (text: string) => void;
+  /** The Tell me more field's text: what the user wants explained. Controlled when set. */
+  moreText?: string;
+  defaultMoreText?: string;
+  onMoreTextChange?: (text: string) => void;
+  /** The Tell me more field's placeholder. */
+  morePlaceholder?: string;
   /** Controls the lifecycle: `sending` shows Send busy, `answered` collapses the question to its answer. While undefined, Send answers in place. */
   status?: QuestionStatus;
   /** The conversation about the question, oldest first. */
@@ -200,6 +206,7 @@ export function Question(props: QuestionProps) {
     allowMore = demo ? true : false,
     value: valueProp, defaultValue = demo ? DEMO_QUESTION.value : [], onValueChange,
     otherText: otherProp, defaultOtherText = "", onOtherTextChange,
+    moreText: moreProp, defaultMoreText = "", onMoreTextChange, morePlaceholder = "What should the agent explain?",
     status: statusProp,
     thread = demo ? DEMO_QUESTION.thread : [],
     onSubmit, onReply,
@@ -210,6 +217,7 @@ export function Question(props: QuestionProps) {
   const uid = useId();
   const [value, setValue] = useControllable<string[]>({ value: valueProp, defaultValue, onChange: onValueChange });
   const [other, setOther] = useControllable<string>({ value: otherProp, defaultValue: defaultOtherText, onChange: onOtherTextChange });
+  const [moreText, setMoreText] = useControllable<string>({ value: moreProp, defaultValue: defaultMoreText, onChange: onMoreTextChange });
   const [sent, setSent] = useState(false);
   const status: QuestionStatus = statusProp ?? (sent ? "answered" : "open");
   const answered = status === "answered";
@@ -303,13 +311,28 @@ export function Question(props: QuestionProps) {
     </div>
   );
 
+  // Tell me more: the row, and under it, once picked, the field for what the user wants explained. The pick covers the
+  // row only, so the field takes its own clicks.
+  const asking = allowMore && picked(MORE);
   const more = allowMore && (
-    <div data-option-id={MORE} className="relative flex min-h-[38px] items-center gap-2 rounded-full bg-hz-surface px-3 shadow-hz-1 ring-1 ring-hz-line">
-      <Pick value={MORE} multiple={multiple} on={picked(MORE)} disabled={locked} labelledBy={`${uid}-more`} describedBy={`${uid}-more-hint`} onToggle={() => pick(MORE)} />
-      <Mark on={picked(MORE)} multiple={false} />
-      <Icons.Chat aria-hidden="true" className="size-3.5 shrink-0 text-hz-fg-muted" />
-      <span id={`${uid}-more`} className="pointer-events-none whitespace-nowrap text-hz-sm font-semibold text-hz-fg">Tell me more</span>
-      <span id={`${uid}-more-hint`} className={cn("pointer-events-none min-w-0 truncate text-hz-sm text-hz-fg-muted", NARROW_HIDE)}>None of these yet: the agent answers before you pick.</span>
+    <div data-option-id={MORE} data-picked={asking ? "" : undefined} className={cn("bg-hz-surface shadow-hz-1 ring-1 ring-hz-line", asking ? "rounded-hz-card" : "rounded-full")}>
+      <div className="relative flex min-h-[38px] items-center gap-2 rounded-[inherit] px-3">
+        <Pick value={MORE} multiple={multiple} on={picked(MORE)} disabled={locked} labelledBy={`${uid}-more`} describedBy={`${uid}-more-hint`} onToggle={() => pick(MORE)} />
+        <Mark on={picked(MORE)} multiple={false} />
+        <Icons.Chat aria-hidden="true" className="size-3.5 shrink-0 text-hz-fg-muted" />
+        <span id={`${uid}-more`} className="pointer-events-none whitespace-nowrap text-hz-sm font-semibold text-hz-fg">Tell me more</span>
+        <span id={`${uid}-more-hint`} className={cn("pointer-events-none min-w-0 truncate text-hz-sm text-hz-fg-muted", NARROW_HIDE)}>None of these yet: the agent answers before you pick.</span>
+      </div>
+      {asking && (
+        <div className="px-3 pb-2.5">
+          <input
+            aria-label="What should the agent explain?" placeholder={morePlaceholder} value={moreText} disabled={locked}
+            onChange={(e) => setMoreText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && !isComposing(e)) { e.preventDefault(); submit(); } }}
+            className="hz-field h-hz-field w-full rounded-hz-field px-2.5 text-hz-base text-hz-fg outline-none placeholder:text-hz-fg-subtle disabled:cursor-not-allowed"
+          />
+        </div>
+      )}
     </div>
   );
 
@@ -358,7 +381,7 @@ export function Question(props: QuestionProps) {
                 variant="primary" size="sm" loading={status === "sending"} disabled={disabled || !ready} onClick={submit}
                 className="@max-[32rem]:h-hz-control-lg @max-[32rem]:px-4 @max-[32rem]:text-hz-base"
               >
-                Send answer
+                {asking ? "Ask" : "Send answer"}
               </Button>
             </div>
           )}

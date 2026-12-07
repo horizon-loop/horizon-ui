@@ -28,6 +28,19 @@ export const SeveralAnswers = () => (
   </HorizonProvider>
 );
 
+export const TellMeMore = () => (
+  <HorizonProvider>
+    <div style={box}>
+      <Question
+        title="Where should notes live?" description="Recommend SQLite: search stays fast past a few thousand notes."
+        options={[{ id: "sqlite", label: "SQLite", recommended: true }, { id: "json", label: "JSON files" }]}
+        allowMore defaultValue={["more"]} defaultMoreText="How much slower is search with JSON files at 5,000 notes?"
+        morePlaceholder="What should the agent explain?" onSubmit={noop}
+      />
+    </div>
+  </HorizonProvider>
+);
+
 export const Answered = () => (
   <HorizonProvider>
     <div style={box}>
