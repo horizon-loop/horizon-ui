@@ -4,6 +4,7 @@
     npm run a2ui:parity [-- --runtimes web,gpui,macos,ios,android,compose-desktop,ios-compose] [--no-render]
                         [--simulator "iPhone 17 Pro"]
                         [--swift-scratch DIR] [--derived-data DIR]
+    npm run openui:parity [-- --runtimes macos,ios,android,compose-desktop,ios-compose] [--no-render] [...]
 
 Fixtures: a2ui/fixtures/*.json plus a2ui/parity/fixtures/*.json (fixtures only the comparison draws:
 basic-catalog-all, whose source is horizon-native's ios/Tests/HorizonA2UITests/Fixtures; the copies here and in
@@ -39,6 +40,16 @@ a2ui/parity/sheets/<fixture>-<theme>.<ref>-vs-<runtime>.png (reference | runtime
 <fixture>-<theme>.phone-vs-web.png (web | SwiftUI iOS | Compose iOS | Compose Android, not scored),
 a2ui/parity/logs/<runtime>.log, and the generated part of a2ui/parity/REPORT.md (between the a2ui-parity markers; the
 rest of the file is kept).
+
+--format openui (npm run openui:parity): each native runtime's OpenUI fixture shots (horizon-native's
+HorizonOpenUITests/testRenderFixtures with the OpenUI trait for SwiftUI, :horizon-openui's HorizonOpenUiTest,
+DesktopOpenUiTest and iosSimulatorArm64Test with HORIZON_LOCALE=de-DE for Compose, into ios/build/openui-shots/<ios|macos>
+and android/build/openui-shots[-desktop|-ios]) scored with the same measure against the same runtime's A2UI shot of the
+fixture (the build dirs the A2UI runs write: render those first) and, for SwiftUI macOS and Compose Desktop, against
+the web shot in a2ui/parity/shots/web. The same fixture renders the same views through both languages, so anything
+above ~1% is a renderer difference. Writes a2ui/parity/openui/shots/<runtime>-<openui|a2ui>/,
+a2ui/parity/openui/sheets/<fixture>-<theme>.<a2ui|web>-vs-openui-<runtime>.png, logs/<runtime>.log and results.json,
+and prints the table; REPORT.md is left alone.
 """
 import argparse
 import datetime
@@ -527,22 +538,7 @@ def write_report(generated):
 # ---------------------------------------------------------------------------------------------------- main
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--runtimes", default=",".join(RUNTIMES), help="comma-separated subset to render")
-    parser.add_argument("--no-render", action="store_true", help="score the shots already in a2ui/parity/shots")
-    parser.add_argument("--native", type=Path, default=ROOT.parent / "horizon-native")
-    parser.add_argument("--gpui", type=Path, default=ROOT.parent / "horizon-gpui")
-    parser.add_argument("--simulator", help="iOS simulator name (default: the first iPhone of the newest iOS runtime)")
-    parser.add_argument("--swift-scratch", type=Path, help="swift test --scratch-path (default: the package's .build)")
-    parser.add_argument("--derived-data", type=Path, help="xcodebuild -derivedDataPath")
-    args = parser.parse_args()
-    args.native, args.gpui = args.native.resolve(), args.gpui.resolve()
-    selected = [r.strip() for r in args.runtimes.split(",") if r.strip()]
-    unknown = set(selected) - set(RUNTIMES)
-    if unknown:
-        sys.exit(f"unknown runtime(s): {', '.join(sorted(unknown))} (known: {', '.join(RUNTIMES)})")
-
+def main_a2ui(args, selected):
     sync_notes = sync_native_fixtures(args.native, args.gpui)
     fixtures = fixture_names()
     results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {"runtimes": {}}
@@ -582,6 +578,137 @@ def main():
     RESULTS.write_text(json.dumps(results, indent=1))
     write_report(generate(results, fixtures, gap_lists(args.native, args.gpui), sync_notes))
     print(f"→ {REPORT.relative_to(ROOT)}")
+    failed = [rt for rt in selected if not args.no_render and results["runtimes"][rt]["status"] != "ok"]
+    return 1 if failed else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--format", choices=("a2ui", "openui"), default="a2ui",
+                        help="a2ui: every renderer against the web (default); openui: OpenUI shots against A2UI's")
+    parser.add_argument("--runtimes", help="comma-separated subset to render (default: every runtime of the format)")
+    parser.add_argument("--no-render", action="store_true", help="score the shots already rendered")
+    parser.add_argument("--native", type=Path, default=ROOT.parent / "horizon-native")
+    parser.add_argument("--gpui", type=Path, default=ROOT.parent / "horizon-gpui")
+    parser.add_argument("--simulator", help="iOS simulator name (default: the first iPhone of the newest iOS runtime)")
+    parser.add_argument("--swift-scratch", type=Path, help="swift test --scratch-path (default: the package's .build)")
+    parser.add_argument("--derived-data", type=Path, help="xcodebuild -derivedDataPath")
+    args = parser.parse_args()
+    args.native, args.gpui = args.native.resolve(), args.gpui.resolve()
+    known = OPENUI_RUNTIMES if args.format == "openui" else RUNTIMES
+    selected = [r.strip() for r in (args.runtimes or ",".join(known)).split(",") if r.strip()]
+    unknown = set(selected) - set(known)
+    if unknown:
+        sys.exit(f"unknown runtime(s): {', '.join(sorted(unknown))} (known: {', '.join(known)})")
+    return main_openui(args, selected) if args.format == "openui" else main_a2ui(args, selected)
+
+
+# ---------------------------------------------------------------------------------------------------- openui
+
+
+def render_openui_swift_macos(log, args):
+    cmd = ["swift", "test", "--traits", "OpenUI", "--filter", "HorizonOpenUITests.HorizonOpenUITests/testRenderFixtures"]
+    if args.swift_scratch:
+        cmd += ["--scratch-path", str(args.swift_scratch)]
+    return run(cmd, args.native, log)
+
+
+def render_openui_swift_ios(log, args):
+    # xcodebuild has no trait switch: ios/OpenUI.xcworkspace enables the OpenUI trait for the HorizonOpenUI scheme.
+    destination = f"platform=iOS Simulator,id={simulator_udid(args.simulator)}"
+    cmd = ["xcodebuild", "test", "-workspace", "ios/OpenUI.xcworkspace", "-scheme", "HorizonOpenUI",
+           "-destination", destination, "-only-testing:HorizonOpenUITests/HorizonOpenUITests/testRenderFixtures",
+           "-skipMacroValidation", "-skipPackagePluginValidation", "-quiet"]
+    if args.derived_data:
+        cmd += ["-derivedDataPath", str(args.derived_data)]
+    return run(cmd, args.native, log)
+
+
+def render_openui_gradle(task, test=None):
+    def render(log, args):
+        cmd = ["./gradlew", "--console=plain", task, *(["--tests", test] if test else []), "--rerun"]
+        if task.endswith("iosSimulatorArm64Test"):
+            cmd.insert(-1, f"-Phz.iosSimulator={simulator_udid(args.simulator)}")
+        return run(cmd, args.native / "android", log, env={**os.environ, "HORIZON_LOCALE": LOCALE})
+    return render
+
+
+# runtime: (render, OpenUI shots, the same runtime's A2UI shots, both relative to horizon-native)
+OPENUI = {
+    "macos": (render_openui_swift_macos, "ios/build/openui-shots/macos", "ios/build/a2ui-shots/macos"),
+    "ios": (render_openui_swift_ios, "ios/build/openui-shots/ios", "ios/build/a2ui-shots/ios"),
+    "android": (render_openui_gradle(":horizon-openui:testAndroidHostTest", "com.horizonloop.openui.HorizonOpenUiTest"),
+                "android/build/openui-shots", "android/build/a2ui-shots"),
+    "compose-desktop": (render_openui_gradle(":horizon-openui:desktopTest", "com.horizonloop.openui.DesktopOpenUiTest"),
+                        "android/build/openui-shots-desktop", "android/build/a2ui-shots-desktop"),
+    "ios-compose": (render_openui_gradle(":horizon-openui:iosSimulatorArm64Test"),
+                    "android/build/openui-shots-ios", "android/build/a2ui-shots-ios"),
+}
+OPENUI_RUNTIMES = tuple(OPENUI)
+OPENUI_DIR = PARITY / "openui"
+
+
+def main_openui(args, selected):
+    """OpenUI shots scored against the same runtime's A2UI shot and, for the desktop runtimes, the web's."""
+    fixtures = fixture_names()
+    results_path = OPENUI_DIR / "results.json"
+    results = json.loads(results_path.read_text()) if results_path.exists() else {"runtimes": {}}
+    (OPENUI_DIR / "logs").mkdir(parents=True, exist_ok=True)
+    for rt in selected:
+        render, openui_dir, a2ui_dir = OPENUI[rt]
+        openui_dir, a2ui_dir = args.native / openui_dir, args.native / a2ui_dir
+        if not args.no_render:
+            log = OPENUI_DIR / "logs" / f"{rt}.log"
+            log.write_text("")
+            print(f"… OpenUI {LABELS[rt]}", flush=True)
+            clear(openui_dir / f"{n}-{t}.png" for n in fixtures for t in THEMES)
+            code = render(log, args)
+            status = "ok" if code == 0 else f"failed (exit {code})"
+            results["runtimes"][rt] = {"status": status, "at": datetime.datetime.now().isoformat(timespec="minutes")}
+            print(f"{'✓' if code == 0 else '✗'} OpenUI {LABELS[rt]}: {status}", flush=True)
+        for kind, source in (("openui", openui_dir), ("a2ui", a2ui_dir)):
+            target = OPENUI_DIR / "shots" / f"{rt}-{kind}"
+            target.mkdir(parents=True, exist_ok=True)
+            for name in fixtures:
+                for theme in THEMES:
+                    dst, src = target / f"{name}-{theme}.png", source / f"{name}-{theme}.png"
+                    dst.unlink(missing_ok=True)
+                    if src.exists():
+                        shutil.copyfile(src, dst)
+
+    sheets = OPENUI_DIR / "sheets"
+    shutil.rmtree(sheets, ignore_errors=True)
+    sheets.mkdir(parents=True)
+    refs = {rt: [("a2ui", f"{LABELS[rt]} A2UI", OPENUI_DIR / "shots" / f"{rt}-a2ui")]
+            + ([("web", LABELS["web"], PARITY / "shots/web")] if any(p == ("web", rt, "desktop") for p in PAIRS) else [])
+            for rt in selected}
+    results["scores"] = {}
+    rows = []
+    for rt in selected:
+        for name in fixtures:
+            for theme in THEMES:
+                shot = OPENUI_DIR / "shots" / f"{rt}-openui" / f"{name}-{theme}.png"
+                row = [LABELS[rt], f"{name}-{theme}"]
+                for ref, label, ref_dir in refs[rt]:
+                    ref_shot = ref_dir / f"{name}-{theme}.png"
+                    if not (shot.exists() and ref_shot.exists()):
+                        row.append("no OpenUI shot" if not shot.exists() else f"no {ref} shot")
+                        continue
+                    info, a, b, red = score_pair(ref_shot, shot)
+                    key = f"{name}-{theme}.{ref}-vs-openui-{rt}"
+                    results["scores"][key] = info
+                    title = f"{name} {theme}: {label} | OpenUI {LABELS[rt]} | differing pixels  {info['score'] * 100:.2f}%"
+                    labelled([(label, a), (f"OpenUI {LABELS[rt]}", b), ("diff > 24/255", red)], title).save(
+                        sheets / f"{key}.png")
+                    row.append(f"{info['score'] * 100:.2f}% {verdict(info['score'])}")
+                rows.append(row + [""] * (3 - len(row) + 1))
+    results["generated"] = datetime.datetime.now().isoformat(timespec="minutes")
+    results_path.write_text(json.dumps(results, indent=1))
+    header = ["Runtime", "Fixture", "vs A2UI", "vs web"]
+    widths = [max(len(r[i]) for r in [header, *rows]) for i in range(4)]
+    for r in [header, ["-" * w for w in widths], *rows]:
+        print("  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip())
+    print(f"→ {results_path.relative_to(ROOT)}, {sheets.relative_to(ROOT)}/")
     failed = [rt for rt in selected if not args.no_render and results["runtimes"][rt]["status"] != "ok"]
     return 1 if failed else 0
 
