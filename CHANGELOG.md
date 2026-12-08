@@ -1,35 +1,40 @@
 # Changelog
 
-## 0.4.18 — unreleased
+## 0.4.15 — 2026-12-08
 
-`@horizonloop/a2ui` 0.4.18. `@horizonloop/a2ui/openui` needs `@openuidev/react-lang` 1.3.
-
-### Added
-
-- `@horizonloop/a2ui/openui`: `HorizonOpenUIRenderer`, OpenUI's `Renderer` with `horizonOpenUILibrary` inside a
-  `HorizonProvider`. The library's components need the provider; rendering them without it threw on the first tooltip.
-- `@horizonloop/a2ui/openui`: an input that takes A2UI checks takes OpenUI validation rules as its last prop, `rules`
-  (`{ required: true, maxLength: 24 }`; `required`, `email`, `url`, `numeric`, `minLength`, `maxLength`, `min`, `max`,
-  `pattern`). The first failing rule shows once the user changes the value, or inside a form that validates, when it
-  says.
-- `openui/`: what every HorizonUI OpenUI Lang client matches. `library.json` is the library's spec (`npm run
-  openui:spec`); `fixtures/` holds the A2UI fixtures as OpenUI Lang programs, whole and streamed, with lang-core's
-  results (`npm run openui:fixtures`); `spec-1.0/` holds OpenUI's own spec 1.0 cases, vendored. Both sets use the
-  layout of OpenUI's spec (Appendix B); `tests/openui` runs them on the web.
-
-### Fixed
-
-- OpenUI Lang: a `$variable` bound to a two-way prop (`TextField($name)`) stays bound, so it follows what the user
-  types; it was read once, as a value. The library's spec marks those props `$binding<…>`.
-- OpenUI Lang: child slots take components only. A string or plain object where a component belongs is now a parser
-  type mismatch, so a model's repair turn sees it, instead of rendering as text.
-
-## 0.4.17 — unreleased
-
-`@horizonloop/ui` 0.4.17.
+`@horizonloop/ui` 0.4.15 and `@horizonloop/a2ui` 0.4.15. `@horizonloop/a2ui/openui` needs `@openuidev/react-lang` 1.3.
 
 ### Added
 
+- `@horizonloop/ui/agent` (preview): an agent bridge. `createAgent({ allow, timeout, guards })` returns an object with
+  `snapshot()`, `act({ steps })`, `query()` and `subscribe()`; pass it to `<HorizonProvider agent={agent}>` and the
+  components register with it, portals included. An agent reads their labels, state, choices and actions and calls
+  them directly, like `{ "ref": "Project name", "action": "setValue", "args": ["Atlas"] }`, instead of clicking through the
+  page. Also as `dist/browser/horizon-ui-agent.global.js` (`window.HorizonUIAgent`).
+- Registered with the bridge (31 kinds): TextField, TextArea, Select, Checkbox, Switch, RadioGroup, SegmentedControl,
+  Button, IconButton, Tabs, Accordion, Dialog, Sheet, DropdownMenu, ConfirmPopover, SearchField, NumberField, Combobox,
+  ColorSwatchPicker, Slider, TagInput, ShortcutInput, InlineEdit, ToggleButton, Collapsible, Popover, Pagination,
+  Stepper, Sidebar, ContextMenu and CommandPalette (SplitButton registers as its Button and its menu). A number outside
+  a field's range is refused.
+- Opt-in kinds through `createAgent({ include })`. Question, PromptComposer, ModelPicker, DecisionCard and Tree take
+  actions. DataGrid's rows come through `query`. DiffReview and PermissionPrompt are read-only. Every action on a
+  PermissionPrompt fails with "Needs a person".
+- Marks, with UI SDK's names: `data-agent-hidden` (left out), `data-agent-confirm="…"` (a person must make the change:
+  without `allow` the step fails with "Needs a person") and `data-agent-secret` (values read `"[redacted]"`). Password,
+  one-time-code and card fields are redacted without a mark. Danger Buttons and ConfirmPopover's confirm count as marked
+  while `guards` is on (the default).
+- A step finds its component behind closed tabs, accordion sections, collapsibles and pagination pages. The bridge
+  opens each in turn, looks and puts it back (24 places at most, each one `allow` decides), then opens the one that
+  holds it. A name in two places fails and names both; put the place first, `"Email > Deploy failures"`.
+  `query({ closed: true })` reads them, and the snapshot ends with a `closed` entry naming them.
+- `act` reports a row's changed text (`key: "row"`), a press as `result`, and the fields that left the page in `values`.
+  A list argument (a Question's options, an accordion's sections, a grid's rows) takes labels as well as values.
+- `agentTools` (also `agent.tools`): the three tool definitions for a model loop of your own. `registerTools(agent,
+  { allow })` registers them with the browser's agent through WebMCP (`document.modelContext`); its `allow` runs after
+  the bridge's. `<AgentConfirm agent={agent} />` shows a step that needs a person as a PermissionPrompt and answers it
+  with their decision.
+- Every `on…Change` callback gets a second argument, `{ source: "user" | "agent", cancel(), cancelled }`: `cancel()` keeps
+  the current value. TextField and TextArea gain `onValueChange(value, details)`.
 - `@horizonloop/ui/behaviors`: the hooks HorizonUI's components are built from, for components of your own:
   - `useRoving`: one tab stop and arrow keys.
   - `useListNav`: a field's filtered list.
@@ -41,71 +46,37 @@
   They share the components' provider. Each has a page at `docs/behaviors/<name>.md`. The guide is
   [docs/build-a-component.md](https://horizonui.dev/docs/build-a-component.md) (the docs page `#/build-a-component`, and
   the `horizonui` skill's `build-a-component.md` reference).
-- Agent bridge: opt-in kinds through `createAgent({ include })`. Question, PromptComposer, ModelPicker, DecisionCard and
-  Tree take actions. DataGrid's rows come through `query`. DiffReview and PermissionPrompt are read-only. Every action on
-  a PermissionPrompt fails with "Needs a person".
-- Agent bridge: a list argument (a Question's options, an accordion's sections, a grid's rows) takes labels as well as
-  values.
-
-### Changed
-
-- The AI kit's and the data components' rows, fields and buttons no longer register on their own. Before, a
-  PermissionPrompt's Allow button was an ordinary Button to an agent.
-- Agent bridge: a disabled choice fails ("… is disabled"), as it does for a person.
-
-## 0.4.16 — unreleased
-
-`@horizonloop/ui` 0.4.16.
-
-### Added
-
-- Agent bridge: a step finds its component behind closed tabs, accordion sections, collapsibles and pagination pages. The
-  bridge opens each in turn, looks and puts it back (24 places at most, each one `allow` decides), then opens the one
-  that holds it. A name in two places fails and names both; put the place first, `"Email > Deploy failures"`.
-  `query({ closed: true })` reads them, and the snapshot ends with a `closed` entry naming them.
-- `agentTools` (also `agent.tools`): the three tool definitions for a model loop of your own.
-- `registerTools(agent, { allow })` registers them with the browser's agent through WebMCP (`document.modelContext`);
-  its `allow` runs after the bridge's.
-- `<AgentConfirm agent={agent} />` shows a step that needs a person as a PermissionPrompt and answers it with their
-  decision.
-- Registered with the bridge: SearchField, NumberField, Combobox, ColorSwatchPicker, Slider, TagInput, ShortcutInput,
-  InlineEdit, ToggleButton, Collapsible, Popover, Pagination, Stepper, Sidebar, ContextMenu and CommandPalette (31 kinds
-  in all; SplitButton registers as its Button and its menu). A number outside a field's range is refused.
-- The guide: [docs/agent-bridge.md](https://horizonui.dev/docs/agent-bridge.md), the docs page `#/agent-bridge`, and the
-  `horizonui` skill's `agent-bridge.md` reference.
-- The bench page shows the agent bench: on UI SDK's project-settings task, Sonnet took 2 tool calls and 22.7k tokens with
-  the bridge, 17 calls and 240.2k tokens with browser tools (medians of 3, HorizonLoop-run; `scripts/agent-bench`).
-- `act` reports a row's changed text (`key: "row"`), a press as `result`, and the fields that left the page in `values`.
-
-### Changed
-
-- Components hand the bridge their state and setter; the actions live in `@horizonloop/ui/agent`, which is now built
-  apart from the root entry. The root entry costs about 2.2 KB gzip for the registration of all 31 kinds.
-
-## 0.4.15 — unreleased
-
-`@horizonloop/ui` 0.4.15.
-
-### Added
-
-- `@horizonloop/ui/agent` (preview): an agent bridge. `createAgent({ allow, timeout, guards })` returns an object with
-  `snapshot()`, `act({ steps })`, `query()` and `subscribe()`; pass it to `<HorizonProvider agent={agent}>` and the
-  components below register with it, portals included. An agent reads their labels, state, choices and actions and calls
-  them directly, like `{ "ref": "Project name", "action": "setValue", "args": ["Atlas"] }`, instead of clicking through the
-  page. This release registers TextField, TextArea, Select, Checkbox, Switch, RadioGroup, SegmentedControl, Button,
-  IconButton, Tabs, Accordion, Dialog, Sheet, DropdownMenu and ConfirmPopover; the other components follow. Also as
-  `dist/browser/horizon-ui-agent.global.js` (`window.HorizonUIAgent`).
-- Marks, with UI SDK's names: `data-agent-hidden` (left out), `data-agent-confirm="…"` (a person must make the change:
-  without `allow` the step fails with "Needs a person") and `data-agent-secret` (values read `"[redacted]"`). Password,
-  one-time-code and card fields are redacted without a mark. Danger Buttons and ConfirmPopover's confirm count as marked
-  while `guards` is on (the default).
-- Every `on…Change` callback gets a second argument, `{ source: "user" | "agent", cancel(), cancelled }`: `cancel()` keeps
-  the current value. TextField and TextArea gain `onValueChange(value, details)`.
+- Guides: [docs/agent-bridge.md](https://horizonui.dev/docs/agent-bridge.md), the docs page `#/agent-bridge`, and the
+  `horizonui` skill's `agent-bridge.md` reference. The bench page shows the agent bench: on UI SDK's project-settings
+  task, Sonnet took 2 tool calls and 22.7k tokens with the bridge, 17 calls and 240.2k tokens with browser tools
+  (medians of 3, HorizonLoop-run; `scripts/agent-bench`).
+- `@horizonloop/a2ui/openui`: `HorizonOpenUIRenderer`, OpenUI's `Renderer` with `horizonOpenUILibrary` inside a
+  `HorizonProvider`. The library's components need the provider; rendering them without it threw on the first tooltip.
+- `@horizonloop/a2ui/openui`: an input that takes A2UI checks takes OpenUI validation rules as its last prop, `rules`
+  (`{ required: true, maxLength: 24 }`; `required`, `email`, `url`, `numeric`, `minLength`, `maxLength`, `min`, `max`,
+  `pattern`). The first failing rule shows once the user changes the value, or inside a form that validates, when it
+  says.
+- `openui/`: what every HorizonUI OpenUI Lang client matches. `library.json` is the library's spec (`npm run
+  openui:spec`); `fixtures/` holds the A2UI fixtures as OpenUI Lang programs, whole and streamed, with lang-core's
+  results (`npm run openui:fixtures`); `spec-1.0/` holds OpenUI's own spec 1.0 cases, vendored. Both sets use the
+  layout of OpenUI's spec (Appendix B); `tests/openui` runs them on the web.
 
 ### Changed
 
 - Handlers written `(v) => …` keep working. A handler typed with a different second parameter stops compiling. A
   component's own state now updates after its `on…Change` callback runs, not before.
+- The root entry grows about 2.9 KB gzip for the bridge's registration of every kind; the actions live in
+  `@horizonloop/ui/agent`, built apart from the root entry.
+- The AI kit's and the data components' rows, fields and buttons no longer register on their own. Before, a
+  PermissionPrompt's Allow button was an ordinary Button to an agent.
+- A disabled choice fails ("… is disabled") for an agent, as it does for a person.
+
+### Fixed
+
+- OpenUI Lang: a `$variable` bound to a two-way prop (`TextField($name)`) stays bound, so it follows what the user
+  types; it was read once, as a value. The library's spec marks those props `$binding<…>`.
+- OpenUI Lang: child slots take components only. A string or plain object where a component belongs is now a parser
+  type mismatch, so a model's repair turn sees it, instead of rendering as text.
 
 ## 0.4.14 — 2026-12-07
 
