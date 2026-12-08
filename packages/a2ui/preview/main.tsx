@@ -26,7 +26,7 @@ function Fixture({ name, theme }: { name: string; theme: "light" | "dark" }) {
   }, []);
   return (
     <div data-hz-theme={theme} style={{ minHeight: "100vh", background: "var(--color-hz-canvas)" }}>
-      <div style={{ maxWidth: 760, padding: 24 }}>
+      <div style={{ maxWidth: 760, padding: 24, boxSizing: "border-box" }}>
         <HorizonA2UISurface surface={surface} theme={theme} />
         <output id="actions" hidden>{JSON.stringify(actions)}</output>
       </div>
