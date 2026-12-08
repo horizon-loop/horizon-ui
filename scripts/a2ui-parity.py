@@ -4,7 +4,7 @@
     npm run a2ui:parity [-- --runtimes web,gpui,macos,ios,android,compose-desktop,ios-compose] [--no-render]
                         [--simulator "iPhone 17 Pro"]
                         [--swift-scratch DIR] [--derived-data DIR]
-    npm run openui:parity [-- --runtimes macos,ios,android,compose-desktop,ios-compose] [--no-render] [...]
+    npm run openui:parity [-- --runtimes macos,ios,android,compose-desktop,ios-compose,gpui] [--no-render] [...]
 
 Fixtures: a2ui/fixtures/*.json plus a2ui/parity/fixtures/*.json (fixtures only the comparison draws:
 basic-catalog-all, whose source is horizon-native's ios/Tests/HorizonA2UITests/Fixtures; the copies here and in
@@ -44,10 +44,12 @@ rest of the file is kept).
 --format openui (npm run openui:parity): each native runtime's OpenUI fixture shots (horizon-native's
 HorizonOpenUITests/testRenderFixtures with the OpenUI trait for SwiftUI, :horizon-openui's HorizonOpenUiTest,
 DesktopOpenUiTest and iosSimulatorArm64Test with HORIZON_LOCALE=de-DE for Compose, into ios/build/openui-shots/<ios|macos>
-and android/build/openui-shots[-desktop|-ios]) scored with the same measure against the same runtime's A2UI shot of the
-fixture (the build dirs the A2UI runs write: render those first) and, for SwiftUI macOS and Compose Desktop, against
-the web shot in a2ui/parity/shots/web. The same fixture renders the same views through both languages, so anything
-above ~1% is a renderer difference. Writes a2ui/parity/openui/shots/<runtime>-<openui|a2ui>/,
+and android/build/openui-shots[-desktop|-ios]; for GPUI, kitchensink shot OpenUI/<Fixture> beside A2UI/<Fixture> in the
+same frame, into a2ui/parity/openui/shots/gpui-render/<openui|a2ui>) scored with the same measure against the same
+runtime's A2UI shot of the fixture (the build dirs the A2UI runs write: render those first; GPUI renders both) and, for
+SwiftUI macOS, Compose Desktop and GPUI, against the web shot in a2ui/parity/shots/web. The same fixture renders the
+same views through both languages, so anything above ~1% is a renderer difference. Writes
+a2ui/parity/openui/shots/<runtime>-<openui|a2ui>/,
 a2ui/parity/openui/sheets/<fixture>-<theme>.<a2ui|web>-vs-openui-<runtime>.png, logs/<runtime>.log and results.json,
 and prints the table; REPORT.md is left alone.
 """
@@ -633,7 +635,30 @@ def render_openui_gradle(task, test=None):
     return render
 
 
-# runtime: (render, OpenUI shots, the same runtime's A2UI shots, both relative to horizon-native)
+GPUI_OPENUI_SHOTS = PARITY / "openui/shots/gpui-render"  # gitignored with the other shots
+
+
+def render_openui_gpui(log, args):
+    """kitchensink shot OpenUI/<Fixture> and A2UI/<Fixture> (horizon-openui and horizon-a2ui draw with the same
+    renderers) in the fixture frame, with HORIZON_LOCALE=de-DE, as render_gpui shoots the A2UI ones."""
+    gpui = args.gpui
+    code = run(["cargo", "build", "-p", "kitchensink", "--no-default-features", "--features", "openui,shot"], gpui, log)
+    target_dir = Path(os.environ.get("CARGO_TARGET_DIR") or gpui / "target")
+    binary = (target_dir if target_dir.is_absolute() else gpui / target_dir) / "debug/kitchensink"
+    if code:
+        return code
+    for kind, story in (("openui", "OpenUI"), ("a2ui", "A2UI")):
+        out_dir = GPUI_OPENUI_SHOTS / kind
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name in (n for n in fixture_names() if drawn_by(n, "gpui")):
+            for theme in THEMES:
+                shot = [str(binary), "shot", f"{story}/{story_name(name)}", str(out_dir / f"{name}-{theme}.png"),
+                        "--theme", theme, "--width", str(WIDTHS.get(name, DESKTOP_WIDTH)), "--height", str(GPUI_HEIGHT)]
+                code |= run(shot, gpui, log, env={**os.environ, "HORIZON_LOCALE": LOCALE})
+    return code
+
+
+# runtime: (render, OpenUI shots, the same runtime's A2UI shots, both relative to horizon-native unless absolute)
 OPENUI = {
     "macos": (render_openui_swift_macos, "ios/build/openui-shots/macos", "ios/build/a2ui-shots/macos"),
     "ios": (render_openui_swift_ios, "ios/build/openui-shots/ios", "ios/build/a2ui-shots/ios"),
@@ -643,6 +668,7 @@ OPENUI = {
                         "android/build/openui-shots-desktop", "android/build/a2ui-shots-desktop"),
     "ios-compose": (render_openui_gradle(":horizon-openui:iosSimulatorArm64Test"),
                     "android/build/openui-shots-ios", "android/build/a2ui-shots-ios"),
+    "gpui": (render_openui_gpui, GPUI_OPENUI_SHOTS / "openui", GPUI_OPENUI_SHOTS / "a2ui"),
 }
 OPENUI_RUNTIMES = tuple(OPENUI)
 OPENUI_DIR = PARITY / "openui"
