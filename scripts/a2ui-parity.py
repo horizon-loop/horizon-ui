@@ -4,7 +4,7 @@
     npm run a2ui:parity [-- --runtimes web,gpui,macos,ios,android,compose-desktop,ios-compose] [--no-render]
                         [--simulator "iPhone 17 Pro"]
                         [--swift-scratch DIR] [--derived-data DIR]
-    npm run openui:parity [-- --runtimes macos,ios,android,compose-desktop,ios-compose,gpui] [--no-render] [...]
+    npm run openui:parity [-- --runtimes macos,ios,android,compose-desktop,ios-compose,gpui,zgx] [--no-render] [...]
 
 Fixtures: a2ui/fixtures/*.json plus a2ui/parity/fixtures/*.json (fixtures only the comparison draws:
 basic-catalog-all, whose source is horizon-native's ios/Tests/HorizonA2UITests/Fixtures; the copies here and in
@@ -45,9 +45,10 @@ rest of the file is kept).
 HorizonOpenUITests/testRenderFixtures with the OpenUI trait for SwiftUI, :horizon-openui's HorizonOpenUiTest,
 DesktopOpenUiTest and iosSimulatorArm64Test with HORIZON_LOCALE=de-DE for Compose, into ios/build/openui-shots/<ios|macos>
 and android/build/openui-shots[-desktop|-ios]; for GPUI, kitchensink shot OpenUI/<Fixture> beside A2UI/<Fixture> in the
-same frame, into a2ui/parity/openui/shots/gpui-render/<openui|a2ui>) scored with the same measure against the same
+same frame, into a2ui/parity/openui/shots/gpui-render/<openui|a2ui>; for zgx, horizon-zgx's harness shots of the gallery
+stories openui-<fixture> and a2ui-<fixture>, into a2ui/parity/openui/shots/zgx-render/<openui|a2ui>) scored with the same measure against the same
 runtime's A2UI shot of the fixture (the build dirs the A2UI runs write: render those first; GPUI renders both) and, for
-SwiftUI macOS, Compose Desktop and GPUI, against the web shot in a2ui/parity/shots/web. The same fixture renders the
+SwiftUI macOS, Compose Desktop, GPUI and zgx, against the web shot in a2ui/parity/shots/web. The same fixture renders the
 same views through both languages, so anything above ~1% is a renderer difference. Writes
 a2ui/parity/openui/shots/<runtime>-<openui|a2ui>/,
 a2ui/parity/openui/sheets/<fixture>-<theme>.<a2ui|web>-vs-openui-<runtime>.png, logs/<runtime>.log and results.json,
@@ -77,7 +78,7 @@ THRESHOLD = 24  # largest channel difference that still counts as equal (of 255)
 CANVAS_TOLERANCE = 6  # rows within this of the canvas colour are empty when trimming
 THEMES = ("light", "dark")
 RUNTIMES = ("web", "gpui", "macos", "ios", "android", "compose-desktop", "ios-compose")
-LABELS = {"web": "Web (React)", "gpui": "GPUI (Rust, macOS)", "macos": "SwiftUI macOS", "ios": "SwiftUI iOS",
+LABELS = {"web": "Web (React)", "gpui": "GPUI (Rust, macOS)", "zgx": "zgx (Luau, macOS)", "macos": "SwiftUI macOS", "ios": "SwiftUI iOS",
           "android": "Compose Android", "compose-desktop": "Compose Desktop", "ios-compose": "Compose iOS"}
 PAIRS = (("web", "gpui", "desktop"), ("web", "macos", "desktop"), ("web", "compose-desktop", "desktop"),
          ("ios", "android", "phone"), ("android", "ios-compose", "phone"))
@@ -592,11 +593,12 @@ def main():
     parser.add_argument("--no-render", action="store_true", help="score the shots already rendered")
     parser.add_argument("--native", type=Path, default=ROOT.parent / "horizon-native")
     parser.add_argument("--gpui", type=Path, default=ROOT.parent / "horizon-gpui")
+    parser.add_argument("--zgx", type=Path, default=ROOT.parent / "horizon-zgx")
     parser.add_argument("--simulator", help="iOS simulator name (default: the first iPhone of the newest iOS runtime)")
     parser.add_argument("--swift-scratch", type=Path, help="swift test --scratch-path (default: the package's .build)")
     parser.add_argument("--derived-data", type=Path, help="xcodebuild -derivedDataPath")
     args = parser.parse_args()
-    args.native, args.gpui = args.native.resolve(), args.gpui.resolve()
+    args.native, args.gpui, args.zgx = args.native.resolve(), args.gpui.resolve(), args.zgx.resolve()
     known = OPENUI_RUNTIMES if args.format == "openui" else RUNTIMES
     selected = [r.strip() for r in (args.runtimes or ",".join(known)).split(",") if r.strip()]
     unknown = set(selected) - set(known)
@@ -658,6 +660,28 @@ def render_openui_gpui(log, args):
     return code
 
 
+ZGX_OPENUI_SHOTS = PARITY / "openui/shots/zgx-render"  # gitignored with the other shots
+
+
+def render_openui_zgx(log, args):
+    """horizon-zgx's harness shots of its gallery stories openui-<fixture> and a2ui-<fixture> (horizon.openui and
+    horizon.a2ui draw with the same renderers; de-DE, the fixture frames), renamed <fixture>-<theme>.png."""
+    zgx = args.zgx
+    code = 0
+    for kind in ("openui", "a2ui"):
+        out_dir = ZGX_OPENUI_SHOTS / kind
+        raw = out_dir / "raw"
+        raw.mkdir(parents=True, exist_ok=True)
+        env = {**os.environ, "HZ_SHOTS_FILTER": f"{kind}-", "HZ_SHOTS_OUT": str(raw)}
+        code |= run(["cargo", "test", "--manifest-path", "harness/Cargo.toml", "--test", "shots"], zgx, log, env=env)
+        for name in fixture_names():
+            for theme in THEMES:
+                src = raw / f"{kind}-{name}-{theme}.png"
+                if src.exists():
+                    shutil.copyfile(src, out_dir / f"{name}-{theme}.png")
+    return code
+
+
 # runtime: (render, OpenUI shots, the same runtime's A2UI shots, both relative to horizon-native unless absolute)
 OPENUI = {
     "macos": (render_openui_swift_macos, "ios/build/openui-shots/macos", "ios/build/a2ui-shots/macos"),
@@ -669,6 +693,7 @@ OPENUI = {
     "ios-compose": (render_openui_gradle(":horizon-openui:iosSimulatorArm64Test"),
                     "android/build/openui-shots-ios", "android/build/a2ui-shots-ios"),
     "gpui": (render_openui_gpui, GPUI_OPENUI_SHOTS / "openui", GPUI_OPENUI_SHOTS / "a2ui"),
+    "zgx": (render_openui_zgx, ZGX_OPENUI_SHOTS / "openui", ZGX_OPENUI_SHOTS / "a2ui"),
 }
 OPENUI_RUNTIMES = tuple(OPENUI)
 OPENUI_DIR = PARITY / "openui"
@@ -706,7 +731,7 @@ def main_openui(args, selected):
     shutil.rmtree(sheets, ignore_errors=True)
     sheets.mkdir(parents=True)
     refs = {rt: [("a2ui", f"{LABELS[rt]} A2UI", OPENUI_DIR / "shots" / f"{rt}-a2ui")]
-            + ([("web", LABELS["web"], PARITY / "shots/web")] if any(p == ("web", rt, "desktop") for p in PAIRS) else [])
+            + ([("web", LABELS["web"], PARITY / "shots/web")] if rt == "zgx" or any(p == ("web", rt, "desktop") for p in PAIRS) else [])
             for rt in selected}
     results["scores"] = {}
     rows = []
