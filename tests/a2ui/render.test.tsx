@@ -273,6 +273,22 @@ test("OpenUI Lang: a two-way prop stays bound to its $variable, and an input's r
   expect(consoleErrors).toEqual([]);
 });
 
+test("OpenUI Lang: a skipped positional prop (null) draws like an absent one", async () => {
+  // The field's classes (its well's height comes from `size`), from the input up to the field's root.
+  const classes = async (program: string) => {
+    const { unmount } = render(<HorizonOpenUIRenderer response={program} />);
+    await settle();
+    const out: string[] = [];
+    for (let el: HTMLElement | null = screen.getByRole("textbox", { name: "Name" }); el && out.length < 4; el = el.parentElement) out.push(el.className);
+    unmount();
+    return out;
+  };
+  const absent = await classes('root = Column([name])\nname = TextField("Ada", "Name")');
+  const skipped = await classes('root = Column([name])\nname = TextField("Ada", "Name", null, null, null, null, null, null, null)');
+  expect(skipped).toEqual(absent);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("oversized payloads are refused before validation, valid ones still render", () => {
   const messages = fixture("approval-card.json");
   const huge = structuredClone(messages);

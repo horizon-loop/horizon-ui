@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.16 — 2026-12-09
+
+`@horizonloop/ui` 0.4.16 and `@horizonloop/a2ui` 0.4.16.
+
+### Fixed
+
+- `@horizonloop/a2ui/openui`: a prop an OpenUI Lang program skips with `null` draws like a prop it leaves out. Before,
+  a skipped `size` gave a TextField's well no height, so forms like contact-form and settings-form drew squashed
+  fields. The GPUI and zgx clients already read `null` as absent.
+
 ## 0.4.15 — 2026-12-08
 
 `@horizonloop/ui` 0.4.15 and `@horizonloop/a2ui` 0.4.15. `@horizonloop/a2ui/openui` needs `@openuidev/react-lang` 1.3.

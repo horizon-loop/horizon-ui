@@ -118,7 +118,11 @@ function component(name: ComponentName, def: Schema): DefinedComponent {
   function Render({ props, renderNode, statementId }: ComponentRenderProps<Props>) {
     const trigger = useTriggerAction();
     const formName = useFormName();
-    const p: Props = { ...props, ...useBound(name, props, statementId) };
+    // A program passes skipped positional props as `null`; the views take an absent prop's default only for undefined
+    // (TextField's `size = "md"`), so a null would draw a field with no height. Drop them, as the native clients do.
+    const given: Props = {};
+    for (const [key, value] of Object.entries(props)) if (value !== null) given[key] = value;
+    const p: Props = { ...given, ...useBound(name, props, statementId) };
     // Validation rules: inside a form that validates (a host's), the form owns the errors; otherwise the field shows the
     // first failing rule once the user has changed its value. Hooks run on every render, rules or not.
     const rules = useMemo(() => (checked ? parseStructuredRules(props.rules) : NO_RULES), [props.rules]);
