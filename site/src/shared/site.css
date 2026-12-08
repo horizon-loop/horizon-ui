@@ -1113,3 +1113,58 @@ body { margin: 0; }
 .as-kittabs > :first-child { align-self: flex-start; max-width: 100%; overflow-x: auto; }
 #live .as-demo + .as-demo { margin-top: 16px; }
 @media (max-width: 980px) { .as-grouphead { grid-template-columns: minmax(0, 1fr); } }
+
+/* Frost (shared/frost.ts): with <html data-frost>, the IDE windows are glass over the page's art. Each window's fill is a
+ * thin tint of the canvas over its blurred backdrop, with a hairline edge; its panes take the panel colour at 10 %, its
+ * editor (a window's body) the surface colour at 69 %, its popups the overlay colour at 20 %, each blurring what it
+ * covers. A backdrop filter sees only what is painted inside its backdrop root, and a CSS filter or mask makes one: the
+ * hero's drop-shadow filter becomes a box-shadow, its fade mask a gradient drawn over the window, and the floats lose
+ * their filter for a shadow on what they hold. The tints are written where they apply: a custom property on :root
+ * would take the root's theme, not the window's. */
+:root[data-frost] {
+  --frost-window-alpha: .4;
+  --frost-glass: blur(var(--frost-blur)) saturate(1.25);
+  --frost-edge: inset 0 0 0 1px oklch(1 0 0 / .1);
+  --frost-shadow: 0 2px 4px oklch(0% 0 0 / .4), 0 24px 56px oklch(0% 0 0 / .6);
+}
+:root[data-frost] .site[data-hz-theme="light"] {
+  /* Light: a little more window under the title bar, whose muted text sits over the art's darkest band (4.1:1 at .4, 4.75:1 here). */
+  --frost-window-alpha: .6;
+  --frost-edge: inset 0 0 0 1px oklch(1 0 0 / .6), inset 0 0 0 1px oklch(0 0 0 / .06);
+  --frost-shadow: 0 2px 4px oklch(0% 0 0 / .08), 0 24px 56px oklch(0% 0 0 / .18);
+}
+/* The home hero's window. */
+:root[data-frost] .ideshadow { filter: none; }
+:root[data-frost] .ide { -webkit-mask: none; mask: none; }
+:root[data-frost] .ide::after { content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none;
+  background: linear-gradient(transparent 62%, var(--color-hz-canvas) 92%); }
+:root[data-frost] .ide:has(.idelayer [role="dialog"])::after { background: linear-gradient(transparent 90%, var(--color-hz-canvas)); }
+:root[data-frost] .idewin { background: oklch(from var(--color-hz-canvas) l c h / var(--frost-window-alpha)); -webkit-backdrop-filter: var(--frost-glass); backdrop-filter: var(--frost-glass);
+  box-shadow: var(--frost-edge), var(--frost-shadow); }
+:root[data-frost] .idewin [data-appframe] { background-color: transparent; }
+:root[data-frost] .idewin :is([data-panel="left"], [data-panel="right"], [data-panel="bottom"]) { background-color: oklch(from var(--color-hz-panel) l c h / .1); }
+/* The panes' own surfaces clear, so the glass shows: matched by attribute, as these rules restyle the library's surfaces
+ * on purpose, and only inside a frosted window (tests/site/css.test.ts keeps the site's class names apart from them). */
+:root[data-frost] .idewin [data-panel="right"] [class~="bg-hz-surface"],
+:root[data-frost] .idewin [data-panel="bottom"] [class~="bg-hz-inset"] { background-color: transparent; }
+:root[data-frost] .idewin [data-panel="editor"] { background-color: oklch(from var(--color-hz-surface) l c h / .69); }
+:root[data-frost] .idewin [data-panel="editor"] [class~="bg-hz-surface"] { background-color: transparent; }
+:root[data-frost] .lift { filter: none; }
+:root[data-frost] .lift :is([role="listbox"], [role="toolbar"]) { box-shadow: var(--frost-edge), 0 28px 40px rgb(0 0 0 / .35); }
+/* The A2UI compare: one window holding two agent windows. */
+:root[data-frost] .cmp { background: oklch(from var(--color-hz-canvas) l c h / var(--frost-window-alpha)); -webkit-backdrop-filter: var(--frost-glass); backdrop-filter: var(--frost-glass);
+  box-shadow: var(--frost-edge), var(--frost-shadow); }
+:root[data-frost] .cmp-pane.a2l-win { background-color: oklch(from var(--color-hz-panel) l c h / .1); }
+:root[data-frost] .cmp-pane .a2l-winask { background-color: transparent; }
+:root[data-frost] .cmp-pane .a2l-winbody,
+:root[data-frost] .a2l-wins .a2l-winbody { background: radial-gradient(60% 40% at 20% 0%, color-mix(in oklch, var(--color-hz-ai-2) 7%, transparent), transparent 70%), oklch(from var(--color-hz-canvas) l c h / .69); }
+:root[data-frost] .cmp-with .a2l-winbody { background: radial-gradient(70% 40% at 70% 0%, color-mix(in oklch, var(--color-hz-ai-1) 8%, transparent), transparent 70%), oklch(from var(--color-hz-canvas) l c h / .69); }
+/* Agents at work: windows of their own. */
+:root[data-frost] .a2l-wins .a2l-win { background: oklch(from var(--color-hz-canvas) l c h / var(--frost-window-alpha)); -webkit-backdrop-filter: var(--frost-glass); backdrop-filter: var(--frost-glass); }
+:root[data-frost] .a2l-wins .a2l-winask { background-color: transparent; }
+/* Popups opened from a window, held inside it or portalled out of it: a popper's surface, lists, menus and dialogs. */
+:root[data-frost] :is(.ide, .lift, .cmp, .a2l-wins) :is([data-radix-popper-content-wrapper] > *, [role="listbox"], [role="menu"], [role="dialog"]),
+/* A popup portalled to <body> carries no trace of its window: it frosts while a window's trigger has it open, so the
+ * site's own menus (the nav's) stay solid. */
+:root[data-frost]:has(:is(.ide, .cmp, .a2l-wins) [aria-haspopup][aria-expanded="true"]) [data-radix-popper-content-wrapper] > * {
+  background-color: oklch(from var(--color-hz-overlay) l c h / .2); -webkit-backdrop-filter: var(--frost-glass); backdrop-filter: var(--frost-glass); }
