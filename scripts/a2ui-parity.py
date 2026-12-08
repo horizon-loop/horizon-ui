@@ -426,7 +426,7 @@ def rust_gaps(gpui):
 
 
 def gap_lists(native, gpui):
-    ios_dir = native / "ios/Sources/HorizonA2UI"
+    ios_dir = native / "ios/Sources/HorizonGenUIViews"  # the views HorizonA2UI and HorizonOpenUI share
     kt = native / "android/horizon-a2ui/src"
     desktop = kt / "desktopMain/kotlin/com/horizonloop/a2ui/desktop"
     return {
@@ -508,7 +508,7 @@ def generate(results, fixtures, gaps, sync_notes):
                                                          "every content height within 80–125% of its reference."]
     out += ["", "## Substitutes and gaps each renderer lists", "",
             "From the renderers' own lists (`DesktopViews`/`MobileViews` `basicSubstitutes` + `horizonSubstitutes` in "
-            "HorizonA2UI, `HorizonA2ui.substitutes` per platform in horizon-compose-a2ui, horizon-a2ui's render "
+            "HorizonGenUIViews, `HorizonA2ui.substitutes` per platform in horizon-compose-a2ui, horizon-a2ui's render "
             "comments), so this section follows the code.", "",
             "| Component | SwiftUI macOS | SwiftUI iOS | Compose (Android, iOS) | Compose Desktop |",
             "|---|---|---|---|---|"]
